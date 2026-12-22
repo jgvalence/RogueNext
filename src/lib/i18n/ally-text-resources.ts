@@ -27,22 +27,22 @@ const ALLY_ABILITY_TEXT_RESOURCES: Record<
 > = {
   en: {},
   fr: {
-    "Paper Volley": "Volee de pages",
+    "Paper Volley": "Volée de pages",
     "Ink Advice": "Conseil d'encre",
-    "Shielded Slash": "Entaille protegee",
-    "Battle Lesson": "Lecon de bataille",
+    "Shielded Slash": "Entaille protégée",
+    "Battle Lesson": "Leçon de bataille",
     Nibble: "Grignotement",
     "Quick Notes": "Notes rapides",
     Omen: "Présage",
     "Clear Sight": "Regard net",
-    "Annotated Beak": "Bec annote",
-    "Troubling Cry": "Cri trouble",
+    "Annotated Beak": "Bec annoté",
+    "Troubling Cry": "Cri troublant",
     "Dry Bandage": "Bandelette sèche",
     "Slow Rite": "Rite lent",
     "Black Bite": "Morsure noire",
     "Restless Twitch": "Agitation",
     "Forbidden Page": "Page interdite",
-    "Risky Note": "Note risquee",
+    "Risky Note": "Note risquée",
   },
 };
 

@@ -12,7 +12,11 @@ import {
   useEnemyDefinitions,
 } from "@/lib/query/hooks/use-game-data";
 import { GameProvider, useGame } from "../_providers/game-provider";
-import { getPendingRewards, restoreCombatRewards, checkpointRewards } from "../_services/reward-checkpoint";
+import {
+  getPendingRewards,
+  restoreCombatRewards,
+  checkpointRewards,
+} from "../_services/reward-checkpoint";
 import { useAutoSave } from "../_hooks/use-auto-save";
 import { useActiveRunDuration } from "../_hooks/use-active-run-duration";
 import { useCombatTurnFlow } from "../_hooks/use-combat-turn-flow";
@@ -49,11 +53,16 @@ import {
   HUNTERS_SIGNET_USED_FLAG,
   hasRunRelicFlag,
 } from "@/game/engine/relics";
-import { isInfiniteRunConditionId } from "@/game/engine/run-conditions";
+import {
+  getRunConditionById,
+  isInfiniteRunConditionId,
+} from "@/game/engine/run-conditions";
+import { BIOME_RESOURCE } from "@/game/engine/meta";
+import { getCombatBiomeResources } from "@/game/engine/rewards";
 import type { CardDefinition } from "@/game/schemas/cards";
 import { startMusic, stopMusic } from "@/lib/music";
 import { getUsableItemDefinitionsMap } from "@/game/engine/items";
-import { getBossRoomIndexForMap } from "@/game/engine/run";
+import { getBossRoomIndexForMap, getHpAfterHealRoom } from "@/game/engine/run";
 import { localizeEnemyName } from "@/lib/i18n/entity-text";
 import {
   getFirstRunForcedMapChoiceIndex,
@@ -62,12 +71,34 @@ import {
 } from "@/game/engine/first-run-script";
 import type { BiomeType } from "@/game/schemas/enums";
 
-const ShopView = dynamic(() => import("../_components/merchant/ShopView").then(m => m.ShopView));
-const SpecialRoomView = dynamic(() => import("../_components/special/SpecialRoomView").then(m => m.SpecialRoomView));
-const BiomeSelectScreen = dynamic(() => import("../_components/biome/BiomeSelectScreen").then(m => m.BiomeSelectScreen));
-const RunSetupScreen = dynamic(() => import("../_components/run-setup/RunSetupScreen").then(m => m.RunSetupScreen));
-const PreBossRoomView = dynamic(() => import("../_components/preboss/PreBossRoomView").then(m => m.PreBossRoomView));
-const RunOutcomeScreen = dynamic(() => import("../_components/run-end/RunOutcomeScreen").then(m => m.RunOutcomeScreen));
+const ShopView = dynamic(() =>
+  import("../_components/merchant/ShopView").then((m) => m.ShopView)
+);
+const SpecialRoomView = dynamic(() =>
+  import("../_components/special/SpecialRoomView").then(
+    (m) => m.SpecialRoomView
+  )
+);
+const BiomeSelectScreen = dynamic(() =>
+  import("../_components/biome/BiomeSelectScreen").then(
+    (m) => m.BiomeSelectScreen
+  )
+);
+const RunSetupScreen = dynamic(() =>
+  import("../_components/run-setup/RunSetupScreen").then(
+    (m) => m.RunSetupScreen
+  )
+);
+const PreBossRoomView = dynamic(() =>
+  import("../_components/preboss/PreBossRoomView").then(
+    (m) => m.PreBossRoomView
+  )
+);
+const RunOutcomeScreen = dynamic(() =>
+  import("../_components/run-end/RunOutcomeScreen").then(
+    (m) => m.RunOutcomeScreen
+  )
+);
 
 export default function RunPage() {
   const { t } = useTranslation();
@@ -155,16 +186,33 @@ function GameContent({
     () => state.floor === 1 && state.currentRoom === 2
   );
   const initialRewardCheckpoint = useRef(getPendingRewards(state)).current;
-  const [rewards, setRewards] = useState<CombatRewards | null>(() => restoreCombatRewards(initialRewardCheckpoint, cardDefs));
-  const [isBossRewards, setIsBossRewards] = useState(initialRewardCheckpoint?.isBoss ?? false);
-  const [isEliteRewards, setIsEliteRewards] = useState(initialRewardCheckpoint?.isElite ?? false);
+  const [rewards, setRewards] = useState<CombatRewards | null>(() =>
+    restoreCombatRewards(initialRewardCheckpoint, cardDefs)
+  );
+  const [isBossRewards, setIsBossRewards] = useState(
+    initialRewardCheckpoint?.isBoss ?? false
+  );
+  const [isEliteRewards, setIsEliteRewards] = useState(
+    initialRewardCheckpoint?.isElite ?? false
+  );
   const rerollsTotal = (state.metaBonuses?.rewardRerolls ?? 0) + 1;
-  const [rerollsRemaining, setRerollsRemaining] = useState(initialRewardCheckpoint?.rerollsRemaining ?? rerollsTotal);
-  const [rerollCounter, setRerollCounter] = useState(initialRewardCheckpoint?.rerollCounter ?? 0);
+  const [rerollsRemaining, setRerollsRemaining] = useState(
+    initialRewardCheckpoint?.rerollsRemaining ?? rerollsTotal
+  );
+  const [rerollCounter, setRerollCounter] = useState(
+    initialRewardCheckpoint?.rerollCounter ?? 0
+  );
   const [rerollGenerator, setRerollGenerator] = useState<
     | ((rerollIndex: number) => import("@/game/schemas/cards").CardDefinition[])
     | null
-  >(() => initialRewardCheckpoint ? (index: number) => (initialRewardCheckpoint.rerollCardIds[index] ?? []).flatMap(id => cardDefs.has(id) ? [cardDefs.get(id)!] : []) : null);
+  >(() =>
+    initialRewardCheckpoint
+      ? (index: number) =>
+          (initialRewardCheckpoint.rerollCardIds[index] ?? []).flatMap((id) =>
+            cardDefs.has(id) ? [cardDefs.get(id)!] : []
+          )
+      : null
+  );
   const [firstCombatTutorialDismissed, setFirstCombatTutorialDismissed] =
     useState(false);
   const [firstRewardTutorialDismissed, setFirstRewardTutorialDismissed] =
@@ -233,18 +281,57 @@ function GameContent({
   );
 
   const initialMerchantCheckpoint = useRef(state.merchantCheckpoint).current;
-  const [merchantCheckpoint, setMerchantCheckpoint] = useState(state.merchantCheckpoint);
-  const handleMerchantCheckpoint = useCallback((snapshot: MerchantVisit) => {
-    setMerchantCheckpoint({...snapshot, floor: state.floor, room: state.currentRoom});
-  }, [state.floor, state.currentRoom]);
-  const autosaveState = useMemo(() => ({
-    ...state,
-    merchantCheckpoint: phase === "MERCHANT" && merchantCheckpoint?.floor === state.floor && merchantCheckpoint.room === state.currentRoom ? merchantCheckpoint : undefined,
-    pendingRewards: phase === "REWARDS" && rewards
-      ? checkpointRewards(state, rewards, isBossRewards, isEliteRewards, rerollsRemaining, rerollCounter, rerollGenerator)
-      : undefined,
-  }), [state, phase, rewards, isBossRewards, isEliteRewards, rerollsRemaining, rerollCounter, rerollGenerator, merchantCheckpoint]);
-  const { saveError, retrySave } = useAutoSave(autosaveState, buildStateSnapshot);
+  const [merchantCheckpoint, setMerchantCheckpoint] = useState(
+    state.merchantCheckpoint
+  );
+  const handleMerchantCheckpoint = useCallback(
+    (snapshot: MerchantVisit) => {
+      setMerchantCheckpoint({
+        ...snapshot,
+        floor: state.floor,
+        room: state.currentRoom,
+      });
+    },
+    [state.floor, state.currentRoom]
+  );
+  const autosaveState = useMemo(
+    () => ({
+      ...state,
+      merchantCheckpoint:
+        phase === "MERCHANT" &&
+        merchantCheckpoint?.floor === state.floor &&
+        merchantCheckpoint.room === state.currentRoom
+          ? merchantCheckpoint
+          : undefined,
+      pendingRewards:
+        phase === "REWARDS" && rewards
+          ? checkpointRewards(
+              state,
+              rewards,
+              isBossRewards,
+              isEliteRewards,
+              rerollsRemaining,
+              rerollCounter,
+              rerollGenerator
+            )
+          : undefined,
+    }),
+    [
+      state,
+      phase,
+      rewards,
+      isBossRewards,
+      isEliteRewards,
+      rerollsRemaining,
+      rerollCounter,
+      rerollGenerator,
+      merchantCheckpoint,
+    ]
+  );
+  const { saveError, retrySave } = useAutoSave(
+    autosaveState,
+    buildStateSnapshot
+  );
 
   // Music — start/stop based on phase, clean up on unmount
   useEffect(() => {
@@ -698,6 +785,23 @@ function GameContent({
               floor={state.floor}
               currentBiome={state.currentBiome}
               enemyDefs={enemyDefs}
+              hpAfterRest={getHpAfterHealRoom(state)}
+              playerCurrentHp={state.playerCurrentHp}
+              playerMaxHp={state.playerMaxHp}
+              getResourceReward={
+                isInfiniteMode
+                  ? undefined
+                  : (isElite) =>
+                      getCombatBiomeResources(
+                        state.currentBiome,
+                        isElite,
+                        false,
+                        state.floor,
+                        state.relicIds,
+                        getRunConditionById(state.selectedRunConditionId)
+                          ?.effects.combatRewardMultiplier
+                      )[BIOME_RESOURCE[state.currentBiome]] ?? 0
+              }
               showFirstMapTutorial={showGuidedFirstRunMapTutorial}
               forcedChoiceIndex={forcedFirstRunMapChoiceIndex}
               onSelectRoom={handleSelectRoom}
@@ -835,7 +939,12 @@ function GameContent({
 
         {phase === "MERCHANT" && (
           <ShopView
-            initialCheckpoint={initialMerchantCheckpoint?.floor === state.floor && initialMerchantCheckpoint.room === state.currentRoom ? initialMerchantCheckpoint : undefined}
+            initialCheckpoint={
+              initialMerchantCheckpoint?.floor === state.floor &&
+              initialMerchantCheckpoint.room === state.currentRoom
+                ? initialMerchantCheckpoint
+                : undefined
+            }
             onCheckpointChange={handleMerchantCheckpoint}
             floor={state.floor}
             gold={state.gold}
@@ -898,6 +1007,7 @@ function GameContent({
           <PreBossRoomView
             playerCurrentHp={state.playerCurrentHp}
             playerMaxHp={state.playerMaxHp}
+            relicIds={state.relicIds}
             deck={state.deck}
             cardDefs={cardDefs}
             onHeal={handlePreBossHeal}

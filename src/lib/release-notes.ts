@@ -41,6 +41,66 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    id: "2026-12-22.6",
+    date: "2026-12-22",
+    title: {
+      fr: "Choisir sa route en connaissance de cause",
+      en: "Pick your route knowing what it costs",
+    },
+    summary: {
+      fr: "Les règles n’ont pas changé : ce sont les textes et les écrans qui disent enfin exactement ce que fait le jeu.",
+      en: "No rule has changed: texts and screens now say exactly what the game does.",
+    },
+    sections: [
+      {
+        kind: "interface",
+        items: [
+          {
+            fr: "Carte : les salles visitées, accessibles, à venir et fermées se distinguent sans dépendre des couleurs. Un repos annonce les PV que vous aurez après.",
+            en: "Map: visited, open, upcoming and closed rooms can be told apart without relying on colors. A rest shows the HP you will have afterwards.",
+          },
+          {
+            fr: "Téléphone : la carte tient en largeur, vos choix restent sous les yeux, et vos PV et votre or sont affichés hors combat.",
+            en: "Phone: the map fits the screen, your choices stay in view, and your HP and gold are shown outside combat.",
+          },
+          {
+            fr: "Événements : chaque choix annonce ses gains et ses coûts réels, y compris les cartes indésirables ajoutées au deck, et dit pourquoi il est indisponible.",
+            en: "Events: every choice states its real gains and costs, including unwanted cards added to your deck, and says why it is unavailable.",
+          },
+          {
+            fr: "Bibliothèque : le bonus de chaque histoire se lit sans l’ouvrir. Si le plafond de ce bonus est déjà atteint, le tome vous prévient avant l’achat.",
+            en: "Library: each story’s bonus can be read without opening it. If the cap for that bonus is already reached, the tome warns you before you buy.",
+          },
+        ],
+      },
+      {
+        kind: "fixes",
+        items: [
+          {
+            fr: "Les textes des 194 reliques ont été revus d’après leurs effets réels. Une vingtaine décrivaient un ancien effet : le Tampon d’encre donne bien 4 Encre, et le Cristal d’énergie retire 1 carte piochée par tour.",
+            en: "The texts of all 194 relics were rewritten from their real effects. Many described an old effect or mixed French and English: Ink Stamp does grant 4 Ink, and Energy Crystal costs you 1 card drawn per turn.",
+          },
+          {
+            fr: "Les reliques qui agissent « au début de chaque tour » précisent qu’elles commencent au tour 2.",
+            en: "Relics that act “at the start of each turn” now say that they begin on turn 2.",
+          },
+          {
+            fr: "Marchand : les illustrations et les prix ne sont plus écrasés dans leur case.",
+            en: "Merchant: pictures and prices are no longer squashed inside their tile.",
+          },
+          {
+            fr: "Clé de Legba : la première relance du marchand s’affiche enfin comme gratuite et fonctionne même sans or.",
+            en: "Legba Key: the first merchant reroll is now shown as free and works even with no gold.",
+          },
+          {
+            fr: "Carte : les ressources annoncées pour un combat sont exactement celles que vous recevrez.",
+            en: "Map: the resources announced for a fight are exactly the ones you will receive.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "2026-12-22.5",
     date: "2026-12-22",
     title: {

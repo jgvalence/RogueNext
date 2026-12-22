@@ -200,6 +200,24 @@ export function getCardOfferContrastScore(
   return score;
 }
 
+/** Biome resources of one fight, shown on the map and paid after the victory. */
+export function getCombatBiomeResources(
+  biome: BiomeType,
+  isElite: boolean,
+  isBoss: boolean,
+  floor: number,
+  relicIds: string[] = [],
+  combatRewardMultiplier = 1
+): Partial<Record<BiomeResource, number>> {
+  const relicMultiplier = relicIds.includes("egypt_golden_canopic") ? 1.2 : 1;
+  const multiplier = Math.max(1, combatRewardMultiplier) * relicMultiplier;
+  return Object.fromEntries(
+    Object.entries(getResourcesForCombat(biome, isElite, isBoss, floor)).map(
+      ([resource, amount]) => [resource, Math.round(amount * multiplier)]
+    )
+  );
+}
+
 /** Every normal victory offers a draft; the player may skip it. */
 export function shouldOfferNormalCardReward(
   _floor: number,
@@ -248,7 +266,6 @@ export function generateCombatRewards(
   const hasOracleDrachma = currentRelicIds.includes("greek_oracle_drachma");
   const hasVoidCompass = currentRelicIds.includes("love_void_compass");
   const hasGriotArchive = currentRelicIds.includes("african_griot_archive");
-  const hasGoldenCanopic = currentRelicIds.includes("egypt_golden_canopic");
   // Gold reward
   const baseGold = GAME_CONSTANTS.GOLD_REWARD_BASE;
   const variance = rng.nextInt(0, GAME_CONSTANTS.GOLD_REWARD_VARIANCE);
@@ -355,19 +372,16 @@ export function generateCombatRewards(
   }
 
   // Combat resources come from the encounter biome.
-  const scaledBiomeResources: Partial<Record<BiomeResource, number>> = {};
-  if (!disableBiomeResourceRewards) {
-    const biomeResourceMultiplier = hasGoldenCanopic ? 1.2 : 1;
-    const biomeResources = getResourcesForCombat(biome, isElite, isBoss, floor);
-    for (const [resource, amount] of Object.entries(biomeResources)) {
-      scaledBiomeResources[resource as BiomeResource] = Math.max(
-        0,
-        Math.round(
-          (amount as number) * rewardMultiplier * biomeResourceMultiplier
-        )
+  const scaledBiomeResources = disableBiomeResourceRewards
+    ? {}
+    : getCombatBiomeResources(
+        biome,
+        isElite,
+        isBoss,
+        floor,
+        currentRelicIds,
+        combatRewardMultiplier
       );
-    }
-  }
 
   // Relic choices
   const availableRelics = relicDefinitions.filter(

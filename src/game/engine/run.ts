@@ -2535,21 +2535,25 @@ export function advanceFloor(
   };
 }
 
-/**
- * Apply a special room heal effect.
- */
-export function applyHealRoom(runState: RunState): RunState {
+/** HP after resting here, shared by the rule and by every screen showing it. */
+export function getHpAfterHealRoom(
+  runState: Pick<RunState, "playerCurrentHp" | "playerMaxHp" | "relicIds">
+): number {
   const hasFrostLedger = runState.relicIds.includes("russian_frost_ledger");
   const healMultiplier = hasFrostLedger ? 1.2 : 1;
   const healAmount = Math.floor(
     runState.playerMaxHp * GAME_CONSTANTS.HEAL_ROOM_PERCENT * healMultiplier
   );
+  return Math.min(runState.playerMaxHp, runState.playerCurrentHp + healAmount);
+}
+
+/**
+ * Apply a special room heal effect.
+ */
+export function applyHealRoom(runState: RunState): RunState {
   return {
     ...runState,
-    playerCurrentHp: Math.min(
-      runState.playerMaxHp,
-      runState.playerCurrentHp + healAmount
-    ),
+    playerCurrentHp: getHpAfterHealRoom(runState),
     currentRoom: runState.currentRoom + 1,
   };
 }

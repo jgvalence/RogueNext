@@ -425,6 +425,17 @@
   margin: 12px 0;
   overflow-wrap: anywhere;
 }
+.story-tome-bonus {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #f0dcae;
+}
+.story-tome-bonus[data-capped] {
+  color: #c9b98f;
+  font-style: italic;
+}
 .story-tome-state {
   font-size: 11px;
   line-height: 1.5;

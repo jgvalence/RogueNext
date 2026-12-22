@@ -1,0 +1,85 @@
+diff --git a/src/game/engine/combat.ts b/src/game/engine/combat.ts
+--- a/src/game/engine/combat.ts
++++ b/src/game/engine/combat.ts
+@@ -147,6 +147,7 @@ function mergeDisruptions(
+ }
+ 
+ function getEliteEscortChance(difficultyLevel: number): number {
++  difficultyLevel = Number(process.env.LAB_GROUPES ?? difficultyLevel);
+   if (difficultyLevel >= 5) return 0.85;
+   if (difficultyLevel >= 4) return 0.55;
+   if (difficultyLevel >= 3) return 0.45;
+diff --git a/src/game/engine/difficulty.ts b/src/game/engine/difficulty.ts
+--- a/src/game/engine/difficulty.ts
++++ b/src/game/engine/difficulty.ts
+@@ -425,7 +425,7 @@ export function getOpeningDamageMultiplier(
+   return 0.875 + 0.075 * progress;
+ }
+ 
+-export function getDifficultyModifiers(level: number): {
++function baseModifiers(level: number): {
+   enemyHpMultiplier: number;
+   enemyDamageMultiplier: number;
+   finaleMultiplier: number;
+@@ -780,3 +780,9 @@ export function filterRelicsByDifficulty(
+   // No difficulty-based gating for relic availability.
+   return relics;
+ }
++
++const LAB = (key: string, level: number) => Number(process.env[key] ?? level);
++export function getDifficultyModifiers(level: number): ReturnType<typeof baseModifiers> {
++  const hp = baseModifiers(LAB("LAB_HP", level)), dmg = baseModifiers(LAB("LAB_DEGATS", level)), grp = baseModifiers(LAB("LAB_GROUPES", level)), fin = baseModifiers(LAB("LAB_FINALE", level)), eco = baseModifiers(LAB("LAB_ECO", level));
++  return { enemyHpMultiplier: hp.enemyHpMultiplier, enemyDamageMultiplier: dmg.enemyDamageMultiplier, disruptionWeightBonus: dmg.disruptionWeightBonus, blockPenetrationFraction: dmg.blockPenetrationFraction, finaleMultiplier: fin.finaleMultiplier, eliteChanceBonus: grp.eliteChanceBonus, enemyPackSizeBonus: grp.enemyPackSizeBonus, specialRoomHealWeightMultiplier: eco.specialRoomHealWeightMultiplier, specialRoomEventWeightBonus: eco.specialRoomEventWeightBonus };
++}
+diff --git a/src/game/engine/final-boss.ts b/src/game/engine/final-boss.ts
+--- a/src/game/engine/final-boss.ts
++++ b/src/game/engine/final-boss.ts
+@@ -61,7 +61,7 @@ export function getFinalBossCounterDamage(
+   const remaining = Math.min(enemy.block, challenge.counterGuard);
+   return (
+     challenge.counterDamage ??
+-    (state.difficultyLevel === 5 ? remaining : Math.floor(remaining / 2))
++    (Number(process.env.LAB_FINALE ?? state.difficultyLevel ?? 3) === 5 ? remaining : Math.floor(remaining / 2))
+   );
+ }
+ 
+@@ -78,7 +78,7 @@ export function getFinalBossChallenge(state: CombatState) {
+     return null;
+   }
+   const guardLimit =
+-    state.difficultyLevel === 5 ? 80 : state.difficultyLevel === 4 ? 24 : 0;
++    Number(process.env.LAB_FINALE ?? state.difficultyLevel ?? 3) === 5 ? 80 : Number(process.env.LAB_FINALE ?? state.difficultyLevel ?? 3) === 4 ? 24 : 0;
+   const counterGuard =
+     state.turnNumber === 1
+       ? Math.min(guardLimit, Math.max(0, boss.maxHp - boss.currentHp))
+@@ -93,7 +93,7 @@ export function getFinalBossChallenge(state: CombatState) {
+     guardLimit,
+     counterGuard,
+     counterDamage: getFinalBossCounterDamage(state, boss),
+-    strength: 2 * ((state.difficultyLevel ?? 3) - 1),
++    strength: 2 * (Number(process.env.LAB_FINALE ?? state.difficultyLevel ?? 3) - 1),
+     prevented:
+       challenge.prevented ?? (matches || state.player.energyCurrent >= 1),
+   };
+diff --git a/src/game/engine/merchant.ts b/src/game/engine/merchant.ts
+--- a/src/game/engine/merchant.ts
++++ b/src/game/engine/merchant.ts
+@@ -58,6 +58,7 @@ function scaleShopPrice(price: number): number {
+ }
+ 
+ function getDifficultyShopPriceMultiplier(difficultyLevel: number): number {
++  difficultyLevel = Number(process.env.LAB_ECO ?? difficultyLevel);
+   if (difficultyLevel >= 5) return 1.3;
+   if (difficultyLevel >= 4) return 1.25;
+   return 1;
+diff --git a/src/game/engine/run.ts b/src/game/engine/run.ts
+--- a/src/game/engine/run.ts
++++ b/src/game/engine/run.ts
+@@ -172,6 +172,7 @@ function getEncounterProgressBand(room: number): number {
+ }
+ 
+ function getEncounterDifficultyBudgetBonus(difficultyLevel: number): number {
++  difficultyLevel = Number(process.env.LAB_GROUPES ?? difficultyLevel);
+   const clampedDifficulty = Math.min(
+     5,
+     Math.max(0, Math.floor(difficultyLevel))

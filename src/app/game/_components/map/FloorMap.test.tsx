@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { RoomNode } from "@/game/schemas/run-state";
-import { FloorMap } from "./FloorMap";
+import { FloorMap, getMapLayout } from "./FloorMap";
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
@@ -101,5 +101,49 @@ describe("FloorMap auto-scroll", () => {
       inline: "center",
       behavior: "auto",
     });
+  });
+});
+
+describe("FloorMap readability", () => {
+  it.each([320, 360, 390, 430])("fits its five lanes in %i px", (width) => {
+    const layout = getMapLayout(width, 780);
+    const used =
+      4 * layout.laneWidth +
+      layout.nodeSize +
+      2 * (layout.paddingX + layout.frame);
+    expect(used).toBeLessThanOrEqual(width);
+    expect(layout.nodeSize).toBeGreaterThanOrEqual(44);
+  });
+
+  it("separates visited, open, later and closed rooms", () => {
+    const room = (
+      id: string,
+      index: number,
+      lane: number,
+      next: string[],
+      completed = false
+    ): RoomNode => ({
+      index,
+      type: "COMBAT",
+      completed,
+      isElite: false,
+      nodeId: id,
+      lane,
+      nextNodeIds: next,
+    });
+    const { container } = renderMap(
+      [
+        [room("a", 0, 1, ["c"], true), room("b", 0, 3, ["d"])],
+        [room("c", 1, 1, ["e"]), room("d", 1, 3, ["f"])],
+        [room("e", 2, 1, []), room("f", 2, 3, [])],
+      ],
+      1
+    );
+    const states = [...container.querySelectorAll("[data-room-state]")].map(
+      (node) => node.getAttribute("data-room-state")
+    );
+    expect(states.sort()).toEqual(
+      ["visited", "closed", "open", "closed", "later", "closed"].sort()
+    );
   });
 });

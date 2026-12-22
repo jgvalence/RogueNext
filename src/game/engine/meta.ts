@@ -1,5 +1,5 @@
 import type { BiomeType, BiomeResource } from "../schemas/enums";
-import type { ComputedMetaBonuses, MetaBonus } from "../schemas/meta";
+import type { ComputedMetaBonuses, Histoire, MetaBonus } from "../schemas/meta";
 import { DEFAULT_META_BONUSES } from "../schemas/meta";
 import type { CombatState } from "../schemas/combat-state";
 import { histoireDefinitions } from "../data/histoires";
@@ -94,6 +94,34 @@ export function computeMetaBonuses(
 
   result.unlockedPowerSlots = Array.from(unlockedSlots).sort((a, b) => a - b);
   return result;
+}
+
+/**
+ * What a story would really add to the player's bonuses, once the caps of
+ * `computeMetaBonuses` are applied. `null` when it would add nothing.
+ */
+export function getStoryBonusGain(
+  unlockedStoryIds: string[],
+  histoire: Histoire
+): MetaBonus | null {
+  const before = computeMetaBonuses(unlockedStoryIds);
+  const after = computeMetaBonuses([...unlockedStoryIds, histoire.id]);
+  if (JSON.stringify(before) === JSON.stringify(after)) return null;
+  const key = histoire.bonus.type
+    .toLowerCase()
+    .replace(/_([a-z])/g, (_, letter: string) =>
+      letter.toUpperCase()
+    ) as keyof ComputedMetaBonuses;
+  const previous = before[key];
+  const next = after[key];
+  if (
+    !("value" in histoire.bonus) ||
+    typeof previous !== "number" ||
+    typeof next !== "number"
+  ) {
+    return histoire.bonus;
+  }
+  return { ...histoire.bonus, value: next - previous } as MetaBonus;
 }
 
 function applyBonusToComputed(

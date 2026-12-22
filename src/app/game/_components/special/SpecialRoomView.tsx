@@ -12,16 +12,22 @@ import type { RunState } from "@/game/schemas/run-state";
 import {
   createGuaranteedRelicEvent,
   getHealRoomBloodPurgeHpCost,
+  getHpAfterHealRoom,
   pickSpecialRoomTypeWithDifficulty,
   pickEvent,
   pickGuaranteedEventRelicId,
   isEventChoiceAvailable,
+  type EventChoice,
   type GameEvent,
 } from "@/game/engine/run";
+import {
+  getEventChoiceBlock,
+  previewEventChoice,
+  type EventChoicePreview,
+} from "@/game/engine/event-choice-preview";
 import { buildArchetypeEventCardChoices } from "@/game/engine/archetype-offers";
 import { relicDefinitions, type RelicDefinitionData } from "@/game/data/relics";
 import { weightedSampleByRarity } from "@/game/engine/loot";
-import { GAME_CONSTANTS } from "@/game/constants";
 import { cn } from "@/lib/utils/cn";
 import { CardActionModal } from "../shared/CardActionModal";
 import {
@@ -31,6 +37,10 @@ import {
 import { CardPickerModal } from "../shared/CardPickerModal";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
+import {
+  localizeCardDescription,
+  localizeCardName,
+} from "@/lib/i18n/card-text";
 import {
   localizeRelicDescription,
   localizeRelicName,
@@ -99,7 +109,15 @@ export function SpecialRoomView({
   );
 
   if (runState?.pendingEventPurge) {
-    return <CardPickerModal title={t("special.eventPurgeAction")} subtitle={t("shop.purgePickerSubtitle")} cards={deck} cardDefs={cardDefs} onPick={onPurgeCard} />;
+    return (
+      <CardPickerModal
+        title={t("special.eventPurgeAction")}
+        subtitle={t("shop.purgePickerSubtitle")}
+        cards={deck}
+        cardDefs={cardDefs}
+        onPick={onPurgeCard}
+      />
+    );
   }
 
   switch (roomType) {
@@ -108,6 +126,7 @@ export function SpecialRoomView({
         <HealRoom
           playerCurrentHp={playerCurrentHp}
           playerMaxHp={playerMaxHp}
+          relicIds={runState?.relicIds ?? []}
           deck={deck}
           cardDefs={cardDefs}
           onHeal={onHeal}
@@ -207,21 +226,113 @@ function RoomTitle({
 
 type RoomSceneKind = "heal" | "upgrade" | "bazaar" | "event";
 
-const ROOM_SCENES = { heal: "rest", upgrade: "forge", bazaar: "forbidden_vault", event: "mysterious_tome" };
-function RoomBackdrop({ kind, eventId }: { kind: RoomSceneKind; eventId?: string }) {
-  return <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-    <RoomArtwork scene={eventId ?? ROOM_SCENES[kind]} background className="absolute inset-x-0 top-0 block h-[70vh] opacity-40" />
-    <div className="absolute inset-0 bg-gradient-to-b from-slate-950/30 via-slate-950/85 to-slate-950" />
-  </div>;
+const ROOM_SCENES = {
+  heal: "rest",
+  upgrade: "forge",
+  bazaar: "forbidden_vault",
+  event: "mysterious_tome",
+};
+function RoomBackdrop({
+  kind,
+  eventId,
+}: {
+  kind: RoomSceneKind;
+  eventId?: string;
+}) {
+  return (
+    <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+      <RoomArtwork
+        scene={eventId ?? ROOM_SCENES[kind]}
+        background
+        className="absolute inset-x-0 top-0 block h-[70vh] opacity-40"
+      />
+      <div className="absolute inset-0 bg-gradient-to-b from-slate-950/30 via-slate-950/85 to-slate-950" />
+    </div>
+  );
 }
 
-function RoomEmblem({ kind, eventId }: { kind: RoomSceneKind; eventId?: string }) {
-  return <RoomArtwork scene={eventId ?? ROOM_SCENES[kind]} className="room-encounter-art block h-[clamp(180px,32vh,360px)] w-full max-w-3xl overflow-hidden rounded-2xl border border-amber-300/25 shadow-[0_18px_60px_#0008]" />;
+function RoomEmblem({
+  kind,
+  eventId,
+}: {
+  kind: RoomSceneKind;
+  eventId?: string;
+}) {
+  return (
+    <RoomArtwork
+      scene={eventId ?? ROOM_SCENES[kind]}
+      className="room-encounter-art block h-[clamp(180px,32vh,360px)] w-full max-w-3xl overflow-hidden rounded-2xl border border-amber-300/25 shadow-[0_18px_60px_#0008]"
+    />
+  );
+}
+
+/** One tappable card: the price and the result are inside what is pressed. */
+function RestChoice({
+  tone,
+  title,
+  before,
+  after,
+  max,
+  detail,
+  note,
+  disabled = false,
+  onClick,
+}: {
+  tone: "heal" | "blood";
+  title: string;
+  before: number;
+  after: number | null;
+  max: number;
+  detail?: string;
+  note: string | null;
+  disabled?: boolean;
+  onClick: () => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <RogueButton
+      type="text"
+      disabled={disabled}
+      onClick={onClick}
+      className={cn(
+        "!flex !h-auto !min-h-28 !flex-col !items-start !justify-start !gap-2 !whitespace-normal !rounded-2xl !border !bg-slate-950/80 !px-5 !py-4 !text-left",
+        tone === "heal"
+          ? "!border-emerald-300/40 hover:!border-emerald-300/75"
+          : "!border-rose-300/40 hover:!border-rose-300/75",
+        disabled && "!cursor-not-allowed"
+      )}
+    >
+      <span
+        className={cn(
+          cinzel.className,
+          "text-base font-semibold uppercase tracking-[0.08em]",
+          tone === "heal" ? "text-emerald-100" : "text-rose-100"
+        )}
+      >
+        {title}
+      </span>
+      {after !== null && (
+        <span className="text-base font-bold tabular-nums text-amber-100">
+          {t("layout.hp")} {before} → {after}
+          <span className="font-normal text-amber-100/60"> / {max}</span>
+        </span>
+      )}
+      {detail && (
+        <span className="text-[13px] font-normal leading-relaxed text-amber-100/80">
+          {detail}
+        </span>
+      )}
+      {note && (
+        <span className="text-sm font-semibold text-amber-200">{note}</span>
+      )}
+    </RogueButton>
+  );
 }
 
 function HealRoom({
   playerCurrentHp,
   playerMaxHp,
+  relicIds,
   deck,
   cardDefs,
   onHeal,
@@ -229,14 +340,14 @@ function HealRoom({
 }: {
   playerCurrentHp: number;
   playerMaxHp: number;
+  relicIds: string[];
   deck: CardInstance[];
   cardDefs: Map<string, CardDefinition>;
   onHeal: () => void;
   onBloodPurge: (cardInstanceId: string) => void;
 }) {
   const { t } = useTranslation();
-  const healAmount = Math.floor(playerMaxHp * GAME_CONSTANTS.HEAL_ROOM_PERCENT);
-  const newHp = Math.min(playerMaxHp, playerCurrentHp + healAmount);
+  const newHp = getHpAfterHealRoom({ playerCurrentHp, playerMaxHp, relicIds });
   const bloodPurgeHpCost = getHealRoomBloodPurgeHpCost({ playerMaxHp });
   const hpAfterBloodPurge = playerCurrentHp - bloodPurgeHpCost;
   const [showBloodPurgePicker, setShowBloodPurgePicker] = useState(false);
@@ -258,71 +369,44 @@ function HealRoom({
       <p className="max-w-md text-center text-sm italic leading-relaxed text-amber-200/60">
         {t("special.healDesc")}
       </p>
-      <p className="max-w-md text-center text-xs leading-relaxed text-amber-100/45">
+      <p className="max-w-md text-center text-sm leading-relaxed text-amber-100/75">
         {t("special.healChoiceHint")}
       </p>
 
-      {/* HP preview */}
-      <div className="flex items-center gap-3 rounded border border-amber-500/20 bg-amber-950/20 px-6 py-3 text-sm">
-        <span className="text-amber-100/50">{playerCurrentHp}</span>
-        <span className="text-amber-400/40">→</span>
-        <span className="font-semibold text-amber-300">{newHp}</span>
-        <span className="text-amber-100/30">/ {playerMaxHp}</span>
-      </div>
-
-      <div className="flex items-center gap-3 rounded border border-rose-500/20 bg-rose-950/20 px-6 py-3 text-sm">
-        <span className="text-rose-100/55">{playerCurrentHp}</span>
-        <span className="text-rose-400/40">→</span>
-        <span
-          className={cn(
-            "font-semibold",
-            canBloodPurge ? "text-rose-300" : "text-rose-200/35"
-          )}
-        >
-          {canBloodPurge ? hpAfterBloodPurge : "X"}
-        </span>
-        <span className="text-rose-100/30">/ {playerMaxHp}</span>
-        <span className="text-rose-200/55">
-          {t("shop.priceHp", { price: bloodPurgeHpCost })}
-        </span>
-      </div>
-
-      <div className="mt-2 flex flex-wrap items-center justify-center gap-4">
-        <RogueButton
+      <div className="grid w-full max-w-2xl gap-3 sm:grid-cols-2">
+        <RestChoice
+          tone="heal"
+          title={t("special.healAction")}
+          before={playerCurrentHp}
+          after={newHp}
+          max={playerMaxHp}
+          note={
+            newHp === playerCurrentHp ? t("shop.unavailable.fullHealth") : null
+          }
           onClick={onHeal}
-          type="text"
-          className={cn(
-            cinzel.className,
-            "!group !flex !h-auto !items-center !gap-3 !py-[0.42rem] !uppercase",
-            "!text-[1.1rem] !font-semibold !tracking-[0.16em] !text-amber-100",
-            "!outline-none !transition-all !duration-150"
-          )}
-        >
-          <span className="inline-block h-[1.5px] w-8 shrink-0 rounded-full bg-gradient-to-r from-amber-400 to-amber-300/0 opacity-90" />
-          {t("special.healAction")}
-        </RogueButton>
-
-        <RogueButton
-          onClick={() => setShowBloodPurgePicker(true)}
-          disabled={!canBloodPurge}
-          type="text"
-          className={cn(
-            cinzel.className,
-            "!group !flex !h-auto !items-center !gap-3 !py-[0.42rem] !uppercase",
-            "!text-[1.05rem] !font-semibold !tracking-[0.16em] !outline-none !transition-all !duration-150",
+        />
+        <RestChoice
+          tone="blood"
+          title={t("shop.itemName.bloodPurge")}
+          before={playerCurrentHp}
+          after={canBloodPurge ? hpAfterBloodPurge : null}
+          max={playerMaxHp}
+          detail={t("shop.itemDescription.bloodPurge", {
+            amount: bloodPurgeHpCost,
+          })}
+          note={
             canBloodPurge
-              ? "!text-rose-200"
-              : "!cursor-not-allowed !text-rose-100/25"
-          )}
-        >
-          <span className="inline-block h-[1.5px] w-8 shrink-0 rounded-full bg-gradient-to-r from-rose-400 to-rose-300/0 opacity-90" />
-          {t("shop.itemName.bloodPurge")}
-        </RogueButton>
+              ? null
+              : t(
+                  hasPurgeableCard
+                    ? "shop.unavailable.hp"
+                    : "shop.unavailable.deck"
+                )
+          }
+          disabled={!canBloodPurge}
+          onClick={() => setShowBloodPurgePicker(true)}
+        />
       </div>
-
-      {hasPurgeableCard && !canBloodPurge && (
-        <p className="text-xs text-rose-300/75">{t("shop.requiresMoreHp")}</p>
-      )}
 
       <Divider dim />
       {showBloodPurgePicker && (
@@ -629,7 +713,9 @@ function RelicBazaarRoom({
                     rarityStyle?.badge ?? "text-gray-400/70"
                   )}
                 >
-                  {relic.rarity}
+                  {t(`gameCard.rarity.${relic.rarity}`, {
+                    defaultValue: relic.rarity,
+                  })}
                 </p>
                 <p
                   className={cn(
@@ -699,7 +785,9 @@ function RelicBazaarRoom({
                     rarityStyle?.badge ?? "text-gray-400/70"
                   )}
                 >
-                  {relic.rarity}
+                  {t(`gameCard.rarity.${relic.rarity}`, {
+                    defaultValue: relic.rarity,
+                  })}
                 </p>
                 <p
                   className={cn(
@@ -779,125 +867,102 @@ const RARITY_STYLES: Record<string, { badge: string; border: string }> = {
 };
 
 type ChoiceSignal = {
-  kind: "cost" | "gain" | "risk" | "action";
+  kind: "cost" | "gain" | "action";
   text: string;
 };
 
-function buildChoiceSignals(
-  choice: GameEvent["choices"][number],
-  localizedDescription: string,
+/** The sign is an icon: read it aloud as "cost" or "gain". */
+function ChoiceSignalText({ signal }: { signal: ChoiceSignal }) {
+  const { t } = useTranslation();
+  return (
+    <>
+      <span aria-hidden="true">{CHOICE_SIGNAL_ICONS[signal.kind]} </span>
+      {signal.kind !== "action" && (
+        <span className="sr-only">
+          {t(`special.choiceSignals.${signal.kind}Label`)}{" "}
+        </span>
+      )}
+      {signal.text}
+    </>
+  );
+}
+
+/** What a choice really does to this run, never guessed from its text. */
+export function buildChoiceSignals(
+  choice: EventChoice,
+  preview: EventChoicePreview,
+  cardDefs: Map<string, CardDefinition>,
+  offeredCardCount: number,
   t: TFunction
 ): ChoiceSignal[] {
   const signals: ChoiceSignal[] = [];
-  if ((choice.goldCost ?? 0) > 0) {
+  const add = (
+    kind: ChoiceSignal["kind"],
+    key: string,
+    values?: Record<string, number>
+  ) => signals.push({ kind, text: t(`special.choiceSignals.${key}`, values) });
+
+  if (preview.gold < 0) add("cost", "goldCost", { amount: -preview.gold });
+  if (preview.hp < 0) {
+    const amount = -preview.hp;
+    if (preview.hpAfter === null) add("cost", "hpCostOnly", { amount });
+    else add("cost", "hpCost", { amount, left: preview.hpAfter });
+  }
+  for (const { definitionId, count } of preview.addedCards) {
+    const def = cardDefs.get(definitionId);
+    const name = def ? localizeCardName(def, t) : definitionId;
     signals.push({
-      kind: "cost",
-      text: t("special.choiceSignals.goldCost", {
-        amount: choice.goldCost,
-      }),
+      kind: def && !isClogCard(def) ? "gain" : "cost",
+      text: count > 1 ? `${name} ×${count}` : name,
     });
   }
-  const hpLoss = localizedDescription.match(
-    /(?:perd(?:ez|re)|sacrifi(?:ez|e)|lose|sacrifice)\D{0,12}(\d+)\s*(?:pv|hp)/i
-  )?.[1];
-  if (hpLoss) {
-    signals.push({
-      kind: "cost",
-      text: t("special.choiceSignals.hpCost", { amount: hpLoss }),
-    });
-  }
-  const hpGain = localizedDescription.match(
-    /(?:gagn(?:ez|e)|soign(?:ez|e)|gain|heal|restore)\D{0,12}(\d+)\s*(?:pv|hp)/i
-  )?.[1];
-  if (hpGain) {
-    signals.push({
-      kind: "gain",
-      text: t("special.choiceSignals.hpGain", { amount: hpGain }),
-    });
-  }
-  const goldGain = localizedDescription.match(
-    /(?:gagn(?:ez|e)|recev(?:ez|e)|obten(?:ez|ez)|gain|receive|get)\D{0,12}(\d+)\s*(?:or|gold)/i
-  )?.[1];
-  if (goldGain) {
-    signals.push({
-      kind: "gain",
-      text: t("special.choiceSignals.goldGain", { amount: goldGain }),
-    });
-  }
-  if (choice.requiresPurge) {
-    signals.push({
-      kind: "action",
-      text: t("special.choiceSignals.removeCard"),
-    });
-  }
-  if (choice.rewardArchetypeTag || choice.rewardAllCards) {
-    signals.push({
-      kind: "gain",
-      text: t("special.choiceSignals.chooseCard"),
-    });
-  }
-  if (choice.requiresRelicChoice) {
-    signals.push({
-      kind: "gain",
-      text: t("special.choiceSignals.chooseRelic"),
-    });
-  }
-  if (
-    !choice.requiresRelicChoice &&
-    /(?:gagn(?:ez|e)|recev(?:ez|e)|obten(?:ez|ez)|gain|receive|get).{0,24}(?:relique|relic)/i.test(
-      localizedDescription
-    )
-  ) {
-    signals.push({
-      kind: "gain",
-      text: t("special.choiceSignals.relic"),
-    });
-  }
-  if (
-    /(?:malediction|malédiction|curse)/i.test(localizedDescription) &&
-    /(?:ajout|recev|gain|add)/i.test(localizedDescription)
-  ) {
-    signals.push({
-      kind: "cost",
-      text: t("special.choiceSignals.curse"),
-    });
-  }
-  if (
-    /(?:risque|inconnu|aleatoire|hasard|chance|risk|unknown|random)/i.test(
-      localizedDescription
-    )
-  ) {
-    signals.push({
-      kind: "risk",
-      text: t("special.choiceSignals.risk"),
-    });
-  }
+  if (preview.maxHp > 0) add("gain", "maxHpGain", { amount: preview.maxHp });
+  // New maximum HP come filled: do not announce the same points twice.
+  const healed = preview.hp - Math.max(0, preview.maxHp);
+  if (healed > 0) add("gain", "hpGain", { amount: healed });
+  if (preview.gold > 0) add("gain", "goldGain", { amount: preview.gold });
+  if (preview.allies > 0) add("gain", "ally");
+  if (choice.requiresPurge) add("action", "removeCard");
+  if (offeredCardCount > 0)
+    add("gain", "chooseCard", { count: offeredCardCount });
+  if (choice.requiresRelicChoice) add("gain", "chooseRelic");
+  else if (preview.relics > 0) add("gain", "relic");
   // The badge already supplies the sign; avoid displaying "− -15 PV".
-  return signals.map(signal => ({ ...signal, text: signal.text.replace(/^[+−-]\s*(?=\d)/, "") }));
+  return signals.map((signal) => ({
+    ...signal,
+    text: signal.text.replace(/^[+−-]\s*(?=\d)/, ""),
+  }));
+}
+
+function isClogCard(def: CardDefinition): boolean {
+  return def.type === "CURSE" || def.type === "STATUS";
 }
 
 const CHOICE_SIGNAL_STYLES: Record<ChoiceSignal["kind"], string> = {
   cost: "border-rose-400/30 bg-rose-500/10 text-rose-200",
   gain: "border-emerald-400/30 bg-emerald-500/10 text-emerald-200",
-  risk: "border-fuchsia-400/30 bg-fuchsia-500/10 text-fuchsia-200",
   action: "border-sky-400/30 bg-sky-500/10 text-sky-200",
 };
 
 const CHOICE_SIGNAL_ICONS: Record<ChoiceSignal["kind"], string> = {
   cost: "−",
   gain: "+",
-  risk: "?",
   action: "→",
 };
 
 function EventChoiceButton({
   choice,
+  signals,
+  addedCards,
   index,
   isUnavailable,
   unavailableReason,
   onChoose,
 }: {
-  choice: GameEvent["choices"][number];
+  choice: EventChoice;
+  signals: ChoiceSignal[];
+  /** Unwanted cards joining the deck: their effect is spelled out here. */
+  addedCards: CardDefinition[];
   index: number;
   isUnavailable: boolean;
   unavailableReason: string;
@@ -905,7 +970,6 @@ function EventChoiceButton({
 }) {
   const { t } = useTranslation();
   const localizedDescription = t(choice.description);
-  const signals = buildChoiceSignals(choice, localizedDescription, t);
 
   return (
     <RogueButton
@@ -913,7 +977,7 @@ function EventChoiceButton({
       onClick={() => onChoose(index)}
       type="text"
       className={cn(
-        "!group !flex !h-auto !flex-col !items-start !gap-2 !rounded-xl !border !border-amber-500/15",
+        "!group !flex !h-auto !flex-col !items-start !gap-2 !whitespace-normal !rounded-xl !border !border-amber-500/30",
         "!bg-gradient-to-r !from-amber-950/20 !to-slate-950/55 !px-5 !py-4 !text-left",
         "!shadow-[0_12px_28px_rgba(0,0,0,0.18)] !transition-all !duration-150",
         isUnavailable
@@ -921,16 +985,13 @@ function EventChoiceButton({
           : "hover:!-translate-y-0.5 hover:!border-amber-500/40 hover:!from-amber-950/40"
       )}
     >
-      <span className="flex items-center gap-3">
-        <span className="inline-block h-[1.5px] w-0 shrink-0 rounded-full bg-gradient-to-r from-amber-400 to-amber-300/0 opacity-0 transition-all duration-200 group-hover:w-4 group-hover:opacity-70" />
-        <span
-          className={cn(
-            cinzel.className,
-            "text-sm font-semibold uppercase tracking-[0.1em] text-amber-100"
-          )}
-        >
-          {t(choice.label)}
-        </span>
+      <span
+        className={cn(
+          cinzel.className,
+          "text-sm font-semibold uppercase tracking-[0.1em] text-amber-100 [overflow-wrap:anywhere]"
+        )}
+      >
+        {t(choice.label)}
       </span>
       {signals.length > 0 && (
         <span className="flex flex-wrap gap-1.5">
@@ -938,22 +999,32 @@ function EventChoiceButton({
             <span
               key={`${signal.kind}-${signalIndex}`}
               className={cn(
-                "rounded-full border px-2 py-0.5 text-[9px] font-black uppercase tracking-[0.1em]",
+                "rounded-full border px-2 py-0.5 text-[11px] font-bold tracking-[0.02em]",
                 CHOICE_SIGNAL_STYLES[signal.kind]
               )}
             >
-              <span aria-hidden="true">
-                {CHOICE_SIGNAL_ICONS[signal.kind]}{" "}
-              </span>
-              {signal.text}
+              <ChoiceSignalText signal={signal} />
             </span>
           ))}
         </span>
       )}
-      <span className="text-xs leading-relaxed text-amber-100/55">
+      <span className="text-[13px] font-normal leading-relaxed text-amber-100/80">
         {localizedDescription}
       </span>
-      {isUnavailable && <span className="text-sm font-semibold text-amber-200">{unavailableReason}</span>}
+      {addedCards.map((card) => (
+        <span
+          key={card.id}
+          className="text-xs font-normal leading-relaxed text-rose-100/80"
+        >
+          <strong>{localizeCardName(card, t)}</strong>{" "}
+          {localizeCardDescription(card, t)}
+        </span>
+      ))}
+      {isUnavailable && (
+        <span className="text-sm font-semibold text-amber-200">
+          {unavailableReason}
+        </span>
+      )}
     </RogueButton>
   );
 }
@@ -1007,6 +1078,8 @@ export function EventRoom({
   }, [event.id, runState]);
 
   const [chosenIndex, setChosenIndex] = useState<number | null>(null);
+  // Kept from before the choice: the run already carries its effects after it.
+  const [outcomeSignals, setOutcomeSignals] = useState<ChoiceSignal[]>([]);
   const choiceCommitted = useRef(false);
   const [showPurgePicker, setShowPurgePicker] = useState(false);
   const [pendingArchetypeChoiceIndex, setPendingArchetypeChoiceIndex] =
@@ -1095,7 +1168,7 @@ export function EventRoom({
     choiceCommitted.current = true;
     onEventChoice(event, choiceIndex);
     playSound("BUTTON_CLICK", 0.45);
-    setChosenIndex(choiceIndex);
+    showOutcome(choiceIndex);
   };
 
   const handleContinue = () => {
@@ -1111,32 +1184,46 @@ export function EventRoom({
     pendingArchetypeChoiceIndex !== null
       ? (archetypeRewardChoicesByIndex.get(pendingArchetypeChoiceIndex) ?? [])
       : [];
-  const displayedChoices = event.choices.map((choice, index) => ({
-    choice,
-    index,
-    unavailableReason: (choice.goldCost ?? 0) > gold
-      ? t("shop.unavailable.gold")
-      : choice.requiresPurge && deck.length <= 1
-        ? t("shop.unavailable.deck")
-        : t("special.choiceUnavailable"),
-    isUnavailable:
-      !runState ||
-      !isEventChoiceAvailable(runState, choice) ||
-      (Boolean(choice.rewardArchetypeTag) &&
-        (archetypeRewardChoicesByIndex.get(index)?.length ?? 0) === 0) ||
-      (Boolean(choice.rewardAllCards) &&
-        (archetypeRewardChoicesByIndex.get(index)?.length ?? 0) === 0) ||
-      (Boolean(choice.requiresRelicChoice) &&
-        availableRelicsForPick.length === 0),
-  }));
+  const displayedChoices = event.choices.map((choice, index) => {
+    const preview = runState ? previewEventChoice(runState, choice) : null;
+    const block = runState ? getEventChoiceBlock(runState, choice) : "other";
+    return {
+      choice,
+      index,
+      signals: preview
+        ? buildChoiceSignals(
+            choice,
+            preview,
+            cardDefs,
+            archetypeRewardChoicesByIndex.get(index)?.length ?? 0,
+            t
+          )
+        : [],
+      addedCards: (preview?.addedCards ?? [])
+        .map(({ definitionId }) => cardDefs.get(definitionId))
+        .filter((def): def is CardDefinition => !!def && isClogCard(def)),
+      unavailableReason:
+        block && block !== "other"
+          ? t(`shop.unavailable.${block}`)
+          : t("special.choiceUnavailable"),
+      isUnavailable:
+        block !== null ||
+        (Boolean(choice.rewardArchetypeTag) &&
+          (archetypeRewardChoicesByIndex.get(index)?.length ?? 0) === 0) ||
+        (Boolean(choice.rewardAllCards) &&
+          (archetypeRewardChoicesByIndex.get(index)?.length ?? 0) === 0) ||
+        (Boolean(choice.requiresRelicChoice) &&
+          availableRelicsForPick.length === 0),
+    };
+  });
+  const showOutcome = (choiceIndex: number) => {
+    setOutcomeSignals(displayedChoices[choiceIndex]?.signals ?? []);
+    setChosenIndex(choiceIndex);
+  };
 
   // ── Phase OUTCOME ─────────────────────────────────────────────────────────
   if (chosenIndex !== null) {
     const choice = event.choices[chosenIndex];
-    const localizedChoiceDescription = choice ? t(choice.description) : "";
-    const outcomeSignals = choice
-      ? buildChoiceSignals(choice, localizedChoiceDescription, t)
-      : [];
     return (
       <div
         className="relative isolate flex min-h-full flex-col items-center gap-5 overflow-hidden px-4 py-10"
@@ -1179,14 +1266,11 @@ export function EventRoom({
                 <span
                   key={`${signal.kind}-${signalIndex}`}
                   className={cn(
-                    "rounded-full border px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.1em]",
+                    "rounded-full border px-2.5 py-1 text-xs font-bold tracking-[0.02em]",
                     CHOICE_SIGNAL_STYLES[signal.kind]
                   )}
                 >
-                  <span aria-hidden="true">
-                    {CHOICE_SIGNAL_ICONS[signal.kind]}{" "}
-                  </span>
-                  {signal.text}
+                  <ChoiceSignalText signal={signal} />
                 </span>
               ))}
             </div>
@@ -1250,7 +1334,7 @@ export function EventRoom({
       )}
 
       {event.description && (
-        <p className="max-w-md text-center text-sm text-amber-100/35">
+        <p className="max-w-md text-center text-sm text-amber-100/70">
           {t(event.description)}
         </p>
       )}
@@ -1270,7 +1354,10 @@ export function EventRoom({
               RARITY_STYLES[relicPreview.rarity]?.badge ?? "text-amber-400/50"
             )}
           >
-            {t("special.relicLabel")} — {relicPreview.rarity}
+            {t("special.relicLabel")} —{" "}
+            {t(`gameCard.rarity.${relicPreview.rarity}`, {
+              defaultValue: relicPreview.rarity,
+            })}
           </p>
           <p
             className={cn(
@@ -1290,12 +1377,7 @@ export function EventRoom({
       )}
 
       {/* Stats */}
-      <div
-        className={cn(
-          cinzel.className,
-          "text-[0.55rem] uppercase tracking-[0.35em] text-amber-100/20"
-        )}
-      >
+      <div className="text-sm font-semibold tabular-nums text-amber-100/90">
         {t("special.eventStats", {
           current: playerCurrentHp,
           max: playerMaxHp,
@@ -1305,16 +1387,27 @@ export function EventRoom({
 
       {/* Choices */}
       <div className="flex w-full max-w-md flex-col gap-3">
-        {displayedChoices.map(({ choice, index, isUnavailable, unavailableReason }) => (
-          <EventChoiceButton
-            key={index}
-            choice={choice}
-            index={index}
-            isUnavailable={isUnavailable}
-            unavailableReason={unavailableReason}
-            onChoose={handleChoice}
-          />
-        ))}
+        {displayedChoices.map(
+          ({
+            choice,
+            index,
+            signals,
+            addedCards,
+            isUnavailable,
+            unavailableReason,
+          }) => (
+            <EventChoiceButton
+              key={index}
+              choice={choice}
+              signals={signals}
+              addedCards={addedCards}
+              index={index}
+              isUnavailable={isUnavailable}
+              unavailableReason={unavailableReason}
+              onChoose={handleChoice}
+            />
+          )
+        )}
       </div>
 
       <Divider dim />
@@ -1334,7 +1427,7 @@ export function EventRoom({
             choiceCommitted.current = true;
             onPickCardReward(definitionId);
             onEventChoice(event, pendingArchetypeChoiceIndex);
-            setChosenIndex(pendingArchetypeChoiceIndex);
+            showOutcome(pendingArchetypeChoiceIndex);
             setPendingArchetypeChoiceIndex(null);
           }}
           onCancel={() => setPendingArchetypeChoiceIndex(null)}
@@ -1349,7 +1442,7 @@ export function EventRoom({
             choiceCommitted.current = true;
             onEventRelicPick?.(relicId);
             onEventChoice(event, pendingRelicChoiceIndex);
-            setChosenIndex(pendingRelicChoiceIndex);
+            showOutcome(pendingRelicChoiceIndex);
             setPendingRelicChoiceIndex(null);
           }}
           onCancel={() => setPendingRelicChoiceIndex(null)}

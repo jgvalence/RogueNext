@@ -102,10 +102,23 @@ export function ShopView({
 }: ShopViewProps) {
   const { t } = useTranslation();
   const submittedPurchases = useRef(new Set<string>());
-  const availability = { gold, playerCurrentHp, playerMaxHp, deck, relicIds, allyIds, allySlots, usableItems, usableItemCapacity };
-  const [soldIds, setSoldIds] = useState<Set<string>>(new Set(initialCheckpoint?.soldIds ?? []));
+  const availability = {
+    gold,
+    playerCurrentHp,
+    playerMaxHp,
+    deck,
+    relicIds,
+    allyIds,
+    allySlots,
+    usableItems,
+    usableItemCapacity,
+  };
+  const [soldIds, setSoldIds] = useState<Set<string>>(
+    new Set(initialCheckpoint?.soldIds ?? [])
+  );
   const [autoRestockChargesLeft, setAutoRestockChargesLeft] = useState(
-    initialCheckpoint?.autoRestockChargesLeft ?? getMerchantAutoRestockCharges(relicIds)
+    initialCheckpoint?.autoRestockChargesLeft ??
+      getMerchantAutoRestockCharges(relicIds)
   );
   const [pendingPurgeItemId, setPendingPurgeItemId] = useState<string | null>(
     initialCheckpoint?.pendingPurgeItemId ?? null
@@ -117,7 +130,8 @@ export function ShopView({
 
   const inventorySeed = useMemo(
     () =>
-      initialCheckpoint?.inventory ?? generateShopInventory(
+      initialCheckpoint?.inventory ??
+      generateShopInventory(
         floor,
         [...cardDefs.values()],
         relicIds,
@@ -153,18 +167,36 @@ export function ShopView({
   );
   const [inventory, setInventory] = useState<ShopItem[]>(inventorySeed);
   useEffect(() => {
-    onCheckpointChange?.({inventory, soldIds: [...soldIds], autoRestockChargesLeft, pendingPurgeItemId});
-  }, [inventory, soldIds, autoRestockChargesLeft, pendingPurgeItemId, onCheckpointChange]);
+    onCheckpointChange?.({
+      inventory,
+      soldIds: [...soldIds],
+      autoRestockChargesLeft,
+      pendingPurgeItemId,
+    });
+  }, [
+    inventory,
+    soldIds,
+    autoRestockChargesLeft,
+    pendingPurgeItemId,
+    onCheckpointChange,
+  ]);
   const rerollPrice = getShopRerollPrice(
     floor,
     rerollCount,
-    selectedDifficultyLevel
+    selectedDifficultyLevel,
+    relicIds
   );
   const canReroll = gold >= rerollPrice;
 
   const handleBuy = (item: ShopItem) => {
     const isPurge = isPurgeItem(item);
-    if (pendingPurgeItemId || getShopUnavailableReason(availability, item) || soldIds.has(item.id) || submittedPurchases.current.has(item.id)) return;
+    if (
+      pendingPurgeItemId ||
+      getShopUnavailableReason(availability, item) ||
+      soldIds.has(item.id) ||
+      submittedPurchases.current.has(item.id)
+    )
+      return;
     submittedPurchases.current.add(item.id);
     onBuy(item);
     setMerchantLineKey("purchase");
@@ -236,7 +268,11 @@ export function ShopView({
 
   return (
     <div className="merchant-room relative min-h-full overflow-hidden bg-[radial-gradient(ellipse_at_20%_18%,rgba(180,83,9,0.2),transparent_38%),linear-gradient(180deg,#090b10,#120b08_72%,#050608)] px-4 py-6 sm:px-6 sm:py-10">
-      <RoomArtwork scene="merchant" background className="pointer-events-none absolute inset-0 opacity-35" />
+      <RoomArtwork
+        scene="merchant"
+        background
+        className="pointer-events-none absolute inset-0 opacity-35"
+      />
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-slate-950/20 via-slate-950/50 to-slate-950/95" />
       <div className="pointer-events-none absolute inset-0 opacity-[0.06] [background-image:linear-gradient(rgba(251,191,36,0.28)_1px,transparent_1px),linear-gradient(90deg,rgba(251,191,36,0.28)_1px,transparent_1px)] [background-size:52px_52px]" />
       <div className="relative mx-auto grid w-full max-w-7xl gap-6 lg:grid-cols-[17rem_1fr] lg:items-start">
@@ -247,7 +283,10 @@ export function ShopView({
           <h2 className="mt-2 text-2xl font-black uppercase tracking-[0.08em] text-amber-100">
             {t("shop.title")}
           </h2>
-          <RoomArtwork scene="merchant" className="merchant-painted-portrait mx-auto mt-5 block h-64 w-full overflow-hidden rounded-xl border border-amber-300/25" />
+          <RoomArtwork
+            scene="merchant"
+            className="merchant-painted-portrait mx-auto mt-5 block h-64 w-full overflow-hidden rounded-xl border border-amber-300/25"
+          />
           <div className="relative mt-2 rounded-2xl border border-amber-300/15 bg-black/30 px-4 py-3">
             <span className="absolute -top-3 left-5 text-3xl text-amber-300/30">
               “
@@ -274,14 +313,11 @@ export function ShopView({
             </div>
           </div>
 
-          <div className="relative mt-5 flex min-h-64 flex-wrap items-stretch justify-center gap-4 rounded-2xl border border-amber-950/70 bg-[linear-gradient(180deg,rgba(69,26,3,0.15),rgba(15,8,5,0.72))] px-4 pb-10 pt-5 shadow-[inset_0_-18px_35px_rgba(0,0,0,0.35)]">
+          <div className="shop-stall relative mt-5 flex min-h-64 flex-wrap items-stretch justify-center gap-4 rounded-2xl border border-amber-950/70 bg-[linear-gradient(180deg,rgba(69,26,3,0.15),rgba(15,8,5,0.72))] px-4 pb-10 pt-5 shadow-[inset_0_-18px_35px_rgba(0,0,0,0.35)]">
             {inventory.map((item) => {
               const isSold = soldIds.has(item.id);
               const isMaxHp = item.type === "max_hp";
               const isAlly = item.type === "ally";
-              const canAffordBloodPurge =
-                item.type !== "blood_purge" ||
-                playerCurrentHp > Math.max(0, item.hpCost ?? 0);
               const allyDef = isAlly
                 ? (allyDefinitions.find((a) => a.id === item.allyId) ?? null)
                 : null;
@@ -334,7 +370,11 @@ export function ShopView({
                         ? t("shop.sold")
                         : `${t("visual.buy")} · ${t("shop.priceGold", { price: item.price })}`}
                     </RogueButton>
-                    {!isSold && unavailable && <p className="shop-unavailable">{t(`shop.unavailable.${unavailable}`)}</p>}
+                    {!isSold && unavailable && (
+                      <p className="shop-unavailable">
+                        {t(`shop.unavailable.${unavailable}`)}
+                      </p>
+                    )}
                   </div>
                 );
               }
@@ -463,8 +503,8 @@ export function ShopView({
               const tilePrice = isSold
                 ? t("shop.sold")
                 : item.type === "blood_purge"
-                    ? t("shop.priceHp", { price: item.hpCost ?? 0 })
-                    : t("shop.priceGold", { price: item.price });
+                  ? t("shop.priceHp", { price: item.hpCost ?? 0 })
+                  : t("shop.priceGold", { price: item.price });
 
               return (
                 <button
@@ -475,7 +515,7 @@ export function ShopView({
                     !isSold && canBuyItem ? () => handleBuy(item) : undefined
                   }
                   className={cn(
-                    "group relative flex w-36 flex-col overflow-hidden rounded-xl border bg-slate-950 text-left shadow-md transition-all duration-200",
+                    "shop-tile group relative flex w-36 flex-col items-stretch overflow-hidden rounded-xl border bg-slate-950 text-left shadow-md transition-all duration-200",
                     tileAccent.border,
                     recentlyPurchasedId === item.id &&
                       "scale-105 shadow-[0_0_28px_rgba(251,191,36,0.42)]",
@@ -538,7 +578,11 @@ export function ShopView({
                   </div>
 
                   {/* Price footer */}
-                  {!isSold && unavailable && <p className="shop-unavailable">{t(`shop.unavailable.${unavailable}`)}</p>}
+                  {!isSold && unavailable && (
+                    <p className="shop-unavailable">
+                      {t(`shop.unavailable.${unavailable}`)}
+                    </p>
+                  )}
                   <div className="border-white/8 flex items-center justify-between gap-1 border-t bg-black/25 px-2.5 py-1.5">
                     <span
                       className={cn(
@@ -552,11 +596,6 @@ export function ShopView({
                     >
                       {tilePrice}
                     </span>
-                    {item.type === "blood_purge" && !canAffordBloodPurge && (
-                      <span className="text-[8px] text-fuchsia-300/70">
-                        {t("shop.requiresMoreHp")}
-                      </span>
-                    )}
                   </div>
                 </button>
               );
@@ -576,7 +615,9 @@ export function ShopView({
                 disabled={!canReroll}
                 onClick={handleReroll}
               >
-                {t("shop.reroll", { price: rerollPrice })}
+                {rerollPrice === 0
+                  ? t("shop.rerollFree")
+                  : t("shop.reroll", { price: rerollPrice })}
               </RogueButton>
               {autoRestockChargesLeft > 0 && (
                 <p className="mt-2 text-xs text-amber-300">

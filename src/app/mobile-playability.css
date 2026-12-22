@@ -346,3 +346,18 @@
 @media (pointer: coarse) {
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, select { font-size: 16px !important; }
 }
+
+/* VIS-07: the counter shows several goods side by side on a phone, and the
+   merchant's picture no longer pushes them off the first screen. */
+@media (max-width: 639px) {
+  .merchant-room .merchant-painted-portrait { height: 112px; margin-top: 10px; }
+  .merchant-room .merchant-painted-portrait img { object-position: 50% 4%; }
+  .merchant-room .shop-stall { gap: 10px; padding: 12px 8px 36px; }
+  .merchant-room .shop-tile { width: calc(50% - 5px); }
+}
+/* The HP and gold must not push the menu button off the smallest phones. */
+@media (max-width: 374px) {
+  .game-shell .game-topbar { padding-inline: 6px; gap: 4px; }
+  .game-shell .game-topbar > div { gap: 5px; }
+  .game-shell .game-topbar button { padding-inline: 7px; font-size: 11px; }
+}

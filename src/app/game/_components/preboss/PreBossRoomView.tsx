@@ -18,6 +18,7 @@ import {
   localizeCardName,
   localizeCardType,
 } from "@/lib/i18n/card-text";
+import { getHpAfterHealRoom } from "@/game/engine/run";
 import { RogueButton } from "@/components/ui/rogue";
 import { CardActionModal } from "../shared/CardActionModal";
 
@@ -26,6 +27,7 @@ const cinzel = { className: "font-serif" };
 interface PreBossRoomViewProps {
   playerCurrentHp: number;
   playerMaxHp: number;
+  relicIds: string[];
   deck: CardInstance[];
   cardDefs: Map<string, CardDefinition>;
   onHeal: () => void;
@@ -47,6 +49,7 @@ function Divider({ dim = false }: { dim?: boolean }) {
 export function PreBossRoomView({
   playerCurrentHp,
   playerMaxHp,
+  relicIds,
   deck,
   cardDefs,
   onHeal,
@@ -67,15 +70,28 @@ export function PreBossRoomView({
     );
   }
 
+  const hpAfterHeal = getHpAfterHealRoom({
+    playerCurrentHp,
+    playerMaxHp,
+    relicIds,
+  });
+  const canHeal = hpAfterHeal > playerCurrentHp;
+  const canUpgrade = deck.some((card) => isUpgradable(card, cardDefs));
   const choices = [
     {
       key: "heal",
       icon: "♥",
       title: t("preBoss.healTitle"),
       desc: t("preBoss.healDesc"),
-      signal: t("preBoss.healSignal", {
-        amount: Math.max(0, playerMaxHp - playerCurrentHp),
-      }),
+      signal: canHeal
+        ? t("preBoss.healSignal", {
+            amount: hpAfterHeal - playerCurrentHp,
+            after: hpAfterHeal,
+            max: playerMaxHp,
+          })
+        : t("preBoss.healFull"),
+      // Always open: it is also the way past the guardian.
+      disabled: false,
       tone: "border-emerald-400/25 from-emerald-950/45 hover:!border-emerald-300/55",
       iconTone: "text-emerald-200 border-emerald-300/25 bg-emerald-500/10",
       onClick: onHeal,
@@ -85,7 +101,8 @@ export function PreBossRoomView({
       icon: "✒",
       title: t("preBoss.upgradeTitle"),
       desc: t("preBoss.upgradeDesc"),
-      signal: t("preBoss.upgradeSignal"),
+      signal: t(canUpgrade ? "preBoss.upgradeSignal" : "preBoss.upgradeNone"),
+      disabled: !canUpgrade,
       tone: "border-sky-400/25 from-sky-950/45 hover:!border-sky-300/55",
       iconTone: "text-sky-200 border-sky-300/25 bg-sky-500/10",
       onClick: () => setMode("UPGRADE"),
@@ -96,6 +113,7 @@ export function PreBossRoomView({
       title: t("preBoss.huntTitle"),
       desc: t("preBoss.huntDesc"),
       signal: t("preBoss.huntSignal"),
+      disabled: false,
       tone: "border-rose-400/30 from-rose-950/50 hover:!border-rose-300/60",
       iconTone: "text-rose-200 border-rose-300/30 bg-rose-500/12",
       onClick: onFight,
@@ -137,16 +155,11 @@ export function PreBossRoomView({
         {t("preBoss.flavorText")}
       </p>
 
-      <p className="max-w-md text-center text-sm text-amber-100/35">
+      <p className="max-w-md text-center text-sm text-amber-100/70">
         {t("preBoss.subtitle")}
       </p>
 
-      <div
-        className={cn(
-          cinzel.className,
-          "text-[0.55rem] uppercase tracking-[0.35em] text-amber-100/20"
-        )}
-      >
+      <div className="text-sm font-semibold tabular-nums text-amber-100/90">
         {t("preBoss.hp", { current: playerCurrentHp, max: playerMaxHp })}
       </div>
 
@@ -155,11 +168,13 @@ export function PreBossRoomView({
           <RogueButton
             key={choice.key}
             onClick={choice.onClick}
+            disabled={choice.disabled}
             type="text"
             className={cn(
               "!group !flex !h-auto !min-h-48 !flex-col !items-start !gap-3 !whitespace-normal !rounded-2xl !border",
               "!to-slate-950/92 !bg-gradient-to-b !px-5 !py-5 !text-left !shadow-[0_18px_45px_rgba(0,0,0,0.28)]",
-              "!transition-all !duration-200 hover:!-translate-y-1",
+              "!transition-all !duration-200",
+              choice.disabled ? "!cursor-not-allowed" : "hover:!-translate-y-1",
               choice.tone
             )}
           >
@@ -181,12 +196,12 @@ export function PreBossRoomView({
                 {choice.title}
               </span>
             </div>
-            <p className="break-words pl-0 text-xs italic leading-relaxed text-amber-200/45 [overflow-wrap:anywhere]">
+            <p className="break-words pl-0 text-[13px] font-normal italic leading-relaxed text-amber-200/75 [overflow-wrap:anywhere]">
               {choice.desc}
             </p>
             <span
               className={cn(
-                "mt-auto rounded-full border px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.12em]",
+                "mt-auto rounded-full border px-2.5 py-1 text-xs font-bold tracking-[0.02em]",
                 choice.iconTone
               )}
             >
@@ -198,6 +213,19 @@ export function PreBossRoomView({
 
       <Divider dim />
     </div>
+  );
+}
+
+function isUpgradable(
+  card: CardInstance,
+  cardDefs: Map<string, CardDefinition>
+): boolean {
+  const def = cardDefs.get(card.definitionId);
+  return (
+    !card.upgraded &&
+    def !== undefined &&
+    def.type !== "CURSE" &&
+    def.type !== "STATUS"
   );
 }
 
@@ -233,11 +261,7 @@ function UpgradeSubView({
     setHoverInfo(null);
   }, []);
 
-  const upgradable = deck.filter((c) => {
-    if (c.upgraded) return false;
-    const def = cardDefs.get(c.definitionId);
-    return def ? def.type !== "CURSE" && def.type !== "STATUS" : false;
-  });
+  const upgradable = deck.filter((card) => isUpgradable(card, cardDefs));
 
   return (
     <div className="relative isolate flex min-h-full flex-col items-center gap-5 overflow-hidden px-4 py-10">
@@ -290,13 +314,13 @@ function UpgradeSubView({
               <span className="block w-full whitespace-normal break-words text-xs font-bold leading-tight text-amber-100 [overflow-wrap:anywhere]">
                 {localizeCardName(def, t)}
               </span>
-              <span className="block w-full whitespace-normal break-words text-[10px] leading-tight text-amber-200/40 [overflow-wrap:anywhere]">
+              <span className="block w-full whitespace-normal break-words text-[11px] leading-tight text-amber-200/75 [overflow-wrap:anywhere]">
                 {localizeCardType(def.type, t)} —{" "}
                 {t(`gameCard.rarity.${def.rarity}`, {
                   defaultValue: def.rarity,
                 })}
               </span>
-              <span className="line-clamp-2 block w-full whitespace-normal break-words text-[10px] leading-tight text-amber-100/30 [overflow-wrap:anywhere]">
+              <span className="line-clamp-2 block w-full whitespace-normal break-words text-[11px] leading-tight text-amber-100/75 [overflow-wrap:anywhere]">
                 {localizeCardDescription(def, t)}
               </span>
             </RogueButton>

@@ -234,11 +234,22 @@ export function GameLayout({
           )}
         </div>
 
-        <div className="flex items-center gap-3 [@media(max-height:540px)]:gap-1.5">
-          <div className="hidden items-center gap-1.5 sm:flex [@media(max-height:540px)]:hidden">
-            <span className="text-sm text-red-400">{t("layout.hp")}</span>
+        <div className="flex items-center gap-2 sm:gap-3 [@media(max-height:540px)]:gap-1.5">
+          {/* In combat a phone shows the HP next to the hero. Elsewhere, the
+              route and every purchase depend on them. */}
+          <div
+            className={cn(
+              "items-center gap-1.5",
+              state.combat
+                ? "hidden sm:flex [@media(max-height:540px)]:hidden"
+                : "flex"
+            )}
+          >
+            <span className="text-xs text-red-400 sm:text-sm">
+              {t("layout.hp")}
+            </span>
             <span
-              className={`text-sm font-bold ${
+              className={`text-xs font-bold sm:text-sm ${
                 hpRatio <= 0.3
                   ? "text-red-400"
                   : hpRatio <= 0.6
@@ -251,7 +262,12 @@ export function GameLayout({
             </span>
           </div>
 
-          <div className="flex items-center gap-1.5 [@media(max-height:540px)]:hidden">
+          <div
+            className={cn(
+              "flex items-center gap-1.5",
+              state.combat && "[@media(max-height:540px)]:hidden"
+            )}
+          >
             <span className="text-xs text-amber-400 sm:text-sm">
               {t("layout.gold")}
             </span>

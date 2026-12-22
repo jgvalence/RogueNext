@@ -93,16 +93,14 @@ function getMerchantExtraRelicOfferCount(relicIds: string[]): number {
   return relicIds.includes(FORBIDDEN_CONTRACT_RELIC_ID) ? 1 : 0;
 }
 
-function hasFreeFirstReroll(relicIds: string[]): boolean {
-  return relicIds.includes(FREE_REROLL_RELIC_ID);
-}
-
 export function getShopRerollPrice(
   floor: number,
   rerollCount: number,
-  difficultyLevel = 0
+  difficultyLevel = 0,
+  relicIds: string[] = []
 ): number {
   const safeCount = Math.max(0, Math.floor(rerollCount));
+  if (safeCount === 0 && relicIds.includes(FREE_REROLL_RELIC_ID)) return 0;
   const base = applyDifficultyShopPrice(
     scaleShopPrice(18 + floor * 5),
     difficultyLevel
@@ -115,13 +113,12 @@ export function getShopRerollPrice(
 
 export function buyShopReroll(runState: RunState): RunState | null {
   const rerollCount = Math.max(0, runState.merchantRerollCount ?? 0);
-  const basePrice = getShopRerollPrice(
+  const price = getShopRerollPrice(
     runState.floor,
     rerollCount,
-    runState.selectedDifficultyLevel ?? 0
+    runState.selectedDifficultyLevel ?? 0,
+    runState.relicIds
   );
-  const price =
-    rerollCount === 0 && hasFreeFirstReroll(runState.relicIds) ? 0 : basePrice;
   if (runState.gold < price) return null;
   return {
     ...runState,

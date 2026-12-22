@@ -24,6 +24,7 @@
  *   --no-armor-payoffs   Decline base armor payoff rewards and never play armor damage/thorns card forms
  *   --cards id1,id2     Pre-add card IDs to starting deck (build testing)
  *   --validate-checkpoints Round-trip every room through the persisted state schema
+ *   --routes RULE       random (default) | careful (seeks rest when wounded, elites when healthy)
  *   --biomes RULE       game (default: same offers as the game, Library possible at D1-D5 and
  *                       on floor 2; see simulation-biomes.ts) | legacy (replays series made
  *                       before 2026-12-22, including docs/bilan-2026-12-18)
@@ -73,6 +74,11 @@ import {
   parseBiomeRule,
   type BiomeRule,
 } from "./simulation-biomes";
+import {
+  chooseCarefulRoute,
+  parseRouteRule,
+  type RouteRule,
+} from "./simulation-routes";
 import { computeMetaBonuses } from "../src/game/engine/meta";
 import { matchesCardCharacter } from "../src/game/engine/card-filters";
 import {
@@ -154,6 +160,7 @@ for (let index = 0; index < args.length; index++) {
       "--save-climb",
       "--climb",
       "--biomes",
+      "--routes",
     ].includes(arg) &&
     args[index + 1] &&
     !args[index + 1]!.startsWith("--")
@@ -167,7 +174,13 @@ function getFlagValue(name: string): string | null {
 
 const RAW_BIOME = positionals[2];
 const RAW_META = positionals[4] ?? "none";
-for (const name of ["--without-story", "--save-climb", "--climb", "--biomes"]) {
+for (const name of [
+  "--without-story",
+  "--save-climb",
+  "--climb",
+  "--biomes",
+  "--routes",
+]) {
   if (flags.has(name)) throw new Error(`${name} requires a value`);
 }
 const climbPath = getFlagValue("climb");
@@ -212,6 +225,7 @@ interface SimConfig {
   verbose: boolean;
   extraStartCards: string[];
   biomeRule: BiomeRule;
+  routeRule: RouteRule;
 }
 
 const config: SimConfig = {
@@ -233,6 +247,7 @@ const config: SimConfig = {
     .map((s) => s.trim())
     .filter(Boolean),
   biomeRule: parseBiomeRule(getFlagValue("biomes")),
+  routeRule: parseRouteRule(getFlagValue("routes")),
 };
 
 // ─── Static data (loaded once) ────────────────────────────────────────────────
@@ -773,7 +788,17 @@ function simulateRun(
         continue;
       }
 
-      const choiceIndex = rng.pick(reachable);
+      // Always draw, so both rules start from the same random stream.
+      const randomIndex = rng.pick(reachable);
+      const choiceIndex =
+        config.routeRule === "careful"
+          ? chooseCarefulRoute(
+              run.map,
+              run.currentRoom,
+              reachable,
+              run.playerCurrentHp / run.playerMaxHp
+            )
+          : randomIndex;
       const room = run.map[run.currentRoom]?.[choiceIndex];
       if (!room) break;
 

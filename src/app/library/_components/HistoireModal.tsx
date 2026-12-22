@@ -1,6 +1,6 @@
 "use client";
 
-import { computeMetaBonuses } from "@/game/engine/meta";
+import { getStoryBonusGain } from "@/game/engine/meta";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -10,8 +10,9 @@ import {
   RogueTag,
 } from "@/components/ui/rogue";
 import { BIOME_THEMES, VISUEL_ICONS, TIER_LABELS } from "./constants";
+import { formatBonus } from "./format-bonus";
 import type { SlotState } from "./constants";
-import type { Histoire, MetaBonus, MetaProgress } from "@/game/schemas/meta";
+import type { Histoire, MetaProgress } from "@/game/schemas/meta";
 import { unlockStoryAction } from "@/server/actions/progression";
 import {
   localizeStoryAuthor,
@@ -28,72 +29,6 @@ interface HistoireModalProps {
   onClose: () => void;
   onSelectStory: (story: Histoire) => void;
   onUnlocked: (updatedProgression: MetaProgress) => void;
-}
-
-function formatBonus(
-  bonus: MetaBonus,
-  t: (key: string, options?: Record<string, unknown>) => string
-): string {
-  switch (bonus.type) {
-    case "EXTRA_DRAW":
-      return t("library.bonus.extraDraw", { value: bonus.value });
-    case "EXTRA_ENERGY_MAX":
-      return t("library.bonus.extraEnergyMax", { value: bonus.value });
-    case "EXTRA_INK_MAX":
-      return t("library.bonus.extraInkMax", { value: bonus.value });
-    case "INK_PER_CARD_CHANCE":
-      return t("library.bonus.inkPerCardChance", { value: bonus.value });
-    case "INK_PER_CARD_VALUE":
-      return t("library.bonus.inkPerCardValue", { value: bonus.value });
-    case "STARTING_INK":
-      return t("library.bonus.startingInk", { value: bonus.value });
-    case "STARTING_BLOCK":
-      return t("library.bonus.startingBlock", { value: bonus.value });
-    case "STARTING_STRENGTH":
-      return t("library.bonus.startingStrength", { value: bonus.value });
-    case "STARTING_FOCUS":
-      return t("library.bonus.startingFocus", { value: bonus.value });
-    case "STARTING_REGEN":
-      return t("library.bonus.startingRegen", { value: bonus.value });
-    case "FIRST_HIT_DAMAGE_REDUCTION":
-      return t("library.bonus.firstHitDamageReduction", { value: bonus.value });
-    case "EXTRA_HP":
-      return t("library.bonus.extraHp", { value: bonus.value });
-    case "EXTRA_HAND_AT_START":
-      return t("library.bonus.extraHandAtStart", { value: bonus.value });
-    case "ATTACK_BONUS":
-      return t("library.bonus.attackBonus", { value: bonus.value });
-    case "ALLY_SLOTS":
-      return t("library.bonus.allySlots", { value: bonus.value });
-    case "STARTING_GOLD":
-      return t("library.bonus.startingGold", { value: bonus.value });
-    case "EXTRA_CARD_REWARD_CHOICES":
-      return t("library.bonus.extraCardRewardChoices", { value: bonus.value });
-    case "RELIC_DISCOUNT":
-      return t("library.bonus.relicDiscount", { value: bonus.value });
-    case "LOOT_LUCK":
-      return t("library.bonus.lootLuck", { value: bonus.value });
-    case "UNLOCK_POWER_SLOT":
-      return t("library.bonus.unlockPowerSlot", { slot: bonus.slot });
-    case "HEAL_AFTER_COMBAT":
-      return t("library.bonus.healAfterCombat", { value: bonus.value });
-    case "HEAL_AFTER_ELITE_OR_BOSS":
-      return t("library.bonus.healAfterEliteOrBoss", { value: bonus.value });
-    case "HEAL_AFTER_COMBAT_FLAT":
-      return t("library.bonus.healAfterCombatFlat", { value: bonus.value });
-    case "EXHAUST_KEEP_CHANCE":
-      return t("library.bonus.exhaustKeepChance", { value: bonus.value });
-    case "SURVIVAL_ONCE":
-      return t("library.bonus.survivalOnce");
-    case "FREE_UPGRADE_PER_RUN":
-      return t("library.bonus.freeUpgradePerRun");
-    case "STARTING_UNCOMMON_CARD_CHOICE":
-      return t("library.bonus.startingUncommonCardChoice");
-    case "STARTING_RARE_CARD":
-      return t("library.bonus.startingRareCard");
-    default:
-      return t("library.permanentBonus");
-  }
 }
 
 export function HistoireModal({
@@ -116,29 +51,14 @@ export function HistoireModal({
   const storyAuthor = localizeStoryAuthor(histoire, t);
   const storyDescription = localizeStoryDescription(histoire, t);
   const alreadyOwned = progression.unlockedStoryIds.includes(histoire.id);
-  const before = computeMetaBonuses(progression.unlockedStoryIds);
-  const after = computeMetaBonuses([
-    ...progression.unlockedStoryIds,
-    histoire.id,
-  ]);
-  const key = histoire.bonus.type
-    .toLowerCase()
-    .replace(/_([a-z])/g, (_, letter: string) =>
-      letter.toUpperCase()
-    ) as keyof typeof before;
-  const previousValue = before[key];
-  const nextValue = after[key];
-  const marginalValue =
-    !alreadyOwned &&
-    "value" in histoire.bonus &&
-    typeof previousValue === "number" &&
-    typeof nextValue === "number"
-      ? nextValue - previousValue
-      : null;
-  const effectiveBonus =
-    marginalValue === null
-      ? histoire.bonus
-      : ({ ...histoire.bonus, value: marginalValue } as MetaBonus);
+  const gain = alreadyOwned
+    ? histoire.bonus
+    : getStoryBonusGain(progression.unlockedStoryIds, histoire);
+  const opensAnotherStory = histoires.some(
+    (story) =>
+      story.prerequis.includes(histoire.id) &&
+      !progression.unlockedStoryIds.includes(story.id)
+  );
 
   async function handleUnlock() {
     if (unlocking.current || slotState !== "AVAILABLE") return;
@@ -222,13 +142,14 @@ export function HistoireModal({
             {t("menu.effectiveBonus")}
           </p>
           <p className={`text-sm font-semibold ${theme.accent}`}>
-            {formatBonus(effectiveBonus, t)}
+            {gain ? formatBonus(gain, t) : t("library.noBonusGain")}
           </p>
         </div>
 
-        {marginalValue === 0 && (
+        {!gain && (
           <p className="text-sm text-amber-200">
             {t("library.bonusCapReached")}
+            {opensAnotherStory && ` ${t("library.stillOpensNext")}`}
           </p>
         )}
 

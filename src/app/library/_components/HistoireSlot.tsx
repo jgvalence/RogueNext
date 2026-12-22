@@ -2,15 +2,23 @@
 import { useTranslation } from "react-i18next";
 import { TIER_LABELS } from "./constants";
 import type { SlotState } from "./constants";
-import type { Histoire } from "@/game/schemas/meta";
+import { formatBonus } from "./format-bonus";
+import type { Histoire, MetaBonus } from "@/game/schemas/meta";
 import { localizeStoryTitle } from "@/lib/i18n/stories";
 
 interface HistoireSlotProps {
   histoire: Histoire;
   state: SlotState;
+  /** What restoring it would really add; null once its cap is reached. */
+  gain: MetaBonus | null;
   onClick: (histoire: Histoire) => void;
 }
-export function HistoireSlot({ histoire, state, onClick }: HistoireSlotProps) {
+export function HistoireSlot({
+  histoire,
+  state,
+  gain,
+  onClick,
+}: HistoireSlotProps) {
   const { t } = useTranslation();
   const labels = {
     UNLOCKED: "restoredState",
@@ -37,6 +45,9 @@ export function HistoireSlot({ histoire, state, onClick }: HistoireSlotProps) {
       <strong className="story-tome-title">
         {localizeStoryTitle(histoire, t)}
       </strong>
+      <span className="story-tome-bonus" data-capped={gain ? undefined : ""}>
+        {gain ? formatBonus(gain, t) : t("library.bonusCapShort")}
+      </span>
       <span className="story-tome-state">
         <span aria-hidden="true">{marks[state]} </span>
         {t("menu." + labels[state])}

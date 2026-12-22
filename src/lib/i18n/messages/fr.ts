@@ -230,6 +230,9 @@ export const fr = {
     AFRICAN: "Savanes Africaines",
   },
   library: {
+    bonusCapShort: "Plafond de bonus atteint",
+    noBonusGain: "Aucun bonus supplémentaire",
+    stillOpensNext: "Elle reste utile pour ouvrir l’histoire suivante.",
     bonusCapReached:
       "Le plafond est déjà atteint : cette histoire n’ajoute plus de bonus de ce type.",
     backHome: "Accueil",
@@ -282,17 +285,19 @@ export const fr = {
       startingInk: "Commence le combat avec +{{value}} encre",
       startingBlock: "+{{value}} armure au début du combat",
       startingStrength: "+{{value}} force au début du combat",
-      startingFocus: "+{{value}} focus au début du combat",
+      startingFocus: "+{{value}} Concentration au début du combat",
       startingRegen: "Récupère +{{value}} PV au début du tour",
       firstHitDamageReduction: "Premier coup subi : -{{value}}% dégâts",
       extraHp: "+{{value}} PV max",
-      extraHandAtStart: "+{{value}} cartes en main de départ",
+      extraHandAtStart: "+{{value}} carte en main de départ",
       attackBonus: "+{{value}} dégâts des cartes Attaque",
       allySlots: "+{{value}} emplacement(s) allié",
       startingGold: "+{{value}} or de départ à chaque expédition",
       extraCardRewardChoices: "+{{value}} choix de carte en récompense",
       relicDiscount: "{{value}}% de réduction sur les reliques",
       lootLuck: "+{{value}} qualité du butin",
+      rewardRerolls_one: "+{{count}} relance de récompense par combat",
+      rewardRerolls_other: "+{{count}} relances de récompenses par combat",
       unlockInkPower: "Débloque le pouvoir d'encre {{power}}",
       unlockPowerSlot: "Débloque le pouvoir de rang {{slot}}",
       healAfterCombat: "Récupère {{value}}% des PV max après combat",
@@ -767,6 +772,31 @@ export const fr = {
       SPECIAL_UPGRADE: "Forge des marges",
       PRE_BOSS: "Antichambre",
     },
+    short: {
+      START: "Départ",
+      COMBAT: "Combat",
+      ELITE: "Élite",
+      MERCHANT: "Marchand",
+      EVENT: "Événement",
+      HEAL: "Repos",
+      UPGRADE: "Forge",
+      PRE_BOSS: "Avant le boss",
+      BOSS: "Boss",
+    },
+    purpose: {
+      MERCHANT: "Acheter ou retirer une carte",
+      EVENT: "Une rencontre, un choix à faire",
+      HEAL: "Se soigner ou retirer une carte",
+      HEAL_HP: "PV {{current}} → {{after}} / {{max}}, ou retirer une carte",
+      UPGRADE: "Améliorer une carte",
+      PRE_BOSS: "Se soigner, améliorer une carte ou se battre",
+    },
+    state: {
+      visited: "Visitée",
+      open: "À portée",
+      later: "Plus loin sur ta route",
+      closed: "Hors d’atteinte",
+    },
     bossRoom: "Antre du Boss",
     reward: {
       card: "Carte",
@@ -1031,237 +1061,6 @@ export const fr = {
     eagle_knight_sun_dive: { name: "Plongeon Solaire" },
     eagle_knight_solar_ascent: { name: "Ascension Solaire" },
     eagle_knight_solar_verdict: { name: "Verdict Solaire" },
-  },
-  relics: {
-    ancient_quill: {
-      name: "Plume ancienne",
-      description: "+2 encre max",
-    },
-    energy_crystal: {
-      name: "Cristal d'énergie",
-      description: "+1 énergie par tour",
-    },
-    bookmark: {
-      name: "Marque-page",
-      description: "Piochez 1 carte supplémentaire par tour.",
-    },
-    ink_stamp: {
-      name: "Tampon d'encre",
-      description: "Commencez chaque combat avec 3 encre.",
-    },
-    iron_binding: {
-      name: "Reliure de fer",
-      description:
-        "+1 encre à chaque déclenchement d'un effet d'encre par carte.",
-    },
-    blighted_compass: {
-      name: "Boussole flétrie",
-      description: "+1 pioche par tour, mais commence le combat avec Faible.",
-    },
-    cursed_diacrit: {
-      name: "Diacritique maudit",
-      description:
-        "+1 énergie par tour, mais ajoute 1 malédiction à chaque combat.",
-    },
-    runic_bulwark: {
-      name: "Rempart runique",
-      description: "Commencez chaque combat avec 1 Concentration et 2 Épines.",
-    },
-    eternal_hourglass: {
-      name: "Sablier éternel",
-      description: "Conservez votre énergie non dépensée entre les tours.",
-    },
-    briar_codex: {
-      name: "Codex d'épines",
-      description: "Commencez chaque combat avec 2 Épines.",
-    },
-    warded_ribbon: {
-      name: "Ruban de garde",
-      description: "Commencez chaque combat avec 4 armure et 1 Épine.",
-    },
-    inkwell_reservoir: {
-      name: "Réservoir d'encrier",
-      description: "+1 encre max. Commencez chaque combat avec 1 encre.",
-    },
-    battle_lexicon: {
-      name: "Lexique de bataille",
-      description: "Commencez chaque combat avec +1 Force.",
-    },
-    vital_flask: {
-      name: "Flasque vitale",
-      description: "Récupérez 5 PV après chaque combat.",
-    },
-    menders_charm: {
-      name: "Charme du guérisseur",
-      description: "Augmente de 50 % les soins récupérés après chaque combat.",
-    },
-    menders_inkwell: {
-      name: "Encrier du guérisseur",
-      description:
-        "Chaque fois que vous dépensez de l'encre, récupérez autant de PV.",
-    },
-    echoing_inkstone: {
-      name: "Pierre d'encre résonante",
-      description:
-        "Double les effets des cartes encrées, des cartes à coût d'encre et des effets basés sur votre encre actuelle.",
-    },
-    gilded_ledger: {
-      name: "Registre doré",
-      description: "Augmente de 50 % l'or gagné en récompense de combat.",
-    },
-    plague_carillon: {
-      name: "Carillon pestilentiel",
-      description: "Chaque carte jouée inflige 1 dégât à tous les ennemis.",
-    },
-    phoenix_ash: {
-      name: "Cendre de phénix",
-      description: "Récupérez 2 PV au début de chaque tour.",
-    },
-    ink_spindle: {
-      name: "Fuseau d'encre",
-      description:
-        "À la fin de votre tour, gagnez 1 Concentration si votre main est vide.",
-    },
-    omens_compass: {
-      name: "Boussole des présages",
-      description:
-        "Les récompenses de boss ont plus de chances de proposer une relique de boss supplémentaire.",
-    },
-    lucky_charm: {
-      name: "Porte-bonheur",
-      description:
-        "Améliore la qualité du butin et augmente les chances d'obtenir de meilleures raretés.",
-    },
-    haggler_satchel: {
-      name: "Besace du négociant",
-      description:
-        "Le premier achat chez chaque marchand réapprovisionne tout le stock.",
-    },
-    surgeons_quill: {
-      name: "Plume du chirurgien",
-      description:
-        "Vous pouvez purger jusqu'à 3 fois par visite chez le marchand.",
-    },
-    blood_grimoire: {
-      name: "Grimoire de sang",
-      description:
-        "Gagnez 1 PV max par ennemi normal vaincu, 2 par élite et 5 par boss.",
-    },
-    guardians_seal: {
-      name: "Sceau du gardien",
-      description: "+2 encre max. Commencez chaque combat avec 2 encre.",
-    },
-    archivists_lens: {
-      name: "Lentille de l'archiviste",
-      description:
-        "+2 encre max. Commencez chaque combat avec 2 Concentration.",
-    },
-    wyrm_venom_signet: {
-      name: "Sceau du ver venimeux",
-      description:
-        "Applique 1 Faiblesse à tous les ennemis au début du combat.",
-    },
-    wolf_fang: {
-      name: "Croc de loup",
-      description: "Commencez chaque combat avec 2 Force.",
-    },
-    hels_crown: {
-      name: "Couronne de Hel",
-      description: "Commencez chaque combat avec 2 Force et 4 Épines.",
-    },
-    stone_pendant: {
-      name: "Pendentif de pierre",
-      description: "Commencez chaque combat avec 1 Force et 1 Concentration.",
-    },
-    hydra_scale: {
-      name: "Écaille d'hydre",
-      description: "Commencez chaque combat avec 1 Force et 5 Épines.",
-    },
-    solar_disc: {
-      name: "Disque solaire",
-      description: "+1 énergie max. Commencez chaque combat avec 2 encre.",
-    },
-    eye_of_maat: {
-      name: "Oeil de Maât",
-      description:
-        "+1 énergie max. Commencez chaque combat avec 1 Concentration.",
-    },
-    void_shard: {
-      name: "Éclat du vide",
-      description: "Commencez chaque combat avec 2 Concentration.",
-    },
-    shub_idol: {
-      name: "Idole de Shub",
-      description: "Commencez chaque combat avec 2 Force et 3 encre.",
-    },
-    obsidian_mirror: {
-      name: "Miroir d'obsidienne",
-      description: "Commencez chaque combat avec 3 Force.",
-    },
-    quetzal_feather: {
-      name: "Plume de quetzal",
-      description:
-        "Commencez chaque combat avec 1 Force, 1 Concentration et 1 énergie.",
-    },
-    dagdas_club: {
-      name: "Gourdin de Dagda",
-      description: "Commencez chaque combat avec 6 Épines.",
-    },
-    cernunnos_horn: {
-      name: "Corne de Cernunnos",
-      description: "Commencez chaque combat avec 6 Épines et +1 pioche.",
-    },
-    yaga_skull: {
-      name: "Crâne de Yaga",
-      description: "Commencez chaque combat avec +1 pioche et 3 Épines.",
-    },
-    deathless_bone: {
-      name: "Os de l'immortel",
-      description: "+1 énergie max. Commencez chaque combat avec 10 armure.",
-    },
-    griot_drum: {
-      name: "Tambour du griot",
-      description: "Commencez chaque combat avec 6 armure et 1 Force.",
-    },
-    weavers_thread: {
-      name: "Fil du tisseur",
-      description: "Commencez chaque combat avec +1 pioche et 2 Concentration.",
-    },
-    thorn_mantle: {
-      name: "Manteau d'épines",
-      description: "Gagnez 1 Épine au début de chaque tour.",
-    },
-    spectral_inkwell: {
-      name: "Encrier spectral",
-      description: "Gagnez 1 encre au début de chaque tour.",
-    },
-    fading_grimoire: {
-      name: "Grimoire fané",
-      description: "Gagnez 1 Force au début de chaque tour.",
-    },
-    iron_codex: {
-      name: "Codex de fer",
-      description:
-        "À la fin de votre tour, gagnez 1 armure par carte encore en main.",
-    },
-    resonant_quill: {
-      name: "Plume résonante",
-      description:
-        "À la fin de votre tour, gagnez 1 encre par carte non jouée (max. 3).",
-    },
-    ember_seal: {
-      name: "Sceau de braise",
-      description:
-        "À la fin de votre tour, gagnez 3 armure par énergie non dépensée.",
-    },
-    scholars_stone: {
-      name: "Pierre de l'érudit",
-      description: "Chaque carte Attaque jouée vous donne 1 encre.",
-    },
-    reactive_binding: {
-      name: "Reliure réactive",
-      description: "Chaque carte Compétence jouée vous donne 1 armure.",
-    },
   },
   usableItems: {
     potion_damage: {
@@ -2494,11 +2293,13 @@ export const fr = {
     upgradeDesc:
       "Un établi chargé d'outils d'enlumineur. Parfaire une carte avant l'épreuve finale.",
     upgradeHint: "Survole une carte pour voir l'amélioration",
+    upgradeNone: "Aucune carte à améliorer",
+    healFull: "PV déjà au maximum : passer sans gain",
     upgradeAction: "Parfaire",
     huntTitle: "Le défi du gardien",
     huntDesc:
       "Un adversaire veille à l'entrée. Le vaincre libère un fragment de relique perdue.",
-    healSignal: "Jusqu'a +{{amount}} PV",
+    healSignal: "+{{amount}} PV ({{after}}/{{max}})",
     upgradeSignal: "Améliorer 1 carte",
     huntSignal: "Affronter le gardien",
   },
@@ -2532,15 +2333,19 @@ export const fr = {
     eventStats: "PV : {{current}}/{{max}} - Or : {{gold}}",
     choiceSignals: {
       goldCost: "-{{amount}} or",
-      hpCost: "-{{amount}} PV",
+      hpCost: "-{{amount}} PV (reste {{left}})",
+      hpCostOnly: "-{{amount}} PV",
+      maxHpGain: "+{{amount}} PV max",
+      ally: "Nouvel allié",
       hpGain: "+{{amount}} PV",
       goldGain: "+{{amount}} or",
       removeCard: "Retirer une carte",
-      chooseCard: "Choisir une carte",
+      chooseCard_one: "1 carte proposée",
+      chooseCard_other: "1 carte au choix parmi {{count}}",
+      costLabel: "Coût :",
+      gainLabel: "Gain :",
       chooseRelic: "Choisir une relique",
       relic: "Gagner une relique",
-      curse: "Recevoir une malédiction",
-      risk: "Risque",
     },
     purgePickerTitle: "Choisissez une carte à retirer",
     purgePickerSubtitle:
@@ -2608,6 +2413,8 @@ export const fr = {
       purge: "Purge",
       bloodPurge: "Purge de sang",
       ally: "Allié",
+      relic: "Relique",
+      item: "Objet",
     },
     itemDescription: {
       heal: "Restaure {{amount}} PV",
@@ -2631,9 +2438,9 @@ export const fr = {
     },
     priceGold: "{{price}} or",
     priceHp: "{{price}} PV",
-    requiresMoreHp: "Pas assez de PV pour ce sacrifice",
     purgesLeft: "Purges restantes : {{count}}",
     reroll: "Relancer la boutique ({{price}} or)",
+    rerollFree: "Relancer la boutique (gratuit)",
     autoRestock:
       "Besace du négociant : réapprovisionnement auto, {{count}} charge restante.",
     leave: "Quitter la boutique",
@@ -2814,19 +2621,19 @@ export const fr = {
       choices: [
         {
           label: "Ouvrir les traites défensifs",
-          description: "Recevez 3 cartes axées défense.",
+          description: "Choisissez 1 carte axée sur la défense.",
           outcomeText:
             "Les rayons coulissent avec un bruit de chaînes bien huilées. Des pages de garde, des sceaux et des bastions de papier se présentent à vous.",
         },
         {
           label: "Consulter les manuscrits de restauration",
-          description: "Recevez 3 cartes axées soin.",
+          description: "Choisissez 1 carte axée sur le soin.",
           outcomeText:
             "Une odeur de baume, d'herbes sèches et d'encre claire remonte des étagères. Les ouvrages qui guérissent ont été sortis pour vous.",
         },
         {
           label: "Suivre les marges d'encre vive",
-          description: "Recevez 3 cartes axées encre.",
+          description: "Choisissez 1 carte axée sur l’encre.",
           outcomeText:
             "Les filaments noirs se mettent à briller. Les pages choisies pulsent déjà d'une énergie liquide, prêtes à nourrir votre encre.",
         },
@@ -2841,19 +2648,19 @@ export const fr = {
       choices: [
         {
           label: "Suivre les annotations sanglantes",
-          description: "Recevez 3 cartes axées saignement.",
+          description: "Choisissez 1 carte axée sur le saignement.",
           outcomeText:
             "Les fiches se superposent en une piste nette. La douleur devient une méthode, et l'index vous remet des pages qui savent la prolonger.",
         },
         {
           label: "Explorer les pages consumées",
-          description: "Recevez 3 cartes axées épuisement.",
+          description: "Choisissez 1 carte axée sur l’épuisement.",
           outcomeText:
             "Les coins brûlés s'effritent sous vos doigts. Ce qui disparaît vite laisse parfois la trace la plus utile, et le Scriptorium semble d'accord.",
         },
         {
           label: "Chercher les réserves d'encre ferreuse",
-          description: "Recevez 3 cartes axées encre.",
+          description: "Choisissez 1 carte axée sur l’encre.",
           outcomeText:
             "L'encre y est plus lourde, presque métallique. Les cartes extraites de ce rayon promettent une puissance brève, mais dense.",
         },
@@ -2868,19 +2675,19 @@ export const fr = {
       choices: [
         {
           label: "Étudier les lignes de boucliers",
-          description: "Recevez 3 cartes axées défense.",
+          description: "Choisissez 1 carte axée sur la défense.",
           outcomeText:
             "Le registre s'ouvre sur des formations patientes et denses. Les cartes qui émergent parlent de tenue, de garde et de murs qui refusent de céder.",
         },
         {
           label: "Relire les campagnes d'attrition",
-          description: "Recevez 3 cartes axées saignement.",
+          description: "Choisissez 1 carte axée sur le saignement.",
           outcomeText:
             "Des cartes de blessures lentes, de pressions répétées et de coupures méthodiques glissent hors des pages. Rien ici n'est rapide; tout y est fatal.",
         },
         {
           label: "Examiner les doctrines de sacrifice",
-          description: "Recevez 3 cartes axées épuisement.",
+          description: "Choisissez 1 carte axée sur l’épuisement.",
           outcomeText:
             "Certaines manoeuvres ne servent qu'une fois. Le registre les classe pourtant parmi les plus importantes, et vous en confie trois exemples.",
         },

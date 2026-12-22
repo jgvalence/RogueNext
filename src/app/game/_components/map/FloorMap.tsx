@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { RoomNode } from "@/game/schemas/run-state";
 import type { BiomeType } from "@/game/schemas/enums";
@@ -12,6 +12,7 @@ import {
 import { GAME_CONSTANTS } from "@/game/constants";
 import { PRACTICE_COMBAT_INK } from "@/game/engine/first-combat-tutorial";
 import { BIOME_RESOURCE } from "@/game/engine/meta";
+import { localizeEnemyName } from "@/lib/i18n/entity-text";
 import { cn } from "@/lib/utils/cn";
 import { RogueButton, RogueTag } from "@/components/ui/rogue";
 import { RoomArtwork } from "../shared/RoomArtwork";
@@ -24,6 +25,12 @@ interface FloorMapProps {
   currentBiome: BiomeType;
   enemyDefs: Map<string, EnemyDefinition>;
   onSelectRoom: (choiceIndex: number) => void;
+  /** Shown on rest rooms: choosing a route depends on the HP left. */
+  playerCurrentHp?: number;
+  playerMaxHp?: number;
+  hpAfterRest?: number;
+  /** Biome resource paid by a fight. Without it, the map shows no amount. */
+  getResourceReward?: (isElite: boolean) => number;
   showFirstMapTutorial?: boolean;
   forcedChoiceIndex?: number | null;
 }
@@ -54,11 +61,53 @@ type LegendEntry = {
   isBossRoom?: boolean;
 };
 
-const LANE_WIDTH = 132;
-const DEPTH_HEIGHT = 74;
-const NODE_SIZE = 52;
-const MAP_PADDING_X = 64;
-const MAP_PADDING_Y = 40;
+interface MapLayout {
+  laneWidth: number;
+  depthHeight: number;
+  nodeSize: number;
+  paddingX: number;
+  paddingY: number;
+  /** Space between the frame and the map itself. */
+  frame: number;
+  /** Phones list the choices under the map instead of large cards. */
+  listChoices: boolean;
+}
+
+const LANE_GAPS = GAME_CONSTANTS.MAP_LANES - 1;
+
+/** The five lanes always fit: a route hidden on the side cannot be compared. */
+export function getMapLayout(width: number, height: number): MapLayout {
+  const narrow = width < 640;
+  const nodeSize = narrow ? 44 : 52;
+  const paddingX = narrow ? 6 : 64;
+  const frame = narrow ? 8 : 24;
+  const margins = (narrow ? 32 : 48) + 2 * (frame + paddingX) + nodeSize + 20;
+  return {
+    laneWidth: Math.max(50, Math.min(132, (width - margins) / LANE_GAPS)),
+    depthHeight: narrow ? 66 : 74,
+    nodeSize,
+    paddingX,
+    paddingY: narrow ? 24 : 40,
+    frame,
+    listChoices: narrow || height <= 540,
+  };
+}
+
+function useMapLayout(): MapLayout {
+  // The server has no viewport: start wide, then fit before the first paint.
+  const [layout, setLayout] = useState(() => getMapLayout(1280, 800));
+  useIsomorphicLayoutEffect(() => {
+    const update = () =>
+      setLayout(getMapLayout(window.innerWidth, window.innerHeight));
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, []);
+  return layout;
+}
+
+const useIsomorphicLayoutEffect =
+  typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 function getFallbackLane(choiceIndex: number, slotLength: number): number {
   if (slotLength <= 1) return 2;
@@ -160,9 +209,8 @@ function getRoomTitle(
 ): string {
   if (isBossRoom) {
     const bossEnemyId = room.enemyIds?.[0];
-    return bossEnemyId
-      ? (enemyDefs.get(bossEnemyId)?.name ?? t("map.bossSuffix"))
-      : t("map.bossSuffix");
+    const boss = bossEnemyId ? enemyDefs.get(bossEnemyId) : undefined;
+    return boss ? localizeEnemyName(boss.id, boss.name) : t("map.bossSuffix");
   }
   if (room.type === "COMBAT" && room.isElite) {
     return t("map.roomType.COMBAT_ELITE");
@@ -179,28 +227,26 @@ function getRoomTitle(
   return t(`map.roomType.${room.type}`, room.type);
 }
 
-function getRoomShortLabel(room: RoomNode, isBossRoom: boolean): string {
+type RoomKind =
+  | "START"
+  | "COMBAT"
+  | "ELITE"
+  | "MERCHANT"
+  | "EVENT"
+  | "HEAL"
+  | "UPGRADE"
+  | "PRE_BOSS"
+  | "BOSS";
+
+function getRoomKind(room: RoomNode, isBossRoom: boolean): RoomKind {
   if (isBossRoom) return "BOSS";
-  if (room.type === "PRE_BOSS") return "GATE";
-  if (room.type === "MERCHANT") return "SHOP";
-  if (room.type === "SPECIAL") {
-    if (room.specialType === "HEAL") return "REST";
-    if (room.specialType === "UPGRADE") return "FORGE";
-    return "EVENT";
-  }
+  if (room.type === "SPECIAL") return room.specialType ?? "EVENT";
+  if (room.type !== "COMBAT") return room.type;
   if (room.isElite) return "ELITE";
-  return room.index === 0 ? "START" : "FIGHT";
+  return room.index === 0 ? "START" : "COMBAT";
 }
 
-function getRoomChoiceTag(room: RoomNode): string {
-  if (room.type === "MERCHANT") return "Purge / Buy";
-  if (room.type === "SPECIAL") {
-    if (room.specialType === "HEAL") return "Recover / Purge";
-    if (room.specialType === "UPGRADE") return "Upgrade / Polish";
-    return "Build / Pivot";
-  }
-  return "Build / Pivot";
-}
+type RoomState = "visited" | "open" | "later" | "closed";
 
 function NodeGlyph({
   room,
@@ -305,6 +351,40 @@ function NodeGlyph({
   );
 }
 
+function VisitedMark({ small = false }: { small?: boolean }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        "absolute -bottom-1.5 -right-1.5 flex items-center justify-center rounded-full bg-amber-300 font-black leading-none text-slate-950",
+        small ? "h-3.5 w-3.5 text-[9px]" : "h-5 w-5 text-xs"
+      )}
+    >
+      ✓
+    </span>
+  );
+}
+
+function ChoiceNumber({
+  value,
+  className,
+}: {
+  value: number;
+  className?: string;
+}) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        "flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-teal-300 text-xs font-black leading-none text-slate-950",
+        className
+      )}
+    >
+      {value}
+    </span>
+  );
+}
+
 function buildReachableForwardNodeIds(
   positionedRooms: PositionedRoom[],
   positionedRoomById: Map<string, PositionedRoom>,
@@ -337,7 +417,10 @@ function buildReachableForwardNodeIds(
   return reachable;
 }
 
-function buildPositionedRooms(map: RoomNode[][]): PositionedRoom[] {
+function buildPositionedRooms(
+  map: RoomNode[][],
+  layout: MapLayout
+): PositionedRoom[] {
   const rooms: PositionedRoom[] = [];
   const maxDepthIndex = Math.max(0, map.length - 1);
 
@@ -350,8 +433,8 @@ function buildPositionedRooms(map: RoomNode[][]): PositionedRoom[] {
         depthIndex,
         nodeId: getNodeId(room, choiceIndex),
         lane,
-        x: MAP_PADDING_X + lane * LANE_WIDTH,
-        y: MAP_PADDING_Y + (maxDepthIndex - depthIndex) * DEPTH_HEIGHT,
+        x: layout.paddingX + lane * layout.laneWidth,
+        y: layout.paddingY + (maxDepthIndex - depthIndex) * layout.depthHeight,
       });
     });
   });
@@ -411,12 +494,13 @@ function getLegacyNextNodeIds(
 
 function buildConnectionPath(
   source: PositionedRoom,
-  target: PositionedRoom
+  target: PositionedRoom,
+  nodeSize: number
 ): string {
-  const startX = source.x + NODE_SIZE / 2;
-  const startY = source.y + NODE_SIZE / 2;
-  const endX = target.x + NODE_SIZE / 2;
-  const endY = target.y + NODE_SIZE / 2;
+  const startX = source.x + nodeSize / 2;
+  const startY = source.y + nodeSize / 2;
+  const endX = target.x + nodeSize / 2;
+  const endY = target.y + nodeSize / 2;
   const verticalPull = Math.max(18, Math.abs(endY - startY) * 0.35);
 
   return [
@@ -433,7 +517,8 @@ function buildPositionedConnections(
   positionedRoomsByDepth: Map<number, PositionedRoom[]>,
   currentRoom: number,
   currentReachableIndexSet: Set<number>,
-  reachableForwardNodeIds: Set<string>
+  reachableForwardNodeIds: Set<string>,
+  nodeSize: number
 ): PositionedConnection[] {
   return positionedRooms.flatMap((source) => {
     const nextNodeIds =
@@ -448,6 +533,7 @@ function buildPositionedConnections(
       const isCompletedPath = source.room.completed && target.room.completed;
       const isLeadingToCurrent =
         source.depthIndex === currentRoom - 1 &&
+        source.room.completed &&
         currentReachableIndexSet.has(target.choiceIndex);
       const isStartProjection =
         currentRoom === 0 &&
@@ -457,7 +543,7 @@ function buildPositionedConnections(
       return [
         {
           key: `${source.nodeId}-${nextNodeId}`,
-          path: buildConnectionPath(source, target),
+          path: buildConnectionPath(source, target, nodeSize),
           isActive: isLeadingToCurrent || isStartProjection,
           isCompleted: isCompletedPath,
           isReachableBranch:
@@ -480,8 +566,14 @@ export function FloorMap({
   onSelectRoom,
   showFirstMapTutorial = false,
   forcedChoiceIndex = null,
+  playerCurrentHp,
+  playerMaxHp,
+  hpAfterRest,
+  getResourceReward,
 }: FloorMapProps) {
   const { t } = useTranslation();
+  const layout = useMapLayout();
+  const { laneWidth, nodeSize } = layout;
   const [tutorialDismissed, setTutorialDismissed] = useState(false);
   const currentDepthAnchorRef = useRef<HTMLDivElement | null>(null);
   const totalRooms = Math.max(1, map.length);
@@ -492,7 +584,7 @@ export function FloorMap({
   );
   const currentReachableIndexSet = new Set(currentReachableIndexes);
   const currentSlot = map[currentRoom] ?? [];
-  const positionedRooms = buildPositionedRooms(map);
+  const positionedRooms = buildPositionedRooms(map, layout);
   const positionedRoomById = new Map(
     positionedRooms.map((room) => [room.nodeId, room] as const)
   );
@@ -515,15 +607,15 @@ export function FloorMap({
     positionedRoomsByDepth,
     currentRoom,
     currentReachableIndexSet,
-    reachableForwardNodeIds
+    reachableForwardNodeIds,
+    nodeSize
   );
 
-  const mapWidth =
-    MAP_PADDING_X * 2 +
-    Math.max(0, GAME_CONSTANTS.MAP_LANES - 1) * LANE_WIDTH +
-    NODE_SIZE;
+  const mapWidth = layout.paddingX * 2 + LANE_GAPS * laneWidth + nodeSize;
   const mapHeight =
-    MAP_PADDING_Y * 2 + Math.max(0, totalRooms - 1) * DEPTH_HEIGHT + NODE_SIZE;
+    layout.paddingY * 2 +
+    Math.max(0, totalRooms - 1) * layout.depthHeight +
+    nodeSize;
   const currentDepthRooms = positionedRooms.filter(
     (room) =>
       room.depthIndex === currentRoom &&
@@ -535,12 +627,12 @@ export function FloorMap({
       ? {
           x:
             currentDepthRooms.reduce(
-              (sum, room) => sum + room.x + NODE_SIZE / 2,
+              (sum, room) => sum + room.x + nodeSize / 2,
               0
             ) / currentDepthRooms.length,
           y:
             currentDepthRooms.reduce(
-              (sum, room) => sum + room.y + NODE_SIZE / 2,
+              (sum, room) => sum + room.y + nodeSize / 2,
               0
             ) / currentDepthRooms.length,
         }
@@ -549,6 +641,34 @@ export function FloorMap({
   const currentChoices = currentSlot
     .map((room, choiceIndex) => ({ room, choiceIndex }))
     .filter(({ choiceIndex }) => currentReachableIndexSet.has(choiceIndex));
+  // Same number on the map and on the choice below it, from left to right.
+  const choiceNumbers = new Map(
+    currentChoices.length > 1
+      ? currentChoices.map(({ choiceIndex }, i) => [choiceIndex, i + 1])
+      : []
+  );
+  const getRoomState = (positioned: PositionedRoom): RoomState => {
+    if (positioned.room.completed) return "visited";
+    if (!reachableForwardNodeIds.has(positioned.nodeId)) return "closed";
+    return positioned.depthIndex === currentRoom ? "open" : "later";
+  };
+  const getPurpose = (room: RoomNode, isBossRoom: boolean): string | null => {
+    const kind = getRoomKind(room, isBossRoom);
+    if (
+      kind === "HEAL" &&
+      playerCurrentHp !== undefined &&
+      playerMaxHp !== undefined &&
+      hpAfterRest !== undefined
+    )
+      return t("map.purpose.HEAL_HP", {
+        current: playerCurrentHp,
+        after: hpAfterRest,
+        max: playerMaxHp,
+      });
+    return ["MERCHANT", "EVENT", "HEAL", "UPGRADE", "PRE_BOSS"].includes(kind)
+      ? t(`map.purpose.${kind}`)
+      : null;
+  };
   const legendEntries: LegendEntry[] = [
     {
       key: "combat",
@@ -705,36 +825,62 @@ export function FloorMap({
             );
           })}
         </div>
+        <div className="flex flex-wrap justify-center gap-x-5 gap-y-1.5 text-xs text-slate-200">
+          {(["open", "visited", "closed"] as const).map((state) => (
+            <span key={state} className="inline-flex items-center gap-2">
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "relative inline-block h-5 w-5 rounded-full border",
+                  state === "closed"
+                    ? "border-dashed border-slate-400"
+                    : "border-slate-300",
+                  state === "open" && "ring-2 ring-teal-300"
+                )}
+              >
+                {state === "visited" && <VisitedMark small />}
+              </span>
+              {t(`map.state.${state}`)}
+            </span>
+          ))}
+        </div>
       </div>
 
       <div className="w-full max-w-[60rem] overflow-x-auto pb-4 sm:overflow-visible">
         <div
-          className="border-amber-100/14 relative mx-auto overflow-hidden rounded-[36px] border bg-[radial-gradient(circle_at_top,_rgba(15,23,42,0.96),_rgba(2,6,23,0.97)_58%,_rgba(1,3,10,1)_100%)] px-6 py-6 shadow-[0_30px_90px_rgba(0,0,0,0.42)]"
-          style={{ width: `${mapWidth + 48}px` }}
+          className="border-amber-100/14 relative mx-auto overflow-hidden rounded-3xl border bg-[radial-gradient(circle_at_top,_rgba(15,23,42,0.96),_rgba(2,6,23,0.97)_58%,_rgba(1,3,10,1)_100%)] shadow-[0_30px_90px_rgba(0,0,0,0.42)]"
+          style={{
+            width: `${mapWidth + 2 * layout.frame + 2}px`,
+            padding: `${layout.frame}px`,
+          }}
         >
           <RoomArtwork
             scene="atlas"
             background
             className="pointer-events-none absolute inset-0 block opacity-25"
           />
-          <div className="pointer-events-none absolute inset-6 rounded-[28px] border border-white/5 bg-[radial-gradient(circle_at_top,_rgba(34,211,238,0.05),_transparent_34%),radial-gradient(circle_at_bottom,_rgba(251,191,36,0.06),_transparent_40%)]" />
-          <div className="pointer-events-none absolute inset-6">
+          <div className="pointer-events-none absolute inset-2 rounded-2xl border border-white/5 bg-[radial-gradient(circle_at_top,_rgba(34,211,238,0.05),_transparent_34%),radial-gradient(circle_at_bottom,_rgba(251,191,36,0.06),_transparent_40%)]" />
+          <div
+            className="pointer-events-none absolute"
+            style={{ inset: `${layout.frame}px` }}
+          >
             {Array.from({ length: GAME_CONSTANTS.MAP_LANES }).map((_, lane) => {
-              const centerX = MAP_PADDING_X + lane * LANE_WIDTH + NODE_SIZE / 2;
+              const centerX = layout.paddingX + lane * laneWidth + nodeSize / 2;
               return (
                 <div
                   key={`lane-${lane}`}
                   className="absolute top-0 h-full -translate-x-1/2 rounded-[999px] border border-white/[0.04] bg-gradient-to-b from-cyan-300/[0.06] via-white/[0.02] to-amber-300/[0.05]"
                   style={{
                     left: `${centerX}px`,
-                    width: `${Math.max(74, LANE_WIDTH - 38)}px`,
+                    width: `${Math.max(nodeSize, laneWidth - 38)}px`,
                   }}
                 />
               );
             })}
           </div>
           <svg
-            className="absolute left-6 top-6"
+            className="absolute"
+            style={{ left: `${layout.frame}px`, top: `${layout.frame}px` }}
             width={mapWidth}
             height={mapHeight}
             aria-hidden="true"
@@ -763,6 +909,13 @@ export function FloorMap({
                     stroke={structureStroke}
                     strokeWidth={connection.isReachableBranch ? 2.8 : 2.2}
                     strokeLinecap="round"
+                    strokeDasharray={
+                      connection.isReachableBranch ||
+                      connection.isCompleted ||
+                      connection.isActive
+                        ? undefined
+                        : "2 8"
+                    }
                     data-connection-layer="structure"
                   />
                   {connection.isCompleted || connection.isActive ? (
@@ -807,24 +960,20 @@ export function FloorMap({
               const { room, choiceIndex, depthIndex, nodeId, x, y } =
                 positioned;
               const isBossRoom = depthIndex === bossRoomIndex;
-              const isCurrentDepth = depthIndex === currentRoom;
-              const isReachable = currentReachableIndexSet.has(choiceIndex);
-              const isPingTarget =
-                isCurrentDepth && isReachable && !room.completed;
+              const state = getRoomState(positioned);
+              const isOpen = state === "open";
               const isForcedChoice =
-                forcedChoiceIndex !== null &&
-                depthIndex === currentRoom &&
-                choiceIndex === forcedChoiceIndex;
+                isOpen && choiceIndex === forcedChoiceIndex;
               const isLockedByTutorial =
+                isOpen &&
                 forcedChoiceIndex !== null &&
-                depthIndex === currentRoom &&
                 choiceIndex !== forcedChoiceIndex;
               const tone = getNodeTone(room, isBossRoom);
-              const isFutureInaccessible =
-                depthIndex > currentRoom &&
-                !reachableForwardNodeIds.has(nodeId);
-              const isClickable =
-                isCurrentDepth && isReachable && !isLockedByTutorial;
+              const isClickable = isOpen && !isLockedByTutorial;
+              const label = `${getRoomTitle(room, isBossRoom, enemyDefs, t)} — ${t(`map.state.${isLockedByTutorial ? "closed" : state}`)}`;
+              const choiceNumber = isOpen
+                ? choiceNumbers.get(choiceIndex)
+                : undefined;
 
               return (
                 <div
@@ -832,7 +981,7 @@ export function FloorMap({
                   className="absolute"
                   style={{ left: `${x}px`, top: `${y}px` }}
                 >
-                  {isPingTarget && (
+                  {isClickable && (
                     <span
                       aria-hidden="true"
                       className="pointer-events-none absolute inset-0 animate-ping rounded-full bg-teal-400/40"
@@ -842,32 +991,30 @@ export function FloorMap({
                     type="button"
                     disabled={!isClickable}
                     onClick={() => onSelectRoom(choiceIndex)}
-                    title={getRoomTitle(room, isBossRoom, enemyDefs, t)}
+                    title={label}
+                    data-room-state={state}
                     className={cn(
-                      "flex items-center justify-center rounded-full border transition-all duration-150",
+                      "relative flex items-center justify-center rounded-full border transition-all duration-150",
                       tone.border,
                       tone.bg,
                       tone.text,
                       tone.glow,
-                      room.completed && "ring-2 ring-amber-300/55",
-                      isCurrentDepth &&
-                        isReachable &&
+                      state === "visited" && "ring-2 ring-amber-300/80",
+                      isOpen &&
                         "scale-[1.18] shadow-[0_0_44px_rgba(94,234,212,0.42)] ring-2 ring-teal-300/90",
                       isForcedChoice &&
                         "shadow-[0_0_30px_rgba(34,211,238,0.28)] ring-2 ring-cyan-300/90",
                       isLockedByTutorial && "cursor-not-allowed opacity-35",
-                      isFutureInaccessible
-                        ? "cursor-default opacity-20 grayscale"
-                        : !room.completed &&
-                            !isCurrentDepth &&
-                            "opacity-85 saturate-[0.92]",
+                      state === "closed" &&
+                        "cursor-default border-dashed border-slate-300 opacity-35 grayscale",
+                      state === "later" && "opacity-90",
                       isClickable &&
                         "hover:scale-[1.1] hover:border-amber-300/55"
                     )}
-                    aria-label={getRoomTitle(room, isBossRoom, enemyDefs, t)}
+                    aria-label={label}
                     style={{
-                      width: `${NODE_SIZE}px`,
-                      height: `${NODE_SIZE}px`,
+                      width: `${nodeSize}px`,
+                      height: `${nodeSize}px`,
                     }}
                   >
                     <NodeGlyph
@@ -875,6 +1022,13 @@ export function FloorMap({
                       isBossRoom={isBossRoom}
                       className="h-5 w-5"
                     />
+                    {state === "visited" && <VisitedMark />}
+                    {choiceNumber !== undefined && (
+                      <ChoiceNumber
+                        value={choiceNumber}
+                        className="absolute -left-2 -top-2"
+                      />
+                    )}
                   </button>
                 </div>
               );
@@ -884,17 +1038,22 @@ export function FloorMap({
       </div>
 
       {currentRoom < map.length ? (
-        <div className="flex w-full max-w-5xl flex-wrap justify-center gap-4">
+        <div
+          className={cn(
+            "flex w-full max-w-5xl justify-center",
+            layout.listChoices
+              ? "map-choice-list sticky bottom-0 z-20 flex-wrap gap-2 rounded-t-2xl border border-b-0 border-amber-100/20 bg-slate-950/95 p-2 shadow-[0_-12px_30px_rgba(0,0,0,0.6)]"
+              : "flex-wrap gap-4"
+          )}
+        >
           {currentChoices.map(({ room, choiceIndex }) => {
             const isBossRoom = currentRoom === bossRoomIndex;
             const roomTitle = getRoomTitle(room, isBossRoom, enemyDefs, t);
             const enemyCount = room.enemyIds?.length ?? 0;
-            const baseResourceAmount = 1 + (floor - 1);
-            const guaranteedResourceAmount = isBossRoom
-              ? Math.round(baseResourceAmount * 3)
-              : room.isElite
-                ? Math.round(baseResourceAmount * 1.5)
-                : baseResourceAmount;
+            const resourceAmount =
+              room.type === "COMBAT" && !isBossRoom
+                ? getResourceReward?.(room.isElite ?? false)
+                : undefined;
             const primaryResource = BIOME_RESOURCE[currentBiome];
             const enemyGoldBonus =
               Math.max(0, enemyCount - 1) * GAME_CONSTANTS.GOLD_PER_EXTRA_ENEMY;
@@ -904,13 +1063,72 @@ export function FloorMap({
             const displayedGoldBonus = enemyGoldBonus + eliteGoldBonus;
             const isForcedChoice =
               forcedChoiceIndex !== null && choiceIndex === forcedChoiceIndex;
+            const isLockedByTutorial =
+              forcedChoiceIndex !== null && !isForcedChoice;
+            const purpose = getPurpose(room, isBossRoom);
+            const choiceNumber = choiceNumbers.get(choiceIndex);
+            const kindLabel = t(`map.short.${getRoomKind(room, isBossRoom)}`);
+            const subtitle =
+              room.type === "COMBAT" && !isBossRoom && enemyCount > 0
+                ? t("map.enemyCount", { count: enemyCount })
+                : purpose;
+
+            if (layout.listChoices) {
+              const gains = isBossRoom
+                ? [
+                    t("map.reward.relic"),
+                    t("map.reward.ally"),
+                    t("map.reward.maxHp"),
+                  ]
+                : room.type === "COMBAT"
+                  ? [
+                      displayedGoldBonus > 0
+                        ? `+${displayedGoldBonus} ${t("reward.gold")}`
+                        : null,
+                      t("map.reward.card"),
+                    ]
+                  : [];
+              return (
+                <RogueButton
+                  key={getNodeId(room, choiceIndex)}
+                  type="text"
+                  disabled={isLockedByTutorial}
+                  onClick={() => onSelectRoom(choiceIndex)}
+                  className={cn(
+                    "!flex !h-auto !min-h-12 !min-w-[15rem] !flex-1 !items-center !justify-start !gap-3 !whitespace-normal !rounded-xl !border !border-amber-100/25 !bg-slate-900 !px-3 !py-1.5 !text-left",
+                    isForcedChoice && "!border-cyan-300 !ring-2 !ring-cyan-300"
+                  )}
+                >
+                  {choiceNumber !== undefined && (
+                    <ChoiceNumber value={choiceNumber} />
+                  )}
+                  <NodeGlyph
+                    room={room}
+                    isBossRoom={isBossRoom}
+                    className="h-6 w-6 shrink-0 text-amber-100"
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-bold leading-tight text-amber-100">
+                      {isBossRoom ? roomTitle : kindLabel}
+                    </span>
+                    <span className="block text-xs font-normal leading-snug text-slate-200">
+                      {[subtitle, ...gains].filter(Boolean).join(" · ")}
+                    </span>
+                  </span>
+                  <span aria-hidden="true" className="text-lg text-teal-300">
+                    ›
+                  </span>
+                </RogueButton>
+              );
+            }
 
             return (
               <RogueButton
                 key={getNodeId(room, choiceIndex)}
                 type="text"
+                disabled={isLockedByTutorial}
                 className={cn(
-                  "!border-amber-100/12 !bg-slate-950/82 !flex !h-auto !w-[19rem] !flex-col !items-start !gap-4 !rounded-2xl !border !p-5 !text-left !transition-all !duration-150",
+                  "!border-amber-100/12 !bg-slate-950/82 !flex !h-auto !w-[19rem] !flex-col !items-start !gap-4 !whitespace-normal !rounded-2xl !border !p-5 !text-left !transition-all !duration-150",
                   isForcedChoice &&
                     "!border-cyan-300/75 !ring-2 !ring-cyan-300/75 !ring-offset-2 !ring-offset-slate-950",
                   "hover:!bg-slate-900/92 hover:!border-amber-300/35"
@@ -946,25 +1164,30 @@ export function FloorMap({
                     <div className="font-[family-name:var(--font-cinzel)] text-base font-semibold uppercase tracking-[0.08em] text-amber-100">
                       {roomTitle}
                     </div>
-                    <div className="mt-1 text-[0.65rem] uppercase tracking-[0.26em] text-slate-300/45">
-                      {room.type === "COMBAT" && !isBossRoom && enemyCount > 0
-                        ? t("map.enemyCount", { count: enemyCount })
-                        : room.type}
-                    </div>
+                    {subtitle && (
+                      <div className="mt-1 text-[13px] font-normal leading-snug text-slate-200/85">
+                        {subtitle}
+                      </div>
+                    )}
                   </div>
-                  <div className="rounded-full border border-amber-400/25 bg-amber-950/60 px-3 py-1 text-[0.65rem] font-bold uppercase tracking-[0.16em] text-amber-200/80">
-                    {getRoomShortLabel(room, isBossRoom)}
+                  <div className="flex shrink-0 items-center gap-2">
+                    <span className="rounded-full border border-amber-400/25 bg-amber-950/60 px-3 py-1 text-xs font-semibold text-amber-200">
+                      {kindLabel}
+                    </span>
+                    {choiceNumber !== undefined && (
+                      <ChoiceNumber value={choiceNumber} />
+                    )}
                   </div>
                 </div>
 
                 {room.type === "COMBAT" || room.type === "PRE_BOSS" ? (
                   <div className="flex flex-wrap gap-2">
-                    {!isBossRoom && (
+                    {resourceAmount !== undefined && (
                       <RogueTag
                         bordered
                         className="rounded border-emerald-400/20 bg-emerald-950/40 px-2 py-0.5 text-[0.62rem] font-semibold uppercase tracking-[0.16em] text-emerald-300/80"
                       >
-                        +{guaranteedResourceAmount}{" "}
+                        +{resourceAmount}{" "}
                         {t(
                           `reward.resources.${primaryResource}`,
                           primaryResource
@@ -1010,16 +1233,7 @@ export function FloorMap({
                       </RogueTag>
                     )}
                   </div>
-                ) : (
-                  <div className="flex flex-wrap gap-2">
-                    <RogueTag
-                      bordered
-                      className="rounded border-cyan-300/15 bg-cyan-950/35 px-2 py-0.5 text-[0.62rem] font-semibold uppercase tracking-[0.16em] text-cyan-200/80"
-                    >
-                      {getRoomChoiceTag(room)}
-                    </RogueTag>
-                  </div>
-                )}
+                ) : null}
               </RogueButton>
             );
           })}

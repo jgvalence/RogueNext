@@ -40,7 +40,6 @@ export function localizeRelicName(
   }
   const localizedEntry = getRelicTextEntry(locale, relicId);
   return (
-    getLocaleString(`relics.${relicId}.name`) ??
     localizedEntry?.name ??
     (fallback ? normalizeRelicFallbackName(relicId, fallback, locale) : relicId)
   );
@@ -56,7 +55,6 @@ export function localizeRelicDescription(
   }
   const localizedEntry = getRelicTextEntry(locale, relicId);
   return (
-    getLocaleString(`relics.${relicId}.description`) ??
     localizedEntry?.description ??
     (fallback ? normalizeEntityFallbackText(fallback, locale) : relicId)
   );

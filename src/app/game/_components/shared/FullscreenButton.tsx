@@ -40,14 +40,23 @@ export function FullscreenButton() {
     }
   };
 
+  const label = isFullscreen
+    ? t("layout.exitFullscreen")
+    : t("layout.fullscreen");
+
   return (
     <>
       <RogueButton
+        aria-label={label}
         onClick={toggle}
         className="!h-auto !rounded !border !border-cyan-700/70 !bg-transparent !px-2 !py-1 !text-xs !font-semibold !text-cyan-200 transition hover:!border-cyan-400 hover:!text-white"
-        title={t("layout.fullscreen")}
+        title={label}
       >
-        {isFullscreen ? t("layout.exitFullscreen") : t("layout.fullscreen")}
+        {/* On a phone the words would push the HP and gold off the bar. */}
+        <span aria-hidden="true" className="text-sm leading-none sm:hidden">
+          ⛶
+        </span>
+        <span className="hidden sm:inline">{label}</span>
       </RogueButton>
       {showHelp && (
         <RogueModal

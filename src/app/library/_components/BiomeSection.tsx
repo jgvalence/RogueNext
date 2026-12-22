@@ -5,6 +5,7 @@ import { COMBAT_BACKGROUNDS } from "@/lib/assets";
 import { BIOME_THEMES } from "./constants";
 import type { SlotState } from "./constants";
 import { HistoireSlot } from "./HistoireSlot";
+import { getStoryBonusGain } from "@/game/engine/meta";
 import type { Histoire, MetaProgress } from "@/game/schemas/meta";
 import type { BiomeType } from "@/game/schemas/enums";
 
@@ -83,6 +84,14 @@ export function BiomeSection({
                   key={histoire.id}
                   histoire={histoire}
                   state={getSlotState(histoire, progression)}
+                  gain={
+                    progression.unlockedStoryIds.includes(histoire.id)
+                      ? histoire.bonus
+                      : getStoryBonusGain(
+                          progression.unlockedStoryIds,
+                          histoire
+                        )
+                  }
                   onClick={onSelect}
                 />
               ))}

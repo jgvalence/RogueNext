@@ -31,7 +31,7 @@ describe("relic fallback localization", () => {
         "library_margin_inkpot",
         "La premiere SKILL de chaque tour donne +1 Ink."
       )
-    ).toBe("The first Skill of each turn grants +1 Ink.");
+    ).toBe("The first Skill each turn grants 1 Ink.");
   });
 
   it("normalizes French relic fallbacks without leaking English tokens", async () => {
@@ -66,7 +66,7 @@ describe("relic fallback localization", () => {
         "wyrm_venom_signet",
         "Apply 1 Weak to all enemies at combat start."
       )
-    ).toBe("Applique 1 Faiblesse à tous les ennemis au début du combat.");
+    ).toBe("Appliquez 1 Faiblesse à tous les ennemis au début du combat.");
   });
 
   it("provides generated relic text entries for the whole relic pool", () => {
@@ -96,7 +96,7 @@ describe("relic fallback localization", () => {
         "Once per run, at a boss room, you may choose which boss of the current biome you face."
       )
     ).toBe(
-      "Une fois par run, dans une salle de boss, vous pouvez choisir quel boss du biome actuel vous affrontez."
+      "Une fois par expédition, dans une salle de boss, vous pouvez choisir quel boss du biome actuel vous affrontez."
     );
     expect(localizeRelicName("atlas_of_realms", "Atlas of Realms")).toBe(
       "Atlas des royaumes"
@@ -106,7 +106,7 @@ describe("relic fallback localization", () => {
         "atlas_of_realms",
         "When choosing the next biome, choose from all 8 realms."
       )
-    ).toBe("Lors du choix du prochain biome, choisissez parmi les 8 royaumes.");
+    ).toBe("Lors du choix du prochain biome, choisissez parmi les 9 royaumes.");
     expect(
       localizeRelicDescription(
         "colossus_tome_plate",
@@ -124,14 +124,14 @@ describe("relic fallback localization", () => {
         "library_margin_inkpot",
         "La premiere SKILL de chaque tour donne +1 Ink."
       )
-    ).toBe("La première carte Compétence de chaque tour donne +1 Encre.");
+    ).toBe("La première Compétence de chaque tour donne 1 Encre.");
     expect(
       localizeRelicDescription(
         "library_archivist_eye",
         "Debut de combat: +1 draw, +2 Focus. La premiere Curse piochee est Exhautee."
       )
     ).toBe(
-      "Au début du combat, gagnez +1 pioche et 2 Concentration. La première Malédiction piochée est Épuisée."
+      "Piochez 1 carte supplémentaire par tour. Commencez chaque combat avec 2 Concentration. La première Malédiction piochée après la main de départ est Épuisée."
     );
     expect(
       localizeRelicDescription(
@@ -139,7 +139,7 @@ describe("relic fallback localization", () => {
         "Premiere ATTACK sur cible full HP: +4 degats."
       )
     ).toBe(
-      "La première Attaque sur une cible à tous ses PV inflige 4 dégâts supplémentaires."
+      "La première Attaque de chaque tour inflige 4 dégâts supplémentaires si sa cible unique avait tous ses PV."
     );
   });
 
@@ -181,10 +181,10 @@ describe("relic fallback localization", () => {
       "Familier d'encre"
     );
     expect(localizeAllyAbilityName("scribe_apprentice", "Paper Volley")).toBe(
-      "Volee de pages"
+      "Volée de pages"
     );
     expect(localizeAllyAbilityName("ward_knight", "Battle Lesson")).toBe(
-      "Lecon de bataille"
+      "Leçon de bataille"
     );
   });
 

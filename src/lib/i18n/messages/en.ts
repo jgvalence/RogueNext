@@ -227,6 +227,9 @@ export const en = {
     AFRICAN: "African Savannas",
   },
   library: {
+    bonusCapShort: "Bonus cap reached",
+    noBonusGain: "No further bonus",
+    stillOpensNext: "It is still needed to open the next story.",
     bonusCapReached:
       "The cap has already been reached: this story adds no further bonus of this type.",
     backHome: "Home",
@@ -289,6 +292,8 @@ export const en = {
       extraCardRewardChoices: "+{{value}} card reward choices",
       relicDiscount: "{{value}}% relic discount",
       lootLuck: "+{{value}} loot quality",
+      rewardRerolls_one: "+{{count}} reward reroll per combat",
+      rewardRerolls_other: "+{{count}} reward rerolls per combat",
       unlockInkPower: "Unlock ink power {{power}}",
       unlockPowerSlot: "Unlock power slot {{slot}}",
       healAfterCombat: "Recover {{value}}% max HP after combat",
@@ -756,6 +761,31 @@ export const en = {
       SPECIAL_UPGRADE: "Forge",
       PRE_BOSS: "Anteroom",
     },
+    short: {
+      START: "Start",
+      COMBAT: "Fight",
+      ELITE: "Elite",
+      MERCHANT: "Merchant",
+      EVENT: "Event",
+      HEAL: "Rest",
+      UPGRADE: "Forge",
+      PRE_BOSS: "Before the boss",
+      BOSS: "Boss",
+    },
+    purpose: {
+      MERCHANT: "Buy or remove a card",
+      EVENT: "An encounter, a choice to make",
+      HEAL: "Heal or remove a card",
+      HEAL_HP: "HP {{current}} → {{after}} / {{max}}, or remove a card",
+      UPGRADE: "Upgrade a card",
+      PRE_BOSS: "Heal, upgrade a card or fight",
+    },
+    state: {
+      visited: "Visited",
+      open: "Within reach",
+      later: "Further along your route",
+      closed: "Out of reach",
+    },
     bossRoom: "Boss Lair",
     reward: {
       card: "Card",
@@ -1202,113 +1232,6 @@ export const en = {
     adrenaline_pure: { name: "Pure Adrenaline" },
     tempete_d_encre: { name: "Ink Storm" },
     pacte_final: { name: "Final Pact" },
-  },
-  relics: {
-    ancient_quill: { name: "Ancient Quill", description: "+2 max Ink." },
-    energy_crystal: {
-      name: "Energy Crystal",
-      description: "+1 energy per turn",
-    },
-    bookmark: {
-      name: "Bookmark",
-      description: "Draw 1 extra card each turn.",
-    },
-    ink_stamp: {
-      name: "Ink Stamp",
-      description: "Start each combat with 3 Ink.",
-    },
-    iron_binding: {
-      name: "Iron Binding",
-      description: "Gain 1 extra Ink whenever an ink-per-card effect triggers.",
-    },
-    blighted_compass: {
-      name: "Blighted Compass",
-      description: "+1 draw per turn, but start combat with Weak.",
-    },
-    cursed_diacrit: {
-      name: "Cursed Diacritic",
-      description: "+1 energy per turn, but add a Curse each combat.",
-    },
-    runic_bulwark: {
-      name: "Runic Bulwark",
-      description: "Start each combat with 1 Focus and 2 Thorns.",
-    },
-    eternal_hourglass: {
-      name: "Eternal Hourglass",
-      description: "Carry unspent energy over between turns.",
-    },
-    briar_codex: {
-      name: "Briar Codex",
-      description: "Start each combat with 2 Thorns.",
-    },
-    warded_ribbon: {
-      name: "Warded Ribbon",
-      description: "Start each combat with 4 Block and 1 Thorn.",
-    },
-    inkwell_reservoir: {
-      name: "Inkwell Reservoir",
-      description: "+1 max Ink. Start each combat with 1 Ink.",
-    },
-    battle_lexicon: {
-      name: "Battle Lexicon",
-      description: "Start each combat with +1 Strength.",
-    },
-    vital_flask: {
-      name: "Vital Flask",
-      description: "Recover 5 HP after each combat.",
-    },
-    menders_charm: {
-      name: "Mender's Charm",
-      description: "Increase post-combat healing by 50%.",
-    },
-    menders_inkwell: {
-      name: "Mender's Inkwell",
-      description: "Whenever you spend Ink, recover that much HP.",
-    },
-    echoing_inkstone: {
-      name: "Echoing Inkstone",
-      description:
-        "Double the effects of inked cards, cards with Ink costs, and effects that scale with current Ink.",
-    },
-    gilded_ledger: {
-      name: "Gilded Ledger",
-      description: "Increase gold gained from combat rewards by 50%.",
-    },
-    plague_carillon: {
-      name: "Plague Carillon",
-      description: "Each card played deals 1 damage to all enemies.",
-    },
-    phoenix_ash: {
-      name: "Phoenix Ash",
-      description: "Recover 2 HP at the start of each turn.",
-    },
-    ink_spindle: {
-      name: "Ink Spindle",
-      description:
-        "At the end of your turn, gain 1 Focus if your hand is empty.",
-    },
-    omens_compass: {
-      name: "Omen's Compass",
-      description:
-        "Boss rewards are more likely to offer an extra Boss relic option.",
-    },
-    lucky_charm: {
-      name: "Lucky Charm",
-      description:
-        "Improve loot luck, increasing the odds of higher-rarity rewards.",
-    },
-    haggler_satchel: {
-      name: "Haggler's Satchel",
-      description: "The first purchase in each shop refreshes the full stock.",
-    },
-    surgeons_quill: {
-      name: "Surgeon's Quill",
-      description: "You can Purge up to 3 times at each merchant visit.",
-    },
-    wyrm_venom_signet: {
-      name: "Wyrm Venom Signet",
-      description: "Apply 1 Weak to all enemies at combat start.",
-    },
   },
   usableItems: {
     potion_damage: {
@@ -2509,11 +2432,13 @@ export const en = {
     upgradeDesc:
       "A workbench covered in illuminator's tools. Refine one card before the final trial.",
     upgradeHint: "Hover a card to preview the upgrade",
+    upgradeNone: "No card left to upgrade",
+    healFull: "Already at full HP: move on with no gain",
     upgradeAction: "Refine",
     huntTitle: "The Guardian's Challenge",
     huntDesc:
       "An adversary stands watch at the threshold. Defeat them to recover a fragment of a lost relic.",
-    healSignal: "Up to +{{amount}} HP",
+    healSignal: "+{{amount}} HP ({{after}}/{{max}})",
     upgradeSignal: "Upgrade 1 card",
     huntSignal: "Face the guardian",
   },
@@ -2547,15 +2472,19 @@ export const en = {
     eventStats: "HP: {{current}}/{{max}} - Gold: {{gold}}",
     choiceSignals: {
       goldCost: "-{{amount}} gold",
-      hpCost: "-{{amount}} HP",
+      hpCost: "-{{amount}} HP ({{left}} left)",
+      hpCostOnly: "-{{amount}} HP",
+      maxHpGain: "+{{amount}} max HP",
+      ally: "New ally",
       hpGain: "+{{amount}} HP",
       goldGain: "+{{amount}} gold",
       removeCard: "Remove a card",
-      chooseCard: "Choose a card",
+      chooseCard_one: "1 card offered",
+      chooseCard_other: "Choose 1 of {{count}} cards",
+      costLabel: "Cost:",
+      gainLabel: "Gain:",
       chooseRelic: "Choose a relic",
       relic: "Gain a relic",
-      curse: "Receive a curse",
-      risk: "Risk",
     },
     purgePickerTitle: "Choose a card to remove",
     purgePickerSubtitle:
@@ -2620,6 +2549,8 @@ export const en = {
       purge: "Purge",
       bloodPurge: "Blood Purge",
       ally: "Ally",
+      relic: "Relic",
+      item: "Item",
     },
     itemDescription: {
       heal: "Restore {{amount}} HP",
@@ -2643,9 +2574,9 @@ export const en = {
     },
     priceGold: "{{price}} gold",
     priceHp: "{{price}} HP",
-    requiresMoreHp: "Not enough HP for this sacrifice",
     purgesLeft: "Purges left: {{count}}",
     reroll: "Reroll shop ({{price}} gold)",
+    rerollFree: "Reroll shop (free)",
     autoRestock: "Haggler's Satchel: auto-restock {{count}} charge left.",
     leave: "Leave shop",
     purgePickerTitle: "Purge - choose a card to remove",
@@ -2825,19 +2756,19 @@ export const en = {
       choices: [
         {
           label: "Open the defensive treatises",
-          description: "Receive 3 Block-focused cards.",
+          description: "Choose 1 Block-focused card.",
           outcomeText:
             "The shelves slide open with the sound of well-oiled chains. Wards, seals, and paper bastions present themselves to you.",
         },
         {
           label: "Consult the restoration manuscripts",
-          description: "Receive 3 Heal-focused cards.",
+          description: "Choose 1 Heal-focused card.",
           outcomeText:
             "The smell of balm, dry herbs, and pale ink rises from the shelves. The books that mend flesh have been drawn out for you.",
         },
         {
           label: "Follow the bright ink margins",
-          description: "Receive 3 Ink-focused cards.",
+          description: "Choose 1 Ink-focused card.",
           outcomeText:
             "The black filaments begin to glow. The pages selected for you already pulse with liquid power, ready to feed your ink.",
         },
@@ -2852,19 +2783,19 @@ export const en = {
       choices: [
         {
           label: "Follow the blood-marked annotations",
-          description: "Receive 3 Bleed-focused cards.",
+          description: "Choose 1 Bleed-focused card.",
           outcomeText:
             "The slips overlap into a precise trail. Pain becomes a method, and the index hands you pages that know how to extend it.",
         },
         {
           label: "Search the burned pages",
-          description: "Receive 3 Exhaust-focused cards.",
+          description: "Choose 1 Exhaust-focused card.",
           outcomeText:
             "The charred corners crumble under your fingers. What disappears quickly sometimes leaves the most useful trace, and the Scriptorium seems to agree.",
         },
         {
           label: "Seek the iron-ink reserves",
-          description: "Receive 3 Ink-focused cards.",
+          description: "Choose 1 Ink-focused card.",
           outcomeText:
             "The ink there feels heavier, almost metallic. The cards drawn from that shelf promise short bursts of dense power.",
         },
@@ -2879,19 +2810,19 @@ export const en = {
       choices: [
         {
           label: "Study the shield lines",
-          description: "Receive 3 Block-focused cards.",
+          description: "Choose 1 Block-focused card.",
           outcomeText:
             "The ledger opens to patient, layered formations. The cards that emerge speak of holding ground, guarding space, and walls that refuse to break.",
         },
         {
           label: "Revisit the wars of attrition",
-          description: "Receive 3 Bleed-focused cards.",
+          description: "Choose 1 Bleed-focused card.",
           outcomeText:
             "Cards of slow wounds, repeated pressure, and methodical cuts slide free from the pages. Nothing here is quick; everything here is fatal.",
         },
         {
           label: "Examine the doctrines of sacrifice",
-          description: "Receive 3 Exhaust-focused cards.",
+          description: "Choose 1 Exhaust-focused card.",
           outcomeText:
             "Some maneuvers are only useful once. The ledger still ranks them among the most decisive, and entrusts you with three examples.",
         },
