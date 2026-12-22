@@ -20,7 +20,7 @@ Scaling actuel:
 - Multiplicateur biome:
   - `LIBRARY`: x1.5
   - autres biomes: x0.7
-- Premiere victoire globale a une difficulte: x1.25 sur les ressources gagnees
+- Premiere victoire globale a une difficulte: x1.25 sur les ressources gagnees, sauf en D0 depuis le 22/12/2026 (ses deux etages en Bibliotheque payaient deja x1.5 ; une premiere victoire achetait environ quatre histoires)
 - Re-clear d'une difficulte deja validee: multiplicateur final x1, sans penalite de repetition (correction du 9 octobre 2026)
 
 ## Histoires et bonus

@@ -1,6 +1,6 @@
-import { fireEvent, render } from "@testing-library/react";
+import { act, fireEvent, render } from "@testing-library/react";
 import type { ComponentProps } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildAllyDefsMap, buildEnemyDefsMap } from "@/game/data";
 import type { CombatState, TurnDisruption } from "@/game/schemas/combat-state";
 import type {
@@ -8,7 +8,10 @@ import type {
   EnemyState,
   PlayerState,
 } from "@/game/schemas/entities";
-import { CombatMobileGrid } from "./combat-mobile-grid";
+import {
+  CombatMobileGrid,
+  MOBILE_DEFEATED_ENEMY_LINGER_MS,
+} from "./combat-mobile-grid";
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
@@ -130,11 +133,11 @@ function buildCombatState(overrides: Partial<CombatState> = {}): CombatState {
   };
 }
 
-function renderGrid(
+function gridElement(
   combat: CombatState,
   props: Partial<ComponentProps<typeof CombatMobileGrid>> = {}
 ) {
-  return render(
+  return (
     <CombatMobileGrid
       combat={combat}
       allyDefs={allyDefs}
@@ -167,6 +170,69 @@ function renderGrid(
   );
 }
 
+function renderGrid(
+  combat: CombatState,
+  props: Partial<ComponentProps<typeof CombatMobileGrid>> = {}
+) {
+  return render(gridElement(combat, props));
+}
+
+describe("CombatMobileGrid defeated enemies", () => {
+  afterEach(() => vi.useRealTimers());
+
+  const threeSlimes = (hp: [number, number, number]) =>
+    buildCombatState({
+      enemies: hp.map((currentHp, i) =>
+        buildEnemyState("ink_slime", `enemy-${i}`, { currentHp })
+      ),
+    });
+
+  it("lets a defeated enemy finish dying, then drops it from the rail", () => {
+    vi.useFakeTimers();
+    const view = renderGrid(threeSlimes([10, 10, 10]));
+    const ids = () =>
+      [...view.container.querySelectorAll("[data-enemy-id]")].map((el) =>
+        el.getAttribute("data-enemy-id")
+      );
+    expect(ids()).toEqual(["enemy-0", "enemy-1", "enemy-2"]);
+
+    view.rerender(gridElement(threeSlimes([10, 0, 10])));
+    expect(ids()).toEqual(["enemy-0", "enemy-1", "enemy-2"]);
+
+    act(() => vi.advanceTimersByTime(MOBILE_DEFEATED_ENEMY_LINGER_MS));
+    expect(ids()).toEqual(["enemy-0", "enemy-2"]);
+    expect(
+      view.container.querySelector(".combat-mobile-enemies")
+    ).toHaveAttribute("data-mobile-row", "2");
+  });
+
+  it("shows an enemy again when it comes back to life", () => {
+    const view = renderGrid(threeSlimes([10, 0, 10]));
+    expect(
+      view.container.querySelector('[data-enemy-id="enemy-1"]')
+    ).toBeNull();
+    view.rerender(gridElement(threeSlimes([10, 6, 10])));
+    expect(
+      view.container.querySelector('[data-enemy-id="enemy-1"]')
+    ).not.toBeNull();
+  });
+});
+
+describe("CombatMobileGrid boss mechanics", () => {
+  it("shows the boss mechanic on the phone card, not only in its details", () => {
+    const combat = buildCombatState({
+      enemies: [buildEnemyState("cernunnos_shade", "boss")],
+    });
+    const { container } = renderGrid(combat);
+    const chip = container.querySelector(
+      '[data-enemy-id="boss"] [data-boss-mechanic]'
+    );
+    expect(chip).not.toBeNull();
+    expect(chip).toHaveTextContent("3/3");
+    expect(chip?.textContent).not.toMatch(/CROWN/);
+  });
+});
+
 describe("CombatMobileGrid mobile slot layout", () => {
   it("keeps hero inspection and every living enemy reachable without duplicate targets", () => {
     const onOpenPlayerInfo = vi.fn();
@@ -188,9 +254,9 @@ describe("CombatMobileGrid mobile slot layout", () => {
     );
     fireEvent.click(container.querySelector(".mobile-player-summary")!);
     expect(onOpenPlayerInfo).toHaveBeenCalledOnce();
-    expect(container.querySelectorAll("[data-enemy-id]")).toHaveLength(5);
-    fireEvent.click(container.querySelector('[data-enemy-id="enemy-0"]')!);
-    expect(onMobileEnemyPress).not.toHaveBeenCalled();
+    // Already defeated when the view opens: off the rail, nothing to scroll past.
+    expect(container.querySelectorAll("[data-enemy-id]")).toHaveLength(4);
+    expect(container.querySelector('[data-enemy-id="enemy-0"]')).toBeNull();
     fireEvent.click(container.querySelector('[data-enemy-id="enemy-4"]')!);
     expect(onMobileEnemyPress).toHaveBeenCalledWith("enemy-4");
   });

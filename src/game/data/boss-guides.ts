@@ -1,75 +1,75 @@
 /** Tactical goals; live counters come from the boss engine's UI state. */
 export const bossGuides: Record<string, { fr: string; en: string }> = {
   chapter_guardian: {
-    fr: "Brisez les reliures par vos attaques, votre Blocage et vos dépenses d’Encre pour ouvrir le chapitre.",
-    en: "Break the bindings with attacks, Block and Ink spending to open the chapter.",
+    fr: "Brisez ses 3 liens, chacun en un seul tour : 3 cartes Attaque, 12 Armure gagnée ou 3 Encre dépensée. Un lien brisé le reste, et tant que le Lien martial (Attaques) tient, vos coups sont limités à 8 dégâts (6 en phase 2). Une fois les trois brisés, il perd son Armure et subit +50 % de dégâts jusqu’à la fin de votre tour, puis passe son action suivante à se relier.",
+    en: "Break his 3 bindings, each within a single turn: 3 Attack cards, 12 Block gained or 3 Ink spent. A broken binding stays broken, and while the Martial Binding (Attacks) holds, your hits are capped at 8 damage (6 in phase 2). Once all three are broken, he loses his Block and takes +50% damage until the end of your turn, then spends his next action rebinding.",
   },
   the_archivist: {
-    fr: "Détruisez les encriers qui réécrivent vos cartes. Vérifiez les coûts et textes actuels avant de jouer.",
-    en: "Destroy the inkwells rewriting your cards. Check current costs and text before playing.",
+    fr: "Ses deux encriers corrompent vos cartes : le noir ajoute +1 coût, le pâle retire amélioration et version encrée. Détruire un encrier annule aussitôt ses effets, mais Index corrompu peut en rappeler un, et les deux reviennent en phase 2.",
+    en: "His two inkwells corrupt your cards: the black one adds +1 cost, the pale one strips upgrades and inked versions. Destroying an inkwell instantly cancels its effects, but Corrupted Index can call one back, and both return in phase 2.",
   },
   fenrir: {
-    fr: "Préparez votre défense contre la chasse. Les impacts répétés comptent : surveillez sa progression avant une longue série d’attaques.",
-    en: "Prepare your defense against the hunt. Repeated hits count: check its progress before a long attack sequence.",
+    fr: "Touchez Fenrir plusieurs fois par tour : chaque coup retire une marque de Chasse (3, ou 4 en phase 2), et chaque marque restante ajoute +2 dégâts à sa prochaine attaque. Briser toute la Chasse empêche aussi Hurlement de meute d’invoquer un Draugr.",
+    en: "Hit Fenrir several times per turn: each hit removes a Hunt mark (3, or 4 in phase 2), and each remaining mark adds +2 damage to his next attack. Breaking the whole Hunt also stops Pack Howl from summoning a Draugr.",
   },
   hel_queen: {
-    fr: "Anticipez l’alternance entre vie et mort. Gérez les serviteurs et le Saignement avant le changement de règne.",
-    en: "Anticipate the cycle of life and death. Manage servants and Bleed before the reign changes.",
+    fr: "Hel alterne Vie et Mort toutes les 2 actions (à chaque action en phase 2). En Vie, elle vous inflige du Saignement ; en Mort, elle inflige 3 dégâts par Saignement sur vous puis l’efface. Gardez votre Saignement bas avant qu’elle passe en Mort.",
+    en: "Hel alternates Life and Death every 2 actions (every action in phase 2). In Life, she inflicts Bleed; in Death, she deals 3 damage per Bleed on you and then clears it. Keep your Bleed low before she turns to Death.",
   },
   medusa: {
-    fr: "Adaptez votre séquence de cartes au regard de Méduse pour éviter la pétrification.",
-    en: "Adapt your card sequence to Medusa’s gaze to avoid petrification.",
+    fr: "Chaque tour, Méduse interdit un enchaînement de 2 cartes (deux en phase 2). Le jouer pétrifie la 2e carte : +1 coût (+2 en phase 2) jusqu’à ce que vous la rejouiez. Toute carte non-Attaque compte comme Compétence.",
+    en: "Each turn, Medusa forbids a 2-card sequence (two in phase 2). Playing it petrifies the 2nd card: +1 cost (+2 in phase 2) until you play it again. Any non-Attack card counts as a Skill.",
   },
   hydra_aspect: {
-    fr: "Abattez puis cautérisez les têtes avant leur repousse. Une tête coupée n’est pas encore une menace éliminée.",
-    en: "Sever and cauterize heads before they regrow. A severed head is not yet a threat removed.",
+    fr: "Tuez une tête et touchez le corps de l’Hydre dans le même tour pour la cautériser définitivement ; sinon elle repousse à la fin de votre tour. En phase 2, une troisième tête apparaît.",
+    en: "Kill a head and hit the Hydra’s body in the same turn to cauterize it for good; otherwise it regrows at the end of your turn. In phase 2, a third head appears.",
   },
   ra_avatar: {
-    fr: "Brisez la barrière solaire avant de concentrer vos dégâts sur Râ. Surveillez la charge du prochain assaut.",
-    en: "Break the solar barrier before concentrating damage on Ra. Watch the charge for the next assault.",
+    fr: "Dépensez votre Encre avant de finir le tour : chaque tour fini avec de l’Encre charge le Soleil de Ra (+2 en phase 2). À 3 charges, sa Brûlure divine vide votre Encre et frappe plus fort. Briser entièrement son Armure retire 1 charge.",
+    en: "Spend your Ink before ending your turn: each turn ended with Ink charges Ra’s Sun (+2 in phase 2). At 3 charges, his Divine Scorch drains your Ink and hits harder. Fully breaking his Block removes 1 charge.",
   },
   osiris_judgment: {
-    fr: "Équilibrez dégâts infligés et Blocage gagné pour orienter le jugement.",
-    en: "Balance damage dealt and Block gained to influence the judgment.",
+    fr: "Équilibrez chaque tour dégâts infligés et Armure gagnée : un écart de 8 ou plus (5 en phase 2) déclenche un verdict qui renforce sa prochaine action. Trop de dégâts : il frappe plus fort et vous rend Faible ; trop d’Armure : il gagne de l’Armure et vous rend Vulnérable.",
+    en: "Balance damage dealt and Block gained each turn: a gap of 8 or more (5 in phase 2) triggers a verdict that empowers his next action. Too much damage: he hits harder and makes you Weak; too much Block: he gains Block and makes you Vulnerable.",
   },
   nyarlathotep_shard: {
-    fr: "Lisez la prophétie active et remplissez sa condition avant son échéance.",
-    en: "Read the active prophecy and fulfill its condition before the deadline.",
+    fr: "Chaque tour, une prophétie interdit une action (piocher via un effet, dépenser de l’Encre, jouer une Attaque ou une Compétence). La première infraction ajoute une carte néfaste à votre Pioche. Deux tabous en phase 2.",
+    en: "Each turn, a prophecy forbids one action (drawing through an effect, spending Ink, playing an Attack or a Skill). The first violation adds a harmful card to your draw pile. Two taboos in phase 2.",
   },
   shub_spawn: {
-    fr: "Détruisez les nids avant leur éclosion pour limiter les soins et le Poison.",
-    en: "Destroy nests before they hatch to limit healing and Poison.",
+    fr: "Détruisez les nids (18 PV) : chacun éclot en Rejeton de Shoggoth après 2 actions de Shub, et son Voile indicible en dévore un pour se soigner et vous empoisonner. En phase 2, jusqu’à deux nids peuvent être en jeu.",
+    en: "Destroy the nests (18 HP): each hatches into a Shoggoth Spawn after 2 of Shub’s actions, and its Eldritch Veil devours one to heal and poison you. In phase 2, up to two nests can be in play.",
   },
   tezcatlipoca_echo: {
-    fr: "Variez les familles d’effets pour répondre aux miroirs. Répéter la même action peut renforcer le mauvais reflet.",
-    en: "Vary effect families to answer the mirrors. Repeating an action can strengthen the wrong reflection.",
+    fr: "Le miroir retient votre carte la plus forte du tour et la renvoie à sa prochaine action (12 max) : Attaque = dégâts en plus, Armure = Armure pour lui, Encre = Brûlures d’encre dans votre Pioche, autres effets = cartes plus chères au tour suivant. En phase 2, il garde les deux plus fortes : préférez plusieurs petites cartes à une énorme.",
+    en: "The mirror keeps your strongest card of the turn and returns it on his next action (12 max): Attack = extra damage, Block = Block for him, Ink = Ink Burns in your draw pile, other effects = pricier cards next turn. In phase 2, it keeps the two strongest: favor several small cards over one huge one.",
   },
   quetzalcoatl_wrath: {
-    fr: "Multipliez les impacts pour ramener le serpent au sol, puis concentrez vos grosses attaques pendant son exposition.",
-    en: "Use repeated hits to ground the serpent, then concentrate heavy attacks while it is exposed.",
+    fr: "En vol, vos coups sont limités à 8 dégâts. Portez 3 coups dans le même tour (2 en phase 2) pour le faire tomber : il subit +50 % de dégâts jusqu’à sa prochaine action, une Plongée solaire. En phase 2, finir le tour sans le faire tomber inflige 2 Saignement.",
+    en: "While airborne, your hits are capped at 8 damage. Land 3 hits in the same turn (2 in phase 2) to bring him down: he takes +50% damage until his next action, a Solar Dive. In phase 2, ending your turn without grounding him inflicts 2 Bleed.",
   },
   dagda_shadow: {
-    fr: "Le chaudron commande le cycle de festin et famine. Changez de cible pour contrôler le prochain état.",
-    en: "The cauldron controls the feast and famine cycle. Change targets to control the next state.",
+    fr: "Détruisez le chaudron (20 PV) : tant qu’il vit, il déclenche toutes les 2 actions de Dagda un Festin (soin + Force) puis une Famine (cartes néfastes + Faible). Vapeur du chaudron le ramène ; en phase 2, il revient et se déclenche à chaque action.",
+    en: "Destroy the cauldron (20 HP): while it stands, every 2 of Dagda’s actions it triggers a Feast (heal + Strength), then a Famine (harmful cards + Weak). Cauldron Steam brings it back; in phase 2, it returns and triggers on every action.",
   },
   cernunnos_shade: {
-    fr: "Brisez les bois avec plusieurs impacts, puis exploitez l’exposition avant la repousse.",
-    en: "Break the antlers with repeated hits, then exploit exposure before they regrow.",
+    fr: "Tant qu’il a des bois (3 au maximum), vos coups sont limités à 8 dégâts et chaque coup en brise un. Sans bois, il subit +50 % de dégâts. Après chacune de ses actions, 1 bois repousse (2 en phase 2) et chaque bois restant ajoute +4 dégâts à Courroux ancestral.",
+    en: "While he has antlers (3 at most), your hits are capped at 8 damage and each hit breaks one. Without antlers, he takes +50% damage. After each of his actions, 1 antler regrows (2 in phase 2) and each remaining antler adds +4 damage to Ancient Wrath.",
   },
   baba_yaga_hut: {
-    fr: "Adaptez vos actions au visage actif. Surveillez les changements déclenchés par vos dépenses d’Encre.",
-    en: "Adapt your actions to the active face. Watch changes triggered by your Ink spending.",
+    fr: "La cabane exige une offrande selon son visage : 2 cartes Attaque (Crocs), 8 Armure (Os) ou 2 Encre dépensées (Foyer). Satisfaites-la chaque tour pour éviter sa punition ; le visage change toutes les 2 actions (à chaque action en phase 2, avec un visage Malédiction qui exige 1 Attaque, 6 Armure et 1 Encre).",
+    en: "The hut demands an offering based on its face: 2 Attack cards (Teeth), 8 Block (Bones) or 2 Ink spent (Hearth). Satisfy it each turn to avoid its punishment; the face changes every 2 actions (every action in phase 2, with an extra Curse face that demands 1 Attack, 6 Block and 1 Ink).",
   },
   koschei_deathless: {
-    fr: "Brisez successivement le coffre, l’œuf et l’aiguille pour retirer l’immortalité de Koschei.",
-    en: "Break the chest, egg and needle in sequence to remove Koschei’s immortality.",
+    fr: "Koschei ne descend pas sous 1 PV. Détruisez le Coffre d’os, puis l’Œuf noir, puis l’Aiguille cachée pour le rendre mortel. En phase 2, le premier Coffre ou Œuf détruit revient une fois.",
+    en: "Koschei cannot drop below 1 HP. Destroy the Bone Chest, then the Black Egg, then the Hidden Needle to make him mortal. In phase 2, the first Chest or Egg destroyed returns once.",
   },
   soundiata_spirit: {
-    fr: "Infligez assez de dégâts pendant le vers préparé pour interrompre sa résolution.",
-    en: "Deal enough damage during the prepared verse to interrupt its resolution.",
+    fr: "Soundiata récite un vers qui renforce tous les ennemis après 2 de ses actions (Force, puis Armure, puis Épines). Infligez 12 dégâts (14 en phase 2) dans un même tour à Soundiata ou au Chasseur au masque pour l’interrompre. En phase 2, deux vers avancent en parallèle.",
+    en: "Soundiata recites a verse that empowers all enemies after 2 of his actions (Strength, then Block, then Thorns). Deal 12 damage (14 in phase 2) in a single turn to Soundiata or the Mask Hunter to interrupt it. In phase 2, two verses advance in parallel.",
   },
   anansi_weaver: {
-    fr: "Observez le motif de la toile et alternez attaques, compétences et Encre pour éviter son piège.",
-    en: "Observe the web pattern and alternate attacks, skills and Ink to avoid its trap.",
+    fr: "Chaque tour, la toile demande une combinaison (ex. Attaque + Encre, dans n’importe quel ordre). La compléter capture votre dernière carte, qui reviendra gelée, et ajoute un Présage voilé (plus une Malédiction de lien en phase 2). Jouer une carte qui ne correspond pas bloque la toile pour le tour, mais si la combinaison demandait de l’Encre, vous recevez quand même le Présage voilé.",
+    en: "Each turn, the web demands a combination (e.g. Attack + Ink, in any order). Completing it webs your last card, which will come back frozen, and adds a Shrouded Omen (plus a Binding Curse in phase 2). Playing a card that does not match stalls the web for the turn, but if the combination required Ink, you still get the Shrouded Omen.",
   },
 };

@@ -51,8 +51,8 @@ describe("final boss status", () => {
     const { rerender } = render(view(combat));
     const status = screen.getByRole("status");
     expect(status).toHaveTextContent("Tour 2 · Morsure du Ragnarok");
-    expect(status).toHaveTextContent("Compétence ou garde 1 Énergie");
-    expect(status).toHaveTextContent("tu évites les +8 Force");
+    expect(status).toHaveTextContent("Compétence ou gardez 1 Énergie");
+    expect(status).toHaveTextContent("vous évitez les +8 Force");
     combat.player.energyCurrent = 0;
     rerender(view(combat));
     expect(status).toHaveTextContent("le boss gagne +8 Force");
@@ -60,7 +60,7 @@ describe("final boss status", () => {
     combat.player.energyCurrent = 3;
     rerender(view({ ...combat, turnNumber: 2 }));
     expect(status).toHaveTextContent("Le boss a gagné +8 Force");
-    expect(status).not.toHaveTextContent("garde 1 Énergie");
+    expect(status).not.toHaveTextContent("gardez 1 Énergie");
     rerender(view({ ...combat, turnNumber: 3 }));
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
@@ -77,7 +77,7 @@ describe("final boss status", () => {
     expect(status).toHaveTextContent("1/2");
     rerender(view({ ...combat, analyticsInkSpent: 3 }));
     expect(status).toHaveTextContent("2/2");
-    expect(status).toHaveTextContent("tu évites");
+    expect(status).toHaveTextContent("vous évitez");
     rerender(view(makeTestCombat()));
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });

@@ -21,7 +21,46 @@ const CURSE_ATTACK_THRESHOLD = 1;
 const CURSE_BLOCK_THRESHOLD = 6;
 const CURSE_INK_THRESHOLD = 1;
 
+/** What the Curse face demands in one turn (shared with the status marker). */
+export const BABA_YAGA_CURSE_THRESHOLDS = {
+  attack: CURSE_ATTACK_THRESHOLD,
+  block: CURSE_BLOCK_THRESHOLD,
+  ink: CURSE_INK_THRESHOLD,
+} as const;
+
 export type BabaYagaFace = "TEETH" | "BONES" | "HEARTH" | "CURSE";
+
+/** Punishments applied when the active face is ignored (shared with the intent preview). */
+export const BABA_YAGA_PUNISHMENTS = {
+  teethStrength: { phaseOne: 1, phaseTwo: 2 },
+  bonesBlock: { phaseOne: 4, phaseTwo: 6 },
+  hearthFreeze: { phaseOne: 1, phaseTwo: 2 },
+  curseFreeze: 2,
+  curseCardCostIncrease: 1,
+} as const;
+
+function pickPhaseValue(
+  values: { phaseOne: number; phaseTwo: number },
+  phaseTwo: boolean
+): number {
+  return phaseTwo ? values.phaseTwo : values.phaseOne;
+}
+
+export function getBabaYagaPunishmentValues(phaseTwo: boolean): {
+  strength: number;
+  block: number;
+  hearthFreeze: number;
+  curseFreeze: number;
+  curseCardCostIncrease: number;
+} {
+  return {
+    strength: pickPhaseValue(BABA_YAGA_PUNISHMENTS.teethStrength, phaseTwo),
+    block: pickPhaseValue(BABA_YAGA_PUNISHMENTS.bonesBlock, phaseTwo),
+    hearthFreeze: pickPhaseValue(BABA_YAGA_PUNISHMENTS.hearthFreeze, phaseTwo),
+    curseFreeze: BABA_YAGA_PUNISHMENTS.curseFreeze,
+    curseCardCostIncrease: BABA_YAGA_PUNISHMENTS.curseCardCostIncrease,
+  };
+}
 
 export interface BabaYagaUiState {
   phaseTwo: boolean;
@@ -344,18 +383,21 @@ function applyBabaYagaFacePunishment(
   state: CombatState,
   enemy: EnemyState
 ): CombatState {
-  const phaseTwo = isBabaYagaPhaseTwo(enemy);
+  const punishment = getBabaYagaPunishmentValues(isBabaYagaPhaseTwo(enemy));
 
   switch (getBabaYagaFace(enemy)) {
     case "TEETH":
-      return grantEnemyStrength(state, enemy.instanceId, phaseTwo ? 2 : 1);
+      return grantEnemyStrength(state, enemy.instanceId, punishment.strength);
     case "BONES":
-      return grantEnemyBlock(state, enemy.instanceId, phaseTwo ? 6 : 4);
+      return grantEnemyBlock(state, enemy.instanceId, punishment.block);
     case "HEARTH":
-      return freezePlayerHandCards(state, phaseTwo ? 2 : 1);
+      return freezePlayerHandCards(state, punishment.hearthFreeze);
     case "CURSE": {
-      let current = freezePlayerHandCards(state, 2);
-      current = applyNextTurnCardCostIncrease(current, 1);
+      let current = freezePlayerHandCards(state, punishment.curseFreeze);
+      current = applyNextTurnCardCostIncrease(
+        current,
+        punishment.curseCardCostIncrease
+      );
       return current;
     }
     default:

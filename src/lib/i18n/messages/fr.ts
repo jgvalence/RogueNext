@@ -1335,14 +1335,14 @@ export const fr = {
       inked: "Encre",
       ink: "Encre",
       current: "Actuelle",
-      upgraded: "Amelioree",
-      petrified: "Petrifiee",
+      upgraded: "Améliorée",
+      petrified: "Pétrifiée",
       frozen: "Gelée",
-      webbed: "Capturee",
+      webbed: "Piégée",
       neutral: "Neutre",
       redaction: {
-        COST: "Cout corrompu",
-        TEXT: "Effets censures",
+        COST: "Coût corrompu",
+        TEXT: "Effets censurés",
       },
     },
     effect: {
@@ -1434,7 +1434,7 @@ export const fr = {
         "Ajoute {{count}} copies de cette carte a votre defausse",
       moveRandomNonClogDiscardToHand:
         "Remonte {{value}} carte(s) aleatoire(s) non statut/malediction de votre defausse vers votre main",
-      freezeHandCards: "Gele {{value}} carte(s) en main",
+      freezeHandCards: "Gèle {{value}} carte(s)",
       retainCards:
         "Conserve {{value}} autre(s) carte(s) aléatoire(s) en main jusqu’au prochain tour",
       nextDrawToDiscardThisTurn:
@@ -1589,7 +1589,7 @@ export const fr = {
       exhaust: "epuisement",
       moveRandomNonClogDiscardToHand:
         "remonte {{value}} carte non clog de la defausse",
-      freezeHandCards: "gele {{value}} carte(s) en main",
+      freezeHandCards: "gèle {{value}} carte(s)",
       nextDrawToDiscardThisTurn:
         "votre prochaine pioche va en defausse ce tour",
       increaseCardCostThisTurn: "les cartes coutent +{{value}} ce tour",
@@ -1801,28 +1801,29 @@ export const fr = {
   finalBoss: {
     hidden: "Intention masquée",
     upcoming: "Tour 2 · {{move}}",
-    ATTACK: "Termine par une Attaque ou garde 1 Énergie.",
-    SKILL: "Termine par une Compétence ou garde 1 Énergie.",
-    INK: "Dépense 2 Encre ({{spent}}/2) ou garde 1 Énergie.",
-    safe: "Si tu finis maintenant, tu évites les +{{strength}} Force du boss.",
+    ATTACK: "Terminez par une Attaque ou gardez 1 Énergie.",
+    SKILL: "Terminez par une Compétence ou gardez 1 Énergie.",
+    INK: "Dépensez 2 Encre ({{spent}}/2) ou gardez 1 Énergie.",
+    safe: "Si vous finissez maintenant, vous évitez les +{{strength}} Force du boss.",
     danger:
-      "Si tu finis maintenant, le boss gagne +{{strength}} Force pour ce combat.",
+      "Si vous finissez maintenant, le boss gagne +{{strength}} Force pour ce combat.",
     prevented: "Bonus de Force évité.",
     applied: "Le boss a gagné +{{strength}} Force pour ce combat.",
     guard:
-      "Au tour 2, le boss gagne 1 Blocage par PV manquant ({{counterGuard}}/{{guardLimit}}).",
+      "Au tour 2, le boss gagne 1 Armure par PV manquant ({{counterGuard}}/{{guardLimit}}).",
     counter:
-      "Riposte · +{{counterDamage}} dégâts de base. Réduis le Blocage du boss pour affaiblir son coup.",
+      "Riposte · +{{counterDamage}} dégâts de base. Réduisez l’Armure du boss pour affaiblir son coup.",
     broken: "Riposte neutralisée. Le coup reste prévu.",
   },
   inkGauge: {
     firstInkedCard:
       "Première carte encrée · Tous les ennemis deviennent Faibles ce tour.",
-    groupBlock: "+{{block}} Blocage.",
-    marginTabsBlock: "Onglets · {{block}} Armure en fin de tour",
-    marginTabsHand: "Gardez 3 cartes en main.",
+    groupBlock: "+{{block}} Armure.",
+    marginTabsBlock: "Onglets de Marge · {{block}} Armure en fin de tour.",
+    marginTabsHand:
+      "Finissez le tour avec au moins 3 cartes en main pour les déclencher.",
     marginTabsPlay:
-      "Jouez une carte qui pioche ou archive sans donner d’Armure.",
+      "Pour passer à {{min}} : jouez une carte qui pioche ou archive sans donner d’Armure.",
     marginTabsReady: "Minimum de {{min}} activé.",
     firstBeat:
       "1er temps · Poison seul jusqu’à −{{poison}} dégâts par coup, avec Saignement jusqu’à −{{max}}.",
@@ -2067,277 +2068,372 @@ export const fr = {
   },
   enemyCard: {
     boss: "Boss",
-    elite: "Elite",
+    elite: "Élite",
     acting: "Agit",
     blk: "ARM",
-    dmg: "DEG",
-    damagePerTargetBlockShort: "+1 DEG / {{value}} ARM",
+    dmg: "DÉG",
+    damagePerTargetBlockShort: "+1 DÉG / {{value}} ARM",
     damagePerTargetBlockTooltip:
-      "Cette attaque gagne 1 degat tous les {{value}} points d'Armure de la cible. Plus la cible a d'Armure, plus elle subit de degats.",
-    calculated: "Calcule : {{from}} -> {{to}} ({{modifiers}})",
-    incoming: "Degats entrants",
-    intentHidden: "Intention cachee",
+      "Cette attaque gagne 1 dégât tous les {{value}} points d'Armure de la cible. Plus la cible a d'Armure, plus elle subit de dégâts.",
+    calculated: "Calculé : {{from}} → {{to}} ({{modifiers}})",
+    incoming: "Dégâts entrants",
+    intentHidden: "Intention cachée",
     deferredStrike: "Puis attaque",
-    freeze: "Gele",
-    nextDrawDiscard: "Prochaine pioche en defausse",
-    lockInk: "Bloque encre {{power}}",
-    cardCostUp: "Cartes +{{value}} cout",
+    freeze: "Gèle",
+    nextDrawDiscard: "Prochaine pioche en défausse",
+    lockInk: "Bloque l'encre {{power}}",
+    cardCostUp: "Cartes +{{value}} coût",
     drawDown: "Pioche -{{value}}",
-    randomDiscard: "Defausse aleatoire {{value}}",
+    randomDiscard: "Défausse aléatoire {{value}}",
     summon: "Invoque",
-    reinvokeEnemy: "Retablit {{enemy}}",
+    reinvokeEnemy: "Rétablit {{enemy}}",
     addCardToDrawNamed: "Pioche +{{value}} {{card}}",
-    addCardToDiscardNamed: "Defausse +{{value}} {{card}}",
-    drainAllInk: "Vide toute l'encre",
+    addCardToDiscardNamed: "Défausse +{{value}} {{card}}",
+    drainAllInk: "Vide toute votre encre",
     selfDamage: "Perd {{value}} PV",
-    alliesGainBlock: "Allies +{{value}} armure",
-    alliesGainBuff: "Allies +{{value}} {{buff}}",
-    alliesGainThorns: "Allies +{{value}} Epines",
-    redactCardCost: "Redige {{value}} carte : +1 cout",
-    redactCardText: "Redige {{value}} carte : upgrade/encre coupes",
-    redactCardFlexible: "Redige {{value}} carte : cout ou texte",
+    alliesGainBlock: "Alliés +{{value}} Armure",
+    alliesGainBuff: "Alliés +{{value}} {{buff}}",
+    alliesGainThorns: "Alliés +{{value}} Épines",
+    redactCardCost: "Corrompt {{value}} carte : +1 coût",
+    redactCardText:
+      "Censure {{value}} carte : perd amélioration et version encrée",
+    redactCardFlexible: "Corrompt ou censure {{value}} carte",
     restoreCostRedactionsOnDefeat:
-      "En vie : corrompt les couts | Vaincre : leve la corruption",
+      "En vie : corrompt les coûts | Vaincu : lève la corruption",
     restoreTextRedactionsOnDefeat:
-      "En vie : censure les effets | Vaincre : leve la censure",
+      "En vie : censure les effets | Vaincu : lève la censure",
     bonusDamageFlat: "+{{bonus}} bonus",
-    conditionalBonusVsDebuffed: "+{{bonus}} si le joueur est affaibli",
-    conditionalBonusVsLowInk: "+{{bonus}} si <= {{threshold}} encre",
-    conditionalBonusPerCurse: "+{{perCurse}}/maled. (actuel +{{total}})",
+    conditionalBonusVsDebuffed:
+      "+{{bonus}} si vous avez Faible, Vulnérable ou Poison",
+    conditionalBonusVsLowInk: "+{{bonus}} si Encre ≤ {{threshold}}",
+    conditionalBonusPerCurse: "+{{perCurse}}/malédiction (actuel +{{total}})",
     conditionalBonusPerHunt:
-      "+{{perPip}}/chasse (reste {{remaining}}, actuel +{{total}})",
-    conditionalBonusPerBleed: "+{{perBleed}}/saign. (actuel +{{total}})",
-    conditionalBonusPerAntler: "+{{perAntler}}/andouiller (actuel +{{total}})",
-    cashOutPlayerBleed: "Convertit Saignement x{{bleed}} ({{damage}} DEG)",
+      "+{{perPip}}/marque de Chasse (reste {{remaining}}, actuel +{{total}})",
+    conditionalBonusPerBleed: "+{{perBleed}}/Saignement (actuel +{{total}})",
+    conditionalBonusPerAntler: "+{{perAntler}}/couche (actuel +{{total}})",
+    cashOutPlayerBleed: "Convertit Saignement ×{{bleed}} ({{damage}} DÉG)",
     phase2Badge: "P2",
-    phase2Summon: "Phase 2 (<50% PV) : invoque {{label}}",
-    phase2FenrirHunt: "HUNT passe a {{value}}",
-    phase2HelRotate: "Change de stance a chaque tour",
-    phase2MedusaDoubleGaze: "Phase 2 : revele un deuxieme pattern interdit",
-    phase2TezcatlipocaDoubleEcho: "Phase 2 : stocke deux echos du miroir",
+    phase2Summon: "Sous 50 % PV : invoque {{label}}",
+    phase2FenrirHunt: "Chasse : {{value}} marques",
+    phase2HelRotate: "Change de posture après chaque action",
+    phase2MedusaDoubleGaze: "Révèle un deuxième motif interdit",
+    phase2TezcatlipocaDoubleEcho: "Le miroir garde deux reflets",
     phase2RaChargeRate:
-      "Phase 2 : gagne {{value}} SUN chaque fois que tu gardes de l'encre",
+      "+{{value}} Soleil chaque fois que vous finissez avec de l'Encre",
     phase2OsirisThreshold:
-      "Phase 2 : le seuil de Maat tombe a {{value}} et les verdicts deviennent plus severes",
-    phase2SoundiataDoubleVerse:
-      "Phase 2 : un deuxieme vers se superpose au premier",
-    phase2NyarlathotepDoubleProphecy:
-      "Phase 2 : deux propheties taboues sont actives en meme temps",
-    phase2ShubDoubleBrood:
-      "Phase 2 : l'eclosion peut entretenir deux nids a la fois",
-    phase2DagdaFastBrew: "Phase 2 : le chaudron commence precharge a 1/2",
+      "L'écart toléré par Maât tombe à {{value}} et les verdicts sont plus durs",
+    phase2SoundiataDoubleVerse: "Un deuxième vers se superpose au premier",
+    phase2NyarlathotepDoubleProphecy: "Deux tabous sont actifs en même temps",
+    phase2ShubDoubleBrood: "Deux nids peuvent couver en même temps",
+    phase2DagdaFastBrew: "Une recette se termine à chaque action de Dagda",
     phase2CernunnosFastRegrow:
-      "Phase 2 : les andouillers repoussent de {{value}} apres chaque action",
-    phase2AnansiThreeStepPattern:
-      "Phase 2 : les motifs du metier passent a 3 etapes",
+      "La couronne repousse de {{value}} couche(s) après chaque action",
+    phase2AnansiThreeStepPattern: "Les motifs du métier passent à 3 étapes",
     phase2AnansiDoubleOutcome:
-      "Phase 2 : une toile complete ajoute aussi Malediction de lien",
+      "Une toile complète ajoute aussi une Malédiction de lien",
     phase2QuetzalcoatlFastKnockdown:
-      "Phase 2 : la chute demande seulement {{value}} coup(s)",
+      "La chute ne demande plus que {{value}} coup(s)",
     phase2QuetzalcoatlBleedOnMiss:
-      "Phase 2 : rater la chute ajoute {{value}} Saignement",
+      "Rater la chute inflige {{value}} Saignement",
+    cardSteps: {
+      attack: "Attaque",
+      skill: "Compétence",
+      ink: "Encre",
+      attackShort: "Atq",
+      skillShort: "Comp",
+      inkShort: "Encre",
+    },
     tezcatlipoca: {
       mirrorLabel: "Miroir d'obsidienne",
-      attackDetail: "Sa prochaine action renverra {{value}} degats du miroir.",
-      blockDetail: "Sa prochaine action renverra {{value}} blocage du miroir.",
+      attackCompact: "Reflet {{value}} dég.",
+      blockCompact: "Reflet +{{value}} Arm.",
+      inkCompact: "Reflet {{value}} Brûl.",
+      hexCompact: "Reflet +{{value}} coût",
+      attackDetail:
+        "Le miroir a gardé votre plus forte Attaque. Sa prochaine action vous renvoie {{value}} dégâts en plus.",
+      blockDetail:
+        "Le miroir a gardé votre plus gros gain d'Armure. Sa prochaine action lui donne {{value}} Armure en plus.",
       inkDetail:
-        "Sa prochaine action ajoute {{value}} Brulure d'encre a ta pioche.",
+        "Le miroir a gardé votre plus grosse dépense d'Encre. Sa prochaine action ajoute {{value}} Brûlure d'encre à votre pioche.",
       hexDetail:
-        "Sa prochaine action augmente les cartes de +{{value}} cout au prochain tour.",
-      intentAttackEcho: "Echo : +{{value}} degats miroir",
-      intentBlockEcho: "Echo : +{{value}} blocage miroir",
-      intentInkEcho: "Echo : pioche +{{value}} Brulure d'encre",
-      intentHexEcho: "Echo : cartes +{{value}} cout au prochain tour",
+        "Le miroir a gardé votre plus forte carte. Sa prochaine action augmente le coût de vos cartes de +{{value}} au prochain tour.",
+      intentAttackEcho: "Reflet : +{{value}} dégâts",
+      intentBlockEcho: "Reflet : +{{value}} Armure",
+      intentInkEcho: "Reflet : pioche +{{value}} Brûlure d'encre",
+      intentHexEcho: "Reflet : cartes +{{value}} coût au prochain tour",
     },
     ra: {
       sunLabel: "Cycle solaire",
+      sunCompact: "Soleil {{charge}}/{{max}}",
+      sunImminentCompact: "Soleil {{charge}}/{{max}} !",
       sunDetail:
-        "{{charge}}/{{max}} SUN charges. Finir ton tour avec de l'encre non depensee ajoute {{value}} SUN.",
+        "{{charge}}/{{max}} charges de Soleil. Si vous finissez votre tour avec de l'Encre non dépensée, Râ gagne {{value}} charge(s). À {{max}}, son action suivante devient le Jugement solaire.",
+      sunImminentDetail:
+        "{{charge}}/{{max}} charges de Soleil. Attention : si vous finissez ce tour avec de l'Encre, Râ atteint {{max}} et lance le Jugement solaire dès son tour suivant (vide votre Encre, +{{bonus}} dégâts). Dépensez votre Encre ou brisez son Armure.",
       sunReadyDetail:
-        "Le jugement solaire est pret. Sa prochaine action vide toute l'encre et gagne +{{bonus}} degats.",
-      eclipseLabel: "Fenetre d'eclipse",
+        "Le Jugement solaire est prêt : sa prochaine action vide toute votre Encre et gagne +{{bonus}} dégâts. Briser son Armure retire 1 charge.",
+      eclipseLabel: "Fenêtre d'éclipse",
+      eclipseCompact: "Éclipse −1",
       eclipseDetail:
-        "Briser la barriere solaire retire 1 SUN avant l'action de Ra.",
-      chargeIntent: "Fin de tour avec encre : +{{value}} SUN",
-      eclipseIntent: "Brise la barriere solaire : -1 SUN",
+        "Râ a de l'Armure : la briser entièrement retire 1 charge de Soleil.",
+      chargeIntent: "Fin de tour avec Encre : +{{value}} Soleil",
+      eclipseIntent: "Briser son Armure : −1 Soleil",
     },
     osiris: {
-      scalesLabel: "Balances de Maat",
+      scalesLabel: "Balance de Maât",
+      scalesCompact: "Dég {{damage}} / Arm {{block}}",
+      attackVerdictCompact: "Trop offensif",
+      blockVerdictCompact: "Trop défensif",
       balancedDetail:
-        "{{damage}} degats contre {{block}} armure ce tour. Reste sous {{threshold}} d'ecart pour eviter un verdict.",
-      attackVerdictLabel: "Verdict d'attaque",
-      attackVerdictShort: "+{{bonus}} degats et {{weak}} Faible",
+        "Ce tour : {{damage}} dégâts infligés contre {{block}} Armure gagnée. Gardez un écart de moins de {{threshold}} pour éviter un verdict.",
+      attackVerdictLabel: "Verdict : trop offensif",
+      attackVerdictShort:
+        "Sa prochaine action : +{{bonus}} dégâts et {{weak}} Faible",
       attackVerdictDetail:
-        "{{damage}} degats contre {{block}} armure. Sa prochaine action gagne +{{bonus}} degats et applique {{weak}} Faible.",
-      blockVerdictLabel: "Verdict de defense",
-      blockVerdictShort: "+{{bonus}} armure et {{vulnerable}} Vulnerable",
+        "{{damage}} dégâts contre {{block}} Armure : trop offensif. Sa prochaine action gagne +{{bonus}} dégâts et vous applique {{weak}} Faible.",
+      blockVerdictLabel: "Verdict : trop défensif",
+      blockVerdictShort:
+        "Sa prochaine action : +{{bonus}} Armure et {{vulnerable}} Vulnérable",
       blockVerdictDetail:
-        "{{damage}} degats contre {{block}} armure. Sa prochaine action gagne +{{bonus}} armure et applique {{vulnerable}} Vulnerable.",
+        "{{damage}} dégâts contre {{block}} Armure : trop défensif. Sa prochaine action gagne +{{bonus}} Armure et vous applique {{vulnerable}} Vulnérable.",
     },
     nyarlathotep: {
-      prophecyLabel: "Prophetie noire",
-      spentLabel: "Prophetie consommee",
+      prophecyLabel: "Prophétie noire",
+      spentLabel: "Prophétie accomplie",
+      tabooCompact: "Tabou {{omen}}",
+      freeCompact: "{{omen}} libre",
+      omen: {
+        DRAW: "Pioche",
+        INK: "Encre",
+        ATTACK: "Attaque",
+        SKILL: "Compétence",
+      },
+      omenShort: {
+        DRAW: "Pioche",
+        INK: "Encre",
+        ATTACK: "Attaque",
+        SKILL: "Compét.",
+      },
       spentDetail:
-        "{{omen}} s'est deja declenchee ce tour. {{card}} est deja en route.",
+        "Le tabou {{omen}} a déjà été brisé ce tour : {{card}} est en route. Vous pouvez le refaire sans nouvelle pénalité jusqu'à la fin du tour.",
       drawDetail:
-        "La premiere pioche provoquee par le joueur ce tour ajoute {{card}} a ta pioche.",
+        "Tabou : la première fois qu'une carte vous fait piocher ce tour, {{card}} est ajouté à votre pioche. Évitez-le si vous le pouvez.",
       inkDetail:
-        "La premiere depense d'encre ce tour ajoute {{card}} a ta pioche.",
+        "Tabou : la première fois que vous dépensez de l'Encre ce tour, {{card}} est ajouté à votre pioche. Évitez-le si vous le pouvez.",
       attackDetail:
-        "La premiere carte Attaque ce tour ajoute {{card}} a ta pioche.",
+        "Tabou : votre première carte Attaque ce tour ajoute {{card}} à votre pioche. Évitez-le si vous le pouvez.",
       skillDetail:
-        "La premiere carte Competence ce tour ajoute {{card}} a ta pioche.",
-      phaseTwoDetail: "Cette deuxieme prophetie n'apparait qu'en phase 2.",
-      intentDraw: "Prophetie Pioche : ajoute {{card}}",
-      intentInk: "Prophetie Encre : ajoute {{card}}",
-      intentAttack: "Prophetie Attaque : ajoute {{card}}",
-      intentSkill: "Prophetie Competence : ajoute {{card}}",
+        "Tabou : votre première carte Compétence ce tour ajoute {{card}} à votre pioche. Évitez-le si vous le pouvez.",
+      phaseTwoDetail: "Ce deuxième tabou n'apparaît qu'en phase 2.",
+      intentDraw: "Tabou Pioche : ajoute {{card}}",
+      intentInk: "Tabou Encre : ajoute {{card}}",
+      intentAttack: "Tabou Attaque : ajoute {{card}}",
+      intentSkill: "Tabou Compétence : ajoute {{card}}",
     },
     shub: {
       broodLabel: "Cycle du couvain",
+      broodCompact: "Nids {{count}}/{{max}}",
+      hatchCompact: "Éclot dans {{timer}}",
       broodDetail:
-        "{{count}} nid(s) sont actifs sur {{max}}. Prochaine eclosion dans {{timer}} action(s) de Shub. Son voile consume un nid pour +{{heal}} PV et {{poison}} Poison.",
+        "{{count}} nid(s) actif(s) sur {{max}}. Prochaine éclosion dans {{timer}} action(s) de Shub : détruisez les nids avant. Son Voile indicible en consomme un pour +{{heal}} PV et {{poison}} Poison.",
       broodEmptyDetail:
-        "Aucun nid actif. Une eruption peut remplir jusqu'a {{max}} nid(s). Son voile en consume un pour +{{heal}} PV et {{poison}} Poison.",
+        "Aucun nid actif. Son Éruption de rejetons peut en remplir jusqu'à {{max}}. Son Voile indicible en consomme un pour +{{heal}} PV et {{poison}} Poison.",
       nestLabel: "Nid du couvain",
       nestDetail:
-        "S'il survit encore {{timer}} action(s) de Shub, ce nid eclot en Shoggoth Spawn.",
+        "S'il survit encore {{timer}} action(s) de Shub, ce nid éclot en Rejeton de Shoggoth. Détruisez-le avant.",
     },
     dagda: {
       brewLabel: "Le chaudron",
+      feastName: "Festin",
+      famineName: "Famine",
+      brewCompact: "{{brew}} {{progress}}/{{length}}",
+      cauldronDownCompact: "Sans chaudron",
       feastDetail:
-        "FEAST est a {{progress}}/{{length}}. S'il se termine, Dagda se soigne de {{heal}} et gagne +{{strength}} Force. Brise le chaudron avant la resolution.",
+        "Le Festin mijote ({{progress}}/{{length}}). S'il se termine, Dagda se soigne de {{heal}} PV et gagne +{{strength}} Force. Détruisez le chaudron avant.",
       famineDetail:
-        "FAMINE est a {{progress}}/{{length}}. S'il se termine, il ajoute {{cards}} et applique {{weak}} Faible pendant {{duration}} tour(s). Brise le chaudron avant la resolution.",
-      cauldronDownLabel: "Chaudron brise",
+        "La Famine mijote ({{progress}}/{{length}}). Si elle se termine, elle ajoute {{cards}} à votre deck de combat et vous applique {{weak}} Faible pendant {{duration}} tour(s). Détruisez le chaudron avant.",
+      phaseTwoBrewDetail:
+        "Phase 2 : une recette se termine à chaque action de Dagda, en alternant Festin et Famine.",
+      cauldronDownLabel: "Chaudron détruit",
       cauldronDownDetail:
-        "Dagda n'a plus de chaudron en jeu. Cauldron Steam peut le restaurer.",
+        "Dagda n'a plus de chaudron. Sa Vapeur du chaudron peut en faire revenir un.",
       cauldronLabel: "Chaudron de Dagda",
       cauldronDetail:
-        "{{brew}} mijote ({{progress}}/{{length}}). Detruis le chaudron avant la resolution.",
+        "{{brew}} mijote ({{progress}}/{{length}}). Détruisez le chaudron avant que la recette se termine.",
     },
     cernunnos: {
-      crownLabel: "Couronne d'andouillers",
+      crownLabel: "Couronne d’andouillers",
+      crownCompact: "Couronne {{layers}}/{{max}}",
       crownDetail:
-        "{{layers}}/{{max}} couche(s) restent. Les hits sont limites a {{cap}} tant que la couronne tient. Ancient Wrath gagne actuellement +{{wrath}} degats.",
-      exposedLabel: "A DECOUVERT",
+        "Il reste {{layers}} couche(s) sur {{max}}. Tant qu’il en reste, chaque coup lui inflige au plus {{cap}} dégâts et retire 1 couche : préférez plusieurs petits coups. Son Courroux ancestral gagne +{{perLayer}} dégâts par couche restante (+{{wrath}} en ce moment). Après chacune de ses actions, la couronne repousse de {{regrow}} couche(s).",
+      exposedLabel: "À découvert",
+      exposedCompact: "À découvert",
       exposedDetail:
-        "La couronne est brisee. Cernunnos subit +{{bonus}}% degats jusqu'a sa prochaine action, puis regagne {{regrow}} couche(s).",
+        "La couronne est brisée : Cernunnos subit +{{bonus}} % de dégâts, sans limite par coup. C’est le moment de frapper fort. Après sa prochaine action, elle repousse de {{regrow}} couche(s).",
     },
     soundiata: {
-      verseLabel: "Vers epique",
+      verseLabel: "Vers épique",
+      chapter: {
+        RALLY: "Ralliement",
+        SHIELD: "Bouclier",
+        WAR: "Guerre",
+      },
+      verseCompact: "{{chapter}} {{interrupt}}/{{threshold}}",
       rallyDetail:
-        "RALLY est a {{progress}}/{{length}}. S'il se termine, tous les ennemis gagnent +{{value}} Force. Brise-le avec {{interrupt}}/{{threshold}} degats sur Soundiata ou Mask Hunter ce tour.",
+        "Ralliement ({{progress}}/{{length}}) : s'il s'achève, tous les ennemis gagnent +{{value}} Force. Pour l'interrompre, infligez encore {{remaining}} dégâts ce tour à Soundiata ou au Chasseur au masque ({{interrupt}}/{{threshold}}).",
       shieldDetail:
-        "SHIELD est a {{progress}}/{{length}}. S'il se termine, tous les ennemis gagnent +{{value}} armure. Brise-le avec {{interrupt}}/{{threshold}} degats sur Soundiata ou Mask Hunter ce tour.",
+        "Bouclier ({{progress}}/{{length}}) : s'il s'achève, tous les ennemis gagnent +{{value}} Armure. Pour l'interrompre, infligez encore {{remaining}} dégâts ce tour à Soundiata ou au Chasseur au masque ({{interrupt}}/{{threshold}}).",
       warDetail:
-        "WAR est a {{progress}}/{{length}}. S'il se termine, tous les ennemis gagnent +{{value}} Epines. Brise-le avec {{interrupt}}/{{threshold}} degats sur Soundiata ou Mask Hunter ce tour.",
-      phaseTwoDetail: "Ce vers superpose n'apparait qu'en phase 2.",
+        "Guerre ({{progress}}/{{length}}) : s'il s'achève, tous les ennemis gagnent +{{value}} Épines. Pour l'interrompre, infligez encore {{remaining}} dégâts ce tour à Soundiata ou au Chasseur au masque ({{interrupt}}/{{threshold}}).",
+      phaseTwoDetail: "Ce vers superposé n'apparaît qu'en phase 2.",
     },
     anansi: {
-      loomLabel: "Le Metier",
+      loomLabel: "Le métier à tisser",
+      loomCompact: "{{pattern}} {{progress}}/{{length}}",
+      stalledCompact: "Toile bloquée",
+      webbedCompact: "Piégées {{count}}",
       loomDetail:
-        "La combinaison {{pattern}} est active ({{progress}}/{{length}}). L'ordre n'a pas d'importance. Une carte jouee avec de l'encre compte comme son type natif plus Encre. La completer capture la derniere carte jouee et ajoute Presage voile.",
+        "Le métier attend {{pattern}} ({{progress}}/{{length}}, dans n'importe quel ordre). Une carte jouée avec de l'Encre compte pour son type et pour Encre. Si le motif se complète, la dernière carte jouée est piégée et un Présage voilé est ajouté. Pour bloquer le métier, jouez une carte qui ne correspond à aucune étape restante.",
       loomPhaseTwoDetail:
-        "La combinaison {{pattern}} est active ({{progress}}/{{length}}). L'ordre n'a pas d'importance. Une carte jouee avec de l'encre compte comme son type natif plus Encre. La completer capture la derniere carte jouee et ajoute Presage voile plus Malediction de lien.",
-      stalledLabel: "Metier cale",
+        "Le métier attend {{pattern}} ({{progress}}/{{length}}, dans n'importe quel ordre). Une carte jouée avec de l'Encre compte pour son type et pour Encre. Si le motif se complète, la dernière carte jouée est piégée, et un Présage voilé et une Malédiction de lien sont ajoutés. Pour bloquer le métier, jouez une carte qui ne correspond à aucune étape restante.",
+      stalledLabel: "Métier bloqué",
       stalledDetail:
-        "Tu as casse la combinaison ce tour. Si le motif demandait de l'encre, Anansi ajoute quand meme un Presage voile. Le metier n'attrapera plus de carte avant le prochain tour.",
-      webbedLabel: "Carte capturee",
+        "Vous avez bloqué le métier : il ne piégera plus de carte ce tour. Si le motif demandait de l'Encre, Anansi ajoute quand même un Présage voilé.",
+      webbedLabel: "Cartes piégées",
       webbedDetail:
-        "{{count}} carte(s) sont prises dans la toile. A la prochaine pioche, elles entrent en main gelees jusqu'a etre rejouees.",
+        "{{count}} carte(s) prise(s) dans la toile. À sa prochaine pioche, chacune arrive gelée une fois, puis redevient normale.",
       intentPattern:
-        "Metier {{pattern}} ({{progress}}/{{length}}, ordre libre) : a la completion, capture la derniere carte + Presage voile",
+        "Métier {{pattern}} ({{progress}}/{{length}}, ordre libre) : complété, piège la dernière carte + Présage voilé",
       intentPatternPhaseTwo:
-        "Metier {{pattern}} ({{progress}}/{{length}}, ordre libre) : a la completion, capture la derniere carte + Presage voile + Malediction de lien",
+        "Métier {{pattern}} ({{progress}}/{{length}}, ordre libre) : complété, piège la dernière carte + Présage voilé + Malédiction de lien",
     },
     quetzalcoatl: {
-      airborneLabel: "EN VOL",
+      airborneLabel: "En vol",
+      airborneCompact: "En vol",
+      counterCompact: "Chute {{hits}}/{{threshold}}",
+      groundedCompact: "Au sol +{{bonus}} %",
       airborneDetail:
-        "Les hits allies sont limites a {{cap}} degats tant que Quetzalcoatl est en l'air.",
-      groundedLabel: "AU SOL",
+        "Tant que Quetzalcoatl est en vol, chaque coup de votre camp lui inflige au plus {{cap}} dégâts.",
+      groundedLabel: "Au sol",
       groundedDetail:
-        "Quetzalcoatl est projete au sol, subit +{{bonus}}% degats, et prepare une plongee solaire.",
+        "Quetzalcoatl est à terre : il subit +{{bonus}} % de dégâts, mais prépare sa Plongée solaire.",
       counterLabel: "Chute",
       counterDetail:
-        "{{hits}}/{{threshold}} coup(s) ont touche ce tour. Atteins le seuil pour le faire tomber.",
+        "{{hits}}/{{threshold}} coup(s) portés ce tour. Atteignez le seuil pour le faire tomber : les cartes à plusieurs coups aident.",
       counterPhaseTwoDetail:
-        "{{hits}}/{{threshold}} coup(s) ont touche ce tour. En phase 2, rater la chute ajoute {{bleed}} Saignement.",
+        "{{hits}}/{{threshold}} coup(s) portés ce tour. Atteignez le seuil pour le faire tomber. En phase 2, rater la chute vous inflige {{bleed}} Saignement.",
     },
     fenrir: {
-      huntLabel: "La chasse",
+      huntLabel: "La Chasse",
+      huntCompact: "Chasse {{remaining}}/{{max}}",
+      huntBrokenCompact: "Chasse brisée",
       huntDetail:
-        "{{remaining}}/{{max}} marqueurs restants. Fenrir gagne +{{bonus}} degats ce tour.",
-      huntBrokenDetail: "La chasse est brisee. Fenrir ne gagne plus de bonus.",
+        "{{remaining}} marque(s) de Chasse sur {{max}} : ses attaques gagnent +{{bonus}} dégâts. Chaque coup que vous ou un allié lui portez retire 1 marque : les cartes à plusieurs coups sont idéales. Les marques reviennent au début de chacun de vos tours.",
+      huntBrokenDetail:
+        "Chasse brisée pour ce tour : Fenrir n'a plus de bonus de dégâts et son Hurlement de meute n'invoque rien.",
+      howlDetail:
+        "Tant que la Chasse tient, son Hurlement de meute invoque un Draugr.",
       phaseTwoHowlDetail:
-        "Si la chasse tient, le hurlement de la meute invoque un Draugr ou ajoute Saignement.",
+        "Tant que la Chasse tient, son Hurlement de meute invoque un Draugr, ou vous inflige Saignement s'il n'y a plus de place.",
     },
     helQueen: {
-      lifeLabel: "VIE",
-      deathLabel: "MORT",
+      lifeLabel: "Vie",
+      deathLabel: "Mort",
+      lifeCompact: "Vie · {{turns}}",
+      deathCompact: "Mort · {{turns}}",
       lifeDetail:
-        "Applique {{bleed}} Saignement apres chaque action. Passe en {{next}} dans {{turns}} tour(s).",
+        "Posture Vie : après chaque action, Hel vous inflige {{bleed}} Saignement. Passe en {{next}} dans {{turns}} action(s).",
       deathDetail:
-        "Convertit le Saignement et peut retablir un Draugr. Passe en {{next}} dans {{turns}} tour(s).",
+        "Posture Mort : après chaque action, Hel convertit tout votre Saignement en dégâts ({{perBleed}} par point), puis le retire. Passe en {{next}} dans {{turns}} action(s). Soignez ou évitez le Saignement avant.",
       deathPhaseTwoDetail:
-        "Convertit le Saignement, peut retablir un Draugr et applique {{weak}} Faible. Passe en {{next}} dans {{turns}} tour(s).",
+        "Posture Mort : après chaque action, Hel convertit tout votre Saignement en dégâts ({{perBleed}} par point), puis le retire, et vous applique {{weak}} Faible. Passe en {{next}} dans {{turns}} action(s).",
     },
     medusa: {
       gazeLabel: "Regard interdit",
+      gazeCompact: "{{pattern}} {{progress}}/{{length}}",
       gazeDetail:
-        "Ne complete pas {{pattern}} ce tour ({{progress}}/{{length}}). Sinon, la derniere carte devient Petrifiee et coute +{{petrify}}.",
+        "Motif interdit : {{pattern}} ({{progress}}/{{length}}). Ne jouez pas ces cartes l'une après l'autre ce tour : sinon la dernière est Pétrifiée et coûte +{{petrify}}. Intercaler une autre carte remet le compte à zéro.",
     },
     hydra: {
-      headsLabel: "Tetes d'Hydre",
+      headsLabel: "Têtes de l'Hydre",
+      headsCompact: "Têtes {{alive}}/{{total}}",
+      regrowCompact: "Repousse {{count}}",
+      cauterizedCompact: "Cautérisées {{count}}",
       headsDetail:
-        "{{alive}}/{{total}} tetes restent actives. Tue une tete puis touche le corps dans le meme tour pour la cauteriser.",
+        "{{alive}}/{{total}} têtes actives. Tuez une tête puis frappez le corps dans le même tour pour la cautériser.",
       regrowLabel: "Repousse",
       regrowDetail:
-        "{{count}} tete(s) repousseront au debut du tour ennemi si le corps n'est pas touche ce tour.",
-      cauterizedLabel: "Cauterisee",
+        "{{count}} tête(s) repousseront au début du tour ennemi si le corps n'est pas touché ce tour.",
+      cauterizedLabel: "Cautérisées",
       cauterizedDetail:
-        "{{count}} tete(s) sont cauterisees et ne repousseront plus.",
+        "{{count}} tête(s) cautérisée(s) : elles ne repousseront plus.",
     },
     babaYaga: {
-      teethLabel: "CROC",
-      bonesLabel: "OS",
-      hearthLabel: "FOYER",
-      curseLabel: "MALEDICTION",
+      teethLabel: "Crocs",
+      bonesLabel: "Os",
+      hearthLabel: "Foyer",
+      curseLabel: "Malédiction",
+      teethCompact: "Crocs {{progress}}/{{threshold}}",
+      bonesCompact: "Os {{progress}}/{{threshold}}",
+      hearthCompact: "Foyer {{progress}}/{{threshold}}",
+      curseCompact: "Malédiction {{progress}}/{{threshold}}",
       teethDetail:
-        "Offre {{threshold}} attaques ce tour ({{progress}}/{{threshold}}) ou la cabane gagne de la Force. Se tourne vers {{next}} dans {{turns}} tour(s).",
+        "Face Crocs : jouez {{threshold}} Attaques ce tour ({{progress}}/{{threshold}}), sinon la cabane gagne +{{punish}} Force. Elle tourne vers {{next}} dans {{turns}} tour(s).",
       bonesDetail:
-        "Offre {{threshold}} armure ce tour ({{progress}}/{{threshold}}) ou la cabane gagne du blocage. Se tourne vers {{next}} dans {{turns}} tour(s).",
+        "Face Os : gagnez {{threshold}} Armure ce tour ({{progress}}/{{threshold}}), sinon la cabane gagne +{{punish}} Armure. Elle tourne vers {{next}} dans {{turns}} tour(s).",
       hearthDetail:
-        "Offre {{threshold}} encre depensee ce tour ({{progress}}/{{threshold}}) ou la cabane gele ta main. Se tourne vers {{next}} dans {{turns}} tour(s).",
+        "Face Foyer : dépensez {{threshold}} Encre ce tour ({{progress}}/{{threshold}}), sinon la cabane gèle {{punish}} carte(s) de votre prochaine main. Elle tourne vers {{next}} dans {{turns}} tour(s).",
       curseDetail:
-        "Offre 1 attaque, 6 armure et 1 encre depensee ce tour (ATQ {{attacks}}, ARM {{block}}, ENC {{ink}}) ou la cabane gele 2 cartes et augmente les couts au prochain tour. Se tourne vers {{next}} dans {{turns}} tour(s).",
+        "Face Malédiction : ce tour, jouez {{attackThreshold}} Attaque, gagnez {{blockThreshold}} Armure et dépensez {{inkThreshold}} Encre (Atq {{attacks}}, Arm {{block}}, Encre {{ink}}). Sinon, la cabane gèle {{freeze}} cartes et vos cartes coûtent +{{cost}} au prochain tour. Elle tourne vers {{next}} dans {{turns}} tour(s).",
     },
     koschei: {
-      immortalLabel: "Mort cachee",
-      hiddenDeathLabel: "La mort cachee",
+      immortalLabel: "Mort cachée",
+      immortalCompact: "Immortel {{broken}}/3",
+      mortalCompact: "Mortel",
+      hiddenDeathLabel: "la mort cachée",
       stageDetail:
-        "Kostchei ne peut pas mourir tant que {{vessel}} reste cache.",
+        "Kochtcheï ne peut pas tomber sous 1 PV tant que {{vessel}} existe ({{broken}}/3 réceptacles brisés). Détruisez-le pour faire apparaître le suivant : coffre, puis œuf, puis aiguille.",
       stagePhaseTwoDetail:
-        "Kostchei ne peut pas mourir tant que {{vessel}} reste cache. En phase 2, le prochain receptacle brise est rescelle une fois.",
-      resealDetail: "Kostchei rescelle {{vessel}} lors de sa prochaine action.",
-      mortalLabel: "MORTEL",
-      mortalDetail: "L'aiguille est brisee. Kostchei peut enfin etre acheve.",
+        "Kochtcheï ne peut pas tomber sous 1 PV tant que {{vessel}} existe ({{broken}}/3 réceptacles brisés). En phase 2, le prochain réceptacle brisé (hors aiguille) se reforme une fois.",
+      resealDetail:
+        "Kochtcheï reforme {{vessel}} lors de sa prochaine action : il faudra le briser à nouveau.",
+      mortalLabel: "Mortel",
+      mortalDetail: "L'aiguille est brisée : Kochtcheï peut enfin être achevé.",
     },
     chapterGuardian: {
       martialLabel: "Lien martial",
+      martialCompact: "Attaques {{progress}}/{{threshold}}",
+      scriptCompact: "Armure {{progress}}/{{threshold}}",
+      inkCompact: "Encre {{progress}}/{{threshold}}",
+      openCompact: "Ouvert ×{{multiplier}}",
+      rebindCompact: "Reliure !",
       martialDetail:
-        "Brise: joue {{threshold}} attaques ce tour ({{progress}}/{{threshold}}). Tes coups sont limites a {{cap}} degats tant qu'il tient.",
+        "Pour le briser : jouez {{threshold}} Attaques dans le même tour ({{progress}}/{{threshold}}). Tant qu'il tient, chacun de vos coups est limité à {{cap}} dégâts. Un lien brisé le reste jusqu'à la Reliure.",
       scriptLabel: "Lien du script",
       scriptDetail:
-        "Punition: ton premier gain d'armure chaque tour donne +{{punish}} armure au boss. Brise: gagne {{threshold}} armure ce tour ({{progress}}/{{threshold}}).",
+        "Pénalité : votre premier gain d'Armure de chaque tour donne +{{punish}} Armure au Gardien. Pour le briser : gagnez {{threshold}} Armure dans le même tour ({{progress}}/{{threshold}}). Un lien brisé le reste jusqu'à la Reliure.",
       inkLabel: "Lien d'encre",
       inkDetail:
-        "Punition: ta premiere depense d'encre chaque tour ajoute {{card}}. Brise: depense {{threshold}} encre ce tour ({{progress}}/{{threshold}}).",
+        "Pénalité : votre première dépense d'Encre de chaque tour ajoute {{card}}. Pour le briser : dépensez {{threshold}} Encre dans le même tour ({{progress}}/{{threshold}}). Un lien brisé le reste jusqu'à la Reliure.",
       openLabel: "Chapitre ouvert",
       openDetail:
-        "Tous les liens sont brises. Le Gardien subit x{{multiplier}} degats jusqu'a la fin de ton tour.",
+        "Tous les liens sont brisés : le Gardien perd son Armure et subit ×{{multiplier}} dégâts jusqu'à la fin de votre tour. Frappez fort maintenant.",
       rebindLabel: "Reliure imminente",
-      rebindDetail: "Sa prochaine action restaure tous les liens.",
+      rebindDetail: "Sa prochaine action restaure les trois liens.",
+    },
+    archivist: {
+      inkwellsLabel: "Encriers de l'Archiviste",
+      inkwellsCompact: "Encriers {{count}}/2",
+      inkwellsDetail:
+        "{{count}}/2 encrier(s) en vie. L'encrier noir corrompt vos cartes (+1 coût, {{cost}} carte(s) touchée(s)) ; l'encrier pâle les censure (amélioration et version encrée perdues, {{text}} carte(s) touchée(s)). Détruire un encrier lève ses effets, mais son Index corrompu peut en rappeler un. Vaincre l'Archiviste lève tout.",
+      costLabel: "Coûts corrompus",
+      costCompact: "+1 coût ×{{count}}",
+      costDetail:
+        "{{count}} de vos cartes coûtent +1 tant que cet encrier est en vie. Détruisez-le pour lever la corruption.",
+      textLabel: "Effets censurés",
+      textCompact: "Censure ×{{count}}",
+      textDetail:
+        "{{count}} de vos cartes perdent leur amélioration et leur version encrée tant que cet encrier est en vie. Détruisez-le pour lever la censure.",
     },
   },
   playerStats: {

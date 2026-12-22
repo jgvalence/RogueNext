@@ -41,6 +41,84 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    id: "2026-12-22.3",
+    date: "2026-12-22",
+    rulesVersion: "2026-12-22.1",
+    title: {
+      fr: "Des boss qui disent ce qu’ils font",
+      en: "Bosses that say what they do",
+    },
+    summary: {
+      fr: "Tous les boss ont été relus : leurs explications, leurs étiquettes et leurs aperçus d’intention correspondent maintenant à ce qu’ils font vraiment.",
+      en: "Every boss was reviewed: their explanations, labels and intent previews now match what they actually do.",
+    },
+    sections: [
+      {
+        kind: "fixes",
+        items: [
+          {
+            fr: "Baba Yaga : quand vous ignorez les faces Foyer ou Malédiction, le gel touche bien vos prochaines cartes piochées. Avant, il tombait sur une main déjà défaussée et ne faisait rien.",
+            en: "Baba Yaga: when you ignore the Hearth or Curse faces, the freeze now hits your next drawn cards. Before, it landed on an already discarded hand and did nothing.",
+          },
+          {
+            fr: "Anansi : une carte prise dans la toile arrive gelée une seule fois, puis redevient normale. Avant, elle restait gelée à chaque pioche.",
+            en: "Anansi: a webbed card arrives frozen only once, then returns to normal. Before, it stayed frozen on every draw.",
+          },
+          {
+            fr: "Aperçus d’intention corrigés : soin de Kochtcheï (6, pas 12), Armure des Os de Baba Yaga (4, puis 6 en phase 2), effets fantômes retirés (Feu de sorcière, Ragoût d’âmes, Regard pétrifiant), Hébété du Voile indicible de Shub ajouté en phase 2.",
+            en: "Intent previews fixed: Koschei’s heal (6, not 12), Baba Yaga’s Bones Block (4, then 6 in phase 2), phantom effects removed (Witchfire, Soul Stew, Petrifying Gaze), Dazed from Shub’s Eldritch Veil added in phase 2.",
+          },
+          {
+            fr: "Bestiaire : les têtes de l’Hydre affichent leurs vrais PV (20, 20 et 24).",
+            en: "Bestiary: the Hydra’s heads show their real HP (20, 20 and 24).",
+          },
+        ],
+      },
+      {
+        kind: "balance",
+        items: [
+          {
+            fr: "Archiviste (D0) : la première victoire ne donne plus le bonus de +25 % de ressources. Les deux étages s’y jouent en Bibliothèque, déjà généreuse en Pages : une seule victoire suffisait à acheter environ quatre histoires. Le bonus reste acquis dès le niveau Veilleur (D1).",
+            en: "Archivist (D0): the first victory no longer grants the +25% resource bonus. Both floors are played in the Library, already generous with Pages: a single win was enough to buy about four stories. The bonus still applies from Watcher (D1).",
+          },
+        ],
+      },
+      {
+        kind: "interface",
+        items: [
+          {
+            fr: "Le bandeau des Onglets de Marge explique comment monter à 16 Armure.",
+            en: "The Margin Tabs banner explains how to reach 16 Block.",
+          },
+          {
+            fr: "Sur téléphone, les ennemis vaincus quittent la rangée après leur animation : plus besoin de faire défiler pour atteindre les survivants.",
+            en: "On phones, defeated enemies leave the row after their animation: no more scrolling to reach the survivors.",
+          },
+          {
+            fr: "Ombre de Cernunnos : sa carte affiche l’état de sa couronne (« Couronne 3/3 », « À découvert »). Touchez-la pour une explication plus claire des couches, de la limite de dégâts par coup et du Courroux ancestral.",
+            en: "Cernunnos’ Shade: its card shows the state of its crown (“Crown 3/3”, “Exposed”). Tap it for a clearer explanation of layers, the per-hit damage cap and Ancient Wrath.",
+          },
+          {
+            fr: "Tous les boss : les étiquettes de leur carte sont en français (« Chasse 2/3 », « Soleil 2/3 ! », « Têtes 1/3 »…), et leurs explications disent comment les contrer. Plusieurs conseils étaient faux, notamment pour Fenrir, Anansi, Nyarlathotep, Tezcatlipoca, Râ et Hel.",
+            en: "All bosses: their card labels are now plain words (“Hunt 2/3”, “Sun 2/3!”, “Heads 1/3”…), and their explanations say how to counter them. Several tips were wrong, notably for Fenrir, Anansi, Nyarlathotep, Tezcatlipoca, Ra and Hel.",
+          },
+          {
+            fr: "Râ prévient quand finir le tour avec de l’Encre déclencherait son Jugement solaire dès son tour suivant.",
+            en: "Ra warns you when ending your turn with Ink would trigger his Solar Judgment on his very next turn.",
+          },
+          {
+            fr: "L’Archiviste montre ses encriers en vie et le nombre de cartes corrompues ou censurées.",
+            en: "The Archivist shows his living inkwells and how many of your cards are corrupted or redacted.",
+          },
+          {
+            fr: "Noms des capacités ennemies traduits et accentués (34 ajoutés), défis du boss final au « vous » et en Armure.",
+            en: "Enemy ability names translated (34 added), final boss challenge texts reworded.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "2026-12-22.2",
     date: "2026-12-22",
     title: {

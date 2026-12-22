@@ -28,7 +28,9 @@ export function BossMechanicsPanel({ combat }: { combat: CombatState }) {
           </summary>
           <div className="max-h-44 space-y-2 overflow-y-auto py-2 text-sm leading-relaxed">
             <p>{bossGuides[enemy.definitionId]![french ? "fr" : "en"]}</p>
-            {renderEnemyStatusMarkerDetails(buildEnemyStatusMarkers(enemy))}
+            {renderEnemyStatusMarkerDetails(
+              buildEnemyStatusMarkers(enemy, combat)
+            )}
           </div>
         </details>
       ))}

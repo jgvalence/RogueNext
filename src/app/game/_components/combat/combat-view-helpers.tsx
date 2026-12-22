@@ -23,10 +23,15 @@ import {
   type EnemyIntentDamageBonus,
   type EnemyIntentExtraEffect,
 } from "@/game/engine/enemy-intent-preview";
-import { getBabaYagaUiState } from "@/game/engine/baba-yaga";
+import {
+  BABA_YAGA_CURSE_THRESHOLDS,
+  getBabaYagaPunishmentValues,
+  getBabaYagaUiState,
+} from "@/game/engine/baba-yaga";
 import { getChapterGuardianUiState } from "@/game/engine/chapter-guardian";
 import { getFenrirUiState } from "@/game/engine/fenrir";
 import {
+  getHelQueenDeathCashoutPerBleed,
   getHelQueenDeathWeak,
   getHelQueenLifeBleed,
   getHelQueenUiState,
@@ -229,6 +234,38 @@ function buildBuffStatusMarkers(buffs: BuffInstance[]): StatusMarker[] {
   );
 }
 
+const CARD_STEP_TOKENS: Record<string, "attack" | "skill" | "ink"> = {
+  ATTACK: "attack",
+  ATK: "attack",
+  SKILL: "skill",
+  SKL: "skill",
+  INK: "ink",
+};
+
+/**
+ * Medusa and Anansi patterns come from the engine as English labels
+ * ("ATTACK -> SKILL", "ATK + INK"). Translate each step and keep the
+ * separator: an arrow means "in this order", a plus means "any order".
+ */
+export function localizeCardStepPattern(
+  label: string,
+  variant: "short" | "long",
+  t: (key: string) => string
+): string {
+  return label
+    .split(/\s*(->|>|\+)\s*/)
+    .map((part) => {
+      if (part === "->" || part === ">") return " → ";
+      if (part === "+") return " + ";
+      const step = CARD_STEP_TOKENS[part.trim().toUpperCase()];
+      if (!step) return part;
+      return t(
+        `enemyCard.cardSteps.${variant === "short" ? `${step}Short` : step}`
+      );
+    })
+    .join("");
+}
+
 function buildChapterGuardianStatusMarkers(
   enemy: CombatState["enemies"][number]
 ): StatusMarker[] {
@@ -242,7 +279,9 @@ function buildChapterGuardianStatusMarkers(
     markers.push({
       key: "chapter-guardian-open",
       colorClass: "bg-emerald-950/85 text-emerald-100",
-      compactLabel: "OPEN",
+      compactLabel: t("enemyCard.chapterGuardian.openCompact", {
+        multiplier: guardianState.openChapterDamageMultiplier,
+      }),
       symbolLabel: "OP",
       detailLabel: t("enemyCard.chapterGuardian.openLabel"),
       detailText: t("enemyCard.chapterGuardian.openDetail", {
@@ -255,7 +294,7 @@ function buildChapterGuardianStatusMarkers(
     markers.push({
       key: "chapter-guardian-rebind",
       colorClass: "bg-amber-950/85 text-amber-100",
-      compactLabel: "REBIND",
+      compactLabel: t("enemyCard.chapterGuardian.rebindCompact"),
       symbolLabel: "RB",
       detailLabel: t("enemyCard.chapterGuardian.rebindLabel"),
       detailText: t("enemyCard.chapterGuardian.rebindDetail"),
@@ -266,7 +305,10 @@ function buildChapterGuardianStatusMarkers(
     markers.push({
       key: "chapter-guardian-martial",
       colorClass: "bg-rose-950/85 text-rose-100",
-      compactLabel: `ATK ${guardianState.martialProgress}/${guardianState.martialThreshold}`,
+      compactLabel: t("enemyCard.chapterGuardian.martialCompact", {
+        progress: guardianState.martialProgress,
+        threshold: guardianState.martialThreshold,
+      }),
       symbolLabel: `A${guardianState.martialProgress}/${guardianState.martialThreshold}`,
       detailLabel: t("enemyCard.chapterGuardian.martialLabel"),
       detailText: t("enemyCard.chapterGuardian.martialDetail", {
@@ -281,7 +323,10 @@ function buildChapterGuardianStatusMarkers(
     markers.push({
       key: "chapter-guardian-script",
       colorClass: "bg-blue-950/85 text-blue-100",
-      compactLabel: `BLK ${guardianState.scriptProgress}/${guardianState.scriptThreshold}`,
+      compactLabel: t("enemyCard.chapterGuardian.scriptCompact", {
+        progress: guardianState.scriptProgress,
+        threshold: guardianState.scriptThreshold,
+      }),
       symbolLabel: `B${guardianState.scriptProgress}/${guardianState.scriptThreshold}`,
       detailLabel: t("enemyCard.chapterGuardian.scriptLabel"),
       detailText: t("enemyCard.chapterGuardian.scriptDetail", {
@@ -299,7 +344,10 @@ function buildChapterGuardianStatusMarkers(
     markers.push({
       key: "chapter-guardian-ink",
       colorClass: "bg-cyan-950/85 text-cyan-100",
-      compactLabel: `INK ${guardianState.inkProgress}/${guardianState.inkThreshold}`,
+      compactLabel: t("enemyCard.chapterGuardian.inkCompact", {
+        progress: guardianState.inkProgress,
+        threshold: guardianState.inkThreshold,
+      }),
       symbolLabel: `I${guardianState.inkProgress}/${guardianState.inkThreshold}`,
       detailLabel: t("enemyCard.chapterGuardian.inkLabel"),
       detailText: t("enemyCard.chapterGuardian.inkDetail", {
@@ -330,9 +378,13 @@ function buildFenrirStatusMarkers(
           bonus: fenrir.damageBonus,
         })
       : t("enemyCard.fenrir.huntBrokenDetail");
-  const phaseTwoText =
-    fenrir.phaseTwo && fenrir.huntRemaining > 0
-      ? ` ${t("enemyCard.fenrir.phaseTwoHowlDetail")}`
+  const howlText =
+    fenrir.huntRemaining > 0
+      ? ` ${t(
+          fenrir.phaseTwo
+            ? "enemyCard.fenrir.phaseTwoHowlDetail"
+            : "enemyCard.fenrir.howlDetail"
+        )}`
       : "";
 
   return [
@@ -342,10 +394,16 @@ function buildFenrirStatusMarkers(
         fenrir.huntRemaining > 0
           ? "bg-amber-950/85 text-amber-100"
           : "bg-slate-800/90 text-slate-200",
-      compactLabel: `HUNT ${fenrir.huntRemaining}/${fenrir.huntMax}`,
+      compactLabel:
+        fenrir.huntRemaining > 0
+          ? t("enemyCard.fenrir.huntCompact", {
+              remaining: fenrir.huntRemaining,
+              max: fenrir.huntMax,
+            })
+          : t("enemyCard.fenrir.huntBrokenCompact"),
       symbolLabel: `H${fenrir.huntRemaining}/${fenrir.huntMax}`,
       detailLabel: t("enemyCard.fenrir.huntLabel"),
-      detailText: `${detailText}${phaseTwoText}`,
+      detailText: `${detailText}${howlText}`,
     },
   ];
 }
@@ -372,7 +430,12 @@ function buildHelQueenStatusMarkers(
       colorClass: isLife
         ? "bg-emerald-950/85 text-emerald-100"
         : "bg-slate-900/90 text-rose-100",
-      compactLabel: `${hel.stance} ${hel.turnsUntilSwap}`,
+      compactLabel: t(
+        isLife
+          ? "enemyCard.helQueen.lifeCompact"
+          : "enemyCard.helQueen.deathCompact",
+        { turns: hel.turnsUntilSwap }
+      ),
       symbolLabel: `${isLife ? "L" : "D"}${hel.turnsUntilSwap}`,
       detailLabel: isLife
         ? t("enemyCard.helQueen.lifeLabel")
@@ -389,6 +452,7 @@ function buildHelQueenStatusMarkers(
               : "enemyCard.helQueen.deathDetail",
             {
               weak: deathWeak.stacks,
+              perBleed: getHelQueenDeathCashoutPerBleed(enemy),
               next: nextStanceLabel,
               turns: hel.turnsUntilSwap,
             }
@@ -418,6 +482,7 @@ function buildBabaYagaStatusMarkers(
 
   const t = i18n.t.bind(i18n);
   const nextFaceLabel = t(getBabaYagaFaceLabelKey(babaYaga.nextFace));
+  const punish = getBabaYagaPunishmentValues(babaYaga.phaseTwo);
 
   switch (babaYaga.face) {
     case "TEETH":
@@ -425,12 +490,16 @@ function buildBabaYagaStatusMarkers(
         {
           key: "baba-yaga-teeth",
           colorClass: "bg-amber-950/85 text-amber-100",
-          compactLabel: `TEETH ${babaYaga.attackProgress}/${babaYaga.attackThreshold}`,
+          compactLabel: t("enemyCard.babaYaga.teethCompact", {
+            progress: babaYaga.attackProgress,
+            threshold: babaYaga.attackThreshold,
+          }),
           symbolLabel: `T${babaYaga.attackProgress}/${babaYaga.attackThreshold}`,
           detailLabel: t("enemyCard.babaYaga.teethLabel"),
           detailText: t("enemyCard.babaYaga.teethDetail", {
             progress: babaYaga.attackProgress,
             threshold: babaYaga.attackThreshold,
+            punish: punish.strength,
             next: nextFaceLabel,
             turns: babaYaga.turnsUntilRotate,
           }),
@@ -441,12 +510,16 @@ function buildBabaYagaStatusMarkers(
         {
           key: "baba-yaga-bones",
           colorClass: "bg-stone-900/90 text-stone-100",
-          compactLabel: `BONES ${babaYaga.blockProgress}/${babaYaga.blockThreshold}`,
+          compactLabel: t("enemyCard.babaYaga.bonesCompact", {
+            progress: babaYaga.blockProgress,
+            threshold: babaYaga.blockThreshold,
+          }),
           symbolLabel: `B${babaYaga.blockProgress}/${babaYaga.blockThreshold}`,
           detailLabel: t("enemyCard.babaYaga.bonesLabel"),
           detailText: t("enemyCard.babaYaga.bonesDetail", {
             progress: babaYaga.blockProgress,
             threshold: babaYaga.blockThreshold,
+            punish: punish.block,
             next: nextFaceLabel,
             turns: babaYaga.turnsUntilRotate,
           }),
@@ -457,12 +530,16 @@ function buildBabaYagaStatusMarkers(
         {
           key: "baba-yaga-hearth",
           colorClass: "bg-cyan-950/85 text-cyan-100",
-          compactLabel: `HEARTH ${babaYaga.inkProgress}/${babaYaga.inkThreshold}`,
+          compactLabel: t("enemyCard.babaYaga.hearthCompact", {
+            progress: babaYaga.inkProgress,
+            threshold: babaYaga.inkThreshold,
+          }),
           symbolLabel: `H${babaYaga.inkProgress}/${babaYaga.inkThreshold}`,
           detailLabel: t("enemyCard.babaYaga.hearthLabel"),
           detailText: t("enemyCard.babaYaga.hearthDetail", {
             progress: babaYaga.inkProgress,
             threshold: babaYaga.inkThreshold,
+            punish: punish.hearthFreeze,
             next: nextFaceLabel,
             turns: babaYaga.turnsUntilRotate,
           }),
@@ -473,13 +550,21 @@ function buildBabaYagaStatusMarkers(
         {
           key: "baba-yaga-curse",
           colorClass: "bg-purple-950/85 text-purple-100",
-          compactLabel: `CURSE ${babaYaga.curseSatisfiedCount}/${babaYaga.curseRequirementCount}`,
+          compactLabel: t("enemyCard.babaYaga.curseCompact", {
+            progress: babaYaga.curseSatisfiedCount,
+            threshold: babaYaga.curseRequirementCount,
+          }),
           symbolLabel: `C${babaYaga.curseSatisfiedCount}/${babaYaga.curseRequirementCount}`,
           detailLabel: t("enemyCard.babaYaga.curseLabel"),
           detailText: t("enemyCard.babaYaga.curseDetail", {
             attacks: babaYaga.attackProgress,
             block: babaYaga.blockProgress,
             ink: babaYaga.inkProgress,
+            attackThreshold: BABA_YAGA_CURSE_THRESHOLDS.attack,
+            blockThreshold: BABA_YAGA_CURSE_THRESHOLDS.block,
+            inkThreshold: BABA_YAGA_CURSE_THRESHOLDS.ink,
+            freeze: punish.curseFreeze,
+            cost: punish.curseCardCostIncrease,
             next: nextFaceLabel,
             turns: babaYaga.turnsUntilRotate,
           }),
@@ -503,7 +588,7 @@ function buildKoscheiStatusMarkers(
       {
         key: "koschei-mortal",
         colorClass: "bg-emerald-950/85 text-emerald-100",
-        compactLabel: "MORTAL",
+        compactLabel: t("enemyCard.koschei.mortalCompact"),
         symbolLabel: "MO",
         detailLabel: t("enemyCard.koschei.mortalLabel"),
         detailText: t("enemyCard.koschei.mortalDetail"),
@@ -517,17 +602,17 @@ function buildKoscheiStatusMarkers(
         formatIntentFallbackLabel(koschei.currentVesselId)
       )
     : t("enemyCard.koschei.hiddenDeathLabel");
+  const broken =
+    koschei.stage === "CHEST" ? 0 : koschei.stage === "EGG" ? 1 : 2;
+  // The phase 2 reseal never applies to the needle (advanceKoscheiVesselState).
   const detailText = koschei.resealPending
     ? t("enemyCard.koschei.resealDetail", { vessel: vesselLabel })
-    : koschei.phaseTwo && !koschei.resealUsed
-      ? t("enemyCard.koschei.stagePhaseTwoDetail", { vessel: vesselLabel })
-      : t("enemyCard.koschei.stageDetail", { vessel: vesselLabel });
-  const compactStage =
-    koschei.stage === "CHEST"
-      ? "CHEST"
-      : koschei.stage === "EGG"
-        ? "EGG"
-        : "NEEDLE";
+    : koschei.phaseTwo && !koschei.resealUsed && koschei.stage !== "NEEDLE"
+      ? t("enemyCard.koschei.stagePhaseTwoDetail", {
+          vessel: vesselLabel,
+          broken,
+        })
+      : t("enemyCard.koschei.stageDetail", { vessel: vesselLabel, broken });
   const symbolStage =
     koschei.stage === "CHEST" ? "C" : koschei.stage === "EGG" ? "E" : "N";
 
@@ -535,7 +620,7 @@ function buildKoscheiStatusMarkers(
     {
       key: "koschei-immortal",
       colorClass: "bg-slate-900/90 text-amber-100",
-      compactLabel: `IMM ${compactStage}`,
+      compactLabel: t("enemyCard.koschei.immortalCompact", { broken }),
       symbolLabel: `I${symbolStage}`,
       detailLabel: t("enemyCard.koschei.immortalLabel"),
       detailText,
@@ -552,14 +637,16 @@ function buildTezcatlipocaStatusMarkers(
   const t = i18n.t.bind(i18n);
 
   return tezcatlipoca.slots.map((slot, index) => {
-    const compactFamily =
+    const inkBurnCount = Math.max(1, Math.ceil(slot.value / 4));
+    const costTax = slot.value >= 10 ? 2 : 1;
+    const compactLabel =
       slot.family === "ATTACK"
-        ? "ATK"
+        ? t("enemyCard.tezcatlipoca.attackCompact", { value: slot.value })
         : slot.family === "BLOCK"
-          ? "BLK"
+          ? t("enemyCard.tezcatlipoca.blockCompact", { value: slot.value })
           : slot.family === "INK"
-            ? "INK"
-            : "HEX";
+            ? t("enemyCard.tezcatlipoca.inkCompact", { value: inkBurnCount })
+            : t("enemyCard.tezcatlipoca.hexCompact", { value: costTax });
     const colorClass =
       slot.family === "ATTACK"
         ? "bg-red-950/85 text-red-100"
@@ -574,17 +661,13 @@ function buildTezcatlipocaStatusMarkers(
         : slot.family === "BLOCK"
           ? t("enemyCard.tezcatlipoca.blockDetail", { value: slot.value })
           : slot.family === "INK"
-            ? t("enemyCard.tezcatlipoca.inkDetail", {
-                value: Math.max(1, Math.ceil(slot.value / 4)),
-              })
-            : t("enemyCard.tezcatlipoca.hexDetail", {
-                value: slot.value >= 10 ? 2 : 1,
-              });
+            ? t("enemyCard.tezcatlipoca.inkDetail", { value: inkBurnCount })
+            : t("enemyCard.tezcatlipoca.hexDetail", { value: costTax });
 
     return {
       key: `tezcatlipoca-slot-${index}`,
       colorClass,
-      compactLabel: `MIRROR ${compactFamily} ${slot.value}`,
+      compactLabel,
       symbolLabel: `M${index + 1}`,
       detailLabel: t("enemyCard.tezcatlipoca.mirrorLabel"),
       detailText,
@@ -599,24 +682,38 @@ function buildRaStatusMarkers(
   if (!ra) return [];
 
   const t = i18n.t.bind(i18n);
+  // Ending the turn with Ink would fill the sun: Judgment lands this round.
+  const judgmentImminent =
+    !ra.judgmentReady && ra.charge + ra.chargePerTurn >= ra.chargeMax;
   const markers: StatusMarker[] = [
     {
       key: "ra-sun",
       colorClass: ra.judgmentReady
         ? "bg-amber-950/85 text-amber-100"
         : "bg-orange-950/85 text-orange-100",
-      compactLabel: `SUN ${ra.charge}/${ra.chargeMax}`,
+      compactLabel: t(
+        judgmentImminent || ra.judgmentReady
+          ? "enemyCard.ra.sunImminentCompact"
+          : "enemyCard.ra.sunCompact",
+        { charge: ra.charge, max: ra.chargeMax }
+      ),
       symbolLabel: `S${ra.charge}`,
       detailLabel: t("enemyCard.ra.sunLabel"),
       detailText: ra.judgmentReady
         ? t("enemyCard.ra.sunReadyDetail", {
             bonus: ra.judgmentBonusDamage,
           })
-        : t("enemyCard.ra.sunDetail", {
-            charge: ra.charge,
-            max: ra.chargeMax,
-            value: ra.chargePerTurn,
-          }),
+        : t(
+            judgmentImminent
+              ? "enemyCard.ra.sunImminentDetail"
+              : "enemyCard.ra.sunDetail",
+            {
+              charge: ra.charge,
+              max: ra.chargeMax,
+              value: ra.chargePerTurn,
+              bonus: ra.judgmentBonusDamage,
+            }
+          ),
     },
   ];
 
@@ -624,7 +721,7 @@ function buildRaStatusMarkers(
     markers.push({
       key: "ra-eclipse",
       colorClass: "bg-slate-900/90 text-slate-100",
-      compactLabel: "ECLIPSE",
+      compactLabel: t("enemyCard.ra.eclipseCompact"),
       symbolLabel: "EC",
       detailLabel: t("enemyCard.ra.eclipseLabel"),
       detailText: t("enemyCard.ra.eclipseDetail"),
@@ -650,7 +747,10 @@ function buildOsirisStatusMarkers(
           : osiris.verdict === "BLOCK"
             ? "bg-blue-950/85 text-blue-100"
             : "bg-stone-900/90 text-stone-100",
-      compactLabel: `MAAT ${osiris.damageDealt}/${osiris.blockGained}`,
+      compactLabel: t("enemyCard.osiris.scalesCompact", {
+        damage: osiris.damageDealt,
+        block: osiris.blockGained,
+      }),
       symbolLabel: `M${osiris.damageDealt}/${osiris.blockGained}`,
       detailLabel: t("enemyCard.osiris.scalesLabel"),
       detailText:
@@ -683,7 +783,10 @@ function buildOsirisStatusMarkers(
         osiris.verdict === "ATTACK"
           ? "bg-rose-950/85 text-rose-100"
           : "bg-blue-950/85 text-blue-100",
-      compactLabel: osiris.verdict === "ATTACK" ? "VERDICT ATK" : "VERDICT BLK",
+      compactLabel:
+        osiris.verdict === "ATTACK"
+          ? t("enemyCard.osiris.attackVerdictCompact")
+          : t("enemyCard.osiris.blockVerdictCompact"),
       symbolLabel: osiris.verdict === "ATTACK" ? "VA" : "VB",
       detailLabel:
         osiris.verdict === "ATTACK"
@@ -705,6 +808,17 @@ function buildOsirisStatusMarkers(
   return markers;
 }
 
+function getDagdaBrewName(
+  brewType: "FEAST" | "FAMINE",
+  t: (key: string) => string
+): string {
+  return t(
+    brewType === "FEAST"
+      ? "enemyCard.dagda.feastName"
+      : "enemyCard.dagda.famineName"
+  );
+}
+
 function buildDagdaStatusMarkers(
   enemy: CombatState["enemies"][number]
 ): StatusMarker[] {
@@ -716,7 +830,7 @@ function buildDagdaStatusMarkers(
         {
           key: "dagda-cauldron-down",
           colorClass: "bg-stone-900/90 text-stone-100",
-          compactLabel: "CAULDRON DOWN",
+          compactLabel: t("enemyCard.dagda.cauldronDownCompact"),
           symbolLabel: "CD",
           detailLabel: t("enemyCard.dagda.cauldronDownLabel"),
           detailText: t("enemyCard.dagda.cauldronDownDetail"),
@@ -727,6 +841,9 @@ function buildDagdaStatusMarkers(
     const famineCards = dagda.famineCardIds
       .map((cardId) => getLocalizedIntentCardName(cardId, t))
       .join(", ");
+    const phaseTwoText = dagda.phaseTwo
+      ? ` ${t("enemyCard.dagda.phaseTwoBrewDetail")}`
+      : "";
     return [
       {
         key: "dagda-brew",
@@ -734,10 +851,14 @@ function buildDagdaStatusMarkers(
           dagda.brewType === "FEAST"
             ? "bg-emerald-950/85 text-emerald-100"
             : "bg-stone-900/90 text-amber-100",
-        compactLabel: `BREW ${dagda.brewType} ${dagda.progress}/${dagda.length}`,
+        compactLabel: t("enemyCard.dagda.brewCompact", {
+          brew: getDagdaBrewName(dagda.brewType, t),
+          progress: dagda.progress,
+          length: dagda.length,
+        }),
         symbolLabel: `${dagda.brewType === "FEAST" ? "F" : "M"}${dagda.progress}`,
         detailLabel: t("enemyCard.dagda.brewLabel"),
-        detailText:
+        detailText: `${
           dagda.brewType === "FEAST"
             ? t("enemyCard.dagda.feastDetail", {
                 progress: dagda.progress,
@@ -751,7 +872,8 @@ function buildDagdaStatusMarkers(
                 cards: famineCards,
                 weak: dagda.famineWeak,
                 duration: dagda.famineWeakDuration,
-              }),
+              })
+        }${phaseTwoText}`,
       },
     ];
   }
@@ -767,11 +889,15 @@ function buildDagdaStatusMarkers(
         cauldron.brewType === "FEAST"
           ? "bg-emerald-950/85 text-emerald-100"
           : "bg-stone-900/90 text-amber-100",
-      compactLabel: `${cauldron.brewType} ${cauldron.progress}/${cauldron.length}`,
+      compactLabel: t("enemyCard.dagda.brewCompact", {
+        brew: getDagdaBrewName(cauldron.brewType, t),
+        progress: cauldron.progress,
+        length: cauldron.length,
+      }),
       symbolLabel: `${cauldron.brewType === "FEAST" ? "F" : "M"}${cauldron.progress}`,
       detailLabel: t("enemyCard.dagda.cauldronLabel"),
       detailText: t("enemyCard.dagda.cauldronDetail", {
-        brew: cauldron.brewType,
+        brew: getDagdaBrewName(cauldron.brewType, t),
         progress: cauldron.progress,
         length: cauldron.length,
       }),
@@ -791,7 +917,7 @@ function buildCernunnosStatusMarkers(
       {
         key: "cernunnos-exposed",
         colorClass: "bg-emerald-950/85 text-emerald-100",
-        compactLabel: "EXPOSED",
+        compactLabel: t("enemyCard.cernunnos.exposedCompact"),
         symbolLabel: "EX",
         detailLabel: t("enemyCard.cernunnos.exposedLabel"),
         detailText: t("enemyCard.cernunnos.exposedDetail", {
@@ -806,7 +932,10 @@ function buildCernunnosStatusMarkers(
     {
       key: "cernunnos-crown",
       colorClass: "bg-amber-950/85 text-amber-100",
-      compactLabel: `CROWN ${cernunnos.antlerLayers}/${cernunnos.maxAntlerLayers}`,
+      compactLabel: t("enemyCard.cernunnos.crownCompact", {
+        layers: cernunnos.antlerLayers,
+        max: cernunnos.maxAntlerLayers,
+      }),
       symbolLabel: `C${cernunnos.antlerLayers}`,
       detailLabel: t("enemyCard.cernunnos.crownLabel"),
       detailText: t("enemyCard.cernunnos.crownDetail", {
@@ -814,6 +943,8 @@ function buildCernunnosStatusMarkers(
         max: cernunnos.maxAntlerLayers,
         cap: cernunnos.damageCap,
         wrath: cernunnos.ancientWrathBonus,
+        perLayer: cernunnos.ancientWrathPerLayer,
+        regrow: cernunnos.regrowPerTurn,
       }),
     },
   ];
@@ -837,14 +968,15 @@ function buildNyarlathotepStatusMarkers(
             ? t("enemyCard.nyarlathotep.attackDetail", { card: cardName })
             : t("enemyCard.nyarlathotep.skillDetail", { card: cardName });
 
+    const omenShort = t(`enemyCard.nyarlathotep.omenShort.${prophecy.omen}`);
     return {
       key: `nyarl-prophecy-${index}`,
       colorClass: prophecy.consumed
         ? "bg-stone-900/90 text-stone-100"
         : "bg-violet-950/85 text-violet-100",
       compactLabel: prophecy.consumed
-        ? `OMEN ${prophecy.compactLabel} X`
-        : `OMEN ${prophecy.compactLabel}`,
+        ? t("enemyCard.nyarlathotep.freeCompact", { omen: omenShort })
+        : t("enemyCard.nyarlathotep.tabooCompact", { omen: omenShort }),
       symbolLabel: prophecy.consumed
         ? `X${prophecy.compactLabel[0]}`
         : `O${prophecy.compactLabel[0]}`,
@@ -853,7 +985,7 @@ function buildNyarlathotepStatusMarkers(
         : t("enemyCard.nyarlathotep.prophecyLabel"),
       detailText: prophecy.consumed
         ? t("enemyCard.nyarlathotep.spentDetail", {
-            omen: prophecy.omen,
+            omen: t(`enemyCard.nyarlathotep.omen.${prophecy.omen}`),
             card: cardName,
           })
         : nyarl.phaseTwo && index === 1
@@ -874,7 +1006,10 @@ function buildShubStatusMarkers(
     {
       key: "shub-brood",
       colorClass: "bg-lime-950/85 text-lime-100",
-      compactLabel: `BROOD ${shub.nestCount}/${shub.maxNests}`,
+      compactLabel: t("enemyCard.shub.broodCompact", {
+        count: shub.nestCount,
+        max: shub.maxNests,
+      }),
       symbolLabel: `B${shub.nestCount}`,
       detailLabel: t("enemyCard.shub.broodLabel"),
       detailText:
@@ -906,7 +1041,7 @@ function buildShubNestStatusMarkers(
     {
       key: "shub-nest-hatch",
       colorClass: "bg-emerald-950/85 text-emerald-100",
-      compactLabel: `HATCH ${nest.timer}/${nest.maxTimer}`,
+      compactLabel: t("enemyCard.shub.hatchCompact", { timer: nest.timer }),
       symbolLabel: `H${nest.timer}`,
       detailLabel: t("enemyCard.shub.nestLabel"),
       detailText: t("enemyCard.shub.nestDetail", {
@@ -931,35 +1066,32 @@ function buildSoundiataStatusMarkers(
         : verse.chapter === "SHIELD"
           ? "bg-blue-950/85 text-blue-100"
           : "bg-amber-950/85 text-amber-100";
+    const verseParams = {
+      progress: verse.progress,
+      length: verse.length,
+      value: verse.value,
+      interrupt: verse.interruptProgress,
+      threshold: verse.interruptThreshold,
+      remaining: Math.max(
+        0,
+        verse.interruptThreshold - verse.interruptProgress
+      ),
+    };
     const detailText =
       verse.chapter === "RALLY"
-        ? t("enemyCard.soundiata.rallyDetail", {
-            progress: verse.progress,
-            length: verse.length,
-            value: verse.value,
-            interrupt: verse.interruptProgress,
-            threshold: verse.interruptThreshold,
-          })
+        ? t("enemyCard.soundiata.rallyDetail", verseParams)
         : verse.chapter === "SHIELD"
-          ? t("enemyCard.soundiata.shieldDetail", {
-              progress: verse.progress,
-              length: verse.length,
-              value: verse.value,
-              interrupt: verse.interruptProgress,
-              threshold: verse.interruptThreshold,
-            })
-          : t("enemyCard.soundiata.warDetail", {
-              progress: verse.progress,
-              length: verse.length,
-              value: verse.value,
-              interrupt: verse.interruptProgress,
-              threshold: verse.interruptThreshold,
-            });
+          ? t("enemyCard.soundiata.shieldDetail", verseParams)
+          : t("enemyCard.soundiata.warDetail", verseParams);
 
     return {
       key: `soundiata-verse-${index}`,
       colorClass,
-      compactLabel: `${verse.chapter} ${verse.progress}/${verse.length}`,
+      compactLabel: t("enemyCard.soundiata.verseCompact", {
+        chapter: t(`enemyCard.soundiata.chapter.${verse.chapter}`),
+        interrupt: verse.interruptProgress,
+        threshold: verse.interruptThreshold,
+      }),
       symbolLabel: `${verse.chapter[0]}${verse.progress}`,
       detailLabel: t("enemyCard.soundiata.verseLabel"),
       detailText:
@@ -983,7 +1115,7 @@ function buildAnansiStatusMarkers(
     markers.push({
       key: "anansi-stalled",
       colorClass: "bg-stone-900/90 text-stone-100",
-      compactLabel: "LOOM STALL",
+      compactLabel: t("enemyCard.anansi.stalledCompact"),
       symbolLabel: "LS",
       detailLabel: t("enemyCard.anansi.stalledLabel"),
       detailText: t("enemyCard.anansi.stalledDetail"),
@@ -993,17 +1125,21 @@ function buildAnansiStatusMarkers(
   markers.push({
     key: "anansi-loom",
     colorClass: "bg-purple-950/85 text-purple-100",
-    compactLabel: `LOOM ${anansi.compactLabel} ${anansi.progress}/${anansi.length}`,
+    compactLabel: t("enemyCard.anansi.loomCompact", {
+      pattern: localizeCardStepPattern(anansi.compactLabel, "short", t),
+      progress: anansi.progress,
+      length: anansi.length,
+    }),
     symbolLabel: `L${anansi.progress}`,
     detailLabel: t("enemyCard.anansi.loomLabel"),
     detailText: anansi.phaseTwo
       ? t("enemyCard.anansi.loomPhaseTwoDetail", {
-          pattern: anansi.patternLabel,
+          pattern: localizeCardStepPattern(anansi.patternLabel, "long", t),
           progress: anansi.progress,
           length: anansi.length,
         })
       : t("enemyCard.anansi.loomDetail", {
-          pattern: anansi.patternLabel,
+          pattern: localizeCardStepPattern(anansi.patternLabel, "long", t),
           progress: anansi.progress,
           length: anansi.length,
         }),
@@ -1013,7 +1149,9 @@ function buildAnansiStatusMarkers(
     markers.push({
       key: "anansi-webbed",
       colorClass: "bg-amber-950/85 text-amber-100",
-      compactLabel: `WEB ${anansi.webbedCount}`,
+      compactLabel: t("enemyCard.anansi.webbedCompact", {
+        count: anansi.webbedCount,
+      }),
       symbolLabel: `W${anansi.webbedCount}`,
       detailLabel: t("enemyCard.anansi.webbedLabel"),
       detailText: t("enemyCard.anansi.webbedDetail", {
@@ -1038,7 +1176,7 @@ function buildQuetzalcoatlStatusMarkers(
     markers.push({
       key: "quetzalcoatl-airborne",
       colorClass: "bg-sky-950/85 text-sky-100",
-      compactLabel: "AIR",
+      compactLabel: t("enemyCard.quetzalcoatl.airborneCompact"),
       symbolLabel: "AIR",
       detailLabel: t("enemyCard.quetzalcoatl.airborneLabel"),
       detailText: t("enemyCard.quetzalcoatl.airborneDetail", {
@@ -1048,7 +1186,10 @@ function buildQuetzalcoatlStatusMarkers(
     markers.push({
       key: "quetzalcoatl-counter",
       colorClass: "bg-amber-950/85 text-amber-100",
-      compactLabel: `DOWN ${quetzalcoatl.hits}/${quetzalcoatl.knockdownThreshold}`,
+      compactLabel: t("enemyCard.quetzalcoatl.counterCompact", {
+        hits: quetzalcoatl.hits,
+        threshold: quetzalcoatl.knockdownThreshold,
+      }),
       symbolLabel: `D${quetzalcoatl.hits}`,
       detailLabel: t("enemyCard.quetzalcoatl.counterLabel"),
       detailText: quetzalcoatl.phaseTwo
@@ -1065,14 +1206,19 @@ function buildQuetzalcoatlStatusMarkers(
     return markers;
   }
 
+  const groundedBonus = Math.round(
+    (quetzalcoatl.groundedDamageMultiplier - 1) * 100
+  );
   markers.push({
     key: "quetzalcoatl-grounded",
     colorClass: "bg-emerald-950/85 text-emerald-100",
-    compactLabel: "GROUND",
+    compactLabel: t("enemyCard.quetzalcoatl.groundedCompact", {
+      bonus: groundedBonus,
+    }),
     symbolLabel: "GRD",
     detailLabel: t("enemyCard.quetzalcoatl.groundedLabel"),
     detailText: t("enemyCard.quetzalcoatl.groundedDetail", {
-      bonus: Math.round((quetzalcoatl.groundedDamageMultiplier - 1) * 100),
+      bonus: groundedBonus,
     }),
   });
 
@@ -1086,8 +1232,6 @@ function buildMedusaStatusMarkers(
   if (!medusa) return [];
 
   const t = i18n.t.bind(i18n);
-  const medusaGazeLabelFallback =
-    i18n.resolvedLanguage === "fr" ? "Regard interdit" : "Forbidden Gaze";
 
   return medusa.patterns.map((pattern, index) => ({
     key: `medusa-gaze-${index}`,
@@ -1095,20 +1239,18 @@ function buildMedusaStatusMarkers(
       index === 0
         ? "bg-violet-950/85 text-violet-100"
         : "bg-stone-900/90 text-stone-100",
-    compactLabel: `GAZE ${pattern.compactLabel} ${pattern.progress}/${pattern.length}`,
-    symbolLabel: `G${index + 1}`,
-    detailLabel: t("enemyCard.medusa.gazeLabel", {
-      defaultValue: medusaGazeLabelFallback,
+    compactLabel: t("enemyCard.medusa.gazeCompact", {
+      pattern: localizeCardStepPattern(pattern.compactLabel, "short", t),
+      progress: pattern.progress,
+      length: pattern.length,
     }),
+    symbolLabel: `G${index + 1}`,
+    detailLabel: t("enemyCard.medusa.gazeLabel"),
     detailText: t("enemyCard.medusa.gazeDetail", {
-      pattern: pattern.label,
+      pattern: localizeCardStepPattern(pattern.label, "long", t),
       progress: pattern.progress,
       length: pattern.length,
       petrify: medusa.petrifyCostBonus,
-      defaultValue:
-        i18n.resolvedLanguage === "fr"
-          ? "Ne complete pas {{pattern}} ce tour ({{progress}}/{{length}}). Sinon, la derniere carte devient Petrifiee et coute +{{petrify}}."
-          : "Do not complete {{pattern}} this turn ({{progress}}/{{length}}). If you do, the last card becomes Petrified and costs +{{petrify}}.",
     }),
   }));
 }
@@ -1124,7 +1266,10 @@ function buildHydraStatusMarkers(
     {
       key: "hydra-heads",
       colorClass: "bg-emerald-950/85 text-emerald-100",
-      compactLabel: `HEAD ${hydra.aliveHeads}/${hydra.totalHeads}`,
+      compactLabel: t("enemyCard.hydra.headsCompact", {
+        alive: hydra.aliveHeads,
+        total: hydra.totalHeads,
+      }),
       symbolLabel: `H${hydra.aliveHeads}`,
       detailLabel: t("enemyCard.hydra.headsLabel"),
       detailText: t("enemyCard.hydra.headsDetail", {
@@ -1138,7 +1283,9 @@ function buildHydraStatusMarkers(
     markers.push({
       key: "hydra-regrow",
       colorClass: "bg-cyan-950/85 text-cyan-100",
-      compactLabel: `REGROW ${hydra.pendingHeads}`,
+      compactLabel: t("enemyCard.hydra.regrowCompact", {
+        count: hydra.pendingHeads,
+      }),
       symbolLabel: `R${hydra.pendingHeads}`,
       detailLabel: t("enemyCard.hydra.regrowLabel"),
       detailText: t("enemyCard.hydra.regrowDetail", {
@@ -1151,7 +1298,9 @@ function buildHydraStatusMarkers(
     markers.push({
       key: "hydra-cauterized",
       colorClass: "bg-amber-950/85 text-amber-100",
-      compactLabel: `SEAR ${hydra.cauterizedHeads}`,
+      compactLabel: t("enemyCard.hydra.cauterizedCompact", {
+        count: hydra.cauterizedHeads,
+      }),
       symbolLabel: `S${hydra.cauterizedHeads}`,
       detailLabel: t("enemyCard.hydra.cauterizedLabel"),
       detailText: t("enemyCard.hydra.cauterizedDetail", {
@@ -1268,11 +1417,95 @@ export function renderBuffTooltipDetails(buffs: BuffInstance[]): ReactNode {
   return renderStatusMarkerDetails(buildBuffStatusMarkers(buffs));
 }
 
+/** What some markers need beyond the enemy itself (Archivist redactions). */
+export type EnemyMarkerContext = Pick<
+  CombatState,
+  "enemies" | "cardRedactions"
+>;
+
+const ARCHIVIST_INKWELL_IDS = [
+  "archivist_black_inkwell",
+  "archivist_pale_inkwell",
+] as const;
+
+function countRedactions(
+  context: EnemyMarkerContext,
+  sourceEnemyDefinitionId: string
+): number {
+  return (context.cardRedactions ?? []).filter(
+    (redaction) => redaction.sourceEnemyDefinitionId === sourceEnemyDefinitionId
+  ).length;
+}
+
+function buildArchivistStatusMarkers(
+  enemy: CombatState["enemies"][number],
+  context: EnemyMarkerContext | undefined
+): StatusMarker[] {
+  if (!context || enemy.currentHp <= 0) return [];
+  const t = i18n.t.bind(i18n);
+
+  if (enemy.definitionId === "the_archivist") {
+    const count = ARCHIVIST_INKWELL_IDS.filter((id) =>
+      context.enemies.some(
+        (other) => other.definitionId === id && other.currentHp > 0
+      )
+    ).length;
+    return [
+      {
+        key: "archivist-inkwells",
+        colorClass:
+          count > 0
+            ? "bg-indigo-950/85 text-indigo-100"
+            : "bg-slate-800/90 text-slate-200",
+        compactLabel: t("enemyCard.archivist.inkwellsCompact", { count }),
+        symbolLabel: `I${count}`,
+        detailLabel: t("enemyCard.archivist.inkwellsLabel"),
+        detailText: t("enemyCard.archivist.inkwellsDetail", {
+          count,
+          cost: countRedactions(context, "archivist_black_inkwell"),
+          text: countRedactions(context, "archivist_pale_inkwell"),
+        }),
+      },
+    ];
+  }
+
+  const isBlack = enemy.definitionId === "archivist_black_inkwell";
+  if (!isBlack && enemy.definitionId !== "archivist_pale_inkwell") return [];
+  const count = countRedactions(context, enemy.definitionId);
+  if (count <= 0) return [];
+  const prefix = isBlack ? "cost" : "text";
+  return [
+    {
+      key: `archivist-${prefix}-redactions`,
+      colorClass: isBlack
+        ? "bg-stone-900/90 text-amber-100"
+        : "bg-teal-950/85 text-teal-100",
+      compactLabel: t(`enemyCard.archivist.${prefix}Compact`, { count }),
+      symbolLabel: `${isBlack ? "C" : "R"}${count}`,
+      detailLabel: t(`enemyCard.archivist.${prefix}Label`),
+      detailText: t(`enemyCard.archivist.${prefix}Detail`, { count }),
+    },
+  ];
+}
+
 export function buildEnemyStatusMarkers(
-  enemy: CombatState["enemies"][number]
+  enemy: CombatState["enemies"][number],
+  context?: EnemyMarkerContext
+): StatusMarker[] {
+  return [
+    ...buildEnemyMechanicMarkers(enemy, context),
+    ...buildBuffStatusMarkers(enemy.buffs),
+  ];
+}
+
+/** Boss mechanics only (crown, cauldron, verse…), without ordinary buffs. */
+export function buildEnemyMechanicMarkers(
+  enemy: CombatState["enemies"][number],
+  context?: EnemyMarkerContext
 ): StatusMarker[] {
   return [
     ...buildChapterGuardianStatusMarkers(enemy),
+    ...buildArchivistStatusMarkers(enemy, context),
     ...buildFenrirStatusMarkers(enemy),
     ...buildHelQueenStatusMarkers(enemy),
     ...buildDagdaStatusMarkers(enemy),
@@ -1290,7 +1523,6 @@ export function buildEnemyStatusMarkers(
     ...buildHydraStatusMarkers(enemy),
     ...buildBabaYagaStatusMarkers(enemy),
     ...buildKoscheiStatusMarkers(enemy),
-    ...buildBuffStatusMarkers(enemy.buffs),
   ];
 }
 
@@ -1849,12 +2081,7 @@ function buildExtraIntentEntry(
       colorClass = "bg-slate-800 text-slate-100";
       break;
     case "MEDUSA_DOUBLE_PATTERN":
-      label = t("enemyCard.phase2MedusaDoubleGaze", {
-        defaultValue:
-          i18n.resolvedLanguage === "fr"
-            ? "Phase 2 : revele un deuxieme pattern interdit"
-            : "Phase 2: reveals a second forbidden pattern",
-      });
+      label = t("enemyCard.phase2MedusaDoubleGaze");
       colorClass = "bg-violet-950/80 text-violet-100";
       break;
     case "TEZCATLIPOCA_MIRROR_ECHO":
@@ -1959,12 +2186,12 @@ function buildExtraIntentEntry(
     case "ANANSI_LOOM_PATTERN":
       label = extra.phaseTwo
         ? t("enemyCard.anansi.intentPatternPhaseTwo", {
-            pattern: extra.pattern,
+            pattern: localizeCardStepPattern(extra.pattern, "short", t),
             progress: extra.progress,
             length: extra.length,
           })
         : t("enemyCard.anansi.intentPattern", {
-            pattern: extra.pattern,
+            pattern: localizeCardStepPattern(extra.pattern, "short", t),
             progress: extra.progress,
             length: extra.length,
           });

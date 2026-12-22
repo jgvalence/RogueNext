@@ -92,17 +92,25 @@ describe("simulated climb", () => {
   };
 
   it("spends the first global victory bonus once and records wins by character", () => {
-    const first = advanceHistory(newHistory(), run);
+    const d1Run = { ...run, selectedDifficultyLevel: 1 };
+    const first = advanceHistory(newHistory(), d1Run);
     expect(first.storyIds).toEqual(["encyclopedie_du_savoir"]);
     expect(first.resources.PAGES).toBe(0);
-    const second = advanceHistory(first, { ...run, characterId: "griot" });
+    const second = advanceHistory(first, { ...d1Run, characterId: "griot" });
     expect(second.resources.PAGES).toBe(9);
-    expect(second.winsByDifficulty).toEqual({ 0: 2 });
+    expect(second.winsByDifficulty).toEqual({ 1: 2 });
     expect(second.characterWinsByDifficulty).toEqual({
-      scribe: { 0: 1 },
-      griot: { 0: 1 },
+      scribe: { 1: 1 },
+      griot: { 1: 1 },
     });
-    expect(first.characterWinsByDifficulty).toEqual({ scribe: { 0: 1 } });
+    expect(first.characterWinsByDifficulty).toEqual({ scribe: { 1: 1 } });
+  });
+
+  it("gives no first-victory bonus at D0", () => {
+    const first = advanceHistory(newHistory(), run);
+    expect(first.storyIds).toEqual([]);
+    expect(first.resources.PAGES).toBe(9);
+    expect(first.winsByDifficulty).toEqual({ 0: 1 });
   });
 
   it("keeps card, relic and resource progress on defeat without unlocking a difficulty", () => {

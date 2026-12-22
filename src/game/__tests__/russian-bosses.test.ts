@@ -7,7 +7,11 @@ import {
   registerBabaYagaAttackCardPlayed,
   resetBabaYagaTurnState,
 } from "../engine/baba-yaga";
-import { checkCombatEnd } from "../engine/combat";
+import {
+  checkCombatEnd,
+  endPlayerTurn,
+  startPlayerTurn,
+} from "../engine/combat";
 import { executeOneEnemyTurn } from "../engine/enemies";
 import { resolveEffects } from "../engine/effects";
 import {
@@ -204,6 +208,52 @@ describe("russian bosses", () => {
     expect(result.nextPlayerDisruption.extraCardCost).toBe(1);
     expect(getBabaYagaUiState(result.enemies[0])?.face).toBe("TEETH");
     expect(getBabaYagaUiState(result.enemies[0])?.turnsUntilRotate).toBe(1);
+  });
+
+  it("baba yaga hearth punishment freezes the next drawn card after the hand was discarded", () => {
+    const rng = createRNG("baba-yaga-hearth-carry");
+    const babaDef = enemyDefs.get("baba_yaga_hut");
+    expect(babaDef).toBeDefined();
+    if (!babaDef) return;
+
+    const drawPile = Array.from({ length: 6 }, (_, index) => ({
+      instanceId: `draw-${index + 1}`,
+      definitionId: "strike",
+      upgraded: false,
+    }));
+    const afterPlayerTurn = endPlayerTurn(
+      initializeBabaYagaCombat(
+        makeCombatState(
+          [
+            makeEnemyState("baba_yaga_hut", {
+              intentIndex: 1,
+              mechanicFlags: {
+                baba_yaga_hut_face: 2,
+                baba_yaga_hut_turns_until_rotate: 2,
+              },
+            }),
+          ],
+          { drawPile }
+        )
+      )
+    );
+    expect(afterPlayerTurn.hand).toHaveLength(0);
+
+    const afterEnemyTurn = executeOneEnemyTurn(
+      afterPlayerTurn,
+      afterPlayerTurn.enemies[0]!,
+      babaDef,
+      rng,
+      enemyDefs
+    );
+    expect(afterEnemyTurn.playerDisruption.freezeNextDrawsRemaining).toBe(1);
+
+    const nextTurn = startPlayerTurn(afterEnemyTurn, rng);
+    expect(nextTurn.hand.length).toBeGreaterThan(0);
+    expect(nextTurn.playerDisruption.frozenHandCardIds).toEqual([
+      nextTurn.hand[0]!.instanceId,
+    ]);
+    expect(nextTurn.playerDisruption.freezeNextDrawsRemaining).toBe(0);
   });
 
   it("koschei progresses chest to egg to needle, then loses immortality", () => {

@@ -27,7 +27,12 @@ describe("character opening hints", () => {
     }));
     combat.hand = combat.drawPile;
     rerender(view(5));
-    expect(screen.getByRole("status")).toHaveTextContent("pioche ou archive");
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Onglets de Marge · 5 Armure en fin de tour."
+    );
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Pour passer à 16 : jouez une carte qui pioche ou archive"
+    );
     combat.relicFlags = { turn_margin_tabs_ready: true };
     rerender(view(16));
     expect(screen.getByRole("status")).toHaveTextContent(
@@ -38,7 +43,9 @@ describe("character opening hints", () => {
     );
     combat.hand = combat.hand.slice(0, 2);
     rerender(view(0));
-    expect(screen.getByRole("status")).toHaveTextContent("Gardez 3 cartes");
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "au moins 3 cartes en main"
+    );
     combat.phase = "ALLIES_ENEMIES_TURN";
     rerender(view(0));
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
@@ -64,13 +71,13 @@ describe("character opening hints", () => {
     expect(screen.getByRole("status")).toHaveTextContent(
       "Première carte encrée"
     );
-    expect(screen.getByRole("status")).not.toHaveTextContent("Blocage");
+    expect(screen.getByRole("status")).not.toHaveTextContent("Armure");
     combat.enemies = ["a", "b", "c"].map((instanceId) => ({
       ...combat.enemies[0]!,
       instanceId,
     }));
     rerender(view(combat));
-    expect(screen.getByRole("status")).toHaveTextContent("+8 Blocage");
+    expect(screen.getByRole("status")).toHaveTextContent("+8 Armure");
     rerender(view({ ...combat, openingTrait: undefined }));
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });

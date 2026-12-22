@@ -105,7 +105,7 @@ export function CombatMobileInfoPanel({
               enemy,
               { playerHand: combat.hand }
             );
-            const enemyStatusMarkers = buildEnemyStatusMarkers(enemy);
+            const enemyStatusMarkers = buildEnemyStatusMarkers(enemy, combat);
             const hpRatio =
               enemy.maxHp > 0 ? Math.max(0, enemy.currentHp) / enemy.maxHp : 0;
             const canTargetNow =

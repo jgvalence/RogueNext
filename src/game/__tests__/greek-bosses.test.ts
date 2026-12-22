@@ -285,6 +285,36 @@ describe("greek bosses", () => {
     ).toBe(true);
   });
 
+  it("hydra head data (bestiary/tooltips) matches the heads the engine spawns", () => {
+    let state = initializeHydraCombat(
+      makeCombatState([
+        makeEnemyState("hydra_aspect", {
+          mechanicFlags: {
+            hydra_aspect_phase2: 1,
+          },
+        }),
+      ])
+    );
+    state = triggerHydraPhaseShift(state);
+
+    const heads = state.enemies.filter((enemy) =>
+      enemy.definitionId.startsWith("hydra_head_")
+    );
+    expect(heads.map((head) => head.definitionId).sort()).toEqual([
+      "hydra_head_center",
+      "hydra_head_left",
+      "hydra_head_right",
+    ]);
+    for (const head of heads) {
+      const definition = enemyDefs.get(head.definitionId);
+      expect(definition?.maxHp).toBe(head.maxHp);
+      expect(definition?.speed).toBe(head.speed);
+    }
+    expect(enemyDefs.get("hydra_head_left")?.maxHp).toBe(20);
+    expect(enemyDefs.get("hydra_head_right")?.maxHp).toBe(20);
+    expect(enemyDefs.get("hydra_head_center")?.maxHp).toBe(24);
+  });
+
   it("hydra does not instantly respawn a killed head during synchronization", () => {
     let state = initializeHydraCombat(
       makeCombatState([makeEnemyState("hydra_aspect")])

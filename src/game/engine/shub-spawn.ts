@@ -44,7 +44,11 @@ export interface ShubAbilityPreviewState {
   hatchSummons: number;
   consumeHeal: number;
   consumePoison: number;
+  /** Dazed added to the discard by Eldritch Veil in phase 2. */
+  consumeDazed: number;
 }
+
+export const SHUB_PHASE_TWO_CONSUME_DAZED = 1;
 
 function sanitizeFlag(value: number | undefined, fallback: number): number {
   return Math.max(0, Math.floor(value ?? fallback));
@@ -394,7 +398,11 @@ export function resolveShubPostAbility(
         getConsumePoison(normalizedShub)
       );
       if (isPhaseTwo(normalizedShub)) {
-        current = addCardsToDiscardPile(current, "dazed", 1);
+        current = addCardsToDiscardPile(
+          current,
+          "dazed",
+          SHUB_PHASE_TWO_CONSUME_DAZED
+        );
       }
     }
   }
@@ -446,6 +454,10 @@ export function getShubAbilityPreviewState(
       .length,
     consumeHeal: consumesNest ? getConsumeHeal(normalizedEnemy) : 0,
     consumePoison: consumesNest ? getConsumePoison(normalizedEnemy) : 0,
+    consumeDazed:
+      consumesNest && isPhaseTwo(normalizedEnemy)
+        ? SHUB_PHASE_TWO_CONSUME_DAZED
+        : 0,
   };
 }
 

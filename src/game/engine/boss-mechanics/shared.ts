@@ -3,7 +3,7 @@ import { nanoid } from "nanoid";
 import type { CombatState } from "../../schemas/combat-state";
 import type { EnemyDefinition } from "../../schemas/entities";
 import { applyBuff } from "../buffs";
-import { resolveEffects } from "../effects";
+import { freezeCardsInHand, resolveEffects } from "../effects";
 import type { EffectTarget } from "../effects";
 import type { RNG } from "../rng";
 import { isCurseCardDefinitionId } from "../status-cards";
@@ -118,19 +118,9 @@ export function freezePlayerHandCards(
   state: CombatState,
   count: number
 ): CombatState {
-  const toFreeze = state.hand.slice(0, count).map((card) => card.instanceId);
-  if (toFreeze.length === 0) return state;
-
-  return {
-    ...state,
-    playerDisruption: {
-      ...state.playerDisruption,
-      frozenHandCardIds: [
-        ...(state.playerDisruption?.frozenHandCardIds ?? []),
-        ...toFreeze,
-      ],
-    },
-  };
+  // Boss punishments usually resolve during the enemy turn, after the hand was
+  // discarded: the unfilled part of the freeze carries over to the next draws.
+  return freezeCardsInHand(state, count);
 }
 
 export function applyNextTurnCardCostIncrease(

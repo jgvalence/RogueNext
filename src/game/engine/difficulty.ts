@@ -561,6 +561,10 @@ export function getEarnedResourceMultiplierForRun(
   if (hasClearedDifficultyGloballyBefore(winsByDifficulty, difficultyLevel)) {
     return REPEATED_DIFFICULTY_RESOURCE_MULTIPLIER;
   }
+  // D0 is the discovery level. Both of its floors are played in the Library,
+  // which already pays Pages at x1.5: a first win there would otherwise buy
+  // about four stories at once.
+  if (clampDifficulty(difficultyLevel) === 0) return 1;
   return status === "VICTORY" ? FIRST_CLEAR_RESOURCE_MULTIPLIER : 1;
 }
 

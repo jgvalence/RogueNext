@@ -147,7 +147,7 @@ describe("relic fallback localization", () => {
     await i18n.changeLanguage("fr");
 
     expect(localizeEnemyName("hydra_head_left", "Hydra Head")).toBe(
-      "Tete gauche de l'Hydre"
+      "Tête gauche de l'Hydre"
     );
     expect(localizeEnemyName("archivist_black_inkwell", "Black Inkwell")).toBe(
       "Encrier noir"

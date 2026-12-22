@@ -16,6 +16,9 @@ const STAGE_KEY = `${FLAG_PREFIX}_stage`;
 const RESEAL_PENDING_KEY = `${FLAG_PREFIX}_reseal_pending`;
 const RESEAL_USED_KEY = `${FLAG_PREFIX}_reseal_used`;
 
+/** HP healed by Koschei's "Immortal Ward" on top of its data block. */
+export const KOSCHEI_IMMORTAL_WARD_HEAL = 6;
+
 export type KoscheiStage = "CHEST" | "EGG" | "NEEDLE" | "BROKEN";
 
 export interface KoscheiUiState {
@@ -424,7 +427,7 @@ export function applyKoscheiAbilityMechanics(
     );
   }
   if (abilityName === "Immortal Ward") {
-    current = healEnemy(current, enemyInstanceId, 6);
+    current = healEnemy(current, enemyInstanceId, KOSCHEI_IMMORTAL_WARD_HEAL);
   }
 
   return synchronizeKoscheiCombatState(current);

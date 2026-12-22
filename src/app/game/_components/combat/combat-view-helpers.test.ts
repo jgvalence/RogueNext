@@ -8,6 +8,7 @@ import {
   buildMobileEnemyIntentChips,
   buildPlayerStatusMarkers,
   computeEnemyEffectDamagePreview,
+  localizeCardStepPattern,
   summarizeEnemyIntentLabels,
 } from "./combat-view-helpers";
 
@@ -284,12 +285,12 @@ describe("enemy intent previews", () => {
       )
     ).toBe(19);
     expect(markers.map((marker) => marker.compactLabel)).toContain(
-      "MIRROR INK 9"
+      "Echo 3 Burn"
     );
     expect(markers.map((marker) => marker.compactLabel)).toContain(
-      "MIRROR ATK 6"
+      "Echo 6 dmg"
     );
-    expect(chips.some((chip) => chip.includes("mirror damage"))).toBe(true);
+    expect(chips.some((chip) => chip.includes("Echo: +6 damage"))).toBe(true);
     expect(chips.some((chip) => chip.includes("Ink Burn"))).toBe(true);
   });
 
@@ -327,9 +328,7 @@ describe("enemy intent previews", () => {
       i18n.t.bind(i18n)
     );
 
-    expect(markers.map((marker) => marker.compactLabel)).toContain(
-      "BREW FEAST 1/2"
-    );
+    expect(markers.map((marker) => marker.compactLabel)).toContain("Feast 1/2");
     expect(chips.some((chip) => chip.includes("heal 14"))).toBe(true);
     expect(chips.some((chip) => chip.includes("Strength +2"))).toBe(true);
   });
@@ -366,17 +365,25 @@ describe("enemy intent previews", () => {
         ability
       )
     ).toBe(29);
-    expect(markers.map((marker) => marker.compactLabel)).toContain("CROWN 2/3");
-    expect(chips.some((chip) => chip.includes("+4/antler"))).toBe(true);
+    expect(markers.map((marker) => marker.compactLabel)).toContain("Crown 2/3");
+    expect(chips.some((chip) => chip.includes("+4/layer"))).toBe(true);
     expect(chips.some((chip) => chip.includes("now +8"))).toBe(true);
   });
 
   it("shows named hidden status injections in boss intent chips", async () => {
     await i18n.changeLanguage("en");
 
-    const enemy = buildEnemyState("baba_yaga_hut", 1);
-    const ability = enemyDefs.get("baba_yaga_hut")?.abilities[1];
-    const combat = buildCombatState(enemy);
+    // Shub's Eldritch Veil adds a Dazed to the discard in phase 2.
+    const enemy = buildEnemyState("shub_spawn", 0, {
+      currentHp: 60,
+      mechanicFlags: { shub_spawn_phase2: 1 },
+    });
+    const ability = enemyDefs
+      .get("shub_spawn")
+      ?.abilities.find((candidate) => candidate.name === "Eldritch Veil");
+    const combat = buildCombatState(enemy, {
+      enemies: [enemy, buildEnemyState("shub_brood_nest")],
+    });
 
     expect(ability).toBeDefined();
 
@@ -389,7 +396,7 @@ describe("enemy intent previews", () => {
       i18n.t.bind(i18n)
     );
 
-    expect(chips.some((chip) => chip.includes("Smudged Lens"))).toBe(true);
+    expect(chips.some((chip) => chip.includes("Dazed"))).toBe(true);
   });
 
   it("shows curse-scaling bonuses in boss intent chips", async () => {
@@ -466,11 +473,11 @@ describe("enemy intent previews", () => {
       i18n.t.bind(i18n)
     );
 
-    expect(markers.map((marker) => marker.compactLabel)).toContain("HUNT 2/3");
+    expect(markers.map((marker) => marker.compactLabel)).toContain("Hunt 2/3");
     expect(
       markers.find((marker) => marker.detailLabel === "The Hunt")?.detailText
     ).toContain("+4 damage");
-    expect(chips.some((chip) => chip.includes("+2/hunt"))).toBe(true);
+    expect(chips.some((chip) => chip.includes("+2/Hunt mark"))).toBe(true);
     expect(chips.some((chip) => chip.includes("now +4"))).toBe(true);
     expect(chips.some((chip) => chip.includes("Summon Draugr"))).toBe(true);
   });
@@ -510,11 +517,13 @@ describe("enemy intent previews", () => {
       i18n.t.bind(i18n)
     );
 
-    expect(markers.map((marker) => marker.compactLabel)).toContain("DEATH 1");
+    expect(markers.map((marker) => marker.compactLabel)).toContain("Death · 1");
     expect(
-      markers.find((marker) => marker.detailLabel === "DEATH")?.detailText
+      markers.find((marker) => marker.detailLabel === "Death")?.detailText
     ).toContain("applies 1 Weak");
-    expect(chips.some((chip) => chip.includes("Cash out Bleed x3"))).toBe(true);
+    expect(chips.some((chip) => chip.includes("Cashes out Bleed ×3"))).toBe(
+      true
+    );
     expect(chips.some((chip) => chip.includes("Restores Draugr"))).toBe(true);
     expect(chips.some((chip) => chip.includes("Weak"))).toBe(true);
     expect(
@@ -548,12 +557,13 @@ describe("enemy intent previews", () => {
     );
 
     expect(markers.map((marker) => marker.compactLabel)).toContain(
-      "HEARTH 1/2"
+      "Hearth 1/2"
     );
     expect(
-      markers.find((marker) => marker.detailLabel === "HEARTH")?.detailText
-    ).toContain("Turns to TEETH in 1 turn");
-    expect(chips.some((chip) => chip.includes("Smudged Lens"))).toBe(true);
+      markers.find((marker) => marker.detailLabel === "Hearth")?.detailText
+    ).toContain("It turns to Teeth in 1 turn");
+    // Witchfire has no hidden card injection in the engine.
+    expect(chips.some((chip) => chip.includes("Smudged Lens"))).toBe(false);
     expect(chips.some((chip) => chip.toLowerCase().includes("freeze 1"))).toBe(
       true
     );
@@ -596,13 +606,13 @@ describe("enemy intent previews", () => {
     );
 
     expect(markers.map((marker) => marker.compactLabel)).toContain(
-      "GAZE SKL > ATK 1/2"
+      "Skill → Atk 1/2"
     );
     expect(markers.map((marker) => marker.compactLabel)).toContain(
-      "GAZE ATK > ATK 0/2"
+      "Atk → Atk 0/2"
     );
     expect(
-      chips.some((chip) => chip.includes("reveals a second forbidden pattern"))
+      chips.some((chip) => chip.includes("Reveals a second forbidden pattern"))
     ).toBe(true);
   });
 
@@ -630,14 +640,14 @@ describe("enemy intent previews", () => {
       i18n.t.bind(i18n)
     );
 
-    expect(markers.map((marker) => marker.compactLabel)).toContain("SUN 2/3");
-    expect(markers.map((marker) => marker.compactLabel)).toContain("ECLIPSE");
-    expect(
-      chips.some((chip) => chip.includes("End turn with ink: +1 SUN"))
-    ).toBe(true);
-    expect(chips.some((chip) => chip.includes("Break Solar Barrier"))).toBe(
-      true
+    expect(markers.map((marker) => marker.compactLabel)).toContain("Sun 2/3!");
+    expect(markers.map((marker) => marker.compactLabel)).toContain(
+      "Eclipse −1"
     );
+    expect(
+      chips.some((chip) => chip.includes("End turn with Ink: +1 Sun"))
+    ).toBe(true);
+    expect(chips.some((chip) => chip.includes("Break his Block"))).toBe(true);
   });
 
   it("shows ra judgment-ready damage bonus and drain chips", async () => {
@@ -677,7 +687,9 @@ describe("enemy intent previews", () => {
       )
     ).toBe(32);
     expect(chips.some((chip) => chip.includes("+10 bonus"))).toBe(true);
-    expect(chips.some((chip) => chip.includes("Drain all ink"))).toBe(true);
+    expect(chips.some((chip) => chip.includes("Drains all your ink"))).toBe(
+      true
+    );
   });
 
   it("shows osiris scales markers and attack-verdict intent chips", async () => {
@@ -704,9 +716,11 @@ describe("enemy intent previews", () => {
       i18n.t.bind(i18n)
     );
 
-    expect(markers.map((marker) => marker.compactLabel)).toContain("MAAT 10/1");
     expect(markers.map((marker) => marker.compactLabel)).toContain(
-      "VERDICT ATK"
+      "Dmg 10 / Blk 1"
+    );
+    expect(markers.map((marker) => marker.compactLabel)).toContain(
+      "Too aggressive"
     );
     expect(chips.some((chip) => chip.includes("+8 bonus"))).toBe(true);
     expect(chips.some((chip) => chip.includes("Weak"))).toBe(true);
@@ -733,9 +747,7 @@ describe("enemy intent previews", () => {
     );
 
     expect(chips.some((chip) => chip.startsWith("P2 "))).toBe(true);
-    expect(chips.some((chip) => chip.includes("threshold falls to 5"))).toBe(
-      true
-    );
+    expect(chips.some((chip) => chip.includes("gap falls to 5"))).toBe(true);
   });
 
   it("shows soundiata verse markers and verse-resolution chips", async () => {
@@ -769,8 +781,10 @@ describe("enemy intent previews", () => {
       i18n.t.bind(i18n)
     );
 
-    expect(markers.map((marker) => marker.compactLabel)).toContain("RALLY 1/2");
-    expect(markers.map((marker) => marker.compactLabel)).toContain("WAR 0/2");
+    expect(markers.map((marker) => marker.compactLabel)).toContain(
+      "Rally 6/14"
+    );
+    expect(markers.map((marker) => marker.compactLabel)).toContain("War 0/14");
     expect(chips.some((chip) => chip.includes("Allies +2 Strength"))).toBe(
       true
     );
@@ -803,11 +817,13 @@ describe("enemy intent previews", () => {
       i18n.t.bind(i18n)
     );
 
-    expect(markers.map((marker) => marker.compactLabel)).toContain("OMEN DRW");
     expect(markers.map((marker) => marker.compactLabel)).toContain(
-      "OMEN SKL X"
+      "Taboo Draw"
     );
-    expect(chips.some((chip) => chip.includes("Prophecy DRAW"))).toBe(true);
+    expect(markers.map((marker) => marker.compactLabel)).toContain(
+      "Skill free"
+    );
+    expect(chips.some((chip) => chip.includes("Draw taboo"))).toBe(true);
     expect(chips.some((chip) => chip.includes("Haunting Regret"))).toBe(true);
   });
 
@@ -847,10 +863,10 @@ describe("enemy intent previews", () => {
     );
 
     expect(bossMarkers.map((marker) => marker.compactLabel)).toContain(
-      "BROOD 1/2"
+      "Nests 1/2"
     );
     expect(nestMarkers.map((marker) => marker.compactLabel)).toContain(
-      "HATCH 1/2"
+      "Hatches in 1"
     );
     expect(chips.some((chip) => chip.includes("Brood Nest"))).toBe(true);
     expect(chips.some((chip) => chip.includes("Shoggoth Spawn"))).toBe(true);
@@ -884,10 +900,12 @@ describe("enemy intent previews", () => {
     );
 
     expect(markers.map((marker) => marker.compactLabel)).toContain(
-      "LOOM ATK + SKL + INK 1/3"
+      "Atk + Skill + Ink 1/3"
     );
-    expect(markers.map((marker) => marker.compactLabel)).toContain("WEB 1");
-    expect(chips.some((chip) => chip.includes("web last card"))).toBe(true);
+    expect(markers.map((marker) => marker.compactLabel)).toContain("Webbed 1");
+    expect(chips.some((chip) => chip.includes("webs the last card"))).toBe(
+      true
+    );
     expect(chips.some((chip) => chip.includes("Binding Curse"))).toBe(true);
   });
 
@@ -919,8 +937,8 @@ describe("enemy intent previews", () => {
       i18n.t.bind(i18n)
     );
 
-    expect(markers.map((marker) => marker.compactLabel)).toContain("HEAD 1/2");
-    expect(markers.map((marker) => marker.compactLabel)).toContain("REGROW 1");
+    expect(markers.map((marker) => marker.compactLabel)).toContain("Heads 1/2");
+    expect(markers.map((marker) => marker.compactLabel)).toContain("Regrow 1");
     expect(chips.some((chip) => chip.includes("Hydra Head"))).toBe(true);
   });
 
@@ -956,12 +974,14 @@ describe("enemy intent previews", () => {
       i18n.t.bind(i18n)
     );
 
-    expect(markers.map((marker) => marker.compactLabel)).toContain("AIR");
-    expect(markers.map((marker) => marker.compactLabel)).toContain("DOWN 1/2");
+    expect(markers.map((marker) => marker.compactLabel)).toContain("Airborne");
+    expect(markers.map((marker) => marker.compactLabel)).toContain(
+      "Knockdown 1/2"
+    );
     expect(
-      chips.some((chip) => chip.includes("knockdown threshold falls to 2"))
+      chips.some((chip) => chip.includes("Knockdown now needs only 2 hit(s)"))
     ).toBe(true);
-    expect(chips.some((chip) => chip.includes("adds 2 Bleed"))).toBe(true);
+    expect(chips.some((chip) => chip.includes("inflicts 2 Bleed"))).toBe(true);
   });
 
   it("shows koschei immortality markers and reseal intent chips", async () => {
@@ -990,15 +1010,17 @@ describe("enemy intent previews", () => {
       i18n.t.bind(i18n)
     );
 
-    expect(markers.map((marker) => marker.compactLabel)).toContain("IMM EGG");
+    expect(markers.map((marker) => marker.compactLabel)).toContain(
+      "Deathless 1/3"
+    );
     expect(
       markers.find((marker) => marker.detailLabel === "Hidden Death")
         ?.detailText
-    ).toContain("resealing");
+    ).toContain("reforms");
     expect(chips.some((chip) => chip.includes("Restores Black Egg"))).toBe(
       true
     );
-    expect(chips.some((chip) => chip.includes("heal 12"))).toBe(true);
+    expect(chips.some((chip) => chip.includes("heal 6"))).toBe(true);
   });
 
   it("shows chapter guardian bindings and their progress as enemy status markers", async () => {
@@ -1018,7 +1040,7 @@ describe("enemy intent previews", () => {
     const markers = buildEnemyStatusMarkers(enemy);
 
     expect(markers.map((marker) => marker.compactLabel)).toEqual(
-      expect.arrayContaining(["ATK 2/3", "BLK 7/12", "INK 1/3"])
+      expect.arrayContaining(["Attacks 2/3", "Block 7/12", "Ink 1/3"])
     );
     expect(
       markers.find((marker) => marker.detailLabel === "Martial Binding")
@@ -1052,7 +1074,9 @@ describe("enemy intent previews", () => {
     const openMarkers = buildEnemyStatusMarkers(openEnemy);
     const phaseTwoMarkers = buildEnemyStatusMarkers(phaseTwoEnemy);
 
-    expect(openMarkers.map((marker) => marker.compactLabel)).toContain("OPEN");
+    expect(openMarkers.map((marker) => marker.compactLabel)).toContain(
+      "Open ×1.5"
+    );
     expect(
       phaseTwoMarkers.find((marker) => marker.detailLabel === "Martial Binding")
         ?.detailText
@@ -1060,7 +1084,7 @@ describe("enemy intent previews", () => {
     expect(
       phaseTwoMarkers.find((marker) => marker.detailLabel === "Script Binding")
         ?.detailText
-    ).toContain("boss +8 block");
+    ).toContain("Guardian +8 Block");
     expect(
       phaseTwoMarkers.find((marker) => marker.detailLabel === "Ink Binding")
         ?.detailText
@@ -1111,7 +1135,7 @@ describe("enemy intent previews", () => {
     );
 
     expect(
-      chips.some((chip) => chip.includes("Defeat: lifts corruption"))
+      chips.some((chip) => chip.includes("Defeated: lifts corruption"))
     ).toBe(true);
   });
 
@@ -1144,9 +1168,9 @@ describe("enemy intent previews", () => {
       true
     );
     expect(chips.some((chip) => chip.includes("+1 cost"))).toBe(true);
-    expect(chips.some((chip) => chip.includes("upgrade/inked disabled"))).toBe(
-      true
-    );
+    expect(
+      chips.some((chip) => chip.includes("loses upgrade and inked version"))
+    ).toBe(true);
   });
 
   it("shows Corrupted Index restoring a missing inkwell before redacting", async () => {
@@ -1177,5 +1201,116 @@ describe("enemy intent previews", () => {
       true
     );
     expect(chips.some((chip) => chip.includes("Binding Curse"))).toBe(true);
+  });
+});
+
+describe("boss status markers wording", () => {
+  it("localizes engine card-step patterns, keeping order arrows", async () => {
+    await i18n.changeLanguage("fr");
+    const t = i18n.t.bind(i18n);
+
+    expect(localizeCardStepPattern("SKL > ATK", "short", t)).toBe("Comp → Atq");
+    expect(localizeCardStepPattern("ATTACK -> SKILL", "long", t)).toBe(
+      "Attaque → Compétence"
+    );
+    expect(localizeCardStepPattern("ATK + SKL + INK", "short", t)).toBe(
+      "Atq + Comp + Encre"
+    );
+  });
+
+  it("shows French compact labels instead of English engine words", async () => {
+    await i18n.changeLanguage("fr");
+
+    const fenrir = buildEnemyState("fenrir", 0, {
+      mechanicFlags: { fenrir_hunt_remaining: 2 },
+    });
+    const medusa = buildEnemyState("medusa", 0);
+
+    expect(
+      buildEnemyStatusMarkers(fenrir).map((marker) => marker.compactLabel)
+    ).toContain("Chasse 2/3");
+    const medusaLabels = buildEnemyStatusMarkers(medusa).map(
+      (marker) => marker.compactLabel
+    );
+    expect(medusaLabels.length).toBeGreaterThan(0);
+    for (const label of medusaLabels) {
+      expect(label).not.toMatch(/GAZE|ATK|SKL/);
+    }
+  });
+
+  it("does not promise a phase 2 reseal once Koschei is down to the needle", async () => {
+    await i18n.changeLanguage("en");
+
+    const enemy = buildEnemyState("koschei_deathless", 0, {
+      mechanicFlags: {
+        koschei_deathless_phase2: 1,
+        koschei_deathless_stage: 2,
+        koschei_deathless_reseal_used: 0,
+      },
+    });
+    const marker = buildEnemyStatusMarkers(enemy).find(
+      (entry) => entry.detailLabel === "Hidden Death"
+    );
+
+    expect(marker?.compactLabel).toBe("Deathless 2/3");
+    expect(marker?.detailText).not.toContain("reforms once");
+  });
+
+  it("only flags Ra's sun as imminent when ending the turn with ink would fill it", async () => {
+    await i18n.changeLanguage("en");
+
+    const calm = buildEnemyState("ra_avatar", 0, {
+      mechanicFlags: { ra_avatar_sun_charge: 0 },
+    });
+    const calmMarker = buildEnemyStatusMarkers(calm).find(
+      (marker) => marker.key === "ra-sun"
+    );
+    expect(calmMarker?.compactLabel).toBe("Sun 0/3");
+    expect(calmMarker?.detailText).not.toContain("Careful");
+
+    const imminent = buildEnemyStatusMarkers(
+      buildEnemyState("ra_avatar", 0, {
+        mechanicFlags: { ra_avatar_sun_charge: 2 },
+      })
+    ).find((marker) => marker.key === "ra-sun");
+    expect(imminent?.detailText).toContain("Careful");
+  });
+
+  it("shows the Archivist's living inkwells and each inkwell's redactions", async () => {
+    await i18n.changeLanguage("en");
+
+    const archivist = buildEnemyState("the_archivist", 0);
+    const blackInkwell = buildEnemyState("archivist_black_inkwell", 0);
+    const paleInkwell = buildEnemyState("archivist_pale_inkwell", 0, {
+      currentHp: 0,
+    });
+    const combat = buildCombatState(archivist, {
+      enemies: [archivist, blackInkwell, paleInkwell],
+      cardRedactions: [
+        {
+          cardInstanceId: "strike-1",
+          sourceEnemyDefinitionId: "archivist_black_inkwell",
+          type: "COST",
+        },
+        {
+          cardInstanceId: "strike-2",
+          sourceEnemyDefinitionId: "archivist_black_inkwell",
+          type: "COST",
+        },
+      ],
+    });
+
+    expect(
+      buildEnemyStatusMarkers(archivist, combat).map(
+        (marker) => marker.compactLabel
+      )
+    ).toContain("Inkwells 1/2");
+    expect(
+      buildEnemyStatusMarkers(blackInkwell, combat).map(
+        (marker) => marker.compactLabel
+      )
+    ).toContain("+1 cost ×2");
+    // Without combat context (older callers), no Archivist marker is invented.
+    expect(buildEnemyStatusMarkers(archivist)).toEqual([]);
   });
 });

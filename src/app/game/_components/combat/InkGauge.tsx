@@ -112,7 +112,7 @@ export function MarginTabsStatus({
       ? t("inkGauge.marginTabsHand")
       : combat.relicFlags?.turn_margin_tabs_ready
         ? t("inkGauge.marginTabsReady", { min: MARGIN_TABS_MIN_BLOCK })
-        : t("inkGauge.marginTabsPlay");
+        : t("inkGauge.marginTabsPlay", { min: MARGIN_TABS_MIN_BLOCK });
   return (
     <p
       role="status"

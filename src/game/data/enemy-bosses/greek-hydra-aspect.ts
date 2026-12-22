@@ -107,7 +107,7 @@ export const hydraAspectBossEnemyDefinitions: RawEnemyDefinition[] = [
   {
     id: "hydra_head_left",
     name: "Hydra Head",
-    maxHp: 12,
+    maxHp: 20,
     speed: 5,
     abilities: [
       {
@@ -135,7 +135,7 @@ export const hydraAspectBossEnemyDefinitions: RawEnemyDefinition[] = [
   {
     id: "hydra_head_right",
     name: "Hydra Head",
-    maxHp: 12,
+    maxHp: 20,
     speed: 5,
     abilities: [
       {
@@ -163,7 +163,7 @@ export const hydraAspectBossEnemyDefinitions: RawEnemyDefinition[] = [
   {
     id: "hydra_head_center",
     name: "Hydra Head",
-    maxHp: 16,
+    maxHp: 24,
     speed: 6,
     abilities: [
       {

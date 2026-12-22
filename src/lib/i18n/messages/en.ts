@@ -1479,7 +1479,7 @@ export const en = {
         "Add {{count}} copies of this card to your discard pile",
       moveRandomNonClogDiscardToHand:
         "Return {{value}} random non-Status/Curse card(s) from your discard to your hand",
-      freezeHandCards: "Freeze {{value}} card(s) in hand",
+      freezeHandCards: "Freeze {{value}} card(s)",
       retainCards:
         "Retain {{value}} other random card(s) in hand until next turn",
       nextDrawToDiscardThisTurn: "Your next draw goes to discard this turn",
@@ -1629,7 +1629,7 @@ export const en = {
       exhaust: "exhaust",
       moveRandomNonClogDiscardToHand:
         "return {{value}} non-clog card from discard",
-      freezeHandCards: "freeze {{value}} card(s) in hand",
+      freezeHandCards: "freeze {{value}} card(s)",
       nextDrawToDiscardThisTurn: "your next draw goes to discard this turn",
       increaseCardCostThisTurn: "cards cost +{{value}} this turn",
       increaseCardCostNextTurn: "cards cost +{{value}} next turn",
@@ -1844,10 +1844,11 @@ export const en = {
   inkGauge: {
     firstInkedCard: "First inked card · All enemies become Weak this turn.",
     groupBlock: "+{{block}} Block.",
-    marginTabsBlock: "Tabs · {{block}} Block at turn end",
-    marginTabsHand: "Keep 3 cards in hand.",
+    marginTabsBlock: "Margin Tabs · {{block}} Block at turn end.",
+    marginTabsHand:
+      "End your turn with at least 3 cards in hand to trigger them.",
     marginTabsPlay:
-      "Play a card that draws or archives without granting Block.",
+      "To reach {{min}}: play a card that draws or archives without granting Block.",
     marginTabsReady: "Minimum of {{min}} active.",
     firstBeat:
       "First beat · Poison alone reduces hits by up to {{poison}}, Bleed raises the limit to {{max}}.",
@@ -2097,263 +2098,359 @@ export const en = {
     damagePerTargetBlockShort: "+1 DMG / {{value}} BLK",
     damagePerTargetBlockTooltip:
       "This attack gains 1 damage for every {{value}} Block on its target. The more Block the target has, the more damage it takes.",
-    calculated: "Calculated: {{from}} -> {{to}} ({{modifiers}})",
+    calculated: "Calculated: {{from}} → {{to}} ({{modifiers}})",
     incoming: "Incoming",
     intentHidden: "Intent Hidden",
     deferredStrike: "Attacks next",
     freeze: "Freeze",
-    nextDrawDiscard: "Next draw discard",
-    lockInk: "Lock ink {{power}}",
+    nextDrawDiscard: "Next draw discarded",
+    lockInk: "Locks ink {{power}}",
     cardCostUp: "Cards +{{value}} cost",
     drawDown: "Draw -{{value}}",
     randomDiscard: "Random discard {{value}}",
     summon: "Summon",
     reinvokeEnemy: "Restores {{enemy}}",
-    addCardToDrawNamed: "Draw +{{value}} {{card}}",
-    addCardToDiscardNamed: "Discard +{{value}} {{card}}",
-    drainAllInk: "Drain all ink",
-    selfDamage: "Lose {{value}} HP",
+    addCardToDrawNamed: "Draw pile +{{value}} {{card}}",
+    addCardToDiscardNamed: "Discard pile +{{value}} {{card}}",
+    drainAllInk: "Drains all your ink",
+    selfDamage: "Loses {{value}} HP",
     alliesGainBlock: "Allies +{{value}} Block",
     alliesGainBuff: "Allies +{{value}} {{buff}}",
     alliesGainThorns: "Allies +{{value}} Thorns",
-    redactCardCost: "Redacts {{value}} card: +1 cost",
-    redactCardText: "Redacts {{value}} card: upgrade/inked disabled",
-    redactCardFlexible: "Redacts {{value}} card: cost or text",
+    redactCardCost: "Corrupts {{value}} card: +1 cost",
+    redactCardText: "Redacts {{value}} card: loses upgrade and inked version",
+    redactCardFlexible: "Corrupts or redacts {{value}} card",
     restoreCostRedactionsOnDefeat:
-      "Alive: corrupts costs | Defeat: lifts corruption",
+      "Alive: corrupts costs | Defeated: lifts corruption",
     restoreTextRedactionsOnDefeat:
-      "Alive: redacts effects | Defeat: lifts redaction",
+      "Alive: redacts effects | Defeated: lifts redaction",
     bonusDamageFlat: "+{{bonus}} bonus",
-    conditionalBonusVsDebuffed: "+{{bonus}} if player is debuffed",
-    conditionalBonusVsLowInk: "+{{bonus}} if <= {{threshold}} ink",
+    conditionalBonusVsDebuffed:
+      "+{{bonus}} if you have Weak, Vulnerable or Poison",
+    conditionalBonusVsLowInk: "+{{bonus}} if Ink ≤ {{threshold}}",
     conditionalBonusPerCurse: "+{{perCurse}}/curse (now +{{total}})",
     conditionalBonusPerHunt:
-      "+{{perPip}}/hunt ({{remaining}} left, now +{{total}})",
-    conditionalBonusPerBleed: "+{{perBleed}}/bleed (now +{{total}})",
-    conditionalBonusPerAntler: "+{{perAntler}}/antler (now +{{total}})",
-    cashOutPlayerBleed: "Cash out Bleed x{{bleed}} ({{damage}} DMG)",
+      "+{{perPip}}/Hunt mark ({{remaining}} left, now +{{total}})",
+    conditionalBonusPerBleed: "+{{perBleed}}/Bleed (now +{{total}})",
+    conditionalBonusPerAntler: "+{{perAntler}}/layer (now +{{total}})",
+    cashOutPlayerBleed: "Cashes out Bleed ×{{bleed}} ({{damage}} DMG)",
     phase2Badge: "P2",
-    phase2Summon: "Phase 2 (<50% HP): summons {{label}}",
-    phase2FenrirHunt: "HUNT rises to {{value}}",
-    phase2HelRotate: "Switches stance every turn",
-    phase2MedusaDoubleGaze: "Phase 2: reveals a second forbidden pattern",
-    phase2TezcatlipocaDoubleEcho: "Phase 2: stores two mirror echoes",
-    phase2RaChargeRate: "Phase 2: gains {{value}} SUN whenever you keep ink",
+    phase2Summon: "Below 50% HP: summons {{label}}",
+    phase2FenrirHunt: "Hunt: {{value}} marks",
+    phase2HelRotate: "Switches stance after every action",
+    phase2MedusaDoubleGaze: "Reveals a second forbidden pattern",
+    phase2TezcatlipocaDoubleEcho: "The mirror keeps two echoes",
+    phase2RaChargeRate: "+{{value}} Sun whenever you end your turn with Ink",
     phase2OsirisThreshold:
-      "Phase 2: the Maat threshold falls to {{value}} and verdicts grow harsher",
-    phase2SoundiataDoubleVerse:
-      "Phase 2: a second verse overlaps the first one",
-    phase2NyarlathotepDoubleProphecy:
-      "Phase 2: two taboo prophecies are active at once",
-    phase2ShubDoubleBrood:
-      "Phase 2: Spawn Eruption can maintain two brood nests",
-    phase2DagdaFastBrew: "Phase 2: the cauldron starts precharged at 1/2",
+      "Maat's tolerated gap falls to {{value}} and verdicts grow harsher",
+    phase2SoundiataDoubleVerse: "A second verse overlaps the first one",
+    phase2NyarlathotepDoubleProphecy: "Two taboos are active at once",
+    phase2ShubDoubleBrood: "Two nests can brood at once",
+    phase2DagdaFastBrew: "A brew resolves on every one of Dagda's actions",
     phase2CernunnosFastRegrow:
-      "Phase 2: antlers regrow by {{value}} after each action",
-    phase2AnansiThreeStepPattern:
-      "Phase 2: the Loom patterns expand to 3 steps",
-    phase2AnansiDoubleOutcome:
-      "Phase 2: completed weaves also inject Binding Curse",
+      "The crown regrows {{value}} layer(s) after each action",
+    phase2AnansiThreeStepPattern: "Loom patterns grow to 3 steps",
+    phase2AnansiDoubleOutcome: "A completed web also adds a Binding Curse",
     phase2QuetzalcoatlFastKnockdown:
-      "Phase 2: knockdown threshold falls to {{value}} hit(s)",
+      "Knockdown now needs only {{value}} hit(s)",
     phase2QuetzalcoatlBleedOnMiss:
-      "Phase 2: missing the knockdown adds {{value}} Bleed",
+      "Missing the knockdown inflicts {{value}} Bleed",
+    cardSteps: {
+      attack: "Attack",
+      skill: "Skill",
+      ink: "Ink",
+      attackShort: "Atk",
+      skillShort: "Skill",
+      inkShort: "Ink",
+    },
     tezcatlipoca: {
       mirrorLabel: "Obsidian Mirror",
-      attackDetail: "Next action echoes {{value}} mirror damage.",
-      blockDetail: "Next action echoes {{value}} mirror block.",
-      inkDetail: "Next action adds {{value}} Ink Burn to your draw pile.",
-      hexDetail: "Next action makes cards cost +{{value}} next turn.",
-      intentAttackEcho: "Echo: +{{value}} mirror damage",
-      intentBlockEcho: "Echo: +{{value}} mirror block",
-      intentInkEcho: "Echo: draw +{{value}} Ink Burn",
+      attackCompact: "Echo {{value}} dmg",
+      blockCompact: "Echo +{{value}} Blk",
+      inkCompact: "Echo {{value}} Burn",
+      hexCompact: "Echo +{{value}} cost",
+      attackDetail:
+        "The mirror kept your strongest Attack. His next action deals {{value}} extra damage back to you.",
+      blockDetail:
+        "The mirror kept your biggest Block gain. His next action grants him {{value}} extra Block.",
+      inkDetail:
+        "The mirror kept your biggest Ink spend. His next action adds {{value}} Ink Burn to your draw pile.",
+      hexDetail:
+        "The mirror kept your strongest card. His next action makes your cards cost +{{value}} next turn.",
+      intentAttackEcho: "Echo: +{{value}} damage",
+      intentBlockEcho: "Echo: +{{value}} Block",
+      intentInkEcho: "Echo: draw pile +{{value}} Ink Burn",
       intentHexEcho: "Echo: cards +{{value}} cost next turn",
     },
     ra: {
       sunLabel: "Solar Cycle",
+      sunCompact: "Sun {{charge}}/{{max}}",
+      sunImminentCompact: "Sun {{charge}}/{{max}}!",
       sunDetail:
-        "{{charge}}/{{max}} SUN charged. Ending your turn with unspent ink adds {{value}} SUN.",
+        "{{charge}}/{{max}} Sun charges. If you end your turn with unspent Ink, Ra gains {{value}} charge(s). At {{max}}, his next action becomes Solar Judgment.",
+      sunImminentDetail:
+        "{{charge}}/{{max}} Sun charges. Careful: if you end this turn with Ink, Ra reaches {{max}} and casts Solar Judgment on his very next turn (drains your Ink, +{{bonus}} damage). Spend your Ink or break his Block.",
       sunReadyDetail:
-        "Solar Judgment is ready. Divine Scorch drains all ink and gains +{{bonus}} damage.",
+        "Solar Judgment is ready: his next action drains all your Ink and gains +{{bonus}} damage. Breaking his Block removes 1 charge.",
       eclipseLabel: "Eclipse Window",
-      eclipseDetail: "Breaking Solar Barrier removes 1 SUN before Ra acts.",
-      chargeIntent: "End turn with ink: +{{value}} SUN",
-      eclipseIntent: "Break Solar Barrier: -1 SUN",
+      eclipseCompact: "Eclipse −1",
+      eclipseDetail: "Ra has Block: breaking all of it removes 1 Sun charge.",
+      chargeIntent: "End turn with Ink: +{{value}} Sun",
+      eclipseIntent: "Break his Block: −1 Sun",
     },
     osiris: {
       scalesLabel: "Scales of Maat",
+      scalesCompact: "Dmg {{damage}} / Blk {{block}}",
+      attackVerdictCompact: "Too aggressive",
+      blockVerdictCompact: "Too defensive",
       balancedDetail:
-        "{{damage}} damage vs {{block}} block this turn. Stay within {{threshold}} to avoid a verdict.",
-      attackVerdictLabel: "Attack Verdict",
-      attackVerdictShort: "+{{bonus}} damage and {{weak}} Weak",
+        "This turn: {{damage}} damage dealt vs {{block}} Block gained. Keep the gap under {{threshold}} to avoid a verdict.",
+      attackVerdictLabel: "Verdict: too aggressive",
+      attackVerdictShort:
+        "His next action: +{{bonus}} damage and {{weak}} Weak",
       attackVerdictDetail:
-        "{{damage}} damage vs {{block}} block. Next action gains +{{bonus}} damage and applies {{weak}} Weak.",
-      blockVerdictLabel: "Defense Verdict",
-      blockVerdictShort: "+{{bonus}} Block and {{vulnerable}} Vulnerable",
+        "{{damage}} damage vs {{block}} Block: too aggressive. His next action gains +{{bonus}} damage and applies {{weak}} Weak to you.",
+      blockVerdictLabel: "Verdict: too defensive",
+      blockVerdictShort:
+        "His next action: +{{bonus}} Block and {{vulnerable}} Vulnerable",
       blockVerdictDetail:
-        "{{damage}} damage vs {{block}} block. Next action gains +{{bonus}} Block and applies {{vulnerable}} Vulnerable.",
+        "{{damage}} damage vs {{block}} Block: too defensive. His next action gains +{{bonus}} Block and applies {{vulnerable}} Vulnerable to you.",
     },
     nyarlathotep: {
       prophecyLabel: "Black Prophecy",
-      spentLabel: "Prophecy Spent",
+      spentLabel: "Prophecy Fulfilled",
+      tabooCompact: "Taboo {{omen}}",
+      freeCompact: "{{omen}} free",
+      omen: {
+        DRAW: "Draw",
+        INK: "Ink",
+        ATTACK: "Attack",
+        SKILL: "Skill",
+      },
+      omenShort: {
+        DRAW: "Draw",
+        INK: "Ink",
+        ATTACK: "Attack",
+        SKILL: "Skill",
+      },
       spentDetail:
-        "{{omen}} has already been triggered this turn. {{card}} is already on the way.",
+        "The {{omen}} taboo was already broken this turn: {{card}} is on its way. You can do it again without a new penalty until the turn ends.",
       drawDetail:
-        "First player-effect draw this turn adds {{card}} to your draw pile.",
-      inkDetail: "First ink spend this turn adds {{card}} to your draw pile.",
+        "Taboo: the first time a card makes you draw this turn, {{card}} is added to your draw pile. Avoid it if you can.",
+      inkDetail:
+        "Taboo: the first time you spend Ink this turn, {{card}} is added to your draw pile. Avoid it if you can.",
       attackDetail:
-        "First ATTACK card this turn adds {{card}} to your draw pile.",
+        "Taboo: your first Attack card this turn adds {{card}} to your draw pile. Avoid it if you can.",
       skillDetail:
-        "First SKILL card this turn adds {{card}} to your draw pile.",
-      phaseTwoDetail: "This second prophecy only appears in phase 2.",
-      intentDraw: "Prophecy DRAW: add {{card}}",
-      intentInk: "Prophecy INK: add {{card}}",
-      intentAttack: "Prophecy ATTACK: add {{card}}",
-      intentSkill: "Prophecy SKILL: add {{card}}",
+        "Taboo: your first Skill card this turn adds {{card}} to your draw pile. Avoid it if you can.",
+      phaseTwoDetail: "This second taboo only appears in phase 2.",
+      intentDraw: "Draw taboo: adds {{card}}",
+      intentInk: "Ink taboo: adds {{card}}",
+      intentAttack: "Attack taboo: adds {{card}}",
+      intentSkill: "Skill taboo: adds {{card}}",
     },
     shub: {
       broodLabel: "Brood Cycle",
+      broodCompact: "Nests {{count}}/{{max}}",
+      hatchCompact: "Hatches in {{timer}}",
       broodDetail:
-        "{{count}} nest(s) are active out of {{max}}. Next hatch in {{timer}} Shub action(s). Eldritch Veil consumes one for +{{heal}} HP and {{poison}} Poison.",
+        "{{count}} of {{max}} nest(s) active. Next hatch in {{timer}} Shub action(s): destroy the nests first. Eldritch Veil consumes one for +{{heal}} HP and {{poison}} Poison.",
       broodEmptyDetail:
         "No nest is active. Spawn Eruption can fill up to {{max}} nest(s). Eldritch Veil consumes one for +{{heal}} HP and {{poison}} Poison.",
       nestLabel: "Brood Nest",
       nestDetail:
-        "If this survives {{timer}} more Shub action(s), it hatches into a Shoggoth Spawn.",
+        "If this nest survives {{timer}} more Shub action(s), it hatches into a Shoggoth Spawn. Destroy it first.",
     },
     dagda: {
       brewLabel: "The Cauldron",
+      feastName: "Feast",
+      famineName: "Famine",
+      brewCompact: "{{brew}} {{progress}}/{{length}}",
+      cauldronDownCompact: "No cauldron",
       feastDetail:
-        "FEAST is at {{progress}}/{{length}}. If it resolves, Dagda heals {{heal}} and gains +{{strength}} Strength. Break the cauldron before it finishes.",
+        "Feast is brewing ({{progress}}/{{length}}). If it resolves, Dagda heals {{heal}} HP and gains +{{strength}} Strength. Destroy the cauldron first.",
       famineDetail:
-        "FAMINE is at {{progress}}/{{length}}. If it resolves, it adds {{cards}} and applies {{weak}} Weak for {{duration}} turn(s). Break the cauldron before it finishes.",
-      cauldronDownLabel: "Cauldron Broken",
+        "Famine is brewing ({{progress}}/{{length}}). If it resolves, it adds {{cards}} to your combat deck and applies {{weak}} Weak for {{duration}} turn(s). Destroy the cauldron first.",
+      phaseTwoBrewDetail:
+        "Phase 2: a brew resolves on every one of Dagda's actions, alternating Feast and Famine.",
+      cauldronDownLabel: "Cauldron Destroyed",
       cauldronDownDetail:
-        "Dagda has no cauldron in play. Cauldron Steam can restore it.",
+        "Dagda has no cauldron. His Cauldron Steam can bring one back.",
       cauldronLabel: "Dagda's Cauldron",
       cauldronDetail:
-        "{{brew}} is brewing ({{progress}}/{{length}}). Destroy the cauldron before it resolves.",
+        "{{brew}} is brewing ({{progress}}/{{length}}). Destroy the cauldron before the brew resolves.",
     },
     cernunnos: {
       crownLabel: "Antler Crown",
+      crownCompact: "Crown {{layers}}/{{max}}",
       crownDetail:
-        "{{layers}}/{{max}} antler layer(s) remain. Hits are capped at {{cap}} while the crown holds. Ancient Wrath gains +{{wrath}} damage right now.",
-      exposedLabel: "EXPOSED",
+        "{{layers}} of {{max}} layer(s) remain. While any remain, each hit deals at most {{cap}} damage to him and removes 1 layer: favour several small hits. His Ancient Wrath gains +{{perLayer}} damage per remaining layer (+{{wrath}} right now). After each of his actions, the crown regrows {{regrow}} layer(s).",
+      exposedLabel: "Exposed",
+      exposedCompact: "Exposed",
       exposedDetail:
-        "The crown is broken. Cernunnos takes +{{bonus}}% damage until his next action, then regrows {{regrow}} layer(s).",
+        "The crown is broken: Cernunnos takes +{{bonus}}% damage, with no cap per hit. Time to hit hard. After his next action, it regrows {{regrow}} layer(s).",
     },
     soundiata: {
       verseLabel: "Epic Verse",
+      chapter: {
+        RALLY: "Rally",
+        SHIELD: "Shield",
+        WAR: "War",
+      },
+      verseCompact: "{{chapter}} {{interrupt}}/{{threshold}}",
       rallyDetail:
-        "RALLY is at {{progress}}/{{length}}. If it resolves, all enemies gain +{{value}} Strength. Break it with {{interrupt}}/{{threshold}} damage to Soundiata or Mask Hunter this turn.",
+        "Rally ({{progress}}/{{length}}): if it completes, all enemies gain +{{value}} Strength. To interrupt it, deal {{remaining}} more damage this turn to Soundiata or the Mask Hunter ({{interrupt}}/{{threshold}}).",
       shieldDetail:
-        "SHIELD is at {{progress}}/{{length}}. If it resolves, all enemies gain +{{value}} Block. Break it with {{interrupt}}/{{threshold}} damage to Soundiata or Mask Hunter this turn.",
+        "Shield ({{progress}}/{{length}}): if it completes, all enemies gain +{{value}} Block. To interrupt it, deal {{remaining}} more damage this turn to Soundiata or the Mask Hunter ({{interrupt}}/{{threshold}}).",
       warDetail:
-        "WAR is at {{progress}}/{{length}}. If it resolves, all enemies gain +{{value}} Thorns. Break it with {{interrupt}}/{{threshold}} damage to Soundiata or Mask Hunter this turn.",
+        "War ({{progress}}/{{length}}): if it completes, all enemies gain +{{value}} Thorns. To interrupt it, deal {{remaining}} more damage this turn to Soundiata or the Mask Hunter ({{interrupt}}/{{threshold}}).",
       phaseTwoDetail: "This overlapping verse only appears in phase 2.",
     },
     anansi: {
       loomLabel: "The Loom",
+      loomCompact: "{{pattern}} {{progress}}/{{length}}",
+      stalledCompact: "Loom jammed",
+      webbedCompact: "Webbed {{count}}",
       loomDetail:
-        "Combination {{pattern}} is live ({{progress}}/{{length}}). Order does not matter. An inked card counts as its native type plus INK. Completing it webs the last card played and adds Shrouded Omen.",
+        "The Loom wants {{pattern}} ({{progress}}/{{length}}, in any order). A card played with Ink counts as its own type and as Ink. If the pattern completes, the last card played is webbed and a Shrouded Omen is added. To jam the Loom, play a card that matches none of the remaining steps.",
       loomPhaseTwoDetail:
-        "Combination {{pattern}} is live ({{progress}}/{{length}}). Order does not matter. An inked card counts as its native type plus INK. Completing it webs the last card played and adds Shrouded Omen plus Binding Curse.",
-      stalledLabel: "Loom Stalled",
+        "The Loom wants {{pattern}} ({{progress}}/{{length}}, in any order). A card played with Ink counts as its own type and as Ink. If the pattern completes, the last card played is webbed, and a Shrouded Omen and a Binding Curse are added. To jam the Loom, play a card that matches none of the remaining steps.",
+      stalledLabel: "Loom Jammed",
       stalledDetail:
-        "You broke the pattern this turn. If the pattern required Ink, Anansi still adds a Shrouded Omen. The Loom will not catch another card until next turn.",
-      webbedLabel: "Caught Card",
+        "You jammed the Loom: it will not web another card this turn. If the pattern required Ink, Anansi still adds a Shrouded Omen.",
+      webbedLabel: "Webbed Cards",
       webbedDetail:
-        "{{count}} card(s) are caught in the Loom. When drawn again, they enter your hand Frozen until played.",
+        "{{count}} card(s) caught in the web. The next time each one is drawn, it arrives Frozen once, then returns to normal.",
       intentPattern:
-        "Loom {{pattern}} ({{progress}}/{{length}}, any order): on complete, web last card + Shrouded Omen",
+        "Loom {{pattern}} ({{progress}}/{{length}}, any order): on completion, webs the last card + Shrouded Omen",
       intentPatternPhaseTwo:
-        "Loom {{pattern}} ({{progress}}/{{length}}, any order): on complete, web last card + Omen + Binding Curse",
+        "Loom {{pattern}} ({{progress}}/{{length}}, any order): on completion, webs the last card + Shrouded Omen + Binding Curse",
     },
     quetzalcoatl: {
-      airborneLabel: "AIRBORNE",
+      airborneLabel: "Airborne",
+      airborneCompact: "Airborne",
+      counterCompact: "Knockdown {{hits}}/{{threshold}}",
+      groundedCompact: "Grounded +{{bonus}}%",
       airborneDetail:
-        "Friendly hits are capped at {{cap}} damage while Quetzalcoatl is in the air.",
-      groundedLabel: "GROUNDED",
+        "While Quetzalcoatl is airborne, each hit from your side deals him at most {{cap}} damage.",
+      groundedLabel: "Grounded",
       groundedDetail:
-        "Quetzalcoatl is knocked down, takes +{{bonus}}% damage, and prepares Solar Dive.",
+        "Quetzalcoatl is knocked down: he takes +{{bonus}}% damage, but he is preparing Solar Dive.",
       counterLabel: "Knockdown",
       counterDetail:
-        "{{hits}}/{{threshold}} hits landed this turn. Reach the threshold to force a knockdown.",
+        "{{hits}}/{{threshold}} hit(s) landed this turn. Reach the threshold to knock him down: multi-hit cards help.",
       counterPhaseTwoDetail:
-        "{{hits}}/{{threshold}} hits landed this turn. In phase 2, missing the knockdown adds {{bleed}} Bleed.",
+        "{{hits}}/{{threshold}} hit(s) landed this turn. Reach the threshold to knock him down. In phase 2, missing the knockdown inflicts {{bleed}} Bleed on you.",
     },
     fenrir: {
       huntLabel: "The Hunt",
+      huntCompact: "Hunt {{remaining}}/{{max}}",
+      huntBrokenCompact: "Hunt broken",
       huntDetail:
-        "{{remaining}}/{{max}} hunt remains. Fenrir gains +{{bonus}} damage this turn.",
-      huntBrokenDetail: "The hunt is broken. Fenrir gets no bonus damage.",
+        "{{remaining}} of {{max}} Hunt mark(s): his attacks gain +{{bonus}} damage. Every hit you or an ally lands on him removes 1 mark, so multi-hit cards are ideal. The marks come back at the start of each of your turns.",
+      huntBrokenDetail:
+        "Hunt broken for this turn: Fenrir has no bonus damage and his Pack Howl summons nothing.",
+      howlDetail: "While the Hunt holds, his Pack Howl summons a Draugr.",
       phaseTwoHowlDetail:
-        "If the hunt survives, Pack Howl summons a Draugr or adds Bleed.",
+        "While the Hunt holds, his Pack Howl summons a Draugr, or inflicts Bleed on you if there is no room.",
     },
     helQueen: {
-      lifeLabel: "LIFE",
-      deathLabel: "DEATH",
+      lifeLabel: "Life",
+      deathLabel: "Death",
+      lifeCompact: "Life · {{turns}}",
+      deathCompact: "Death · {{turns}}",
       lifeDetail:
-        "Applies {{bleed}} Bleed after each action. Switches to {{next}} in {{turns}} turn(s).",
+        "Life stance: after each action, Hel inflicts {{bleed}} Bleed on you. Switches to {{next}} in {{turns}} action(s).",
       deathDetail:
-        "Cashes out Bleed and may restore a Draugr. Switches to {{next}} in {{turns}} turn(s).",
+        "Death stance: after each action, Hel turns all your Bleed into damage ({{perBleed}} per stack), then clears it. Switches to {{next}} in {{turns}} action(s). Cure or avoid Bleed before then.",
       deathPhaseTwoDetail:
-        "Cashes out Bleed, may restore a Draugr, and applies {{weak}} Weak. Switches to {{next}} in {{turns}} turn(s).",
+        "Death stance: after each action, Hel turns all your Bleed into damage ({{perBleed}} per stack), clears it and applies {{weak}} Weak to you. Switches to {{next}} in {{turns}} action(s).",
     },
     medusa: {
       gazeLabel: "Forbidden Gaze",
+      gazeCompact: "{{pattern}} {{progress}}/{{length}}",
       gazeDetail:
-        "Do not complete {{pattern}} this turn ({{progress}}/{{length}}). If you do, the last card becomes Petrified and costs +{{petrify}}.",
+        "Forbidden pattern: {{pattern}} ({{progress}}/{{length}}). Do not play these cards back to back this turn: otherwise the last one becomes Petrified and costs +{{petrify}}. Playing another card in between resets the count.",
     },
     hydra: {
       headsLabel: "Hydra Heads",
+      headsCompact: "Heads {{alive}}/{{total}}",
+      regrowCompact: "Regrow {{count}}",
+      cauterizedCompact: "Seared {{count}}",
       headsDetail:
-        "{{alive}}/{{total}} heads remain. Kill a head and hit the body in the same turn to cauterize it.",
+        "{{alive}}/{{total}} heads active. Kill a head and hit the body in the same turn to cauterize it.",
       regrowLabel: "Regrowth",
       regrowDetail:
         "{{count}} head(s) will regrow when the enemy turn begins unless the body is hit this turn.",
       cauterizedLabel: "Cauterized",
-      cauterizedDetail: "{{count}} head(s) are cauterized and will not regrow.",
+      cauterizedDetail: "{{count}} head(s) cauterized: they will not regrow.",
     },
     babaYaga: {
-      teethLabel: "TEETH",
-      bonesLabel: "BONES",
-      hearthLabel: "HEARTH",
-      curseLabel: "CURSE",
+      teethLabel: "Teeth",
+      bonesLabel: "Bones",
+      hearthLabel: "Hearth",
+      curseLabel: "Curse",
+      teethCompact: "Teeth {{progress}}/{{threshold}}",
+      bonesCompact: "Bones {{progress}}/{{threshold}}",
+      hearthCompact: "Hearth {{progress}}/{{threshold}}",
+      curseCompact: "Curse {{progress}}/{{threshold}}",
       teethDetail:
-        "Offer {{threshold}} attacks this turn ({{progress}}/{{threshold}}) or the hut gains Strength. Turns to {{next}} in {{turns}} turn(s).",
+        "Teeth face: play {{threshold}} Attacks this turn ({{progress}}/{{threshold}}), or the hut gains +{{punish}} Strength. It turns to {{next}} in {{turns}} turn(s).",
       bonesDetail:
-        "Offer {{threshold}} block this turn ({{progress}}/{{threshold}}) or the hut gains Block. Turns to {{next}} in {{turns}} turn(s).",
+        "Bones face: gain {{threshold}} Block this turn ({{progress}}/{{threshold}}), or the hut gains +{{punish}} Block. It turns to {{next}} in {{turns}} turn(s).",
       hearthDetail:
-        "Offer {{threshold}} spent ink this turn ({{progress}}/{{threshold}}) or the hut freezes your hand. Turns to {{next}} in {{turns}} turn(s).",
+        "Hearth face: spend {{threshold}} Ink this turn ({{progress}}/{{threshold}}), or the hut freezes {{punish}} card(s) of your next hand. It turns to {{next}} in {{turns}} turn(s).",
       curseDetail:
-        "Offer 1 attack, 6 block, and 1 spent ink this turn (ATK {{attacks}}, BLK {{block}}, INK {{ink}}) or the hut freezes 2 cards and raises costs next turn. Turns to {{next}} in {{turns}} turn(s).",
+        "Curse face: this turn, play {{attackThreshold}} Attack, gain {{blockThreshold}} Block and spend {{inkThreshold}} Ink (Atk {{attacks}}, Blk {{block}}, Ink {{ink}}). Otherwise the hut freezes {{freeze}} cards and your cards cost +{{cost}} next turn. It turns to {{next}} in {{turns}} turn(s).",
     },
     koschei: {
       immortalLabel: "Hidden Death",
-      hiddenDeathLabel: "The hidden death",
-      stageDetail: "Koschei cannot die while {{vessel}} remains hidden.",
+      immortalCompact: "Deathless {{broken}}/3",
+      mortalCompact: "Mortal",
+      hiddenDeathLabel: "the hidden death",
+      stageDetail:
+        "Koschei cannot drop below 1 HP while {{vessel}} exists ({{broken}}/3 vessels broken). Destroy it to reveal the next one: chest, then egg, then needle.",
       stagePhaseTwoDetail:
-        "Koschei cannot die while {{vessel}} remains hidden. In phase 2, the next broken vessel is resealed once.",
-      resealDetail: "Koschei is resealing {{vessel}} on his next action.",
-      mortalLabel: "MORTAL",
-      mortalDetail: "The needle is broken. Koschei can be finished.",
+        "Koschei cannot drop below 1 HP while {{vessel}} exists ({{broken}}/3 vessels broken). In phase 2, the next vessel you break (except the needle) reforms once.",
+      resealDetail:
+        "Koschei reforms {{vessel}} on his next action: you will have to break it again.",
+      mortalLabel: "Mortal",
+      mortalDetail: "The needle is broken: Koschei can finally be finished.",
     },
     chapterGuardian: {
       martialLabel: "Martial Binding",
+      martialCompact: "Attacks {{progress}}/{{threshold}}",
+      scriptCompact: "Block {{progress}}/{{threshold}}",
+      inkCompact: "Ink {{progress}}/{{threshold}}",
+      openCompact: "Open ×{{multiplier}}",
+      rebindCompact: "Rebind!",
       martialDetail:
-        "Break: play {{threshold}} attack cards this turn ({{progress}}/{{threshold}}). Your hits are capped at {{cap}} damage while it holds.",
+        "To break it: play {{threshold}} Attacks in the same turn ({{progress}}/{{threshold}}). While it holds, each of your hits is capped at {{cap}} damage. A broken binding stays broken until the Rebind.",
       scriptLabel: "Script Binding",
       scriptDetail:
-        "Punish: your first block gain each turn grants the boss +{{punish}} block. Break: gain {{threshold}} block this turn ({{progress}}/{{threshold}}).",
+        "Penalty: your first Block gain each turn grants the Guardian +{{punish}} Block. To break it: gain {{threshold}} Block in the same turn ({{progress}}/{{threshold}}). A broken binding stays broken until the Rebind.",
       inkLabel: "Ink Binding",
       inkDetail:
-        "Punish: your first ink spend each turn adds {{card}}. Break: spend {{threshold}} ink this turn ({{progress}}/{{threshold}}).",
+        "Penalty: your first Ink spend each turn adds {{card}}. To break it: spend {{threshold}} Ink in the same turn ({{progress}}/{{threshold}}). A broken binding stays broken until the Rebind.",
       openLabel: "Open Chapter",
       openDetail:
-        "All bindings are broken. The Guardian takes x{{multiplier}} damage until your turn ends.",
+        "All bindings are broken: the Guardian loses his Block and takes ×{{multiplier}} damage until your turn ends. Hit hard now.",
       rebindLabel: "Rebind Pending",
-      rebindDetail: "The next action restores every binding.",
+      rebindDetail: "His next action restores all three bindings.",
+    },
+    archivist: {
+      inkwellsLabel: "Archivist's Inkwells",
+      inkwellsCompact: "Inkwells {{count}}/2",
+      inkwellsDetail:
+        "{{count}}/2 inkwell(s) alive. The black inkwell corrupts your cards (+1 cost, {{cost}} card(s) affected); the pale inkwell redacts them (upgrade and inked version lost, {{text}} card(s) affected). Destroying an inkwell lifts its effects, but his Corrupted Index can bring one back. Defeating the Archivist lifts everything.",
+      costLabel: "Corrupted Costs",
+      costCompact: "+1 cost ×{{count}}",
+      costDetail:
+        "{{count}} of your cards cost +1 while this inkwell is alive. Destroy it to lift the corruption.",
+      textLabel: "Redacted Effects",
+      textCompact: "Redacted ×{{count}}",
+      textDetail:
+        "{{count}} of your cards lose their upgrade and inked version while this inkwell is alive. Destroy it to lift the redaction.",
     },
   },
   playerStats: {

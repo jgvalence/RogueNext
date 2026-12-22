@@ -5,7 +5,7 @@ import type {
   EnemyAbility,
   EnemyState,
 } from "../schemas/entities";
-import { getBabaYagaUiState } from "./baba-yaga";
+import { getBabaYagaPunishmentValues, getBabaYagaUiState } from "./baba-yaga";
 import {
   ARCHIVIST_BLACK_INKWELL_ID,
   ARCHIVIST_PALE_INKWELL_ID,
@@ -22,7 +22,7 @@ import {
 import { getCernunnosUiState } from "./cernunnos-shade";
 import { DAGDA_CAULDRON_ID, getDagdaAbilityPreviewState } from "./dagda-shadow";
 import { getHydraPendingHeadDefinitionIds } from "./hydra";
-import { getKoscheiUiState } from "./koschei";
+import { KOSCHEI_IMMORTAL_WARD_HEAL, getKoscheiUiState } from "./koschei";
 import { getNyarlathotepUiState } from "./nyarlathotep";
 import { getOsirisUiState } from "./osiris-judgment";
 import { getQuetzalcoatlPhaseTwoMissBleed } from "./quetzalcoatl";
@@ -700,57 +700,46 @@ function getHelQueenAbilityPreviewExtras(
 }
 
 function getBabaYagaAbilityPreviewExtras(
-  enemy: EnemyState,
-  ability: EnemyAbility
+  enemy: EnemyState
 ): EnemyIntentExtraEffect[] {
   const extras: EnemyIntentExtraEffect[] = [];
 
-  if (ability.name === "Witchfire") {
-    extras.push({
-      source: "ability",
-      type: "ADD_CARD_TO_DISCARD",
-      cardId: "smudged_lens",
-      value: 1,
-    });
-  }
-  if (ability.name === "Soul Stew") {
-    extras.push({ source: "ability", type: "HEAL_SELF", value: 10 });
-  }
-
   const babaYaga = getBabaYagaUiState(enemy);
   if (!babaYaga || babaYaga.appeased) return extras;
-  const punishBlock = babaYaga.phaseTwo ? 12 : 8;
-  const punishFreeze = babaYaga.phaseTwo ? 2 : 1;
-  const punishStrength = babaYaga.phaseTwo ? 2 : 1;
+  const punishment = getBabaYagaPunishmentValues(babaYaga.phaseTwo);
 
   switch (babaYaga.face) {
     case "TEETH":
       extras.push({
         source: "ability",
         type: "GAIN_STRENGTH_SELF",
-        value: punishStrength,
+        value: punishment.strength,
       });
       return extras;
     case "BONES":
       extras.push({
         source: "ability",
         type: "GAIN_BLOCK_SELF",
-        value: punishBlock,
+        value: punishment.block,
       });
       return extras;
     case "HEARTH":
       extras.push({
         source: "ability",
         type: "FREEZE_HAND",
-        value: punishFreeze,
+        value: punishment.hearthFreeze,
       });
       return extras;
     case "CURSE":
-      extras.push({ source: "ability", type: "FREEZE_HAND", value: 2 });
+      extras.push({
+        source: "ability",
+        type: "FREEZE_HAND",
+        value: punishment.curseFreeze,
+      });
       extras.push({
         source: "ability",
         type: "INCREASE_CARD_COST_NEXT_TURN",
-        value: 1,
+        value: punishment.curseCardCostIncrease,
       });
       return extras;
     default:
@@ -774,7 +763,11 @@ function getKoscheiAbilityPreviewExtras(
   }
 
   if (ability.name === "Immortal Ward") {
-    extras.push({ source: "ability", type: "HEAL_SELF", value: 12 });
+    extras.push({
+      source: "ability",
+      type: "HEAL_SELF",
+      value: KOSCHEI_IMMORTAL_WARD_HEAL,
+    });
   }
 
   return extras;
@@ -970,6 +963,14 @@ function getShubAbilityPreviewExtras(
       value: preview.consumePoison,
     });
   }
+  if (preview.consumeDazed > 0) {
+    extras.push({
+      source: "ability",
+      type: "ADD_CARD_TO_DISCARD",
+      cardId: "dazed",
+      value: preview.consumeDazed,
+    });
+  }
   for (let index = 0; index < preview.hatchSummons; index += 1) {
     extras.push({
       source: "ability",
@@ -1045,7 +1046,7 @@ export function getEnemyIntentAbilityExtraEffects(
   }
 
   if (enemy.definitionId === "baba_yaga_hut") {
-    return getBabaYagaAbilityPreviewExtras(enemy, ability);
+    return getBabaYagaAbilityPreviewExtras(enemy);
   }
 
   if (enemy.definitionId === "koschei_deathless") {
@@ -1095,15 +1096,6 @@ export function getEnemyIntentAbilityExtraEffects(
     case "chapter_guardian:Page Storm":
       return [
         { source: "ability", type: "SUMMON_ENEMY", enemyId: "ink_slime" },
-      ];
-    case "medusa:Petrifying Gaze":
-      return [
-        {
-          source: "ability",
-          type: "ADD_CARD_TO_DISCARD",
-          cardId: "dazed",
-          value: 1,
-        },
       ];
     case "soundiata_spirit:Epic Command":
       return passiveExtras;

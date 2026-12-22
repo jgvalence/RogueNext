@@ -8,7 +8,7 @@ import {
   isCurseCardDefinitionId,
   shouldExhaustAtEndOfTurn,
 } from "./status-cards";
-import { isCardWebbed } from "./anansi-weaver";
+import { isCardWebbed, releaseWebbedCard } from "./anansi-weaver";
 import { registerNyarlathotepDrawAction } from "./nyarlathotep";
 
 export type DrawSource = "PLAYER" | "ENEMY" | "SYSTEM";
@@ -191,7 +191,10 @@ export function drawCards(
           pendingOverflow++;
         }
         if (isCardWebbed(current, card.instanceId)) {
+          // Anansi's web holds the card for this one draw, then lets go:
+          // it arrives frozen now and is playable on later draws.
           frozen.add(card.instanceId);
+          current = releaseWebbedCard(current, card.instanceId);
         }
         if (freezeRemaining > 0) {
           frozen.add(card.instanceId);

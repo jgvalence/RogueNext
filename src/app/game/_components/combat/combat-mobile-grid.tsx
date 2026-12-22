@@ -11,7 +11,11 @@ import type {
   BuffInstance,
   EnemyDefinition,
 } from "@/game/schemas/entities";
-import { buildMobileEnemyIntentChips } from "./combat-view-helpers";
+import {
+  buildEnemyMechanicMarkers,
+  type EnemyMarkerContext,
+  buildMobileEnemyIntentChips,
+} from "./combat-view-helpers";
 import { resolveEnemyAbilityTarget } from "@/game/engine/enemies";
 import { shouldHideEnemyIntent } from "@/game/engine/difficulty";
 import { getEnemyImageSrc } from "@/lib/assets";
@@ -19,6 +23,73 @@ import { EnemyArtwork } from "../shared/EnemyArtwork";
 import { localizeAllyName } from "@/lib/i18n/entity-text";
 import { buffMeta } from "../shared/buff-meta";
 import { vibrate } from "@/lib/haptics";
+
+/** How long a defeated enemy stays on the phone rail: its death animation
+ * (500 ms) plus a short beat so the killing blow can be read. */
+export const MOBILE_DEFEATED_ENEMY_LINGER_MS = 900;
+
+/**
+ * The phone rail drops defeated enemies once their death has played, so the
+ * survivors fit without scrolling. Enemies already down when the view opens
+ * are hidden at once; an enemy that comes back to life shows again.
+ */
+function useMobileRailEnemies(
+  enemies: CombatState["enemies"]
+): CombatState["enemies"] {
+  const [hiddenIds, setHiddenIds] = useState<ReadonlySet<string>>(
+    () =>
+      new Set(
+        enemies
+          .filter((enemy) => enemy.currentHp <= 0)
+          .map((enemy) => enemy.instanceId)
+      )
+  );
+  const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
+
+  useEffect(() => {
+    const revived = enemies.filter(
+      (enemy) => enemy.currentHp > 0 && hiddenIds.has(enemy.instanceId)
+    );
+    if (revived.length > 0) {
+      setHiddenIds((current) => {
+        const next = new Set(current);
+        for (const enemy of revived) next.delete(enemy.instanceId);
+        return next;
+      });
+    }
+    for (const enemy of enemies) {
+      const id = enemy.instanceId;
+      if (enemy.currentHp > 0) {
+        const pending = timers.current.get(id);
+        if (pending) {
+          clearTimeout(pending);
+          timers.current.delete(id);
+        }
+        continue;
+      }
+      if (hiddenIds.has(id) || timers.current.has(id)) continue;
+      timers.current.set(
+        id,
+        setTimeout(() => {
+          timers.current.delete(id);
+          setHiddenIds((current) => new Set(current).add(id));
+        }, scaleCombatDelay(MOBILE_DEFEATED_ENEMY_LINGER_MS))
+      );
+    }
+  }, [enemies, hiddenIds]);
+
+  useEffect(() => {
+    const pending = timers.current;
+    return () => {
+      for (const timer of pending.values()) clearTimeout(timer);
+      pending.clear();
+    };
+  }, []);
+
+  return enemies.filter(
+    (enemy) => enemy.currentHp > 0 || !hiddenIds.has(enemy.instanceId)
+  );
+}
 
 interface CombatMobileGridProps {
   characterId?: string;
@@ -103,6 +174,7 @@ const VISIBLE_BUFF_TYPES = new Set([
 
 interface MobileEnemyPortraitProps {
   enemy: CombatState["enemies"][number];
+  markerContext: EnemyMarkerContext;
   def: EnemyDefinition;
   name: string;
   roleLabel: string | null;
@@ -125,6 +197,7 @@ interface MobileEnemyPortraitProps {
 
 function MobileEnemyPortrait({
   enemy,
+  markerContext,
   def,
   name,
   roleLabel,
@@ -214,6 +287,11 @@ function MobileEnemyPortrait({
   const visibleBuffs = (enemy.buffs ?? []).filter((b: BuffInstance) =>
     VISIBLE_BUFF_TYPES.has(b.type)
   );
+  // Boss mechanics (crown, cauldron…) come first: they change how to fight.
+  // Tapping the card opens their full explanation.
+  const mechanicMarkers = isDead
+    ? []
+    : buildEnemyMechanicMarkers(enemy, markerContext);
 
   return (
     <button
@@ -303,8 +381,17 @@ function MobileEnemyPortrait({
         {firstIntent && !isDead && (
           <span className="mobile-enemy-intent">{firstIntent}</span>
         )}
-        {visibleBuffs.length > 0 && (
+        {(mechanicMarkers.length > 0 || visibleBuffs.length > 0) && (
           <div className="mobile-status-chips">
+            {mechanicMarkers.slice(0, 2).map((marker) => (
+              <span
+                key={marker.key}
+                data-boss-mechanic="true"
+                className={cn("font-semibold", marker.colorClass)}
+              >
+                {marker.compactLabel}
+              </span>
+            ))}
             {visibleBuffs.slice(0, 2).map((b: BuffInstance) => {
               const meta = buffMeta[b.type];
               return meta ? (
@@ -462,7 +549,8 @@ export function CombatMobileGrid({
 }: CombatMobileGridProps) {
   const { t } = useTranslation();
 
-  const enemyCount = combat.enemies.length;
+  const railEnemies = useMobileRailEnemies(combat.enemies);
+  const enemyCount = railEnemies.length;
 
   return (
     <div className="combat-mobile-grid flex h-full w-full min-w-0 flex-col gap-1 px-1 pb-1 pt-1 lg:hidden">
@@ -479,12 +567,12 @@ export function CombatMobileGrid({
           </span>
         </div>
         <div
-          data-mobile-row={combat.enemies.length}
+          data-mobile-row={enemyCount}
           data-crowded={enemyCount > 2 || undefined}
           className="combat-mobile-enemies"
         >
           <div className="mobile-enemy-roster">
-            {combat.enemies.map((enemy) => {
+            {railEnemies.map((enemy) => {
               const def = enemyDefs.get(enemy.definitionId);
               if (!def) return null;
 
@@ -541,6 +629,7 @@ export function CombatMobileGrid({
                 <MobileEnemyPortrait
                   key={`mobile-enemy-${enemy.instanceId}`}
                   enemy={enemy}
+                  markerContext={combat}
                   def={def}
                   name={name}
                   roleLabel={roleLabel}

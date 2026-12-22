@@ -356,7 +356,7 @@ export function CombatDesktopGrid({
         const isActing = actingEnemyId === enemy.instanceId;
         const enemyArtSrc = getEnemyImageSrc(enemy.definitionId);
         const enemyArtFailed = enemyArtFailures.has(enemy.definitionId);
-        const enemyStatusMarkers = buildEnemyStatusMarkers(enemy);
+        const enemyStatusMarkers = buildEnemyStatusMarkers(enemy, combat);
         const intentChips = buildMobileEnemyIntentChips(
           combat,
           enemy,

@@ -77,7 +77,12 @@ describe("Run difficulty progression", () => {
     expect(hasClearedDifficultyGloballyBefore({ "0": 1 }, 1)).toBe(false);
     expect(hasClearedDifficultyBefore(resources, "scribe", 1)).toBe(false);
     expect(getEarnedResourceMultiplierForRun({ "0": 1 }, 0, "VICTORY")).toBe(1);
-    expect(getEarnedResourceMultiplierForRun({}, 0, "VICTORY")).toBe(1.25);
+    expect(getEarnedResourceMultiplierForRun({}, 0, "VICTORY")).toBe(1);
+    expect(getEarnedResourceMultiplierForRun({}, 1, "VICTORY")).toBe(1.25);
+    expect(getEarnedResourceMultiplierForRun({ "0": 1 }, 1, "VICTORY")).toBe(
+      1.25
+    );
+    expect(getEarnedResourceMultiplierForRun({ "1": 1 }, 1, "VICTORY")).toBe(1);
     expect(getEarnedResourceMultiplierForRun({ "0": 1 }, 0, "DEFEAT")).toBe(1);
   });
 

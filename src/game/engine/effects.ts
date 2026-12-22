@@ -1592,7 +1592,15 @@ function moveRandomNonClogDiscardToHand(
   return synchronizeBossStates(current);
 }
 
-function freezeCardsInHand(state: CombatState, count: number): CombatState {
+/**
+ * Freeze up to `count` unfrozen cards in hand. Any remainder (hand too small,
+ * e.g. when applied during the enemy turn after the hand was discarded) carries
+ * over to the next draws via `freezeNextDrawsRemaining`.
+ */
+export function freezeCardsInHand(
+  state: CombatState,
+  count: number
+): CombatState {
   if (count <= 0) return state;
   const alreadyFrozen = new Set(
     state.playerDisruption?.frozenHandCardIds ?? []

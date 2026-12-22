@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { buildCardDefsMap, buildEnemyDefsMap } from "../data";
 import { playCard } from "../engine/cards";
-import { drawCards } from "../engine/deck";
+import { discardHand, drawCards } from "../engine/deck";
 import { executeOneEnemyTurn } from "../engine/enemies";
 import { resolveEffects } from "../engine/effects";
 import { createRNG } from "../engine/rng";
@@ -406,6 +406,43 @@ describe("african bosses", () => {
 
     expect(state.hand.map((card) => card.instanceId)).toContain("defend-1");
     expect(state.playerDisruption.frozenHandCardIds).toContain("defend-1");
+  });
+
+  it("webbed cards are only frozen on the first draw, then the web lets go", () => {
+    const rng = createRNG("anansi-webbed-release");
+    let state = makeCombatState([makeEnemyState("anansi_weaver")], {
+      hand: [],
+      discardPile: [],
+      drawPile: [
+        { instanceId: "defend-1", definitionId: "defend", upgraded: false },
+      ],
+      webbedCardIds: ["defend-1"],
+    });
+
+    state = synchronizeAnansiCombatState(
+      drawCards(state, 1, rng, "PLAYER", "TEST:WEBBED_DRAW")
+    );
+    expect(state.playerDisruption.frozenHandCardIds).toContain("defend-1");
+    expect(state.webbedCardIds).toEqual([]);
+    expect(
+      getAnansiUiState(getEnemy(state, "anansi_weaver"), state)?.webbedCount
+    ).toBe(0);
+    expect(
+      getAnansiUiState(getEnemy(state, "anansi_weaver"))?.webbedCount
+    ).toBe(0);
+
+    // End of turn: the hand is discarded and the freeze is cleared.
+    state = {
+      ...discardHand(state),
+      playerDisruption: {
+        ...state.playerDisruption,
+        frozenHandCardIds: [],
+      },
+    };
+    state = drawCards(state, 1, rng, "PLAYER", "TEST:WEBBED_REDRAW");
+
+    expect(state.hand.map((card) => card.instanceId)).toContain("defend-1");
+    expect(state.playerDisruption.frozenHandCardIds).not.toContain("defend-1");
   });
 
   it("anansi phase 2 uses a three-step pattern and injects two curses on completion", () => {
