@@ -46,6 +46,8 @@ interface CombatBattlefieldProps {
   onMobileAllyPress: (allyInstanceId: string) => void;
   onMobileEnemyPress: (enemyInstanceId: string) => void;
   onOpenPlayerInfo: () => void;
+  canTargetPlayer: boolean;
+  onPlayerClick: () => void;
   getEnemyDisplayName: (enemy: CombatState["enemies"][number]) => string;
   markEnemyArtFailure: (enemyDefinitionId: string) => void;
   isArmorTutorialStep: boolean;
@@ -101,6 +103,8 @@ export function CombatBattlefield({
   onMobileAllyPress,
   onMobileEnemyPress,
   onOpenPlayerInfo,
+  canTargetPlayer,
+  onPlayerClick,
   getEnemyDisplayName,
   markEnemyArtFailure,
   isArmorTutorialStep,
@@ -280,6 +284,7 @@ export function CombatBattlefield({
           onMobileAllyPress={onMobileAllyPress}
           onMobileEnemyPress={onMobileEnemyPress}
           onOpenPlayerInfo={onOpenPlayerInfo}
+          canTargetPlayer={canTargetPlayer}
           getEnemyDisplayName={getEnemyDisplayName}
           markEnemyArtFailure={markEnemyArtFailure}
           isArmorTutorialStep={isArmorTutorialStep}
@@ -308,6 +313,8 @@ export function CombatBattlefield({
           incomingDamageByEnemyId={incomingDamageByEnemyId}
           attackBonus={attackBonus}
           playerHit={playerHit}
+          canTargetPlayer={canTargetPlayer}
+          onPlayerClick={onPlayerClick}
           avatarFailed={avatarFailed}
           onAvatarError={onAvatarError}
           markEnemyArtFailure={markEnemyArtFailure}

@@ -9,7 +9,7 @@ interface LogoutButtonProps {
 
 export function LogoutButton({
   className,
-  label = "Se deconnecter",
+  label = "Se déconnecter",
 }: LogoutButtonProps) {
   return (
     <button

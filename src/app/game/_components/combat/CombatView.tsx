@@ -381,7 +381,9 @@ export function CombatView({
     closePileOverlay,
     handleGlobalClick,
     closeMobileInfoPanel,
-    openMobilePlayerInfo,
+    handleMobilePlayerPress,
+    handlePlayerClick,
+    canTargetPlayer,
     closeMobileInkPanel,
     closeMobileInventoryPanel,
     handleMobileInkPowerUse,
@@ -637,7 +639,9 @@ export function CombatView({
         onAvatarError={() => setAvatarFailed(true)}
         onMobileAllyPress={handleMobileAllyPress}
         onMobileEnemyPress={handleMobileEnemyPress}
-        onOpenPlayerInfo={openMobilePlayerInfo}
+        onOpenPlayerInfo={handleMobilePlayerPress}
+        canTargetPlayer={canTargetPlayer}
+        onPlayerClick={handlePlayerClick}
         getEnemyDisplayName={getEnemyDisplayName}
         markEnemyArtFailure={markEnemyArtFailure}
         isArmorTutorialStep={isArmorTutorialStep}
@@ -656,6 +660,7 @@ export function CombatView({
           selectingAllyTarget={selectingAllyTarget}
           selectedDef={selectedDef}
           selfCanRetargetToAlly={selfCanRetargetToAlly}
+          canTargetPlayer={canTargetPlayer}
           needsItemEnemyTarget={needsItemEnemyTarget}
           selectedUsableItemDef={selectedUsableItemDef}
           pendingEnemyTargetInkPower={pendingEnemyTargetInkPower}

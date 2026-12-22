@@ -22,6 +22,7 @@ interface UseCombatMobilePanelsParams {
   selfCanRetargetToAlly: boolean;
   handleEnemyClick: (enemyInstanceId: string) => void;
   handleAllyClick: (allyInstanceId: string) => void;
+  handlePlayerClick: () => boolean;
   handleUseInkPower: (power: InkPowerType) => void;
   handleUseItemClick: (itemInstanceId: string) => void;
   clearOverlayTargetModes: () => void;
@@ -39,6 +40,7 @@ export function useCombatMobilePanels({
   selfCanRetargetToAlly,
   handleEnemyClick,
   handleAllyClick,
+  handlePlayerClick,
   handleUseInkPower,
   handleUseItemClick,
   clearOverlayTargetModes,
@@ -93,10 +95,10 @@ export function useCombatMobilePanels({
   );
 
   const closeMobileInfoPanel = useCallback(() => setMobileInfoPanel(null), []);
-  const openMobilePlayerInfo = useCallback(
-    () => setMobileInfoPanel({ type: "player" }),
-    []
-  );
+  const handleMobilePlayerPress = useCallback(() => {
+    if (handlePlayerClick()) return;
+    setMobileInfoPanel({ type: "player" });
+  }, [handlePlayerClick]);
   const closeMobileInkPanel = useCallback(
     () => setMobileInkPanelOpen(false),
     []
@@ -176,7 +178,7 @@ export function useCombatMobilePanels({
     handleMobileEnemyPress,
     handleMobileAllyPress,
     closeMobileInfoPanel,
-    openMobilePlayerInfo,
+    handleMobilePlayerPress,
     closeMobileInkPanel,
     closeMobileInventoryPanel,
     handleMobileInkPowerUse,

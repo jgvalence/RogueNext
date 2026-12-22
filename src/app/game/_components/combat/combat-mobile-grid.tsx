@@ -41,6 +41,7 @@ interface CombatMobileGridProps {
   onMobileAllyPress: (allyInstanceId: string) => void;
   onMobileEnemyPress: (enemyInstanceId: string) => void;
   onOpenPlayerInfo: () => void;
+  canTargetPlayer?: boolean;
   getEnemyDisplayName: (enemy: CombatState["enemies"][number]) => string;
   markEnemyArtFailure: (enemyDefinitionId: string) => void;
   isArmorTutorialStep: boolean;
@@ -210,7 +211,6 @@ function MobileEnemyPortrait({
     return undefined;
   }, [phase2Flag, phase2Key]);
 
-
   const visibleBuffs = (enemy.buffs ?? []).filter((b: BuffInstance) =>
     VISIBLE_BUFF_TYPES.has(b.type)
   );
@@ -254,7 +254,6 @@ function MobileEnemyPortrait({
         newlySummonedIds.has(enemy.instanceId) && "animate-enemy-summon-enter"
       )}
     >
-
       <div className="mobile-enemy-art">
         {!enemyArtFailed ? (
           <EnemyArtwork
@@ -360,6 +359,7 @@ interface MobilePlayerBarProps {
   playerHit: boolean;
   isArmorTutorialStep: boolean;
   onOpenPlayerInfo: () => void;
+  canTargetPlayer?: boolean;
 }
 
 function MobilePlayerBar({
@@ -368,6 +368,7 @@ function MobilePlayerBar({
   playerHit,
   isArmorTutorialStep,
   onOpenPlayerInfo,
+  canTargetPlayer = false,
 }: MobilePlayerBarProps) {
   const { t } = useTranslation();
   const prevHp = useRef(player.currentHp);
@@ -379,7 +380,6 @@ function MobilePlayerBar({
       vibrate([12, 40, 18]);
     }
   }, [player.currentHp]);
-
 
   return (
     <button
@@ -393,7 +393,9 @@ function MobilePlayerBar({
         playerHit
           ? "border-red-400/40 bg-[linear-gradient(90deg,rgba(127,29,29,0.28),rgba(2,6,23,0.85))] shadow-[0_0_14px_rgba(248,113,113,0.18)]"
           : "border-indigo-400/30 bg-[linear-gradient(90deg,rgba(79,70,229,0.18),rgba(2,6,23,0.85))]",
-        isArmorTutorialStep && "ring-1 ring-cyan-300/60"
+        isArmorTutorialStep && "ring-1 ring-cyan-300/60",
+        canTargetPlayer &&
+          "border-cyan-300 shadow-[0_0_16px_rgba(34,211,238,0.28)] ring-1 ring-cyan-300/70"
       )}
     >
       <div className="mobile-hero-portrait">
@@ -451,6 +453,7 @@ export function CombatMobileGrid({
   onMobileAllyPress,
   onMobileEnemyPress,
   onOpenPlayerInfo,
+  canTargetPlayer = false,
   getEnemyDisplayName,
   markEnemyArtFailure,
   isArmorTutorialStep,
@@ -637,6 +640,7 @@ export function CombatMobileGrid({
           playerHit={playerHit}
           isArmorTutorialStep={isArmorTutorialStep}
           onOpenPlayerInfo={onOpenPlayerInfo}
+          canTargetPlayer={canTargetPlayer && !actingEnemyId}
         />
       </div>
     </div>

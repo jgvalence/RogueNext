@@ -1994,7 +1994,8 @@ export const en = {
     chooseAllyFor: "Choose an ally for ",
     chooseTargetFor: "Choose a target for ",
     tapSelfOrAlly:
-      "Tap card again to self-cast, or click an ally to target them",
+      "Tap the card again or click your hero to play it, or click an ally to target them",
+    tapSelfOrHero: "Tap the card again or click your hero to play it",
     tapToPlay: "Tap the selected card again to play it",
     playCardCta: "Play",
     selectCardCta: "Select",

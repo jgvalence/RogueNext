@@ -1,5 +1,6 @@
 "use client";
 
+import type { KeyboardEvent as ReactKeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils/cn";
 import type { CombatState } from "@/game/schemas/combat-state";
@@ -66,6 +67,8 @@ interface CombatDesktopGridProps {
   incomingDamageByEnemyId: Map<string, number>;
   attackBonus: number;
   playerHit: boolean;
+  canTargetPlayer?: boolean;
+  onPlayerClick?: () => void;
   avatarFailed: boolean;
   onAvatarError: () => void;
   markEnemyArtFailure: (enemyDefinitionId: string) => void;
@@ -98,6 +101,8 @@ export function CombatDesktopGrid({
   incomingDamageByEnemyId,
   attackBonus,
   playerHit,
+  canTargetPlayer = false,
+  onPlayerClick,
   markEnemyArtFailure,
   getEnemyDisplayName,
   onAllyClick,
@@ -107,6 +112,8 @@ export function CombatDesktopGrid({
   aoeFlashMap,
 }: CombatDesktopGridProps) {
   const { t } = useTranslation();
+  const playerTargetable =
+    canTargetPlayer && Boolean(onPlayerClick) && !actingEnemyId;
   const playerStatusMarkers = buildPlayerStatusMarkers(
     combat.player,
     combat.playerDisruption,
@@ -256,6 +263,20 @@ export function CombatDesktopGrid({
       >
         <div
           data-fx-target="player"
+          data-keep-selection="true"
+          {...(playerTargetable
+            ? {
+                role: "button",
+                tabIndex: 0,
+                "aria-label": t("combat.player"),
+                onClick: onPlayerClick,
+                onKeyDown: (event: ReactKeyboardEvent<HTMLDivElement>) => {
+                  if (event.key !== "Enter" && event.key !== " ") return;
+                  event.preventDefault();
+                  onPlayerClick?.();
+                },
+              }
+            : {})}
           className={cn(
             "to-slate-950/92 relative h-72 min-w-0 max-w-[230px] flex-1 rounded-[2rem_2rem_1rem_1rem] border bg-gradient-to-b from-indigo-950/5 via-indigo-950/20 p-2 shadow-[0_22px_48px_rgba(30,27,75,0.28)] before:pointer-events-none before:absolute before:-bottom-4 before:left-[8%] before:h-5 before:w-[84%] before:rounded-[50%] before:opacity-80 before:blur-md xl:h-80",
             contactShadowClass,
@@ -265,7 +286,9 @@ export function CombatDesktopGrid({
               "ring-2 ring-rose-300/70 ring-offset-2 ring-offset-slate-950",
             playerHit
               ? "border-red-400 shadow-[0_0_22px_rgba(248,113,113,0.4)]"
-              : "border-indigo-500/70"
+              : "border-indigo-500/70",
+            playerTargetable &&
+              "cursor-pointer border-cyan-300 ring-2 ring-cyan-300/70 ring-offset-2 ring-offset-slate-950"
           )}
         >
           <div className="absolute -top-2 left-2 flex max-w-[90%] items-center gap-1 overflow-hidden">

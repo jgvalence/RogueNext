@@ -236,7 +236,7 @@ function MenuItemLogout({ label, font }: { label: string; font: string }) {
   return (
     <LogoutButton
       label={label}
-      className={` ${font} mt-1 flex cursor-pointer items-center !border-0 py-[0.42rem] text-[1rem] font-normal uppercase tracking-[0.14em] !outline-none !ring-0 transition-colors duration-150 hover:text-amber-100/70 focus:!border-0 focus:!outline-none focus:!ring-0 focus-visible:!border-0 focus-visible:!outline-none focus-visible:!ring-0 sm:text-[1.05rem]`}
+      className={` ${font} home-menu-link flex min-h-11 cursor-pointer items-center text-left font-normal uppercase text-amber-100/75 transition-all duration-150 hover:text-amber-100`}
     />
   );
 }

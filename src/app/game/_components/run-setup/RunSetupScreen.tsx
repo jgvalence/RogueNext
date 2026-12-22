@@ -23,7 +23,6 @@ import {
   VANILLA_RUN_CONDITION_ID,
   getRunConditionById,
   normalizeRunConditionId,
-  normalizeRunConditionIds,
 } from "@/game/engine/run-conditions";
 import {
   localizeCardDescription,
@@ -42,6 +41,7 @@ import {
 import { characterDefinitions } from "@/game/data/characters";
 import { CharacterPortrait } from "../shared/CharacterPortrait";
 import { relicDefinitions } from "@/game/data/relics";
+import { buildNormalConditionChoices } from "./run-condition-choices";
 
 interface RunSetupScreenProps {
   runState: RunState;
@@ -315,23 +315,20 @@ export function RunSetupScreen({
 
   useEffect(() => {
     if (!isFirstRunSetupRestricted) return;
+    // The first run is always played without a modifier.
     setDraftModeConditionId(VANILLA_RUN_CONDITION_ID);
-    setDraftNormalConditionId((current) => current ?? VANILLA_RUN_CONDITION_ID);
+    setDraftNormalConditionId(VANILLA_RUN_CONDITION_ID);
   }, [isFirstRunSetupRestricted]);
 
-  const normalConditionChoices = useMemo(() => {
-    const pending = normalizeRunConditionIds(
-      runState.pendingRunConditionChoices ?? []
-    ).filter((id) => id !== INFINITE_RUN_CONDITION_ID);
-    const withSelected = draftNormalConditionId
-      ? [draftNormalConditionId, ...pending]
-      : pending;
-    const dedupedWithSelected = Array.from(new Set(withSelected));
-    const withVanilla = dedupedWithSelected.includes(VANILLA_RUN_CONDITION_ID)
-      ? dedupedWithSelected
-      : [VANILLA_RUN_CONDITION_ID, ...dedupedWithSelected];
-    return Array.from(new Set(withVanilla)).slice(0, 3);
-  }, [runState.pendingRunConditionChoices, draftNormalConditionId]);
+  // The offered order stays fixed: picking a card must not move it.
+  const normalConditionChoices = useMemo(
+    () =>
+      buildNormalConditionChoices(
+        runState.pendingRunConditionChoices ?? [],
+        draftNormalConditionId
+      ),
+    [runState.pendingRunConditionChoices, draftNormalConditionId]
+  );
 
   const draftSelectedOfferIdSet = useMemo(
     () => new Set(draftSelectedOfferIds),
@@ -390,9 +387,12 @@ export function RunSetupScreen({
     onContinue({
       characterId: draftCharacterId,
       difficultyLevel: draftDifficulty,
-      modeConditionId: draftModeConditionId,
-      normalConditionId:
-        draftModeConditionId === VANILLA_RUN_CONDITION_ID
+      modeConditionId: isFirstRunSetupRestricted
+        ? VANILLA_RUN_CONDITION_ID
+        : draftModeConditionId,
+      normalConditionId: isFirstRunSetupRestricted
+        ? VANILLA_RUN_CONDITION_ID
+        : draftModeConditionId === VANILLA_RUN_CONDITION_ID
           ? draftNormalConditionId
           : null,
       selectedStartingBonusCardId: draftSelectedStartingBonusCardId,
@@ -645,7 +645,10 @@ export function RunSetupScreen({
                         : "!border-amber-100/8 !bg-amber-100/3"
                   }`}
                 >
-                  <CharacterPortrait identity={charId} className="character-choice-art" />
+                  <CharacterPortrait
+                    identity={charId}
+                    className="character-choice-art"
+                  />
                   {isUnlocked ? (
                     <>
                       <p className="text-base font-bold text-amber-50">
@@ -718,7 +721,9 @@ export function RunSetupScreen({
                   ) : (
                     <>
                       <div className="flex items-center gap-2">
-                        <span className="text-base" aria-hidden="true">🔒</span>
+                        <span className="text-base" aria-hidden="true">
+                          🔒
+                        </span>
                         <p className="text-base font-bold text-amber-50/50">
                           {t(`characters.${charId}.name`, charId)}
                         </p>
@@ -932,72 +937,76 @@ export function RunSetupScreen({
           </section>
         )}
 
-        {draftModeConditionId === VANILLA_RUN_CONDITION_ID && (
-          <section className="rounded-2xl border border-amber-100/15 bg-[#0A1118]/80 p-4 shadow-[0_16px_40px_rgba(0,0,0,0.3)] sm:p-5">
-            <div className="mb-3 flex items-center justify-between gap-3">
-              <h3 className="text-sm font-semibold uppercase tracking-[0.2em] text-amber-100/80">
-                {t("runSetup.sections.runCondition")}
-              </h3>
-              {draftNormalConditionId && (
-                <RogueTag
-                  bordered
-                  className="!m-0 rounded border-cyan-300/35 bg-cyan-300/15 px-2 py-0.5 text-[0.65rem] font-bold uppercase tracking-[0.14em] text-cyan-100"
-                >
-                  {t("runSetup.selected")}
-                </RogueTag>
-              )}
-            </div>
-            <p className="mb-3 text-xs text-amber-100/65">
-              {t("runCondition.select.subtitle")}
-            </p>
-            <div className="grid gap-3 md:grid-cols-3">
-              {normalConditionChoices.map((conditionId) => {
-                const condition = getRunConditionById(conditionId);
-                if (!condition) return null;
-                const conditionName = localizeRunConditionName(condition.id, t);
-                const conditionDescription = localizeRunConditionDescription(
-                  condition.id,
-                  t
-                );
-                const isSelected = draftNormalConditionId === condition.id;
-                return (
-                  <RogueButton
-                    key={condition.id}
-                    type="text"
-                    onClick={() => setDraftNormalConditionId(condition.id)}
-                    disabled={
-                      draftDifficulty === null ||
-                      draftModeConditionId !== VANILLA_RUN_CONDITION_ID
-                    }
-                    className={`!flex !h-auto !w-full !flex-col !items-start !justify-start !whitespace-normal !rounded-xl !border !p-4 !text-left !transition ${
-                      isSelected
-                        ? "!border-cyan-300/60 !bg-cyan-300/10"
-                        : "!border-amber-100/15 !bg-amber-100/5 hover:!border-amber-300/45"
-                    } disabled:!cursor-not-allowed disabled:!opacity-65`}
+        {!isFirstRunSetupRestricted &&
+          draftModeConditionId === VANILLA_RUN_CONDITION_ID && (
+            <section className="rounded-2xl border border-amber-100/15 bg-[#0A1118]/80 p-4 shadow-[0_16px_40px_rgba(0,0,0,0.3)] sm:p-5">
+              <div className="mb-3 flex items-center justify-between gap-3">
+                <h3 className="text-sm font-semibold uppercase tracking-[0.2em] text-amber-100/80">
+                  {t("runSetup.sections.runCondition")}
+                </h3>
+                {draftNormalConditionId && (
+                  <RogueTag
+                    bordered
+                    className="!m-0 rounded border-cyan-300/35 bg-cyan-300/15 px-2 py-0.5 text-[0.65rem] font-bold uppercase tracking-[0.14em] text-cyan-100"
                   >
-                    <RogueTag
-                      bordered
-                      className="!m-0 rounded border-cyan-300/35 bg-cyan-300/15 px-2 py-0.5 text-[0.62rem] font-semibold uppercase tracking-[0.14em] text-cyan-100"
+                    {t("runSetup.selected")}
+                  </RogueTag>
+                )}
+              </div>
+              <p className="mb-3 text-xs text-amber-100/65">
+                {t("runCondition.select.subtitle")}
+              </p>
+              <div className="grid gap-3 md:grid-cols-3">
+                {normalConditionChoices.map((conditionId) => {
+                  const condition = getRunConditionById(conditionId);
+                  if (!condition) return null;
+                  const conditionName = localizeRunConditionName(
+                    condition.id,
+                    t
+                  );
+                  const conditionDescription = localizeRunConditionDescription(
+                    condition.id,
+                    t
+                  );
+                  const isSelected = draftNormalConditionId === condition.id;
+                  return (
+                    <RogueButton
+                      key={condition.id}
+                      type="text"
+                      onClick={() => setDraftNormalConditionId(condition.id)}
+                      disabled={
+                        draftDifficulty === null ||
+                        draftModeConditionId !== VANILLA_RUN_CONDITION_ID
+                      }
+                      className={`!flex !h-auto !w-full !flex-col !items-start !justify-start !whitespace-normal !rounded-xl !border !p-4 !text-left !transition ${
+                        isSelected
+                          ? "!border-cyan-300/60 !bg-cyan-300/10"
+                          : "!border-amber-100/15 !bg-amber-100/5 hover:!border-amber-300/45"
+                      } disabled:!cursor-not-allowed disabled:!opacity-65`}
                     >
-                      {t(`runCondition.category.${condition.category}`)}
-                    </RogueTag>
-                    <p className="mt-2 text-base font-bold text-amber-50">
-                      {conditionName}
-                    </p>
-                    <p className="mt-1 text-xs text-amber-100/70">
-                      {conditionDescription}
-                    </p>
-                    <p className="mt-2 text-[0.62rem] font-semibold uppercase tracking-[0.14em] text-amber-200/75">
-                      {isSelected
-                        ? t("runSetup.selected")
-                        : t("runCondition.select.pickAction")}
-                    </p>
-                  </RogueButton>
-                );
-              })}
-            </div>
-          </section>
-        )}
+                      <RogueTag
+                        bordered
+                        className="!m-0 rounded border-cyan-300/35 bg-cyan-300/15 px-2 py-0.5 text-[0.62rem] font-semibold uppercase tracking-[0.14em] text-cyan-100"
+                      >
+                        {t(`runCondition.category.${condition.category}`)}
+                      </RogueTag>
+                      <p className="mt-2 text-base font-bold text-amber-50">
+                        {conditionName}
+                      </p>
+                      <p className="mt-1 text-xs text-amber-100/70">
+                        {conditionDescription}
+                      </p>
+                      <p className="mt-2 text-[0.62rem] font-semibold uppercase tracking-[0.14em] text-amber-200/75">
+                        {isSelected
+                          ? t("runSetup.selected")
+                          : t("runCondition.select.pickAction")}
+                      </p>
+                    </RogueButton>
+                  );
+                })}
+              </div>
+            </section>
+          )}
 
         <section className="rounded-2xl border border-amber-100/15 bg-[#0A1118]/80 p-4 shadow-[0_16px_40px_rgba(0,0,0,0.3)] sm:p-5">
           <div className="mb-3 flex items-center justify-between gap-3">

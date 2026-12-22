@@ -92,6 +92,11 @@ export function useCombatSelection({
         effect.type === "APPLY_BUFF"
     );
   const isSelectingRewriteTarget = pendingDiscardTargetInkPower !== null;
+  // A selected card that affects the hero (or the whole party) can be played
+  // by tapping the hero, like a targeted card is played by tapping a target.
+  const canTargetPlayer =
+    Boolean(selectedCardId) &&
+    (selectedTargeting === "SELF" || selectedTargeting === "ALL_ALLIES");
 
   const clearCardSelection = useCallback(() => {
     setSelectedCardId(null);
@@ -260,6 +265,17 @@ export function useCombatSelection({
     ]
   );
 
+  /** Returns true when the tap was consumed to play the selected card. */
+  const handlePlayerClick = useCallback((): boolean => {
+    if (!canAct || !selectedCardId || !canTargetPlayer) return false;
+    selectionOrigin.current =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
+    triggerCardPlay(selectedCardId, null, pendingInked);
+    return true;
+  }, [canAct, selectedCardId, canTargetPlayer, triggerCardPlay, pendingInked]);
+
   const handlePlayCard = useCallback(
     (instanceId: string, useInked: boolean) => {
       if (!canAct) return;
@@ -378,9 +394,11 @@ export function useCombatSelection({
     selectingEnemyTarget,
     selectingAllyTarget,
     selfCanRetargetToAlly,
+    canTargetPlayer,
     isSelectingRewriteTarget,
     handleEnemyClick,
     handleAllyClick,
+    handlePlayerClick,
     handlePlayCard,
     handleDoublePlayCard,
     handleUseItemClick,

@@ -41,6 +41,51 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    id: "2026-12-22.2",
+    date: "2026-12-22",
+    title: {
+      fr: "Premiers pas plus clairs",
+      en: "Clearer first steps",
+    },
+    sections: [
+      {
+        kind: "gameplay",
+        items: [
+          {
+            fr: "La première expédition se joue toujours sans modificateur : le choix n’apparaît plus pendant le tutoriel.",
+            en: "The first expedition is always played without a modifier: the choice no longer appears during the tutorial.",
+          },
+        ],
+      },
+      {
+        kind: "interface",
+        items: [
+          {
+            fr: "Une carte qui agit sur vous ou sur votre groupe (Armure, soin…) se joue aussi en touchant votre héros, comme on touche un ennemi pour l’attaquer. Sa version encrée est conservée. Le héros s’illumine quand il peut recevoir la carte.",
+            en: "A card that acts on you or your party (Block, healing…) can also be played by tapping your hero, just as you tap an enemy to attack it. Its inked version is kept. The hero lights up when it can receive the card.",
+          },
+          {
+            fr: "Préparation de l’expédition : les modificateurs gardent leur place quand on en choisit un.",
+            en: "Expedition setup: modifiers keep their place when you pick one.",
+          },
+          {
+            fr: "Accueil : les accents du menu sont rétablis et « Déconnexion » est aligné avec les autres entrées.",
+            en: "Home: the French menu has its accents back and “Logout” lines up with the other entries.",
+          },
+        ],
+      },
+      {
+        kind: "fixes",
+        items: [
+          {
+            fr: "Sur téléphone, toucher son héros avec une carte sélectionnée ouvrait sa fiche au lieu de jouer la carte.",
+            en: "On phones, tapping your hero with a card selected opened its details instead of playing the card.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "2026-12-22",
     date: "2026-12-22",
     rulesVersion: "2026-12-21.3",

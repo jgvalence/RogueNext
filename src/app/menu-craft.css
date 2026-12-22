@@ -543,6 +543,11 @@
   font-size: clamp(14px, 2.4vw, 19px);
   letter-spacing: 0.09em;
 }
+/* The logout button has no border (LogoutButton removes it): pad by the
+   links' 1px transparent border so its text lines up with theirs. */
+.home-navigation button.home-menu-link {
+  padding: 13px 17px;
+}
 .home-navigation .home-menu-link:first-child {
   background: linear-gradient(110deg, #d3ae643d, #07101a99);
   border-color: #c6a56870;

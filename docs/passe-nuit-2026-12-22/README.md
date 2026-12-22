@@ -39,7 +39,7 @@ Le 22/12 au matin, les décisions ont été tranchées, puis une revue de l'ense
 4. **Pilote (BAL-04) : hypothèse vérifiée sur 60 départs par voie, puis écartée.** Aucune carte ni aucun pilote n'a été modifié.
 5. **Page `/dev/rewards-preview` : supprimée**, car rien ne l'utilisait. Elle n'avait jamais été commitée.
 
-**Reste à décider :** la rareté UNCOMMON. « Inhabituel » pourrait devenir « Peu commune ».
+**Décidé le 22/12 :** la rareté UNCOMMON garde le libellé « Inhabituel ».
 
 ## Revue avant commit (22/12 au matin)
 
