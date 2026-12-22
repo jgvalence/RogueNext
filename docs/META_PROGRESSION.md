@@ -2,13 +2,15 @@
 
 ## Etat actuel (mis a jour)
 
+Le [bilan du 20 décembre 2026](bilan-2026-12-18/METAPROGRESSION.md) compare les déblocages en cours de campagne et la collection complète. Pour les nouvelles parties, le Papyrus d’Ani augmente la capacité d’Encre de 1. Avec le Traité de l’Énergie, le personnage commence à 2 sur 6 avant reliques ou conditions de départ. Le Chaudron de Dagda rend 10 % des PV max après une victoire contre une élite ou un boss. Il ne modifie pas les soins fixes. Les bonus déjà enregistrés dans une sauvegarde de partie conservent leurs valeurs.
+
 Suivi du 11 octobre 2026 : la **refonte visuelle de la Bibliothèque et de la méta-progression** est implémentée ; voir [le rapport et les vérifications](REFONTE_MENUS_2026-10-11.md), lot UI-02 de la [TODO centrale](TODO.md). Rayonnages illustrés, ressources nommées, tomes consultables, prérequis navigables, gains effectifs après plafonnement et feedback de déblocage sont intégrés. Les coûts et règles décrits ici sont conservés.
 
 Ce document decrit l'etat reel implemente dans le code.
 
 ## Ressources
 
-Chaque combat donne la ressource principale du biome.
+En mode normal, un combat gagné donne uniquement la ressource du biome de la rencontre. Les combats du mode infini ne donnent aucune ressource de biome.
 
 Scaling actuel:
 
@@ -20,7 +22,6 @@ Scaling actuel:
   - autres biomes: x0.7
 - Premiere victoire globale a une difficulte: x1.25 sur les ressources gagnees
 - Re-clear d'une difficulte deja validee: multiplicateur final x1, sans penalite de repetition (correction du 9 octobre 2026)
-- Bonus cross-biome: 25% de chance de gagner +1 ressource d'un autre biome
 
 ## Histoires et bonus
 
@@ -34,7 +35,8 @@ Scaling actuel:
 
 Bonus notables maintenant actifs:
 
-- `HEAL_AFTER_COMBAT` (heal applique a chaque fin de combat)
+- `HEAL_AFTER_ELITE_OR_BOSS` (Chaudron de Dagda, une seule fois après une élite ou un boss)
+- `HEAL_AFTER_COMBAT` et `HEAL_AFTER_COMBAT_FLAT` (soins en pourcentage et soins fixes après chaque combat)
 - `STARTING_REGEN` (regen en debut de tour)
 - `STARTING_FOCUS`
 - `FIRST_HIT_DAMAGE_REDUCTION` (reduction sur le premier hit subi du combat)
@@ -53,6 +55,7 @@ Systeme de difficulte progressif entre runs:
 - Deblocage suivi par personnage, avec retrocompat pour le Scribe
 - Plus de gating cartes/reliques par difficulte
 - Paliers gameplay notables:
+  - finale de campagne en D4 et D5, respectivement +15 % et +25 % de PV pour le boss et de dégâts de base pour tous les ennemis du combat
   - diff 3: intents d'elite/boss caches tous les 3 tours, bosses avec block de depart par floor, debuffs boss qui bypass le block
   - diff 4: memes regles etendues aux elites, +1 stack sur les debuffs de boss
   - diff 5: plus de pression sur elites/packs/events, debuffs de tous les ennemis qui bypass le block, elites pouvant ne pas drop de relique

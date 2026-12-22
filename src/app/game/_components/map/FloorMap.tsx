@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { RoomNode } from "@/game/schemas/run-state";
 import type { BiomeType } from "@/game/schemas/enums";
@@ -10,6 +10,7 @@ import {
   getReachableRoomChoiceIndexes,
 } from "@/game/engine/run";
 import { GAME_CONSTANTS } from "@/game/constants";
+import { PRACTICE_COMBAT_INK } from "@/game/engine/first-combat-tutorial";
 import { BIOME_RESOURCE } from "@/game/engine/meta";
 import { cn } from "@/lib/utils/cn";
 import { RogueButton, RogueTag } from "@/components/ui/rogue";
@@ -25,7 +26,6 @@ interface FloorMapProps {
   onSelectRoom: (choiceIndex: number) => void;
   showFirstMapTutorial?: boolean;
   forcedChoiceIndex?: number | null;
-  onDismissFirstMapTutorial?: () => void;
 }
 
 type PositionedRoom = {
@@ -480,9 +480,9 @@ export function FloorMap({
   onSelectRoom,
   showFirstMapTutorial = false,
   forcedChoiceIndex = null,
-  onDismissFirstMapTutorial,
 }: FloorMapProps) {
   const { t } = useTranslation();
+  const [tutorialDismissed, setTutorialDismissed] = useState(false);
   const currentDepthAnchorRef = useRef<HTMLDivElement | null>(null);
   const totalRooms = Math.max(1, map.length);
   const bossRoomIndex = getBossRoomIndexForMap(map);
@@ -623,7 +623,11 @@ export function FloorMap({
 
   return (
     <div className="expedition-map relative isolate flex min-h-[80vh] flex-col items-center gap-8 px-4 py-10 sm:px-6">
-      <RoomArtwork scene="atlas" background className="pointer-events-none absolute inset-x-0 top-0 -z-20 block h-[85vh] opacity-55" />
+      <RoomArtwork
+        scene="atlas"
+        background
+        className="pointer-events-none absolute inset-x-0 top-0 -z-20 block h-[85vh] opacity-55"
+      />
       <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-slate-950/25 via-slate-950/80 to-slate-950" />
       <div className="flex w-full max-w-5xl flex-col items-center gap-4">
         <div className="inline-flex items-center rounded border border-amber-200/20 bg-amber-200/10 px-4 py-1.5">
@@ -638,7 +642,7 @@ export function FloorMap({
           {t("map.choosePath")}
         </h2>
 
-        {showFirstMapTutorial && (
+        {showFirstMapTutorial && !tutorialDismissed && (
           <div className="w-full max-w-3xl rounded-xl border border-cyan-400/45 bg-slate-950/90 p-4 text-left shadow-[0_16px_50px_rgba(8,145,178,0.2)]">
             <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-cyan-300/85">
               {t("map.firstMapTutorial.kicker")}
@@ -650,14 +654,14 @@ export function FloorMap({
               {t("map.firstMapTutorial.description")}
             </p>
             <p className="mt-1.5 text-xs text-cyan-100/85">
-              {t("map.firstMapTutorial.tip")}
+              {t("map.firstMapTutorial.tip", { ink: PRACTICE_COMBAT_INK })}
             </p>
             {forcedChoiceIndex == null ? (
               <div className="mt-3 flex justify-end">
                 <RogueButton
                   type="text"
                   className="!h-auto !rounded-md !border !border-cyan-500/65 !bg-cyan-700/25 !px-3 !py-1.5 !text-[10px] !font-bold !uppercase !tracking-[0.1em] !text-cyan-100 hover:!bg-cyan-600/35"
-                  onClick={() => onDismissFirstMapTutorial?.()}
+                  onClick={() => setTutorialDismissed(true)}
                 >
                   {t("map.firstMapTutorial.gotIt")}
                 </RogueButton>
@@ -708,7 +712,11 @@ export function FloorMap({
           className="border-amber-100/14 relative mx-auto overflow-hidden rounded-[36px] border bg-[radial-gradient(circle_at_top,_rgba(15,23,42,0.96),_rgba(2,6,23,0.97)_58%,_rgba(1,3,10,1)_100%)] px-6 py-6 shadow-[0_30px_90px_rgba(0,0,0,0.42)]"
           style={{ width: `${mapWidth + 48}px` }}
         >
-          <RoomArtwork scene="atlas" background className="pointer-events-none absolute inset-0 block opacity-25" />
+          <RoomArtwork
+            scene="atlas"
+            background
+            className="pointer-events-none absolute inset-0 block opacity-25"
+          />
           <div className="pointer-events-none absolute inset-6 rounded-[28px] border border-white/5 bg-[radial-gradient(circle_at_top,_rgba(34,211,238,0.05),_transparent_34%),radial-gradient(circle_at_bottom,_rgba(251,191,36,0.06),_transparent_40%)]" />
           <div className="pointer-events-none absolute inset-6">
             {Array.from({ length: GAME_CONSTANTS.MAP_LANES }).map((_, lane) => {
@@ -910,9 +918,26 @@ export function FloorMap({
                 onClick={() => onSelectRoom(choiceIndex)}
               >
                 {room.type === "COMBAT" && room.enemyIds?.[0] ? (
-                  <EnemyArtwork enemyId={room.enemyIds[0]} alt="" className="h-28 w-full rounded-lg object-cover object-center" />
+                  <EnemyArtwork
+                    enemyId={room.enemyIds[0]}
+                    alt=""
+                    className="h-28 w-full rounded-lg object-cover object-center"
+                  />
                 ) : (
-                  <RoomArtwork scene={room.type === "MERCHANT" ? "merchant" : room.specialType === "HEAL" ? "rest" : room.specialType === "UPGRADE" ? "forge" : room.type === "PRE_BOSS" ? "atlas" : "mysterious_tome"} className="block h-28 w-full overflow-hidden rounded-lg" />
+                  <RoomArtwork
+                    scene={
+                      room.type === "MERCHANT"
+                        ? "merchant"
+                        : room.specialType === "HEAL"
+                          ? "rest"
+                          : room.specialType === "UPGRADE"
+                            ? "forge"
+                            : room.type === "PRE_BOSS"
+                              ? "atlas"
+                              : "mysterious_tome"
+                    }
+                    className="block h-28 w-full overflow-hidden rounded-lg"
+                  />
                 )}
                 <div className="h-1 w-10 rounded-full bg-gradient-to-r from-amber-300/80 to-transparent" />
 

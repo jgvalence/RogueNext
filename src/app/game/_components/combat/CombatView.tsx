@@ -19,10 +19,8 @@ import { CombatTargetPrompts } from "./combat-target-prompts";
 import { useCombatVisualEffects } from "./use-combat-visual-effects";
 import { useFirstCombatTutorial } from "./use-first-combat-tutorial";
 import { useCombatInteractions } from "./use-combat-interactions";
-import {
-  buildIncomingDamagePreviewMap,
-  getPreviewEffectsForSelectedCard,
-} from "./combat-view-helpers";
+import { getCardPlayDetails } from "@/game/engine/cards";
+import { buildIncomingDamagePreviewMap } from "./combat-view-helpers";
 import {
   MobileInkPanelOverlay,
   MobileInventoryPanelOverlay,
@@ -30,6 +28,7 @@ import {
 import { CombatMobileInfoPanel } from "./combat-mobile-info-panel";
 import { CombatOverlays } from "./combat-overlays";
 import { computeIncomingDamage } from "@/game/engine/incoming-damage";
+import { applyRelicsOnTurnEnd, MARGIN_TABS_ID } from "@/game/engine/relics";
 import {
   getArchivistEffectiveCardDefinition,
   getArchivistEffectiveUpgradeState,
@@ -434,11 +433,11 @@ export function CombatView({
     resetInteractionState,
   ]);
 
-  const previewEffects = useMemo(() => {
-    if (!selectedDef || !selectedCardId) return [];
+  const incomingDamageByEnemyId = useMemo(() => {
+    if (!selectedDef || !selectedCardId) return new Map<string, number>();
     const selectedCard =
       combat.hand.find((card) => card.instanceId === selectedCardId) ?? null;
-    if (!selectedCard) return [];
+    if (!selectedCard) return new Map<string, number>();
 
     const effectiveDefinition = getArchivistEffectiveCardDefinition(
       combat,
@@ -451,31 +450,21 @@ export function CombatView({
       selectedCard.upgraded
     );
 
-    return getPreviewEffectsForSelectedCard(
+    const preview = getCardPlayDetails(
+      combat,
       effectiveDefinition,
       effectiveUpgraded,
       pendingInked,
       attackBonus,
       selectedCard.upgradeBranch ?? "A"
     );
+    return buildIncomingDamagePreviewMap(
+      combat,
+      { ...effectiveDefinition, targeting: preview.effectiveTargeting },
+      preview.effects,
+      selectedCardId
+    );
   }, [selectedDef, selectedCardId, combat, pendingInked, attackBonus]);
-
-  const incomingDamageByEnemyId = useMemo(
-    () =>
-      buildIncomingDamagePreviewMap(
-        combat,
-        selectedDef && selectedCardId
-          ? getArchivistEffectiveCardDefinition(
-              combat,
-              selectedCardId,
-              selectedDef
-            )
-          : selectedDef,
-        previewEffects,
-        selectedCardId
-      ),
-    [combat, selectedDef, previewEffects, selectedCardId]
-  );
 
   const allySlots = useMemo(
     () => Array.from({ length: 3 }, (_, index) => combat.allies[index] ?? null),
@@ -486,15 +475,24 @@ export function CombatView({
       Array.from({ length: 4 }, (_, index) => combat.enemies[index] ?? null),
     [combat.enemies]
   );
+  const hasMarginTabs = runState.relicIds.includes(MARGIN_TABS_ID);
+  // Use the same order as the engine for Block from multiple end-turn relics.
+  const projectedCombat = useMemo(
+    () =>
+      isPlayerTurn && hasMarginTabs
+        ? applyRelicsOnTurnEnd(combat, runState.relicIds)
+        : combat,
+    [combat, hasMarginTabs, isPlayerTurn, runState.relicIds]
+  );
   const incomingDamage = useMemo(
     () =>
       combat.phase === "PLAYER_TURN"
-        ? computeIncomingDamage(combat, enemyDefs)
+        ? computeIncomingDamage(projectedCombat, enemyDefs)
         : {
             player: { total: 0, hpLoss: 0 },
             allies: {} as Record<string, { total: number; hpLoss: number }>,
           },
-    [combat, enemyDefs]
+    [combat.phase, projectedCombat, enemyDefs]
   );
 
   const {
@@ -667,6 +665,7 @@ export function CombatView({
 
       <CombatPlayerZone
         combat={combat}
+        marginTabsBlock={hasMarginTabs ? projectedCombat.player.block : null}
         cardDefs={cardDefs}
         biome={biome}
         selectedCardId={selectedCardId}

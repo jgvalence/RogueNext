@@ -398,8 +398,14 @@ export function getDifficultyFloorRamp(level: number, floor: number) {
   const base = getDiff0FloorRamp(floor);
   const l = clampDifficulty(level);
   return {
-    enemyHpMultiplier: Math.min(1, base.enemyHpMultiplier + [0, 0.1, 0.16, 0.18, 0.2, 0.22][l]!),
-    enemyDamageMultiplier: Math.min(1, base.enemyDamageMultiplier + [0, 0.09, 0.12, 0.13, 0.14, 0.15][l]!),
+    enemyHpMultiplier: Math.min(
+      1,
+      base.enemyHpMultiplier + [0, 0.1, 0.16, 0.18, 0.2, 0.22][l]!
+    ),
+    enemyDamageMultiplier: Math.min(
+      1,
+      base.enemyDamageMultiplier + [0, 0.09, 0.12, 0.13, 0.14, 0.15][l]!
+    ),
   };
 }
 
@@ -414,13 +420,15 @@ export function getOpeningDamageMultiplier(
 ): number {
   if (clampDifficulty(level) !== 0 || floor !== 1) return 1;
   const lastRoom = Math.max(0, roomCount - 1);
-  const progress = lastRoom === 0 ? 1 : Math.min(1, Math.max(0, roomIndex / lastRoom));
+  const progress =
+    lastRoom === 0 ? 1 : Math.min(1, Math.max(0, roomIndex / lastRoom));
   return 0.875 + 0.075 * progress;
 }
 
 export function getDifficultyModifiers(level: number): {
   enemyHpMultiplier: number;
   enemyDamageMultiplier: number;
+  finaleMultiplier: number;
   eliteChanceBonus: number;
   specialRoomHealWeightMultiplier: number;
   specialRoomEventWeightBonus: number;
@@ -429,12 +437,14 @@ export function getDifficultyModifiers(level: number): {
   blockPenetrationFraction: number;
 } {
   const l = clampDifficulty(level);
-  const enemyHpMultiplier = ([1, 1.12, 1.16, 1.18, 1.2, 1.23] as const)[l] ?? 1;
+  // Keep the discovery allowance at D0. Scaling depends on the selected
+  // difficulty and floor, independently of the player's unlocks.
+  const enemyHpMultiplier =
+    ([1, 1.14, 1.16, 1.19, 1.24, 1.33] as const)[l] ?? 1;
   const enemyDamageMultiplier =
-    ([1, 1.1, 1.12, 1.13, 1.14, 1.15] as const)[l] ?? 1;
+    ([1, 1.14, 1.21, 1.29, 1.32, 1.37] as const)[l] ?? 1;
   const eliteChanceBonus = l >= 5 ? 0.09 : l >= 4 ? 0.06 : l >= 3 ? 0.03 : 0;
-  const specialRoomHealWeightMultiplier =
-    l >= 5 ? 0.95 : l >= 4 ? 0.98 : 1;
+  const specialRoomHealWeightMultiplier = l >= 5 ? 0.95 : l >= 4 ? 0.98 : 1;
   const specialRoomEventWeightBonus = l >= 5 ? 0.1 : l >= 4 ? 0.05 : 0;
   const enemyPackSizeBonus = 0;
   // Boost the weight of enemy disruption abilities by difficulty
@@ -447,6 +457,7 @@ export function getDifficultyModifiers(level: number): {
   return {
     enemyHpMultiplier,
     enemyDamageMultiplier,
+    finaleMultiplier: l === 5 ? 1.25 : l === 4 ? 1.15 : 1,
     eliteChanceBonus,
     specialRoomHealWeightMultiplier,
     specialRoomEventWeightBonus,

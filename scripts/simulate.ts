@@ -16,10 +16,17 @@
  *   --log               Write CSV log to scripts/sim-results.csv
  *   --verbose           Print per-run and per-combat details
  *   --build TYPE        Draft preference: mixed | poison | armor | bleed | ink | draw | exhaust | discard | strength | rhythm | archive | upgrade | debt
+ *   --full-collection   Open all eligible card and relic offers independently of the story preset
+ *   --without-story ID  Remove a story and its dependents from the selected preset
+ *   --save-climb PATH   Simulate unlocking D1-D5 with all four heroes and save the account at each step
+ *   --climb PATH        Replay the account at the selected difficulty (use meta preset "none")
  *   --json PATH         Export per-run results, draft exposures/picks and upgrade branches
  *   --no-armor-payoffs   Decline base armor payoff rewards and never play armor damage/thorns card forms
  *   --cards id1,id2     Pre-add card IDs to starting deck (build testing)
  *   --validate-checkpoints Round-trip every room through the persisted state schema
+ *   --biomes RULE       game (default: same offers as the game, Library possible at D1-D5 and
+ *                       on floor 2; see simulation-biomes.ts) | legacy (replays series made
+ *                       before 2026-12-22, including docs/bilan-2026-12-18)
  *
  * Examples:
  *   npx tsx scripts/simulate.ts 500 2
@@ -30,8 +37,16 @@
  */
 
 import fs from "fs";
-import { createGameReducer, type GameAction } from "../src/app/game/_providers/game-reducer";
-import { chooseCombatCard, chooseInkPower, estimateIncomingDamage, hasArmorPayoff } from "./simulation-combat-policy";
+import {
+  createGameReducer,
+  type GameAction,
+} from "../src/app/game/_providers/game-reducer";
+import {
+  chooseCombatCard,
+  chooseInkPower,
+  estimateIncomingDamage,
+  hasArmorPayoff,
+} from "./simulation-combat-policy";
 import { BUILD_PATHS } from "../src/game/engine/build-profile";
 import {
   scoreCardForBuild,
@@ -40,9 +55,26 @@ import {
   type BuildType,
 } from "./simulation-policy";
 import { histoireDefinitions } from "../src/game/data/histoires";
-import { computeUnlockedRelicIds } from "../src/game/engine/difficulty";
+import {
+  computeUnlockedRelicIds,
+  MAX_RUN_DIFFICULTY_LEVEL,
+} from "../src/game/engine/difficulty";
 import { relicDefinitions } from "../src/game/data/relics";
+import {
+  advanceHistory,
+  historySchema,
+  newHistory,
+  simulationProgression,
+  type SimulationHistory,
+} from "./simulation-progression";
+import {
+  chooseNextBiome,
+  chooseOpeningBiome,
+  parseBiomeRule,
+  type BiomeRule,
+} from "./simulation-biomes";
 import { computeMetaBonuses } from "../src/game/engine/meta";
+import { matchesCardCharacter } from "../src/game/engine/card-filters";
 import {
   pickEvent,
   applyEventChoice,
@@ -59,10 +91,7 @@ import {
   getReachableRoomChoiceIndexes,
   getBossRoomIndexForMap,
 } from "../src/game/engine/run";
-import {
-  initCombat,
-  checkCombatEnd,
-} from "../src/game/engine/combat";
+import { initCombat, checkCombatEnd } from "../src/game/engine/combat";
 import {
   generateCombatRewards,
   addCardToRunDeck,
@@ -82,8 +111,13 @@ import {
   buildEnemyDefsMap,
   buildAllyDefsMap,
 } from "../src/game/data";
-import { getCharacterById } from "../src/game/data/characters";
+import {
+  getAvailableCharacters,
+  getCharacterById,
+} from "../src/game/data/characters";
+import { DEFAULT_RUN_ANALYTICS } from "../src/game/schemas/analytics";
 import { GAME_CONSTANTS } from "../src/game/constants";
+import { getFinalBossChallenge } from "../src/game/engine/final-boss";
 import type { RunState } from "../src/game/schemas/run-state";
 import { RunStateSchema } from "../src/game/schemas/run-state";
 import type { CombatState } from "../src/game/schemas/combat-state";
@@ -93,41 +127,6 @@ import {
   type ComputedMetaBonuses,
 } from "../src/game/schemas/meta";
 import type { RNG } from "../src/game/engine/rng";
-
-// ─── Meta presets ─────────────────────────────────────────────────────────────
-
-// Real story IDs, with prerequisite closure: no hand-written impossible bonuses.
-const storyOrder = [...histoireDefinitions].sort((a, b) => a.tier - b.tier);
-const presetCounts: Record<string, number> = {
-  none: 0,
-  minimal: 9,
-  average: 25,
-  strong: 35,
-  max: storyOrder.length,
-};
-function storyIdsForPreset(preset: string): string[] {
-  const ids = new Set(
-    storyOrder.slice(0, presetCounts[preset] ?? 0).map((story) => story.id)
-  );
-  const addPrerequisites = (id: string) => {
-    for (const prerequisite of histoireDefinitions.find(
-      (story) => story.id === id
-    )?.prerequis ?? []) {
-      if (!ids.has(prerequisite)) {
-        ids.add(prerequisite);
-        addPrerequisites(prerequisite);
-      }
-    }
-  };
-  for (const id of ids) addPrerequisites(id);
-  return [...ids];
-}
-const META_PRESETS = Object.fromEntries(
-  Object.keys(presetCounts).map((name) => [
-    name,
-    computeMetaBonuses(storyIdsForPreset(name)),
-  ])
-);
 
 // ─── CLI parsing ──────────────────────────────────────────────────────────────
 
@@ -147,7 +146,15 @@ for (let index = 0; index < args.length; index++) {
     continue;
   }
   if (
-    ["--cards", "--build", "--json"].includes(arg) &&
+    [
+      "--cards",
+      "--build",
+      "--json",
+      "--without-story",
+      "--save-climb",
+      "--climb",
+      "--biomes",
+    ].includes(arg) &&
     args[index + 1] &&
     !args[index + 1]!.startsWith("--")
   ) {
@@ -160,6 +167,29 @@ function getFlagValue(name: string): string | null {
 
 const RAW_BIOME = positionals[2];
 const RAW_META = positionals[4] ?? "none";
+for (const name of ["--without-story", "--save-climb", "--climb", "--biomes"]) {
+  if (flags.has(name)) throw new Error(`${name} requires a value`);
+}
+const climbPath = getFlagValue("climb");
+const saveClimbPath = getFlagValue("save-climb");
+if (
+  (climbPath || saveClimbPath) &&
+  (RAW_META !== "none" ||
+    flags.has("--full-collection") ||
+    getFlagValue("without-story") ||
+    getFlagValue("cards") ||
+    (climbPath && saveClimbPath))
+) {
+  throw new Error("Climb mode supplies its own stories, cards and relics");
+}
+const history = climbPath
+  ? historySchema.parse(
+      JSON.parse(fs.readFileSync(climbPath, "utf8"))[positionals[1] ?? "0"]
+    )
+  : undefined;
+const storyIds = history
+  ? history.storyIds
+  : simulationProgression(RAW_META, getFlagValue("without-story")).storyIds;
 const RAW_BUILD = getFlagValue("build") ?? "mixed";
 if (!["mixed", ...BUILD_PATHS].includes(RAW_BUILD))
   throw new Error(`Unknown build: ${RAW_BUILD}`);
@@ -172,6 +202,8 @@ interface SimConfig {
   biome: BiomeType | null;
   character: string;
   metaPreset: string;
+  fullCollection: boolean;
+  storyIds: string[];
   seed: string;
   buildType: BuildType;
   noArmorPayoffs: boolean;
@@ -179,6 +211,7 @@ interface SimConfig {
   writeCsv: boolean;
   verbose: boolean;
   extraStartCards: string[];
+  biomeRule: BiomeRule;
 }
 
 const config: SimConfig = {
@@ -186,7 +219,9 @@ const config: SimConfig = {
   difficulty: parseInt(positionals[1] ?? "0", 10),
   biome: RAW_BIOME && RAW_BIOME !== "null" ? (RAW_BIOME as BiomeType) : null,
   character: positionals[3] ?? "scribe",
-  metaPreset: RAW_META,
+  metaPreset: history ? "climb" : RAW_META,
+  fullCollection: flags.has("--full-collection"),
+  storyIds,
   seed: positionals[5] ?? "sim",
   buildType: RAW_BUILD as BuildType,
   noArmorPayoffs: flags.has("--no-armor-payoffs"),
@@ -197,6 +232,7 @@ const config: SimConfig = {
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean),
+  biomeRule: parseBiomeRule(getFlagValue("biomes")),
 };
 
 // ─── Static data (loaded once) ────────────────────────────────────────────────
@@ -204,7 +240,6 @@ const config: SimConfig = {
 const cardDefs = buildCardDefsMap();
 const enemyDefs = buildEnemyDefsMap();
 const allyDefs = buildAllyDefsMap();
-const AVAILABLE_BIOMES = GAME_CONSTANTS.AVAILABLE_BIOMES as BiomeType[];
 
 // ─── Build-type card scoring ──────────────────────────────────────────────────
 
@@ -362,12 +397,23 @@ function scoreRelicForBuild(relicId: string, buildType: BuildType): number {
 
 // ─── Combat AI ────────────────────────────────────────────────────────────────
 
+interface CounterTrace {
+  guard: number;
+  bonusAtPass?: number;
+}
+
 function simulateCombat(
   runState: RunState,
   enemyIds: string[],
   rng: RNG,
-  isBossFight = false
-): { combat: CombatState; turns: number; runState: RunState } {
+  isBossFight = false,
+  buildType = config.buildType
+): {
+  combat: CombatState;
+  turns: number;
+  runState: RunState;
+  counter?: CounterTrace;
+} {
   let combat = initCombat(
     runState,
     enemyIds,
@@ -382,14 +428,15 @@ function simulateCombat(
   // Track potion usage separately (consumed during combat)
   let usableItems = [...(runState.usableItems ?? [])];
 
-  const reducer = createGameReducer({cardDefs, enemyDefs, allyDefs, rng});
+  const reducer = createGameReducer({ cardDefs, enemyDefs, allyDefs, rng });
   let liveRun = runState;
   const act = (action: GameAction) => {
-    liveRun = reducer({...liveRun, combat, usableItems}, action);
+    liveRun = reducer({ ...liveRun, combat, usableItems }, action);
     combat = liveRun.combat!;
     usableItems = liveRun.usableItems ?? [];
   };
   let turns = 0;
+  let counter: CounterTrace | undefined;
 
   while (
     combat.phase !== "COMBAT_WON" &&
@@ -397,6 +444,9 @@ function simulateCombat(
     turns < config.maxTurnsPerCombat
   ) {
     turns++;
+    if (combat.turnNumber === 2 && combat.finalBossChallenge?.counterGuard) {
+      counter = { guard: combat.finalBossChallenge.counterGuard };
+    }
     // Use every unlocked character power once when legal. Earlier simulator
     // versions ignored powers entirely, which badly understated Griot and
     // Bibliothecaire while making cross-character comparisons misleading.
@@ -408,17 +458,22 @@ function simulateCombat(
       ) {
         const worst = [...combat.hand].sort(
           (a, b) =>
-            scoreCardForBuild(cardDefs.get(a.definitionId)!, config.buildType) -
-            scoreCardForBuild(cardDefs.get(b.definitionId)!, config.buildType)
+            scoreCardForBuild(cardDefs.get(a.definitionId)!, buildType) -
+            scoreCardForBuild(cardDefs.get(b.definitionId)!, buildType)
         )[0]!;
-        act({type:"RESOLVE_HAND_OVERFLOW_EXHAUST",payload:{cardInstanceId:worst.instanceId}});
+        act({
+          type: "RESOLVE_HAND_OVERFLOW_EXHAUST",
+          payload: { cardInstanceId: worst.instanceId },
+        });
       }
     };
     resolveOverflow();
     const unlockedSlots = new Set(
       runState.metaBonuses?.unlockedPowerSlots ?? [1]
     );
-    const availablePowers = character.powers.filter((_, index) => unlockedSlots.has(index + 1));
+    const availablePowers = character.powers.filter((_, index) =>
+      unlockedSlots.has(index + 1)
+    );
 
     // Potion usage
     if (usableItems.length > 0) {
@@ -433,7 +488,10 @@ function simulateCombat(
       const applyPotion = (defId: string, targetId: string | null) => {
         const item = usableItems.find((i) => i.definitionId === defId);
         if (!item) return;
-        act({type:"USE_USABLE_ITEM",payload:{itemInstanceId:item.instanceId,targetId}});
+        act({
+          type: "USE_USABLE_ITEM",
+          payload: { itemInstanceId: item.instanceId, targetId },
+        });
       };
 
       // Block / guardian potions: use when about to take fatal/heavy damage
@@ -476,15 +534,35 @@ function simulateCombat(
       cardsThisTurn < 30
     ) {
       resolveOverflow();
-      const pick = chooseCombatCard(combat, cardDefs, enemyDefs, config.noArmorPayoffs);
-      const powerPick = chooseInkPower(combat, cardDefs, enemyDefs, availablePowers);
+      const pick = chooseCombatCard(
+        combat,
+        cardDefs,
+        enemyDefs,
+        config.noArmorPayoffs
+      );
+      const powerPick = chooseInkPower(
+        combat,
+        cardDefs,
+        enemyDefs,
+        availablePowers
+      );
       if (powerPick && (!pick || powerPick.score > pick.score)) {
-        act({type:"USE_INK_POWER",payload:{power:powerPick.power,targetId:powerPick.targetId}});
+        act({
+          type: "USE_INK_POWER",
+          payload: { power: powerPick.power, targetId: powerPick.targetId },
+        });
         cardsThisTurn++;
         continue;
       }
       if (!pick) break;
-      act({type:"PLAY_CARD",payload:{instanceId:pick.instanceId,targetId:pick.targetId,useInked:pick.useInked}});
+      act({
+        type: "PLAY_CARD",
+        payload: {
+          instanceId: pick.instanceId,
+          targetId: pick.targetId,
+          useInked: pick.useInked,
+        },
+      });
 
       combat = checkCombatEnd(combat);
       cardsThisTurn++;
@@ -493,7 +571,10 @@ function simulateCombat(
     if (combat.phase === "COMBAT_WON" || combat.phase === "COMBAT_LOST") break;
 
     resolveOverflow();
-    act({type:"END_TURN"});
+    if (combat.turnNumber === 2 && counter) {
+      counter.bonusAtPass = getFinalBossChallenge(combat)?.counterDamage;
+    }
+    act({ type: "END_TURN" });
   }
 
   // Treat timeout as defeat (stalemate = can't kill enemy)
@@ -501,12 +582,20 @@ function simulateCombat(
     combat = { ...combat, phase: "COMBAT_LOST" };
   }
 
-  return { combat, turns, runState: { ...liveRun, combat, usableItems } };
+  return {
+    combat,
+    turns,
+    counter,
+    runState: { ...liveRun, combat, usableItems },
+  };
 }
 
 // ─── Run simulation ───────────────────────────────────────────────────────────
 
 interface SimRunResult {
+  eventMaxHpGained: number;
+  startingCards?: number;
+  startingRelics?: number;
   validatedCheckpoints?: number;
   won: boolean;
   floorsCompleted: number;
@@ -522,18 +611,30 @@ interface SimRunResult {
   defeatedAtFloor: number | null;
   defeatedAtRoom: number | null;
   error: string | null;
-  finalDeck?: Array<{id:string;upgraded:boolean;branch:string|null}>;
+  lastCombat?: {
+    kind: "boss" | "elite" | "ordinary";
+    turns: number;
+    counter?: CounterTrace;
+    enemies: number;
+    startHp: number;
+    maxHp: number;
+    endHp: number;
+  };
+  finalDeck?: Array<{ id: string; upgraded: boolean; branch: string | null }>;
+  /** Biome of each floor actually played, and the choices offered before it. */
+  biomes?: BiomeType[];
+  biomeOffers?: BiomeType[][];
   defeatedBy?: string[];
 }
 
-function buildMetaBonuses(): ComputedMetaBonuses | undefined {
-  const preset = META_PRESETS[config.metaPreset] ?? {};
-  if (Object.keys(preset).length === 0) return undefined;
-  return ComputedMetaBonusesSchema.parse(preset) as ComputedMetaBonuses;
-}
-
-function simulateRun(runIndex: number): SimRunResult {
+function simulateRun(
+  runIndex: number,
+  config: SimConfig,
+  account?: SimulationHistory,
+  onComplete?: (run: RunState) => void
+): SimRunResult {
   const result: SimRunResult = {
+    eventMaxHpGained: 0,
     won: false,
     floorsCompleted: 0,
     finalHp: 0,
@@ -560,7 +661,23 @@ function simulateRun(runIndex: number): SimRunResult {
       .map((id) => cardDefs.get(id))
       .filter((c): c is NonNullable<typeof c> => c != null);
 
-    const metaBonuses = buildMetaBonuses();
+    const metaBonuses: ComputedMetaBonuses = ComputedMetaBonusesSchema.parse(
+      computeMetaBonuses(config.storyIds)
+    );
+    const allRelicIds = relicDefinitions.map((relic) => relic.id);
+    const progress = account ?? {
+      totalRuns:
+        config.metaPreset === "none"
+          ? (character.unlockCondition?.totalRuns ?? 0)
+          : 30,
+      wonRuns: 0,
+    };
+    const unlockedRelics = config.fullCollection
+      ? allRelicIds
+      : computeUnlockedRelicIds(allRelicIds, {
+          ...progress,
+          unlockedDifficultyMax: config.difficulty,
+        });
 
     // Create and configure run
     let run = createNewRun(
@@ -569,8 +686,8 @@ function simulateRun(runIndex: number): SimRunResult {
       starterCards,
       rng,
       metaBonuses,
-      storyIdsForPreset(config.metaPreset),
-      undefined, // no card unlock progress
+      config.storyIds,
+      account?.cardUnlockProgress,
       allCardDefinitions,
       [], // no run conditions
       [config.difficulty], // unlocked difficulties
@@ -578,17 +695,12 @@ function simulateRun(runIndex: number): SimRunResult {
       null, // biome choices handled by advanceFloor
       {},
       {},
-      computeUnlockedRelicIds(
-        relicDefinitions.map((relic) => relic.id),
-        {
-          totalRuns:
-            config.metaPreset === "none"
-              ? (character.unlockCondition?.totalRuns ?? 0)
-              : 30,
-          wonRuns: 0,
-          unlockedDifficultyMax: config.difficulty,
-        }
-      )
+      unlockedRelics,
+      account?.enemyKillCounts,
+      [character.id],
+      {},
+      null,
+      account?.winsByDifficulty
     );
 
     // Inject extra cards for build testing
@@ -600,18 +712,45 @@ function simulateRun(runIndex: number): SimRunResult {
     run = { ...run, pendingRunConditionChoices: [] };
 
     // Start floor 1
-    const startBiome: BiomeType =
-      config.biome ??
-      (config.difficulty === 0 ? "LIBRARY" : rng.pick(AVAILABLE_BIOMES));
-    run = advanceFloor(run, startBiome, rng, allCardDefinitions);
+    const opening = chooseOpeningBiome(config.biomeRule, {
+      seed,
+      difficulty: config.difficulty,
+      forcedBiome: config.biome,
+      rng,
+    });
+    if (opening.biome)
+      run = advanceFloor(run, opening.biome, rng, allCardDefinitions);
+    result.biomes = [run.currentBiome];
+    result.biomeOffers = [opening.offered];
+    if (
+      run.characterId !== config.character ||
+      run.selectedDifficultyLevel !== config.difficulty
+    ) {
+      throw new Error("Unexpected character or difficulty");
+    }
+    result.startingCards = allCardDefinitions.filter(
+      (card) =>
+        !card.isStarterCard &&
+        card.isCollectible !== false &&
+        matchesCardCharacter(card, character.id) &&
+        (config.fullCollection || run.unlockedCardIds.includes(card.id))
+    ).length;
+    result.startingRelics = run.unlockedRelicIds.length;
 
     let safetyLimit = 600;
 
     while (run.status === "IN_PROGRESS" && safetyLimit-- > 0) {
       if (process.argv.includes("--validate-checkpoints")) {
         run = RunStateSchema.parse(JSON.parse(JSON.stringify(run)));
-        if (run.gold < 0 || run.playerCurrentHp > run.playerMaxHp || new Set(run.deck.map(card => card.instanceId)).size !== run.deck.length) {
-          throw new Error(`Invalid checkpoint at ${run.floor}/${run.currentRoom}`);
+        if (
+          run.gold < 0 ||
+          run.playerCurrentHp > run.playerMaxHp ||
+          new Set(run.deck.map((card) => card.instanceId)).size !==
+            run.deck.length
+        ) {
+          throw new Error(
+            `Invalid checkpoint at ${run.floor}/${run.currentRoom}`
+          );
         }
         result.validatedCheckpoints = (result.validatedCheckpoints ?? 0) + 1;
       }
@@ -620,9 +759,14 @@ function simulateRun(runIndex: number): SimRunResult {
       if (reachable.length === 0) {
         result.floorsCompleted = run.floor;
         if (run.floor < GAME_CONSTANTS.MAX_FLOORS) {
-          const nextBiome: BiomeType =
-            config.biome ?? rng.pick(AVAILABLE_BIOMES);
-          run = advanceFloor(run, nextBiome, rng, allCardDefinitions);
+          const next = chooseNextBiome(config.biomeRule, {
+            run,
+            forcedBiome: config.biome,
+            rng,
+          });
+          run = advanceFloor(run, next.biome!, rng, allCardDefinitions);
+          result.biomes!.push(run.currentBiome);
+          result.biomeOffers!.push(next.offered);
         } else {
           break;
         }
@@ -638,7 +782,10 @@ function simulateRun(runIndex: number): SimRunResult {
 
       run = selectRoom(run, choiceIndex);
 
-      if (room.type === "PRE_BOSS" && run.playerCurrentHp < run.playerMaxHp * 0.75) {
+      if (
+        room.type === "PRE_BOSS" &&
+        run.playerCurrentHp < run.playerMaxHp * 0.75
+      ) {
         run = applyHealRoom(run);
         continue;
       }
@@ -648,17 +795,24 @@ function simulateRun(runIndex: number): SimRunResult {
         const {
           combat,
           turns,
+          counter,
           runState: runAfterCombat,
-        } = simulateCombat(run, enemyIds, rng, isBoss);
+        } = simulateCombat(run, enemyIds, rng, isBoss, config.buildType);
         // Propagate potion consumption back to run state
         run = runAfterCombat;
 
+        result.lastCombat = {
+          kind: isBoss ? "boss" : room.isElite ? "elite" : "ordinary",
+          turns,
+          counter,
+          enemies: enemyIds.length,
+          startHp,
+          maxHp: run.playerMaxHp,
+          endHp: Math.max(0, combat.player.currentHp),
+        };
         result.totalTurns += turns;
         result.combats++;
-        result.damageTaken += Math.max(
-          0,
-          startHp - Math.max(0, combat.player.currentHp)
-        );
+        result.damageTaken += Math.max(0, startHp - result.lastCombat.endHp);
 
         // Defeat: stop the run immediately
         if (combat.phase === "COMBAT_LOST") {
@@ -697,7 +851,7 @@ function simulateRun(runIndex: number): SimRunResult {
           rng,
           run.currentBiome,
           run.relicIds,
-          run.unlockedCardIds,
+          config.fullCollection ? undefined : run.unlockedCardIds,
           run.allyIds,
           run.metaBonuses?.allySlots ?? 0,
           run.unlockedDifficultyLevelSnapshot ?? 0,
@@ -725,7 +879,9 @@ function simulateRun(runIndex: number): SimRunResult {
         // Pick card reward — score by build type, take best
         const choosesEliteRelic =
           !isBoss && room.isElite && rewards.relicChoices.length > 0;
-        const eligibleChoices = config.noArmorPayoffs ? rewards.cardChoices.filter(card => !hasArmorPayoff(card)) : rewards.cardChoices;
+        const eligibleChoices = config.noArmorPayoffs
+          ? rewards.cardChoices.filter((card) => !hasArmorPayoff(card))
+          : rewards.cardChoices;
         if (eligibleChoices.length > 0 && !choosesEliteRelic) {
           const best = eligibleChoices.reduce((a, b) =>
             scoreCardForBuild(a, config.buildType) >=
@@ -825,8 +981,11 @@ function simulateRun(runIndex: number): SimRunResult {
               !choice.rewardAllCards &&
               !choice.rewardArchetypeTag
           ) ?? options.at(-1);
-        if (choice) run = applyEventChoice(run, event, choice.index);
-        else run = { ...run, currentRoom: run.currentRoom + 1 };
+        if (choice) {
+          const beforeMaxHp = run.playerMaxHp;
+          run = applyEventChoice(run, event, choice.index);
+          result.eventMaxHpGained += Math.max(0, run.playerMaxHp - beforeMaxHp);
+        } else run = { ...run, currentRoom: run.currentRoom + 1 };
       } else if (room.type === "MERCHANT") {
         // Generate the actual shop inventory so we buy real items at real prices
         const shopItems = generateShopInventory(
@@ -834,15 +993,16 @@ function simulateRun(runIndex: number): SimRunResult {
           allCardDefinitions,
           run.relicIds,
           rng,
-          run.unlockedCardIds,
-          config.difficulty,
-          config.difficulty,
-          0,
+          config.fullCollection ? undefined : run.unlockedCardIds,
+          run.unlockedDifficultyLevelSnapshot ?? 0,
+          run.selectedDifficultyLevel ?? 0,
+          run.metaBonuses?.relicDiscount ?? 0,
           run.usableItems ?? [],
           run.usableItemCapacity ?? 3,
-          undefined,
+          run.unlockedRelicIds,
           run.allyIds ?? [],
-          run.metaBonuses?.allySlots ?? 0
+          run.metaBonuses?.allySlots ?? 0,
+          run.characterId
         );
 
         const hpPct = run.playerCurrentHp / run.playerMaxHp;
@@ -950,8 +1110,13 @@ function simulateRun(runIndex: number): SimRunResult {
     if (result.won) result.floorsCompleted = GAME_CONSTANTS.MAX_FLOORS;
     result.finalHp = run.playerCurrentHp;
     result.finalGold = run.gold;
+    onComplete?.(run);
     result.deckSizeAtEnd = run.deck.length;
-    result.finalDeck = run.deck.map(c=>({id:c.definitionId,upgraded:c.upgraded,branch:c.upgradeBranch??null}));
+    result.finalDeck = run.deck.map((c) => ({
+      id: c.definitionId,
+      upgraded: c.upgraded,
+      branch: c.upgradeBranch ?? null,
+    }));
   } catch (err) {
     result.error = err instanceof Error ? err.message : String(err);
   }
@@ -1029,9 +1194,33 @@ function main() {
     `  Runs: ${config.numRuns}  |  Diff: ${config.difficulty}  |  Character: ${config.character}  |  Méta: ${config.metaPreset}  |  Build: ${config.buildType}`
   );
   console.log(
-    `  Biome: ${config.biome ?? "aléatoire"}  |  Seed: "${config.seed}"${config.extraStartCards.length ? `  |  Cards+: ${config.extraStartCards.join(",")}` : ""}\n`
+    `  Biome: ${config.biome ?? "aléatoire"} (règle ${config.biomeRule})  |  Seed: "${config.seed}"${config.extraStartCards.length ? `  |  Cards+: ${config.extraStartCards.join(",")}` : ""}\n`
   );
 
+  console.log(
+    `  Histoires: ${config.storyIds.length}/${histoireDefinitions.length} | Collection: ${config.fullCollection ? "complète" : history ? "progressive" : "partielle"}`
+  );
+  if (history) {
+    // Old series stay reproducible: only warn when the game would refuse this start.
+    const level = config.difficulty;
+    const unlocked = getAvailableCharacters(history.totalRuns).some(
+      (c) => c.id === config.character
+    );
+    const wonPrevious =
+      level === 0 ||
+      (history.characterWinsByDifficulty[config.character]?.[
+        String(level - 1)
+      ] ?? 0) > 0;
+    if (!unlocked || !wonPrevious) {
+      console.log(
+        `  ⚠ Profil hors jeu : ${config.character} ${unlocked ? `n’a pas gagné D${level - 1}` : `verrouillé après ${history.totalRuns} parties`}`
+      );
+    }
+    if (history.totalRuns === 0)
+      console.log(
+        "  ⚠ Compte neuf : le jeu imposerait la partie guidée (non simulée)"
+      );
+  }
   const results: SimRunResult[] = [];
   const errors: string[] = [];
 
@@ -1039,7 +1228,7 @@ function main() {
   for (let i = 0; i < config.numRuns; i++) {
     if (config.verbose)
       console.log(`\n── Run ${i + 1} ─────────────────────────────────────`);
-    const r = simulateRun(i);
+    const r = simulateRun(i, config, history);
     results.push(r);
     if (r.error) errors.push(`run ${i}: ${r.error}`);
     if (config.verbose) {
@@ -1163,6 +1352,8 @@ function main() {
       JSON.stringify(
         {
           config,
+          metaBonuses: computeMetaBonuses(config.storyIds),
+          history,
           runs: results,
           wins: wins.length,
           errors,
@@ -1180,4 +1371,78 @@ function main() {
   }
 }
 
-main();
+function saveClimb(path: string) {
+  let account = newHistory();
+  const stages = [account];
+  const builds = {
+    scribe: "ink",
+    bibliothecaire: "armor",
+    griot: "rhythm",
+    fou: "debt",
+  } as const;
+  type Hero = keyof typeof builds;
+  function play(character: Hero, difficulty: number) {
+    const minimum = getCharacterById(character).unlockCondition?.totalRuns ?? 0;
+    if (account.totalRuns < minimum)
+      throw new Error(`Locked character: ${character}`);
+    const result = simulateRun(
+      account.totalRuns,
+      {
+        ...config,
+        character,
+        difficulty,
+        storyIds: account.storyIds,
+        buildType: builds[character],
+      },
+      account,
+      (run) => {
+        account = advanceHistory(account, run);
+      }
+    );
+    if (result.error) throw new Error(result.error);
+    console.log(
+      `Run ${account.totalRuns} D${difficulty} ${character} ${result.won ? "WIN" : "LOSS"} → ${account.storyIds.length} stories`
+    );
+  }
+  // Reach the Griot (3 runs) and the Fou (6) before playing them.
+  for (const hero of [
+    "scribe",
+    "bibliothecaire",
+    "scribe",
+    "griot",
+    "bibliothecaire",
+    "griot",
+  ] as const) {
+    play(hero, 0);
+  }
+  for (let level = 0; level < MAX_RUN_DIFFICULTY_LEVEL; level++) {
+    for (const hero of Object.keys(builds) as Hero[]) {
+      let attempts = 0;
+      while (!account.characterWinsByDifficulty[hero]?.[level]) {
+        if (++attempts > 30)
+          throw new Error(
+            `Failed to clear D${level} with ${hero} in 30 attempts`
+          );
+        play(hero, level);
+      }
+    }
+    stages.push(account);
+    // Extra keys are ignored by historySchema when the profile is replayed.
+    const provenance = {
+      rulesVersion: DEFAULT_RUN_ANALYTICS.rulesVersion,
+      seed: config.seed,
+      biomeRule: config.biomeRule,
+    };
+    fs.writeFileSync(
+      path,
+      JSON.stringify(
+        stages.map((stage) => ({ ...stage, provenance })),
+        null,
+        2
+      )
+    );
+  }
+}
+
+if (saveClimbPath) saveClimb(saveClimbPath);
+else main();

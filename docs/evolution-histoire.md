@@ -2,6 +2,8 @@
 
 > Document de travail. Rassemble les ajustements lore, la vision narrative et la structure en chapitres pour RogueNext / Panlibrarium.
 
+> **Point du 21 décembre 2026.** La feuille de route ci-dessous conserve la vision de mars. Le [bilan de l’existant](bilan-2026-12-18/AVANT-CONTENU.md) décrit les dix rencontres du Scribe Effacé, la mémoire des choix, les limites de la campagne à trois étages et ce qui manque pour que le Censeur réagisse aux décisions du joueur.
+
 ---
 
 ## Table des matières

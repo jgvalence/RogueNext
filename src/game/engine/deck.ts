@@ -258,6 +258,10 @@ export function drawCards(
       relicCounters: {
         ...(next.relicCounters ?? {}),
         turn_drawn_count: drawCountAfter,
+        // Opening hands and automatic draws still count for the usual relics.
+        turn_player_drawn_count:
+          (next.relicCounters?.turn_player_drawn_count ?? 0) +
+          (source === "PLAYER" ? movedToHand : 0),
       },
     };
     if (next.relicFlags?.rusalka_teardrop_active) {
@@ -370,5 +374,6 @@ export function moveFromDiscardToHand(
     ...state,
     discardPile: state.discardPile.filter((_, i) => i !== cardIndex),
     hand: [...state.hand, card],
+    relicFlags: { ...state.relicFlags, turn_archive_recovered: true },
   };
 }

@@ -1,14 +1,16 @@
-import { appendCombatFeedback } from "./combat-feedback";
+import { appendCombatFeedback, collectCombatFeedback } from "./combat-feedback";
+import { applyScribeOpening, getScribeOpeningBlock } from "./opening-traits";
 import type { CombatState } from "../schemas/combat-state";
 import type { CardDefinition, CardUpgradeBranch } from "../schemas/cards";
 import type { Targeting } from "../schemas/enums";
-import {
-  boostEffectsForUpgrade,
-  buildUpgradedCardDefinition,
-  getCardUpgrade,
-} from "./card-upgrades";
+import { buildUpgradedCardDefinition, getCardUpgrade } from "./card-upgrades";
 import { moveCardToDiscard, moveCardToExhaust } from "./deck";
-import { resolveEffects, type EffectTarget } from "./effects";
+import { getConditionalDamageBonus } from "./damage";
+import {
+  applyBlockToTarget,
+  resolveEffects,
+  type EffectTarget,
+} from "./effects";
 import type { RNG } from "./rng";
 import {
   getArchivistCardCostModifier,
@@ -173,6 +175,42 @@ function targetingToEffectTarget(
   }
 }
 
+/** Snapshot the attack before any of its own effects draw or recover cards. */
+export function getCardPlayDetails(
+  state: CombatState,
+  definition: CardDefinition,
+  upgraded: boolean,
+  useInked: boolean,
+  attackBonus: number,
+  branch: CardUpgradeBranch = "A"
+) {
+  const inked = useInked ? definition.inkedVariant : null;
+  const inkCost = definition.inkCost + (inked?.inkMarkCost ?? 0);
+  let effects = inked?.effects ?? definition.effects;
+  if (upgraded) {
+    effects = inked
+      ? buildUpgradedCardDefinition(definition, branch).inkedVariant!.effects
+      : getCardUpgrade(definition, branch).effects;
+  }
+  if (definition.type === "ATTACK") {
+    effects = effects.map((effect) => {
+      if (effect.type !== "DAMAGE") return effect;
+      const extra =
+        Math.max(0, attackBonus) +
+        getConditionalDamageBonus(state, effect.damageBonus);
+      return extra ? { ...effect, value: effect.value + extra } : effect;
+    });
+  }
+  return {
+    effects: amplifyEffectsForInkRelic(state, effects, {
+      amplifyAll: inkCost > 0,
+    }),
+    inkCost,
+    isUsingInkedVariant: !!inked,
+    effectiveTargeting: inked?.targeting ?? definition.targeting,
+  };
+}
+
 export function playCard(
   state: CombatState,
   instanceId: string,
@@ -197,26 +235,15 @@ export function playCard(
     instanceId,
     cardInst.upgraded
   );
-  const selectedUpgrade = effectiveUpgraded
-    ? getCardUpgrade(effectiveDefinition, cardInst.upgradeBranch ?? "A")
-    : null;
-
-  const isUsingInkedVariant = Boolean(
-    useInked && effectiveDefinition.inkedVariant
-  );
-  const effectiveTargeting = isUsingInkedVariant
-    ? (effectiveDefinition.inkedVariant?.targeting ??
-      effectiveDefinition.targeting)
-    : effectiveDefinition.targeting;
-  let effects = isUsingInkedVariant
-    ? effectiveDefinition.inkedVariant!.effects
-    : effectiveDefinition.effects;
-  const inkCost = isUsingInkedVariant
-    ? effectiveDefinition.inkCost +
-      effectiveDefinition.inkedVariant!.inkMarkCost
-    : effectiveDefinition.inkCost;
-
-  // Apply upgrade: use card-specific upgrade if defined, else generic boost
+  const { effects, inkCost, isUsingInkedVariant, effectiveTargeting } =
+    getCardPlayDetails(
+      state,
+      effectiveDefinition,
+      effectiveUpgraded,
+      useInked,
+      metaBonuses?.attackBonus ?? 0,
+      cardInst.upgradeBranch ?? "A"
+    );
   let energyCost = getEffectiveCardEnergyCost(
     state,
     effectiveDefinition,
@@ -224,34 +251,6 @@ export function playCard(
     effectiveUpgraded,
     cardInst.upgradeBranch ?? "A"
   );
-  if (effectiveUpgraded) {
-    if (isUsingInkedVariant) {
-      // Preview and resolution use exactly the same branch/Ink composition.
-      effects = buildUpgradedCardDefinition(
-        effectiveDefinition,
-        cardInst.upgradeBranch ?? "A"
-      ).inkedVariant!.effects;
-    } else if (selectedUpgrade) {
-      effects = selectedUpgrade.effects;
-    } else {
-      effects = boostEffectsForUpgrade(effects);
-    }
-  }
-  const attackBonus =
-    effectiveDefinition.type === "ATTACK"
-      ? Math.max(0, metaBonuses?.attackBonus ?? 0)
-      : 0;
-  if (attackBonus > 0) {
-    effects = effects.map((effect) =>
-      effect.type === "DAMAGE"
-        ? { ...effect, value: effect.value + attackBonus }
-        : effect
-    );
-  }
-
-  effects = amplifyEffectsForInkRelic(state, effects, {
-    amplifyAll: inkCost > 0,
-  });
 
   energyCost += state.playerDisruption?.extraCardCost ?? 0;
   energyCost += getArchivistCardCostModifier(state, instanceId);
@@ -286,6 +285,19 @@ export function playCard(
     },
   };
 
+  if (isUsingInkedVariant && current.openingTrait === "SCRIBE_INK") {
+    const before = current;
+    const block = getScribeOpeningBlock(current);
+    current = applyScribeOpening(current);
+    if (block > 0) {
+      current = collectCombatFeedback(
+        before,
+        applyBlockToTarget(current, "player", block, 0, "player"),
+        "player"
+      );
+    }
+  }
+
   if (def.type === "ATTACK") {
     current = registerChapterGuardianAttackCardPlayed(current);
     current = registerBabaYagaAttackCardPlayed(current);
@@ -297,8 +309,18 @@ export function playCard(
   }
 
   // Presentation cues are emitted only after a play is accepted and paid.
-  if (isUsingInkedVariant || inkCost > 0 || effectiveDefinition.type !== "ATTACK") {
-    current = appendCombatFeedback(current, [{ kind: isUsingInkedVariant || inkCost > 0 ? "ink" : "skill", target: targetId ?? "player", source: "player" }]);
+  if (
+    isUsingInkedVariant ||
+    inkCost > 0 ||
+    effectiveDefinition.type !== "ATTACK"
+  ) {
+    current = appendCombatFeedback(current, [
+      {
+        kind: isUsingInkedVariant || inkCost > 0 ? "ink" : "skill",
+        target: targetId ?? "player",
+        source: "player",
+      },
+    ]);
   }
   // Resolve effects
   const target = targetingToEffectTarget(effectiveTargeting, targetId);

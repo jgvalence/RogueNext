@@ -9,8 +9,17 @@ import type {
 import type { CardDefinition } from "../schemas/cards";
 import type { ComputedMetaBonuses } from "../schemas/meta";
 import { GAME_CONSTANTS } from "../constants";
+import {
+  commitFinalBossChallenge,
+  initializeFinalBossChallenge,
+  resolveFinalBossChallenge,
+} from "./final-boss";
 import { drawCards, discardHand, shuffleDeck } from "./deck";
-import { executeAlliesTurn, executeEnemiesTurn } from "./enemies";
+import {
+  executeAlliesTurn,
+  executeEnemiesTurn,
+  staggerOpeningAttacks,
+} from "./enemies";
 import { applyMetaBonusesToCombat } from "./meta";
 import { applyRelicsOnTurnStart, applyRelicsOnTurnEnd } from "./relics";
 import {
@@ -140,7 +149,7 @@ function mergeDisruptions(
 function getEliteEscortChance(difficultyLevel: number): number {
   if (difficultyLevel >= 5) return 0.85;
   if (difficultyLevel >= 4) return 0.55;
-  if (difficultyLevel >= 3) return 0.3;
+  if (difficultyLevel >= 3) return 0.45;
   return 0;
 }
 
@@ -196,9 +205,21 @@ export function initCombat(
   const bonuses = metaBonuses ?? runState.metaBonuses;
   const difficultyLevel = runState.selectedDifficultyLevel ?? 0;
   const difficultyMods = getDifficultyModifiers(difficultyLevel);
+  const isInfinite = isInfiniteRunConditionId(runState.selectedRunConditionId);
+  const isCampaignFinale =
+    !isInfinite &&
+    runState.floor === GAME_CONSTANTS.MAX_FLOORS &&
+    runState.map.length > 0 &&
+    runState.currentRoom === runState.map.length - 1 &&
+    enemyIds.some((id) => enemyDefs.get(id)?.isBoss);
+  // Only the boss gets extra HP. Damage scaling is shared by the encounter,
+  // including summoned enemies, and is also used for intent previews.
+  const finaleMultiplier = isCampaignFinale
+    ? difficultyMods.finaleMultiplier
+    : 1;
   const postFloorEscalation = getPostFloorCapEscalation(
     runState.floor,
-    isInfiniteRunConditionId(runState.selectedRunConditionId)
+    isInfinite
   );
   const diff0Ramp = getDifficultyFloorRamp(difficultyLevel, runState.floor);
   const floorEnemyHpMultiplier =
@@ -207,6 +228,7 @@ export function initCombat(
     postFloorEscalation.enemyHpMultiplier *
     diff0Ramp.enemyHpMultiplier;
   const enemyDamageScale =
+    finaleMultiplier *
     (1 + (runState.floor - 1) * 0.18) *
     difficultyMods.enemyDamageMultiplier *
     postFloorEscalation.enemyDamageMultiplier *
@@ -230,7 +252,7 @@ export function initCombat(
   ].slice(0, 4);
 
   // Create enemy instances
-  const enemies: EnemyState[] = encounterEnemyIds.map((id) => {
+  const spawnedEnemies: EnemyState[] = encounterEnemyIds.map((id) => {
     const def = enemyDefs.get(id);
     if (!def) throw new Error(`Unknown enemy definition: ${id}`);
     const spawnedCount = enemySpawnCountByDef[id] ?? 0;
@@ -240,7 +262,9 @@ export function initCombat(
     const initialIntentIndex = spawnedCount % abilityCount;
     const scaledHp = Math.max(
       1,
-      Math.round(def.maxHp * floorEnemyHpMultiplier)
+      Math.round(
+        def.maxHp * floorEnemyHpMultiplier * (def.isBoss ? finaleMultiplier : 1)
+      )
     );
     const startingBlock = getEnemyStartingBlock(
       difficultyLevel,
@@ -265,6 +289,11 @@ export function initCombat(
       intentIndex: initialIntentIndex,
     };
   });
+
+  const enemies =
+    difficultyLevel >= 3 && !isInfinite
+      ? staggerOpeningAttacks(spawnedEnemies, enemyDefs)
+      : spawnedEnemies;
 
   // Create allied instances from run recruits (capped by unlocked slots)
   const maxAllies = Math.min(
@@ -304,6 +333,12 @@ export function initCombat(
   const combat: CombatState = {
     floor: runState.floor,
     difficultyLevel,
+    openingTrait:
+      runState.characterId === "scribe"
+        ? "SCRIBE_INK"
+        : runState.characterId === "griot"
+          ? "GRIOT_REFRAIN"
+          : undefined,
     enemyDamageScale,
     feedback: { sequence: 0, events: [] },
     turnNumber: 1,
@@ -423,7 +458,10 @@ export function initCombat(
     "SYSTEM",
     "COMBAT_INIT_OPENING_HAND"
   );
-  return initializeArchivistCombat(combatWithOpeningDraw);
+  const ready = initializeArchivistCombat(combatWithOpeningDraw);
+  return difficultyLevel >= 3 && isCampaignFinale
+    ? initializeFinalBossChallenge(ready, enemyDefs)
+    : ready;
 }
 
 /**
@@ -436,7 +474,11 @@ export function startPlayerTurn(
 ): CombatState {
   const regenAmount = Math.max(0, state.player.regenPerTurn);
   let current: CombatState = {
-    ...state,
+    ...resolveFinalBossChallenge(state),
+    openingTrait:
+      state.openingTrait === "GRIOT_REFRAIN_ACTIVE"
+        ? undefined
+        : state.openingTrait,
     phase: "PLAYER_TURN",
     turnNumber: state.turnNumber + 1,
     inkPowerUsedThisTurn: false,
@@ -471,6 +513,12 @@ export function startPlayerTurn(
     ...current,
     hand: [...current.hand, ...returnedToHand],
     discardPile: [...current.discardPile, ...returnedToDiscard],
+    relicFlags: {
+      ...current.relicFlags,
+      turn_archive_recovered:
+        returnedToHand.length > 0 ||
+        !!current.relicFlags?.turn_archive_recovered,
+    },
     archivedCards: [],
     player: {
       ...current.player,
@@ -535,7 +583,10 @@ export function endPlayerTurn(
   state: CombatState,
   relicIds: string[] = []
 ): CombatState {
-  const afterRelics = applyRelicsOnTurnEnd(state, relicIds);
+  const afterRelics = applyRelicsOnTurnEnd(
+    commitFinalBossChallenge(state),
+    relicIds
+  );
   const afterGuardian = finalizeChapterGuardianPlayerTurn(afterRelics);
   const afterDiscard = discardHand(afterGuardian);
   const afterHydra = finalizeHydraPlayerTurn(afterDiscard);

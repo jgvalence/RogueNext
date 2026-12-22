@@ -1,0 +1,6864 @@
+{
+  "source": "docs/passe-nuit-2026-12-22/bal04-trace-draw-d5max-bilan1812-0a3.json",
+  "index": 0,
+  "seed": "bilan-1812-0",
+  "variants": {
+    "base": {
+      "outcome": {
+        "won": false,
+        "turns": 7,
+        "endHp": 0,
+        "bossHpLeft": 80,
+        "bossMaxHp": 320,
+        "counter": {
+          "guard": 25,
+          "bonusAtPass": 0
+        }
+      },
+      "trace": [
+        {
+          "turn": 1,
+          "start": {
+            "hp": 113,
+            "maxHp": 113,
+            "block": 8,
+            "energy": 4,
+            "ink": 4,
+            "drawPile": 32,
+            "discard": 0,
+            "archived": 0,
+            "drawnThisTurn": 0,
+            "hand": [
+              {
+                "id": "obsidian_ward",
+                "type": "ATTACK",
+                "cost": 2,
+                "playable": true,
+                "bonus": "0/6"
+              },
+              {
+                "id": "temple_archive",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "annotated_thesis",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "fur_binding",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "defend",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "bestiary_normal_snow_maiden",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "ink_surge",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              }
+            ],
+            "powers": ["VISION"],
+            "enemies": [
+              {
+                "id": "koschei_deathless",
+                "hp": 320,
+                "maxHp": 320,
+                "block": 6,
+                "strength": 0,
+                "vulnerable": 1,
+                "intent": "Deathless Blow"
+              },
+              {
+                "id": "koschei_bone_chest",
+                "hp": 14,
+                "maxHp": 14,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 1,
+                "intent": "Locked Lid"
+              }
+            ],
+            "incoming": {
+              "total": 50,
+              "hpLoss": 42
+            },
+            "challenge": {
+              "signature": "Bone Chain",
+              "response": "ATTACK",
+              "counterGuard": 0,
+              "counterDamage": 0,
+              "prevented": true,
+              "strengthIfFailed": 8
+            }
+          },
+          "chains": [
+            {
+              "payoff": "obsidian_ward",
+              "gain": 6,
+              "energyCost": 3,
+              "inkCost": 0,
+              "affordable": true,
+              "setup": "card:temple_archive"
+            },
+            {
+              "payoff": "obsidian_ward",
+              "gain": 2,
+              "energyCost": 3,
+              "inkCost": 0,
+              "affordable": true,
+              "setup": "card:annotated_thesis"
+            },
+            {
+              "payoff": "obsidian_ward",
+              "gain": 2,
+              "energyCost": 3,
+              "inkCost": 0,
+              "affordable": false,
+              "setup": "card:bestiary_normal_snow_maiden"
+            },
+            {
+              "payoff": "obsidian_ward",
+              "gain": 2,
+              "energyCost": 3,
+              "inkCost": -2,
+              "affordable": true,
+              "setup": "card:ink_surge"
+            },
+            {
+              "payoff": "obsidian_ward",
+              "gain": 4,
+              "energyCost": 2,
+              "inkCost": 2,
+              "affordable": true,
+              "setup": "power:VISION"
+            }
+          ],
+          "actions": [
+            {
+              "kind": "item",
+              "id": "potion_strength",
+              "energy": [0, 0],
+              "ink": [0, 0],
+              "bossHp": [0, 0],
+              "bossBlock": [0, 0],
+              "playerBlock": [0, 0]
+            },
+            {
+              "kind": "item",
+              "id": "potion_focus",
+              "energy": [0, 0],
+              "ink": [0, 0],
+              "bossHp": [0, 0],
+              "bossBlock": [0, 0],
+              "playerBlock": [0, 0]
+            },
+            {
+              "kind": "item",
+              "id": "potion_ink",
+              "energy": [0, 0],
+              "ink": [0, 0],
+              "bossHp": [0, 0],
+              "bossBlock": [0, 0],
+              "playerBlock": [0, 0]
+            },
+            {
+              "kind": "card",
+              "id": "obsidian_ward",
+              "inked": true,
+              "target": null,
+              "payoffBonus": 0,
+              "payoffMax": 6,
+              "missedChain": "card:temple_archive (+6)",
+              "energy": [4, 2],
+              "ink": [6, 3],
+              "bossHp": [320, 298],
+              "bossBlock": [6, 0],
+              "playerBlock": [8, 17]
+            },
+            {
+              "kind": "card",
+              "id": "fur_binding",
+              "inked": true,
+              "target": null,
+              "energy": [2, 1],
+              "ink": [3, 1],
+              "bossHp": [298, 298],
+              "bossBlock": [0, 0],
+              "playerBlock": [17, 36]
+            },
+            {
+              "kind": "card",
+              "id": "annotated_thesis",
+              "target": null,
+              "energy": [1, 0],
+              "ink": [1, 1],
+              "bossHp": [298, 298],
+              "bossBlock": [0, 0],
+              "playerBlock": [36, 45]
+            }
+          ],
+          "bossDamageThisTurn": 22,
+          "end": {
+            "hp": 113,
+            "maxHp": 113,
+            "block": 45,
+            "energy": 0,
+            "ink": 1,
+            "drawPile": 30,
+            "discard": 3,
+            "archived": 1,
+            "drawnThisTurn": 2,
+            "hand": [
+              {
+                "id": "temple_archive",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "bestiary_normal_snow_maiden+",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "ink_surge",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "temple_archive",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "baobab_shield",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              }
+            ],
+            "powers": [],
+            "enemies": [
+              {
+                "id": "koschei_deathless",
+                "hp": 298,
+                "maxHp": 320,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 1,
+                "intent": "Deathless Blow"
+              },
+              {
+                "id": "koschei_black_egg",
+                "hp": 10,
+                "maxHp": 10,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 0,
+                "intent": "Shell Pulse"
+              }
+            ],
+            "incoming": {
+              "total": 61,
+              "hpLoss": 16
+            },
+            "challenge": {
+              "signature": "Bone Chain",
+              "response": "ATTACK",
+              "counterGuard": 22,
+              "counterDamage": 0,
+              "prevented": false,
+              "strengthIfFailed": 8
+            }
+          },
+          "challengeAtPass": {
+            "signature": "Bone Chain",
+            "response": "ATTACK",
+            "counterGuard": 22,
+            "counterDamage": 0,
+            "prevented": false,
+            "strengthIfFailed": 8
+          },
+          "hpAfterEnemy": 103
+        },
+        {
+          "turn": 2,
+          "start": {
+            "hp": 103,
+            "maxHp": 113,
+            "block": 0,
+            "energy": 3,
+            "ink": 1,
+            "drawPile": 23,
+            "discard": 8,
+            "archived": 0,
+            "drawnThisTurn": 0,
+            "hand": [
+              {
+                "id": "defend+",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "wild_gale",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "thorn_slash",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "temple_archive",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "valkyries_dive+",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "oral_history",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": true,
+                "bonus": "0/6"
+              },
+              {
+                "id": "defend",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "catalogue+",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              }
+            ],
+            "powers": [],
+            "enemies": [
+              {
+                "id": "koschei_deathless",
+                "hp": 295,
+                "maxHp": 320,
+                "block": 25,
+                "strength": 8,
+                "vulnerable": 1,
+                "intent": "Bone Chain"
+              },
+              {
+                "id": "koschei_black_egg",
+                "hp": 6,
+                "maxHp": 10,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 0,
+                "intent": "Veiled Core"
+              }
+            ],
+            "incoming": {
+              "total": 65,
+              "hpLoss": 65
+            },
+            "challenge": {
+              "signature": "Bone Chain",
+              "response": "ATTACK",
+              "counterGuard": 25,
+              "counterDamage": 25,
+              "prevented": false,
+              "strengthIfFailed": 8
+            }
+          },
+          "chains": [
+            {
+              "payoff": "oral_history",
+              "gain": 2,
+              "energyCost": 2,
+              "inkCost": 0,
+              "affordable": true,
+              "setup": "card:wild_gale"
+            },
+            {
+              "payoff": "oral_history",
+              "gain": 6,
+              "energyCost": 2,
+              "inkCost": 0,
+              "affordable": true,
+              "setup": "card:temple_archive"
+            },
+            {
+              "payoff": "oral_history",
+              "gain": 2,
+              "energyCost": 2,
+              "inkCost": 0,
+              "affordable": true,
+              "setup": "card:valkyries_dive"
+            },
+            {
+              "payoff": "oral_history",
+              "gain": 6,
+              "energyCost": 2,
+              "inkCost": -2,
+              "affordable": true,
+              "setup": "card:catalogue"
+            }
+          ],
+          "actions": [
+            {
+              "kind": "card",
+              "id": "valkyries_dive+",
+              "target": "koschei_deathless",
+              "energy": [3, 2],
+              "ink": [1, 1],
+              "bossHp": [295, 287],
+              "bossBlock": [25, 0],
+              "playerBlock": [0, 0]
+            },
+            {
+              "kind": "card",
+              "id": "thorn_slash",
+              "target": "koschei_deathless",
+              "energy": [2, 1],
+              "ink": [1, 1],
+              "bossHp": [287, 269],
+              "bossBlock": [0, 0],
+              "playerBlock": [0, 0]
+            },
+            {
+              "kind": "card",
+              "id": "defend+",
+              "target": null,
+              "energy": [1, 0],
+              "ink": [1, 1],
+              "bossHp": [269, 269],
+              "bossBlock": [0, 0],
+              "playerBlock": [0, 12]
+            }
+          ],
+          "bossDamageThisTurn": 26,
+          "end": {
+            "hp": 105,
+            "maxHp": 113,
+            "block": 12,
+            "energy": 0,
+            "ink": 1,
+            "drawPile": 22,
+            "discard": 10,
+            "archived": 0,
+            "drawnThisTurn": 1,
+            "hand": [
+              {
+                "id": "wild_gale",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "temple_archive",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "oral_history",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": false,
+                "bonus": "2/6"
+              },
+              {
+                "id": "defend",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "catalogue+",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "solar_hymn",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "baobab_shield",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              }
+            ],
+            "powers": [],
+            "enemies": [
+              {
+                "id": "koschei_deathless",
+                "hp": 269,
+                "maxHp": 320,
+                "block": 0,
+                "strength": 8,
+                "vulnerable": 1,
+                "intent": "Bone Chain"
+              },
+              {
+                "id": "koschei_black_egg",
+                "hp": 6,
+                "maxHp": 10,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 0,
+                "intent": "Veiled Core"
+              }
+            ],
+            "incoming": {
+              "total": 40,
+              "hpLoss": 28
+            },
+            "challenge": {
+              "signature": "Bone Chain",
+              "response": "ATTACK",
+              "counterGuard": 25,
+              "counterDamage": 0,
+              "prevented": false,
+              "strengthIfFailed": 8
+            }
+          },
+          "challengeAtPass": {
+            "signature": "Bone Chain",
+            "response": "ATTACK",
+            "counterGuard": 25,
+            "counterDamage": 0,
+            "prevented": false,
+            "strengthIfFailed": 8
+          },
+          "hpAfterEnemy": 86
+        },
+        {
+          "turn": 3,
+          "start": {
+            "hp": 86,
+            "maxHp": 113,
+            "block": 0,
+            "energy": 3,
+            "ink": 1,
+            "drawPile": 15,
+            "discard": 17,
+            "archived": 0,
+            "drawnThisTurn": 0,
+            "hand": [
+              {
+                "id": "marque_page+",
+                "type": "SKILL",
+                "cost": 0,
+                "playable": true
+              },
+              {
+                "id": "anansis_web",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "matryoshka_lore",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "wild_gale",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "bestiary_normal_cultist_scribe",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "strike",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "chuchotement+",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              }
+            ],
+            "powers": [],
+            "enemies": [
+              {
+                "id": "koschei_deathless",
+                "hp": 260,
+                "maxHp": 320,
+                "block": 0,
+                "strength": 8,
+                "vulnerable": 1,
+                "intent": "Deathless Blow"
+              },
+              {
+                "id": "koschei_black_egg",
+                "hp": 2,
+                "maxHp": 10,
+                "block": 5,
+                "strength": 0,
+                "vulnerable": 0,
+                "intent": "Shell Pulse"
+              }
+            ],
+            "incoming": {
+              "total": 0,
+              "hpLoss": 0
+            },
+            "challenge": null
+          },
+          "chains": [],
+          "actions": [
+            {
+              "kind": "card",
+              "id": "strike",
+              "target": "koschei_deathless",
+              "energy": [3, 1],
+              "ink": [1, 1],
+              "bossHp": [260, 241],
+              "bossBlock": [0, 0],
+              "playerBlock": [0, 0]
+            },
+            {
+              "kind": "card",
+              "id": "marque_page+",
+              "target": null,
+              "energy": [1, 0],
+              "ink": [1, 3],
+              "bossHp": [241, 241],
+              "bossBlock": [0, 0],
+              "playerBlock": [0, 0]
+            },
+            {
+              "kind": "power",
+              "id": "INDEX",
+              "energy": [0, 0],
+              "ink": [3, 1],
+              "bossHp": [241, 241],
+              "bossBlock": [0, 0],
+              "playerBlock": [0, 0]
+            }
+          ],
+          "bossDamageThisTurn": 19,
+          "end": {
+            "hp": 86,
+            "maxHp": 113,
+            "block": 0,
+            "energy": 0,
+            "ink": 1,
+            "drawPile": 13,
+            "discard": 17,
+            "archived": 0,
+            "drawnThisTurn": 2,
+            "hand": [
+              {
+                "id": "anansis_web",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "matryoshka_lore",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "wild_gale",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "bestiary_normal_cultist_scribe",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "chuchotement+",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "obsidian_ward",
+                "type": "ATTACK",
+                "cost": 2,
+                "playable": false,
+                "bonus": "4/6"
+              },
+              {
+                "id": "strike",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "bestiary_normal_snow_maiden+",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              }
+            ],
+            "powers": [],
+            "enemies": [
+              {
+                "id": "koschei_deathless",
+                "hp": 241,
+                "maxHp": 320,
+                "block": 0,
+                "strength": 8,
+                "vulnerable": 1,
+                "intent": "Deathless Blow"
+              },
+              {
+                "id": "koschei_black_egg",
+                "hp": 2,
+                "maxHp": 10,
+                "block": 5,
+                "strength": 0,
+                "vulnerable": 0,
+                "intent": "Shell Pulse"
+              }
+            ],
+            "incoming": {
+              "total": 0,
+              "hpLoss": 0
+            },
+            "challenge": null
+          },
+          "challengeAtPass": null,
+          "hpAfterEnemy": 87
+        },
+        {
+          "turn": 4,
+          "start": {
+            "hp": 87,
+            "maxHp": 113,
+            "block": 0,
+            "energy": 3,
+            "ink": 1,
+            "drawPile": 6,
+            "discard": 25,
+            "archived": 0,
+            "drawnThisTurn": 0,
+            "hand": [
+              {
+                "id": "madness_spike",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "ink_surge",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "book_of_the_dead",
+                "type": "SKILL",
+                "cost": 0,
+                "playable": false
+              },
+              {
+                "id": "temple_archive",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "strike",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "matryoshka_lore",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "oral_history",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": true,
+                "bonus": "0/6"
+              }
+            ],
+            "powers": [],
+            "enemies": [
+              {
+                "id": "koschei_deathless",
+                "hp": 233,
+                "maxHp": 320,
+                "block": 0,
+                "strength": 8,
+                "vulnerable": 1,
+                "intent": "Ally Reckoning"
+              },
+              {
+                "id": "koschei_hidden_needle",
+                "hp": 7,
+                "maxHp": 7,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 0,
+                "intent": "Soul Prick"
+              }
+            ],
+            "incoming": {
+              "total": 44,
+              "hpLoss": 44
+            },
+            "challenge": null
+          },
+          "chains": [
+            {
+              "payoff": "oral_history",
+              "gain": 2,
+              "energyCost": 2,
+              "inkCost": -2,
+              "affordable": true,
+              "setup": "card:ink_surge"
+            },
+            {
+              "payoff": "oral_history",
+              "gain": 6,
+              "energyCost": 2,
+              "inkCost": 0,
+              "affordable": true,
+              "setup": "card:temple_archive"
+            }
+          ],
+          "actions": [
+            {
+              "kind": "card",
+              "id": "oral_history",
+              "target": null,
+              "payoffBonus": 0,
+              "payoffMax": 6,
+              "missedChain": "card:ink_surge (+2)",
+              "energy": [3, 2],
+              "ink": [1, 1],
+              "bossHp": [233, 218],
+              "bossBlock": [0, 0],
+              "playerBlock": [0, 0]
+            },
+            {
+              "kind": "card",
+              "id": "madness_spike",
+              "target": "koschei_deathless",
+              "energy": [2, 1],
+              "ink": [1, 2],
+              "bossHp": [218, 203],
+              "bossBlock": [0, 0],
+              "playerBlock": [0, 0]
+            },
+            {
+              "kind": "card",
+              "id": "strike",
+              "target": "koschei_deathless",
+              "energy": [1, 0],
+              "ink": [2, 2],
+              "bossHp": [203, 184],
+              "bossBlock": [0, 0],
+              "playerBlock": [0, 0]
+            },
+            {
+              "kind": "card",
+              "id": "book_of_the_dead",
+              "target": null,
+              "energy": [0, 0],
+              "ink": [2, 0],
+              "bossHp": [184, 184],
+              "bossBlock": [0, 0],
+              "playerBlock": [0, 0]
+            }
+          ],
+          "bossDamageThisTurn": 49,
+          "end": {
+            "hp": 87,
+            "maxHp": 113,
+            "block": 0,
+            "energy": 0,
+            "ink": 0,
+            "drawPile": 4,
+            "discard": 28,
+            "archived": 0,
+            "drawnThisTurn": 2,
+            "hand": [
+              {
+                "id": "ink_surge",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "temple_archive",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "matryoshka_lore",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "strike",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "selkie_song",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              }
+            ],
+            "powers": [],
+            "enemies": [
+              {
+                "id": "koschei_deathless",
+                "hp": 184,
+                "maxHp": 320,
+                "block": 0,
+                "strength": 8,
+                "vulnerable": 5,
+                "intent": "Ally Reckoning"
+              }
+            ],
+            "incoming": {
+              "total": 35,
+              "hpLoss": 35
+            },
+            "challenge": null
+          },
+          "challengeAtPass": null,
+          "hpAfterEnemy": 58
+        },
+        {
+          "turn": 5,
+          "start": {
+            "hp": 58,
+            "maxHp": 113,
+            "block": 0,
+            "energy": 3,
+            "ink": 0,
+            "drawPile": 30,
+            "discard": 0,
+            "archived": 0,
+            "drawnThisTurn": 0,
+            "hand": [
+              {
+                "id": "wild_gale",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "quetzal_shield",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "strike",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "forbidden_whisper",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "temple_archive",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "strike",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "temple_archive",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              }
+            ],
+            "powers": [],
+            "enemies": [
+              {
+                "id": "koschei_deathless",
+                "hp": 172,
+                "maxHp": 320,
+                "block": 0,
+                "strength": 8,
+                "vulnerable": 5,
+                "intent": "Immortal Ward"
+              }
+            ],
+            "incoming": {
+              "total": 0,
+              "hpLoss": 0
+            },
+            "challenge": null
+          },
+          "chains": [],
+          "actions": [
+            {
+              "kind": "card",
+              "id": "strike",
+              "target": "koschei_deathless",
+              "energy": [3, 2],
+              "ink": [0, 0],
+              "bossHp": [172, 156],
+              "bossBlock": [0, 0],
+              "playerBlock": [0, 0]
+            },
+            {
+              "kind": "card",
+              "id": "strike",
+              "target": "koschei_deathless",
+              "energy": [2, 1],
+              "ink": [0, 0],
+              "bossHp": [156, 140],
+              "bossBlock": [0, 0],
+              "playerBlock": [0, 0]
+            },
+            {
+              "kind": "card",
+              "id": "forbidden_whisper",
+              "target": "koschei_deathless",
+              "energy": [1, 0],
+              "ink": [0, 0],
+              "bossHp": [140, 128],
+              "bossBlock": [0, 0],
+              "playerBlock": [0, 0]
+            }
+          ],
+          "bossDamageThisTurn": 44,
+          "end": {
+            "hp": 58,
+            "maxHp": 113,
+            "block": 0,
+            "energy": 0,
+            "ink": 0,
+            "drawPile": 30,
+            "discard": 4,
+            "archived": 0,
+            "drawnThisTurn": 0,
+            "hand": [
+              {
+                "id": "wild_gale",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "quetzal_shield",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "temple_archive",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "temple_archive",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              }
+            ],
+            "powers": [],
+            "enemies": [
+              {
+                "id": "koschei_deathless",
+                "hp": 128,
+                "maxHp": 320,
+                "block": 0,
+                "strength": 8,
+                "vulnerable": 9,
+                "intent": "Immortal Ward"
+              }
+            ],
+            "incoming": {
+              "total": 0,
+              "hpLoss": 0
+            },
+            "challenge": null
+          },
+          "challengeAtPass": null,
+          "hpAfterEnemy": 59
+        },
+        {
+          "turn": 6,
+          "start": {
+            "hp": 59,
+            "maxHp": 113,
+            "block": 0,
+            "energy": 3,
+            "ink": 0,
+            "drawPile": 23,
+            "discard": 8,
+            "archived": 0,
+            "drawnThisTurn": 0,
+            "hand": [
+              {
+                "id": "oral_history",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": true,
+                "bonus": "0/6"
+              },
+              {
+                "id": "baobab_shield",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "oral_history",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": true,
+                "bonus": "0/6"
+              },
+              {
+                "id": "matryoshka_lore",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "strike",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "thorn_slash",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "defend",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              }
+            ],
+            "powers": [],
+            "enemies": [
+              {
+                "id": "koschei_deathless",
+                "hp": 123,
+                "maxHp": 320,
+                "block": 16,
+                "strength": 8,
+                "vulnerable": 9,
+                "intent": "Deathless Blow",
+                "intentHidden": true
+              },
+              {
+                "id": "koschei_herald",
+                "hp": 76,
+                "maxHp": 76,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 0,
+                "intent": "Bone Lance"
+              }
+            ],
+            "incoming": {
+              "total": 99,
+              "hpLoss": 99
+            },
+            "challenge": null
+          },
+          "chains": [
+            {
+              "payoff": "oral_history",
+              "gain": 2,
+              "energyCost": 3,
+              "inkCost": 0,
+              "affordable": false,
+              "setup": "card:oral_history"
+            },
+            {
+              "payoff": "oral_history",
+              "gain": 2,
+              "energyCost": 3,
+              "inkCost": 0,
+              "affordable": false,
+              "setup": "card:oral_history"
+            },
+            {
+              "payoff": "oral_history",
+              "gain": 4,
+              "energyCost": 3,
+              "inkCost": -1,
+              "affordable": false,
+              "setup": "card:matryoshka_lore"
+            }
+          ],
+          "actions": [
+            {
+              "kind": "card",
+              "id": "baobab_shield",
+              "target": null,
+              "energy": [3, 1],
+              "ink": [0, 0],
+              "bossHp": [123, 123],
+              "bossBlock": [16, 16],
+              "playerBlock": [0, 18]
+            }
+          ],
+          "bossDamageThisTurn": 0,
+          "end": {
+            "hp": 61,
+            "maxHp": 113,
+            "block": 18,
+            "energy": 1,
+            "ink": 0,
+            "drawPile": 23,
+            "discard": 9,
+            "archived": 0,
+            "drawnThisTurn": 0,
+            "hand": [
+              {
+                "id": "oral_history",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": false,
+                "bonus": "0/6"
+              },
+              {
+                "id": "oral_history",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": false,
+                "bonus": "0/6"
+              },
+              {
+                "id": "matryoshka_lore",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "strike",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "thorn_slash",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "defend",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              }
+            ],
+            "powers": [],
+            "enemies": [
+              {
+                "id": "koschei_deathless",
+                "hp": 123,
+                "maxHp": 320,
+                "block": 16,
+                "strength": 8,
+                "vulnerable": 9,
+                "intent": "Deathless Blow",
+                "intentHidden": true
+              },
+              {
+                "id": "koschei_herald",
+                "hp": 76,
+                "maxHp": 76,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 0,
+                "intent": "Bone Lance"
+              }
+            ],
+            "incoming": {
+              "total": 99,
+              "hpLoss": 81
+            },
+            "challenge": null
+          },
+          "challengeAtPass": null,
+          "hpAfterEnemy": 2
+        },
+        {
+          "turn": 7,
+          "start": {
+            "hp": 2,
+            "maxHp": 113,
+            "block": 0,
+            "energy": 3,
+            "ink": 0,
+            "drawPile": 16,
+            "discard": 15,
+            "archived": 0,
+            "drawnThisTurn": 0,
+            "hand": [
+              {
+                "id": "ink_surge",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "solar_hymn",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "bestiary_normal_snow_maiden+",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "selkie_song",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "temple_archive",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "strike",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "chuchotement+",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              }
+            ],
+            "powers": [],
+            "enemies": [
+              {
+                "id": "koschei_deathless",
+                "hp": 116,
+                "maxHp": 320,
+                "block": 0,
+                "strength": 8,
+                "vulnerable": 0,
+                "intent": "Immortal Ward"
+              },
+              {
+                "id": "koschei_herald",
+                "hp": 75,
+                "maxHp": 76,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 0,
+                "intent": "Death Whisper"
+              }
+            ],
+            "incoming": {
+              "total": 34,
+              "hpLoss": 34
+            },
+            "challenge": null
+          },
+          "chains": [],
+          "actions": [
+            {
+              "kind": "card",
+              "id": "chuchotement+",
+              "target": null,
+              "energy": [3, 2],
+              "ink": [0, 0],
+              "bossHp": [116, 116],
+              "bossBlock": [0, 0],
+              "playerBlock": [0, 3]
+            },
+            {
+              "kind": "card",
+              "id": "solar_hymn",
+              "target": null,
+              "energy": [2, 1],
+              "ink": [0, 3],
+              "bossHp": [116, 116],
+              "bossBlock": [0, 0],
+              "playerBlock": [3, 3]
+            },
+            {
+              "kind": "card",
+              "id": "valkyries_dive+",
+              "inked": true,
+              "target": "koschei_deathless",
+              "energy": [1, 0],
+              "ink": [3, 0],
+              "bossHp": [116, 84],
+              "bossBlock": [0, 0],
+              "playerBlock": [3, 3]
+            }
+          ],
+          "bossDamageThisTurn": 32,
+          "end": {
+            "hp": 6,
+            "maxHp": 113,
+            "block": 3,
+            "energy": 0,
+            "ink": 0,
+            "drawPile": 13,
+            "discard": 18,
+            "archived": 0,
+            "drawnThisTurn": 3,
+            "hand": [
+              {
+                "id": "ink_surge",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "bestiary_normal_snow_maiden+",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "selkie_song+",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "temple_archive",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "strike",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "ink_surge",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "annotated_thesis",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              }
+            ],
+            "powers": [],
+            "enemies": [
+              {
+                "id": "koschei_deathless",
+                "hp": 84,
+                "maxHp": 320,
+                "block": 0,
+                "strength": 8,
+                "vulnerable": 1,
+                "intent": "Immortal Ward"
+              },
+              {
+                "id": "koschei_herald",
+                "hp": 75,
+                "maxHp": 76,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 0,
+                "intent": "Death Whisper"
+              }
+            ],
+            "incoming": {
+              "total": 25,
+              "hpLoss": 22
+            },
+            "challenge": null
+          },
+          "challengeAtPass": null,
+          "hpAfterEnemy": 0
+        }
+      ]
+    },
+    "attack": {
+      "outcome": {
+        "won": false,
+        "turns": 7,
+        "endHp": 0,
+        "bossHpLeft": 89,
+        "bossMaxHp": 320,
+        "counter": {
+          "guard": 25,
+          "bonusAtPass": 0
+        }
+      },
+      "trace": [
+        {
+          "turn": 1,
+          "start": {
+            "hp": 113,
+            "maxHp": 113,
+            "block": 8,
+            "energy": 4,
+            "ink": 4,
+            "drawPile": 32,
+            "discard": 0,
+            "archived": 0,
+            "drawnThisTurn": 0,
+            "hand": [
+              {
+                "id": "obsidian_ward",
+                "type": "ATTACK",
+                "cost": 2,
+                "playable": true,
+                "bonus": "0/6"
+              },
+              {
+                "id": "temple_archive",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "annotated_thesis",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "fur_binding",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "defend",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "bestiary_normal_snow_maiden",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "ink_surge",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              }
+            ],
+            "powers": ["VISION"],
+            "enemies": [
+              {
+                "id": "koschei_deathless",
+                "hp": 320,
+                "maxHp": 320,
+                "block": 6,
+                "strength": 0,
+                "vulnerable": 1,
+                "intent": "Deathless Blow"
+              },
+              {
+                "id": "koschei_bone_chest",
+                "hp": 14,
+                "maxHp": 14,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 1,
+                "intent": "Locked Lid"
+              }
+            ],
+            "incoming": {
+              "total": 50,
+              "hpLoss": 42
+            },
+            "challenge": {
+              "signature": "Bone Chain",
+              "response": "ATTACK",
+              "counterGuard": 0,
+              "counterDamage": 0,
+              "prevented": true,
+              "strengthIfFailed": 8
+            }
+          },
+          "chains": [
+            {
+              "payoff": "obsidian_ward",
+              "gain": 6,
+              "energyCost": 3,
+              "inkCost": 0,
+              "affordable": true,
+              "setup": "card:temple_archive"
+            },
+            {
+              "payoff": "obsidian_ward",
+              "gain": 2,
+              "energyCost": 3,
+              "inkCost": 0,
+              "affordable": true,
+              "setup": "card:annotated_thesis"
+            },
+            {
+              "payoff": "obsidian_ward",
+              "gain": 2,
+              "energyCost": 3,
+              "inkCost": 0,
+              "affordable": false,
+              "setup": "card:bestiary_normal_snow_maiden"
+            },
+            {
+              "payoff": "obsidian_ward",
+              "gain": 2,
+              "energyCost": 3,
+              "inkCost": -2,
+              "affordable": true,
+              "setup": "card:ink_surge"
+            },
+            {
+              "payoff": "obsidian_ward",
+              "gain": 4,
+              "energyCost": 2,
+              "inkCost": 2,
+              "affordable": true,
+              "setup": "power:VISION"
+            }
+          ],
+          "actions": [
+            {
+              "kind": "item",
+              "id": "potion_strength",
+              "energy": [0, 0],
+              "ink": [0, 0],
+              "bossHp": [0, 0],
+              "bossBlock": [0, 0],
+              "playerBlock": [0, 0]
+            },
+            {
+              "kind": "item",
+              "id": "potion_focus",
+              "energy": [0, 0],
+              "ink": [0, 0],
+              "bossHp": [0, 0],
+              "bossBlock": [0, 0],
+              "playerBlock": [0, 0]
+            },
+            {
+              "kind": "item",
+              "id": "potion_ink",
+              "energy": [0, 0],
+              "ink": [0, 0],
+              "bossHp": [0, 0],
+              "bossBlock": [0, 0],
+              "playerBlock": [0, 0]
+            },
+            {
+              "kind": "card",
+              "id": "obsidian_ward",
+              "inked": true,
+              "target": null,
+              "payoffBonus": 0,
+              "payoffMax": 6,
+              "missedChain": "card:temple_archive (+6)",
+              "energy": [4, 2],
+              "ink": [6, 3],
+              "bossHp": [320, 298],
+              "bossBlock": [6, 0],
+              "playerBlock": [8, 17]
+            },
+            {
+              "kind": "card",
+              "id": "fur_binding",
+              "inked": true,
+              "target": null,
+              "energy": [2, 1],
+              "ink": [3, 1],
+              "bossHp": [298, 298],
+              "bossBlock": [0, 0],
+              "playerBlock": [17, 36]
+            },
+            {
+              "kind": "card",
+              "id": "annotated_thesis",
+              "target": null,
+              "energy": [1, 0],
+              "ink": [1, 1],
+              "bossHp": [298, 298],
+              "bossBlock": [0, 0],
+              "playerBlock": [36, 45]
+            }
+          ],
+          "bossDamageThisTurn": 22,
+          "end": {
+            "hp": 113,
+            "maxHp": 113,
+            "block": 45,
+            "energy": 0,
+            "ink": 1,
+            "drawPile": 30,
+            "discard": 3,
+            "archived": 1,
+            "drawnThisTurn": 2,
+            "hand": [
+              {
+                "id": "temple_archive",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "bestiary_normal_snow_maiden+",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "ink_surge",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "temple_archive",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "baobab_shield",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              }
+            ],
+            "powers": [],
+            "enemies": [
+              {
+                "id": "koschei_deathless",
+                "hp": 298,
+                "maxHp": 320,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 1,
+                "intent": "Deathless Blow"
+              },
+              {
+                "id": "koschei_black_egg",
+                "hp": 10,
+                "maxHp": 10,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 0,
+                "intent": "Shell Pulse"
+              }
+            ],
+            "incoming": {
+              "total": 61,
+              "hpLoss": 16
+            },
+            "challenge": {
+              "signature": "Bone Chain",
+              "response": "ATTACK",
+              "counterGuard": 22,
+              "counterDamage": 0,
+              "prevented": false,
+              "strengthIfFailed": 8
+            }
+          },
+          "challengeAtPass": {
+            "signature": "Bone Chain",
+            "response": "ATTACK",
+            "counterGuard": 22,
+            "counterDamage": 0,
+            "prevented": false,
+            "strengthIfFailed": 8
+          },
+          "hpAfterEnemy": 103
+        },
+        {
+          "turn": 2,
+          "start": {
+            "hp": 103,
+            "maxHp": 113,
+            "block": 0,
+            "energy": 3,
+            "ink": 1,
+            "drawPile": 23,
+            "discard": 8,
+            "archived": 0,
+            "drawnThisTurn": 0,
+            "hand": [
+              {
+                "id": "defend+",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "wild_gale",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "thorn_slash",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "temple_archive",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "valkyries_dive+",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "oral_history",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": true,
+                "bonus": "0/6"
+              },
+              {
+                "id": "defend",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "catalogue+",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              }
+            ],
+            "powers": [],
+            "enemies": [
+              {
+                "id": "koschei_deathless",
+                "hp": 295,
+                "maxHp": 320,
+                "block": 25,
+                "strength": 8,
+                "vulnerable": 1,
+                "intent": "Bone Chain"
+              },
+              {
+                "id": "koschei_black_egg",
+                "hp": 6,
+                "maxHp": 10,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 0,
+                "intent": "Veiled Core"
+              }
+            ],
+            "incoming": {
+              "total": 65,
+              "hpLoss": 65
+            },
+            "challenge": {
+              "signature": "Bone Chain",
+              "response": "ATTACK",
+              "counterGuard": 25,
+              "counterDamage": 25,
+              "prevented": false,
+              "strengthIfFailed": 8
+            }
+          },
+          "chains": [
+            {
+              "payoff": "oral_history",
+              "gain": 2,
+              "energyCost": 2,
+              "inkCost": 0,
+              "affordable": true,
+              "setup": "card:wild_gale"
+            },
+            {
+              "payoff": "oral_history",
+              "gain": 6,
+              "energyCost": 2,
+              "inkCost": 0,
+              "affordable": true,
+              "setup": "card:temple_archive"
+            },
+            {
+              "payoff": "oral_history",
+              "gain": 2,
+              "energyCost": 2,
+              "inkCost": 0,
+              "affordable": true,
+              "setup": "card:valkyries_dive"
+            },
+            {
+              "payoff": "oral_history",
+              "gain": 6,
+              "energyCost": 2,
+              "inkCost": -2,
+              "affordable": true,
+              "setup": "card:catalogue"
+            }
+          ],
+          "actions": [
+            {
+              "kind": "card",
+              "id": "oral_history",
+              "target": null,
+              "payoffBonus": 0,
+              "payoffMax": 6,
+              "missedChain": "card:wild_gale (+2)",
+              "energy": [3, 2],
+              "ink": [1, 1],
+              "bossHp": [295, 295],
+              "bossBlock": [25, 10],
+              "playerBlock": [0, 0]
+            },
+            {
+              "kind": "card",
+              "id": "valkyries_dive+",
+              "target": "koschei_deathless",
+              "energy": [2, 1],
+              "ink": [1, 1],
+              "bossHp": [295, 272],
+              "bossBlock": [10, 0],
+              "playerBlock": [0, 0]
+            },
+            {
+              "kind": "card",
+              "id": "thorn_slash",
+              "target": "koschei_hidden_needle",
+              "energy": [1, 0],
+              "ink": [1, 1],
+              "bossHp": [272, 272],
+              "bossBlock": [0, 0],
+              "playerBlock": [0, 0]
+            },
+            {
+              "kind": "card",
+              "id": "marque_page+",
+              "target": null,
+              "energy": [0, 0],
+              "ink": [1, 3],
+              "bossHp": [272, 272],
+              "bossBlock": [0, 0],
+              "playerBlock": [0, 0]
+            },
+            {
+              "kind": "power",
+              "id": "INDEX",
+              "energy": [0, 0],
+              "ink": [3, 1],
+              "bossHp": [272, 272],
+              "bossBlock": [0, 0],
+              "playerBlock": [0, 0]
+            }
+          ],
+          "bossDamageThisTurn": 23,
+          "end": {
+            "hp": 105,
+            "maxHp": 113,
+            "block": 0,
+            "energy": 0,
+            "ink": 1,
+            "drawPile": 19,
+            "discard": 10,
+            "archived": 0,
+            "drawnThisTurn": 4,
+            "hand": [
+              {
+                "id": "defend+",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "wild_gale",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "temple_archive",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "defend",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "catalogue+",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "solar_hymn",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "anansis_web",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "matryoshka_lore",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "bestiary_normal_snow_maiden+",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              }
+            ],
+            "powers": [],
+            "enemies": [
+              {
+                "id": "koschei_deathless",
+                "hp": 272,
+                "maxHp": 320,
+                "block": 0,
+                "strength": 8,
+                "vulnerable": 3,
+                "intent": "Bone Chain"
+              }
+            ],
+            "incoming": {
+              "total": 40,
+              "hpLoss": 40
+            },
+            "challenge": {
+              "signature": "Bone Chain",
+              "response": "ATTACK",
+              "counterGuard": 25,
+              "counterDamage": 0,
+              "prevented": false,
+              "strengthIfFailed": 8
+            }
+          },
+          "challengeAtPass": {
+            "signature": "Bone Chain",
+            "response": "ATTACK",
+            "counterGuard": 25,
+            "counterDamage": 0,
+            "prevented": false,
+            "strengthIfFailed": 8
+          },
+          "hpAfterEnemy": 74
+        },
+        {
+          "turn": 3,
+          "start": {
+            "hp": 74,
+            "maxHp": 113,
+            "block": 0,
+            "energy": 3,
+            "ink": 1,
+            "drawPile": 12,
+            "discard": 19,
+            "archived": 0,
+            "drawnThisTurn": 0,
+            "hand": [
+              {
+                "id": "wild_gale",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "bestiary_normal_cultist_scribe",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "strike",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "chuchotement+",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "obsidian_ward",
+                "type": "ATTACK",
+                "cost": 2,
+                "playable": true,
+                "bonus": "0/6"
+              },
+              {
+                "id": "strike",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "madness_spike",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": true
+              }
+            ],
+            "powers": [],
+            "enemies": [
+              {
+                "id": "koschei_deathless",
+                "hp": 266,
+                "maxHp": 320,
+                "block": 0,
+                "strength": 8,
+                "vulnerable": 3,
+                "intent": "Deathless Blow",
+                "intentHidden": true
+              }
+            ],
+            "incoming": {
+              "total": 0,
+              "hpLoss": 0
+            },
+            "challenge": null
+          },
+          "chains": [
+            {
+              "payoff": "obsidian_ward",
+              "gain": 2,
+              "energyCost": 4,
+              "inkCost": 0,
+              "affordable": false,
+              "setup": "card:wild_gale"
+            },
+            {
+              "payoff": "obsidian_ward",
+              "gain": 2,
+              "energyCost": 4,
+              "inkCost": 0,
+              "affordable": false,
+              "setup": "card:chuchotement"
+            }
+          ],
+          "actions": [
+            {
+              "kind": "card",
+              "id": "obsidian_ward",
+              "target": null,
+              "payoffBonus": 0,
+              "payoffMax": 6,
+              "missedChain": null,
+              "energy": [3, 0],
+              "ink": [1, 1],
+              "bossHp": [266, 244],
+              "bossBlock": [0, 0],
+              "playerBlock": [0, 9]
+            }
+          ],
+          "bossDamageThisTurn": 22,
+          "end": {
+            "hp": 74,
+            "maxHp": 113,
+            "block": 9,
+            "energy": 0,
+            "ink": 1,
+            "drawPile": 12,
+            "discard": 20,
+            "archived": 0,
+            "drawnThisTurn": 0,
+            "hand": [
+              {
+                "id": "wild_gale",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "bestiary_normal_cultist_scribe",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "strike",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "chuchotement+",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "strike",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "madness_spike",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": false
+              }
+            ],
+            "powers": [],
+            "enemies": [
+              {
+                "id": "koschei_deathless",
+                "hp": 244,
+                "maxHp": 320,
+                "block": 0,
+                "strength": 8,
+                "vulnerable": 3,
+                "intent": "Deathless Blow",
+                "intentHidden": true
+              }
+            ],
+            "incoming": {
+              "total": 0,
+              "hpLoss": 0
+            },
+            "challenge": null
+          },
+          "challengeAtPass": null,
+          "hpAfterEnemy": 75
+        },
+        {
+          "turn": 4,
+          "start": {
+            "hp": 75,
+            "maxHp": 113,
+            "block": 0,
+            "energy": 3,
+            "ink": 0,
+            "drawPile": 5,
+            "discard": 26,
+            "archived": 0,
+            "drawnThisTurn": 0,
+            "hand": [
+              {
+                "id": "ink_surge",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "book_of_the_dead",
+                "type": "SKILL",
+                "cost": 0,
+                "playable": false
+              },
+              {
+                "id": "temple_archive",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "strike",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "matryoshka_lore",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "oral_history",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": true,
+                "bonus": "0/6"
+              },
+              {
+                "id": "strike",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": true
+              }
+            ],
+            "powers": [],
+            "enemies": [
+              {
+                "id": "koschei_deathless",
+                "hp": 233,
+                "maxHp": 320,
+                "block": 0,
+                "strength": 8,
+                "vulnerable": 0,
+                "intent": "Deathless Blow"
+              }
+            ],
+            "incoming": {
+              "total": 58,
+              "hpLoss": 58
+            },
+            "challenge": null
+          },
+          "chains": [
+            {
+              "payoff": "oral_history",
+              "gain": 2,
+              "energyCost": 2,
+              "inkCost": -2,
+              "affordable": true,
+              "setup": "card:ink_surge"
+            },
+            {
+              "payoff": "oral_history",
+              "gain": 6,
+              "energyCost": 2,
+              "inkCost": 0,
+              "affordable": true,
+              "setup": "card:temple_archive"
+            },
+            {
+              "payoff": "oral_history",
+              "gain": 4,
+              "energyCost": 2,
+              "inkCost": -1,
+              "affordable": true,
+              "setup": "card:matryoshka_lore"
+            }
+          ],
+          "actions": [
+            {
+              "kind": "card",
+              "id": "oral_history",
+              "target": null,
+              "payoffBonus": 0,
+              "payoffMax": 6,
+              "missedChain": "card:ink_surge (+2)",
+              "energy": [3, 2],
+              "ink": [0, 0],
+              "bossHp": [233, 223],
+              "bossBlock": [0, 0],
+              "playerBlock": [0, 0]
+            },
+            {
+              "kind": "card",
+              "id": "strike",
+              "target": "koschei_deathless",
+              "energy": [2, 1],
+              "ink": [0, 0],
+              "bossHp": [223, 204],
+              "bossBlock": [0, 0],
+              "playerBlock": [0, 0]
+            },
+            {
+              "kind": "card",
+              "id": "strike",
+              "target": "koschei_deathless",
+              "energy": [1, 0],
+              "ink": [0, 0],
+              "bossHp": [204, 185],
+              "bossBlock": [0, 0],
+              "playerBlock": [0, 0]
+            }
+          ],
+          "bossDamageThisTurn": 48,
+          "end": {
+            "hp": 75,
+            "maxHp": 113,
+            "block": 0,
+            "energy": 0,
+            "ink": 0,
+            "drawPile": 4,
+            "discard": 29,
+            "archived": 0,
+            "drawnThisTurn": 1,
+            "hand": [
+              {
+                "id": "ink_surge",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "book_of_the_dead",
+                "type": "SKILL",
+                "cost": 0,
+                "playable": false
+              },
+              {
+                "id": "temple_archive",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "matryoshka_lore",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "selkie_song",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              }
+            ],
+            "powers": [],
+            "enemies": [
+              {
+                "id": "koschei_deathless",
+                "hp": 185,
+                "maxHp": 320,
+                "block": 0,
+                "strength": 8,
+                "vulnerable": 2,
+                "intent": "Deathless Blow"
+              }
+            ],
+            "incoming": {
+              "total": 58,
+              "hpLoss": 58
+            },
+            "challenge": null
+          },
+          "challengeAtPass": null,
+          "hpAfterEnemy": 23
+        },
+        {
+          "turn": 5,
+          "start": {
+            "hp": 23,
+            "maxHp": 113,
+            "block": 0,
+            "energy": 3,
+            "ink": 0,
+            "drawPile": 31,
+            "discard": 0,
+            "archived": 0,
+            "drawnThisTurn": 0,
+            "hand": [
+              {
+                "id": "wild_gale",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "quetzal_shield",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "strike",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "forbidden_whisper",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "defend",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "thorn_slash",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "matryoshka_lore",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              }
+            ],
+            "powers": [],
+            "enemies": [
+              {
+                "id": "koschei_deathless",
+                "hp": 175,
+                "maxHp": 320,
+                "block": 0,
+                "strength": 8,
+                "vulnerable": 2,
+                "intent": "Deathless Blow"
+              }
+            ],
+            "incoming": {
+              "total": 58,
+              "hpLoss": 58
+            },
+            "challenge": null
+          },
+          "chains": [],
+          "actions": [
+            {
+              "kind": "card",
+              "id": "quetzal_shield",
+              "target": null,
+              "energy": [3, 2],
+              "ink": [0, 2],
+              "bossHp": [175, 175],
+              "bossBlock": [0, 0],
+              "playerBlock": [0, 10]
+            },
+            {
+              "kind": "card",
+              "id": "thorn_slash",
+              "inked": true,
+              "target": "koschei_deathless",
+              "energy": [2, 1],
+              "ink": [2, 0],
+              "bossHp": [175, 154],
+              "bossBlock": [0, 0],
+              "playerBlock": [10, 10]
+            },
+            {
+              "kind": "card",
+              "id": "defend",
+              "target": null,
+              "energy": [1, 0],
+              "ink": [0, 0],
+              "bossHp": [154, 154],
+              "bossBlock": [0, 0],
+              "playerBlock": [10, 19]
+            }
+          ],
+          "bossDamageThisTurn": 21,
+          "end": {
+            "hp": 27,
+            "maxHp": 113,
+            "block": 19,
+            "energy": 0,
+            "ink": 0,
+            "drawPile": 31,
+            "discard": 3,
+            "archived": 0,
+            "drawnThisTurn": 0,
+            "hand": [
+              {
+                "id": "wild_gale",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "strike",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "forbidden_whisper",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "matryoshka_lore",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              }
+            ],
+            "powers": [],
+            "enemies": [
+              {
+                "id": "koschei_deathless",
+                "hp": 154,
+                "maxHp": 320,
+                "block": 0,
+                "strength": 8,
+                "vulnerable": 2,
+                "intent": "Deathless Blow"
+              }
+            ],
+            "incoming": {
+              "total": 43,
+              "hpLoss": 24
+            },
+            "challenge": null
+          },
+          "challengeAtPass": null,
+          "hpAfterEnemy": 9
+        },
+        {
+          "turn": 6,
+          "start": {
+            "hp": 9,
+            "maxHp": 113,
+            "block": 0,
+            "energy": 3,
+            "ink": 0,
+            "drawPile": 24,
+            "discard": 7,
+            "archived": 0,
+            "drawnThisTurn": 0,
+            "hand": [
+              {
+                "id": "catalogue+",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "solar_hymn",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "strike",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "madness_spike",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "wild_gale",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "temple_archive",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "strike",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": true
+              }
+            ],
+            "powers": [],
+            "enemies": [
+              {
+                "id": "koschei_deathless",
+                "hp": 140,
+                "maxHp": 320,
+                "block": 0,
+                "strength": 8,
+                "vulnerable": 1,
+                "intent": "Deathless Blow",
+                "intentHidden": true
+              },
+              {
+                "id": "koschei_herald",
+                "hp": 76,
+                "maxHp": 76,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 0,
+                "intent": "Bone Lance"
+              }
+            ],
+            "incoming": {
+              "total": 84,
+              "hpLoss": 84
+            },
+            "challenge": null
+          },
+          "chains": [],
+          "actions": [
+            {
+              "kind": "card",
+              "id": "madness_spike",
+              "target": "koschei_deathless",
+              "energy": [3, 1],
+              "ink": [0, 1],
+              "bossHp": [140, 125],
+              "bossBlock": [0, 0],
+              "playerBlock": [0, 0]
+            }
+          ],
+          "bossDamageThisTurn": 15,
+          "end": {
+            "hp": 9,
+            "maxHp": 113,
+            "block": 0,
+            "energy": 1,
+            "ink": 1,
+            "drawPile": 24,
+            "discard": 8,
+            "archived": 0,
+            "drawnThisTurn": 0,
+            "hand": [
+              {
+                "id": "catalogue+",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "solar_hymn",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "strike",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "wild_gale",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "temple_archive",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "strike",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": false
+              }
+            ],
+            "powers": [],
+            "enemies": [
+              {
+                "id": "koschei_deathless",
+                "hp": 125,
+                "maxHp": 320,
+                "block": 0,
+                "strength": 8,
+                "vulnerable": 1,
+                "intent": "Deathless Blow",
+                "intentHidden": true
+              },
+              {
+                "id": "koschei_herald",
+                "hp": 76,
+                "maxHp": 76,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 0,
+                "intent": "Bone Lance"
+              }
+            ],
+            "incoming": {
+              "total": 84,
+              "hpLoss": 84
+            },
+            "challenge": null
+          },
+          "challengeAtPass": null,
+          "hpAfterEnemy": 2
+        },
+        {
+          "turn": 7,
+          "start": {
+            "hp": 2,
+            "maxHp": 113,
+            "block": 0,
+            "energy": 3,
+            "ink": 1,
+            "drawPile": 17,
+            "discard": 14,
+            "archived": 0,
+            "drawnThisTurn": 0,
+            "hand": [
+              {
+                "id": "chuchotement+",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "book_of_the_dead",
+                "type": "SKILL",
+                "cost": 0,
+                "playable": false
+              },
+              {
+                "id": "matryoshka_lore",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "temple_archive",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "obsidian_ward",
+                "type": "ATTACK",
+                "cost": 2,
+                "playable": true,
+                "bonus": "0/6"
+              },
+              {
+                "id": "oral_history",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": true,
+                "bonus": "0/6"
+              },
+              {
+                "id": "baobab_shield",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              }
+            ],
+            "powers": [],
+            "enemies": [
+              {
+                "id": "koschei_deathless",
+                "hp": 121,
+                "maxHp": 320,
+                "block": 16,
+                "strength": 8,
+                "vulnerable": 1,
+                "intent": "Frozen Soul"
+              },
+              {
+                "id": "koschei_herald",
+                "hp": 76,
+                "maxHp": 76,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 0,
+                "intent": "Whiteout"
+              }
+            ],
+            "incoming": {
+              "total": 55,
+              "hpLoss": 55
+            },
+            "challenge": null
+          },
+          "chains": [
+            {
+              "payoff": "obsidian_ward",
+              "gain": 2,
+              "energyCost": 3,
+              "inkCost": 0,
+              "affordable": true,
+              "setup": "card:chuchotement"
+            },
+            {
+              "payoff": "obsidian_ward",
+              "gain": 4,
+              "energyCost": 3,
+              "inkCost": -1,
+              "affordable": true,
+              "setup": "card:matryoshka_lore"
+            },
+            {
+              "payoff": "obsidian_ward",
+              "gain": 6,
+              "energyCost": 3,
+              "inkCost": 0,
+              "affordable": true,
+              "setup": "card:temple_archive"
+            },
+            {
+              "payoff": "obsidian_ward",
+              "gain": 2,
+              "energyCost": 3,
+              "inkCost": 0,
+              "affordable": true,
+              "setup": "card:oral_history"
+            },
+            {
+              "payoff": "oral_history",
+              "gain": 2,
+              "energyCost": 2,
+              "inkCost": 0,
+              "affordable": true,
+              "setup": "card:chuchotement"
+            },
+            {
+              "payoff": "oral_history",
+              "gain": 4,
+              "energyCost": 2,
+              "inkCost": -1,
+              "affordable": true,
+              "setup": "card:matryoshka_lore"
+            },
+            {
+              "payoff": "oral_history",
+              "gain": 6,
+              "energyCost": 2,
+              "inkCost": 0,
+              "affordable": true,
+              "setup": "card:temple_archive"
+            }
+          ],
+          "actions": [
+            {
+              "kind": "card",
+              "id": "obsidian_ward",
+              "target": null,
+              "payoffBonus": 0,
+              "payoffMax": 6,
+              "missedChain": "card:chuchotement (+2)",
+              "energy": [3, 1],
+              "ink": [1, 1],
+              "bossHp": [121, 115],
+              "bossBlock": [16, 0],
+              "playerBlock": [0, 29]
+            },
+            {
+              "kind": "card",
+              "id": "oral_history",
+              "target": null,
+              "payoffBonus": 0,
+              "payoffMax": 6,
+              "missedChain": null,
+              "energy": [1, 0],
+              "ink": [1, 1],
+              "bossHp": [115, 100],
+              "bossBlock": [0, 0],
+              "playerBlock": [29, 29]
+            }
+          ],
+          "bossDamageThisTurn": 21,
+          "end": {
+            "hp": 2,
+            "maxHp": 113,
+            "block": 29,
+            "energy": 0,
+            "ink": 1,
+            "drawPile": 16,
+            "discard": 16,
+            "archived": 0,
+            "drawnThisTurn": 1,
+            "hand": [
+              {
+                "id": "chuchotement+",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "book_of_the_dead",
+                "type": "SKILL",
+                "cost": 0,
+                "playable": false
+              },
+              {
+                "id": "matryoshka_lore",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "temple_archive",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "baobab_shield",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "annotated_thesis",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              }
+            ],
+            "powers": [],
+            "enemies": [
+              {
+                "id": "koschei_deathless",
+                "hp": 100,
+                "maxHp": 320,
+                "block": 0,
+                "strength": 8,
+                "vulnerable": 3,
+                "intent": "Frozen Soul"
+              },
+              {
+                "id": "koschei_herald",
+                "hp": 51,
+                "maxHp": 76,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 2,
+                "intent": "Whiteout"
+              }
+            ],
+            "incoming": {
+              "total": 55,
+              "hpLoss": 26
+            },
+            "challenge": null
+          },
+          "challengeAtPass": null,
+          "hpAfterEnemy": 0
+        }
+      ]
+    },
+    "prep": {
+      "outcome": {
+        "won": true,
+        "turns": 9,
+        "endHp": 7,
+        "bossHpLeft": 0,
+        "bossMaxHp": 320,
+        "counter": {
+          "guard": 60,
+          "bonusAtPass": 3
+        }
+      },
+      "trace": [
+        {
+          "turn": 1,
+          "start": {
+            "hp": 113,
+            "maxHp": 113,
+            "block": 8,
+            "energy": 4,
+            "ink": 4,
+            "drawPile": 32,
+            "discard": 0,
+            "archived": 0,
+            "drawnThisTurn": 0,
+            "hand": [
+              {
+                "id": "obsidian_ward",
+                "type": "ATTACK",
+                "cost": 2,
+                "playable": true,
+                "bonus": "0/6"
+              },
+              {
+                "id": "temple_archive",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "annotated_thesis",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "fur_binding",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "defend",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "bestiary_normal_snow_maiden",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "ink_surge",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              }
+            ],
+            "powers": ["VISION"],
+            "enemies": [
+              {
+                "id": "koschei_deathless",
+                "hp": 320,
+                "maxHp": 320,
+                "block": 6,
+                "strength": 0,
+                "vulnerable": 1,
+                "intent": "Deathless Blow"
+              },
+              {
+                "id": "koschei_bone_chest",
+                "hp": 14,
+                "maxHp": 14,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 1,
+                "intent": "Locked Lid"
+              }
+            ],
+            "incoming": {
+              "total": 50,
+              "hpLoss": 42
+            },
+            "challenge": {
+              "signature": "Bone Chain",
+              "response": "ATTACK",
+              "counterGuard": 0,
+              "counterDamage": 0,
+              "prevented": true,
+              "strengthIfFailed": 8
+            }
+          },
+          "chains": [
+            {
+              "payoff": "obsidian_ward",
+              "gain": 6,
+              "energyCost": 3,
+              "inkCost": 0,
+              "affordable": true,
+              "setup": "card:temple_archive"
+            },
+            {
+              "payoff": "obsidian_ward",
+              "gain": 2,
+              "energyCost": 3,
+              "inkCost": 0,
+              "affordable": true,
+              "setup": "card:annotated_thesis"
+            },
+            {
+              "payoff": "obsidian_ward",
+              "gain": 2,
+              "energyCost": 3,
+              "inkCost": 0,
+              "affordable": false,
+              "setup": "card:bestiary_normal_snow_maiden"
+            },
+            {
+              "payoff": "obsidian_ward",
+              "gain": 2,
+              "energyCost": 3,
+              "inkCost": -2,
+              "affordable": true,
+              "setup": "card:ink_surge"
+            },
+            {
+              "payoff": "obsidian_ward",
+              "gain": 4,
+              "energyCost": 2,
+              "inkCost": 2,
+              "affordable": true,
+              "setup": "power:VISION"
+            }
+          ],
+          "actions": [
+            {
+              "kind": "item",
+              "id": "potion_strength",
+              "energy": [0, 0],
+              "ink": [0, 0],
+              "bossHp": [0, 0],
+              "bossBlock": [0, 0],
+              "playerBlock": [0, 0]
+            },
+            {
+              "kind": "item",
+              "id": "potion_focus",
+              "energy": [0, 0],
+              "ink": [0, 0],
+              "bossHp": [0, 0],
+              "bossBlock": [0, 0],
+              "playerBlock": [0, 0]
+            },
+            {
+              "kind": "item",
+              "id": "potion_ink",
+              "energy": [0, 0],
+              "ink": [0, 0],
+              "bossHp": [0, 0],
+              "bossBlock": [0, 0],
+              "playerBlock": [0, 0]
+            },
+            {
+              "kind": "card",
+              "id": "temple_archive",
+              "target": null,
+              "energy": [4, 3],
+              "ink": [6, 6],
+              "bossHp": [320, 320],
+              "bossBlock": [6, 6],
+              "playerBlock": [8, 8]
+            },
+            {
+              "kind": "card",
+              "id": "obsidian_ward",
+              "inked": true,
+              "target": null,
+              "payoffBonus": 6,
+              "payoffMax": 6,
+              "energy": [3, 1],
+              "ink": [6, 3],
+              "bossHp": [320, 289],
+              "bossBlock": [6, 0],
+              "playerBlock": [8, 17]
+            },
+            {
+              "kind": "card",
+              "id": "thorn_slash",
+              "inked": true,
+              "target": "koschei_deathless",
+              "energy": [1, 0],
+              "ink": [3, 1],
+              "bossHp": [289, 268],
+              "bossBlock": [0, 0],
+              "playerBlock": [17, 17]
+            }
+          ],
+          "bossDamageThisTurn": 52,
+          "end": {
+            "hp": 113,
+            "maxHp": 113,
+            "block": 17,
+            "energy": 0,
+            "ink": 1,
+            "drawPile": 28,
+            "discard": 3,
+            "archived": 2,
+            "drawnThisTurn": 4,
+            "hand": [
+              {
+                "id": "annotated_thesis",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "defend",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "ink_surge+",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "temple_archive",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "baobab_shield",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "wild_gale",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              }
+            ],
+            "powers": [],
+            "enemies": [
+              {
+                "id": "koschei_deathless",
+                "hp": 268,
+                "maxHp": 320,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 1,
+                "intent": "Deathless Blow"
+              },
+              {
+                "id": "koschei_black_egg",
+                "hp": 10,
+                "maxHp": 10,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 0,
+                "intent": "Shell Pulse"
+              }
+            ],
+            "incoming": {
+              "total": 61,
+              "hpLoss": 44
+            },
+            "challenge": {
+              "signature": "Bone Chain",
+              "response": "ATTACK",
+              "counterGuard": 52,
+              "counterDamage": 0,
+              "prevented": true,
+              "strengthIfFailed": 8
+            }
+          },
+          "challengeAtPass": {
+            "signature": "Bone Chain",
+            "response": "ATTACK",
+            "counterGuard": 52,
+            "counterDamage": 0,
+            "prevented": true,
+            "strengthIfFailed": 8
+          },
+          "hpAfterEnemy": 75
+        },
+        {
+          "turn": 2,
+          "start": {
+            "hp": 75,
+            "maxHp": 113,
+            "block": 0,
+            "energy": 3,
+            "ink": 1,
+            "drawPile": 21,
+            "discard": 9,
+            "archived": 0,
+            "drawnThisTurn": 0,
+            "hand": [
+              {
+                "id": "fur_binding+",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "bestiary_normal_snow_maiden+",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "temple_archive",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "valkyries_dive+",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "oral_history",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": true,
+                "bonus": "0/6"
+              },
+              {
+                "id": "defend",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "catalogue+",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "solar_hymn",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "marque_page+",
+                "type": "SKILL",
+                "cost": 0,
+                "playable": true
+              }
+            ],
+            "powers": [],
+            "enemies": [
+              {
+                "id": "koschei_deathless",
+                "hp": 260,
+                "maxHp": 320,
+                "block": 60,
+                "strength": 0,
+                "vulnerable": 1,
+                "intent": "Bone Chain"
+              },
+              {
+                "id": "koschei_black_egg",
+                "hp": 6,
+                "maxHp": 10,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 0,
+                "intent": "Veiled Core"
+              }
+            ],
+            "incoming": {
+              "total": 92,
+              "hpLoss": 92
+            },
+            "challenge": {
+              "signature": "Bone Chain",
+              "response": "ATTACK",
+              "counterGuard": 60,
+              "counterDamage": 60,
+              "prevented": true,
+              "strengthIfFailed": 8
+            }
+          },
+          "chains": [
+            {
+              "payoff": "oral_history",
+              "gain": 4,
+              "energyCost": 2,
+              "inkCost": -2,
+              "affordable": true,
+              "setup": "card:bestiary_normal_snow_maiden"
+            },
+            {
+              "payoff": "oral_history",
+              "gain": 6,
+              "energyCost": 2,
+              "inkCost": 0,
+              "affordable": true,
+              "setup": "card:temple_archive"
+            },
+            {
+              "payoff": "oral_history",
+              "gain": 2,
+              "energyCost": 2,
+              "inkCost": 0,
+              "affordable": true,
+              "setup": "card:valkyries_dive"
+            },
+            {
+              "payoff": "oral_history",
+              "gain": 2,
+              "energyCost": 2,
+              "inkCost": -3,
+              "affordable": true,
+              "setup": "card:solar_hymn"
+            },
+            {
+              "payoff": "oral_history",
+              "gain": 4,
+              "energyCost": 1,
+              "inkCost": -2,
+              "affordable": true,
+              "setup": "card:marque_page"
+            }
+          ],
+          "actions": [
+            {
+              "kind": "card",
+              "id": "temple_archive",
+              "target": null,
+              "energy": [3, 2],
+              "ink": [1, 1],
+              "bossHp": [260, 260],
+              "bossBlock": [60, 60],
+              "playerBlock": [0, 0]
+            },
+            {
+              "kind": "card",
+              "id": "oral_history",
+              "target": null,
+              "payoffBonus": 6,
+              "payoffMax": 6,
+              "energy": [2, 1],
+              "ink": [1, 1],
+              "bossHp": [260, 260],
+              "bossBlock": [60, 36],
+              "playerBlock": [0, 0]
+            },
+            {
+              "kind": "card",
+              "id": "valkyries_dive+",
+              "target": "koschei_deathless",
+              "energy": [1, 0],
+              "ink": [1, 1],
+              "bossHp": [260, 260],
+              "bossBlock": [36, 3],
+              "playerBlock": [0, 0]
+            },
+            {
+              "kind": "card",
+              "id": "marque_page+",
+              "target": null,
+              "energy": [0, 0],
+              "ink": [1, 3],
+              "bossHp": [260, 260],
+              "bossBlock": [3, 3],
+              "playerBlock": [0, 0]
+            },
+            {
+              "kind": "power",
+              "id": "INDEX",
+              "energy": [0, 0],
+              "ink": [3, 1],
+              "bossHp": [260, 260],
+              "bossBlock": [3, 3],
+              "playerBlock": [0, 0]
+            }
+          ],
+          "bossDamageThisTurn": 0,
+          "end": {
+            "hp": 79,
+            "maxHp": 113,
+            "block": 0,
+            "energy": 0,
+            "ink": 1,
+            "drawPile": 14,
+            "discard": 11,
+            "archived": 1,
+            "drawnThisTurn": 7,
+            "hand": [
+              {
+                "id": "bestiary_normal_snow_maiden+",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "defend",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "catalogue+",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "solar_hymn",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "anansis_web+",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "matryoshka_lore",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "wild_gale",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "bestiary_normal_cultist_scribe",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "strike",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "chuchotement+",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "obsidian_ward",
+                "type": "ATTACK",
+                "cost": 2,
+                "playable": false,
+                "bonus": "6/6"
+              },
+              {
+                "id": "ink_surge+",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              }
+            ],
+            "powers": [],
+            "enemies": [
+              {
+                "id": "koschei_deathless",
+                "hp": 260,
+                "maxHp": 320,
+                "block": 3,
+                "strength": 0,
+                "vulnerable": 3,
+                "intent": "Bone Chain"
+              },
+              {
+                "id": "koschei_hidden_needle",
+                "hp": 7,
+                "maxHp": 7,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 0,
+                "intent": "Soul Prick"
+              }
+            ],
+            "incoming": {
+              "total": 44,
+              "hpLoss": 44
+            },
+            "challenge": {
+              "signature": "Bone Chain",
+              "response": "ATTACK",
+              "counterGuard": 60,
+              "counterDamage": 3,
+              "prevented": true,
+              "strengthIfFailed": 8
+            }
+          },
+          "challengeAtPass": {
+            "signature": "Bone Chain",
+            "response": "ATTACK",
+            "counterGuard": 60,
+            "counterDamage": 3,
+            "prevented": true,
+            "strengthIfFailed": 8
+          },
+          "hpAfterEnemy": 44
+        },
+        {
+          "turn": 3,
+          "start": {
+            "hp": 44,
+            "maxHp": 113,
+            "block": 0,
+            "energy": 3,
+            "ink": 1,
+            "drawPile": 7,
+            "discard": 23,
+            "archived": 0,
+            "drawnThisTurn": 0,
+            "hand": [
+              {
+                "id": "fur_binding+",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "strike",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "madness_spike",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "ink_surge",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "book_of_the_dead",
+                "type": "SKILL",
+                "cost": 0,
+                "playable": false
+              },
+              {
+                "id": "temple_archive",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "strike",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "matryoshka_lore",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              }
+            ],
+            "powers": [],
+            "enemies": [
+              {
+                "id": "koschei_deathless",
+                "hp": 249,
+                "maxHp": 320,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 3,
+                "intent": "Deathless Blow",
+                "intentHidden": true
+              },
+              {
+                "id": "koschei_hidden_needle",
+                "hp": 7,
+                "maxHp": 7,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 0,
+                "intent": "Soul Prick"
+              }
+            ],
+            "incoming": {
+              "total": 0,
+              "hpLoss": 0
+            },
+            "challenge": null
+          },
+          "chains": [],
+          "actions": [
+            {
+              "kind": "card",
+              "id": "madness_spike",
+              "target": "koschei_deathless",
+              "energy": [3, 0],
+              "ink": [1, 2],
+              "bossHp": [249, 234],
+              "bossBlock": [0, 0],
+              "playerBlock": [0, 0]
+            },
+            {
+              "kind": "power",
+              "id": "INDEX",
+              "energy": [0, 0],
+              "ink": [2, 0],
+              "bossHp": [234, 234],
+              "bossBlock": [0, 0],
+              "playerBlock": [0, 0]
+            }
+          ],
+          "bossDamageThisTurn": 15,
+          "end": {
+            "hp": 44,
+            "maxHp": 113,
+            "block": 0,
+            "energy": 0,
+            "ink": 0,
+            "drawPile": 7,
+            "discard": 23,
+            "archived": 0,
+            "drawnThisTurn": 0,
+            "hand": [
+              {
+                "id": "fur_binding+",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "strike",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "ink_surge",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "book_of_the_dead",
+                "type": "SKILL",
+                "cost": 0,
+                "playable": false
+              },
+              {
+                "id": "temple_archive",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "strike",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "matryoshka_lore",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "valkyries_dive+",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": false
+              }
+            ],
+            "powers": [],
+            "enemies": [
+              {
+                "id": "koschei_deathless",
+                "hp": 234,
+                "maxHp": 320,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 3,
+                "intent": "Deathless Blow",
+                "intentHidden": true
+              },
+              {
+                "id": "koschei_hidden_needle",
+                "hp": 7,
+                "maxHp": 7,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 0,
+                "intent": "Soul Prick"
+              }
+            ],
+            "incoming": {
+              "total": 0,
+              "hpLoss": 0
+            },
+            "challenge": null
+          },
+          "challengeAtPass": null,
+          "hpAfterEnemy": 45
+        },
+        {
+          "turn": 4,
+          "start": {
+            "hp": 45,
+            "maxHp": 113,
+            "block": 0,
+            "energy": 3,
+            "ink": 0,
+            "drawPile": 0,
+            "discard": 31,
+            "archived": 0,
+            "drawnThisTurn": 0,
+            "hand": [
+              {
+                "id": "oral_history",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": true,
+                "bonus": "0/6"
+              },
+              {
+                "id": "strike",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "selkie_song",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "wild_gale",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "quetzal_shield",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "strike",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "forbidden_whisper",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": true
+              }
+            ],
+            "powers": [],
+            "enemies": [
+              {
+                "id": "koschei_deathless",
+                "hp": 219,
+                "maxHp": 320,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 1,
+                "intent": "Deathless Blow"
+              },
+              {
+                "id": "koschei_hidden_needle",
+                "hp": 3,
+                "maxHp": 7,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 0,
+                "intent": "Death Thread"
+              }
+            ],
+            "incoming": {
+              "total": 57,
+              "hpLoss": 57
+            },
+            "challenge": null
+          },
+          "chains": [
+            {
+              "payoff": "oral_history",
+              "gain": 4,
+              "energyCost": 3,
+              "inkCost": 0,
+              "affordable": false,
+              "setup": "card:selkie_song"
+            },
+            {
+              "payoff": "oral_history",
+              "gain": 2,
+              "energyCost": 3,
+              "inkCost": 0,
+              "affordable": false,
+              "setup": "card:wild_gale"
+            }
+          ],
+          "actions": [
+            {
+              "kind": "card",
+              "id": "quetzal_shield",
+              "target": null,
+              "energy": [3, 1],
+              "ink": [0, 2],
+              "bossHp": [219, 219],
+              "bossBlock": [0, 0],
+              "playerBlock": [0, 10]
+            },
+            {
+              "kind": "power",
+              "id": "VISION",
+              "energy": [1, 1],
+              "ink": [2, 0],
+              "bossHp": [219, 219],
+              "bossBlock": [0, 0],
+              "playerBlock": [10, 10]
+            }
+          ],
+          "bossDamageThisTurn": 0,
+          "end": {
+            "hp": 45,
+            "maxHp": 113,
+            "block": 10,
+            "energy": 1,
+            "ink": 0,
+            "drawPile": 30,
+            "discard": 0,
+            "archived": 0,
+            "drawnThisTurn": 2,
+            "hand": [
+              {
+                "id": "oral_history",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": false,
+                "bonus": "4/6"
+              },
+              {
+                "id": "strike",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "selkie_song",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "wild_gale",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "strike",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "forbidden_whisper",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "book_of_the_dead",
+                "type": "SKILL",
+                "cost": 0,
+                "playable": false
+              },
+              {
+                "id": "bestiary_normal_snow_maiden+",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              }
+            ],
+            "powers": [],
+            "enemies": [
+              {
+                "id": "koschei_deathless",
+                "hp": 219,
+                "maxHp": 320,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 1,
+                "intent": "Deathless Blow"
+              },
+              {
+                "id": "koschei_hidden_needle",
+                "hp": 3,
+                "maxHp": 7,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 0,
+                "intent": "Death Thread"
+              }
+            ],
+            "incoming": {
+              "total": 42,
+              "hpLoss": 32
+            },
+            "challenge": null
+          },
+          "challengeAtPass": null,
+          "hpAfterEnemy": 19
+        },
+        {
+          "turn": 5,
+          "start": {
+            "hp": 19,
+            "maxHp": 113,
+            "block": 0,
+            "energy": 3,
+            "ink": 0,
+            "drawPile": 23,
+            "discard": 8,
+            "archived": 0,
+            "drawnThisTurn": 0,
+            "hand": [
+              {
+                "id": "annotated_thesis",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "defend",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "anansis_web+",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "wild_gale",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "matryoshka_lore",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "wild_gale",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "fur_binding+",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              }
+            ],
+            "powers": [],
+            "enemies": [
+              {
+                "id": "koschei_deathless",
+                "hp": 205,
+                "maxHp": 320,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 0,
+                "intent": "Dominion Sweep"
+              }
+            ],
+            "incoming": {
+              "total": 27,
+              "hpLoss": 27
+            },
+            "challenge": null
+          },
+          "chains": [],
+          "actions": [
+            {
+              "kind": "card",
+              "id": "fur_binding+",
+              "target": null,
+              "energy": [3, 2],
+              "ink": [0, 2],
+              "bossHp": [205, 205],
+              "bossBlock": [0, 0],
+              "playerBlock": [0, 18]
+            },
+            {
+              "kind": "card",
+              "id": "defend",
+              "target": null,
+              "energy": [2, 1],
+              "ink": [2, 2],
+              "bossHp": [205, 205],
+              "bossBlock": [0, 0],
+              "playerBlock": [18, 27]
+            },
+            {
+              "kind": "card",
+              "id": "anansis_web+",
+              "inked": true,
+              "target": null,
+              "energy": [1, 0],
+              "ink": [2, 2],
+              "bossHp": [205, 205],
+              "bossBlock": [0, 0],
+              "playerBlock": [27, 27]
+            },
+            {
+              "kind": "power",
+              "id": "INDEX",
+              "energy": [0, 0],
+              "ink": [2, 0],
+              "bossHp": [205, 205],
+              "bossBlock": [0, 0],
+              "playerBlock": [27, 27]
+            }
+          ],
+          "bossDamageThisTurn": 0,
+          "end": {
+            "hp": 19,
+            "maxHp": 113,
+            "block": 27,
+            "energy": 0,
+            "ink": 0,
+            "drawPile": 20,
+            "discard": 11,
+            "archived": 0,
+            "drawnThisTurn": 3,
+            "hand": [
+              {
+                "id": "wild_gale",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "matryoshka_lore",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "wild_gale",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "defend",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "solar_hymn",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "strike",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "bestiary_normal_snow_maiden+",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              }
+            ],
+            "powers": [],
+            "enemies": [
+              {
+                "id": "koschei_deathless",
+                "hp": 205,
+                "maxHp": 320,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 4,
+                "intent": "Dominion Sweep"
+              }
+            ],
+            "incoming": {
+              "total": 27,
+              "hpLoss": 0
+            },
+            "challenge": null
+          },
+          "challengeAtPass": null,
+          "hpAfterEnemy": 20
+        },
+        {
+          "turn": 6,
+          "start": {
+            "hp": 20,
+            "maxHp": 113,
+            "block": 0,
+            "energy": 3,
+            "ink": 0,
+            "drawPile": 13,
+            "discard": 18,
+            "archived": 0,
+            "drawnThisTurn": 0,
+            "hand": [
+              {
+                "id": "quetzal_shield",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "strike",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "matryoshka_lore",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "obsidian_ward",
+                "type": "ATTACK",
+                "cost": 2,
+                "playable": true,
+                "bonus": "0/6"
+              },
+              {
+                "id": "temple_archive",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "baobab_shield",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "thorn_slash",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": true
+              }
+            ],
+            "powers": [],
+            "enemies": [
+              {
+                "id": "koschei_deathless",
+                "hp": 189,
+                "maxHp": 320,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 4,
+                "intent": "Deathless Blow",
+                "intentHidden": true
+              }
+            ],
+            "incoming": {
+              "total": 50,
+              "hpLoss": 50
+            },
+            "challenge": null
+          },
+          "chains": [
+            {
+              "payoff": "obsidian_ward",
+              "gain": 4,
+              "energyCost": 3,
+              "inkCost": -1,
+              "affordable": true,
+              "setup": "card:matryoshka_lore"
+            },
+            {
+              "payoff": "obsidian_ward",
+              "gain": 6,
+              "energyCost": 3,
+              "inkCost": 0,
+              "affordable": true,
+              "setup": "card:temple_archive"
+            }
+          ],
+          "actions": [
+            {
+              "kind": "card",
+              "id": "temple_archive",
+              "target": null,
+              "energy": [3, 2],
+              "ink": [0, 0],
+              "bossHp": [189, 189],
+              "bossBlock": [0, 0],
+              "playerBlock": [0, 3]
+            },
+            {
+              "kind": "card",
+              "id": "obsidian_ward",
+              "target": null,
+              "payoffBonus": 6,
+              "payoffMax": 6,
+              "energy": [2, 0],
+              "ink": [0, 0],
+              "bossHp": [189, 155],
+              "bossBlock": [0, 0],
+              "playerBlock": [3, 26]
+            }
+          ],
+          "bossDamageThisTurn": 34,
+          "end": {
+            "hp": 24,
+            "maxHp": 113,
+            "block": 26,
+            "energy": 0,
+            "ink": 0,
+            "drawPile": 10,
+            "discard": 20,
+            "archived": 1,
+            "drawnThisTurn": 3,
+            "hand": [
+              {
+                "id": "quetzal_shield",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "strike+",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "matryoshka_lore",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "baobab_shield",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "ink_surge+",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "temple_archive",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "chuchotement+",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              }
+            ],
+            "powers": [],
+            "enemies": [
+              {
+                "id": "koschei_deathless",
+                "hp": 155,
+                "maxHp": 320,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 4,
+                "intent": "Deathless Blow",
+                "intentHidden": true
+              }
+            ],
+            "incoming": {
+              "total": 50,
+              "hpLoss": 24
+            },
+            "challenge": null
+          },
+          "challengeAtPass": null,
+          "hpAfterEnemy": 20
+        },
+        {
+          "turn": 7,
+          "start": {
+            "hp": 20,
+            "maxHp": 113,
+            "block": 0,
+            "energy": 3,
+            "ink": 0,
+            "drawPile": 3,
+            "discard": 27,
+            "archived": 0,
+            "drawnThisTurn": 0,
+            "hand": [
+              {
+                "id": "thorn_slash+",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "oral_history",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": true,
+                "bonus": "0/6"
+              },
+              {
+                "id": "catalogue+",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "temple_archive",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "temple_archive",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "valkyries_dive+",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "ink_surge",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "strike",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": true
+              }
+            ],
+            "powers": [],
+            "enemies": [
+              {
+                "id": "koschei_deathless",
+                "hp": 142,
+                "maxHp": 320,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 0,
+                "intent": "Death's Gaze"
+              },
+              {
+                "id": "koschei_herald",
+                "hp": 76,
+                "maxHp": 76,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 0,
+                "intent": "Bone Lance"
+              }
+            ],
+            "incoming": {
+              "total": 59,
+              "hpLoss": 59
+            },
+            "challenge": null
+          },
+          "chains": [
+            {
+              "payoff": "oral_history",
+              "gain": 6,
+              "energyCost": 3,
+              "inkCost": -2,
+              "affordable": false,
+              "setup": "card:catalogue"
+            },
+            {
+              "payoff": "oral_history",
+              "gain": 6,
+              "energyCost": 3,
+              "inkCost": 0,
+              "affordable": false,
+              "setup": "card:temple_archive"
+            },
+            {
+              "payoff": "oral_history",
+              "gain": 6,
+              "energyCost": 3,
+              "inkCost": 0,
+              "affordable": false,
+              "setup": "card:temple_archive"
+            },
+            {
+              "payoff": "oral_history",
+              "gain": 2,
+              "energyCost": 3,
+              "inkCost": 0,
+              "affordable": false,
+              "setup": "card:valkyries_dive"
+            },
+            {
+              "payoff": "oral_history",
+              "gain": 2,
+              "energyCost": 3,
+              "inkCost": -2,
+              "affordable": false,
+              "setup": "card:ink_surge"
+            }
+          ],
+          "actions": [
+            {
+              "kind": "card",
+              "id": "valkyries_dive+",
+              "target": "koschei_deathless",
+              "energy": [3, 1],
+              "ink": [0, 0],
+              "bossHp": [142, 124],
+              "bossBlock": [0, 0],
+              "playerBlock": [0, 0]
+            }
+          ],
+          "bossDamageThisTurn": 18,
+          "end": {
+            "hp": 20,
+            "maxHp": 113,
+            "block": 0,
+            "energy": 1,
+            "ink": 0,
+            "drawPile": 2,
+            "discard": 28,
+            "archived": 0,
+            "drawnThisTurn": 1,
+            "hand": [
+              {
+                "id": "thorn_slash+",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "oral_history",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": false,
+                "bonus": "2/6"
+              },
+              {
+                "id": "catalogue+",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "temple_archive",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "temple_archive",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "ink_surge",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "strike",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "madness_spike",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": false
+              }
+            ],
+            "powers": [],
+            "enemies": [
+              {
+                "id": "koschei_deathless",
+                "hp": 124,
+                "maxHp": 320,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 1,
+                "intent": "Death's Gaze"
+              },
+              {
+                "id": "koschei_herald",
+                "hp": 76,
+                "maxHp": 76,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 0,
+                "intent": "Bone Lance"
+              }
+            ],
+            "incoming": {
+              "total": 59,
+              "hpLoss": 59
+            },
+            "challenge": null
+          },
+          "challengeAtPass": null,
+          "hpAfterEnemy": 2
+        },
+        {
+          "turn": 8,
+          "start": {
+            "hp": 2,
+            "maxHp": 113,
+            "block": 0,
+            "energy": 3,
+            "ink": 0,
+            "drawPile": 31,
+            "discard": 0,
+            "archived": 0,
+            "drawnThisTurn": 0,
+            "hand": [
+              {
+                "id": "bestiary_normal_cultist_scribe",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "obsidian_ward",
+                "type": "ATTACK",
+                "cost": 2,
+                "playable": true,
+                "bonus": "0/6"
+              },
+              {
+                "id": "quetzal_shield",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "forbidden_whisper",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "strike",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "annotated_thesis",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "bestiary_normal_snow_maiden+",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              }
+            ],
+            "powers": [],
+            "enemies": [
+              {
+                "id": "koschei_deathless",
+                "hp": 105,
+                "maxHp": 320,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 1,
+                "intent": "Frozen Soul"
+              },
+              {
+                "id": "koschei_herald",
+                "hp": 73,
+                "maxHp": 76,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 0,
+                "intent": "Undying Guard"
+              }
+            ],
+            "incoming": {
+              "total": 36,
+              "hpLoss": 36
+            },
+            "challenge": null
+          },
+          "chains": [
+            {
+              "payoff": "obsidian_ward",
+              "gain": 4,
+              "energyCost": 3,
+              "inkCost": -1,
+              "affordable": true,
+              "setup": "card:bestiary_normal_cultist_scribe"
+            },
+            {
+              "payoff": "obsidian_ward",
+              "gain": 2,
+              "energyCost": 3,
+              "inkCost": 0,
+              "affordable": true,
+              "setup": "card:annotated_thesis"
+            },
+            {
+              "payoff": "obsidian_ward",
+              "gain": 4,
+              "energyCost": 3,
+              "inkCost": -2,
+              "affordable": true,
+              "setup": "card:bestiary_normal_snow_maiden"
+            }
+          ],
+          "actions": [
+            {
+              "kind": "card",
+              "id": "bestiary_normal_cultist_scribe",
+              "target": null,
+              "energy": [3, 3],
+              "ink": [0, 1],
+              "bossHp": [105, 105],
+              "bossBlock": [0, 0],
+              "playerBlock": [0, 3]
+            },
+            {
+              "kind": "card",
+              "id": "obsidian_ward",
+              "target": null,
+              "payoffBonus": 6,
+              "payoffMax": 6,
+              "energy": [3, 1],
+              "ink": [1, 1],
+              "bossHp": [105, 71],
+              "bossBlock": [0, 0],
+              "playerBlock": [3, 30]
+            },
+            {
+              "kind": "card",
+              "id": "quetzal_shield",
+              "target": null,
+              "energy": [1, 0],
+              "ink": [1, 3],
+              "bossHp": [71, 71],
+              "bossBlock": [0, 0],
+              "playerBlock": [30, 40]
+            },
+            {
+              "kind": "card",
+              "id": "book_of_the_dead",
+              "target": null,
+              "energy": [0, 0],
+              "ink": [3, 1],
+              "bossHp": [71, 71],
+              "bossBlock": [0, 0],
+              "playerBlock": [40, 40]
+            }
+          ],
+          "bossDamageThisTurn": 34,
+          "end": {
+            "hp": 2,
+            "maxHp": 113,
+            "block": 40,
+            "energy": 0,
+            "ink": 1,
+            "drawPile": 27,
+            "discard": 4,
+            "archived": 0,
+            "drawnThisTurn": 4,
+            "hand": [
+              {
+                "id": "forbidden_whisper",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "strike",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "annotated_thesis",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "bestiary_normal_snow_maiden+",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "ink_surge",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "madness_spike",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": false
+              }
+            ],
+            "powers": [],
+            "enemies": [
+              {
+                "id": "koschei_deathless",
+                "hp": 71,
+                "maxHp": 320,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 3,
+                "intent": "Frozen Soul"
+              },
+              {
+                "id": "koschei_herald",
+                "hp": 50,
+                "maxHp": 76,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 2,
+                "intent": "Undying Guard"
+              }
+            ],
+            "incoming": {
+              "total": 27,
+              "hpLoss": 0
+            },
+            "challenge": null
+          },
+          "challengeAtPass": null,
+          "hpAfterEnemy": 3
+        },
+        {
+          "turn": 9,
+          "start": {
+            "hp": 3,
+            "maxHp": 113,
+            "block": 0,
+            "energy": 3,
+            "ink": 1,
+            "drawPile": 20,
+            "discard": 10,
+            "archived": 0,
+            "drawnThisTurn": 0,
+            "hand": [
+              {
+                "id": "temple_archive",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "oral_history",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": true,
+                "bonus": "0/6"
+              },
+              {
+                "id": "strike",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "wild_gale",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "strike",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "oral_history",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": true,
+                "bonus": "0/6"
+              },
+              {
+                "id": "wild_gale",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              }
+            ],
+            "powers": [],
+            "enemies": [
+              {
+                "id": "koschei_deathless",
+                "hp": 54,
+                "maxHp": 320,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 3,
+                "intent": "Deathless Blow",
+                "intentHidden": true
+              },
+              {
+                "id": "koschei_herald",
+                "hp": 48,
+                "maxHp": 76,
+                "block": 15,
+                "strength": 0,
+                "vulnerable": 2,
+                "intent": "Bone Lance",
+                "intentHidden": true
+              }
+            ],
+            "incoming": {
+              "total": 67,
+              "hpLoss": 67
+            },
+            "challenge": null
+          },
+          "chains": [
+            {
+              "payoff": "oral_history",
+              "gain": 6,
+              "energyCost": 2,
+              "inkCost": 0,
+              "affordable": true,
+              "setup": "card:temple_archive"
+            },
+            {
+              "payoff": "oral_history",
+              "gain": 2,
+              "energyCost": 2,
+              "inkCost": 0,
+              "affordable": true,
+              "setup": "card:wild_gale"
+            },
+            {
+              "payoff": "oral_history",
+              "gain": 2,
+              "energyCost": 2,
+              "inkCost": 0,
+              "affordable": true,
+              "setup": "card:oral_history"
+            },
+            {
+              "payoff": "oral_history",
+              "gain": 2,
+              "energyCost": 2,
+              "inkCost": 0,
+              "affordable": true,
+              "setup": "card:wild_gale"
+            },
+            {
+              "payoff": "oral_history",
+              "gain": 6,
+              "energyCost": 2,
+              "inkCost": 0,
+              "affordable": true,
+              "setup": "card:temple_archive"
+            },
+            {
+              "payoff": "oral_history",
+              "gain": 2,
+              "energyCost": 2,
+              "inkCost": 0,
+              "affordable": true,
+              "setup": "card:oral_history"
+            },
+            {
+              "payoff": "oral_history",
+              "gain": 2,
+              "energyCost": 2,
+              "inkCost": 0,
+              "affordable": true,
+              "setup": "card:wild_gale"
+            },
+            {
+              "payoff": "oral_history",
+              "gain": 2,
+              "energyCost": 2,
+              "inkCost": 0,
+              "affordable": true,
+              "setup": "card:wild_gale"
+            }
+          ],
+          "actions": [
+            {
+              "kind": "card",
+              "id": "temple_archive",
+              "target": null,
+              "energy": [3, 2],
+              "ink": [1, 1],
+              "bossHp": [54, 54],
+              "bossBlock": [0, 0],
+              "playerBlock": [0, 3]
+            },
+            {
+              "kind": "card",
+              "id": "oral_history",
+              "target": null,
+              "payoffBonus": 6,
+              "payoffMax": 6,
+              "energy": [2, 1],
+              "ink": [1, 1],
+              "bossHp": [54, 24],
+              "bossBlock": [0, 0],
+              "playerBlock": [3, 3]
+            },
+            {
+              "kind": "card",
+              "id": "oral_history",
+              "target": null,
+              "payoffBonus": 6,
+              "payoffMax": 6,
+              "energy": [1, 0],
+              "ink": [1, 1],
+              "bossHp": [24, 0],
+              "bossBlock": [0, 0],
+              "playerBlock": [3, 3]
+            }
+          ],
+          "bossDamageThisTurn": 54,
+          "end": {
+            "hp": 7,
+            "maxHp": 113,
+            "block": 3,
+            "energy": 0,
+            "ink": 1,
+            "drawPile": 15,
+            "discard": 13,
+            "archived": 1,
+            "drawnThisTurn": 5,
+            "hand": [
+              {
+                "id": "strike",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "wild_gale+",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "strike",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "solar_hymn",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "chuchotement+",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "matryoshka_lore",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "obsidian_ward",
+                "type": "ATTACK",
+                "cost": 2,
+                "playable": false,
+                "bonus": "6/6"
+              },
+              {
+                "id": "ink_surge+",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              }
+            ],
+            "powers": [],
+            "enemies": [
+              {
+                "id": "koschei_herald",
+                "hp": 3,
+                "maxHp": 76,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 6,
+                "intent": "Bone Lance",
+                "intentHidden": true
+              }
+            ],
+            "incoming": {
+              "total": 30,
+              "hpLoss": 27
+            },
+            "challenge": null
+          },
+          "challengeAtPass": null,
+          "hpAfterEnemy": 7
+        }
+      ]
+    },
+    "defi": {
+      "outcome": {
+        "won": false,
+        "turns": 7,
+        "endHp": 0,
+        "bossHpLeft": 96,
+        "bossMaxHp": 320,
+        "counter": {
+          "guard": 25,
+          "bonusAtPass": 0
+        }
+      },
+      "trace": [
+        {
+          "turn": 1,
+          "start": {
+            "hp": 113,
+            "maxHp": 113,
+            "block": 8,
+            "energy": 4,
+            "ink": 4,
+            "drawPile": 32,
+            "discard": 0,
+            "archived": 0,
+            "drawnThisTurn": 0,
+            "hand": [
+              {
+                "id": "obsidian_ward",
+                "type": "ATTACK",
+                "cost": 2,
+                "playable": true,
+                "bonus": "0/6"
+              },
+              {
+                "id": "temple_archive",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "annotated_thesis",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "fur_binding",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "defend",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "bestiary_normal_snow_maiden",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "ink_surge",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              }
+            ],
+            "powers": ["VISION"],
+            "enemies": [
+              {
+                "id": "koschei_deathless",
+                "hp": 320,
+                "maxHp": 320,
+                "block": 6,
+                "strength": 0,
+                "vulnerable": 1,
+                "intent": "Deathless Blow"
+              },
+              {
+                "id": "koschei_bone_chest",
+                "hp": 14,
+                "maxHp": 14,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 1,
+                "intent": "Locked Lid"
+              }
+            ],
+            "incoming": {
+              "total": 50,
+              "hpLoss": 42
+            },
+            "challenge": {
+              "signature": "Bone Chain",
+              "response": "ATTACK",
+              "counterGuard": 0,
+              "counterDamage": 0,
+              "prevented": true,
+              "strengthIfFailed": 8
+            }
+          },
+          "chains": [
+            {
+              "payoff": "obsidian_ward",
+              "gain": 6,
+              "energyCost": 3,
+              "inkCost": 0,
+              "affordable": true,
+              "setup": "card:temple_archive"
+            },
+            {
+              "payoff": "obsidian_ward",
+              "gain": 2,
+              "energyCost": 3,
+              "inkCost": 0,
+              "affordable": true,
+              "setup": "card:annotated_thesis"
+            },
+            {
+              "payoff": "obsidian_ward",
+              "gain": 2,
+              "energyCost": 3,
+              "inkCost": 0,
+              "affordable": false,
+              "setup": "card:bestiary_normal_snow_maiden"
+            },
+            {
+              "payoff": "obsidian_ward",
+              "gain": 2,
+              "energyCost": 3,
+              "inkCost": -2,
+              "affordable": true,
+              "setup": "card:ink_surge"
+            },
+            {
+              "payoff": "obsidian_ward",
+              "gain": 4,
+              "energyCost": 2,
+              "inkCost": 2,
+              "affordable": true,
+              "setup": "power:VISION"
+            }
+          ],
+          "actions": [
+            {
+              "kind": "item",
+              "id": "potion_strength",
+              "energy": [0, 0],
+              "ink": [0, 0],
+              "bossHp": [0, 0],
+              "bossBlock": [0, 0],
+              "playerBlock": [0, 0]
+            },
+            {
+              "kind": "item",
+              "id": "potion_focus",
+              "energy": [0, 0],
+              "ink": [0, 0],
+              "bossHp": [0, 0],
+              "bossBlock": [0, 0],
+              "playerBlock": [0, 0]
+            },
+            {
+              "kind": "item",
+              "id": "potion_ink",
+              "energy": [0, 0],
+              "ink": [0, 0],
+              "bossHp": [0, 0],
+              "bossBlock": [0, 0],
+              "playerBlock": [0, 0]
+            },
+            {
+              "kind": "card",
+              "id": "obsidian_ward",
+              "inked": true,
+              "target": null,
+              "payoffBonus": 0,
+              "payoffMax": 6,
+              "missedChain": "card:temple_archive (+6)",
+              "energy": [4, 2],
+              "ink": [6, 3],
+              "bossHp": [320, 298],
+              "bossBlock": [6, 0],
+              "playerBlock": [8, 17]
+            },
+            {
+              "kind": "card",
+              "id": "fur_binding",
+              "inked": true,
+              "target": null,
+              "energy": [2, 1],
+              "ink": [3, 1],
+              "bossHp": [298, 298],
+              "bossBlock": [0, 0],
+              "playerBlock": [17, 36]
+            }
+          ],
+          "bossDamageThisTurn": 22,
+          "end": {
+            "hp": 113,
+            "maxHp": 113,
+            "block": 36,
+            "energy": 1,
+            "ink": 1,
+            "drawPile": 31,
+            "discard": 2,
+            "archived": 1,
+            "drawnThisTurn": 1,
+            "hand": [
+              {
+                "id": "temple_archive",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "annotated_thesis",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "bestiary_normal_snow_maiden",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "ink_surge",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "temple_archive",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              }
+            ],
+            "powers": [],
+            "enemies": [
+              {
+                "id": "koschei_deathless",
+                "hp": 298,
+                "maxHp": 320,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 1,
+                "intent": "Deathless Blow"
+              },
+              {
+                "id": "koschei_black_egg",
+                "hp": 10,
+                "maxHp": 10,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 0,
+                "intent": "Shell Pulse"
+              }
+            ],
+            "incoming": {
+              "total": 61,
+              "hpLoss": 25
+            },
+            "challenge": {
+              "signature": "Bone Chain",
+              "response": "ATTACK",
+              "counterGuard": 22,
+              "counterDamage": 0,
+              "prevented": true,
+              "strengthIfFailed": 8
+            }
+          },
+          "challengeAtPass": {
+            "signature": "Bone Chain",
+            "response": "ATTACK",
+            "counterGuard": 22,
+            "counterDamage": 0,
+            "prevented": true,
+            "strengthIfFailed": 8
+          },
+          "hpAfterEnemy": 94
+        },
+        {
+          "turn": 2,
+          "start": {
+            "hp": 94,
+            "maxHp": 113,
+            "block": 0,
+            "energy": 3,
+            "ink": 1,
+            "drawPile": 24,
+            "discard": 7,
+            "archived": 0,
+            "drawnThisTurn": 0,
+            "hand": [
+              {
+                "id": "defend+",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "baobab_shield",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "wild_gale",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "thorn_slash",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "temple_archive",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "valkyries_dive+",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "oral_history",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": true,
+                "bonus": "0/6"
+              },
+              {
+                "id": "defend",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              }
+            ],
+            "powers": [],
+            "enemies": [
+              {
+                "id": "koschei_deathless",
+                "hp": 295,
+                "maxHp": 320,
+                "block": 25,
+                "strength": 0,
+                "vulnerable": 1,
+                "intent": "Bone Chain"
+              },
+              {
+                "id": "koschei_black_egg",
+                "hp": 6,
+                "maxHp": 10,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 0,
+                "intent": "Crackling Shell"
+              }
+            ],
+            "incoming": {
+              "total": 57,
+              "hpLoss": 57
+            },
+            "challenge": {
+              "signature": "Bone Chain",
+              "response": "ATTACK",
+              "counterGuard": 25,
+              "counterDamage": 25,
+              "prevented": true,
+              "strengthIfFailed": 8
+            }
+          },
+          "chains": [
+            {
+              "payoff": "oral_history",
+              "gain": 2,
+              "energyCost": 2,
+              "inkCost": 0,
+              "affordable": true,
+              "setup": "card:wild_gale"
+            },
+            {
+              "payoff": "oral_history",
+              "gain": 6,
+              "energyCost": 2,
+              "inkCost": 0,
+              "affordable": true,
+              "setup": "card:temple_archive"
+            },
+            {
+              "payoff": "oral_history",
+              "gain": 2,
+              "energyCost": 2,
+              "inkCost": 0,
+              "affordable": true,
+              "setup": "card:valkyries_dive"
+            }
+          ],
+          "actions": [
+            {
+              "kind": "card",
+              "id": "valkyries_dive+",
+              "target": "koschei_deathless",
+              "energy": [3, 2],
+              "ink": [1, 1],
+              "bossHp": [295, 287],
+              "bossBlock": [25, 0],
+              "playerBlock": [0, 0]
+            },
+            {
+              "kind": "card",
+              "id": "thorn_slash",
+              "target": "koschei_deathless",
+              "energy": [2, 1],
+              "ink": [1, 1],
+              "bossHp": [287, 269],
+              "bossBlock": [0, 0],
+              "playerBlock": [0, 0]
+            },
+            {
+              "kind": "card",
+              "id": "defend+",
+              "target": null,
+              "energy": [1, 0],
+              "ink": [1, 1],
+              "bossHp": [269, 269],
+              "bossBlock": [0, 0],
+              "playerBlock": [0, 12]
+            }
+          ],
+          "bossDamageThisTurn": 26,
+          "end": {
+            "hp": 96,
+            "maxHp": 113,
+            "block": 12,
+            "energy": 0,
+            "ink": 1,
+            "drawPile": 23,
+            "discard": 9,
+            "archived": 0,
+            "drawnThisTurn": 1,
+            "hand": [
+              {
+                "id": "baobab_shield",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "wild_gale",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "temple_archive",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "oral_history",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": false,
+                "bonus": "2/6"
+              },
+              {
+                "id": "defend",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "catalogue+",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "annotated_thesis",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              }
+            ],
+            "powers": [],
+            "enemies": [
+              {
+                "id": "koschei_deathless",
+                "hp": 269,
+                "maxHp": 320,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 1,
+                "intent": "Bone Chain"
+              },
+              {
+                "id": "koschei_black_egg",
+                "hp": 6,
+                "maxHp": 10,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 0,
+                "intent": "Crackling Shell"
+              }
+            ],
+            "incoming": {
+              "total": 32,
+              "hpLoss": 20
+            },
+            "challenge": {
+              "signature": "Bone Chain",
+              "response": "ATTACK",
+              "counterGuard": 25,
+              "counterDamage": 0,
+              "prevented": true,
+              "strengthIfFailed": 8
+            }
+          },
+          "challengeAtPass": {
+            "signature": "Bone Chain",
+            "response": "ATTACK",
+            "counterGuard": 25,
+            "counterDamage": 0,
+            "prevented": true,
+            "strengthIfFailed": 8
+          },
+          "hpAfterEnemy": 85
+        },
+        {
+          "turn": 3,
+          "start": {
+            "hp": 85,
+            "maxHp": 113,
+            "block": 0,
+            "energy": 3,
+            "ink": 1,
+            "drawPile": 16,
+            "discard": 16,
+            "archived": 0,
+            "drawnThisTurn": 0,
+            "hand": [
+              {
+                "id": "solar_hymn",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "marque_page+",
+                "type": "SKILL",
+                "cost": 0,
+                "playable": true
+              },
+              {
+                "id": "anansis_web",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "matryoshka_lore",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "wild_gale",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "bestiary_normal_cultist_scribe",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "strike",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": true
+              }
+            ],
+            "powers": [],
+            "enemies": [
+              {
+                "id": "koschei_deathless",
+                "hp": 260,
+                "maxHp": 320,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 1,
+                "intent": "Deathless Blow"
+              },
+              {
+                "id": "koschei_black_egg",
+                "hp": 2,
+                "maxHp": 10,
+                "block": 6,
+                "strength": 0,
+                "vulnerable": 0,
+                "intent": "Whiteout"
+              }
+            ],
+            "incoming": {
+              "total": 0,
+              "hpLoss": 0
+            },
+            "challenge": null
+          },
+          "chains": [],
+          "actions": [
+            {
+              "kind": "card",
+              "id": "strike",
+              "target": "koschei_deathless",
+              "energy": [3, 1],
+              "ink": [1, 1],
+              "bossHp": [260, 241],
+              "bossBlock": [0, 0],
+              "playerBlock": [0, 0]
+            },
+            {
+              "kind": "card",
+              "id": "marque_page+",
+              "target": null,
+              "energy": [1, 0],
+              "ink": [1, 3],
+              "bossHp": [241, 241],
+              "bossBlock": [0, 0],
+              "playerBlock": [0, 0]
+            },
+            {
+              "kind": "power",
+              "id": "INDEX",
+              "energy": [0, 0],
+              "ink": [3, 1],
+              "bossHp": [241, 241],
+              "bossBlock": [0, 0],
+              "playerBlock": [0, 0]
+            }
+          ],
+          "bossDamageThisTurn": 19,
+          "end": {
+            "hp": 85,
+            "maxHp": 113,
+            "block": 0,
+            "energy": 0,
+            "ink": 1,
+            "drawPile": 14,
+            "discard": 16,
+            "archived": 0,
+            "drawnThisTurn": 2,
+            "hand": [
+              {
+                "id": "solar_hymn",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "anansis_web",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "matryoshka_lore",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "wild_gale",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "bestiary_normal_cultist_scribe",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "chuchotement+",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "obsidian_ward",
+                "type": "ATTACK",
+                "cost": 2,
+                "playable": false,
+                "bonus": "4/6"
+              },
+              {
+                "id": "valkyries_dive+",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": false
+              }
+            ],
+            "powers": [],
+            "enemies": [
+              {
+                "id": "koschei_deathless",
+                "hp": 241,
+                "maxHp": 320,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 1,
+                "intent": "Deathless Blow"
+              },
+              {
+                "id": "koschei_black_egg",
+                "hp": 2,
+                "maxHp": 10,
+                "block": 6,
+                "strength": 0,
+                "vulnerable": 0,
+                "intent": "Whiteout"
+              }
+            ],
+            "incoming": {
+              "total": 0,
+              "hpLoss": 0
+            },
+            "challenge": null
+          },
+          "challengeAtPass": null,
+          "hpAfterEnemy": 86
+        },
+        {
+          "turn": 4,
+          "start": {
+            "hp": 86,
+            "maxHp": 113,
+            "block": 0,
+            "energy": 3,
+            "ink": 1,
+            "drawPile": 8,
+            "discard": 24,
+            "archived": 0,
+            "drawnThisTurn": 0,
+            "hand": [
+              {
+                "id": "strike",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "madness_spike",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "ink_surge",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "book_of_the_dead",
+                "type": "SKILL",
+                "cost": 0,
+                "playable": false
+              },
+              {
+                "id": "temple_archive",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "strike",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": true
+              }
+            ],
+            "powers": [],
+            "enemies": [
+              {
+                "id": "koschei_deathless",
+                "hp": 233,
+                "maxHp": 320,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 1,
+                "intent": "Dominion Sweep"
+              },
+              {
+                "id": "koschei_hidden_needle",
+                "hp": 7,
+                "maxHp": 7,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 0,
+                "intent": "Soul Prick"
+              }
+            ],
+            "incoming": {
+              "total": 45,
+              "hpLoss": 45
+            },
+            "challenge": null
+          },
+          "chains": [],
+          "actions": [
+            {
+              "kind": "card",
+              "id": "madness_spike",
+              "target": "koschei_hidden_needle",
+              "energy": [3, 2],
+              "ink": [1, 2],
+              "bossHp": [233, 233],
+              "bossBlock": [0, 0],
+              "playerBlock": [0, 0]
+            },
+            {
+              "kind": "card",
+              "id": "strike",
+              "target": "koschei_deathless",
+              "energy": [2, 1],
+              "ink": [2, 2],
+              "bossHp": [233, 214],
+              "bossBlock": [0, 0],
+              "playerBlock": [0, 0]
+            },
+            {
+              "kind": "card",
+              "id": "strike",
+              "target": "koschei_deathless",
+              "energy": [1, 0],
+              "ink": [2, 2],
+              "bossHp": [214, 195],
+              "bossBlock": [0, 0],
+              "playerBlock": [0, 0]
+            },
+            {
+              "kind": "card",
+              "id": "book_of_the_dead",
+              "target": null,
+              "energy": [0, 0],
+              "ink": [2, 0],
+              "bossHp": [195, 195],
+              "bossBlock": [0, 0],
+              "playerBlock": [0, 0]
+            }
+          ],
+          "bossDamageThisTurn": 38,
+          "end": {
+            "hp": 86,
+            "maxHp": 113,
+            "block": 0,
+            "energy": 0,
+            "ink": 0,
+            "drawPile": 7,
+            "discard": 27,
+            "archived": 0,
+            "drawnThisTurn": 1,
+            "hand": [
+              {
+                "id": "ink_surge",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "temple_archive",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "matryoshka_lore",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              }
+            ],
+            "powers": [],
+            "enemies": [
+              {
+                "id": "koschei_deathless",
+                "hp": 195,
+                "maxHp": 320,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 3,
+                "intent": "Dominion Sweep"
+              }
+            ],
+            "incoming": {
+              "total": 36,
+              "hpLoss": 36
+            },
+            "challenge": null
+          },
+          "challengeAtPass": null,
+          "hpAfterEnemy": 56
+        },
+        {
+          "turn": 5,
+          "start": {
+            "hp": 56,
+            "maxHp": 113,
+            "block": 0,
+            "energy": 3,
+            "ink": 0,
+            "drawPile": 0,
+            "discard": 30,
+            "archived": 0,
+            "drawnThisTurn": 0,
+            "hand": [
+              {
+                "id": "oral_history",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": true,
+                "bonus": "0/6"
+              },
+              {
+                "id": "strike",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "selkie_song",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "wild_gale",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "quetzal_shield",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "strike",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "forbidden_whisper",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": true
+              }
+            ],
+            "powers": [],
+            "enemies": [
+              {
+                "id": "koschei_deathless",
+                "hp": 188,
+                "maxHp": 320,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 3,
+                "intent": "Ally Reckoning"
+              }
+            ],
+            "incoming": {
+              "total": 40,
+              "hpLoss": 40
+            },
+            "challenge": null
+          },
+          "chains": [
+            {
+              "payoff": "oral_history",
+              "gain": 4,
+              "energyCost": 2,
+              "inkCost": 0,
+              "affordable": true,
+              "setup": "card:selkie_song"
+            },
+            {
+              "payoff": "oral_history",
+              "gain": 2,
+              "energyCost": 2,
+              "inkCost": 0,
+              "affordable": true,
+              "setup": "card:wild_gale"
+            }
+          ],
+          "actions": [
+            {
+              "kind": "card",
+              "id": "quetzal_shield",
+              "target": null,
+              "energy": [3, 2],
+              "ink": [0, 2],
+              "bossHp": [188, 188],
+              "bossBlock": [0, 0],
+              "playerBlock": [0, 10]
+            },
+            {
+              "kind": "card",
+              "id": "strike",
+              "target": "koschei_deathless",
+              "energy": [2, 1],
+              "ink": [2, 2],
+              "bossHp": [188, 166],
+              "bossBlock": [0, 0],
+              "playerBlock": [10, 10]
+            },
+            {
+              "kind": "card",
+              "id": "strike",
+              "target": "koschei_deathless",
+              "energy": [1, 0],
+              "ink": [2, 2],
+              "bossHp": [166, 144],
+              "bossBlock": [0, 0],
+              "playerBlock": [10, 10]
+            },
+            {
+              "kind": "power",
+              "id": "INDEX",
+              "energy": [0, 0],
+              "ink": [2, 0],
+              "bossHp": [144, 144],
+              "bossBlock": [0, 0],
+              "playerBlock": [10, 10]
+            }
+          ],
+          "bossDamageThisTurn": 44,
+          "end": {
+            "hp": 56,
+            "maxHp": 113,
+            "block": 10,
+            "energy": 0,
+            "ink": 0,
+            "drawPile": 0,
+            "discard": 32,
+            "archived": 0,
+            "drawnThisTurn": 0,
+            "hand": [
+              {
+                "id": "oral_history",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": false,
+                "bonus": "0/6"
+              },
+              {
+                "id": "selkie_song",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "wild_gale",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "forbidden_whisper",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "defend+",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              }
+            ],
+            "powers": [],
+            "enemies": [
+              {
+                "id": "koschei_deathless",
+                "hp": 144,
+                "maxHp": 320,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 3,
+                "intent": "Ally Reckoning"
+              }
+            ],
+            "incoming": {
+              "total": 30,
+              "hpLoss": 20
+            },
+            "challenge": null
+          },
+          "challengeAtPass": null,
+          "hpAfterEnemy": 42
+        },
+        {
+          "turn": 6,
+          "start": {
+            "hp": 42,
+            "maxHp": 113,
+            "block": 0,
+            "energy": 3,
+            "ink": 0,
+            "drawPile": 30,
+            "discard": 0,
+            "archived": 0,
+            "drawnThisTurn": 0,
+            "hand": [
+              {
+                "id": "selkie_song",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "ink_surge",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "obsidian_ward",
+                "type": "ATTACK",
+                "cost": 2,
+                "playable": true,
+                "bonus": "0/6"
+              },
+              {
+                "id": "catalogue+",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "temple_archive",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "strike",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "strike",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": true
+              }
+            ],
+            "powers": [],
+            "enemies": [
+              {
+                "id": "koschei_deathless",
+                "hp": 138,
+                "maxHp": 320,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 1,
+                "intent": "Deathless Blow"
+              },
+              {
+                "id": "koschei_herald",
+                "hp": 76,
+                "maxHp": 76,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 0,
+                "intent": "Bone Lance"
+              }
+            ],
+            "incoming": {
+              "total": 78,
+              "hpLoss": 78
+            },
+            "challenge": null
+          },
+          "chains": [
+            {
+              "payoff": "obsidian_ward",
+              "gain": 4,
+              "energyCost": 4,
+              "inkCost": 0,
+              "affordable": false,
+              "setup": "card:selkie_song"
+            },
+            {
+              "payoff": "obsidian_ward",
+              "gain": 2,
+              "energyCost": 4,
+              "inkCost": -2,
+              "affordable": false,
+              "setup": "card:ink_surge"
+            },
+            {
+              "payoff": "obsidian_ward",
+              "gain": 6,
+              "energyCost": 4,
+              "inkCost": -2,
+              "affordable": false,
+              "setup": "card:catalogue"
+            },
+            {
+              "payoff": "obsidian_ward",
+              "gain": 6,
+              "energyCost": 4,
+              "inkCost": 0,
+              "affordable": false,
+              "setup": "card:temple_archive"
+            }
+          ],
+          "actions": [
+            {
+              "kind": "card",
+              "id": "obsidian_ward",
+              "target": null,
+              "payoffBonus": 0,
+              "payoffMax": 6,
+              "missedChain": null,
+              "energy": [3, 0],
+              "ink": [0, 0],
+              "bossHp": [138, 120],
+              "bossBlock": [0, 0],
+              "playerBlock": [0, 13]
+            }
+          ],
+          "bossDamageThisTurn": 18,
+          "end": {
+            "hp": 42,
+            "maxHp": 113,
+            "block": 13,
+            "energy": 0,
+            "ink": 0,
+            "drawPile": 30,
+            "discard": 1,
+            "archived": 0,
+            "drawnThisTurn": 0,
+            "hand": [
+              {
+                "id": "selkie_song",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "ink_surge",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "catalogue+",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "temple_archive",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "strike",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "strike",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": false
+              }
+            ],
+            "powers": [],
+            "enemies": [
+              {
+                "id": "koschei_deathless",
+                "hp": 120,
+                "maxHp": 320,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 1,
+                "intent": "Deathless Blow"
+              },
+              {
+                "id": "koschei_herald",
+                "hp": 64,
+                "maxHp": 76,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 0,
+                "intent": "Bone Lance"
+              }
+            ],
+            "incoming": {
+              "total": 78,
+              "hpLoss": 65
+            },
+            "challenge": null
+          },
+          "challengeAtPass": null,
+          "hpAfterEnemy": 2
+        },
+        {
+          "turn": 7,
+          "start": {
+            "hp": 2,
+            "maxHp": 113,
+            "block": 0,
+            "energy": 3,
+            "ink": 0,
+            "drawPile": 23,
+            "discard": 7,
+            "archived": 0,
+            "drawnThisTurn": 0,
+            "hand": [
+              {
+                "id": "obsidian_ward",
+                "type": "ATTACK",
+                "cost": 2,
+                "playable": true,
+                "bonus": "0/6"
+              },
+              {
+                "id": "anansis_web",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "matryoshka_lore",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "annotated_thesis",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "bestiary_normal_cultist_scribe",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "temple_archive",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              },
+              {
+                "id": "matryoshka_lore",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": true
+              }
+            ],
+            "powers": [],
+            "enemies": [
+              {
+                "id": "koschei_deathless",
+                "hp": 117,
+                "maxHp": 320,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 0,
+                "intent": "Frozen Soul"
+              },
+              {
+                "id": "koschei_herald",
+                "hp": 62,
+                "maxHp": 76,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 0,
+                "intent": "Whiteout"
+              }
+            ],
+            "incoming": {
+              "total": 47,
+              "hpLoss": 47
+            },
+            "challenge": null
+          },
+          "chains": [
+            {
+              "payoff": "obsidian_ward",
+              "gain": 2,
+              "energyCost": 3,
+              "inkCost": 0,
+              "affordable": true,
+              "setup": "card:anansis_web"
+            },
+            {
+              "payoff": "obsidian_ward",
+              "gain": 6,
+              "energyCost": 2,
+              "inkCost": -1,
+              "affordable": true,
+              "setup": "card:matryoshka_lore"
+            },
+            {
+              "payoff": "obsidian_ward",
+              "gain": 2,
+              "energyCost": 3,
+              "inkCost": 0,
+              "affordable": true,
+              "setup": "card:annotated_thesis"
+            },
+            {
+              "payoff": "obsidian_ward",
+              "gain": 4,
+              "energyCost": 3,
+              "inkCost": -1,
+              "affordable": true,
+              "setup": "card:bestiary_normal_cultist_scribe"
+            },
+            {
+              "payoff": "obsidian_ward",
+              "gain": 6,
+              "energyCost": 2,
+              "inkCost": -1,
+              "affordable": true,
+              "setup": "card:matryoshka_lore"
+            }
+          ],
+          "actions": [
+            {
+              "kind": "card",
+              "id": "obsidian_ward",
+              "target": null,
+              "payoffBonus": 0,
+              "payoffMax": 6,
+              "missedChain": "card:anansis_web (+2)",
+              "energy": [3, 1],
+              "ink": [0, 0],
+              "bossHp": [117, 100],
+              "bossBlock": [0, 0],
+              "playerBlock": [0, 17]
+            },
+            {
+              "kind": "card",
+              "id": "annotated_thesis",
+              "target": null,
+              "energy": [1, 0],
+              "ink": [0, 0],
+              "bossHp": [100, 100],
+              "bossBlock": [0, 0],
+              "playerBlock": [17, 26]
+            }
+          ],
+          "bossDamageThisTurn": 17,
+          "end": {
+            "hp": 2,
+            "maxHp": 113,
+            "block": 26,
+            "energy": 0,
+            "ink": 0,
+            "drawPile": 22,
+            "discard": 9,
+            "archived": 0,
+            "drawnThisTurn": 1,
+            "hand": [
+              {
+                "id": "anansis_web",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "matryoshka_lore",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "bestiary_normal_cultist_scribe+",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "temple_archive",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "matryoshka_lore",
+                "type": "SKILL",
+                "cost": 1,
+                "playable": false
+              },
+              {
+                "id": "strike",
+                "type": "ATTACK",
+                "cost": 1,
+                "playable": false
+              }
+            ],
+            "powers": [],
+            "enemies": [
+              {
+                "id": "koschei_deathless",
+                "hp": 100,
+                "maxHp": 320,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 0,
+                "intent": "Frozen Soul"
+              },
+              {
+                "id": "koschei_herald",
+                "hp": 45,
+                "maxHp": 76,
+                "block": 0,
+                "strength": 0,
+                "vulnerable": 0,
+                "intent": "Whiteout"
+              }
+            ],
+            "incoming": {
+              "total": 47,
+              "hpLoss": 21
+            },
+            "challenge": null
+          },
+          "challengeAtPass": null,
+          "hpAfterEnemy": 0
+        }
+      ]
+    }
+  }
+}

@@ -2,6 +2,7 @@ import type { CombatState } from "../schemas/combat-state";
 import type { EnemyDefinition } from "../schemas/entities";
 import { calculateDamage, computeDamageFromTargetBlock } from "./damage";
 import { resolveEnemyAbilityTarget } from "./enemies";
+import { getEnemyIntentStrength } from "./enemy-intent-preview";
 
 export interface IncomingDamageEntry {
   /** Total raw damage aimed at the target before current block is applied. */
@@ -85,18 +86,23 @@ export function computeIncomingDamage(
     if (!ability) continue;
 
     const damageEffects = ability.effects.filter(
-      (e) =>
-        e.type === "DAMAGE" || e.type === "DAMAGE_PER_TARGET_BLOCK"
+      (e) => e.type === "DAMAGE" || e.type === "DAMAGE_PER_TARGET_BLOCK"
     );
     if (damageEffects.length === 0) continue;
 
     const target = resolveEnemyAbilityTarget(state, enemy, ability);
-    const sourceStats = { strength: 0, buffs: enemy.buffs };
+    const sourceStats = {
+      strength: getEnemyIntentStrength(state, enemy),
+      buffs: enemy.buffs,
+    };
 
     for (const effect of damageEffects) {
       const scaledBaseDamage =
         effect.type === "DAMAGE"
-          ? Math.max(1, Math.round(effect.value * (state.enemyDamageScale ?? 1)))
+          ? Math.max(
+              1,
+              Math.round(effect.value * (state.enemyDamageScale ?? 1))
+            )
           : null;
       const isBlockable = effect.type === "DAMAGE";
 
@@ -105,8 +111,8 @@ export function computeIncomingDamage(
           state.relicModifiers?.playerVulnerableDamageMultiplier ?? 1.5;
         addPlayerIncoming(
           calculateDamage(
-          scaledBaseDamage ??
-            computeDamageFromTargetBlock(playerBlock, effect.value),
+            scaledBaseDamage ??
+              computeDamageFromTargetBlock(playerBlock, effect.value),
             sourceStats,
             {
               buffs: state.player.buffs,

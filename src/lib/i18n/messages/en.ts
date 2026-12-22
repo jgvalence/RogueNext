@@ -228,6 +228,8 @@ export const en = {
     missingPrereqs: "Missing prerequisites",
     insufficientResources: "Insufficient resources",
     genericError: "An error occurred.",
+    reservedByActiveRun:
+      "Held by your current expedition: {{list}}. They will be spent when the expedition ends.",
     loadErrorTitle: "Failed to load the library",
     collectionLoadErrorTitle: "Failed to load the collection",
     firstVisitTutorial: {
@@ -272,6 +274,8 @@ export const en = {
       unlockInkPower: "Unlock ink power {{power}}",
       unlockPowerSlot: "Unlock power slot {{slot}}",
       healAfterCombat: "Recover {{value}}% max HP after combat",
+      healAfterEliteOrBoss:
+        "Recover {{value}}% of max HP after defeating an elite or boss",
       healAfterCombatFlat: "Recover {{value}} HP after combat",
       exhaustKeepChance:
         "{{value}}% chance for a non-Power Exhaust card to be kept",
@@ -348,6 +352,8 @@ export const en = {
   },
   bestiary: {
     title: "Realm Bestiary",
+    cardDossier: "{{enemy}} Dossier",
+    cardTrophy: "{{enemy}} Trophy",
     discoveredCount: "{{discovered}}/{{total}} entries discovered",
     backToLibrary: "Back to Library",
     startRun: "Start Expedition",
@@ -664,21 +670,21 @@ export const en = {
         subtitle: "The Censure is at work",
         name: "Censor",
         description:
-          "Elite and boss intents are hidden every 3 turns. More disruption.",
+          "Elites can bring an escort. Elite and boss intents are hidden every 3 turns. More disruption.",
       },
       4: {
         chapter: "Chapter V — Amnesia",
         subtitle: "Last chance",
         name: "Abyssal",
         description:
-          "D3 rules remain active. 3% of attack damage bypasses Block. Slightly riskier events.",
+          "D3 rules apply. Events are riskier. 3% of attack damage bypasses Block. In the final battle, the boss has 15% more HP and enemies deal 15% more base damage.",
       },
       5: {
         chapter: "Chapter VI — The Abyss",
         subtitle: "There is nothing left to lose",
         name: "Mythic",
         description:
-          "D4 rules remain active. Bosses and elites start with Block; boss debuffs increase by 1. More elites, slightly less healing and a 75% elite relic drop chance.",
+          "D4 rules apply with final battle bonuses raised to 25%. Bosses and elites start with Block. Boss debuffs increase by 1. More elites, slightly less healing and a 75% elite relic drop chance.",
       },
     },
   },
@@ -741,10 +747,10 @@ export const en = {
     },
     firstMapTutorial: {
       kicker: "Map tutorial",
-      title: "Read the floor paths",
+      title: "Choose your path",
       description:
-        "Chronicles are event rooms, the Scriptorium helps improve your deck, and elite combats pay more but are far more dangerous.",
-      tip: "Choose an event, merchant or elite fight. Every route is playable; prepare your deck before challenging an elite.",
+        "Explore an event, visit the merchant or fight an elite for a chance to earn a relic.",
+      tip: "You’ll start your next fight with at least {{ink}} Ink. Choose how to spend it on a power or an inked card.",
       forcedChoice: "Choose your next room freely.",
       gotIt: "Got it",
     },
@@ -845,7 +851,7 @@ export const en = {
     papyrus_d_ani: {
       title: "Papyrus of Ani",
       description:
-        "The famous funerary papyrus of Ani, charged with mystical energy. Start each combat with 3 Ink.",
+        "The funerary papyrus of Ani preserves the scribes’ ink. Increases your max Ink by 1.",
     },
     le_rituel_du_soleil: {
       title: "The Sun Ritual",
@@ -927,7 +933,7 @@ export const en = {
     le_chaudron_de_dagda: {
       title: "Dagda's Cauldron",
       description:
-        "The magical cauldron that nourishes and heals all who need it. Recover 5% max HP after combat.",
+        "The magical cauldron rewards hard-fought victories. Recover 10% of max HP after defeating an elite or boss.",
     },
     byliny_de_ilya: {
       title: "Byliny of Ilya",
@@ -1150,6 +1156,34 @@ export const en = {
     trickster_lore: { name: "Trickster Lore" },
     ancestor_archive: { name: "Ancestor Archive" },
     cosmic_spider: { name: "Anansi Codex" },
+    trace_tranchant: { name: "Cutting Stroke" },
+    parchemin_de_soin: { name: "Healing Scroll" },
+    annotation: { name: "Annotation" },
+    catalogue: { name: "Catalogue" },
+    chuchotement: { name: "Whisper" },
+    marque_page: { name: "Page Marker" },
+    piqure: { name: "Sting" },
+    rythme_mortel: { name: "Deadly Rhythm" },
+    masque_de_bois: { name: "Wooden Mask" },
+    frappe_folle: { name: "Mad Strike" },
+    soif_de_puissance: { name: "Thirst for Power" },
+    rage_aveugle: { name: "Blind Rage" },
+    coup_de_grace_starter: { name: "Coup de Grace" },
+    danse_des_esprits: { name: "Spirit Dance" },
+    scarification: { name: "Scarification" },
+    coup_de_tambour: { name: "Drumbeat" },
+    venin_du_serpent: { name: "Serpent Venom" },
+    transe_vaudou: { name: "Vodou Trance" },
+    frappe_maudite: { name: "Cursed Strike" },
+    rituel_interdit: { name: "Forbidden Ritual" },
+    invocation_ancestrale: { name: "Ancestral Invocation" },
+    eclair_ephemere: { name: "Fleeting Flash" },
+    frisson_du_risque: { name: "Thrill of Risk" },
+    concentration_totale: { name: "Total Focus" },
+    double_ou_rien: { name: "Double or Nothing" },
+    adrenaline_pure: { name: "Pure Adrenaline" },
+    tempete_d_encre: { name: "Ink Storm" },
+    pacte_final: { name: "Final Pact" },
   },
   relics: {
     ancient_quill: { name: "Ancient Quill", description: "+2 max Ink." },
@@ -1356,6 +1390,10 @@ export const en = {
         "Deal {{value}} damage per Status/Curse in your discard",
       damagePerExhaustedCard:
         "Deal {{value}} damage per card in your Exhaust pile",
+      playerDrawBonus:
+        "+{{value}} per card drawn by your cards or powers this turn, up to {{limit}} cards",
+      archiveBonus:
+        "+{{value}} if you archived a card or recovered one from the archives or discard pile this turn",
       damagePerDrawnThisTurn: "Deal {{value}} damage per card drawn this turn",
       damagePerDotStacks:
         "Deal {{value}} damage per Poison and Bleed stack on the target",
@@ -1387,7 +1425,7 @@ export const en = {
       applyBuff: "Gain {{value}} {{buff}}",
       nextCardDoubleDamage: "Your next attack deals double damage",
       rhythmReward:
-        "When alternating Attack and Skill: gain {{value}} Ink; every third beat, draw 1 card and gain 1 Energy",
+        "Alternate Attack and Skill to gain {{value}} Ink and advance the Refrain, otherwise it resets. On the third beat, draw 1 card and gain 1 Energy",
       takeEnergyDebt:
         "Borrow {{value}} Energy now; repay it at the start of upcoming turns",
       copyLastCardToHand: "Add a copy of the last card played to your hand",
@@ -1511,6 +1549,15 @@ export const en = {
     continue: "Continue",
     skip: "Skip",
     pickThisCard: "Pick this card",
+    compact: {
+      listLabel: "Offered cards",
+      cost: "{{energy}} Energy",
+      costWithInk: "{{energy}} Energy and {{ink}} Ink",
+      inked: "Inked version: {{cost}} Ink",
+      noInk: "No inked version",
+      optionLabel:
+        "{{name}}, {{cost}}. {{effect}}. {{ink}}. Open the details to pick it.",
+    },
     reroll: "Reroll",
     vitality: "Vitality",
     maxHp: "Max HP",
@@ -1759,7 +1806,41 @@ export const en = {
     cardsCount_one: "{{count}} card",
     cardsCount_other: "{{count}} cards",
   },
+  finalBoss: {
+    hidden: "Hidden intent",
+    upcoming: "Turn 2 · {{move}}",
+    ATTACK: "Finish with an Attack or save 1 Energy.",
+    SKILL: "Finish with a Skill or save 1 Energy.",
+    INK: "Spend 2 Ink ({{spent}}/2) or save 1 Energy.",
+    safe: "End now to prevent the boss from gaining +{{strength}} Strength.",
+    danger:
+      "If you end now, the boss gains +{{strength}} Strength for this fight.",
+    prevented: "Strength bonus prevented.",
+    applied: "The boss gained +{{strength}} Strength for this fight.",
+    guard:
+      "On turn 2 the boss gains 1 Block per missing HP ({{counterGuard}}/{{guardLimit}}).",
+    counter:
+      "Counter · +{{counterDamage}} base damage. Reduce the boss’s Block to weaken the hit.",
+    broken: "Counter neutralized. The attack is still scheduled.",
+  },
   inkGauge: {
+    firstInkedCard: "First inked card · All enemies become Weak this turn.",
+    groupBlock: "+{{block}} Block.",
+    marginTabsBlock: "Tabs · {{block}} Block at turn end",
+    marginTabsHand: "Keep 3 cards in hand.",
+    marginTabsPlay:
+      "Play a card that draws or archives without granting Block.",
+    marginTabsReady: "Minimum of {{min}} active.",
+    firstBeat:
+      "First beat · Poison alone reduces hits by up to {{poison}}, Bleed raises the limit to {{max}}.",
+    beatActive:
+      "This turn · −1 damage per stack of Poison (up to {{poison}}) or Bleed (max. {{max}} per hit).",
+    refrain: "Refrain {{beat}}/{{total}}",
+    nextRhythmAttack: "Rhythm Attack or power",
+    nextRhythmSkill: "Rhythm Skill or power",
+    startRhythm: "Alternate cards or use a power",
+    refrainPower:
+      "On the third beat, the power refunds 1 Ink and draws 1 card.",
     capacityRequired:
       "Requires {{cost}} Ink capacity. Find a relic that increases capacity.",
     hpAfterPayment: "HP after payment: {{hp}}. This power cannot kill you.",
@@ -1795,15 +1876,15 @@ export const en = {
       // Griot
       VENIN: {
         label: "Venom",
-        desc: "Apply 4 Poison to all enemies and advance the Refrain",
+        desc: "Apply 4 Poison to all enemies and advance the Refrain.",
       },
       SAIGNEMENT: {
         label: "Bleed",
-        desc: "Apply 3 Bleed to a target and advance the Refrain",
+        desc: "Apply 3 Bleed to a target and advance the Refrain.",
       },
       GRISGRIS: {
         label: "Gris-Gris",
-        desc: "Deal damage equal to the target's Poison + Bleed and advance the Refrain. Every 3rd power refunds 1 Ink and draws 1",
+        desc: "Deal damage equal to the target's Poison + Bleed and advance the Refrain.",
       },
       // Fou
       DOUBLE_MISE: {
@@ -1833,7 +1914,7 @@ export const en = {
     scribe: {
       name: "The Scribe",
       description:
-        "Master of ink and word. Upgrades cards and strikes with the brilliance of ink.",
+        "Upgrades cards. The first inked card of each combat makes enemies Weak for the turn and grants 8 Block per living enemy beyond the second.",
     },
     bibliothecaire: {
       name: "The Librarian",
@@ -1843,7 +1924,7 @@ export const en = {
     griot: {
       name: "The Griot",
       description:
-        "Bearer of memory and curses. Poisons, bleeds, and detonates accumulated afflictions.",
+        "On the first beat of each combat, each stack of Poison or Bleed reduces the enemy’s base damage by 1 for the turn. Poison contributes up to 2, with a combined limit of 3 per hit.",
     },
     fou: {
       name: "The Fool",
@@ -1853,10 +1934,19 @@ export const en = {
   },
   combat: {
     feedback: {
-      hit: "Hit", poison: "Poison applied", poisonTick: "Poison",
-      bleed: "Bleed applied", bleedTick: "Bleed", armor: "Armor",
-      heal: "Heal", draw: "Draw", upgrade: "Upgrade", buff: "Buff",
-      debuff: "Debuff", skill: "Skill", ink: "Ink",
+      hit: "Hit",
+      poison: "Poison applied",
+      poisonTick: "Poison",
+      bleed: "Bleed applied",
+      bleedTick: "Bleed",
+      armor: "Armor",
+      heal: "Heal",
+      draw: "Draw",
+      upgrade: "Upgrade",
+      buff: "Buff",
+      debuff: "Debuff",
+      skill: "Skill",
+      ink: "Ink",
       absorbed: "{{count}} absorbed",
     },
 
@@ -1991,6 +2081,7 @@ export const en = {
     calculated: "Calculated: {{from}} -> {{to}} ({{modifiers}})",
     incoming: "Incoming",
     intentHidden: "Intent Hidden",
+    deferredStrike: "Attacks next",
     freeze: "Freeze",
     nextDrawDiscard: "Next draw discard",
     lockInk: "Lock ink {{power}}",
@@ -2715,7 +2806,7 @@ export const en = {
       choices: [
         {
           label: "Pay for his services (30 gold)",
-          description: "Lose 30 gold, gain 20 max HP.",
+          description: "Lose 30 gold, gain 8 max HP.",
           outcomeText:
             "He traces runes in your palm. They burn, then vanish. You feel sturdier somehow — harder to erase.",
         },
@@ -2735,13 +2826,13 @@ export const en = {
       choices: [
         {
           label: "Absorb the essence",
-          description: "Gain 20 max HP.",
+          description: "Gain 8 max HP.",
           outcomeText:
             "Ancient energy envelops you. Something old settles within you — benevolent, for now.",
         },
         {
           label: "Take the risk",
-          description: "Gain 30 max HP, lose 15 HP.",
+          description: "Gain 18 max HP, lose 15 HP.",
           outcomeText:
             "The essence passes through you like an electric current. It takes more than it gives immediately — but the scars turn violet, a sign of deep transformation.",
         },
@@ -2872,7 +2963,7 @@ export const en = {
       choices: [
         {
           label: "Reach back",
-          description: "Gain 20 max HP. Lose 15 HP.",
+          description: "Gain 12 max HP. Lose 15 HP.",
           outcomeText:
             "Your fingers pass through the cold metal. The silhouette takes something from you — raw vitality — and in exchange, carves new lines onto your body. You emerge with more capacity and fewer certainties.",
         },
@@ -2898,7 +2989,7 @@ export const en = {
       choices: [
         {
           label: "Sit and listen",
-          description: "Gain 35 max HP.",
+          description: "Gain 14 max HP.",
           outcomeText:
             "She speaks for what seems like hours — in symbols, in images, in forgotten languages. You do not understand everything. But when you stand, your body is more capable of staying upright.",
         },
@@ -2924,7 +3015,7 @@ export const en = {
       choices: [
         {
           label: "Plunge your hands into the fire",
-          description: "Gain 40 max HP. Lose 20 HP.",
+          description: "Gain 24 max HP. Lose 20 HP.",
           outcomeText:
             "The cold tears a cry from you. But your hands emerge marked with glowing runes that fade within seconds. What the fire took, it returned a hundredfold in another form.",
         },
@@ -2950,7 +3041,7 @@ export const en = {
       choices: [
         {
           label: "Write your strength",
-          description: "Gain 20 max HP.",
+          description: "Gain 8 max HP.",
           outcomeText:
             "You grasp a quill that was not there a moment ago. The words emerge on their own. The page absorbs them. When you look up, you feel sturdier — as though you just rewrote yourself a little better.",
         },
@@ -2998,13 +3089,13 @@ export const en = {
       choices: [
         {
           label: "Listen to the prophecy",
-          description: "Gain 30 max HP.",
+          description: "Gain 12 max HP.",
           outcomeText:
             "Her words print themselves into you like indelible ink. You do not understand everything — but something in you has prepared for what comes. Your body remembers, even if your mind forgets.",
         },
         {
           label: "Offer tribute (30 gold)",
-          description: "Lose 30 gold, gain 45 max HP.",
+          description: "Lose 30 gold, gain 18 max HP.",
           outcomeText:
             "She accepts the offering without looking at it. In exchange, she places a cold finger on your sternum, and an extra reserve of life etches itself into you like a revision in the margin of a finished manuscript.",
         },
@@ -3019,13 +3110,13 @@ export const en = {
       choices: [
         {
           label: "Take a little thread",
-          description: "Gain 20 max HP.",
+          description: "Gain 8 max HP.",
           outcomeText:
             "The thread guides you along a path you would not have found alone. It leads you to a chamber flooded with light, then vanishes. You found what needed finding.",
         },
         {
           label: "Unroll the entire spool",
-          description: "Gain 40 max HP. Lose 15 HP.",
+          description: "Gain 24 max HP. Lose 15 HP.",
           outcomeText:
             "The thread pulls taut — too much. It passes through you, rewrites a few chapters, tears out others. What you gain in endurance, you pay in flesh. The labyrinth always takes its toll.",
         },
@@ -3053,7 +3144,7 @@ export const en = {
         },
         {
           label: "Contemplate it before taking it",
-          description: "Gain 35 max HP.",
+          description: "Gain 14 max HP.",
           outcomeText:
             "You study its light until it imprints behind your eyelids. When you finally take it, something deeper has already changed in you — not the flesh, but the text that defines you.",
         },
@@ -3074,13 +3165,13 @@ export const en = {
       choices: [
         {
           label: "Accept the fragment of immortality",
-          description: "Gain 50 max HP. Lose 25 HP.",
+          description: "Gain 30 max HP. Lose 25 HP.",
           outcomeText:
             "The needle pricks you. The pain is brief, intense — then comes something else, older than pain. Your body learns a new definition of itself. More capacity. Less immediate integrity. Exactly what Kostchei promised.",
         },
         {
           label: "Negotiate the terms",
-          description: "Gain 25 max HP and 25 gold.",
+          description: "Gain 10 max HP and 25 gold.",
           outcomeText:
             "He laughs — the sound of a library burning in reverse. But he accepts. A smaller fragment, a smaller price. Something valuable falls from the bone box as if by inadvertence.",
         },
@@ -3102,13 +3193,13 @@ export const en = {
       choices: [
         {
           label: "Offer an eye",
-          description: "Gain 45 max HP. Lose 20 HP.",
+          description: "Gain 27 max HP. Lose 20 HP.",
           outcomeText:
             "The raven approaches. What follows is not pain — it is a rewrite. Odin sees you from the inside, and what he sees satisfies him enough to leave something in exchange. You leave with less integrity and much more depth.",
         },
         {
           label: "Offer gold instead",
-          description: "Lose 30 gold, gain 30 max HP.",
+          description: "Lose 30 gold, gain 12 max HP.",
           outcomeText:
             "The raven blinks its white eyes. Odin accepts the gold — gods always need gold, even those who claim otherwise. A satisfying exchange for both parties.",
         },
@@ -3128,7 +3219,7 @@ export const en = {
       choices: [
         {
           label: "Defend your worth in words",
-          description: "Gain 25 max HP.",
+          description: "Gain 10 max HP.",
           outcomeText:
             "You speak. She listens with absolute attention. When you finish, she notes something and closes her book. 'Sufficient,' she says. 'For now.' Coming from her, that is a compliment.",
         },
@@ -3155,13 +3246,13 @@ export const en = {
       choices: [
         {
           label: "Present your deck to the scales",
-          description: "Gain 25 max HP.",
+          description: "Gain 10 max HP.",
           outcomeText:
             "The scale oscillates, hesitates, then tilts toward the feather. 'Not perfect,' says Anubis. 'But sufficient to continue.' He adds something to your vital reserves before dismissing you with a gesture.",
         },
         {
           label: "Offer a card to the scales",
-          description: "Lose 10 HP. Remove 1 card. Gain 45 max HP.",
+          description: "Lose 10 HP. Remove 1 card. Gain 27 max HP.",
           outcomeText:
             "The scale settles into perfect balance. Anubis inclines his head with rare satisfaction. What you gave was what was weighing down your heart.",
         },
@@ -3182,7 +3273,7 @@ export const en = {
       choices: [
         {
           label: "Legitimately copy a scroll",
-          description: "Gain 25 max HP and 20 gold.",
+          description: "Gain 10 max HP and 20 gold.",
           outcomeText:
             "Thoth nods without looking up. You copy what is permitted. His knowledge prints itself into you like well-dried ink — permanent, legitimate, yours.",
         },
@@ -3194,7 +3285,7 @@ export const en = {
         },
         {
           label: "Simply read over his shoulder",
-          description: "Gain 20 max HP.",
+          description: "Gain 8 max HP.",
           outcomeText:
             "He lets you look. He even notes your presence in his book. A silent reader who does not interrupt always deserves something.",
         },
@@ -3215,7 +3306,7 @@ export const en = {
         },
         {
           label: "Answer: Memory",
-          description: "Gain 25 max HP.",
+          description: "Gain 10 max HP.",
           outcomeText:
             "'Memory survives everything,' she says. 'Even censorship. Yes.' She places a paw on your shoulder for a fraction of a second — just long enough for something of her own permanence to rub off on you.",
         },
@@ -3243,7 +3334,7 @@ export const en = {
         },
         {
           label: "Read with half-closed eyes",
-          description: "Gain 25 max HP.",
+          description: "Gain 10 max HP.",
           outcomeText:
             "A glimpse. Enough for something to change in you. Not enough to know precisely what. The Librarian notes in its faceless register: 'partial reading.'",
         },
@@ -3264,7 +3355,7 @@ export const en = {
       choices: [
         {
           label: "Resonate with the echo",
-          description: "Gain 30 max HP.",
+          description: "Gain 12 max HP.",
           outcomeText:
             "You breathe in and let the sound pass through you. Something as old as the first letter ever written settles into your bones. Your capacity grows. The sound departs satisfied, having found a vessel deep enough.",
         },
@@ -3290,13 +3381,13 @@ export const en = {
       choices: [
         {
           label: "Enter the gate",
-          description: "Gain 50 max HP. Add 2 Hexed Parchments.",
+          description: "Gain 20 max HP. Add 2 Hexed Parchments.",
           outcomeText:
             "What you see on the other side does not translate. But your body translates the experience into capacity. The price: two fragments of that vision lodge themselves in your deck, refusing to leave.",
         },
         {
           label: "Look from the threshold",
-          description: "Gain 25 max HP.",
+          description: "Gain 10 max HP.",
           outcomeText:
             "A glimpse from the doorway — enough to expand what you can contain, not enough to lose the thread of what you are. The door closes on its own when you step back.",
         },
@@ -3318,13 +3409,13 @@ export const en = {
       choices: [
         {
           label: "Accept the blessing",
-          description: "Gain 30 max HP.",
+          description: "Gain 12 max HP.",
           outcomeText:
             "It traces a glyph on your forehead with the tip of its tongue. It does not burn — it carves. Something new is inscribed into your existence. Quetzalcoatl departs in silence, satisfied to have transmitted something ancient.",
         },
         {
           label: "Offer your blood for more power",
-          description: "Gain 45 max HP. Lose 15 HP.",
+          description: "Gain 27 max HP. Lose 15 HP.",
           outcomeText:
             "You hold out an open palm. It traces the glyph in your blood. This is deeper than flesh — an inscription into something more fundamental. The price is visible. The exchange is fair.",
         },
@@ -3345,13 +3436,13 @@ export const en = {
       choices: [
         {
           label: "Sacrifice a card to the altar",
-          description: "Lose 10 HP. Remove 1 card. Gain 20 max HP and 40 gold.",
+          description: "Lose 10 HP. Remove 1 card. Gain 12 max HP and 40 gold.",
           outcomeText:
             "The obsidian knife cuts cleanly. The card burns on the altar in a blue flame. The Priestess notes the sacrifice in her codex, satisfied. What you lose was what was weighing you down.",
         },
         {
           label: "Offer gold instead",
-          description: "Lose 30 gold, gain 25 max HP.",
+          description: "Lose 30 gold, gain 10 max HP.",
           outcomeText:
             "She accepts the gold with slight disappointment. Gold is not the altar's preferred sacrifice. But it is an acceptable offering. She writes your name in the codex — in ordinary ink.",
         },
@@ -3378,7 +3469,7 @@ export const en = {
         },
         {
           label: "Confide one of your secrets to him",
-          description: "Gain 35 max HP.",
+          description: "Gain 14 max HP.",
           outcomeText:
             "He tilts his head and listens. What he does with your secret, you don't know. But in return, he confides something back — not in words, but in capacity. Your vessel can contain more.",
         },
@@ -3400,13 +3491,13 @@ export const en = {
       choices: [
         {
           label: "Receive the formula by recitation",
-          description: "Gain 25 max HP.",
+          description: "Gain 10 max HP.",
           outcomeText:
             "He speaks for several minutes, the same words in loops until they imprint. You do not understand everything — but something in you changes like a page turning. The formula works without your understanding it.",
         },
         {
           label: "Transcribe it in exchange for 20 gold",
-          description: "Lose 20 gold, gain 40 max HP.",
+          description: "Lose 20 gold, gain 16 max HP.",
           outcomeText:
             "He grimaces slightly at seeing the quill. 'Druids don't write. But you can.' You transcribe the formula. The gold pays for his generosity. What you have noted is more rooted, deeper — because written and heard at once.",
         },
@@ -3427,13 +3518,13 @@ export const en = {
       choices: [
         {
           label: "Plunge your hand into the ink",
-          description: "Gain 30 max HP. Lose 15 HP.",
+          description: "Gain 18 max HP. Lose 15 HP.",
           outcomeText:
             "The ink is cold and thick, like plunging your hand into night. The Lady lets you take the book — then takes something in exchange, without violence. You leave with more capacity and a wound you cannot locate.",
         },
         {
           label: "Offer her 30 gold",
-          description: "Lose 30 gold, gain 25 max HP.",
+          description: "Lose 30 gold, gain 10 max HP.",
           outcomeText:
             "The hand disappears for a moment, reappears with the book extended toward you. The gold disappears beneath the surface without a sound. What you paid, you will not have back. What you received, you hold onto.",
         },
@@ -3454,7 +3545,7 @@ export const en = {
       choices: [
         {
           label: "Look at your own end",
-          description: "Gain 50 max HP. Lose 20 HP.",
+          description: "Gain 30 max HP. Lose 20 HP.",
           outcomeText:
             "What you see is not translatable. But your body reacts to the vision like an alarm — fortifying itself, thickening, learning to last longer. The pain of the present is worth the future it pushes back.",
         },
@@ -3482,7 +3573,7 @@ export const en = {
       choices: [
         {
           label: "Tell him your journey",
-          description: "Gain 30 max HP.",
+          description: "Gain 12 max HP.",
           outcomeText:
             "He listens with all his eyes. When you finish, he smiles. 'A good story. Not the best I've heard. But honest.' He weaves something into your existence before climbing back to his ceiling.",
         },
@@ -3559,6 +3650,15 @@ export const en = {
         "He is sitting on the floor, surrounded by pages he has torn himself, trying to reassemble them. He does not look up when you approach.",
       description:
         "The fragments match nothing. He is searching for something he lost himself.",
+      // Replaces the description once the answer to the first meeting is known.
+      recall: {
+        compassionate:
+          "He looks up at you. 'You spoke to me. That much, at least, I remember.' The fragments match nothing, but he makes room for you among the pages.",
+        neutral:
+          "He glances up briefly. 'You were watching, last time. You are watching again.' The fragments match nothing. He is searching for something he lost himself.",
+        hostile:
+          "When he sees you, he pulls the pages close. 'You walked on, last time.' The fragments match nothing, and he has no intention of showing them to you.",
+      },
       choices: [
         {
           label: "Help him gather the pages",
@@ -3843,13 +3943,13 @@ export const en = {
       choices: [
         {
           label: "Accept the trial",
-          description: "Gain 40 max HP. Lose 20 HP.",
+          description: "Gain 24 max HP. Lose 20 HP.",
           outcomeText:
             "What the trial demands, you pay in flesh. What it gives in return, you carry like a deep revision. Nyame makes a note in his own archives. You passed. Not easily — but passed.",
         },
         {
           label: "Offer gold for a lighter trial",
-          description: "Lose 40 gold, gain 30 max HP.",
+          description: "Lose 40 gold, gain 12 max HP.",
           outcomeText:
             "'Gold does not exempt from the trial,' says the voice. 'But it pays for a shorter version.' A brief light. A brief pain. A real gain.",
         },

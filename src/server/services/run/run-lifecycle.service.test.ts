@@ -1,4 +1,4 @@
-﻿// @vitest-environment node
+// @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { makeTestRunState } from "@/test/factories/game-state";
 import { createRunForUser, endRunForUser } from "./run-lifecycle.service";
@@ -146,4 +146,52 @@ describe("atomic run lifecycle", () => {
     ).rejects.toThrow("Victory");
     expect(mocks.sync).not.toHaveBeenCalled();
   });
+  // TECH-03 : une fin confirmée ne crédite jamais deux fois.
+  it.each([
+    ["VICTORY", "ABANDONED"],
+    ["ABANDONED", "VICTORY"],
+  ] as const)(
+    "does not credit a %s run again when %s is replayed",
+    async (stored, requested) => {
+      mocks.owned.mockResolvedValueOnce({ status: stored });
+      expect(
+        await endRunForUser({ userId: "u", runId: "r", status: requested })
+      ).toBe(false);
+      expect(mocks.mark).not.toHaveBeenCalled();
+      expect(mocks.sync).not.toHaveBeenCalled();
+      expect(mocks.summary).not.toHaveBeenCalled();
+    }
+  );
+  it("does not credit when a concurrent finish won the status update", async () => {
+    mocks.mark.mockResolvedValueOnce({ ended: false, run: {} });
+    expect(
+      await endRunForUser({ userId: "u", runId: "r", status: "VICTORY" })
+    ).toBe(false);
+    expect(mocks.sync).not.toHaveBeenCalled();
+    expect(mocks.summary).not.toHaveBeenCalled();
+  });
+  // DATA-01 : une ancienne partie ne reçoit pas l'étiquette de mesure actuelle.
+  it.each([
+    [undefined, undefined],
+    ["NET_HP_LOSS", "NET_HP_LOSS"],
+  ] as const)(
+    "keeps the run's own damage metric (%s) in the summary",
+    async (metric, expected) => {
+      const state = makeTestRunState({ runId: "r", status: "VICTORY" });
+      state.analytics = { ...state.analytics, damageMetric: metric };
+      if (!metric) delete state.analytics.damageMetric;
+      const run = {
+        id: "r",
+        userId: "u",
+        status: "IN_PROGRESS",
+        state,
+        createdAt: new Date(),
+      };
+      mocks.mark.mockResolvedValueOnce({ run, ended: true });
+      await endRunForUser({ userId: "u", runId: "r", status: "VICTORY" });
+      expect(mocks.summary.mock.calls[0]![0].data.analytics.damageMetric).toBe(
+        expected
+      );
+    }
+  );
 });

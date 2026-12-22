@@ -15,7 +15,13 @@ import {
   localizeUsableItemName,
 } from "@/lib/i18n/entity-text";
 import { HandArea } from "./HandArea";
-import { InkGauge } from "./InkGauge";
+import {
+  InkGauge,
+  MarginTabsStatus,
+  RefrainStatus,
+  ScribeOpeningStatus,
+} from "./InkGauge";
+import { FinalBossChallenge } from "./final-boss-challenge";
 import { EnergyOrb } from "../shared/EnergyOrb";
 import { Tooltip } from "../shared/Tooltip";
 import { RogueButton } from "@/components/ui/rogue";
@@ -24,6 +30,7 @@ import { getUsableItemUiMeta } from "./usable-item-ui";
 
 interface CombatPlayerZoneProps {
   combat: CombatState;
+  marginTabsBlock: number | null;
   cardDefs: Map<string, CardDefinition>;
   biome: BiomeType;
   selectedCardId: string | null;
@@ -66,6 +73,7 @@ interface CombatPlayerZoneProps {
 
 export function CombatPlayerZone({
   combat,
+  marginTabsBlock,
   cardDefs,
   biome,
   selectedCardId,
@@ -126,9 +134,15 @@ export function CombatPlayerZone({
           theme.playerZoneRule
         )}
       >
-        {/* ── MOBILE ACTION BAR ─────────────────────────────
-            Energy + inline InkGauge + End Turn always visible.
-            Only shown on mobile (lg:hidden).                  */}
+        <FinalBossChallenge combat={combat} />
+        {marginTabsBlock !== null && (
+          <MarginTabsStatus combat={combat} block={marginTabsBlock} />
+        )}
+        <ScribeOpeningStatus combat={combat} cardDefs={cardDefs} />
+        <RefrainStatus
+          combatState={combat}
+          unlockedPowers={unlockedInkPowers}
+        />
         {(combat.pendingEnergyDebt ?? 0) > 0 && (
           <p role="status" className="mb-1 text-xs text-amber-200">
             {t("gameCard.energyDebt", { value: combat.pendingEnergyDebt })}

@@ -3,6 +3,7 @@ import type { CombatState } from "../schemas/combat-state";
 import type { InkPowerType } from "../schemas/enums";
 import type { CardDefinition } from "../schemas/cards";
 import { GAME_CONSTANTS } from "../constants";
+import { advanceRefrain, REFRAIN_LENGTH } from "./rhythm";
 import {
   drawCards,
   isClogCardDefinitionId,
@@ -78,13 +79,15 @@ function synchronizeBossStates(state: CombatState): CombatState {
 }
 
 function advanceGriotRefrain(state: CombatState, rng: RNG): CombatState {
-  const nextStreak = (state.rhythmStreak ?? 0) + 1;
-  if (nextStreak % 3 !== 0) return { ...state, rhythmStreak: nextStreak };
-  const withInk = gainInk(state, 1);
-  return {
-    ...drawCards(withInk, 1, rng, "PLAYER", "INK_POWER:GRIOT_REFRAIN"),
-    rhythmStreak: nextStreak,
-  };
+  const beat = advanceRefrain(state);
+  if (beat.rhythmStreak % REFRAIN_LENGTH !== 0) return beat;
+  return drawCards(
+    gainInk(beat, 1),
+    1,
+    rng,
+    "PLAYER",
+    "INK_POWER:GRIOT_REFRAIN"
+  );
 }
 
 export function gainInk(state: CombatState, amount: number): CombatState {
@@ -200,10 +203,20 @@ export function applyInkPower(
   cardDefs: Map<string, CardDefinition>,
   rng: RNG
 ): CombatState {
-  const next = applyInkPowerInternal(state, power, targetInstanceId, cardDefs, rng);
+  const next = applyInkPowerInternal(
+    state,
+    power,
+    targetInstanceId,
+    cardDefs,
+    rng
+  );
   if (next === state) return state;
-  const target = state.enemies.some(e => e.instanceId === targetInstanceId) ? targetInstanceId! : "player";
-  const marked = appendCombatFeedback(next, [{ kind: "ink", target, source: "player" }]);
+  const target = state.enemies.some((e) => e.instanceId === targetInstanceId)
+    ? targetInstanceId!
+    : "player";
+  const marked = appendCombatFeedback(next, [
+    { kind: "ink", target, source: "player" },
+  ]);
   return collectCombatFeedback(state, marked, "player", "hit", true);
 }
 

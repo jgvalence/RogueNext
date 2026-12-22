@@ -93,6 +93,7 @@ function inferTagFromEffect(effect: Effect, tags: Set<CardArchetypeTag>): void {
   if (
     effect.type === "DRAW_CARDS" ||
     effect.type === "ARCHIVE_AND_DRAW" ||
+    effect.damageBonus?.trigger === "PLAYER_DRAW" ||
     effect.type === "DAMAGE_PER_DRAWN_THIS_TURN"
   ) {
     tags.add("DRAW");

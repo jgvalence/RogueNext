@@ -97,6 +97,7 @@ const MOBILE_HAND_STYLES: Record<
 };
 
 interface MobileHandCardProps {
+  combatState: CombatState;
   definition: CardDefinition;
   upgraded: boolean;
   upgradeBranch?: CardUpgradeBranch | null;
@@ -147,6 +148,7 @@ function getDisplayedCardState(
 }
 
 function MobileHandCard({
+  combatState,
   definition,
   upgraded,
   upgradeBranch,
@@ -255,7 +257,7 @@ function MobileHandCard({
       data-card-inked={isPendingInked}
       data-has-ink={hasInkedVariant}
       role="group"
-      aria-label={`${localizedName}. ${localizeCardDescription(displayDefinition, t)}`}
+      aria-label={`${localizedName}. ${localizeCardDescription(displayDefinition, t, combatState)}`}
       onClick={() => {
         if (suppressNextClickRef.current) {
           suppressNextClickRef.current = false;
@@ -301,7 +303,7 @@ function MobileHandCard({
         type="text"
         className="mobile-card-play !absolute !inset-0 !z-20 !h-full !w-full !border-0 !bg-transparent !p-0"
         disabled={!canPlay}
-        aria-label={`${localizedName}. ${localizeCardDescription(displayDefinition, t)}`}
+        aria-label={`${localizedName}. ${localizeCardDescription(displayDefinition, t, combatState)}`}
       />
       <div className="relative flex h-full flex-col">
         <div className="card-cost pointer-events-none absolute left-1 top-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/15 bg-black/30 text-[13px] font-black text-slate-50 shadow-[0_8px_18px_rgba(0,0,0,0.35)]">
@@ -373,7 +375,7 @@ function MobileHandCard({
         </div>
 
         <p className="mobile-card-effect">
-          {localizeCardDescription(displayDefinition, t)}
+          {localizeCardDescription(displayDefinition, t, combatState)}
         </p>
         <div className="mobile-card-actions relative z-30">
           <RogueButton
@@ -631,6 +633,7 @@ export function HandArea({
                 )
               }
               redactionTypes={mobilePreviewDisplay?.redactionTypes ?? []}
+              combatState={combatState}
               attackBonus={attackBonus}
               canPlay
               canPlayInked={
@@ -743,6 +746,7 @@ export function HandArea({
                   }}
                 >
                   <MobileHandCard
+                    combatState={combatState}
                     attackBonus={attackBonus}
                     definition={display.definition}
                     upgraded={display.upgraded}
@@ -923,6 +927,7 @@ export function HandArea({
                   }
                   redactionTypes={display.redactionTypes}
                   attackBonus={attackBonus}
+                  combatState={combatState}
                   canPlay={displayedCanPlay}
                   canPlayInked={displayedCanPlayInked}
                   isSelected={isSelected}

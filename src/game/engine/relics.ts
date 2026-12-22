@@ -4,11 +4,20 @@ import type { Effect } from "../schemas/effects";
 import { GAME_CONSTANTS } from "../constants";
 import { nanoid } from "nanoid";
 import { applyDamage } from "./damage";
+import { getBuffStacks } from "./buffs";
 import { drawCards } from "./deck";
+import { getScribeOpeningBlock } from "./opening-traits";
 import type { RNG } from "./rng";
 import { pickRandomStatusCardDefinitionId } from "./status-cards";
 
 export const ATLAS_OF_REALMS_RELIC_ID = "atlas_of_realms";
+export const MARGIN_TABS_ID = "bibliothecaire_margin_tabs";
+export const MARGIN_TABS_MIN_BLOCK = 16;
+
+export function canUseMarginTabs(state: CombatState): boolean {
+  return getBuffStacks(state.player.buffs, "STONEBOUND") === 0;
+}
+
 export const HUNTERS_SIGNET_RELIC_ID = "hunters_signet";
 export const HUNTERS_SIGNET_USED_FLAG = "hunters_signet_used";
 export const POTION_CAPACITY_RELIC_ID = "alchemists_bandolier";
@@ -1234,6 +1243,8 @@ export function applyRelicsOnTurnStart(
       ...(current.relicFlags ?? {}),
       turn_first_skill_relic_active: false,
       anansi_skill_dup_pending: false,
+      turn_margin_tabs_ready: false,
+      turn_archive_recovered: false,
     },
     relicCounters: {
       ...(current.relicCounters ?? {}),
@@ -1250,6 +1261,7 @@ export function applyRelicsOnTurnStart(
       turn_shuriken_attack_sets: 0,
       turn_nunchaku_attacks: 0,
       turn_drawn_count: 0,
+      turn_player_drawn_count: 0,
       turn_rusalka_focus_granted: 0,
     },
   };
@@ -1814,13 +1826,21 @@ export function applyRelicsOnTurnEnd(
           };
         }
         break;
-      case "bibliothecaire_margin_tabs":
-        if (current.hand.length >= 3) {
+      case MARGIN_TABS_ID:
+        if (current.hand.length >= 3 && canUseMarginTabs(current)) {
+          // A defeated member of a group still occupies its slot. Taking out
+          // an attacker should never cost the player their protection.
+          const protectedGroup =
+            current.enemies.length >= 3 &&
+            current.relicFlags?.turn_margin_tabs_ready;
           current = {
             ...current,
             player: {
               ...current.player,
-              block: current.player.block + 5,
+              block: Math.max(
+                current.player.block + 5,
+                protectedGroup ? MARGIN_TABS_MIN_BLOCK : 0
+              ),
             },
           };
         }
@@ -1948,6 +1968,26 @@ export function applyRelicsOnCardPlayed(
       }),
     };
   };
+
+  // Compare the resolved play before other relics add their own draws or Block.
+  // The Scribe's opening Block lands during the first inked play, but it comes
+  // from the trait, not from the card, so it must not disqualify the play.
+  const openingBlock =
+    beforeState.openingTrait === "SCRIBE_INK" &&
+    state.openingTrait !== "SCRIBE_INK"
+      ? getScribeOpeningBlock(beforeState)
+      : 0;
+  if (
+    relicIds.includes(MARGIN_TABS_ID) &&
+    !state.relicFlags?.turn_margin_tabs_ready &&
+    state.player.block <= beforeState.player.block + openingBlock &&
+    (getCounter(state, "turn_drawn_count") >
+      getCounter(beforeState, "turn_drawn_count") ||
+      (state.archivedCards?.length ?? 0) >
+        (beforeState.archivedCards?.length ?? 0))
+  ) {
+    current = setFlag(current, "turn_margin_tabs_ready");
+  }
 
   current = incrementCounter(current, "turn_cards_played", 1);
   current = incrementCounter(current, "combat_cards_played", 1);
@@ -2464,8 +2504,16 @@ export function applyRelicsOnCardPlayed(
         break;
 
       case "bleeding_thistle":
-        if (cardType === "ATTACK" && getCounter(current, "turn_attack_count") === 1) {
-          current = { ...current, player: { ...current.player, block: current.player.block + 3 } };
+        if (firstAttackThisTurn) {
+          // Count before damage so landing a killing blow never costs protection.
+          const livingEnemies = beforeState.enemies.filter(
+            (enemy) => enemy.currentHp > 0
+          ).length;
+          const guard = 3 + Math.max(0, livingEnemies - 1);
+          current = {
+            ...current,
+            player: { ...current.player, block: current.player.block + guard },
+          };
         }
         if (
           cardType === "ATTACK" &&

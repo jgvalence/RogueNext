@@ -1,4 +1,4 @@
-﻿// @vitest-environment node
+// @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { makeTestRunState } from "@/test/factories/game-state";
 import { saveRunStateForUser } from "./run-persistence.service";
@@ -119,5 +119,62 @@ describe("snapshot compare and swap", () => {
       true
     );
     expect(update).not.toHaveBeenCalled();
+  });
+  // TECH-03 : double envoi concurrent du même instantané.
+  it("accepts a concurrent duplicate that committed first without writing twice", async () => {
+    const state = makeTestRunState({ runId: "r", gold: 10 });
+    const committed = JSON.parse(
+      JSON.stringify({ ...state, gold: 42, saveRevision: 1 })
+    );
+    find
+      .mockResolvedValueOnce({ userId: "u", status: "IN_PROGRESS", state })
+      .mockResolvedValueOnce({
+        userId: "u",
+        status: "IN_PROGRESS",
+        state: committed,
+      });
+    update.mockResolvedValueOnce({ count: 0 });
+    expect(
+      await saveRunStateForUser({
+        userId: "u",
+        runId: "r",
+        state: { ...state, gold: 42 },
+      })
+    ).toBe(true);
+    expect(update).toHaveBeenCalledTimes(1);
+  });
+  it("still reports a conflict when the concurrent winner differs", async () => {
+    const state = makeTestRunState({ runId: "r", gold: 10 });
+    find
+      .mockResolvedValueOnce({ userId: "u", status: "IN_PROGRESS", state })
+      .mockResolvedValueOnce({
+        userId: "u",
+        status: "IN_PROGRESS",
+        state: JSON.parse(
+          JSON.stringify({ ...state, gold: 7, saveRevision: 1 })
+        ),
+      });
+    update.mockResolvedValueOnce({ count: 0 });
+    expect(
+      await saveRunStateForUser({
+        userId: "u",
+        runId: "r",
+        state: { ...state, gold: 42 },
+      })
+    ).toBe(false);
+  });
+  it("refuses a duplicate once the run has been finished meanwhile", async () => {
+    const state = makeTestRunState({ runId: "r" });
+    find
+      .mockResolvedValueOnce({ userId: "u", status: "IN_PROGRESS", state })
+      .mockResolvedValueOnce({
+        userId: "u",
+        status: "VICTORY",
+        state: JSON.parse(JSON.stringify({ ...state, saveRevision: 1 })),
+      });
+    update.mockResolvedValueOnce({ count: 0 });
+    expect(await saveRunStateForUser({ userId: "u", runId: "r", state })).toBe(
+      false
+    );
   });
 });

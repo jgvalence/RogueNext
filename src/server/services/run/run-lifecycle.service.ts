@@ -204,6 +204,8 @@ async function endRunInTransaction(
     ...DEFAULT_RUN_ANALYTICS,
     ...structuredClone(runState.analytics ?? {}),
     rulesVersion: runState.analytics?.rulesVersion ?? "legacy",
+    // Like rulesVersion: an older run must not inherit today's metric label.
+    damageMetric: runState.analytics?.damageMetric,
     unusedItemsAtEnd: runState.usableItems?.length ?? 0,
   };
   // A won combat is folded into the run by COMPLETE_COMBAT. A defeat ends the

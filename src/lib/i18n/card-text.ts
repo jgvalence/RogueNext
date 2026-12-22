@@ -1,8 +1,11 @@
 import type { TFunction } from "i18next";
 import type { CardDefinition } from "@/game/schemas/cards";
+import type { CombatState } from "@/game/schemas/combat-state";
+import { getConditionalDamageBonus } from "@/game/engine/damage";
 import type { BuffType, EffectType, Targeting } from "@/game/schemas/enums";
 import type { Effect } from "@/game/schemas/effects";
 import { getCurrentLocale, i18n } from "@/lib/i18n";
+import { localizeEnemyName } from "@/lib/i18n/entity-text";
 
 function effectHasAllEnemyTarget(targeting: Targeting): boolean {
   return targeting === "ALL_ENEMIES";
@@ -23,17 +26,31 @@ export function localizeBuffName(
 function formatEffect(
   effect: Effect,
   targeting: Targeting,
-  t: TFunction
+  t: TFunction,
+  combat?: CombatState
 ): string {
   const allEnemies = effectHasAllEnemyTarget(targeting);
   const buffLabel = localizeBuffName(effect.buff, t);
   const scalingBuffLabel = localizeBuffName(effect.scalingBuff, t);
 
   switch (effect.type) {
-    case "DAMAGE":
-      return allEnemies
-        ? t("gameCard.effect.damageAll", { value: effect.value })
-        : t("gameCard.effect.damage", { value: effect.value });
+    case "DAMAGE": {
+      const bonus = effect.damageBonus;
+      const extra = combat && getConditionalDamageBonus(combat, bonus);
+      const value = extra ? `${effect.value} + ${extra}` : effect.value;
+      const base = allEnemies
+        ? t("gameCard.effect.damageAll", { value })
+        : t("gameCard.effect.damage", { value });
+      if (!bonus) return base;
+      const condition =
+        bonus.trigger === "PLAYER_DRAW"
+          ? t("gameCard.effect.playerDrawBonus", {
+              value: bonus.value,
+              limit: bonus.limit,
+            })
+          : t("gameCard.effect.archiveBonus", { value: bonus.value });
+      return `${base} (${condition})`;
+    }
     case "DAMAGE_EQUAL_BLOCK":
       return t("gameCard.effect.damageEqualBlock");
     case "DAMAGE_PER_TARGET_BLOCK":
@@ -227,9 +244,12 @@ function buildFromEffects(
   targeting: Targeting,
   baseDescription: string,
   onRandomDiscardEffects: Effect[],
-  t: TFunction
+  t: TFunction,
+  combat?: CombatState
 ): string {
-  const parts = effects.map((effect) => formatEffect(effect, targeting, t));
+  const parts = effects.map((effect) =>
+    formatEffect(effect, targeting, t, combat)
+  );
 
   // Keep gameplay flags present in legacy text when missing in effect array.
   if (/unplayable/i.test(baseDescription)) {
@@ -322,25 +342,54 @@ export function localizeCardName(
   if (typeof localizedName === "string" && localizedName.trim().length > 0) {
     return localizedName;
   }
+  const bestiaryName = localizeBestiaryCardName(definition);
+  if (bestiaryName) return bestiaryName;
   return definition.name;
+}
+
+const BESTIARY_CARD_ID = /^bestiary_(normal|elite)_(.+)$/;
+
+/**
+ * Bestiary mastery cards are generated from enemies ("<Enemy> Dossier" /
+ * "<Enemy> Trophy" in the catalogue). Compose their name from the localized
+ * enemy name so French players do not see the English catalogue name.
+ */
+function localizeBestiaryCardName(definition: CardDefinition): string | null {
+  const match = BESTIARY_CARD_ID.exec(definition.id);
+  if (!match) return null;
+  const [, tier, enemyId] = match;
+  const suffix = tier === "elite" ? " Trophy" : " Dossier";
+  const fallbackEnemyName = definition.name.endsWith(suffix)
+    ? definition.name.slice(0, -suffix.length)
+    : definition.name;
+  const enemy = localizeEnemyName(enemyId, fallbackEnemyName);
+  const key = tier === "elite" ? "bestiary.cardTrophy" : "bestiary.cardDossier";
+  const template = i18n.getResource(getCurrentLocale(), "translation", key);
+  if (typeof template !== "string" || !template.includes("{{enemy}}")) {
+    return null;
+  }
+  return template.replace("{{enemy}}", enemy);
 }
 
 export function localizeCardDescription(
   definition: CardDefinition,
-  t: TFunction
+  t: TFunction,
+  combat?: CombatState
 ): string {
   return buildFromEffects(
     definition.effects,
     definition.targeting,
     definition.description,
     definition.onRandomDiscardEffects ?? [],
-    t
+    t,
+    combat
   );
 }
 
 export function localizeInkedDescription(
   definition: CardDefinition,
-  t: TFunction
+  t: TFunction,
+  combat?: CombatState
 ): string | null {
   if (!definition.inkedVariant) {
     return null;
@@ -350,6 +399,7 @@ export function localizeInkedDescription(
     definition.inkedVariant.targeting ?? definition.targeting,
     definition.inkedVariant.description,
     definition.onRandomDiscardEffects ?? [],
-    t
+    t,
+    combat
   );
 }

@@ -14,6 +14,15 @@ import {
   buildEnemyDefsMap,
 } from "@/game/data";
 import { getCharacterById } from "@/game/data/characters";
+import {
+  createFirstRunScriptedMap,
+  shouldShowFirstRunMapTutorial,
+} from "@/game/engine/first-run-script";
+import { RunStateSchema } from "@/game/schemas/run-state";
+import { canPlayCardInked } from "@/game/engine/cards";
+import { canUseInkPower } from "@/game/engine/ink";
+import { makeTestCombat, makeTestRunState } from "@/test/factories/game-state";
+import { deriveInitialPhase } from "../_services/run-phase";
 
 function makeDeterministicRng(seed: string) {
   return {
@@ -35,6 +44,125 @@ function getStarterCards(
 }
 
 describe("gameReducer", () => {
+  it("does not trigger the Griot's first attack relic on a rejected play", () => {
+    const reducer = createGameReducer({
+      cardDefs: buildCardDefsMap(),
+      enemyDefs: buildEnemyDefsMap(),
+      allyDefs: buildAllyDefsMap(),
+      rng: createRNG("rejected-attack"),
+    });
+    const combat = makeTestCombat({
+      hand: [
+        { instanceId: "attack", definitionId: "heavy_strike", upgraded: false },
+      ],
+    });
+    combat.player.energyCurrent = 0;
+    const state = makeTestRunState({ combat, relicIds: ["bleeding_thistle"] });
+    const next = reducer(state, {
+      type: "PLAY_CARD",
+      payload: { instanceId: "attack", targetId: "e1", useInked: false },
+    });
+    expect(next.combat?.player.block).toBe(0);
+    expect(next).toBe(state);
+  });
+
+  it.each([
+    [0, "SPECIAL"],
+    [1, "MERCHANT"],
+    [2, "COMBAT"],
+  ] as const)("restores guided choice %i as %s", (choiceIndex, phase) => {
+    const cardDefs = buildCardDefsMap();
+    const rng = createRNG("guided-map");
+    const reducer = createGameReducer({
+      cardDefs,
+      enemyDefs: buildEnemyDefsMap(),
+      allyDefs: buildAllyDefsMap(),
+      rng,
+    });
+    const run = createNewRun(
+      "guided",
+      rng.seed,
+      getStarterCards(cardDefs, "scribe"),
+      rng
+    );
+    const map = createFirstRunScriptedMap(run.map);
+    map[0]![0]!.completed = true;
+    const state = {
+      ...run,
+      map,
+      currentRoom: 1,
+      selectedDifficultyLevel: 0,
+      firstRunScript: { enabled: true, step: "MAP_INTRO" as const },
+    };
+    expect(shouldShowFirstRunMapTutorial(state)).toBe(true);
+    const selected = reducer(state, {
+      type: "SELECT_ROOM",
+      payload: { choiceIndex },
+    });
+    const room = selected.map[1]![choiceIndex]!;
+    expect(room.completed).toBe(true);
+    expect(selected.map[1]!.filter((entry) => entry.completed)).toHaveLength(1);
+    if (phase === "SPECIAL") expect(room.specialType).toBe("EVENT");
+    const next =
+      phase === "COMBAT"
+        ? reducer(selected, {
+            type: "START_COMBAT",
+            payload: { enemyIds: room.enemyIds! },
+          })
+        : selected;
+    const resumed = RunStateSchema.parse(JSON.parse(JSON.stringify(next)));
+    expect(deriveInitialPhase(resumed)).toBe(phase);
+    expect(shouldShowFirstRunMapTutorial(resumed)).toBe(false);
+    expect(resumed.firstRunScript?.step === "FORCED_ELITE").toBe(
+      phase === "COMBAT"
+    );
+  });
+
+  it.each(["scribe", "bibliothecaire"])(
+    "gives %s a free ink choice in the second guided fight only",
+    (hero) => {
+      const cardDefs = buildCardDefsMap();
+      const rng = createRNG("practice");
+      const reducer = createGameReducer({
+        cardDefs,
+        enemyDefs: buildEnemyDefsMap(),
+        allyDefs: buildAllyDefsMap(),
+        rng,
+      });
+      const run = createNewRun(
+        "practice",
+        rng.seed,
+        getStarterCards(cardDefs, hero),
+        rng
+      );
+      const state = {
+        ...run,
+        selectedDifficultyLevel: 0,
+        currentRoom: 3, // A merchant or event can come before the second fight.
+        firstRunScript: { enabled: true, step: "MAP_INTRO" as const },
+        analytics: { ...run.analytics, combatsStarted: 1 },
+      };
+      const start = {
+        type: "START_COMBAT" as const,
+        payload: { enemyIds: ["ink_slime"] },
+      };
+      const second = reducer(state, start);
+      const combat = second.combat!;
+      expect(combat.player.inkCurrent).toBe(3);
+      const power = getCharacterById(hero).powers[0];
+      expect(canUseInkPower(combat, power)).toBe(true);
+      expect(
+        combat.hand.some((card) =>
+          canPlayCardInked(combat, card.instanceId, cardDefs)
+        )
+      ).toBe(true);
+      const third = reducer({ ...second, combat: null, currentRoom: 4 }, start);
+      expect(third.combat!.player.inkCurrent).toBe(0);
+      const regular = reducer({ ...state, firstRunScript: null }, start);
+      expect(regular.combat!.player.inkCurrent).toBe(0);
+    }
+  );
+
   it("adds a combat reward as a base card, without a free upgrade", () => {
     const cardDefs = buildCardDefsMap();
     const state = createNewRun(

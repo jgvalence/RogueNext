@@ -1,4 +1,4 @@
-import { render } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { RoomNode } from "@/game/schemas/run-state";
 import { FloorMap } from "./FloorMap";
@@ -9,7 +9,7 @@ vi.mock("react-i18next", () => ({
   }),
 }));
 
-function renderMap(map: RoomNode[][], currentRoom: number) {
+function renderMap(map: RoomNode[][], currentRoom: number, tutorial = false) {
   return render(
     <FloorMap
       map={map}
@@ -17,6 +17,7 @@ function renderMap(map: RoomNode[][], currentRoom: number) {
       floor={1}
       currentBiome="LIBRARY"
       enemyDefs={new Map()}
+      showFirstMapTutorial={tutorial}
       onSelectRoom={vi.fn()}
     />
   );
@@ -31,6 +32,18 @@ beforeEach(() => {
 });
 
 describe("FloorMap connections", () => {
+  it("dismisses the map guide without picking a route", () => {
+    const map: RoomNode[][] = [
+      [{ index: 0, type: "COMBAT", completed: true, isElite: false }],
+      [{ index: 1, type: "MERCHANT", completed: false, isElite: false }],
+      [{ index: 2, type: "COMBAT", completed: false, isElite: false }],
+    ];
+    renderMap(map, 1, true);
+    fireEvent.click(screen.getByText("map.firstMapTutorial.gotIt"));
+    expect(screen.queryByText("map.firstMapTutorial.tip")).toBeNull();
+    expect(screen.getByText("map.choosePath")).toBeInTheDocument();
+  });
+
   it("keeps the full route structure visible without projecting active highlights from current choices", () => {
     const map: RoomNode[][] = [
       [{ index: 0, type: "COMBAT", completed: true, isElite: false }],

@@ -3,6 +3,8 @@ import type { CombatState } from "../schemas/combat-state";
 import type { CardDefinition } from "../schemas/cards";
 import type { Effect } from "../schemas/effects";
 import { GAME_CONSTANTS } from "../constants";
+import { advanceRefrain, nextRhythmCardType, REFRAIN_LENGTH } from "./rhythm";
+import { getEnemyHitModifier } from "./opening-traits";
 import type {
   PlayerState,
   EnemyState,
@@ -70,7 +72,7 @@ import type { RNG } from "./rng";
 
 export type EffectSource =
   | "player"
-  | { type: "enemy" | "ally"; instanceId: string };
+  | { type: "enemy" | "ally"; instanceId: string; flatBonus?: boolean };
 
 export type EffectTarget =
   | "player"
@@ -109,7 +111,8 @@ function getSourceStats(state: CombatState, source: EffectSource) {
   }
   const enemy = state.enemies.find((e) => e.instanceId === source.instanceId);
   return {
-    strength: 0,
+    strength:
+      enemy && !source.flatBonus ? getEnemyHitModifier(state, enemy) : 0,
     buffs: enemy?.buffs ?? [],
     focus: 0,
   };
@@ -323,9 +326,20 @@ function advancePlayerPoisonBurst(
   return current;
 }
 
-function applyDamageToTarget(state: CombatState, target: EffectTarget, baseDamage: number, source: EffectSource): CombatState {
+function applyDamageToTarget(
+  state: CombatState,
+  target: EffectTarget,
+  baseDamage: number,
+  source: EffectSource
+): CombatState {
   const next = applyDamageToTargetInternal(state, target, baseDamage, source);
-  return collectCombatFeedback(state, next, source === "player" ? source : source.instanceId, "hit", true);
+  return collectCombatFeedback(
+    state,
+    next,
+    source === "player" ? source : source.instanceId,
+    "hit",
+    true
+  );
 }
 
 function applyDamageToTargetInternal(
@@ -1014,7 +1028,7 @@ function applyDamagePerTargetBlockToTarget(
   return state;
 }
 
-function applyBlockToTarget(
+export function applyBlockToTarget(
   state: CombatState,
   target: EffectTarget,
   amount: number,
@@ -1661,9 +1675,18 @@ function forceDiscardRandom(
   return current;
 }
 
-export function resolveEffect(state: CombatState, effect: Effect, ctx: EffectContext, rng: RNG): CombatState {
+export function resolveEffect(
+  state: CombatState,
+  effect: Effect,
+  ctx: EffectContext,
+  rng: RNG
+): CombatState {
   const next = resolveEffectInternal(state, effect, ctx, rng);
-  return collectCombatFeedback(state, next, ctx.source === "player" ? "player" : ctx.source.instanceId);
+  return collectCombatFeedback(
+    state,
+    next,
+    ctx.source === "player" ? "player" : ctx.source.instanceId
+  );
 }
 
 function resolveEffectInternal(
@@ -2245,26 +2268,21 @@ function resolveEffectInternal(
       const sourceDefinition = sourceCard
         ? ctx.cardDefs?.get(sourceCard.definitionId)
         : undefined;
-      const alternates = Boolean(
-        sourceDefinition &&
-        ((sourceDefinition.type === "ATTACK" &&
-          state.lastPlayedCardType === "SKILL") ||
-          (sourceDefinition.type === "SKILL" &&
-            state.lastPlayedCardType === "ATTACK"))
-      );
+      const alternates =
+        sourceDefinition?.type === nextRhythmCardType(state.lastPlayedCardType);
       if (!alternates) return { ...state, rhythmStreak: 0 };
-      const nextStreak = (state.rhythmStreak ?? 0) + 1;
+      const beat = advanceRefrain(state);
       let next = resolveEffect(
-        state,
+        beat,
         { type: "GAIN_INK", value: Math.max(1, effect.value) },
         ctx,
         rng
       );
-      if (nextStreak % 3 === 0) {
+      if (beat.rhythmStreak % REFRAIN_LENGTH === 0) {
         next = drawCards(next, 1, rng, "PLAYER", "RHYTHM_REFRAIN");
         next = resolveEffect(next, { type: "GAIN_ENERGY", value: 1 }, ctx, rng);
       }
-      return { ...next, rhythmStreak: nextStreak };
+      return next;
     }
 
     case "TAKE_ENERGY_DEBT":
@@ -2303,6 +2321,7 @@ function resolveEffectInternal(
           (card) => card.instanceId !== picked.instanceId
         ),
         drawPile: [picked, ...state.drawPile],
+        relicFlags: { ...state.relicFlags, turn_archive_recovered: true },
       };
     }
 

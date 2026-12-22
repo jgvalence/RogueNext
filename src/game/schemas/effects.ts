@@ -6,6 +6,16 @@ export const EffectSchema = z.object({
   value: z.number(),
   buff: BuffType.optional(),
   scalingBuff: BuffType.optional(),
+  damageBonus: z
+    .discriminatedUnion("trigger", [
+      z.object({
+        trigger: z.literal("PLAYER_DRAW"),
+        value: z.number(),
+        limit: z.number().int().positive(),
+      }),
+      z.object({ trigger: z.literal("ARCHIVE"), value: z.number() }),
+    ])
+    .optional(),
   duration: z.number().optional(),
   cardId: z.string().optional(),
   copySourceCard: z.boolean().optional(),

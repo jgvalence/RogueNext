@@ -4,6 +4,15 @@ import { cn } from "@/lib/utils/cn";
 import type { PlayerState } from "@/game/schemas/entities";
 import type { InkPowerType } from "@/game/schemas/enums";
 import { canUseInkPower } from "@/game/engine/ink";
+import { canPlayCardInked } from "@/game/engine/cards";
+import { canUseMarginTabs, MARGIN_TABS_MIN_BLOCK } from "@/game/engine/relics";
+import {
+  getScribeOpeningBlock,
+  MAX_POISON_REDUCTION,
+  MAX_REFRAIN_REDUCTION,
+} from "@/game/engine/opening-traits";
+import type { CardDefinition } from "@/game/schemas/cards";
+import { nextRhythmCardType, REFRAIN_LENGTH } from "@/game/engine/rhythm";
 import type { CombatState } from "@/game/schemas/combat-state";
 import { GAME_CONSTANTS } from "@/game/constants";
 import { useTranslation } from "react-i18next";
@@ -80,6 +89,113 @@ const ALL_INK_POWERS: { type: InkPowerType; label: string; desc: string }[] = [
   { type: "LOST_CHAPTER", label: "Lost Chapter", desc: "Draw 2 cards" },
 ];
 
+function advancesRefrain(power: InkPowerType) {
+  return power === "VENIN" || power === "SAIGNEMENT" || power === "GRISGRIS";
+}
+
+export function MarginTabsStatus({
+  combat,
+  block,
+}: {
+  combat: CombatState;
+  block: number;
+}) {
+  const { t } = useTranslation();
+  if (
+    combat.phase !== "PLAYER_TURN" ||
+    combat.enemies.length < 3 ||
+    !canUseMarginTabs(combat)
+  )
+    return null;
+  const hint =
+    combat.hand.length < 3
+      ? t("inkGauge.marginTabsHand")
+      : combat.relicFlags?.turn_margin_tabs_ready
+        ? t("inkGauge.marginTabsReady", { min: MARGIN_TABS_MIN_BLOCK })
+        : t("inkGauge.marginTabsPlay");
+  return (
+    <p
+      role="status"
+      className="mb-1 text-center text-xs leading-4 text-slate-200"
+    >
+      <strong className="text-cyan-200">
+        {t("inkGauge.marginTabsBlock", { block })}
+      </strong>{" "}
+      {hint}
+    </p>
+  );
+}
+
+export function ScribeOpeningStatus({
+  combat,
+  cardDefs,
+}: {
+  combat: CombatState;
+  cardDefs: Map<string, CardDefinition>;
+}) {
+  const { t } = useTranslation();
+  if (
+    combat.openingTrait !== "SCRIBE_INK" ||
+    combat.phase !== "PLAYER_TURN" ||
+    !combat.hand.some((card) =>
+      canPlayCardInked(combat, card.instanceId, cardDefs)
+    )
+  ) {
+    return null;
+  }
+
+  const block = getScribeOpeningBlock(combat);
+  return (
+    <p role="status" className="mb-1 text-center text-xs text-cyan-200">
+      {t("inkGauge.firstInkedCard")}
+      {block > 0 && <strong> {t("inkGauge.groupBlock", { block })}</strong>}
+    </p>
+  );
+}
+
+export function RefrainStatus({
+  combatState,
+  unlockedPowers,
+}: Pick<InkGaugeProps, "combatState" | "unlockedPowers">) {
+  const { t } = useTranslation();
+  const ready = combatState.openingTrait === "GRIOT_REFRAIN";
+  const active = combatState.openingTrait === "GRIOT_REFRAIN_ACTIVE";
+  if (!ready && !active && !unlockedPowers?.some(advancesRefrain)) return null;
+  const beat = (combatState.rhythmStreak ?? 0) % REFRAIN_LENGTH;
+  const nextType = nextRhythmCardType(combatState.lastPlayedCardType);
+
+  return (
+    <div
+      role="status"
+      className="mb-1 flex flex-wrap items-center justify-center gap-x-2 text-xs leading-4 text-slate-200"
+    >
+      <strong
+        className={cn(
+          "tabular-nums",
+          beat === REFRAIN_LENGTH - 1 ? "text-amber-300" : "text-cyan-200"
+        )}
+      >
+        {t("inkGauge.refrain", { beat, total: REFRAIN_LENGTH })}
+      </strong>
+      <span>
+        {nextType === "ATTACK"
+          ? t("inkGauge.nextRhythmAttack")
+          : nextType === "SKILL"
+            ? t("inkGauge.nextRhythmSkill")
+            : t("inkGauge.startRhythm")}
+      </span>
+      {(ready || active) && (
+        <span className={active ? "text-emerald-300" : "text-cyan-200"}>
+          {t(active ? "inkGauge.beatActive" : "inkGauge.firstBeat", {
+            max: MAX_REFRAIN_REDUCTION,
+            poison: MAX_POISON_REDUCTION,
+          })}
+        </span>
+      )}
+    </div>
+  );
+}
+
 export function InkGauge({
   player,
   combatState,
@@ -98,6 +214,12 @@ export function InkGauge({
   const inkPowers = ALL_INK_POWERS.filter((p) =>
     unlockedPowers.includes(p.type)
   );
+  const powerDescription = (power: (typeof ALL_INK_POWERS)[number]) => {
+    const description = t(`inkGauge.powers.${power.type}.desc`, power.desc);
+    return advancesRefrain(power.type)
+      ? `${description} ${t("inkGauge.refrainPower")}`
+      : description;
+  };
   const powerRequirement = (power: InkPowerType, cost: number) =>
     cost > player.inkMax
       ? " " + t("inkGauge.capacityRequired", { cost })
@@ -165,10 +287,7 @@ export function InkGauge({
             const cost = GAME_CONSTANTS.INK_POWER_COSTS[power.type];
             const tooltip =
               t("inkGauge.powerTooltip", {
-                description: t(
-                  `inkGauge.powers.${power.type}.desc`,
-                  power.desc
-                ),
+                description: powerDescription(power),
                 cost,
               }) + powerRequirement(power.type, cost);
 
@@ -250,7 +369,7 @@ export function InkGauge({
           );
           const tooltip =
             t("inkGauge.powerTooltip", {
-              description: t(`inkGauge.powers.${power.type}.desc`, power.desc),
+              description: powerDescription(power),
               cost,
             }) + powerRequirement(power.type, cost);
 
@@ -282,7 +401,7 @@ export function InkGauge({
                   </span>
                   {showDescriptions && (
                     <span className="block whitespace-normal text-xs font-normal leading-relaxed text-slate-200">
-                      {t(`inkGauge.powers.${power.type}.desc`, power.desc)}
+                      {powerDescription(power)}
                       {powerRequirement(power.type, cost)}
                     </span>
                   )}

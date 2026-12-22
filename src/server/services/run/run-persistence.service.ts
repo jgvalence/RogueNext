@@ -99,12 +99,11 @@ export async function saveRunStateForUser(
   const revision = previous.saveRevision ?? 0;
   const expectedRevision = input.state.saveRevision ?? 0;
   const nextState = { ...input.state, saveRevision: expectedRevision + 1 };
+  const isCommitted = (stored: unknown) =>
+    isDeepStrictEqual(stored, JSON.parse(JSON.stringify(nextState)));
   if (revision !== expectedRevision) {
     // A lost acknowledgement may retry exactly the last committed snapshot.
-    return (
-      revision === expectedRevision + 1 &&
-      isDeepStrictEqual(previous, JSON.parse(JSON.stringify(nextState)))
-    );
+    return revision === expectedRevision + 1 && isCommitted(previous);
   }
   validateRunSnapshot(input.state, {
     ...previous,
@@ -128,7 +127,16 @@ export async function saveRunStateForUser(
       gold: input.state.gold,
     },
   });
-  return updated.count === 1;
+  if (updated.count === 1) return true;
+  // A duplicate of this exact request may have committed between our read and
+  // our write (retry sent while the first attempt was still in flight). Report
+  // it as saved instead of a conflict; nothing is written a second time.
+  const latest = await db.run.findUnique({ where: { id: input.runId } });
+  return (
+    latest?.userId === input.userId &&
+    latest.status === "IN_PROGRESS" &&
+    isCommitted(latest.state)
+  );
 }
 
 export async function markRunEndedForUser(

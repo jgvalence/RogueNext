@@ -70,6 +70,12 @@ export function LibraryClient({
   );
 
   const totalUnlocked = progression.unlockedStoryIds.length;
+  const reservedSummary = Object.entries(progression.reservedResources ?? {})
+    .filter(([, amount]) => amount > 0)
+    .map(
+      ([resource, amount]) => `${amount} ${t(`reward.resources.${resource}`)}`
+    )
+    .join(", ");
   const totalHistoires = histoires.length;
   const firstRunGuidedStory = histoires.find(
     (story) => story.id === FIRST_RUN_GUIDED_STORY_ID
@@ -156,6 +162,11 @@ export function LibraryClient({
         </div>
         <section aria-label={t("menu.resources")}>
           <ResourceBar resources={progression.resources} />
+          {reservedSummary && (
+            <p className="library-restored" role="note">
+              {t("library.reservedByActiveRun", { list: reservedSummary })}
+            </p>
+          )}
         </section>
         <h2 className="library-eyebrow">{t("menu.chooseChapter")}</h2>
         <nav className="library-index" aria-label={t("menu.chooseChapter")}>

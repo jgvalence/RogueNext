@@ -34,8 +34,9 @@ export const MetaBonusSchema = z.discriminatedUnion("type", [
     type: z.literal("UNLOCK_POWER_SLOT"),
     slot: z.union([z.literal(2), z.literal(3)]),
   }),
-  // Bonuses complexes (non encore implémentés dans le moteur, stockés pour l'avenir)
+  // Post-combat and other passive bonuses
   z.object({ type: z.literal("HEAL_AFTER_COMBAT"), value: z.number() }),
+  z.object({ type: z.literal("HEAL_AFTER_ELITE_OR_BOSS"), value: z.number() }),
   z.object({ type: z.literal("HEAL_AFTER_COMBAT_FLAT"), value: z.number() }),
   z.object({ type: z.literal("EXHAUST_KEEP_CHANCE"), value: z.number() }),
   z.object({ type: z.literal("SURVIVAL_ONCE") }),
@@ -78,6 +79,8 @@ export const MetaProgressSchema = z.object({
   totalRuns: z.number().int().nonnegative().default(0),
   winsByDifficulty: z.record(z.string(), z.number().int()).optional(),
   bestTimeByDifficultyMs: z.record(z.string(), z.number().int()).optional(),
+  /** Display only: resources the run in progress will still debit. */
+  reservedResources: z.record(z.string(), z.number().int()).optional(),
 });
 export type MetaProgress = z.infer<typeof MetaProgressSchema>;
 
@@ -113,6 +116,7 @@ export const ComputedMetaBonusesSchema = z.object({
   unlockedPowerSlots: z.array(z.number().int().min(1).max(3)).default([1]),
   // Complex bonuses
   healAfterCombat: z.number().default(0), // % of max HP healed after each combat
+  healAfterEliteOrBoss: z.number().default(0), // additional % of max HP
   healAfterCombatFlat: z.number().default(0), // flat HP healed after each combat
   exhaustKeepChance: z.number().default(0), // % chance to not exhaust
   survivalOnce: z.boolean().default(false),

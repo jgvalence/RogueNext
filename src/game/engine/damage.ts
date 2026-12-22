@@ -1,5 +1,21 @@
+import type { CombatState } from "../schemas/combat-state";
+import type { Effect } from "../schemas/effects";
 import type { BuffInstance } from "../schemas/entities";
 import { getBuffStacks } from "./buffs";
+
+export function getConditionalDamageBonus(
+  state: CombatState,
+  bonus: Effect["damageBonus"]
+): number {
+  if (!bonus) return 0;
+  if (bonus.trigger === "PLAYER_DRAW") {
+    const drawn = state.relicCounters?.turn_player_drawn_count ?? 0;
+    return Math.min(drawn, bonus.limit) * bonus.value;
+  }
+  return state.archivedCards?.length || state.relicFlags?.turn_archive_recovered
+    ? bonus.value
+    : 0;
+}
 
 export interface DamageSource {
   strength: number;

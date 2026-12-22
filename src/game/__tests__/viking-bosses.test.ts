@@ -9,6 +9,8 @@ import {
   resetFenrirHuntForPlayerTurn,
 } from "../engine/fenrir";
 import {
+  applyHelQueenAbilityMechanics,
+  getHelQueenDeathCashoutDamage,
   getHelQueenUiState,
   initializeHelQueenCombat,
 } from "../engine/hel-queen";
@@ -333,6 +335,38 @@ describe("viking bosses", () => {
     ).toBe(12);
     expect(getHelQueenUiState(state.enemies[0])?.stance).toBe("DEATH");
     expect(getHelQueenUiState(state.enemies[0])?.turnsUntilSwap).toBe(1);
+  });
+
+  it("hel queen death cash-out deals exactly the previewed damage, even with Strength", () => {
+    const rng = createRNG("hel-cashout-strength");
+    const state = makeCombatState([
+      makeEnemyState("hel_queen", {
+        mechanicFlags: {
+          hel_queen_stance: 1,
+          hel_queen_turns_until_swap: 2,
+        },
+        buffs: [{ type: "STRENGTH", stacks: 3 }],
+      }),
+    ]);
+    const withBleed: CombatState = {
+      ...state,
+      player: {
+        ...state.player,
+        buffs: [{ type: "BLEED", stacks: 4, duration: 4 }],
+      },
+    };
+    const hel = withBleed.enemies[0]!;
+    const previewed = getHelQueenDeathCashoutDamage(withBleed, hel);
+    expect(previewed).toBe(12);
+
+    const after = applyHelQueenAbilityMechanics(withBleed, hel.instanceId, rng);
+
+    expect(withBleed.player.currentHp - after.player.currentHp).toBe(previewed);
+    expect(
+      after.player.buffs.some(
+        (buff) => buff.type === "BLEED" && buff.stacks > 0
+      )
+    ).toBe(false);
   });
 
   it("hel queen phase 2 switches every turn and adds weak on death turns", () => {

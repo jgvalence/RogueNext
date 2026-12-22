@@ -114,6 +114,7 @@ function drawBiomeFocusedCardChoices(
   count: number,
   rng: RNG,
   lootLuck: number,
+  deck: CardInstance[],
   offerContext?: CardOfferContext
 ): CardDefinition[] {
   if (count <= 0 || cards.length === 0) return [];
@@ -146,8 +147,15 @@ function drawBiomeFocusedCardChoices(
     const anchor = picks[0]!;
     const candidates = offBiomePool.filter((card) => !pickedIds.has(card.id));
     const fallbackCandidates = cards.filter((card) => !pickedIds.has(card.id));
-    const contrastPool =
-      candidates.length > 0 ? candidates : fallbackCandidates;
+    // Reserve the contrasting slot for a different plan once a pair is
+    // established. The biome and weighted slots still allow more copies.
+    const pool = candidates.length > 0 ? candidates : fallbackCandidates;
+    const copies = new Map<string, number>();
+    for (const { definitionId } of deck) {
+      copies.set(definitionId, (copies.get(definitionId) ?? 0) + 1);
+    }
+    const alternatives = pool.filter((card) => (copies.get(card.id) ?? 0) < 2);
+    const contrastPool = alternatives.length > 0 ? alternatives : pool;
     if (contrastPool.length > 0) {
       const bestScore = Math.max(
         ...contrastPool.map((card) => getCardOfferContrastScore(anchor, card))
@@ -204,7 +212,7 @@ export function shouldOfferNormalCardReward(
 
 /**
  * Generate rewards after winning a combat.
- * - Normal: gold + 2 focused card choices, with an explicit skip option
+ * - Normal: gold + a biome card, a contrasting option and weighted picks
  * - Elite:  gold + 1 rare card + 1 relic (player picks one)
  *           fallback: if no relic remains, grant a 2nd rare card choice
  * - Boss:   gold + 2 rare card choices + 3 relic choices (player picks one of each)
@@ -340,12 +348,13 @@ export function generateCombatRewards(
           GAME_CONSTANTS.CARD_REWARD_CHOICES + extraChoices,
           rng,
           lootLuck,
+          currentDeck,
           offerContext
         )
       : [];
   }
 
-  // Biome resources (25% cross-biome chance via rng)
+  // Combat resources come from the encounter biome.
   const scaledBiomeResources: Partial<Record<BiomeResource, number>> = {};
   if (!disableBiomeResourceRewards) {
     const biomeResourceMultiplier = hasGoldenCanopic ? 1.2 : 1;

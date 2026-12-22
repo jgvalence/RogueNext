@@ -72,7 +72,63 @@ export function normalizeRunAnalytics(value: unknown): RunAnalytics {
   return { ...analytics, rulesVersion: analytics.rulesVersion ?? "legacy" };
 }
 
+export interface LenientRunAnalytics {
+  analytics: RunAnalytics;
+  /** False when the stored value was missing, not an object, or partly invalid. */
+  complete: boolean;
+  /** Top-level fields that were present but unreadable, or "$" for the value. */
+  droppedFields: string[];
+}
+
+// Read a stored summary without ever discarding the whole run: keep every
+// readable field and every readable list entry, default the rest. Used for
+// reporting only; saves keep the strict schema.
+export function parseRunAnalyticsLenient(value: unknown): LenientRunAnalytics {
+  const strict = RunAnalyticsSchema.safeParse(value ?? {});
+  if (strict.success && value != null)
+    return { analytics: strict.data, complete: true, droppedFields: [] };
+  if (value == null || typeof value !== "object" || Array.isArray(value))
+    return {
+      analytics: RunAnalyticsSchema.parse({}),
+      complete: false,
+      droppedFields: value == null ? [] : ["$"],
+    };
+  const source = value as Record<string, unknown>;
+  const kept: Record<string, unknown> = {};
+  const droppedFields: string[] = [];
+  const shape = RunAnalyticsSchema.shape;
+  for (const key of Object.keys(shape) as (keyof typeof shape)[]) {
+    if (source[key] === undefined) continue;
+    const field = shape[key].safeParse(source[key]);
+    if (field.success) {
+      kept[key] = field.data;
+      continue;
+    }
+    droppedFields.push(key);
+    if (key === "combats" && Array.isArray(source.combats)) {
+      kept.combats = source.combats.flatMap((entry) => {
+        const combat = CombatAnalyticsSchema.safeParse(entry);
+        return combat.success ? [combat.data] : [];
+      });
+    }
+    if (key === "rewardOffers" && Array.isArray(source.rewardOffers)) {
+      const offer = shape.rewardOffers.unwrap().element;
+      kept.rewardOffers = source.rewardOffers
+        .flatMap((entry) => {
+          const parsed = offer.safeParse(entry);
+          return parsed.success ? [parsed.data] : [];
+        })
+        .slice(-500);
+    }
+  }
+  return {
+    analytics: RunAnalyticsSchema.parse(kept),
+    complete: droppedFields.length === 0,
+    droppedFields,
+  };
+}
+
 export const DEFAULT_RUN_ANALYTICS: RunAnalytics = RunAnalyticsSchema.parse({
-  rulesVersion: "2026-10-12.2",
+  rulesVersion: "2026-12-21.3",
   damageMetric: "NET_HP_LOSS",
 });

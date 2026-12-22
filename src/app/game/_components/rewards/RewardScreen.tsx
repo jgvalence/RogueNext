@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import type { CardDefinition } from "@/game/schemas/cards";
@@ -18,6 +18,8 @@ import {
 } from "@/lib/i18n/entity-text";
 import { GameCard } from "../combat/GameCard";
 import { CardActionModal } from "../shared/CardActionModal";
+import { RewardCardOption } from "./RewardCardOption";
+import { useCompactRewardLayout } from "./use-compact-reward-layout";
 
 interface RewardScreenProps {
   gold: number;
@@ -38,6 +40,8 @@ interface RewardScreenProps {
   onRerollCards?: () => void;
   showFirstRewardTutorial?: boolean;
   onDismissFirstRewardTutorial?: () => void;
+  /** "auto" switches to compact rows on phones and short landscape screens. */
+  cardLayout?: "auto" | "compact" | "cards";
 }
 
 export function RewardScreen({
@@ -59,11 +63,61 @@ export function RewardScreen({
   onRerollCards,
   showFirstRewardTutorial = false,
   onDismissFirstRewardTutorial,
+  cardLayout = "auto",
 }: RewardScreenProps) {
   const { t } = useTranslation();
   const [pendingPickCard, setPendingPickCard] = useState<CardDefinition | null>(
     null
   );
+  const cardClaimedRef = useRef(false);
+  const prefersCompact = useCompactRewardLayout();
+  const compact =
+    cardLayout === "compact" || (cardLayout === "auto" && prefersCompact);
+  const claimPendingCard = () => {
+    // A double tap on the confirmation must never add the card twice.
+    if (!pendingPickCard || cardClaimedRef.current) return;
+    cardClaimedRef.current = true;
+    onPickCard(pendingPickCard.id);
+    setPendingPickCard(null);
+  };
+  const renderCardChoices = () =>
+    compact ? (
+      <ul
+        className="reward-option-list"
+        aria-label={t("reward.compact.listLabel")}
+      >
+        {cardChoices.map((card, i) => (
+          <li
+            key={card.id}
+            className="animate-reward-enter"
+            style={{ animationDelay: `${200 + i * 55}ms` }}
+          >
+            <RewardCardOption
+              card={card}
+              onInspect={() => setPendingPickCard(card)}
+            />
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <div className="reward-card-choices">
+        {cardChoices.map((card, i) => (
+          <div
+            key={card.id}
+            className="animate-reward-enter"
+            style={{ animationDelay: `${200 + i * 55}ms` }}
+          >
+            <GameCard
+              definition={card}
+              canPlay={true}
+              onClick={() => setPendingPickCard(card)}
+              size="lg"
+              reading
+            />
+          </div>
+        ))}
+      </div>
+    );
   const resourceEntries = Object.entries(biomeResources).filter(
     ([, v]) => (v ?? 0) > 0
   );
@@ -146,23 +200,7 @@ export function RewardScreen({
               >
                 {t("reward.chooseRareCard")}
               </p>
-              <div className="reward-card-choices">
-                {cardChoices.map((card, i) => (
-                  <div
-                    key={card.id}
-                    className="animate-reward-enter"
-                    style={{ animationDelay: `${200 + i * 55}ms` }}
-                  >
-                    <GameCard
-                      definition={card}
-                      canPlay={true}
-                      onClick={() => setPendingPickCard(card)}
-                      size="lg"
-                      reading
-                    />
-                  </div>
-                ))}
-              </div>
+              {renderCardChoices()}
             </>
           )}
           {bossCardPicked && (
@@ -243,22 +281,24 @@ export function RewardScreen({
                     ? t("reward.chooseRewardAlly")
                     : t("reward.noRewardChoices")}
           </p>
+          {compact && renderCardChoices()}
           <div className="reward-card-choices">
-            {cardChoices.map((card, i) => (
-              <div
-                key={card.id}
-                className="animate-reward-enter"
-                style={{ animationDelay: `${200 + i * 55}ms` }}
-              >
-                <GameCard
-                  definition={card}
-                  canPlay={true}
-                  onClick={() => setPendingPickCard(card)}
-                  size="lg"
-                  reading
-                />
-              </div>
-            ))}
+            {!compact &&
+              cardChoices.map((card, i) => (
+                <div
+                  key={card.id}
+                  className="animate-reward-enter"
+                  style={{ animationDelay: `${200 + i * 55}ms` }}
+                >
+                  <GameCard
+                    definition={card}
+                    canPlay={true}
+                    onClick={() => setPendingPickCard(card)}
+                    size="lg"
+                    reading
+                  />
+                </div>
+              ))}
             {relicChoices.map((relic, i) => (
               <div
                 key={relic.id}
@@ -302,23 +342,7 @@ export function RewardScreen({
           >
             {t("reward.chooseCardToAdd")}
           </p>
-          <div className="reward-card-choices">
-            {cardChoices.map((card, i) => (
-              <div
-                key={card.id}
-                className="animate-reward-enter"
-                style={{ animationDelay: `${200 + i * 55}ms` }}
-              >
-                <GameCard
-                  definition={card}
-                  canPlay={true}
-                  onClick={() => setPendingPickCard(card)}
-                  size="lg"
-                  reading
-                />
-              </div>
-            ))}
-          </div>
+          {renderCardChoices()}
           <div
             className="reward-actions flex animate-reward-enter items-center gap-3"
             style={{ animationDelay: `${200 + cardChoices.length * 55}ms` }}
@@ -349,10 +373,7 @@ export function RewardScreen({
           mode="pick"
           card={pendingPickCard}
           actionLabel={t("reward.pickThisCard")}
-          onAction={() => {
-            onPickCard(pendingPickCard.id);
-            setPendingPickCard(null);
-          }}
+          onAction={claimPendingCard}
           onCancel={() => setPendingPickCard(null)}
         />
       )}

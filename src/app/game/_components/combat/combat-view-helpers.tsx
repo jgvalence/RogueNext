@@ -10,10 +10,6 @@ import type {
 import type { Effect } from "@/game/schemas/effects";
 import { buffMeta } from "../shared/buff-meta";
 import {
-  boostEffectsForUpgrade,
-  getCardUpgrade,
-} from "@/game/engine/card-upgrades";
-import {
   calculateDamage,
   computeDamageFromTargetBlock,
 } from "@/game/engine/damage";
@@ -23,6 +19,7 @@ import {
   getEnemyIntentActiveDamageBonusTotal,
   getEnemyIntentDamageBonuses,
   getEnemyIntentPendingPhaseExtraEffects,
+  getEnemyIntentStrength,
   type EnemyIntentDamageBonus,
   type EnemyIntentExtraEffect,
 } from "@/game/engine/enemy-intent-preview";
@@ -2023,6 +2020,14 @@ function buildEnemyIntentEntries(
     ...getEnemyIntentPendingPhaseExtraEffects(combat, enemy),
   ].map((extra, index) => buildExtraIntentEntry(extra, index, t));
 
+  if (enemy.mechanicFlags?.deferredStrike != null) {
+    extraEntries.push({
+      key: "deferred-strike",
+      label: t("enemyCard.deferredStrike"),
+      colorClass: "bg-amber-950/80 text-amber-100",
+    });
+  }
+
   return [...baseEntries, ...bonusEntries, ...extraEntries].filter(
     (entry) => entry.label.length > 0
   );
@@ -2239,7 +2244,7 @@ export function computeEnemyDamagePreview(
   const targetBuffs = resolveEnemyIntentTargetBuffs(combat, resolvedTarget);
   return calculateDamage(
     scaledBaseDamage,
-    { strength: getStrengthFromBuffs(enemy.buffs), buffs: enemy.buffs },
+    { strength: getEnemyIntentStrength(combat, enemy), buffs: enemy.buffs },
     { buffs: targetBuffs }
   );
 }
@@ -2308,7 +2313,7 @@ export function computeEnemyEffectDamagePreview(
   const targetBuffs = resolveEnemyIntentTargetBuffs(combat, resolvedTarget);
   return calculateDamage(
     computeDamageFromTargetBlock(targetBlock, effect.value),
-    { strength: getStrengthFromBuffs(enemy.buffs), buffs: enemy.buffs },
+    { strength: getEnemyIntentStrength(combat, enemy), buffs: enemy.buffs },
     { buffs: targetBuffs }
   );
 }
@@ -2344,44 +2349,6 @@ function resolveEnemyIntentTargetBuffs(
     combat.enemies.find(
       (entry) => entry.instanceId === resolvedTarget.instanceId
     )?.buffs ?? []
-  );
-}
-
-function getStrengthFromBuffs(buffs: BuffInstance[]): number {
-  return buffs
-    .filter((buff) => buff.type === "STRENGTH")
-    .reduce((total, buff) => total + buff.stacks, 0);
-}
-
-export function getPreviewEffectsForSelectedCard(
-  definition: CardDefinition,
-  upgraded: boolean,
-  useInked: boolean,
-  attackBonus: number,
-  upgradeBranch: import("@/game/schemas/cards").CardUpgradeBranch = "A"
-): Effect[] {
-  const isUsingInkedVariant = Boolean(useInked && definition.inkedVariant);
-  let effects = isUsingInkedVariant
-    ? definition.inkedVariant!.effects
-    : definition.effects;
-
-  if (upgraded) {
-    if (isUsingInkedVariant) {
-      effects = boostEffectsForUpgrade(effects);
-    } else {
-      effects = getCardUpgrade(definition, upgradeBranch).effects;
-    }
-  }
-
-  const effectiveAttackBonus = definition.type === "ATTACK" ? attackBonus : 0;
-  if (effectiveAttackBonus <= 0) {
-    return effects;
-  }
-
-  return effects.map((effect) =>
-    effect.type === "DAMAGE"
-      ? { ...effect, value: effect.value + effectiveAttackBonus }
-      : effect
   );
 }
 

@@ -76,23 +76,26 @@ describe("Run difficulty progression", () => {
     expect(hasClearedDifficultyGloballyBefore({ "0": 1 }, 0)).toBe(true);
     expect(hasClearedDifficultyGloballyBefore({ "0": 1 }, 1)).toBe(false);
     expect(hasClearedDifficultyBefore(resources, "scribe", 1)).toBe(false);
-    expect(getEarnedResourceMultiplierForRun({ "0": 1 }, 0, "VICTORY")).toBe(
-      1
-    );
+    expect(getEarnedResourceMultiplierForRun({ "0": 1 }, 0, "VICTORY")).toBe(1);
     expect(getEarnedResourceMultiplierForRun({}, 0, "VICTORY")).toBe(1.25);
-    expect(getEarnedResourceMultiplierForRun({ "0": 1 }, 0, "DEFEAT")).toBe(
-      1
-    );
+    expect(getEarnedResourceMultiplierForRun({ "0": 1 }, 0, "DEFEAT")).toBe(1);
   });
 
-  it("hardens high-end difficulties 4 and 5", () => {
+  it("keeps D0 at base values and raises pressure from D1", () => {
+    const modifiers = [0, 1, 2, 3, 4, 5].map(getDifficultyModifiers);
+    expect(modifiers.map((level) => level.enemyDamageMultiplier)).toEqual([
+      1, 1.14, 1.21, 1.29, 1.32, 1.37,
+    ]);
+    expect(modifiers.map((level) => level.enemyHpMultiplier)).toEqual([
+      1, 1.14, 1.16, 1.19, 1.24, 1.33,
+    ]);
+  });
+
+  it("preserves disruption, elite and healing rules at high difficulties", () => {
     expect(getDifficultyModifiers(3)).toMatchObject({
-      enemyDamageMultiplier: 1.13,
       disruptionWeightBonus: 0.34,
     });
     expect(getDifficultyModifiers(4)).toMatchObject({
-      enemyHpMultiplier: 1.2,
-      enemyDamageMultiplier: 1.14,
       eliteChanceBonus: 0.06,
       specialRoomHealWeightMultiplier: 0.98,
       disruptionWeightBonus: 0.38,
@@ -102,14 +105,35 @@ describe("Run difficulty progression", () => {
 
   it("keeps combined enemy scaling progressive without a D2 stat cliff", () => {
     for (const floor of [1, 2, 3]) {
-      for (const stat of ["enemyHpMultiplier", "enemyDamageMultiplier"] as const) {
+      for (const stat of [
+        "enemyHpMultiplier",
+        "enemyDamageMultiplier",
+      ] as const) {
         let previous = getDifficultyFloorRamp(0, floor)[stat];
         for (let difficulty = 1; difficulty <= 5; difficulty++) {
-          const current = getDifficultyFloorRamp(difficulty, floor)[stat] * getDifficultyModifiers(difficulty)[stat];
+          const current =
+            getDifficultyFloorRamp(difficulty, floor)[stat] *
+            getDifficultyModifiers(difficulty)[stat];
           expect(current).toBeGreaterThan(previous);
           if (difficulty >= 2) expect(current / previous).toBeLessThan(1.14);
           previous = current;
         }
+      }
+    }
+  });
+
+  it("keeps the D3 to D4 and D4 to D5 stat increases within four points on each floor", () => {
+    for (const floor of [1, 2, 3]) {
+      for (const stat of [
+        "enemyHpMultiplier",
+        "enemyDamageMultiplier",
+      ] as const) {
+        const scaled = (level: number) =>
+          getDifficultyFloorRamp(level, floor)[stat] *
+          getDifficultyModifiers(level)[stat];
+        const toD4 = scaled(4) / scaled(3) - 1;
+        const toD5 = scaled(5) / scaled(4) - 1;
+        expect(Math.abs(toD5 - toD4)).toBeLessThan(0.04);
       }
     }
   });

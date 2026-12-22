@@ -1,4 +1,5 @@
 import type { CombatState } from "../schemas/combat-state";
+import { chapterGuardianLibraryBossEnemyDefinitions } from "../data/enemy-bosses/library-chapter-guardian";
 import type { EnemyState } from "../schemas/entities";
 import { nanoid } from "nanoid";
 
@@ -19,7 +20,10 @@ const SCRIPT_BLOCK_TO_BREAK = 12;
 const INK_TO_BREAK = 3;
 const OPEN_CHAPTER_DAMAGE_MULTIPLIER = 1.5;
 
-export const CHAPTER_GUARDIAN_REBIND_INTENT_INDEX = 6;
+export const CHAPTER_GUARDIAN_REBIND_INTENT_INDEX =
+  chapterGuardianLibraryBossEnemyDefinitions[0]!.abilities.findIndex(
+    (ability) => ability.name === "Rebind Chapter"
+  );
 
 export interface ChapterGuardianUiState {
   phaseTwo: boolean;
@@ -151,7 +155,15 @@ function openChapterIfNeeded(state: CombatState): CombatState {
 
   return updateChapterGuardian(state, (enemy) =>
     setFlag(
-      setFlag({ ...enemy, block: 0 }, OPEN_CHAPTER_KEY, 1),
+      setFlag(
+        {
+          ...enemy,
+          block: 0,
+          intentIndex: CHAPTER_GUARDIAN_REBIND_INTENT_INDEX,
+        },
+        OPEN_CHAPTER_KEY,
+        1
+      ),
       REBIND_PENDING_KEY,
       0
     )

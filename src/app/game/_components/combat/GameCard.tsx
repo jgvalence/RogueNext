@@ -3,7 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils/cn";
-import type { CardRedactionType } from "@/game/schemas/combat-state";
+import type {
+  CardRedactionType,
+  CombatState,
+} from "@/game/schemas/combat-state";
 import type { CardDefinition, CardUpgradeBranch } from "@/game/schemas/cards";
 import type { BiomeType, CardType, Rarity } from "@/game/schemas/enums";
 import { CardArtwork } from "../shared/CardArtwork";
@@ -34,6 +37,7 @@ interface GameCardProps {
   upgradeBranch?: CardUpgradeBranch;
   costModifier?: number;
   attackBonus?: number;
+  combatState?: CombatState;
   onClick?: () => void;
   onDoubleClick?: () => void;
   onInkedClick?: () => void;
@@ -322,6 +326,7 @@ export function GameCard({
   upgradeBranch = "A",
   costModifier = 0,
   attackBonus = 0,
+  combatState,
   onClick,
   onDoubleClick,
   onInkedClick,
@@ -358,11 +363,13 @@ export function GameCard({
   const localizedName = localizeCardName(displayDefinitionWithAttackBonus, t);
   const localizedDescription = localizeCardDescription(
     displayDefinitionWithAttackBonus,
-    t
+    t,
+    combatState
   );
   const localizedInkedDescription = localizeInkedDescription(
     displayDefinitionWithAttackBonus,
-    t
+    t,
+    combatState
   );
   const localizedType = localizeCardType(displayDefinition.type, t);
   const localizedRarity = t(`gameCard.rarity.${displayDefinition.rarity}`, {

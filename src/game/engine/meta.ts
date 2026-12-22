@@ -90,10 +90,7 @@ export function computeMetaBonuses(
   result.healAfterCombatFlat = Math.min(result.healAfterCombatFlat, 4);
   result.extraDraw = Math.min(result.extraDraw, 1);
   result.extraHandAtStart = Math.min(result.extraHandAtStart, 1);
-  result.extraCardRewardChoices = Math.min(
-    result.extraCardRewardChoices,
-    1
-  );
+  result.extraCardRewardChoices = Math.min(result.extraCardRewardChoices, 1);
 
   result.unlockedPowerSlots = Array.from(unlockedSlots).sort((a, b) => a - b);
   return result;
@@ -170,6 +167,9 @@ function applyBonusToComputed(
       break;
     case "HEAL_AFTER_COMBAT":
       result.healAfterCombat += bonus.value;
+      break;
+    case "HEAL_AFTER_ELITE_OR_BOSS":
+      result.healAfterEliteOrBoss += bonus.value;
       break;
     case "HEAL_AFTER_COMBAT_FLAT":
       result.healAfterCombatFlat += bonus.value;

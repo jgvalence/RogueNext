@@ -1,0 +1,4272 @@
+{
+  "perConfig": 400,
+  "generatedAt": "2026-12-21T23:08:05.761Z",
+  "summary": [
+    {
+      "difficulty": 0,
+      "floor": 1,
+      "condition": null,
+      "maps": 400,
+      "fallbackMaps": 0,
+      "meanAttempts": 4.885,
+      "meanPathsPerMap": 61.5875,
+      "meanDistinctIdentitiesPerMap": 19.885,
+      "forks": 4821,
+      "forksPerMap": 12.0525,
+      "forkDepth0": {
+        "n": 400,
+        "total": 4821
+      },
+      "immediateDiff": {
+        "n": 2725,
+        "total": 4821
+      },
+      "riskDiff": {
+        "n": 2272,
+        "total": 4821
+      },
+      "combatRangeDiff": {
+        "n": 3012,
+        "total": 4821
+      },
+      "rewardDiff": {
+        "n": 3478,
+        "total": 4821
+      },
+      "accessDiff": {
+        "n": 1997,
+        "total": 4821
+      },
+      "accessSoftDiff": {
+        "n": 2718,
+        "total": 4821
+      },
+      "accessMerchantExclusive": {
+        "n": 0,
+        "total": 4821
+      },
+      "accessHealExclusive": {
+        "n": 1225,
+        "total": 4821
+      },
+      "accessUpgradeExclusive": {
+        "n": 967,
+        "total": 4821
+      },
+      "accessMerchantGuarantee": {
+        "n": 0,
+        "total": 4821
+      },
+      "restRangeDiff": {
+        "n": 3372,
+        "total": 4821
+      },
+      "meaningful": {
+        "n": 4111,
+        "total": 4821
+      },
+      "cosmetic": {
+        "n": 710,
+        "total": 4821
+      },
+      "onlyImmediate": {
+        "n": 3,
+        "total": 4821
+      },
+      "lockIn": {
+        "n": 3300,
+        "total": 4821
+      },
+      "startForkMeaningful": {
+        "n": 400,
+        "total": 4821
+      },
+      "cosmeticAllCombat": {
+        "n": 516,
+        "total": 4821
+      },
+      "cosmeticCombatSameSize": {
+        "n": 325,
+        "total": 4821
+      },
+      "reconvergeImmediately": {
+        "n": 1359,
+        "total": 4821
+      },
+      "reconvergeAndSameLabel": {
+        "n": 636,
+        "total": 4821
+      },
+      "paths": 24635,
+      "meanForksPerPath": 6.223584331236046,
+      "meanMeaningfulForksPerPath": 5.468317434544347,
+      "meanRiskForksPerPath": 3.1175157296529328,
+      "meanAccessForksPerPath": 2.310087274203369,
+      "pathElites": {
+        "0": {
+          "n": 8996,
+          "total": 24635
+        },
+        "1": {
+          "n": 10910,
+          "total": 24635
+        },
+        "2": {
+          "n": 4729,
+          "total": 24635
+        }
+      },
+      "pathMerchants": {
+        "0": {
+          "n": 0,
+          "total": 24635
+        },
+        "1": {
+          "n": 24635,
+          "total": 24635
+        },
+        "2": {
+          "n": 0,
+          "total": 24635
+        }
+      },
+      "firstMerchantAt8": {
+        "n": 24635,
+        "total": 24635
+      },
+      "firstMerchantBefore8": {
+        "n": 0,
+        "total": 24635
+      },
+      "pathNoHeal": {
+        "n": 7219,
+        "total": 24635
+      },
+      "pathNoUpgrade": {
+        "n": 3461,
+        "total": 24635
+      },
+      "pathNoHealNoUpgrade": {
+        "n": 602,
+        "total": 24635
+      },
+      "meanCombatsPerPath": 8.689100872742033,
+      "meanDistinctFirstMerchantDepths": 1,
+      "forksByDepth": {
+        "0": {
+          "forks": 400,
+          "meaningful": 400,
+          "risk": 369,
+          "access": 97
+        },
+        "1": {
+          "forks": 406,
+          "meaningful": 316,
+          "risk": 196,
+          "access": 57
+        },
+        "2": {
+          "forks": 376,
+          "meaningful": 338,
+          "risk": 196,
+          "access": 70
+        },
+        "3": {
+          "forks": 369,
+          "meaningful": 328,
+          "risk": 219,
+          "access": 89
+        },
+        "4": {
+          "forks": 353,
+          "meaningful": 328,
+          "risk": 251,
+          "access": 120
+        },
+        "5": {
+          "forks": 411,
+          "meaningful": 345,
+          "risk": 284,
+          "access": 167
+        },
+        "6": {
+          "forks": 354,
+          "meaningful": 326,
+          "risk": 268,
+          "access": 160
+        },
+        "7": {
+          "forks": 371,
+          "meaningful": 244,
+          "risk": 124,
+          "access": 119
+        },
+        "8": {
+          "forks": 392,
+          "meaningful": 275,
+          "risk": 128,
+          "access": 160
+        },
+        "9": {
+          "forks": 344,
+          "meaningful": 334,
+          "risk": 153,
+          "access": 237
+        },
+        "10": {
+          "forks": 435,
+          "meaningful": 421,
+          "risk": 84,
+          "access": 326
+        },
+        "11": {
+          "forks": 392,
+          "meaningful": 290,
+          "risk": 0,
+          "access": 262
+        },
+        "12": {
+          "forks": 218,
+          "meaningful": 166,
+          "risk": 0,
+          "access": 133
+        },
+        "13": {
+          "forks": 0,
+          "meaningful": 0,
+          "risk": 0,
+          "access": 0
+        }
+      }
+    },
+    {
+      "difficulty": 0,
+      "floor": 2,
+      "condition": null,
+      "maps": 400,
+      "fallbackMaps": 0,
+      "meanAttempts": 5.1125,
+      "meanPathsPerMap": 59.5375,
+      "meanDistinctIdentitiesPerMap": 19.7725,
+      "forks": 4772,
+      "forksPerMap": 11.93,
+      "forkDepth0": {
+        "n": 400,
+        "total": 4772
+      },
+      "immediateDiff": {
+        "n": 2697,
+        "total": 4772
+      },
+      "riskDiff": {
+        "n": 2282,
+        "total": 4772
+      },
+      "combatRangeDiff": {
+        "n": 2925,
+        "total": 4772
+      },
+      "rewardDiff": {
+        "n": 3466,
+        "total": 4772
+      },
+      "accessDiff": {
+        "n": 1928,
+        "total": 4772
+      },
+      "accessSoftDiff": {
+        "n": 2694,
+        "total": 4772
+      },
+      "accessMerchantExclusive": {
+        "n": 0,
+        "total": 4772
+      },
+      "accessHealExclusive": {
+        "n": 1159,
+        "total": 4772
+      },
+      "accessUpgradeExclusive": {
+        "n": 994,
+        "total": 4772
+      },
+      "accessMerchantGuarantee": {
+        "n": 0,
+        "total": 4772
+      },
+      "restRangeDiff": {
+        "n": 3380,
+        "total": 4772
+      },
+      "meaningful": {
+        "n": 4059,
+        "total": 4772
+      },
+      "cosmetic": {
+        "n": 713,
+        "total": 4772
+      },
+      "onlyImmediate": {
+        "n": 3,
+        "total": 4772
+      },
+      "lockIn": {
+        "n": 3265,
+        "total": 4772
+      },
+      "startForkMeaningful": {
+        "n": 400,
+        "total": 4772
+      },
+      "cosmeticAllCombat": {
+        "n": 513,
+        "total": 4772
+      },
+      "cosmeticCombatSameSize": {
+        "n": 299,
+        "total": 4772
+      },
+      "reconvergeImmediately": {
+        "n": 1373,
+        "total": 4772
+      },
+      "reconvergeAndSameLabel": {
+        "n": 639,
+        "total": 4772
+      },
+      "paths": 23815,
+      "meanForksPerPath": 6.191266008817972,
+      "meanMeaningfulForksPerPath": 5.446609279865631,
+      "meanRiskForksPerPath": 3.120722233886206,
+      "meanAccessForksPerPath": 2.1705647701028763,
+      "pathElites": {
+        "0": {
+          "n": 8806,
+          "total": 23815
+        },
+        "1": {
+          "n": 10207,
+          "total": 23815
+        },
+        "2": {
+          "n": 4802,
+          "total": 23815
+        }
+      },
+      "pathMerchants": {
+        "0": {
+          "n": 0,
+          "total": 23815
+        },
+        "1": {
+          "n": 23815,
+          "total": 23815
+        },
+        "2": {
+          "n": 0,
+          "total": 23815
+        }
+      },
+      "firstMerchantAt8": {
+        "n": 23815,
+        "total": 23815
+      },
+      "firstMerchantBefore8": {
+        "n": 0,
+        "total": 23815
+      },
+      "pathNoHeal": {
+        "n": 6998,
+        "total": 23815
+      },
+      "pathNoUpgrade": {
+        "n": 3280,
+        "total": 23815
+      },
+      "pathNoHealNoUpgrade": {
+        "n": 589,
+        "total": 23815
+      },
+      "meanCombatsPerPath": 8.732563510392609,
+      "meanDistinctFirstMerchantDepths": 1,
+      "forksByDepth": {
+        "0": {
+          "forks": 400,
+          "meaningful": 400,
+          "risk": 363,
+          "access": 91
+        },
+        "1": {
+          "forks": 394,
+          "meaningful": 295,
+          "risk": 185,
+          "access": 57
+        },
+        "2": {
+          "forks": 357,
+          "meaningful": 319,
+          "risk": 210,
+          "access": 68
+        },
+        "3": {
+          "forks": 383,
+          "meaningful": 330,
+          "risk": 234,
+          "access": 82
+        },
+        "4": {
+          "forks": 345,
+          "meaningful": 313,
+          "risk": 239,
+          "access": 86
+        },
+        "5": {
+          "forks": 387,
+          "meaningful": 331,
+          "risk": 269,
+          "access": 160
+        },
+        "6": {
+          "forks": 350,
+          "meaningful": 325,
+          "risk": 256,
+          "access": 168
+        },
+        "7": {
+          "forks": 384,
+          "meaningful": 265,
+          "risk": 144,
+          "access": 124
+        },
+        "8": {
+          "forks": 392,
+          "meaningful": 289,
+          "risk": 157,
+          "access": 173
+        },
+        "9": {
+          "forks": 362,
+          "meaningful": 348,
+          "risk": 147,
+          "access": 245
+        },
+        "10": {
+          "forks": 407,
+          "meaningful": 397,
+          "risk": 78,
+          "access": 300
+        },
+        "11": {
+          "forks": 385,
+          "meaningful": 273,
+          "risk": 0,
+          "access": 229
+        },
+        "12": {
+          "forks": 226,
+          "meaningful": 174,
+          "risk": 0,
+          "access": 145
+        },
+        "13": {
+          "forks": 0,
+          "meaningful": 0,
+          "risk": 0,
+          "access": 0
+        }
+      }
+    },
+    {
+      "difficulty": 0,
+      "floor": 3,
+      "condition": null,
+      "maps": 400,
+      "fallbackMaps": 0,
+      "meanAttempts": 5.085,
+      "meanPathsPerMap": 59.13,
+      "meanDistinctIdentitiesPerMap": 19.575,
+      "forks": 4733,
+      "forksPerMap": 11.8325,
+      "forkDepth0": {
+        "n": 400,
+        "total": 4733
+      },
+      "immediateDiff": {
+        "n": 2701,
+        "total": 4733
+      },
+      "riskDiff": {
+        "n": 2231,
+        "total": 4733
+      },
+      "combatRangeDiff": {
+        "n": 2952,
+        "total": 4733
+      },
+      "rewardDiff": {
+        "n": 3399,
+        "total": 4733
+      },
+      "accessDiff": {
+        "n": 1937,
+        "total": 4733
+      },
+      "accessSoftDiff": {
+        "n": 2620,
+        "total": 4733
+      },
+      "accessMerchantExclusive": {
+        "n": 0,
+        "total": 4733
+      },
+      "accessHealExclusive": {
+        "n": 1170,
+        "total": 4733
+      },
+      "accessUpgradeExclusive": {
+        "n": 980,
+        "total": 4733
+      },
+      "accessMerchantGuarantee": {
+        "n": 0,
+        "total": 4733
+      },
+      "restRangeDiff": {
+        "n": 3329,
+        "total": 4733
+      },
+      "meaningful": {
+        "n": 4033,
+        "total": 4733
+      },
+      "cosmetic": {
+        "n": 700,
+        "total": 4733
+      },
+      "onlyImmediate": {
+        "n": 7,
+        "total": 4733
+      },
+      "lockIn": {
+        "n": 3247,
+        "total": 4733
+      },
+      "startForkMeaningful": {
+        "n": 400,
+        "total": 4733
+      },
+      "cosmeticAllCombat": {
+        "n": 510,
+        "total": 4733
+      },
+      "cosmeticCombatSameSize": {
+        "n": 290,
+        "total": 4733
+      },
+      "reconvergeImmediately": {
+        "n": 1330,
+        "total": 4733
+      },
+      "reconvergeAndSameLabel": {
+        "n": 631,
+        "total": 4733
+      },
+      "paths": 23652,
+      "meanForksPerPath": 6.160451547437849,
+      "meanMeaningfulForksPerPath": 5.401234567901234,
+      "meanRiskForksPerPath": 3.101386774902757,
+      "meanAccessForksPerPath": 2.2533400980889566,
+      "pathElites": {
+        "0": {
+          "n": 8153,
+          "total": 23652
+        },
+        "1": {
+          "n": 11099,
+          "total": 23652
+        },
+        "2": {
+          "n": 4400,
+          "total": 23652
+        }
+      },
+      "pathMerchants": {
+        "0": {
+          "n": 0,
+          "total": 23652
+        },
+        "1": {
+          "n": 23652,
+          "total": 23652
+        },
+        "2": {
+          "n": 0,
+          "total": 23652
+        }
+      },
+      "firstMerchantAt8": {
+        "n": 23652,
+        "total": 23652
+      },
+      "firstMerchantBefore8": {
+        "n": 0,
+        "total": 23652
+      },
+      "pathNoHeal": {
+        "n": 6972,
+        "total": 23652
+      },
+      "pathNoUpgrade": {
+        "n": 3178,
+        "total": 23652
+      },
+      "pathNoHealNoUpgrade": {
+        "n": 482,
+        "total": 23652
+      },
+      "meanCombatsPerPath": 8.770590224928124,
+      "meanDistinctFirstMerchantDepths": 1,
+      "forksByDepth": {
+        "0": {
+          "forks": 400,
+          "meaningful": 400,
+          "risk": 372,
+          "access": 106
+        },
+        "1": {
+          "forks": 385,
+          "meaningful": 295,
+          "risk": 183,
+          "access": 46
+        },
+        "2": {
+          "forks": 355,
+          "meaningful": 313,
+          "risk": 201,
+          "access": 65
+        },
+        "3": {
+          "forks": 365,
+          "meaningful": 317,
+          "risk": 220,
+          "access": 72
+        },
+        "4": {
+          "forks": 363,
+          "meaningful": 335,
+          "risk": 250,
+          "access": 100
+        },
+        "5": {
+          "forks": 371,
+          "meaningful": 311,
+          "risk": 242,
+          "access": 149
+        },
+        "6": {
+          "forks": 350,
+          "meaningful": 323,
+          "risk": 260,
+          "access": 178
+        },
+        "7": {
+          "forks": 385,
+          "meaningful": 266,
+          "risk": 149,
+          "access": 136
+        },
+        "8": {
+          "forks": 409,
+          "meaningful": 300,
+          "risk": 143,
+          "access": 175
+        },
+        "9": {
+          "forks": 342,
+          "meaningful": 332,
+          "risk": 124,
+          "access": 216
+        },
+        "10": {
+          "forks": 420,
+          "meaningful": 412,
+          "risk": 87,
+          "access": 333
+        },
+        "11": {
+          "forks": 375,
+          "meaningful": 274,
+          "risk": 0,
+          "access": 242
+        },
+        "12": {
+          "forks": 213,
+          "meaningful": 155,
+          "risk": 0,
+          "access": 119
+        },
+        "13": {
+          "forks": 0,
+          "meaningful": 0,
+          "risk": 0,
+          "access": 0
+        }
+      }
+    },
+    {
+      "difficulty": 2,
+      "floor": 1,
+      "condition": null,
+      "maps": 400,
+      "fallbackMaps": 0,
+      "meanAttempts": 5.585,
+      "meanPathsPerMap": 60.1575,
+      "meanDistinctIdentitiesPerMap": 20.0225,
+      "forks": 4834,
+      "forksPerMap": 12.085,
+      "forkDepth0": {
+        "n": 400,
+        "total": 4834
+      },
+      "immediateDiff": {
+        "n": 2729,
+        "total": 4834
+      },
+      "riskDiff": {
+        "n": 2286,
+        "total": 4834
+      },
+      "combatRangeDiff": {
+        "n": 3009,
+        "total": 4834
+      },
+      "rewardDiff": {
+        "n": 3496,
+        "total": 4834
+      },
+      "accessDiff": {
+        "n": 2043,
+        "total": 4834
+      },
+      "accessSoftDiff": {
+        "n": 2715,
+        "total": 4834
+      },
+      "accessMerchantExclusive": {
+        "n": 0,
+        "total": 4834
+      },
+      "accessHealExclusive": {
+        "n": 1239,
+        "total": 4834
+      },
+      "accessUpgradeExclusive": {
+        "n": 1030,
+        "total": 4834
+      },
+      "accessMerchantGuarantee": {
+        "n": 0,
+        "total": 4834
+      },
+      "restRangeDiff": {
+        "n": 3466,
+        "total": 4834
+      },
+      "meaningful": {
+        "n": 4147,
+        "total": 4834
+      },
+      "cosmetic": {
+        "n": 687,
+        "total": 4834
+      },
+      "onlyImmediate": {
+        "n": 4,
+        "total": 4834
+      },
+      "lockIn": {
+        "n": 3344,
+        "total": 4834
+      },
+      "startForkMeaningful": {
+        "n": 399,
+        "total": 4834
+      },
+      "cosmeticAllCombat": {
+        "n": 516,
+        "total": 4834
+      },
+      "cosmeticCombatSameSize": {
+        "n": 282,
+        "total": 4834
+      },
+      "reconvergeImmediately": {
+        "n": 1327,
+        "total": 4834
+      },
+      "reconvergeAndSameLabel": {
+        "n": 604,
+        "total": 4834
+      },
+      "paths": 24063,
+      "meanForksPerPath": 6.16402776046212,
+      "meanMeaningfulForksPerPath": 5.4314923326268545,
+      "meanRiskForksPerPath": 3.0395628142791837,
+      "meanAccessForksPerPath": 2.3071105015999667,
+      "pathElites": {
+        "0": {
+          "n": 8380,
+          "total": 24063
+        },
+        "1": {
+          "n": 11040,
+          "total": 24063
+        },
+        "2": {
+          "n": 4643,
+          "total": 24063
+        }
+      },
+      "pathMerchants": {
+        "0": {
+          "n": 0,
+          "total": 24063
+        },
+        "1": {
+          "n": 24063,
+          "total": 24063
+        },
+        "2": {
+          "n": 0,
+          "total": 24063
+        }
+      },
+      "firstMerchantAt8": {
+        "n": 24063,
+        "total": 24063
+      },
+      "firstMerchantBefore8": {
+        "n": 0,
+        "total": 24063
+      },
+      "pathNoHeal": {
+        "n": 6899,
+        "total": 24063
+      },
+      "pathNoUpgrade": {
+        "n": 3691,
+        "total": 24063
+      },
+      "pathNoHealNoUpgrade": {
+        "n": 623,
+        "total": 24063
+      },
+      "meanCombatsPerPath": 8.802892407430495,
+      "meanDistinctFirstMerchantDepths": 1,
+      "forksByDepth": {
+        "0": {
+          "forks": 400,
+          "meaningful": 399,
+          "risk": 351,
+          "access": 107
+        },
+        "1": {
+          "forks": 387,
+          "meaningful": 301,
+          "risk": 180,
+          "access": 54
+        },
+        "2": {
+          "forks": 376,
+          "meaningful": 338,
+          "risk": 216,
+          "access": 67
+        },
+        "3": {
+          "forks": 394,
+          "meaningful": 345,
+          "risk": 219,
+          "access": 92
+        },
+        "4": {
+          "forks": 322,
+          "meaningful": 298,
+          "risk": 224,
+          "access": 99
+        },
+        "5": {
+          "forks": 388,
+          "meaningful": 331,
+          "risk": 263,
+          "access": 143
+        },
+        "6": {
+          "forks": 384,
+          "meaningful": 350,
+          "risk": 278,
+          "access": 178
+        },
+        "7": {
+          "forks": 391,
+          "meaningful": 296,
+          "risk": 174,
+          "access": 164
+        },
+        "8": {
+          "forks": 425,
+          "meaningful": 317,
+          "risk": 156,
+          "access": 193
+        },
+        "9": {
+          "forks": 358,
+          "meaningful": 347,
+          "risk": 144,
+          "access": 245
+        },
+        "10": {
+          "forks": 408,
+          "meaningful": 397,
+          "risk": 81,
+          "access": 330
+        },
+        "11": {
+          "forks": 373,
+          "meaningful": 267,
+          "risk": 0,
+          "access": 234
+        },
+        "12": {
+          "forks": 228,
+          "meaningful": 161,
+          "risk": 0,
+          "access": 137
+        },
+        "13": {
+          "forks": 0,
+          "meaningful": 0,
+          "risk": 0,
+          "access": 0
+        }
+      }
+    },
+    {
+      "difficulty": 2,
+      "floor": 2,
+      "condition": null,
+      "maps": 400,
+      "fallbackMaps": 0,
+      "meanAttempts": 5.1525,
+      "meanPathsPerMap": 63.935,
+      "meanDistinctIdentitiesPerMap": 20.23,
+      "forks": 4847,
+      "forksPerMap": 12.1175,
+      "forkDepth0": {
+        "n": 400,
+        "total": 4847
+      },
+      "immediateDiff": {
+        "n": 2759,
+        "total": 4847
+      },
+      "riskDiff": {
+        "n": 2280,
+        "total": 4847
+      },
+      "combatRangeDiff": {
+        "n": 3050,
+        "total": 4847
+      },
+      "rewardDiff": {
+        "n": 3478,
+        "total": 4847
+      },
+      "accessDiff": {
+        "n": 1971,
+        "total": 4847
+      },
+      "accessSoftDiff": {
+        "n": 2666,
+        "total": 4847
+      },
+      "accessMerchantExclusive": {
+        "n": 0,
+        "total": 4847
+      },
+      "accessHealExclusive": {
+        "n": 1182,
+        "total": 4847
+      },
+      "accessUpgradeExclusive": {
+        "n": 1011,
+        "total": 4847
+      },
+      "accessMerchantGuarantee": {
+        "n": 0,
+        "total": 4847
+      },
+      "restRangeDiff": {
+        "n": 3391,
+        "total": 4847
+      },
+      "meaningful": {
+        "n": 4103,
+        "total": 4847
+      },
+      "cosmetic": {
+        "n": 744,
+        "total": 4847
+      },
+      "onlyImmediate": {
+        "n": 3,
+        "total": 4847
+      },
+      "lockIn": {
+        "n": 3321,
+        "total": 4847
+      },
+      "startForkMeaningful": {
+        "n": 399,
+        "total": 4847
+      },
+      "cosmeticAllCombat": {
+        "n": 542,
+        "total": 4847
+      },
+      "cosmeticCombatSameSize": {
+        "n": 269,
+        "total": 4847
+      },
+      "reconvergeImmediately": {
+        "n": 1368,
+        "total": 4847
+      },
+      "reconvergeAndSameLabel": {
+        "n": 651,
+        "total": 4847
+      },
+      "paths": 25574,
+      "meanForksPerPath": 6.3005005083287715,
+      "meanMeaningfulForksPerPath": 5.520763275201376,
+      "meanRiskForksPerPath": 3.151130053961054,
+      "meanAccessForksPerPath": 2.2555329631657153,
+      "pathElites": {
+        "0": {
+          "n": 8905,
+          "total": 25574
+        },
+        "1": {
+          "n": 11594,
+          "total": 25574
+        },
+        "2": {
+          "n": 5075,
+          "total": 25574
+        }
+      },
+      "pathMerchants": {
+        "0": {
+          "n": 0,
+          "total": 25574
+        },
+        "1": {
+          "n": 25574,
+          "total": 25574
+        },
+        "2": {
+          "n": 0,
+          "total": 25574
+        }
+      },
+      "firstMerchantAt8": {
+        "n": 25574,
+        "total": 25574
+      },
+      "firstMerchantBefore8": {
+        "n": 0,
+        "total": 25574
+      },
+      "pathNoHeal": {
+        "n": 7225,
+        "total": 25574
+      },
+      "pathNoUpgrade": {
+        "n": 4001,
+        "total": 25574
+      },
+      "pathNoHealNoUpgrade": {
+        "n": 662,
+        "total": 25574
+      },
+      "meanCombatsPerPath": 8.7643309611324,
+      "meanDistinctFirstMerchantDepths": 1,
+      "forksByDepth": {
+        "0": {
+          "forks": 400,
+          "meaningful": 399,
+          "risk": 366,
+          "access": 112
+        },
+        "1": {
+          "forks": 397,
+          "meaningful": 305,
+          "risk": 182,
+          "access": 58
+        },
+        "2": {
+          "forks": 381,
+          "meaningful": 332,
+          "risk": 206,
+          "access": 66
+        },
+        "3": {
+          "forks": 365,
+          "meaningful": 319,
+          "risk": 209,
+          "access": 64
+        },
+        "4": {
+          "forks": 364,
+          "meaningful": 330,
+          "risk": 258,
+          "access": 89
+        },
+        "5": {
+          "forks": 383,
+          "meaningful": 315,
+          "risk": 258,
+          "access": 126
+        },
+        "6": {
+          "forks": 371,
+          "meaningful": 337,
+          "risk": 286,
+          "access": 166
+        },
+        "7": {
+          "forks": 385,
+          "meaningful": 262,
+          "risk": 131,
+          "access": 150
+        },
+        "8": {
+          "forks": 402,
+          "meaningful": 299,
+          "risk": 154,
+          "access": 187
+        },
+        "9": {
+          "forks": 367,
+          "meaningful": 355,
+          "risk": 145,
+          "access": 256
+        },
+        "10": {
+          "forks": 401,
+          "meaningful": 389,
+          "risk": 85,
+          "access": 296
+        },
+        "11": {
+          "forks": 384,
+          "meaningful": 286,
+          "risk": 0,
+          "access": 258
+        },
+        "12": {
+          "forks": 247,
+          "meaningful": 175,
+          "risk": 0,
+          "access": 143
+        },
+        "13": {
+          "forks": 0,
+          "meaningful": 0,
+          "risk": 0,
+          "access": 0
+        }
+      }
+    },
+    {
+      "difficulty": 2,
+      "floor": 3,
+      "condition": null,
+      "maps": 400,
+      "fallbackMaps": 0,
+      "meanAttempts": 4.99,
+      "meanPathsPerMap": 64.5725,
+      "meanDistinctIdentitiesPerMap": 20.3825,
+      "forks": 4868,
+      "forksPerMap": 12.17,
+      "forkDepth0": {
+        "n": 400,
+        "total": 4868
+      },
+      "immediateDiff": {
+        "n": 2759,
+        "total": 4868
+      },
+      "riskDiff": {
+        "n": 2357,
+        "total": 4868
+      },
+      "combatRangeDiff": {
+        "n": 3054,
+        "total": 4868
+      },
+      "rewardDiff": {
+        "n": 3522,
+        "total": 4868
+      },
+      "accessDiff": {
+        "n": 1950,
+        "total": 4868
+      },
+      "accessSoftDiff": {
+        "n": 2721,
+        "total": 4868
+      },
+      "accessMerchantExclusive": {
+        "n": 0,
+        "total": 4868
+      },
+      "accessHealExclusive": {
+        "n": 1160,
+        "total": 4868
+      },
+      "accessUpgradeExclusive": {
+        "n": 1027,
+        "total": 4868
+      },
+      "accessMerchantGuarantee": {
+        "n": 0,
+        "total": 4868
+      },
+      "restRangeDiff": {
+        "n": 3386,
+        "total": 4868
+      },
+      "meaningful": {
+        "n": 4162,
+        "total": 4868
+      },
+      "cosmetic": {
+        "n": 706,
+        "total": 4868
+      },
+      "onlyImmediate": {
+        "n": 3,
+        "total": 4868
+      },
+      "lockIn": {
+        "n": 3356,
+        "total": 4868
+      },
+      "startForkMeaningful": {
+        "n": 400,
+        "total": 4868
+      },
+      "cosmeticAllCombat": {
+        "n": 503,
+        "total": 4868
+      },
+      "cosmeticCombatSameSize": {
+        "n": 275,
+        "total": 4868
+      },
+      "reconvergeImmediately": {
+        "n": 1329,
+        "total": 4868
+      },
+      "reconvergeAndSameLabel": {
+        "n": 618,
+        "total": 4868
+      },
+      "paths": 25829,
+      "meanForksPerPath": 6.336017654574316,
+      "meanMeaningfulForksPerPath": 5.596422625730768,
+      "meanRiskForksPerPath": 3.154554957605792,
+      "meanAccessForksPerPath": 2.2619923341979944,
+      "pathElites": {
+        "0": {
+          "n": 8989,
+          "total": 25829
+        },
+        "1": {
+          "n": 11828,
+          "total": 25829
+        },
+        "2": {
+          "n": 5012,
+          "total": 25829
+        }
+      },
+      "pathMerchants": {
+        "0": {
+          "n": 0,
+          "total": 25829
+        },
+        "1": {
+          "n": 25829,
+          "total": 25829
+        },
+        "2": {
+          "n": 0,
+          "total": 25829
+        }
+      },
+      "firstMerchantAt8": {
+        "n": 25829,
+        "total": 25829
+      },
+      "firstMerchantBefore8": {
+        "n": 0,
+        "total": 25829
+      },
+      "pathNoHeal": {
+        "n": 8269,
+        "total": 25829
+      },
+      "pathNoUpgrade": {
+        "n": 3173,
+        "total": 25829
+      },
+      "pathNoHealNoUpgrade": {
+        "n": 584,
+        "total": 25829
+      },
+      "meanCombatsPerPath": 8.714390801037593,
+      "meanDistinctFirstMerchantDepths": 1,
+      "forksByDepth": {
+        "0": {
+          "forks": 400,
+          "meaningful": 400,
+          "risk": 359,
+          "access": 111
+        },
+        "1": {
+          "forks": 381,
+          "meaningful": 298,
+          "risk": 182,
+          "access": 63
+        },
+        "2": {
+          "forks": 399,
+          "meaningful": 360,
+          "risk": 228,
+          "access": 79
+        },
+        "3": {
+          "forks": 395,
+          "meaningful": 340,
+          "risk": 239,
+          "access": 76
+        },
+        "4": {
+          "forks": 368,
+          "meaningful": 336,
+          "risk": 267,
+          "access": 94
+        },
+        "5": {
+          "forks": 396,
+          "meaningful": 337,
+          "risk": 269,
+          "access": 142
+        },
+        "6": {
+          "forks": 366,
+          "meaningful": 329,
+          "risk": 268,
+          "access": 152
+        },
+        "7": {
+          "forks": 406,
+          "meaningful": 282,
+          "risk": 163,
+          "access": 146
+        },
+        "8": {
+          "forks": 414,
+          "meaningful": 303,
+          "risk": 152,
+          "access": 189
+        },
+        "9": {
+          "forks": 341,
+          "meaningful": 329,
+          "risk": 138,
+          "access": 228
+        },
+        "10": {
+          "forks": 437,
+          "meaningful": 432,
+          "risk": 92,
+          "access": 321
+        },
+        "11": {
+          "forks": 352,
+          "meaningful": 256,
+          "risk": 0,
+          "access": 218
+        },
+        "12": {
+          "forks": 213,
+          "meaningful": 160,
+          "risk": 0,
+          "access": 131
+        },
+        "13": {
+          "forks": 0,
+          "meaningful": 0,
+          "risk": 0,
+          "access": 0
+        }
+      }
+    },
+    {
+      "difficulty": 5,
+      "floor": 1,
+      "condition": null,
+      "maps": 400,
+      "fallbackMaps": 0,
+      "meanAttempts": 5.195,
+      "meanPathsPerMap": 62.9425,
+      "meanDistinctIdentitiesPerMap": 20.145,
+      "forks": 4803,
+      "forksPerMap": 12.0075,
+      "forkDepth0": {
+        "n": 400,
+        "total": 4803
+      },
+      "immediateDiff": {
+        "n": 2725,
+        "total": 4803
+      },
+      "riskDiff": {
+        "n": 2303,
+        "total": 4803
+      },
+      "combatRangeDiff": {
+        "n": 3061,
+        "total": 4803
+      },
+      "rewardDiff": {
+        "n": 3511,
+        "total": 4803
+      },
+      "accessDiff": {
+        "n": 1955,
+        "total": 4803
+      },
+      "accessSoftDiff": {
+        "n": 2654,
+        "total": 4803
+      },
+      "accessMerchantExclusive": {
+        "n": 0,
+        "total": 4803
+      },
+      "accessHealExclusive": {
+        "n": 1195,
+        "total": 4803
+      },
+      "accessUpgradeExclusive": {
+        "n": 1013,
+        "total": 4803
+      },
+      "accessMerchantGuarantee": {
+        "n": 0,
+        "total": 4803
+      },
+      "restRangeDiff": {
+        "n": 3356,
+        "total": 4803
+      },
+      "meaningful": {
+        "n": 4111,
+        "total": 4803
+      },
+      "cosmetic": {
+        "n": 692,
+        "total": 4803
+      },
+      "onlyImmediate": {
+        "n": 2,
+        "total": 4803
+      },
+      "lockIn": {
+        "n": 3297,
+        "total": 4803
+      },
+      "startForkMeaningful": {
+        "n": 400,
+        "total": 4803
+      },
+      "cosmeticAllCombat": {
+        "n": 517,
+        "total": 4803
+      },
+      "cosmeticCombatSameSize": {
+        "n": 247,
+        "total": 4803
+      },
+      "reconvergeImmediately": {
+        "n": 1338,
+        "total": 4803
+      },
+      "reconvergeAndSameLabel": {
+        "n": 616,
+        "total": 4803
+      },
+      "paths": 25177,
+      "meanForksPerPath": 6.282678635262343,
+      "meanMeaningfulForksPerPath": 5.569646899948365,
+      "meanRiskForksPerPath": 3.1296818524844103,
+      "meanAccessForksPerPath": 2.25495491917226,
+      "pathElites": {
+        "0": {
+          "n": 9234,
+          "total": 25177
+        },
+        "1": {
+          "n": 11285,
+          "total": 25177
+        },
+        "2": {
+          "n": 4658,
+          "total": 25177
+        }
+      },
+      "pathMerchants": {
+        "0": {
+          "n": 0,
+          "total": 25177
+        },
+        "1": {
+          "n": 25177,
+          "total": 25177
+        },
+        "2": {
+          "n": 0,
+          "total": 25177
+        }
+      },
+      "firstMerchantAt8": {
+        "n": 25177,
+        "total": 25177
+      },
+      "firstMerchantBefore8": {
+        "n": 0,
+        "total": 25177
+      },
+      "pathNoHeal": {
+        "n": 7208,
+        "total": 25177
+      },
+      "pathNoUpgrade": {
+        "n": 3466,
+        "total": 25177
+      },
+      "pathNoHealNoUpgrade": {
+        "n": 632,
+        "total": 25177
+      },
+      "meanCombatsPerPath": 8.670056003495253,
+      "meanDistinctFirstMerchantDepths": 1,
+      "forksByDepth": {
+        "0": {
+          "forks": 400,
+          "meaningful": 400,
+          "risk": 365,
+          "access": 105
+        },
+        "1": {
+          "forks": 414,
+          "meaningful": 320,
+          "risk": 194,
+          "access": 49
+        },
+        "2": {
+          "forks": 374,
+          "meaningful": 330,
+          "risk": 201,
+          "access": 56
+        },
+        "3": {
+          "forks": 374,
+          "meaningful": 339,
+          "risk": 234,
+          "access": 80
+        },
+        "4": {
+          "forks": 365,
+          "meaningful": 342,
+          "risk": 262,
+          "access": 107
+        },
+        "5": {
+          "forks": 390,
+          "meaningful": 326,
+          "risk": 273,
+          "access": 141
+        },
+        "6": {
+          "forks": 382,
+          "meaningful": 346,
+          "risk": 283,
+          "access": 179
+        },
+        "7": {
+          "forks": 381,
+          "meaningful": 265,
+          "risk": 137,
+          "access": 143
+        },
+        "8": {
+          "forks": 391,
+          "meaningful": 276,
+          "risk": 135,
+          "access": 177
+        },
+        "9": {
+          "forks": 340,
+          "meaningful": 335,
+          "risk": 146,
+          "access": 242
+        },
+        "10": {
+          "forks": 429,
+          "meaningful": 418,
+          "risk": 73,
+          "access": 326
+        },
+        "11": {
+          "forks": 349,
+          "meaningful": 256,
+          "risk": 0,
+          "access": 231
+        },
+        "12": {
+          "forks": 214,
+          "meaningful": 158,
+          "risk": 0,
+          "access": 119
+        },
+        "13": {
+          "forks": 0,
+          "meaningful": 0,
+          "risk": 0,
+          "access": 0
+        }
+      }
+    },
+    {
+      "difficulty": 5,
+      "floor": 2,
+      "condition": null,
+      "maps": 400,
+      "fallbackMaps": 0,
+      "meanAttempts": 5.1175,
+      "meanPathsPerMap": 59.9025,
+      "meanDistinctIdentitiesPerMap": 19.5925,
+      "forks": 4780,
+      "forksPerMap": 11.95,
+      "forkDepth0": {
+        "n": 400,
+        "total": 4780
+      },
+      "immediateDiff": {
+        "n": 2704,
+        "total": 4780
+      },
+      "riskDiff": {
+        "n": 2256,
+        "total": 4780
+      },
+      "combatRangeDiff": {
+        "n": 2971,
+        "total": 4780
+      },
+      "rewardDiff": {
+        "n": 3490,
+        "total": 4780
+      },
+      "accessDiff": {
+        "n": 1942,
+        "total": 4780
+      },
+      "accessSoftDiff": {
+        "n": 2649,
+        "total": 4780
+      },
+      "accessMerchantExclusive": {
+        "n": 0,
+        "total": 4780
+      },
+      "accessHealExclusive": {
+        "n": 1197,
+        "total": 4780
+      },
+      "accessUpgradeExclusive": {
+        "n": 967,
+        "total": 4780
+      },
+      "accessMerchantGuarantee": {
+        "n": 0,
+        "total": 4780
+      },
+      "restRangeDiff": {
+        "n": 3346,
+        "total": 4780
+      },
+      "meaningful": {
+        "n": 4059,
+        "total": 4780
+      },
+      "cosmetic": {
+        "n": 721,
+        "total": 4780
+      },
+      "onlyImmediate": {
+        "n": 3,
+        "total": 4780
+      },
+      "lockIn": {
+        "n": 3276,
+        "total": 4780
+      },
+      "startForkMeaningful": {
+        "n": 400,
+        "total": 4780
+      },
+      "cosmeticAllCombat": {
+        "n": 534,
+        "total": 4780
+      },
+      "cosmeticCombatSameSize": {
+        "n": 286,
+        "total": 4780
+      },
+      "reconvergeImmediately": {
+        "n": 1352,
+        "total": 4780
+      },
+      "reconvergeAndSameLabel": {
+        "n": 648,
+        "total": 4780
+      },
+      "paths": 23961,
+      "meanForksPerPath": 6.20186970493719,
+      "meanMeaningfulForksPerPath": 5.43053294937607,
+      "meanRiskForksPerPath": 3.126205083260298,
+      "meanAccessForksPerPath": 2.287801009974542,
+      "pathElites": {
+        "0": {
+          "n": 8462,
+          "total": 23961
+        },
+        "1": {
+          "n": 10779,
+          "total": 23961
+        },
+        "2": {
+          "n": 4720,
+          "total": 23961
+        }
+      },
+      "pathMerchants": {
+        "0": {
+          "n": 0,
+          "total": 23961
+        },
+        "1": {
+          "n": 23961,
+          "total": 23961
+        },
+        "2": {
+          "n": 0,
+          "total": 23961
+        }
+      },
+      "firstMerchantAt8": {
+        "n": 23961,
+        "total": 23961
+      },
+      "firstMerchantBefore8": {
+        "n": 0,
+        "total": 23961
+      },
+      "pathNoHeal": {
+        "n": 7203,
+        "total": 23961
+      },
+      "pathNoUpgrade": {
+        "n": 3184,
+        "total": 23961
+      },
+      "pathNoHealNoUpgrade": {
+        "n": 600,
+        "total": 23961
+      },
+      "meanCombatsPerPath": 8.69959517549351,
+      "meanDistinctFirstMerchantDepths": 1,
+      "forksByDepth": {
+        "0": {
+          "forks": 400,
+          "meaningful": 400,
+          "risk": 362,
+          "access": 107
+        },
+        "1": {
+          "forks": 411,
+          "meaningful": 315,
+          "risk": 199,
+          "access": 47
+        },
+        "2": {
+          "forks": 354,
+          "meaningful": 305,
+          "risk": 194,
+          "access": 58
+        },
+        "3": {
+          "forks": 374,
+          "meaningful": 323,
+          "risk": 221,
+          "access": 75
+        },
+        "4": {
+          "forks": 355,
+          "meaningful": 327,
+          "risk": 239,
+          "access": 104
+        },
+        "5": {
+          "forks": 354,
+          "meaningful": 279,
+          "risk": 232,
+          "access": 115
+        },
+        "6": {
+          "forks": 364,
+          "meaningful": 329,
+          "risk": 275,
+          "access": 167
+        },
+        "7": {
+          "forks": 400,
+          "meaningful": 286,
+          "risk": 148,
+          "access": 155
+        },
+        "8": {
+          "forks": 387,
+          "meaningful": 287,
+          "risk": 142,
+          "access": 171
+        },
+        "9": {
+          "forks": 349,
+          "meaningful": 339,
+          "risk": 152,
+          "access": 236
+        },
+        "10": {
+          "forks": 417,
+          "meaningful": 403,
+          "risk": 92,
+          "access": 310
+        },
+        "11": {
+          "forks": 372,
+          "meaningful": 283,
+          "risk": 0,
+          "access": 252
+        },
+        "12": {
+          "forks": 243,
+          "meaningful": 183,
+          "risk": 0,
+          "access": 145
+        },
+        "13": {
+          "forks": 0,
+          "meaningful": 0,
+          "risk": 0,
+          "access": 0
+        }
+      }
+    },
+    {
+      "difficulty": 5,
+      "floor": 3,
+      "condition": null,
+      "maps": 400,
+      "fallbackMaps": 0,
+      "meanAttempts": 4.8775,
+      "meanPathsPerMap": 65.2225,
+      "meanDistinctIdentitiesPerMap": 20.425,
+      "forks": 4819,
+      "forksPerMap": 12.0475,
+      "forkDepth0": {
+        "n": 400,
+        "total": 4819
+      },
+      "immediateDiff": {
+        "n": 2808,
+        "total": 4819
+      },
+      "riskDiff": {
+        "n": 2291,
+        "total": 4819
+      },
+      "combatRangeDiff": {
+        "n": 3009,
+        "total": 4819
+      },
+      "rewardDiff": {
+        "n": 3470,
+        "total": 4819
+      },
+      "accessDiff": {
+        "n": 1986,
+        "total": 4819
+      },
+      "accessSoftDiff": {
+        "n": 2716,
+        "total": 4819
+      },
+      "accessMerchantExclusive": {
+        "n": 0,
+        "total": 4819
+      },
+      "accessHealExclusive": {
+        "n": 1198,
+        "total": 4819
+      },
+      "accessUpgradeExclusive": {
+        "n": 1020,
+        "total": 4819
+      },
+      "accessMerchantGuarantee": {
+        "n": 0,
+        "total": 4819
+      },
+      "restRangeDiff": {
+        "n": 3391,
+        "total": 4819
+      },
+      "meaningful": {
+        "n": 4137,
+        "total": 4819
+      },
+      "cosmetic": {
+        "n": 682,
+        "total": 4819
+      },
+      "onlyImmediate": {
+        "n": 1,
+        "total": 4819
+      },
+      "lockIn": {
+        "n": 3327,
+        "total": 4819
+      },
+      "startForkMeaningful": {
+        "n": 400,
+        "total": 4819
+      },
+      "cosmeticAllCombat": {
+        "n": 512,
+        "total": 4819
+      },
+      "cosmeticCombatSameSize": {
+        "n": 261,
+        "total": 4819
+      },
+      "reconvergeImmediately": {
+        "n": 1347,
+        "total": 4819
+      },
+      "reconvergeAndSameLabel": {
+        "n": 601,
+        "total": 4819
+      },
+      "paths": 26089,
+      "meanForksPerPath": 6.425505002108168,
+      "meanMeaningfulForksPerPath": 5.677143623749473,
+      "meanRiskForksPerPath": 3.1763578519682625,
+      "meanAccessForksPerPath": 2.2983632948752346,
+      "pathElites": {
+        "0": {
+          "n": 9343,
+          "total": 26089
+        },
+        "1": {
+          "n": 11741,
+          "total": 26089
+        },
+        "2": {
+          "n": 5005,
+          "total": 26089
+        }
+      },
+      "pathMerchants": {
+        "0": {
+          "n": 0,
+          "total": 26089
+        },
+        "1": {
+          "n": 26089,
+          "total": 26089
+        },
+        "2": {
+          "n": 0,
+          "total": 26089
+        }
+      },
+      "firstMerchantAt8": {
+        "n": 26089,
+        "total": 26089
+      },
+      "firstMerchantBefore8": {
+        "n": 0,
+        "total": 26089
+      },
+      "pathNoHeal": {
+        "n": 7086,
+        "total": 26089
+      },
+      "pathNoUpgrade": {
+        "n": 3867,
+        "total": 26089
+      },
+      "pathNoHealNoUpgrade": {
+        "n": 657,
+        "total": 26089
+      },
+      "meanCombatsPerPath": 8.734639119935604,
+      "meanDistinctFirstMerchantDepths": 1,
+      "forksByDepth": {
+        "0": {
+          "forks": 400,
+          "meaningful": 400,
+          "risk": 365,
+          "access": 109
+        },
+        "1": {
+          "forks": 396,
+          "meaningful": 305,
+          "risk": 175,
+          "access": 42
+        },
+        "2": {
+          "forks": 388,
+          "meaningful": 347,
+          "risk": 223,
+          "access": 67
+        },
+        "3": {
+          "forks": 350,
+          "meaningful": 307,
+          "risk": 214,
+          "access": 66
+        },
+        "4": {
+          "forks": 376,
+          "meaningful": 345,
+          "risk": 266,
+          "access": 119
+        },
+        "5": {
+          "forks": 384,
+          "meaningful": 333,
+          "risk": 269,
+          "access": 151
+        },
+        "6": {
+          "forks": 405,
+          "meaningful": 376,
+          "risk": 284,
+          "access": 180
+        },
+        "7": {
+          "forks": 358,
+          "meaningful": 253,
+          "risk": 138,
+          "access": 154
+        },
+        "8": {
+          "forks": 390,
+          "meaningful": 289,
+          "risk": 142,
+          "access": 170
+        },
+        "9": {
+          "forks": 362,
+          "meaningful": 353,
+          "risk": 136,
+          "access": 244
+        },
+        "10": {
+          "forks": 405,
+          "meaningful": 392,
+          "risk": 79,
+          "access": 297
+        },
+        "11": {
+          "forks": 391,
+          "meaningful": 282,
+          "risk": 0,
+          "access": 261
+        },
+        "12": {
+          "forks": 214,
+          "meaningful": 155,
+          "risk": 0,
+          "access": 126
+        },
+        "13": {
+          "forks": 0,
+          "meaningful": 0,
+          "risk": 0,
+          "access": 0
+        }
+      }
+    },
+    {
+      "difficulty": 0,
+      "floor": 1,
+      "condition": "eventful_routes",
+      "maps": 400,
+      "fallbackMaps": 0,
+      "meanAttempts": 3.16,
+      "meanPathsPerMap": 60.8325,
+      "meanDistinctIdentitiesPerMap": 22.16,
+      "forks": 4800,
+      "forksPerMap": 12,
+      "forkDepth0": {
+        "n": 400,
+        "total": 4800
+      },
+      "immediateDiff": {
+        "n": 3021,
+        "total": 4800
+      },
+      "riskDiff": {
+        "n": 2313,
+        "total": 4800
+      },
+      "combatRangeDiff": {
+        "n": 3087,
+        "total": 4800
+      },
+      "rewardDiff": {
+        "n": 3640,
+        "total": 4800
+      },
+      "accessDiff": {
+        "n": 1941,
+        "total": 4800
+      },
+      "accessSoftDiff": {
+        "n": 2780,
+        "total": 4800
+      },
+      "accessMerchantExclusive": {
+        "n": 0,
+        "total": 4800
+      },
+      "accessHealExclusive": {
+        "n": 1229,
+        "total": 4800
+      },
+      "accessUpgradeExclusive": {
+        "n": 903,
+        "total": 4800
+      },
+      "accessMerchantGuarantee": {
+        "n": 0,
+        "total": 4800
+      },
+      "restRangeDiff": {
+        "n": 3506,
+        "total": 4800
+      },
+      "meaningful": {
+        "n": 4173,
+        "total": 4800
+      },
+      "cosmetic": {
+        "n": 627,
+        "total": 4800
+      },
+      "onlyImmediate": {
+        "n": 4,
+        "total": 4800
+      },
+      "lockIn": {
+        "n": 3368,
+        "total": 4800
+      },
+      "startForkMeaningful": {
+        "n": 400,
+        "total": 4800
+      },
+      "cosmeticAllCombat": {
+        "n": 487,
+        "total": 4800
+      },
+      "cosmeticCombatSameSize": {
+        "n": 296,
+        "total": 4800
+      },
+      "reconvergeImmediately": {
+        "n": 1378,
+        "total": 4800
+      },
+      "reconvergeAndSameLabel": {
+        "n": 564,
+        "total": 4800
+      },
+      "paths": 24333,
+      "meanForksPerPath": 6.228866148851354,
+      "meanMeaningfulForksPerPath": 5.537336127892163,
+      "meanRiskForksPerPath": 3.1743311552213043,
+      "meanAccessForksPerPath": 2.1876875025685285,
+      "pathElites": {
+        "0": {
+          "n": 8726,
+          "total": 24333
+        },
+        "1": {
+          "n": 11118,
+          "total": 24333
+        },
+        "2": {
+          "n": 4489,
+          "total": 24333
+        }
+      },
+      "pathMerchants": {
+        "0": {
+          "n": 24333,
+          "total": 24333
+        },
+        "1": {
+          "n": 0,
+          "total": 24333
+        },
+        "2": {
+          "n": 0,
+          "total": 24333
+        }
+      },
+      "firstMerchantAt8": {
+        "n": 0,
+        "total": 24333
+      },
+      "firstMerchantBefore8": {
+        "n": 0,
+        "total": 24333
+      },
+      "pathNoHeal": {
+        "n": 6868,
+        "total": 24333
+      },
+      "pathNoUpgrade": {
+        "n": 2191,
+        "total": 24333
+      },
+      "pathNoHealNoUpgrade": {
+        "n": 482,
+        "total": 24333
+      },
+      "meanCombatsPerPath": 8.542555377470924,
+      "meanDistinctFirstMerchantDepths": 1,
+      "forksByDepth": {
+        "0": {
+          "forks": 400,
+          "meaningful": 400,
+          "risk": 366,
+          "access": 72
+        },
+        "1": {
+          "forks": 409,
+          "meaningful": 320,
+          "risk": 192,
+          "access": 45
+        },
+        "2": {
+          "forks": 367,
+          "meaningful": 326,
+          "risk": 209,
+          "access": 50
+        },
+        "3": {
+          "forks": 376,
+          "meaningful": 321,
+          "risk": 213,
+          "access": 52
+        },
+        "4": {
+          "forks": 377,
+          "meaningful": 350,
+          "risk": 276,
+          "access": 91
+        },
+        "5": {
+          "forks": 398,
+          "meaningful": 336,
+          "risk": 263,
+          "access": 143
+        },
+        "6": {
+          "forks": 353,
+          "meaningful": 317,
+          "risk": 248,
+          "access": 171
+        },
+        "7": {
+          "forks": 375,
+          "meaningful": 323,
+          "risk": 183,
+          "access": 188
+        },
+        "8": {
+          "forks": 354,
+          "meaningful": 263,
+          "risk": 124,
+          "access": 167
+        },
+        "9": {
+          "forks": 369,
+          "meaningful": 365,
+          "risk": 162,
+          "access": 255
+        },
+        "10": {
+          "forks": 398,
+          "meaningful": 384,
+          "risk": 77,
+          "access": 311
+        },
+        "11": {
+          "forks": 399,
+          "meaningful": 301,
+          "risk": 0,
+          "access": 265
+        },
+        "12": {
+          "forks": 225,
+          "meaningful": 167,
+          "risk": 0,
+          "access": 131
+        },
+        "13": {
+          "forks": 0,
+          "meaningful": 0,
+          "risk": 0,
+          "access": 0
+        }
+      }
+    },
+    {
+      "difficulty": 0,
+      "floor": 2,
+      "condition": "eventful_routes",
+      "maps": 400,
+      "fallbackMaps": 0,
+      "meanAttempts": 3.245,
+      "meanPathsPerMap": 60.47,
+      "meanDistinctIdentitiesPerMap": 21.595,
+      "forks": 4782,
+      "forksPerMap": 11.955,
+      "forkDepth0": {
+        "n": 400,
+        "total": 4782
+      },
+      "immediateDiff": {
+        "n": 3004,
+        "total": 4782
+      },
+      "riskDiff": {
+        "n": 2274,
+        "total": 4782
+      },
+      "combatRangeDiff": {
+        "n": 3063,
+        "total": 4782
+      },
+      "rewardDiff": {
+        "n": 3662,
+        "total": 4782
+      },
+      "accessDiff": {
+        "n": 1971,
+        "total": 4782
+      },
+      "accessSoftDiff": {
+        "n": 2846,
+        "total": 4782
+      },
+      "accessMerchantExclusive": {
+        "n": 0,
+        "total": 4782
+      },
+      "accessHealExclusive": {
+        "n": 1220,
+        "total": 4782
+      },
+      "accessUpgradeExclusive": {
+        "n": 963,
+        "total": 4782
+      },
+      "accessMerchantGuarantee": {
+        "n": 0,
+        "total": 4782
+      },
+      "restRangeDiff": {
+        "n": 3519,
+        "total": 4782
+      },
+      "meaningful": {
+        "n": 4192,
+        "total": 4782
+      },
+      "cosmetic": {
+        "n": 590,
+        "total": 4782
+      },
+      "onlyImmediate": {
+        "n": 4,
+        "total": 4782
+      },
+      "lockIn": {
+        "n": 3336,
+        "total": 4782
+      },
+      "startForkMeaningful": {
+        "n": 400,
+        "total": 4782
+      },
+      "cosmeticAllCombat": {
+        "n": 455,
+        "total": 4782
+      },
+      "cosmeticCombatSameSize": {
+        "n": 267,
+        "total": 4782
+      },
+      "reconvergeImmediately": {
+        "n": 1323,
+        "total": 4782
+      },
+      "reconvergeAndSameLabel": {
+        "n": 521,
+        "total": 4782
+      },
+      "paths": 24188,
+      "meanForksPerPath": 6.184430296014552,
+      "meanMeaningfulForksPerPath": 5.513022986604928,
+      "meanRiskForksPerPath": 3.1110054572515295,
+      "meanAccessForksPerPath": 2.24123532330081,
+      "pathElites": {
+        "0": {
+          "n": 8328,
+          "total": 24188
+        },
+        "1": {
+          "n": 11540,
+          "total": 24188
+        },
+        "2": {
+          "n": 4320,
+          "total": 24188
+        }
+      },
+      "pathMerchants": {
+        "0": {
+          "n": 24188,
+          "total": 24188
+        },
+        "1": {
+          "n": 0,
+          "total": 24188
+        },
+        "2": {
+          "n": 0,
+          "total": 24188
+        }
+      },
+      "firstMerchantAt8": {
+        "n": 0,
+        "total": 24188
+      },
+      "firstMerchantBefore8": {
+        "n": 0,
+        "total": 24188
+      },
+      "pathNoHeal": {
+        "n": 7170,
+        "total": 24188
+      },
+      "pathNoUpgrade": {
+        "n": 2373,
+        "total": 24188
+      },
+      "pathNoHealNoUpgrade": {
+        "n": 520,
+        "total": 24188
+      },
+      "meanCombatsPerPath": 8.564618819249214,
+      "meanDistinctFirstMerchantDepths": 1,
+      "forksByDepth": {
+        "0": {
+          "forks": 400,
+          "meaningful": 400,
+          "risk": 365,
+          "access": 80
+        },
+        "1": {
+          "forks": 387,
+          "meaningful": 314,
+          "risk": 194,
+          "access": 55
+        },
+        "2": {
+          "forks": 350,
+          "meaningful": 309,
+          "risk": 195,
+          "access": 46
+        },
+        "3": {
+          "forks": 381,
+          "meaningful": 343,
+          "risk": 224,
+          "access": 56
+        },
+        "4": {
+          "forks": 372,
+          "meaningful": 342,
+          "risk": 262,
+          "access": 91
+        },
+        "5": {
+          "forks": 389,
+          "meaningful": 339,
+          "risk": 245,
+          "access": 140
+        },
+        "6": {
+          "forks": 377,
+          "meaningful": 347,
+          "risk": 251,
+          "access": 188
+        },
+        "7": {
+          "forks": 389,
+          "meaningful": 334,
+          "risk": 182,
+          "access": 198
+        },
+        "8": {
+          "forks": 344,
+          "meaningful": 253,
+          "risk": 125,
+          "access": 161
+        },
+        "9": {
+          "forks": 367,
+          "meaningful": 355,
+          "risk": 138,
+          "access": 266
+        },
+        "10": {
+          "forks": 433,
+          "meaningful": 417,
+          "risk": 93,
+          "access": 330
+        },
+        "11": {
+          "forks": 378,
+          "meaningful": 286,
+          "risk": 0,
+          "access": 243
+        },
+        "12": {
+          "forks": 215,
+          "meaningful": 153,
+          "risk": 0,
+          "access": 117
+        },
+        "13": {
+          "forks": 0,
+          "meaningful": 0,
+          "risk": 0,
+          "access": 0
+        }
+      }
+    },
+    {
+      "difficulty": 0,
+      "floor": 3,
+      "condition": "eventful_routes",
+      "maps": 400,
+      "fallbackMaps": 0,
+      "meanAttempts": 3.365,
+      "meanPathsPerMap": 58.895,
+      "meanDistinctIdentitiesPerMap": 22.03,
+      "forks": 4763,
+      "forksPerMap": 11.9075,
+      "forkDepth0": {
+        "n": 400,
+        "total": 4763
+      },
+      "immediateDiff": {
+        "n": 3077,
+        "total": 4763
+      },
+      "riskDiff": {
+        "n": 2288,
+        "total": 4763
+      },
+      "combatRangeDiff": {
+        "n": 3154,
+        "total": 4763
+      },
+      "rewardDiff": {
+        "n": 3614,
+        "total": 4763
+      },
+      "accessDiff": {
+        "n": 1896,
+        "total": 4763
+      },
+      "accessSoftDiff": {
+        "n": 2768,
+        "total": 4763
+      },
+      "accessMerchantExclusive": {
+        "n": 0,
+        "total": 4763
+      },
+      "accessHealExclusive": {
+        "n": 1184,
+        "total": 4763
+      },
+      "accessUpgradeExclusive": {
+        "n": 908,
+        "total": 4763
+      },
+      "accessMerchantGuarantee": {
+        "n": 0,
+        "total": 4763
+      },
+      "restRangeDiff": {
+        "n": 3505,
+        "total": 4763
+      },
+      "meaningful": {
+        "n": 4180,
+        "total": 4763
+      },
+      "cosmetic": {
+        "n": 583,
+        "total": 4763
+      },
+      "onlyImmediate": {
+        "n": 6,
+        "total": 4763
+      },
+      "lockIn": {
+        "n": 3282,
+        "total": 4763
+      },
+      "startForkMeaningful": {
+        "n": 399,
+        "total": 4763
+      },
+      "cosmeticAllCombat": {
+        "n": 433,
+        "total": 4763
+      },
+      "cosmeticCombatSameSize": {
+        "n": 239,
+        "total": 4763
+      },
+      "reconvergeImmediately": {
+        "n": 1338,
+        "total": 4763
+      },
+      "reconvergeAndSameLabel": {
+        "n": 517,
+        "total": 4763
+      },
+      "paths": 23558,
+      "meanForksPerPath": 6.140461838865778,
+      "meanMeaningfulForksPerPath": 5.512734527549028,
+      "meanRiskForksPerPath": 3.08510909245267,
+      "meanAccessForksPerPath": 2.139230834536039,
+      "pathElites": {
+        "0": {
+          "n": 8850,
+          "total": 23558
+        },
+        "1": {
+          "n": 10418,
+          "total": 23558
+        },
+        "2": {
+          "n": 4290,
+          "total": 23558
+        }
+      },
+      "pathMerchants": {
+        "0": {
+          "n": 23558,
+          "total": 23558
+        },
+        "1": {
+          "n": 0,
+          "total": 23558
+        },
+        "2": {
+          "n": 0,
+          "total": 23558
+        }
+      },
+      "firstMerchantAt8": {
+        "n": 0,
+        "total": 23558
+      },
+      "firstMerchantBefore8": {
+        "n": 0,
+        "total": 23558
+      },
+      "pathNoHeal": {
+        "n": 6502,
+        "total": 23558
+      },
+      "pathNoUpgrade": {
+        "n": 2211,
+        "total": 23558
+      },
+      "pathNoHealNoUpgrade": {
+        "n": 493,
+        "total": 23558
+      },
+      "meanCombatsPerPath": 8.524322947618643,
+      "meanDistinctFirstMerchantDepths": 1,
+      "forksByDepth": {
+        "0": {
+          "forks": 400,
+          "meaningful": 399,
+          "risk": 360,
+          "access": 72
+        },
+        "1": {
+          "forks": 393,
+          "meaningful": 320,
+          "risk": 202,
+          "access": 43
+        },
+        "2": {
+          "forks": 387,
+          "meaningful": 349,
+          "risk": 192,
+          "access": 45
+        },
+        "3": {
+          "forks": 382,
+          "meaningful": 340,
+          "risk": 245,
+          "access": 73
+        },
+        "4": {
+          "forks": 347,
+          "meaningful": 317,
+          "risk": 239,
+          "access": 80
+        },
+        "5": {
+          "forks": 380,
+          "meaningful": 330,
+          "risk": 249,
+          "access": 129
+        },
+        "6": {
+          "forks": 354,
+          "meaningful": 321,
+          "risk": 251,
+          "access": 185
+        },
+        "7": {
+          "forks": 384,
+          "meaningful": 320,
+          "risk": 188,
+          "access": 192
+        },
+        "8": {
+          "forks": 372,
+          "meaningful": 278,
+          "risk": 126,
+          "access": 166
+        },
+        "9": {
+          "forks": 379,
+          "meaningful": 370,
+          "risk": 154,
+          "access": 261
+        },
+        "10": {
+          "forks": 399,
+          "meaningful": 391,
+          "risk": 82,
+          "access": 289
+        },
+        "11": {
+          "forks": 375,
+          "meaningful": 282,
+          "risk": 0,
+          "access": 228
+        },
+        "12": {
+          "forks": 211,
+          "meaningful": 163,
+          "risk": 0,
+          "access": 133
+        },
+        "13": {
+          "forks": 0,
+          "meaningful": 0,
+          "risk": 0,
+          "access": 0
+        }
+      }
+    },
+    {
+      "difficulty": 2,
+      "floor": 1,
+      "condition": "eventful_routes",
+      "maps": 400,
+      "fallbackMaps": 0,
+      "meanAttempts": 3.56,
+      "meanPathsPerMap": 58.5425,
+      "meanDistinctIdentitiesPerMap": 21.0675,
+      "forks": 4711,
+      "forksPerMap": 11.7775,
+      "forkDepth0": {
+        "n": 400,
+        "total": 4711
+      },
+      "immediateDiff": {
+        "n": 2975,
+        "total": 4711
+      },
+      "riskDiff": {
+        "n": 2243,
+        "total": 4711
+      },
+      "combatRangeDiff": {
+        "n": 3048,
+        "total": 4711
+      },
+      "rewardDiff": {
+        "n": 3544,
+        "total": 4711
+      },
+      "accessDiff": {
+        "n": 1917,
+        "total": 4711
+      },
+      "accessSoftDiff": {
+        "n": 2747,
+        "total": 4711
+      },
+      "accessMerchantExclusive": {
+        "n": 0,
+        "total": 4711
+      },
+      "accessHealExclusive": {
+        "n": 1227,
+        "total": 4711
+      },
+      "accessUpgradeExclusive": {
+        "n": 883,
+        "total": 4711
+      },
+      "accessMerchantGuarantee": {
+        "n": 0,
+        "total": 4711
+      },
+      "restRangeDiff": {
+        "n": 3413,
+        "total": 4711
+      },
+      "meaningful": {
+        "n": 4091,
+        "total": 4711
+      },
+      "cosmetic": {
+        "n": 620,
+        "total": 4711
+      },
+      "onlyImmediate": {
+        "n": 2,
+        "total": 4711
+      },
+      "lockIn": {
+        "n": 3255,
+        "total": 4711
+      },
+      "startForkMeaningful": {
+        "n": 399,
+        "total": 4711
+      },
+      "cosmeticAllCombat": {
+        "n": 466,
+        "total": 4711
+      },
+      "cosmeticCombatSameSize": {
+        "n": 260,
+        "total": 4711
+      },
+      "reconvergeImmediately": {
+        "n": 1388,
+        "total": 4711
+      },
+      "reconvergeAndSameLabel": {
+        "n": 562,
+        "total": 4711
+      },
+      "paths": 23417,
+      "meanForksPerPath": 6.207199897510356,
+      "meanMeaningfulForksPerPath": 5.518512191997267,
+      "meanRiskForksPerPath": 3.1509587052141605,
+      "meanAccessForksPerPath": 2.216808301661186,
+      "pathElites": {
+        "0": {
+          "n": 8422,
+          "total": 23417
+        },
+        "1": {
+          "n": 10819,
+          "total": 23417
+        },
+        "2": {
+          "n": 4176,
+          "total": 23417
+        }
+      },
+      "pathMerchants": {
+        "0": {
+          "n": 23417,
+          "total": 23417
+        },
+        "1": {
+          "n": 0,
+          "total": 23417
+        },
+        "2": {
+          "n": 0,
+          "total": 23417
+        }
+      },
+      "firstMerchantAt8": {
+        "n": 0,
+        "total": 23417
+      },
+      "firstMerchantBefore8": {
+        "n": 0,
+        "total": 23417
+      },
+      "pathNoHeal": {
+        "n": 6123,
+        "total": 23417
+      },
+      "pathNoUpgrade": {
+        "n": 1995,
+        "total": 23417
+      },
+      "pathNoHealNoUpgrade": {
+        "n": 382,
+        "total": 23417
+      },
+      "meanCombatsPerPath": 8.58444719648119,
+      "meanDistinctFirstMerchantDepths": 1,
+      "forksByDepth": {
+        "0": {
+          "forks": 400,
+          "meaningful": 399,
+          "risk": 371,
+          "access": 78
+        },
+        "1": {
+          "forks": 403,
+          "meaningful": 323,
+          "risk": 203,
+          "access": 49
+        },
+        "2": {
+          "forks": 352,
+          "meaningful": 309,
+          "risk": 196,
+          "access": 55
+        },
+        "3": {
+          "forks": 358,
+          "meaningful": 307,
+          "risk": 211,
+          "access": 67
+        },
+        "4": {
+          "forks": 359,
+          "meaningful": 334,
+          "risk": 253,
+          "access": 91
+        },
+        "5": {
+          "forks": 384,
+          "meaningful": 316,
+          "risk": 234,
+          "access": 139
+        },
+        "6": {
+          "forks": 347,
+          "meaningful": 323,
+          "risk": 240,
+          "access": 174
+        },
+        "7": {
+          "forks": 396,
+          "meaningful": 328,
+          "risk": 198,
+          "access": 204
+        },
+        "8": {
+          "forks": 326,
+          "meaningful": 232,
+          "risk": 110,
+          "access": 137
+        },
+        "9": {
+          "forks": 356,
+          "meaningful": 346,
+          "risk": 148,
+          "access": 238
+        },
+        "10": {
+          "forks": 412,
+          "meaningful": 407,
+          "risk": 79,
+          "access": 314
+        },
+        "11": {
+          "forks": 391,
+          "meaningful": 295,
+          "risk": 0,
+          "access": 242
+        },
+        "12": {
+          "forks": 227,
+          "meaningful": 172,
+          "risk": 0,
+          "access": 129
+        },
+        "13": {
+          "forks": 0,
+          "meaningful": 0,
+          "risk": 0,
+          "access": 0
+        }
+      }
+    },
+    {
+      "difficulty": 2,
+      "floor": 2,
+      "condition": "eventful_routes",
+      "maps": 400,
+      "fallbackMaps": 0,
+      "meanAttempts": 3.435,
+      "meanPathsPerMap": 62.0875,
+      "meanDistinctIdentitiesPerMap": 22.795,
+      "forks": 4901,
+      "forksPerMap": 12.2525,
+      "forkDepth0": {
+        "n": 400,
+        "total": 4901
+      },
+      "immediateDiff": {
+        "n": 3131,
+        "total": 4901
+      },
+      "riskDiff": {
+        "n": 2345,
+        "total": 4901
+      },
+      "combatRangeDiff": {
+        "n": 3158,
+        "total": 4901
+      },
+      "rewardDiff": {
+        "n": 3772,
+        "total": 4901
+      },
+      "accessDiff": {
+        "n": 1969,
+        "total": 4901
+      },
+      "accessSoftDiff": {
+        "n": 2908,
+        "total": 4901
+      },
+      "accessMerchantExclusive": {
+        "n": 0,
+        "total": 4901
+      },
+      "accessHealExclusive": {
+        "n": 1207,
+        "total": 4901
+      },
+      "accessUpgradeExclusive": {
+        "n": 955,
+        "total": 4901
+      },
+      "accessMerchantGuarantee": {
+        "n": 0,
+        "total": 4901
+      },
+      "restRangeDiff": {
+        "n": 3572,
+        "total": 4901
+      },
+      "meaningful": {
+        "n": 4294,
+        "total": 4901
+      },
+      "cosmetic": {
+        "n": 607,
+        "total": 4901
+      },
+      "onlyImmediate": {
+        "n": 2,
+        "total": 4901
+      },
+      "lockIn": {
+        "n": 3412,
+        "total": 4901
+      },
+      "startForkMeaningful": {
+        "n": 400,
+        "total": 4901
+      },
+      "cosmeticAllCombat": {
+        "n": 452,
+        "total": 4901
+      },
+      "cosmeticCombatSameSize": {
+        "n": 201,
+        "total": 4901
+      },
+      "reconvergeImmediately": {
+        "n": 1344,
+        "total": 4901
+      },
+      "reconvergeAndSameLabel": {
+        "n": 542,
+        "total": 4901
+      },
+      "paths": 24835,
+      "meanForksPerPath": 6.215462049526877,
+      "meanMeaningfulForksPerPath": 5.578337024360781,
+      "meanRiskForksPerPath": 3.1656533118582644,
+      "meanAccessForksPerPath": 2.194362794443326,
+      "pathElites": {
+        "0": {
+          "n": 8632,
+          "total": 24835
+        },
+        "1": {
+          "n": 11462,
+          "total": 24835
+        },
+        "2": {
+          "n": 4741,
+          "total": 24835
+        }
+      },
+      "pathMerchants": {
+        "0": {
+          "n": 24835,
+          "total": 24835
+        },
+        "1": {
+          "n": 0,
+          "total": 24835
+        },
+        "2": {
+          "n": 0,
+          "total": 24835
+        }
+      },
+      "firstMerchantAt8": {
+        "n": 0,
+        "total": 24835
+      },
+      "firstMerchantBefore8": {
+        "n": 0,
+        "total": 24835
+      },
+      "pathNoHeal": {
+        "n": 6461,
+        "total": 24835
+      },
+      "pathNoUpgrade": {
+        "n": 2319,
+        "total": 24835
+      },
+      "pathNoHealNoUpgrade": {
+        "n": 462,
+        "total": 24835
+      },
+      "meanCombatsPerPath": 8.508878598751762,
+      "meanDistinctFirstMerchantDepths": 1,
+      "forksByDepth": {
+        "0": {
+          "forks": 400,
+          "meaningful": 400,
+          "risk": 367,
+          "access": 69
+        },
+        "1": {
+          "forks": 359,
+          "meaningful": 282,
+          "risk": 164,
+          "access": 37
+        },
+        "2": {
+          "forks": 393,
+          "meaningful": 344,
+          "risk": 203,
+          "access": 42
+        },
+        "3": {
+          "forks": 388,
+          "meaningful": 351,
+          "risk": 252,
+          "access": 65
+        },
+        "4": {
+          "forks": 385,
+          "meaningful": 347,
+          "risk": 263,
+          "access": 79
+        },
+        "5": {
+          "forks": 406,
+          "meaningful": 359,
+          "risk": 282,
+          "access": 157
+        },
+        "6": {
+          "forks": 391,
+          "meaningful": 353,
+          "risk": 256,
+          "access": 189
+        },
+        "7": {
+          "forks": 407,
+          "meaningful": 339,
+          "risk": 202,
+          "access": 197
+        },
+        "8": {
+          "forks": 364,
+          "meaningful": 279,
+          "risk": 127,
+          "access": 158
+        },
+        "9": {
+          "forks": 362,
+          "meaningful": 353,
+          "risk": 147,
+          "access": 255
+        },
+        "10": {
+          "forks": 444,
+          "meaningful": 435,
+          "risk": 82,
+          "access": 343
+        },
+        "11": {
+          "forks": 387,
+          "meaningful": 298,
+          "risk": 0,
+          "access": 255
+        },
+        "12": {
+          "forks": 215,
+          "meaningful": 154,
+          "risk": 0,
+          "access": 123
+        },
+        "13": {
+          "forks": 0,
+          "meaningful": 0,
+          "risk": 0,
+          "access": 0
+        }
+      }
+    },
+    {
+      "difficulty": 2,
+      "floor": 3,
+      "condition": "eventful_routes",
+      "maps": 400,
+      "fallbackMaps": 0,
+      "meanAttempts": 3.4575,
+      "meanPathsPerMap": 64.4325,
+      "meanDistinctIdentitiesPerMap": 23.18,
+      "forks": 4893,
+      "forksPerMap": 12.2325,
+      "forkDepth0": {
+        "n": 400,
+        "total": 4893
+      },
+      "immediateDiff": {
+        "n": 3082,
+        "total": 4893
+      },
+      "riskDiff": {
+        "n": 2350,
+        "total": 4893
+      },
+      "combatRangeDiff": {
+        "n": 3175,
+        "total": 4893
+      },
+      "rewardDiff": {
+        "n": 3717,
+        "total": 4893
+      },
+      "accessDiff": {
+        "n": 1928,
+        "total": 4893
+      },
+      "accessSoftDiff": {
+        "n": 2829,
+        "total": 4893
+      },
+      "accessMerchantExclusive": {
+        "n": 0,
+        "total": 4893
+      },
+      "accessHealExclusive": {
+        "n": 1177,
+        "total": 4893
+      },
+      "accessUpgradeExclusive": {
+        "n": 978,
+        "total": 4893
+      },
+      "accessMerchantGuarantee": {
+        "n": 0,
+        "total": 4893
+      },
+      "restRangeDiff": {
+        "n": 3548,
+        "total": 4893
+      },
+      "meaningful": {
+        "n": 4298,
+        "total": 4893
+      },
+      "cosmetic": {
+        "n": 595,
+        "total": 4893
+      },
+      "onlyImmediate": {
+        "n": 6,
+        "total": 4893
+      },
+      "lockIn": {
+        "n": 3402,
+        "total": 4893
+      },
+      "startForkMeaningful": {
+        "n": 400,
+        "total": 4893
+      },
+      "cosmeticAllCombat": {
+        "n": 450,
+        "total": 4893
+      },
+      "cosmeticCombatSameSize": {
+        "n": 242,
+        "total": 4893
+      },
+      "reconvergeImmediately": {
+        "n": 1326,
+        "total": 4893
+      },
+      "reconvergeAndSameLabel": {
+        "n": 523,
+        "total": 4893
+      },
+      "paths": 25773,
+      "meanForksPerPath": 6.331082916230163,
+      "meanMeaningfulForksPerPath": 5.707911380126489,
+      "meanRiskForksPerPath": 3.2192604663795445,
+      "meanAccessForksPerPath": 2.196135490629729,
+      "pathElites": {
+        "0": {
+          "n": 9368,
+          "total": 25773
+        },
+        "1": {
+          "n": 11487,
+          "total": 25773
+        },
+        "2": {
+          "n": 4918,
+          "total": 25773
+        }
+      },
+      "pathMerchants": {
+        "0": {
+          "n": 25773,
+          "total": 25773
+        },
+        "1": {
+          "n": 0,
+          "total": 25773
+        },
+        "2": {
+          "n": 0,
+          "total": 25773
+        }
+      },
+      "firstMerchantAt8": {
+        "n": 0,
+        "total": 25773
+      },
+      "firstMerchantBefore8": {
+        "n": 0,
+        "total": 25773
+      },
+      "pathNoHeal": {
+        "n": 6964,
+        "total": 25773
+      },
+      "pathNoUpgrade": {
+        "n": 2800,
+        "total": 25773
+      },
+      "pathNoHealNoUpgrade": {
+        "n": 589,
+        "total": 25773
+      },
+      "meanCombatsPerPath": 8.540449307414736,
+      "meanDistinctFirstMerchantDepths": 1,
+      "forksByDepth": {
+        "0": {
+          "forks": 400,
+          "meaningful": 400,
+          "risk": 370,
+          "access": 61
+        },
+        "1": {
+          "forks": 380,
+          "meaningful": 304,
+          "risk": 178,
+          "access": 29
+        },
+        "2": {
+          "forks": 389,
+          "meaningful": 354,
+          "risk": 208,
+          "access": 47
+        },
+        "3": {
+          "forks": 406,
+          "meaningful": 356,
+          "risk": 248,
+          "access": 58
+        },
+        "4": {
+          "forks": 366,
+          "meaningful": 341,
+          "risk": 256,
+          "access": 86
+        },
+        "5": {
+          "forks": 406,
+          "meaningful": 367,
+          "risk": 277,
+          "access": 150
+        },
+        "6": {
+          "forks": 361,
+          "meaningful": 330,
+          "risk": 249,
+          "access": 171
+        },
+        "7": {
+          "forks": 385,
+          "meaningful": 324,
+          "risk": 185,
+          "access": 189
+        },
+        "8": {
+          "forks": 337,
+          "meaningful": 250,
+          "risk": 125,
+          "access": 143
+        },
+        "9": {
+          "forks": 396,
+          "meaningful": 390,
+          "risk": 162,
+          "access": 275
+        },
+        "10": {
+          "forks": 425,
+          "meaningful": 413,
+          "risk": 92,
+          "access": 337
+        },
+        "11": {
+          "forks": 395,
+          "meaningful": 302,
+          "risk": 0,
+          "access": 255
+        },
+        "12": {
+          "forks": 247,
+          "meaningful": 167,
+          "risk": 0,
+          "access": 127
+        },
+        "13": {
+          "forks": 0,
+          "meaningful": 0,
+          "risk": 0,
+          "access": 0
+        }
+      }
+    },
+    {
+      "difficulty": 5,
+      "floor": 1,
+      "condition": "eventful_routes",
+      "maps": 400,
+      "fallbackMaps": 0,
+      "meanAttempts": 3.3975,
+      "meanPathsPerMap": 60.97,
+      "meanDistinctIdentitiesPerMap": 22.4375,
+      "forks": 4806,
+      "forksPerMap": 12.015,
+      "forkDepth0": {
+        "n": 400,
+        "total": 4806
+      },
+      "immediateDiff": {
+        "n": 3044,
+        "total": 4806
+      },
+      "riskDiff": {
+        "n": 2277,
+        "total": 4806
+      },
+      "combatRangeDiff": {
+        "n": 3110,
+        "total": 4806
+      },
+      "rewardDiff": {
+        "n": 3663,
+        "total": 4806
+      },
+      "accessDiff": {
+        "n": 1938,
+        "total": 4806
+      },
+      "accessSoftDiff": {
+        "n": 2833,
+        "total": 4806
+      },
+      "accessMerchantExclusive": {
+        "n": 0,
+        "total": 4806
+      },
+      "accessHealExclusive": {
+        "n": 1221,
+        "total": 4806
+      },
+      "accessUpgradeExclusive": {
+        "n": 911,
+        "total": 4806
+      },
+      "accessMerchantGuarantee": {
+        "n": 0,
+        "total": 4806
+      },
+      "restRangeDiff": {
+        "n": 3538,
+        "total": 4806
+      },
+      "meaningful": {
+        "n": 4242,
+        "total": 4806
+      },
+      "cosmetic": {
+        "n": 564,
+        "total": 4806
+      },
+      "onlyImmediate": {
+        "n": 1,
+        "total": 4806
+      },
+      "lockIn": {
+        "n": 3337,
+        "total": 4806
+      },
+      "startForkMeaningful": {
+        "n": 400,
+        "total": 4806
+      },
+      "cosmeticAllCombat": {
+        "n": 435,
+        "total": 4806
+      },
+      "cosmeticCombatSameSize": {
+        "n": 209,
+        "total": 4806
+      },
+      "reconvergeImmediately": {
+        "n": 1347,
+        "total": 4806
+      },
+      "reconvergeAndSameLabel": {
+        "n": 504,
+        "total": 4806
+      },
+      "paths": 24388,
+      "meanForksPerPath": 6.221379366901755,
+      "meanMeaningfulForksPerPath": 5.63231917336395,
+      "meanRiskForksPerPath": 3.0948007216663935,
+      "meanAccessForksPerPath": 2.1966540921764803,
+      "pathElites": {
+        "0": {
+          "n": 8763,
+          "total": 24388
+        },
+        "1": {
+          "n": 11147,
+          "total": 24388
+        },
+        "2": {
+          "n": 4478,
+          "total": 24388
+        }
+      },
+      "pathMerchants": {
+        "0": {
+          "n": 24388,
+          "total": 24388
+        },
+        "1": {
+          "n": 0,
+          "total": 24388
+        },
+        "2": {
+          "n": 0,
+          "total": 24388
+        }
+      },
+      "firstMerchantAt8": {
+        "n": 0,
+        "total": 24388
+      },
+      "firstMerchantBefore8": {
+        "n": 0,
+        "total": 24388
+      },
+      "pathNoHeal": {
+        "n": 6692,
+        "total": 24388
+      },
+      "pathNoUpgrade": {
+        "n": 2243,
+        "total": 24388
+      },
+      "pathNoHealNoUpgrade": {
+        "n": 399,
+        "total": 24388
+      },
+      "meanCombatsPerPath": 8.495366573724782,
+      "meanDistinctFirstMerchantDepths": 1,
+      "forksByDepth": {
+        "0": {
+          "forks": 400,
+          "meaningful": 400,
+          "risk": 367,
+          "access": 68
+        },
+        "1": {
+          "forks": 387,
+          "meaningful": 309,
+          "risk": 175,
+          "access": 47
+        },
+        "2": {
+          "forks": 403,
+          "meaningful": 359,
+          "risk": 227,
+          "access": 43
+        },
+        "3": {
+          "forks": 376,
+          "meaningful": 336,
+          "risk": 226,
+          "access": 59
+        },
+        "4": {
+          "forks": 357,
+          "meaningful": 331,
+          "risk": 244,
+          "access": 87
+        },
+        "5": {
+          "forks": 387,
+          "meaningful": 329,
+          "risk": 244,
+          "access": 147
+        },
+        "6": {
+          "forks": 374,
+          "meaningful": 344,
+          "risk": 258,
+          "access": 192
+        },
+        "7": {
+          "forks": 370,
+          "meaningful": 317,
+          "risk": 186,
+          "access": 178
+        },
+        "8": {
+          "forks": 357,
+          "meaningful": 281,
+          "risk": 130,
+          "access": 169
+        },
+        "9": {
+          "forks": 376,
+          "meaningful": 367,
+          "risk": 144,
+          "access": 263
+        },
+        "10": {
+          "forks": 404,
+          "meaningful": 393,
+          "risk": 76,
+          "access": 299
+        },
+        "11": {
+          "forks": 384,
+          "meaningful": 303,
+          "risk": 0,
+          "access": 251
+        },
+        "12": {
+          "forks": 231,
+          "meaningful": 173,
+          "risk": 0,
+          "access": 135
+        },
+        "13": {
+          "forks": 0,
+          "meaningful": 0,
+          "risk": 0,
+          "access": 0
+        }
+      }
+    },
+    {
+      "difficulty": 5,
+      "floor": 2,
+      "condition": "eventful_routes",
+      "maps": 400,
+      "fallbackMaps": 0,
+      "meanAttempts": 3.405,
+      "meanPathsPerMap": 60.53,
+      "meanDistinctIdentitiesPerMap": 21.5925,
+      "forks": 4803,
+      "forksPerMap": 12.0075,
+      "forkDepth0": {
+        "n": 400,
+        "total": 4803
+      },
+      "immediateDiff": {
+        "n": 3034,
+        "total": 4803
+      },
+      "riskDiff": {
+        "n": 2293,
+        "total": 4803
+      },
+      "combatRangeDiff": {
+        "n": 3140,
+        "total": 4803
+      },
+      "rewardDiff": {
+        "n": 3615,
+        "total": 4803
+      },
+      "accessDiff": {
+        "n": 1934,
+        "total": 4803
+      },
+      "accessSoftDiff": {
+        "n": 2748,
+        "total": 4803
+      },
+      "accessMerchantExclusive": {
+        "n": 0,
+        "total": 4803
+      },
+      "accessHealExclusive": {
+        "n": 1175,
+        "total": 4803
+      },
+      "accessUpgradeExclusive": {
+        "n": 960,
+        "total": 4803
+      },
+      "accessMerchantGuarantee": {
+        "n": 0,
+        "total": 4803
+      },
+      "restRangeDiff": {
+        "n": 3512,
+        "total": 4803
+      },
+      "meaningful": {
+        "n": 4180,
+        "total": 4803
+      },
+      "cosmetic": {
+        "n": 623,
+        "total": 4803
+      },
+      "onlyImmediate": {
+        "n": 2,
+        "total": 4803
+      },
+      "lockIn": {
+        "n": 3310,
+        "total": 4803
+      },
+      "startForkMeaningful": {
+        "n": 400,
+        "total": 4803
+      },
+      "cosmeticAllCombat": {
+        "n": 479,
+        "total": 4803
+      },
+      "cosmeticCombatSameSize": {
+        "n": 230,
+        "total": 4803
+      },
+      "reconvergeImmediately": {
+        "n": 1367,
+        "total": 4803
+      },
+      "reconvergeAndSameLabel": {
+        "n": 562,
+        "total": 4803
+      },
+      "paths": 24212,
+      "meanForksPerPath": 6.21105237072526,
+      "meanMeaningfulForksPerPath": 5.517511977531802,
+      "meanRiskForksPerPath": 3.149884354865356,
+      "meanAccessForksPerPath": 2.139971914753015,
+      "pathElites": {
+        "0": {
+          "n": 9023,
+          "total": 24212
+        },
+        "1": {
+          "n": 10984,
+          "total": 24212
+        },
+        "2": {
+          "n": 4205,
+          "total": 24212
+        }
+      },
+      "pathMerchants": {
+        "0": {
+          "n": 24212,
+          "total": 24212
+        },
+        "1": {
+          "n": 0,
+          "total": 24212
+        },
+        "2": {
+          "n": 0,
+          "total": 24212
+        }
+      },
+      "firstMerchantAt8": {
+        "n": 0,
+        "total": 24212
+      },
+      "firstMerchantBefore8": {
+        "n": 0,
+        "total": 24212
+      },
+      "pathNoHeal": {
+        "n": 6482,
+        "total": 24212
+      },
+      "pathNoUpgrade": {
+        "n": 2226,
+        "total": 24212
+      },
+      "pathNoHealNoUpgrade": {
+        "n": 471,
+        "total": 24212
+      },
+      "meanCombatsPerPath": 8.540599702626796,
+      "meanDistinctFirstMerchantDepths": 1,
+      "forksByDepth": {
+        "0": {
+          "forks": 400,
+          "meaningful": 400,
+          "risk": 370,
+          "access": 68
+        },
+        "1": {
+          "forks": 403,
+          "meaningful": 327,
+          "risk": 179,
+          "access": 51
+        },
+        "2": {
+          "forks": 379,
+          "meaningful": 333,
+          "risk": 212,
+          "access": 47
+        },
+        "3": {
+          "forks": 359,
+          "meaningful": 321,
+          "risk": 210,
+          "access": 53
+        },
+        "4": {
+          "forks": 362,
+          "meaningful": 331,
+          "risk": 247,
+          "access": 80
+        },
+        "5": {
+          "forks": 384,
+          "meaningful": 334,
+          "risk": 259,
+          "access": 158
+        },
+        "6": {
+          "forks": 386,
+          "meaningful": 349,
+          "risk": 270,
+          "access": 175
+        },
+        "7": {
+          "forks": 387,
+          "meaningful": 327,
+          "risk": 188,
+          "access": 204
+        },
+        "8": {
+          "forks": 360,
+          "meaningful": 259,
+          "risk": 128,
+          "access": 153
+        },
+        "9": {
+          "forks": 353,
+          "meaningful": 350,
+          "risk": 149,
+          "access": 258
+        },
+        "10": {
+          "forks": 418,
+          "meaningful": 408,
+          "risk": 81,
+          "access": 330
+        },
+        "11": {
+          "forks": 395,
+          "meaningful": 284,
+          "risk": 0,
+          "access": 238
+        },
+        "12": {
+          "forks": 217,
+          "meaningful": 157,
+          "risk": 0,
+          "access": 119
+        },
+        "13": {
+          "forks": 0,
+          "meaningful": 0,
+          "risk": 0,
+          "access": 0
+        }
+      }
+    },
+    {
+      "difficulty": 5,
+      "floor": 3,
+      "condition": "eventful_routes",
+      "maps": 400,
+      "fallbackMaps": 0,
+      "meanAttempts": 3.13,
+      "meanPathsPerMap": 61.545,
+      "meanDistinctIdentitiesPerMap": 22.9625,
+      "forks": 4835,
+      "forksPerMap": 12.0875,
+      "forkDepth0": {
+        "n": 400,
+        "total": 4835
+      },
+      "immediateDiff": {
+        "n": 3047,
+        "total": 4835
+      },
+      "riskDiff": {
+        "n": 2278,
+        "total": 4835
+      },
+      "combatRangeDiff": {
+        "n": 3148,
+        "total": 4835
+      },
+      "rewardDiff": {
+        "n": 3681,
+        "total": 4835
+      },
+      "accessDiff": {
+        "n": 1941,
+        "total": 4835
+      },
+      "accessSoftDiff": {
+        "n": 2803,
+        "total": 4835
+      },
+      "accessMerchantExclusive": {
+        "n": 0,
+        "total": 4835
+      },
+      "accessHealExclusive": {
+        "n": 1205,
+        "total": 4835
+      },
+      "accessUpgradeExclusive": {
+        "n": 935,
+        "total": 4835
+      },
+      "accessMerchantGuarantee": {
+        "n": 0,
+        "total": 4835
+      },
+      "restRangeDiff": {
+        "n": 3572,
+        "total": 4835
+      },
+      "meaningful": {
+        "n": 4232,
+        "total": 4835
+      },
+      "cosmetic": {
+        "n": 603,
+        "total": 4835
+      },
+      "onlyImmediate": {
+        "n": 4,
+        "total": 4835
+      },
+      "lockIn": {
+        "n": 3375,
+        "total": 4835
+      },
+      "startForkMeaningful": {
+        "n": 400,
+        "total": 4835
+      },
+      "cosmeticAllCombat": {
+        "n": 466,
+        "total": 4835
+      },
+      "cosmeticCombatSameSize": {
+        "n": 241,
+        "total": 4835
+      },
+      "reconvergeImmediately": {
+        "n": 1362,
+        "total": 4835
+      },
+      "reconvergeAndSameLabel": {
+        "n": 547,
+        "total": 4835
+      },
+      "paths": 24618,
+      "meanForksPerPath": 6.225444796490373,
+      "meanMeaningfulForksPerPath": 5.602404744495897,
+      "meanRiskForksPerPath": 3.1094321228369486,
+      "meanAccessForksPerPath": 2.1961572832886507,
+      "pathElites": {
+        "0": {
+          "n": 9215,
+          "total": 24618
+        },
+        "1": {
+          "n": 10880,
+          "total": 24618
+        },
+        "2": {
+          "n": 4523,
+          "total": 24618
+        }
+      },
+      "pathMerchants": {
+        "0": {
+          "n": 24618,
+          "total": 24618
+        },
+        "1": {
+          "n": 0,
+          "total": 24618
+        },
+        "2": {
+          "n": 0,
+          "total": 24618
+        }
+      },
+      "firstMerchantAt8": {
+        "n": 0,
+        "total": 24618
+      },
+      "firstMerchantBefore8": {
+        "n": 0,
+        "total": 24618
+      },
+      "pathNoHeal": {
+        "n": 6865,
+        "total": 24618
+      },
+      "pathNoUpgrade": {
+        "n": 2382,
+        "total": 24618
+      },
+      "pathNoHealNoUpgrade": {
+        "n": 511,
+        "total": 24618
+      },
+      "meanCombatsPerPath": 8.53993013242343,
+      "meanDistinctFirstMerchantDepths": 1,
+      "forksByDepth": {
+        "0": {
+          "forks": 400,
+          "meaningful": 400,
+          "risk": 365,
+          "access": 69
+        },
+        "1": {
+          "forks": 404,
+          "meaningful": 323,
+          "risk": 186,
+          "access": 39
+        },
+        "2": {
+          "forks": 356,
+          "meaningful": 317,
+          "risk": 197,
+          "access": 48
+        },
+        "3": {
+          "forks": 388,
+          "meaningful": 345,
+          "risk": 245,
+          "access": 64
+        },
+        "4": {
+          "forks": 383,
+          "meaningful": 342,
+          "risk": 260,
+          "access": 95
+        },
+        "5": {
+          "forks": 378,
+          "meaningful": 321,
+          "risk": 255,
+          "access": 120
+        },
+        "6": {
+          "forks": 370,
+          "meaningful": 336,
+          "risk": 241,
+          "access": 171
+        },
+        "7": {
+          "forks": 398,
+          "meaningful": 344,
+          "risk": 198,
+          "access": 196
+        },
+        "8": {
+          "forks": 369,
+          "meaningful": 273,
+          "risk": 128,
+          "access": 165
+        },
+        "9": {
+          "forks": 351,
+          "meaningful": 346,
+          "risk": 128,
+          "access": 255
+        },
+        "10": {
+          "forks": 386,
+          "meaningful": 381,
+          "risk": 75,
+          "access": 306
+        },
+        "11": {
+          "forks": 418,
+          "meaningful": 328,
+          "risk": 0,
+          "access": 276
+        },
+        "12": {
+          "forks": 234,
+          "meaningful": 176,
+          "risk": 0,
+          "access": 137
+        },
+        "13": {
+          "forks": 0,
+          "meaningful": 0,
+          "risk": 0,
+          "access": 0
+        }
+      }
+    }
+  ]
+}

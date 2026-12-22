@@ -65,6 +65,18 @@ export const CombatStateSchema = z.object({
   feedback: CombatFeedbackSchema.optional(),
   floor: z.number().int().default(1),
   difficultyLevel: z.number().int().min(0).optional(),
+  openingTrait: z
+    .enum(["SCRIBE_INK", "GRIOT_REFRAIN", "GRIOT_REFRAIN_ACTIVE"])
+    .optional(),
+  finalBossChallenge: z
+    .object({
+      bossInstanceId: z.string(),
+      intentIndex: z.number().int().min(0),
+      prevented: z.boolean().optional(),
+      counterGuard: z.number().int().nonnegative().optional(),
+      counterDamage: z.number().int().nonnegative().optional(),
+    })
+    .optional(),
   enemyDamageScale: z.number().default(1),
   turnNumber: z.number().int().default(1),
   analyticsStartHp: z.number().int().optional(),

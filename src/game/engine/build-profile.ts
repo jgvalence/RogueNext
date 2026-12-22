@@ -62,6 +62,7 @@ export function getBuildProfile(card: CardDefinition): BuildProfile {
       add("draw", "enabler");
     if (
       type === "DAMAGE_PER_DRAWN_THIS_TURN" ||
+      effect.damageBonus?.trigger === "PLAYER_DRAW" ||
       type === "EMPTY_DRAW_PILE_BLOCK"
     )
       add("draw", "payoff");
@@ -89,12 +90,14 @@ export function getBuildProfile(card: CardDefinition): BuildProfile {
     if (
       type === "ARCHIVE_AND_DRAW" ||
       type === "TOPDECK_FROM_DISCARD" ||
+      type === "MOVE_RANDOM_NON_CLOG_DISCARD_TO_HAND" ||
       type === "REVEAL_AND_REVERSE_TOP" ||
       type === "RETAIN_CARDS"
     )
       add("archive", "enabler");
     if (
       type === "EMPTY_DRAW_PILE_BLOCK" ||
+      effect.damageBonus?.trigger === "ARCHIVE" ||
       type === "DAMAGE_PER_DRAWN_THIS_TURN"
     )
       add("archive", "payoff");

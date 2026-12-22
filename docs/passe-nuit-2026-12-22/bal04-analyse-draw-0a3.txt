@@ -1,0 +1,25 @@
+
+## Finales par voie et par boss (gagnées / atteintes)
+draw · koschei_deathless                 0/2
+draw · quetzalcoatl_wrath                1/1
+
+## Marqueurs : finales atteintes avec le marqueur → gagnées
+draw     lowHp         0 finales sur 3, gagnées 0 (—) · sans le marqueur 1/3
+draw     noPayoff      0 finales sur 3, gagnées 0 (—) · sans le marqueur 1/3
+draw     neverDrawn    0 finales sur 3, gagnées 0 (—) · sans le marqueur 1/3
+draw     missedPrep    3 finales sur 3, gagnées 1 (33 %) · sans le marqueur 0/0
+draw     setupCost     1 finales sur 3, gagnées 0 (0 %) · sans le marqueur 1/2
+draw     challengeFailed   2 finales sur 3, gagnées 0 (0 %) · sans le marqueur 1/1
+
+## Cause principale des finales perdues
+draw : 2 perdues sur 3 atteintes → {
+  'préparation non reconnue par le pilote': 1,
+  'riposte impossible à absorber': 1
+}
+
+## Rejeu de la finale depuis l'entrée (même état, même RNG)
+draw : base 1/3 · attack 1 {"gagne":[],"perd":[]} · prep 2 {"gagne":[0],"perd":[]} · defi 1 {"gagne":[],"perd":[]}
+
+## Détail des finales perdues
+draw #0 koschei_deathless entrée 113/113 boss restant 80/320 T7 · payoffs deck 4 joués 2 (bonus 0, manqués 2) · T1 boss -22 → garde 25, riposte au passage T2 +0, défi évité false · mort T7 PV 2 armure 3 menace visible 25 → préparation non reconnue par le pilote
+draw #3 koschei_deathless entrée 60/95 boss restant 208/320 T4 · payoffs deck 2 joués 1 (bonus 0, manqués 1) · T1 boss -33 → garde 52, riposte au passage T2 +6, défi évité false · mort T4 PV 6 armure 11 menace visible 33 → riposte impossible à absorber

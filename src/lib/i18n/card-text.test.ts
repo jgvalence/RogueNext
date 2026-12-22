@@ -3,6 +3,7 @@ import type { CardDefinition } from "@/game/schemas/cards";
 import { getCardDefinitionById } from "@/game/data";
 import { buildUpgradedCardDefinition } from "@/game/engine/card-upgrades";
 import { i18n } from "@/lib/i18n";
+import { makeTestCombat } from "@/test/factories/game-state";
 import {
   applyAttackBonusToCardDefinition,
   localizeCardDescription,
@@ -60,6 +61,48 @@ describe("applyAttackBonusToCardDefinition", () => {
 describe("localized card descriptions", () => {
   beforeEach(async () => {
     await i18n.changeLanguage("en");
+  });
+
+  it.each([
+    ["fr", "+2 par carte", "3 cartes", "+6 si tu as archivé", "défausse"],
+    ["en", "+2 per card", "3 cards", "+6 if you archived", "discard pile"],
+  ])(
+    "explains conditional attack bonuses in %s",
+    async (locale, draw, limit, archive, discard) => {
+      await i18n.changeLanguage(locale);
+      const t = i18n.t.bind(i18n);
+      const oral = localizeCardDescription(
+        getCardDefinitionById("oral_history")!,
+        t
+      );
+      const apollo = localizeInkedDescription(
+        getCardDefinitionById("apollos_archive")!,
+        t
+      );
+      expect(oral).toContain(draw);
+      expect(oral).toContain(limit);
+      expect(apollo).toContain(archive);
+      expect(apollo).toContain(discard);
+    }
+  );
+
+  it("only shows the active bonus in hand, separate from the permanent bonus", () => {
+    const combat = makeTestCombat({
+      relicCounters: { turn_player_drawn_count: 2 },
+      relicFlags: { turn_archive_recovered: true },
+    });
+    const t = i18n.t.bind(i18n);
+    const oral = applyAttackBonusToCardDefinition(
+      getCardDefinitionById("oral_history")!,
+      1
+    );
+    const apollo = getCardDefinitionById("apollos_archive")!;
+    expect(localizeCardDescription(oral, t, combat)).toContain("6 + 4 damage");
+    expect(localizeInkedDescription(apollo, t, combat)).toContain(
+      "8 + 6 damage"
+    );
+    expect(localizeCardDescription(oral, t)).toContain("6 damage");
+    expect(localizeInkedDescription(apollo, t)).toContain("8 damage");
   });
 
   it("describes recursive_scratch normal, upgraded, and inked variants distinctly", () => {

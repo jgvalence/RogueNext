@@ -181,6 +181,58 @@ describe("buildPlayerStatusMarkers", () => {
 });
 
 describe("enemy intent previews", () => {
+  it("reflects the Griot's first beat only while its reduction is active", () => {
+    const enemy = buildEnemyState("fenrir", 0, {
+      buffs: [{ type: "POISON", stacks: 2 }],
+    });
+    const combat = buildCombatState(enemy, { openingTrait: "GRIOT_REFRAIN" });
+    const hit = enemyDefs.get("fenrir")!.abilities[0]!.effects[0]!;
+    const damage = () =>
+      computeEnemyEffectDamagePreview(combat, enemy, "player", hit);
+    expect(damage()).toBe(14);
+    combat.openingTrait = "GRIOT_REFRAIN_ACTIVE";
+    expect(damage()).toBe(12);
+    enemy.buffs.push({ type: "BLEED", stacks: 4 });
+    expect(damage()).toBe(11);
+    combat.openingTrait = undefined;
+    expect(damage()).toBe(14);
+  });
+
+  it("counts existing Strength and the Library phase boost exactly once", () => {
+    const enemy = buildEnemyState("chapter_guardian", 0, {
+      currentHp: 50,
+      buffs: [{ type: "STRENGTH", stacks: 4 }],
+    });
+    const combat = buildCombatState(enemy);
+    const hit = enemyDefs.get(enemy.definitionId)!.abilities[0]!.effects[0]!;
+    const damage = () =>
+      computeEnemyEffectDamagePreview(combat, enemy, "player", hit);
+    expect(damage()).toBe(18 + 4 + 2);
+    enemy.mechanicFlags = { chapter_guardian_phase2: 1 };
+    enemy.buffs = [{ type: "STRENGTH", stacks: 6 }];
+    expect(damage()).toBe(18 + 6);
+  });
+
+  it("announces a delayed strike only when the guard is visible", async () => {
+    await i18n.changeLanguage("fr");
+    const enemy = buildEnemyState("frost_troll", 1, {
+      mechanicFlags: { deferredStrike: 0 },
+    });
+    const chips = (hidden: boolean) =>
+      buildMobileEnemyIntentChips(
+        buildCombatState(enemy),
+        enemy,
+        { type: "enemy", instanceId: enemy.instanceId },
+        enemyDefs.get("frost_troll")!.abilities[1],
+        hidden,
+        i18n.t.bind(i18n)
+      );
+    expect(chips(false)).toContain("Puis attaque");
+    expect(chips(true)).toEqual([i18n.t("enemyCard.intentHidden")]);
+    enemy.mechanicFlags = {};
+    expect(chips(false)).not.toContain("Puis attaque");
+  });
+
   it("summarizes overflowing intent labels for compact cards", () => {
     const summary = summarizeEnemyIntentLabels(
       ["DMG 10", "Binding Curse", "Restores Black Inkwell", "Redact +1 cost"],

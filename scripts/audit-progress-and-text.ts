@@ -11,7 +11,8 @@ import { fr } from "../src/lib/i18n/messages/fr";
 import { en } from "../src/lib/i18n/messages/en";
 import { allCardDefinitions } from "../src/game/data";
 import { getAllRelicTextEntries } from "../src/lib/i18n/relic-text-resources";
-const folder = "docs/validation-2026-10-12";
+// Set AUDIT_OUT to keep new results out of the dated October evidence folder.
+const folder = process.env.AUDIT_OUT ?? "docs/validation-2026-10-12";
 fs.mkdirSync(folder, { recursive: true });
 if (process.argv[2] === "meta") {
   const issues: string[] = [];

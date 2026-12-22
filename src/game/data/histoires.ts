@@ -247,9 +247,9 @@ export const histoireDefinitions: Histoire[] = [
     tier: 2,
     cout: { GLYPHES: 26 },
     prerequis: ["hymne_a_re"],
-    bonus: { type: "STARTING_INK", value: 3 },
+    bonus: { type: "EXTRA_INK_MAX", value: 1 },
     description:
-      "Le célèbre papyrus funéraire d'Ani, chargé d'énergie mystique. Commence chaque combat avec 3 Ink.",
+      "Le papyrus funéraire d’Ani conserve l’encre des scribes. Votre réserve d’Encre maximale augmente de 1.",
     visuel: "parchemin",
   },
   {
@@ -453,9 +453,9 @@ export const histoireDefinitions: Histoire[] = [
     tier: 3,
     cout: { AMBRE: 74, OBSIDIENNE: 10 },
     prerequis: ["taliesin", "les_triades_galloises"],
-    bonus: { type: "HEAL_AFTER_COMBAT", value: 5 },
+    bonus: { type: "HEAL_AFTER_ELITE_OR_BOSS", value: 10 },
     description:
-      "Le chaudron magique qui nourrit et soigne tous ceux qui en ont besoin. Récupère 5% des PV max après chaque combat.",
+      "Le chaudron magique récompense les combats les plus difficiles. Récupérez 10 % de vos PV max après une victoire contre une élite ou un boss.",
     visuel: "grimoire",
   },
 

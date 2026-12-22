@@ -1,6 +1,20 @@
 import type { CardDefinition, CardInstance } from "../schemas/cards";
 import type { CombatState } from "../schemas/combat-state";
 
+export const PRACTICE_COMBAT_INK = 3;
+
+export function ensureTutorialInk(
+  combat: CombatState,
+  minimum: number
+): CombatState {
+  const inkCurrent = Math.min(
+    combat.player.inkMax,
+    Math.max(combat.player.inkCurrent, Math.floor(minimum))
+  );
+  if (inkCurrent === combat.player.inkCurrent) return combat;
+  return { ...combat, player: { ...combat.player, inkCurrent } };
+}
+
 function hasInkedVariant(
   card: CardInstance,
   cardDefs: Map<string, CardDefinition>

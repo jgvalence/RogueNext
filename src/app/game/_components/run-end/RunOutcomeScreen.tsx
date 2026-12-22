@@ -391,7 +391,9 @@ function UnlockedCardTile({ definition }: { definition: CardDefinition }) {
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="text-[10px] uppercase tracking-[0.28em] text-amber-300/55">
-              {definition.rarity}
+              {t(`gameCard.rarity.${definition.rarity}`, {
+                defaultValue: definition.rarity,
+              })}
             </p>
             <p className="mt-1 text-sm font-semibold text-amber-50">
               {localizedName}
@@ -408,6 +410,7 @@ function UnlockedCardTile({ definition }: { definition: CardDefinition }) {
 }
 
 function UnlockedRelicTile({ relic }: { relic: RelicDefinitionData }) {
+  const { t } = useTranslation();
   const localizedName = localizeRelicName(relic.id, relic.name);
   const localizedDescription = localizeRelicDescription(
     relic.id,
@@ -418,7 +421,7 @@ function UnlockedRelicTile({ relic }: { relic: RelicDefinitionData }) {
     <Tooltip content={<RelicPreview relic={relic} />} className="block">
       <div className="border-sky-500/14 hover:border-sky-300/28 group rounded-2xl border bg-gradient-to-br from-slate-900/95 to-slate-950 px-4 py-3 transition duration-150 hover:-translate-y-1 hover:shadow-[0_18px_30px_rgba(56,189,248,0.08)]">
         <p className="text-[10px] uppercase tracking-[0.28em] text-sky-300/55">
-          {relic.rarity}
+          {t(`gameCard.rarity.${relic.rarity}`, { defaultValue: relic.rarity })}
         </p>
         <p className="mt-1 text-sm font-semibold text-slate-100">
           {localizedName}
@@ -432,6 +435,7 @@ function UnlockedRelicTile({ relic }: { relic: RelicDefinitionData }) {
 }
 
 function RelicPreview({ relic }: { relic: RelicDefinitionData }) {
+  const { t } = useTranslation();
   const localizedName = localizeRelicName(relic.id, relic.name);
   const localizedDescription = localizeRelicDescription(
     relic.id,
@@ -441,7 +445,7 @@ function RelicPreview({ relic }: { relic: RelicDefinitionData }) {
   return (
     <div className="w-[220px] rounded-2xl border border-sky-400/25 bg-slate-950/95 p-4">
       <p className="text-[10px] uppercase tracking-[0.3em] text-sky-300/60">
-        {relic.rarity}
+        {t(`gameCard.rarity.${relic.rarity}`, { defaultValue: relic.rarity })}
       </p>
       <p className={cn(cinzel.className, "mt-2 text-base text-slate-100")}>
         {localizedName}

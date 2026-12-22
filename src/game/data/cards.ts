@@ -5,6 +5,22 @@ import type { BiomeType } from "../schemas/enums";
 import { enemyDefinitions } from "./enemies";
 import { ENEMIES_WITHOUT_BESTIARY_CARDS_SET } from "./enemy-mastery";
 
+function drawDamage(value: number): Effect {
+  return {
+    type: "DAMAGE",
+    value,
+    damageBonus: { trigger: "PLAYER_DRAW", value: 2, limit: 3 },
+  };
+}
+
+function archiveDamage(value: number): Effect {
+  return {
+    type: "DAMAGE",
+    value,
+    damageBonus: { trigger: "ARCHIVE", value: 6 },
+  };
+}
+
 /**
  * Lootable cards — obtainable via rewards or merchant.
  * Cards tagged biome: "LIBRARY" appear on all floors.
@@ -4543,7 +4559,7 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     description:
       "Deal 5 damage to ALL enemies. Apply 2 Vulnerable to ALL. Draw 1 card.",
     effects: [
-      { type: "DAMAGE", value: 5 },
+      drawDamage(5),
       { type: "APPLY_DEBUFF", value: 2, buff: "VULNERABLE", duration: 2 },
       { type: "DRAW_CARDS", value: 1 },
     ],
@@ -4552,7 +4568,7 @@ const baseLootableCardDefinitions: CardDefinition[] = [
       description:
         "Deal 7 damage to ALL. Apply 2 Vulnerable to ALL. Draw 1 card.",
       effects: [
-        { type: "DAMAGE", value: 7 },
+        drawDamage(7),
         { type: "APPLY_DEBUFF", value: 2, buff: "VULNERABLE", duration: 2 },
         { type: "DRAW_CARDS", value: 1 },
       ],
@@ -5365,14 +5381,14 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     description:
       "Deal 10 damage to ALL enemies. Apply 2 Poison to ALL enemies.",
     effects: [
-      { type: "DAMAGE", value: 10 },
+      drawDamage(10),
       { type: "APPLY_DEBUFF", value: 2, buff: "POISON" },
     ],
     inkedVariant: {
       description:
         "Deal 14 damage to ALL enemies. Apply 3 Poison to ALL enemies.",
       effects: [
-        { type: "DAMAGE", value: 14 },
+        drawDamage(14),
         { type: "APPLY_DEBUFF", value: 3, buff: "POISON" },
       ],
       inkMarkCost: 3,
@@ -5381,7 +5397,7 @@ const baseLootableCardDefinitions: CardDefinition[] = [
       description:
         "Deal 14 damage to ALL enemies. Apply 2 Poison to ALL enemies.",
       effects: [
-        { type: "DAMAGE", value: 14 },
+        drawDamage(14),
         { type: "APPLY_DEBUFF", value: 2, buff: "POISON" },
       ],
     },
@@ -5607,14 +5623,14 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     description:
       "Deal 12 damage to ALL enemies. Apply 3 Vulnerable to ALL enemies.",
     effects: [
-      { type: "DAMAGE", value: 12 },
+      archiveDamage(12),
       { type: "APPLY_DEBUFF", value: 3, buff: "VULNERABLE", duration: 2 },
     ],
     inkedVariant: {
       description:
         "Deal 16 damage to ALL enemies. Apply 4 Vulnerable to ALL enemies.",
       effects: [
-        { type: "DAMAGE", value: 16 },
+        archiveDamage(16),
         { type: "APPLY_DEBUFF", value: 4, buff: "VULNERABLE", duration: 2 },
       ],
       inkMarkCost: 3,
@@ -5623,7 +5639,7 @@ const baseLootableCardDefinitions: CardDefinition[] = [
       description:
         "Deal 16 damage to ALL enemies. Apply 3 Vulnerable to ALL enemies.",
       effects: [
-        { type: "DAMAGE", value: 16 },
+        archiveDamage(16),
         { type: "APPLY_DEBUFF", value: 3, buff: "VULNERABLE", duration: 2 },
       ],
     },
@@ -6048,14 +6064,14 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     rarity: "UNCOMMON",
     description: "Deal 6 damage. Gain 1 energy. Gain 1 ink.",
     effects: [
-      { type: "DAMAGE", value: 6 },
+      archiveDamage(6),
       { type: "GAIN_ENERGY", value: 1 },
       { type: "GAIN_INK", value: 1 },
     ],
     inkedVariant: {
       description: "Deal 8 damage. Gain 1 energy. Gain 2 ink.",
       effects: [
-        { type: "DAMAGE", value: 8 },
+        archiveDamage(8),
         { type: "GAIN_ENERGY", value: 1 },
         { type: "GAIN_INK", value: 2 },
       ],
@@ -6064,7 +6080,7 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     upgrade: {
       description: "Deal 8 damage. Gain 1 energy. Gain 1 ink.",
       effects: [
-        { type: "DAMAGE", value: 8 },
+        archiveDamage(8),
         { type: "GAIN_ENERGY", value: 1 },
         { type: "GAIN_INK", value: 1 },
       ],
@@ -8757,7 +8773,12 @@ function inkSpecializationCandidates(card: CardDefinition): Array<{
   text: string;
 }> {
   if (card.id === "ink_surge") {
-    return [{ effect: { type: "RETAIN_CARDS", value: 1 }, text: "Retain another card for next turn." }];
+    return [
+      {
+        effect: { type: "RETAIN_CARDS", value: 1 },
+        text: "Retain another card for next turn.",
+      },
+    ];
   }
   if (card.characterId === "scribe") {
     return [

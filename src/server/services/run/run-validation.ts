@@ -1,3 +1,4 @@
+import { getStartMerchantTransitionError } from "@/game/engine/merchant";
 import { isRunConditionCardLootUnlockResourceKey } from "@/game/engine/run-conditions";
 import { z } from "zod";
 import { BiomeResource } from "@/game/schemas/enums";
@@ -72,4 +73,6 @@ export function validateRunSnapshot(state: RunState, previous: RunState): void {
     )
       throw new Error("Invalid resources");
   }
+  const merchantError = getStartMerchantTransitionError(previous, state);
+  if (merchantError) throw new Error(merchantError);
 }

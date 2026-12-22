@@ -7,6 +7,11 @@ import { nanoid } from "nanoid";
 import { getTotalLootLuck, weightedSampleByRarity } from "./loot";
 import { addRelicToRunState } from "./relics";
 import { markCardAcquiredForRunConditionUnlock } from "./rewards";
+import {
+  canOfferScribeScene,
+  isScribeSceneId,
+  withScribeRecall,
+} from "./scribe-memory";
 
 // ============================
 // Random Events
@@ -71,6 +76,14 @@ const RISKY_EVENT_IDS = new Set([
   "morrigan_crow",
   "nyame_trial",
 ]);
+
+// Safe rewards fill the new HP. Sacrifices set current HP separately.
+function gainEventMaxHp(state: RunState, amount: number) {
+  return {
+    playerMaxHp: state.playerMaxHp + amount,
+    playerCurrentHp: state.playerCurrentHp + amount,
+  };
+}
 
 function addDeckCard(state: RunState, definitionId: string): RunState {
   return markCardAcquiredForRunConditionUnlock(
@@ -310,8 +323,7 @@ export const EVENTS: GameEvent[] = [
         apply: (s) => ({
           ...s,
           gold: s.gold - 30,
-          playerMaxHp: s.playerMaxHp + 20,
-          playerCurrentHp: s.playerCurrentHp + 20,
+          ...gainEventMaxHp(s, 8),
           currentRoom: s.currentRoom + 1,
         }),
       },
@@ -339,8 +351,7 @@ export const EVENTS: GameEvent[] = [
         outcomeText: "events.ancient_sarcophagus.choices.0.outcomeText",
         apply: (s) => ({
           ...s,
-          playerMaxHp: s.playerMaxHp + 20,
-          playerCurrentHp: s.playerCurrentHp + 20,
+          ...gainEventMaxHp(s, 8),
           currentRoom: s.currentRoom + 1,
         }),
       },
@@ -350,7 +361,7 @@ export const EVENTS: GameEvent[] = [
         outcomeText: "events.ancient_sarcophagus.choices.1.outcomeText",
         apply: (s) => ({
           ...s,
-          playerMaxHp: s.playerMaxHp + 30,
+          playerMaxHp: s.playerMaxHp + 18,
           playerCurrentHp: Math.max(1, s.playerCurrentHp - 15),
           currentRoom: s.currentRoom + 1,
         }),
@@ -444,8 +455,7 @@ export const EVENTS: GameEvent[] = [
         outcomeText: "events.blank_page.choices.0.outcomeText",
         apply: (s) => ({
           ...s,
-          playerMaxHp: s.playerMaxHp + 20,
-          playerCurrentHp: s.playerCurrentHp + 20,
+          ...gainEventMaxHp(s, 8),
           currentRoom: s.currentRoom + 1,
         }),
       },
@@ -563,7 +573,7 @@ export const EVENTS: GameEvent[] = [
         outcomeText: "events.mirror_of_bronze.choices.0.outcomeText",
         apply: (s) => ({
           ...s,
-          playerMaxHp: s.playerMaxHp + 20,
+          playerMaxHp: s.playerMaxHp + 12,
           playerCurrentHp: Math.max(1, s.playerCurrentHp - 15),
           currentRoom: s.currentRoom + 1,
         }),
@@ -600,8 +610,7 @@ export const EVENTS: GameEvent[] = [
         outcomeText: "events.turning_house.choices.0.outcomeText",
         apply: (s) => ({
           ...s,
-          playerMaxHp: s.playerMaxHp + 35,
-          playerCurrentHp: s.playerCurrentHp + 35,
+          ...gainEventMaxHp(s, 14),
           currentRoom: s.currentRoom + 1,
         }),
       },
@@ -644,7 +653,7 @@ export const EVENTS: GameEvent[] = [
         outcomeText: "events.skald_fire.choices.0.outcomeText",
         apply: (s) => ({
           ...s,
-          playerMaxHp: s.playerMaxHp + 40,
+          playerMaxHp: s.playerMaxHp + 24,
           playerCurrentHp: Math.max(1, s.playerCurrentHp - 20),
           currentRoom: s.currentRoom + 1,
         }),
@@ -682,8 +691,7 @@ export const EVENTS: GameEvent[] = [
         outcomeText: "events.oracle_of_delphi.choices.0.outcomeText",
         apply: (s) => ({
           ...s,
-          playerMaxHp: s.playerMaxHp + 30,
-          playerCurrentHp: s.playerCurrentHp + 30,
+          ...gainEventMaxHp(s, 12),
           currentRoom: s.currentRoom + 1,
         }),
       },
@@ -695,8 +703,7 @@ export const EVENTS: GameEvent[] = [
         apply: (s) => ({
           ...s,
           gold: s.gold - 30,
-          playerMaxHp: s.playerMaxHp + 45,
-          playerCurrentHp: s.playerCurrentHp + 45,
+          ...gainEventMaxHp(s, 18),
           currentRoom: s.currentRoom + 1,
         }),
       },
@@ -715,8 +722,7 @@ export const EVENTS: GameEvent[] = [
         outcomeText: "events.thread_of_ariadne.choices.0.outcomeText",
         apply: (s) => ({
           ...s,
-          playerMaxHp: s.playerMaxHp + 20,
-          playerCurrentHp: s.playerCurrentHp + 20,
+          ...gainEventMaxHp(s, 8),
           currentRoom: s.currentRoom + 1,
         }),
       },
@@ -726,7 +732,7 @@ export const EVENTS: GameEvent[] = [
         outcomeText: "events.thread_of_ariadne.choices.1.outcomeText",
         apply: (s) => ({
           ...s,
-          playerMaxHp: s.playerMaxHp + 40,
+          playerMaxHp: s.playerMaxHp + 24,
           playerCurrentHp: Math.max(1, s.playerCurrentHp - 15),
           currentRoom: s.currentRoom + 1,
         }),
@@ -765,8 +771,7 @@ export const EVENTS: GameEvent[] = [
         outcomeText: "events.firebird_feather.choices.1.outcomeText",
         apply: (s) => ({
           ...s,
-          playerMaxHp: s.playerMaxHp + 35,
-          playerCurrentHp: s.playerCurrentHp + 35,
+          ...gainEventMaxHp(s, 14),
           currentRoom: s.currentRoom + 1,
         }),
       },
@@ -791,7 +796,7 @@ export const EVENTS: GameEvent[] = [
         outcomeText: "events.kostchei_needle.choices.0.outcomeText",
         apply: (s) => ({
           ...s,
-          playerMaxHp: s.playerMaxHp + 50,
+          playerMaxHp: s.playerMaxHp + 30,
           playerCurrentHp: Math.max(1, s.playerCurrentHp - 25),
           currentRoom: s.currentRoom + 1,
         }),
@@ -802,8 +807,7 @@ export const EVENTS: GameEvent[] = [
         outcomeText: "events.kostchei_needle.choices.1.outcomeText",
         apply: (s) => ({
           ...s,
-          playerMaxHp: s.playerMaxHp + 25,
-          playerCurrentHp: s.playerCurrentHp + 25,
+          ...gainEventMaxHp(s, 10),
           gold: s.gold + 25,
           maxGoldReached: Math.max(s.maxGoldReached ?? 0, s.gold + 25),
           currentRoom: s.currentRoom + 1,
@@ -831,7 +835,7 @@ export const EVENTS: GameEvent[] = [
         outcomeText: "events.huginn_bargain.choices.0.outcomeText",
         apply: (s) => ({
           ...s,
-          playerMaxHp: s.playerMaxHp + 45,
+          playerMaxHp: s.playerMaxHp + 27,
           playerCurrentHp: Math.max(1, s.playerCurrentHp - 20),
           currentRoom: s.currentRoom + 1,
         }),
@@ -844,8 +848,7 @@ export const EVENTS: GameEvent[] = [
         apply: (s) => ({
           ...s,
           gold: s.gold - 30,
-          playerMaxHp: s.playerMaxHp + 30,
-          playerCurrentHp: s.playerCurrentHp + 30,
+          ...gainEventMaxHp(s, 12),
           currentRoom: s.currentRoom + 1,
         }),
       },
@@ -870,8 +873,7 @@ export const EVENTS: GameEvent[] = [
         outcomeText: "events.valkyrie_verdict.choices.0.outcomeText",
         apply: (s) => ({
           ...s,
-          playerMaxHp: s.playerMaxHp + 25,
-          playerCurrentHp: s.playerCurrentHp + 25,
+          ...gainEventMaxHp(s, 10),
           currentRoom: s.currentRoom + 1,
         }),
       },
@@ -907,8 +909,7 @@ export const EVENTS: GameEvent[] = [
         outcomeText: "events.anubis_scales.choices.0.outcomeText",
         apply: (s) => ({
           ...s,
-          playerMaxHp: s.playerMaxHp + 25,
-          playerCurrentHp: s.playerCurrentHp + 25,
+          ...gainEventMaxHp(s, 10),
           currentRoom: s.currentRoom + 1,
         }),
       },
@@ -919,7 +920,7 @@ export const EVENTS: GameEvent[] = [
         requiresPurge: true,
         apply: (s) => ({
           ...s,
-          playerMaxHp: s.playerMaxHp + 45,
+          playerMaxHp: s.playerMaxHp + 27,
           playerCurrentHp: Math.max(1, s.playerCurrentHp - 10),
         }),
       },
@@ -948,8 +949,7 @@ export const EVENTS: GameEvent[] = [
         outcomeText: "events.thoth_archives.choices.0.outcomeText",
         apply: (s) => ({
           ...s,
-          playerMaxHp: s.playerMaxHp + 25,
-          playerCurrentHp: s.playerCurrentHp + 25,
+          ...gainEventMaxHp(s, 10),
           gold: s.gold + 20,
           maxGoldReached: Math.max(s.maxGoldReached ?? 0, s.gold + 20),
           currentRoom: s.currentRoom + 1,
@@ -972,8 +972,7 @@ export const EVENTS: GameEvent[] = [
         outcomeText: "events.thoth_archives.choices.2.outcomeText",
         apply: (s) => ({
           ...s,
-          playerMaxHp: s.playerMaxHp + 20,
-          playerCurrentHp: s.playerCurrentHp + 20,
+          ...gainEventMaxHp(s, 8),
           currentRoom: s.currentRoom + 1,
         }),
       },
@@ -1003,8 +1002,7 @@ export const EVENTS: GameEvent[] = [
         outcomeText: "events.sphinx_riddle.choices.1.outcomeText",
         apply: (s) => ({
           ...s,
-          playerMaxHp: s.playerMaxHp + 25,
-          playerCurrentHp: s.playerCurrentHp + 25,
+          ...gainEventMaxHp(s, 10),
           currentRoom: s.currentRoom + 1,
         }),
       },
@@ -1041,8 +1039,7 @@ export const EVENTS: GameEvent[] = [
         outcomeText: "events.forbidden_lexicon.choices.1.outcomeText",
         apply: (s) => ({
           ...s,
-          playerMaxHp: s.playerMaxHp + 25,
-          playerCurrentHp: s.playerCurrentHp + 25,
+          ...gainEventMaxHp(s, 10),
           currentRoom: s.currentRoom + 1,
         }),
       },
@@ -1067,8 +1064,7 @@ export const EVENTS: GameEvent[] = [
         outcomeText: "events.deep_echo.choices.0.outcomeText",
         apply: (s) => ({
           ...s,
-          playerMaxHp: s.playerMaxHp + 30,
-          playerCurrentHp: s.playerCurrentHp + 30,
+          ...gainEventMaxHp(s, 12),
           currentRoom: s.currentRoom + 1,
         }),
       },
@@ -1108,8 +1104,7 @@ export const EVENTS: GameEvent[] = [
           const w2 = addDeckCard(w1, "hexed_parchment");
           return {
             ...w2,
-            playerMaxHp: w2.playerMaxHp + 50,
-            playerCurrentHp: w2.playerCurrentHp + 50,
+            ...gainEventMaxHp(w2, 20),
             currentRoom: w2.currentRoom + 1,
           };
         },
@@ -1120,8 +1115,7 @@ export const EVENTS: GameEvent[] = [
         outcomeText: "events.dreaming_gate.choices.1.outcomeText",
         apply: (s) => ({
           ...s,
-          playerMaxHp: s.playerMaxHp + 25,
-          playerCurrentHp: s.playerCurrentHp + 25,
+          ...gainEventMaxHp(s, 10),
           currentRoom: s.currentRoom + 1,
         }),
       },
@@ -1147,8 +1141,7 @@ export const EVENTS: GameEvent[] = [
         outcomeText: "events.quetzalcoatl_blessing.choices.0.outcomeText",
         apply: (s) => ({
           ...s,
-          playerMaxHp: s.playerMaxHp + 30,
-          playerCurrentHp: s.playerCurrentHp + 30,
+          ...gainEventMaxHp(s, 12),
           currentRoom: s.currentRoom + 1,
         }),
       },
@@ -1158,7 +1151,7 @@ export const EVENTS: GameEvent[] = [
         outcomeText: "events.quetzalcoatl_blessing.choices.1.outcomeText",
         apply: (s) => ({
           ...s,
-          playerMaxHp: s.playerMaxHp + 45,
+          playerMaxHp: s.playerMaxHp + 27,
           playerCurrentHp: Math.max(1, s.playerCurrentHp - 15),
           currentRoom: s.currentRoom + 1,
         }),
@@ -1189,7 +1182,7 @@ export const EVENTS: GameEvent[] = [
         requiresPurge: true,
         apply: (s) => ({
           ...s,
-          playerMaxHp: s.playerMaxHp + 20,
+          playerMaxHp: s.playerMaxHp + 12,
           playerCurrentHp: Math.max(1, s.playerCurrentHp - 10),
           gold: s.gold + 40,
           maxGoldReached: Math.max(s.maxGoldReached ?? 0, s.gold + 40),
@@ -1203,8 +1196,7 @@ export const EVENTS: GameEvent[] = [
         apply: (s) => ({
           ...s,
           gold: s.gold - 30,
-          playerMaxHp: s.playerMaxHp + 25,
-          playerCurrentHp: s.playerCurrentHp + 25,
+          ...gainEventMaxHp(s, 10),
           currentRoom: s.currentRoom + 1,
         }),
       },
@@ -1245,8 +1237,7 @@ export const EVENTS: GameEvent[] = [
         outcomeText: "events.xolotl_crossing.choices.1.outcomeText",
         apply: (s) => ({
           ...s,
-          playerMaxHp: s.playerMaxHp + 35,
-          playerCurrentHp: s.playerCurrentHp + 35,
+          ...gainEventMaxHp(s, 14),
           currentRoom: s.currentRoom + 1,
         }),
       },
@@ -1272,8 +1263,7 @@ export const EVENTS: GameEvent[] = [
         outcomeText: "events.druid_memory.choices.0.outcomeText",
         apply: (s) => ({
           ...s,
-          playerMaxHp: s.playerMaxHp + 25,
-          playerCurrentHp: s.playerCurrentHp + 25,
+          ...gainEventMaxHp(s, 10),
           currentRoom: s.currentRoom + 1,
         }),
       },
@@ -1285,8 +1275,7 @@ export const EVENTS: GameEvent[] = [
         apply: (s) => ({
           ...s,
           gold: s.gold - 20,
-          playerMaxHp: s.playerMaxHp + 40,
-          playerCurrentHp: s.playerCurrentHp + 40,
+          ...gainEventMaxHp(s, 16),
           currentRoom: s.currentRoom + 1,
         }),
       },
@@ -1311,7 +1300,7 @@ export const EVENTS: GameEvent[] = [
         outcomeText: "events.lady_of_the_lake.choices.0.outcomeText",
         apply: (s) => ({
           ...s,
-          playerMaxHp: s.playerMaxHp + 30,
+          playerMaxHp: s.playerMaxHp + 18,
           playerCurrentHp: Math.max(1, s.playerCurrentHp - 15),
           currentRoom: s.currentRoom + 1,
         }),
@@ -1324,8 +1313,7 @@ export const EVENTS: GameEvent[] = [
         apply: (s) => ({
           ...s,
           gold: s.gold - 30,
-          playerMaxHp: s.playerMaxHp + 25,
-          playerCurrentHp: s.playerCurrentHp + 25,
+          ...gainEventMaxHp(s, 10),
           currentRoom: s.currentRoom + 1,
         }),
       },
@@ -1350,7 +1338,7 @@ export const EVENTS: GameEvent[] = [
         outcomeText: "events.morrigan_crow.choices.0.outcomeText",
         apply: (s) => ({
           ...s,
-          playerMaxHp: s.playerMaxHp + 50,
+          playerMaxHp: s.playerMaxHp + 30,
           playerCurrentHp: Math.max(1, s.playerCurrentHp - 20),
           currentRoom: s.currentRoom + 1,
         }),
@@ -1388,8 +1376,7 @@ export const EVENTS: GameEvent[] = [
         outcomeText: "events.anansi_story.choices.0.outcomeText",
         apply: (s) => ({
           ...s,
-          playerMaxHp: s.playerMaxHp + 30,
-          playerCurrentHp: s.playerCurrentHp + 30,
+          ...gainEventMaxHp(s, 12),
           currentRoom: s.currentRoom + 1,
         }),
       },
@@ -1467,7 +1454,7 @@ export const EVENTS: GameEvent[] = [
         outcomeText: "events.nyame_trial.choices.0.outcomeText",
         apply: (s) => ({
           ...s,
-          playerMaxHp: s.playerMaxHp + 40,
+          playerMaxHp: s.playerMaxHp + 24,
           playerCurrentHp: Math.max(1, s.playerCurrentHp - 20),
           currentRoom: s.currentRoom + 1,
         }),
@@ -1480,8 +1467,7 @@ export const EVENTS: GameEvent[] = [
         apply: (s) => ({
           ...s,
           gold: s.gold - 40,
-          playerMaxHp: s.playerMaxHp + 30,
-          playerCurrentHp: s.playerCurrentHp + 30,
+          ...gainEventMaxHp(s, 12),
           currentRoom: s.currentRoom + 1,
         }),
       },
@@ -1495,7 +1481,9 @@ export const EVENTS: GameEvent[] = [
   },
 
   // ── Le Scribe Effacé — PNJ récurrent, 10 rencontres en chaîne (Phase 5) ────
-  // Chaque rencontre requiert la précédente via seenEventIds (ordre narratif garanti).
+  // Chaque rencontre requiert la précédente, vue dans la partie ou mémorisée par
+  // le compte (canOfferScribeScene, scribe-memory.ts). Une scène déjà mémorisée
+  // n'est plus proposée.
   // scribeAttitude : +1 compassion / 0 neutre / -1 hostilité — lu par le boss final.
   {
     id: "scribe_1_first_meeting",
@@ -1504,7 +1492,8 @@ export const EVENTS: GameEvent[] = [
     description: "events.scribe_1_first_meeting.description",
     biome: "LIBRARY",
     once: true,
-    condition: (s) => s.floor <= 2,
+    condition: (s) =>
+      canOfferScribeScene(s, "scribe_1_first_meeting") && s.floor <= 2,
     choices: [
       {
         label: "events.scribe_1_first_meeting.choices.0.label",
@@ -1546,7 +1535,7 @@ export const EVENTS: GameEvent[] = [
     biome: "LIBRARY",
     once: true,
     condition: (s) =>
-      s.seenEventIds.includes("scribe_1_first_meeting") && s.floor <= 2,
+      canOfferScribeScene(s, "scribe_2_lost_words") && s.floor <= 2,
     choices: [
       {
         label: "events.scribe_2_lost_words.choices.0.label",
@@ -1583,7 +1572,7 @@ export const EVENTS: GameEvent[] = [
     description: "events.scribe_3_familiar_face.description",
     once: true,
     condition: (s) =>
-      s.seenEventIds.includes("scribe_2_lost_words") && s.floor >= 2,
+      canOfferScribeScene(s, "scribe_3_familiar_face") && s.floor >= 2,
     choices: [
       {
         label: "events.scribe_3_familiar_face.choices.0.label",
@@ -1620,7 +1609,7 @@ export const EVENTS: GameEvent[] = [
     description: "events.scribe_4_torn_pages.description",
     once: true,
     condition: (s) =>
-      s.seenEventIds.includes("scribe_3_familiar_face") && s.floor >= 2,
+      canOfferScribeScene(s, "scribe_4_torn_pages") && s.floor >= 2,
     choices: [
       {
         label: "events.scribe_4_torn_pages.choices.0.label",
@@ -1657,7 +1646,7 @@ export const EVENTS: GameEvent[] = [
     description: "events.scribe_5_the_name.description",
     once: true,
     condition: (s) =>
-      s.seenEventIds.includes("scribe_4_torn_pages") &&
+      canOfferScribeScene(s, "scribe_5_the_name") &&
       s.floor >= 3 &&
       (s.selectedDifficultyLevel ?? 0) >= 1,
     choices: [
@@ -1696,7 +1685,7 @@ export const EVENTS: GameEvent[] = [
     description: "events.scribe_6_the_warning.description",
     once: true,
     condition: (s) =>
-      s.seenEventIds.includes("scribe_5_the_name") &&
+      canOfferScribeScene(s, "scribe_6_the_warning") &&
       s.floor >= 3 &&
       (s.selectedDifficultyLevel ?? 0) >= 2,
     choices: [
@@ -1735,7 +1724,7 @@ export const EVENTS: GameEvent[] = [
     description: "events.scribe_7_the_other.description",
     once: true,
     condition: (s) =>
-      s.seenEventIds.includes("scribe_6_the_warning") &&
+      canOfferScribeScene(s, "scribe_7_the_other") &&
       s.floor >= 3 &&
       (s.selectedDifficultyLevel ?? 0) >= 2,
     choices: [
@@ -1774,7 +1763,7 @@ export const EVENTS: GameEvent[] = [
     description: "events.scribe_8_the_truth.description",
     once: true,
     condition: (s) =>
-      s.seenEventIds.includes("scribe_7_the_other") &&
+      canOfferScribeScene(s, "scribe_8_the_truth") &&
       s.floor >= LATE_RUN_SCRIBE_FLOOR &&
       (s.selectedDifficultyLevel ?? 0) >= 3,
     choices: [
@@ -1813,7 +1802,7 @@ export const EVENTS: GameEvent[] = [
     description: "events.scribe_9_the_choice.description",
     once: true,
     condition: (s) =>
-      s.seenEventIds.includes("scribe_8_the_truth") &&
+      canOfferScribeScene(s, "scribe_9_the_choice") &&
       s.floor >= LATE_RUN_SCRIBE_FLOOR &&
       (s.selectedDifficultyLevel ?? 0) >= 4,
     choices: [
@@ -1852,7 +1841,7 @@ export const EVENTS: GameEvent[] = [
     description: "events.scribe_10_the_reveal.description",
     once: true,
     condition: (s) =>
-      s.seenEventIds.includes("scribe_9_the_choice") &&
+      canOfferScribeScene(s, "scribe_10_the_reveal") &&
       s.floor >= LATE_RUN_SCRIBE_FLOOR &&
       (s.selectedDifficultyLevel ?? 0) >= 5,
     choices: [
@@ -1957,16 +1946,25 @@ export function pickEvent(
       (!e.biome || !currentBiome || e.biome === currentBiome) &&
       (!e.once || !safeState || !safeState.seenEventIds.includes(e.id))
   );
-  const pool = eligible.length > 0 ? eligible : EVENTS;
+  // Fallback when nothing is eligible: never a Scribe scene outside its
+  // conditions, or a remembered scene could be offered again.
+  const pool =
+    eligible.length > 0
+      ? eligible
+      : EVENTS.filter((event) => !isScribeSceneId(event.id));
   const riskyPool = pool.filter((event) => RISKY_EVENT_IDS.has(event.id));
   const safePool = pool.filter((event) => !RISKY_EVENT_IDS.has(event.id));
   const riskWeight =
     [0.2, 0.3, 0.4, 0.5, 0.6, 0.7][Math.max(0, Math.min(5, difficultyLevel))] ??
     0.2;
+  // A Scribe scene may recall the answer given to the previous one.
   if (riskyPool.length > 0 && rng.next() < riskWeight) {
-    return rng.pick(riskyPool);
+    return withScribeRecall(rng.pick(riskyPool), safeState);
   }
-  return rng.pick(safePool.length > 0 ? safePool : pool);
+  return withScribeRecall(
+    rng.pick(safePool.length > 0 ? safePool : pool),
+    safeState
+  );
 }
 
 export function applyEventChoice(
@@ -1978,8 +1976,19 @@ export function applyEventChoice(
   if (event.once && runState.seenEventIds?.includes(event.id)) return runState;
   if (!choice) return runState;
   if (!isEventChoiceAvailable(runState, choice)) return runState;
-  const applied = choice.apply(runState);
-  const newState = choice.requiresPurge ? { ...applied, pendingEventPurge: true } : applied;
+  const isScribeScene = isScribeSceneId(event.id);
+  // Older saves may lack the Scribe fields: start from 0 instead of NaN.
+  const baseState: RunState = isScribeScene
+    ? {
+        ...runState,
+        scribeAttitude: runState.scribeAttitude ?? 0,
+        scribeChoices: runState.scribeChoices ?? {},
+      }
+    : runState;
+  const applied = choice.apply(baseState);
+  const newState = choice.requiresPurge
+    ? { ...applied, pendingEventPurge: true }
+    : applied;
 
   // Mark once-per-run events as seen
   const withSeen = event.once
@@ -1990,9 +1999,9 @@ export function applyEventChoice(
     : newState;
 
   // For Scribe events: record the individual attitude delta (-1/0/+1) per encounter
-  if (event.id.startsWith("scribe_")) {
+  if (isScribeScene) {
     const attitudeDelta =
-      (newState.scribeAttitude ?? 0) - (runState.scribeAttitude ?? 0);
+      (newState.scribeAttitude ?? 0) - baseState.scribeAttitude;
     return {
       ...withSeen,
       scribeChoices: { ...withSeen.scribeChoices, [event.id]: attitudeDelta },

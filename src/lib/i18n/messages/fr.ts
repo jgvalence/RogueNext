@@ -231,6 +231,8 @@ export const fr = {
     missingPrereqs: "Prerequis manquants",
     insufficientResources: "Ressources insuffisantes",
     genericError: "Une erreur est survenue.",
+    reservedByActiveRun:
+      "Réservé par l’expédition en cours : {{list}}. Ces ressources seront débitées à la fin de l’expédition.",
     loadErrorTitle: "Impossible de charger la bibliotheque",
     collectionLoadErrorTitle: "Impossible de charger la collection",
     firstVisitTutorial: {
@@ -276,6 +278,8 @@ export const fr = {
       unlockInkPower: "Debloque le pouvoir d'encre {{power}}",
       unlockPowerSlot: "Debloque le pouvoir de rang {{slot}}",
       healAfterCombat: "Recupere {{value}}% des PV max apres combat",
+      healAfterEliteOrBoss:
+        "Récupérez {{value}} % de vos PV max après une victoire contre une élite ou un boss",
       healAfterCombatFlat: "Recupere {{value}} PV apres combat",
       exhaustKeepChance:
         "{{value}}% de chance qu'une carte avec Epuisement ne soit pas epuisee (hors pouvoirs)",
@@ -354,6 +358,8 @@ export const fr = {
   },
   bestiary: {
     title: "Bestiaire des royaumes",
+    cardDossier: "Dossier : {{enemy}}",
+    cardTrophy: "Trophée : {{enemy}}",
     discoveredCount: "{{discovered}}/{{total}} entrees decouvertes",
     backToLibrary: "Retour bibliotheque",
     startRun: "Commencer une expedition",
@@ -675,21 +681,21 @@ export const fr = {
         subtitle: "La Censure agit",
         name: "Censeur",
         description:
-          "Les intentions des élites et boss sont cachées tous les 3 tours. Davantage de contrôles.",
+          "Les élites peuvent venir avec un renfort. Leurs intentions et celles des boss sont cachées tous les 3 tours. Davantage de contrôles.",
       },
       4: {
         chapter: "Chapitre V — Amnesie",
         subtitle: "Derniere chance",
         name: "Abyssal",
         description:
-          "Les règles D3 restent actives. 3 % des dégâts des attaques traversent l’armure. Événements un peu plus risqués.",
+          "Les règles D3 restent actives. Les événements sont plus risqués. 3 % des dégâts des attaques traversent l’armure. En finale, le boss a 15 % de PV en plus et les ennemis infligent 15 % de dégâts de base en plus.",
       },
       5: {
         chapter: "Chapitre VI — L'Abime",
         subtitle: "Il ne reste plus rien a perdre",
         name: "Mythique",
         description:
-          "Les règles D4 restent actives. Boss et élites commencent avec de l’armure ; les altérations des boss augmentent de 1. Plus d’élites, un peu moins de soins et 75 % de chances de relique d’élite.",
+          "Règles D4 avec les bonus de finale portés à 25 %. Boss et élites commencent avec de l’armure. Les altérations des boss augmentent de 1. Plus d’élites, un peu moins de soins et 75 % de chances de relique d’élite.",
       },
     },
   },
@@ -752,10 +758,10 @@ export const fr = {
     },
     firstMapTutorial: {
       kicker: "Tutoriel carte",
-      title: "Lire les chemins de l'etage",
+      title: "Choisis ton chemin",
       description:
-        "Les chroniques sont des evenements, le Scriptorium sert a ameliorer ton deck, et les combats d'elite offrent plus mais sont beaucoup plus dangereux.",
-      tip: "Choisis ton chemin : un événement, un marchand ou un combat d’élite. Toutes les routes sont jouables ; prépare ton deck avant de défier une élite.",
+        "Explore un événement, rends visite au marchand ou affronte une élite pour tenter de gagner une relique.",
+      tip: "Tu commenceras le prochain combat avec au moins {{ink}} points d’Encre. À toi de choisir entre un pouvoir et une carte encrée.",
       forcedChoice: "Choisis librement la prochaine salle.",
       gotIt: "Compris",
     },
@@ -787,86 +793,86 @@ export const fr = {
     heavy_strike: { name: "Coup de Pierre à Encre" },
     cleave: { name: "Déchirement de Page" },
     piercing_word: { name: "Mot perçant" },
-    poison_quill: { name: "Plume empoisonnee" },
+    poison_quill: { name: "Plume empoisonnée" },
     mythic_blow: { name: "Chapitre Légendaire" },
     swift_slash: { name: "Tranche-Tome" },
     quick_feint: { name: "Feinte Scriptée" },
     bastion_crash: { name: "Étagère Effondrée" },
-    venom_echo: { name: "Echo venimeux" },
+    venom_echo: { name: "Écho venimeux" },
     fortify: { name: "Sceau d'Archive" },
-    scholars_focus: { name: "Concentration de l'erudit" },
+    scholars_focus: { name: "Concentration de l'érudit" },
     healing_script: { name: "Script de soin" },
     ink_flow: { name: "Flux d'encre" },
     adrenaline: { name: "Ruée d'Encre" },
-    rage_of_ages: { name: "Rage des ages" },
+    rage_of_ages: { name: "Rage des âges" },
     tome_strike: { name: "Frappe du tome" },
     double_strike: { name: "Script Double" },
     curse_word: { name: "Mot maudit" },
     final_chapter: { name: "Chapitre final" },
-    vulnerability_hex: { name: "Hexe de vulnerabilite" },
+    vulnerability_hex: { name: "Maléfice de vulnérabilité" },
     meditation: { name: "Étude Silencieuse" },
     quick_recovery: { name: "Récupération de l'Index" },
-    inked_sweep: { name: "Balayage encre" },
+    inked_sweep: { name: "Balayage d'encre" },
     brace: { name: "Volumes Empilés" },
     ink_surge: { name: "Afflux d'encre" },
     exploit_weakness: { name: "Marge Exposée" },
     iron_will: { name: "Résolution du Scribe" },
-    dazed: { name: "Hebete" },
-    ink_burn: { name: "Brulure d'encre" },
-    torn_index: { name: "Index dechire" },
-    smudged_lens: { name: "Lentille maculee" },
+    dazed: { name: "Hébété" },
+    ink_burn: { name: "Brûlure d'encre" },
+    torn_index: { name: "Index déchiré" },
+    smudged_lens: { name: "Lentille maculée" },
     hexed_parchment: { name: "Parchemin maudit" },
     haunting_regret: { name: "Regret hantant" },
-    binding_curse: { name: "Malediction de lien" },
-    echo_curse: { name: "Malediction d'echo" },
-    shrouded_omen: { name: "Presage voile" },
+    binding_curse: { name: "Malédiction de lien" },
+    echo_curse: { name: "Malédiction d'écho" },
+    shrouded_omen: { name: "Présage voilé" },
     berserker_charge: { name: "Charge berserker" },
     shield_wall: { name: "Mur de boucliers" },
     rune_strike: { name: "Frappe runique" },
-    mjolnir_echo: { name: "Echo de Mjolnir" },
+    mjolnir_echo: { name: "Écho de Mjolnir" },
     saga_of_blood: { name: "Saga du sang" },
     valkyries_dive: { name: "Plongeon de la Valkyrie" },
     olympian_guard: { name: "Garde olympienne" },
     gorgons_gaze: { name: "Regard de Gorgone" },
     labyrinth: { name: "Labyrinthe" },
-    heros_challenge: { name: "Defi du heros" },
+    heros_challenge: { name: "Défi du héros" },
     olympian_cleave: { name: "Entaille olympienne" },
     anubis_strike: { name: "Frappe d'Anubis" },
     canopic_ward: { name: "Protection canopique" },
-    pharaohs_curse: { name: "Malediction du pharaon" },
-    eye_of_ra: { name: "Oeil de Ra" },
+    pharaohs_curse: { name: "Malédiction du pharaon" },
+    eye_of_ra: { name: "Œil de Râ" },
     sand_whip: { name: "Fouet de sable" },
     solar_hymn: { name: "Hymne solaire" },
     forbidden_whisper: { name: "Murmure interdit" },
     madness_spike: { name: "Pointe de folie" },
     void_shield: { name: "Bouclier du vide" },
-    starborn_omen: { name: "Presage astral" },
+    starborn_omen: { name: "Présage astral" },
     void_touch: { name: "Toucher du vide" },
     eldritch_pact: { name: "Pacte occulte" },
     obsidian_jab: { name: "Estoc d'obsidienne" },
     sun_ritual: { name: "Rituel du soleil" },
     blood_offering: { name: "Offrande de sang" },
     jaguar_pounce: { name: "Bond du jaguar" },
-    eclipse_vow: { name: "Voeu d'eclipse" },
+    eclipse_vow: { name: "Vœu d'éclipse" },
     jaguars_blood: { name: "Sang du jaguar" },
-    thorn_slash: { name: "Entaille epineuse" },
+    thorn_slash: { name: "Entaille épineuse" },
     druids_breath: { name: "Souffle du druide" },
     ancient_grove: { name: "Bosquet ancien" },
-    faerie_fire: { name: "Feu feerique" },
+    faerie_fire: { name: "Feu féerique" },
     wild_gale: { name: "Rafale sauvage" },
     frost_nail: { name: "Griffe de givre" },
     iron_samovar: { name: "Samovar de fer" },
     bear_claw: { name: "Griffe d'ours" },
     permafrost_ward: { name: "Protection de pergelisol" },
     ancestral_drum: { name: "Tambour ancestral" },
-    trickster_snare: { name: "Piege du filou" },
-    griot_legacy: { name: "Heritage du griot" },
+    trickster_snare: { name: "Piège du filou" },
+    griot_legacy: { name: "Héritage du griot" },
     spirit_drum: { name: "Tambour spirituel" },
     anansis_web: { name: "Toile d'Anansi" },
-    annotated_thesis: { name: "These annotee" },
+    annotated_thesis: { name: "Thèse annotée" },
     forbidden_appendix: { name: "Annexe interdite" },
-    index_of_echoes: { name: "Index des echos" },
-    redacted_blast: { name: "Explosion censuree" },
+    index_of_echoes: { name: "Index des échos" },
+    redacted_blast: { name: "Explosion censurée" },
     curator_pact: { name: "Pacte du conservateur" },
     // VIKING — Scribe
     iron_verse: { name: "Vers de Fer" },
@@ -881,7 +887,7 @@ export const fr = {
     rune_curse: { name: "Malédiction Runique" },
     saga_archive: { name: "Archive des Sagas" },
     norn_prophecy: { name: "Prophétie des Nornes" },
-    ancient_ward: { name: "Ward Ancestral" },
+    ancient_ward: { name: "Protection Ancestrale" },
     saga_keeper: { name: "Gardienne des Sagas" },
     valhalla_codex: { name: "Codex du Valhalla" },
     // GREEK — Scribe
@@ -1002,7 +1008,11 @@ export const fr = {
     ancestor_archive: { name: "Archives Ancestrales" },
     cosmic_spider: { name: "Codex d'Anansi" },
     strike: { name: "Frappe" },
-    defend: { name: "Defense" },
+    defend: { name: "Défense" },
+    recursive_scratch: { name: "Griffure Récursive" },
+    eagle_knight_sun_dive: { name: "Plongeon Solaire" },
+    eagle_knight_solar_ascent: { name: "Ascension Solaire" },
+    eagle_knight_solar_verdict: { name: "Verdict Solaire" },
   },
   relics: {
     ancient_quill: {
@@ -1334,6 +1344,10 @@ export const fr = {
         "Inflige {{value}} degats par statut/malediction dans votre defausse",
       damagePerExhaustedCard:
         "Inflige {{value}} degats par carte dans votre pile d'epuisement",
+      playerDrawBonus:
+        "+{{value}} par carte piochée via tes cartes ou pouvoirs ce tour, jusqu’à {{limit}} cartes",
+      archiveBonus:
+        "+{{value}} si tu as archivé une carte ou récupéré une carte des archives ou de la défausse ce tour",
       damagePerDrawnThisTurn:
         "Inflige {{value}} degats par carte piochee ce tour",
       damagePerDotStacks:
@@ -1366,7 +1380,7 @@ export const fr = {
       applyBuff: "Gagne {{value}} {{buff}}",
       nextCardDoubleDamage: "La prochaine attaque inflige le double de degats",
       rhythmReward:
-        "En alternant Attaque et Compétence : gagne {{value}} Encre ; tous les 3 temps, pioche 1 carte et gagne 1 Énergie",
+        "Alterne Attaque et Compétence pour gagner {{value}} Encre et avancer le Refrain, sinon il repart à zéro. Au 3e temps, pioche 1 carte et gagne 1 Énergie",
       takeEnergyDebt:
         "Emprunte {{value}} Énergie maintenant ; rembourse-la au début des prochains tours",
       copyLastCardToHand: "Ajoute en main une copie de la derniere carte jouee",
@@ -1493,6 +1507,15 @@ export const fr = {
     noRewardChoices: "Aucune recompense disponible.",
     chooseCardToAdd: "Choisissez une carte a ajouter a votre deck:",
     pickThisCard: "Choisir cette carte",
+    compact: {
+      listLabel: "Cartes proposées",
+      cost: "{{energy}} Énergie",
+      costWithInk: "{{energy}} Énergie et {{ink}} Encre",
+      inked: "Version encrée : {{cost}} Encre",
+      noInk: "Pas de version encrée",
+      optionLabel:
+        "{{name}}, {{cost}}. {{effect}}. {{ink}}. Ouvrir le détail pour choisir.",
+    },
     continue: "Continuer",
     skip: "Passer",
     reroll: "Relancer",
@@ -1757,7 +1780,41 @@ export const fr = {
     cardsCount_one: "{{count}} carte",
     cardsCount_other: "{{count}} cartes",
   },
+  finalBoss: {
+    hidden: "Intention masquée",
+    upcoming: "Tour 2 · {{move}}",
+    ATTACK: "Termine par une Attaque ou garde 1 Énergie.",
+    SKILL: "Termine par une Compétence ou garde 1 Énergie.",
+    INK: "Dépense 2 Encre ({{spent}}/2) ou garde 1 Énergie.",
+    safe: "Si tu finis maintenant, tu évites les +{{strength}} Force du boss.",
+    danger:
+      "Si tu finis maintenant, le boss gagne +{{strength}} Force pour ce combat.",
+    prevented: "Bonus de Force évité.",
+    applied: "Le boss a gagné +{{strength}} Force pour ce combat.",
+    guard:
+      "Au tour 2, le boss gagne 1 Blocage par PV manquant ({{counterGuard}}/{{guardLimit}}).",
+    counter:
+      "Riposte · +{{counterDamage}} dégâts de base. Réduis le Blocage du boss pour affaiblir son coup.",
+    broken: "Riposte neutralisée. Le coup reste prévu.",
+  },
   inkGauge: {
+    firstInkedCard:
+      "Première carte encrée · Tous les ennemis deviennent Faibles ce tour.",
+    groupBlock: "+{{block}} Blocage.",
+    marginTabsBlock: "Onglets · {{block}} Armure en fin de tour",
+    marginTabsHand: "Gardez 3 cartes en main.",
+    marginTabsPlay:
+      "Jouez une carte qui pioche ou archive sans donner d’Armure.",
+    marginTabsReady: "Minimum de {{min}} activé.",
+    firstBeat:
+      "1er temps · Poison seul jusqu’à −{{poison}} dégâts par coup, avec Saignement jusqu’à −{{max}}.",
+    beatActive:
+      "Ce tour · −1 dégât par charge de Poison ({{poison}} max.) ou de Saignement (max. {{max}} par coup).",
+    refrain: "Refrain {{beat}}/{{total}}",
+    nextRhythmAttack: "Attaque Rythme ou pouvoir",
+    nextRhythmSkill: "Compétence Rythme ou pouvoir",
+    startRhythm: "Alterner les cartes ou jouer un pouvoir",
+    refrainPower: "Au 3e temps, le pouvoir rend 1 Encre et pioche 1 carte.",
     capacityRequired:
       "Capacité requise : {{cost}} Encre. Cherchez une relique qui augmente la capacité.",
     hpAfterPayment:
@@ -1794,15 +1851,15 @@ export const fr = {
       // Griot
       VENIN: {
         label: "Venin",
-        desc: "Applique 4 Poison a tous les ennemis et avance le Refrain",
+        desc: "Applique 4 Poison à tous les ennemis et avance le Refrain.",
       },
       SAIGNEMENT: {
         label: "Saignement",
-        desc: "Applique 3 Saignement a une cible et avance le Refrain",
+        desc: "Applique 3 Saignement à une cible et avance le Refrain.",
       },
       GRISGRIS: {
         label: "Gris-Gris",
-        desc: "Inflige Poison + Saignement de la cible en degats et avance le Refrain. Chaque 3e pouvoir rend 1 Encre et pioche 1",
+        desc: "Inflige autant de dégâts que le cumul de Poison et de Saignement de la cible et avance le Refrain.",
       },
       // Fou
       DOUBLE_MISE: {
@@ -1832,7 +1889,7 @@ export const fr = {
     scribe: {
       name: "Le Scribe",
       description:
-        "Maître de l'encre et du verbe. Améliore ses cartes et frappe avec l'éclat de l'encre.",
+        "Améliore ses cartes. Sa première carte encrée de chaque combat rend les ennemis Faibles ce tour et donne 8 Blocage par ennemi vivant au-delà du deuxième.",
     },
     bibliothecaire: {
       name: "La Bibliothécaire",
@@ -1842,7 +1899,7 @@ export const fr = {
     griot: {
       name: "Le Griot",
       description:
-        "Porteur de mémoire et de malédictions. Empoisonne, saigne et déclenche ses sorts accumulés.",
+        "Au premier temps du Refrain, chaque charge de Poison ou de Saignement retire 1 dégât de base par coup ce tour. Le Poison compte pour 2 au maximum, le total est limité à 3. Une fois par combat.",
     },
     fou: {
       name: "Le Fou",
@@ -1852,10 +1909,19 @@ export const fr = {
   },
   combat: {
     feedback: {
-      hit: "Coup", poison: "Poison appliqué", poisonTick: "Poison",
-      bleed: "Saignement appliqué", bleedTick: "Saignement", armor: "Armure",
-      heal: "Soin", draw: "Pioche", upgrade: "Amélioration", buff: "Renfort",
-      debuff: "Affaiblissement", skill: "Compétence", ink: "Encre",
+      hit: "Coup",
+      poison: "Poison appliqué",
+      poisonTick: "Poison",
+      bleed: "Saignement appliqué",
+      bleedTick: "Saignement",
+      armor: "Armure",
+      heal: "Soin",
+      draw: "Pioche",
+      upgrade: "Amélioration",
+      buff: "Renfort",
+      debuff: "Affaiblissement",
+      skill: "Compétence",
+      ink: "Encre",
       absorbed: "{{count}} absorbé(s)",
     },
 
@@ -1992,6 +2058,7 @@ export const fr = {
     calculated: "Calcule : {{from}} -> {{to}} ({{modifiers}})",
     incoming: "Degats entrants",
     intentHidden: "Intention cachee",
+    deferredStrike: "Puis attaque",
     freeze: "Gele",
     nextDrawDiscard: "Prochaine pioche en defausse",
     lockInk: "Bloque encre {{power}}",
@@ -2728,7 +2795,7 @@ export const fr = {
       choices: [
         {
           label: "Payer ses services (30 or)",
-          description: "Perdez 30 or, gagnez 20 PV max.",
+          description: "Perdez 30 or, gagnez 8 PV max.",
           outcomeText:
             "Il trace des runes dans votre paume. Elles brulent, puis disparaissent. Vous vous sentez plus solide — plus difficile a effacer.",
         },
@@ -2749,13 +2816,13 @@ export const fr = {
       choices: [
         {
           label: "Absorber l'essence",
-          description: "Gagnez 20 PV max.",
+          description: "Gagnez 8 PV max.",
           outcomeText:
             "L'energie ancienne vous enveloppe. Quelque chose de vieux s'installe en vous — bienveillant, pour l'instant.",
         },
         {
           label: "Prendre le risque",
-          description: "Gagnez 30 PV max, perdez 15 PV.",
+          description: "Gagnez 18 PV max, perdez 15 PV.",
           outcomeText:
             "L'essence vous traverse comme un courant. Elle prend plus qu'elle ne donne dans l'immediat — mais les cicatrices virent au violet, signe d'une transformation profonde.",
         },
@@ -2887,7 +2954,7 @@ export const fr = {
       choices: [
         {
           label: "Tendre la main en retour",
-          description: "Gagnez 20 PV max. Perdez 15 PV.",
+          description: "Gagnez 12 PV max. Perdez 15 PV.",
           outcomeText:
             "Vos doigts traversent le metal froid. La silhouette prend quelque chose de vous — de la vitalite brute — et en echange, grave de nouvelles lignes sur votre corps. Vous sortez avec plus de capacite et moins de certitudes.",
         },
@@ -2914,7 +2981,7 @@ export const fr = {
       choices: [
         {
           label: "S'asseoir et ecouter",
-          description: "Gagnez 35 PV max.",
+          description: "Gagnez 14 PV max.",
           outcomeText:
             "Elle parle pendant ce qui semble des heures — en symboles, en images, dans des langues oubliees. Vous ne comprenez pas tout. Mais quand vous vous levez, votre corps est plus capable de tenir debout.",
         },
@@ -2940,7 +3007,7 @@ export const fr = {
       choices: [
         {
           label: "Plonger les mains dans le feu",
-          description: "Gagnez 40 PV max. Perdez 20 PV.",
+          description: "Gagnez 24 PV max. Perdez 20 PV.",
           outcomeText:
             "Le froid vous arrache un cri. Mais vos mains ressortent marquees de runes lumineuses qui s'effacent en quelques secondes. Ce que le feu a pris, il l'a rendu centuple sous une autre forme.",
         },
@@ -2966,7 +3033,7 @@ export const fr = {
       choices: [
         {
           label: "Ecrire ta force",
-          description: "Gagnez 20 PV max.",
+          description: "Gagnez 8 PV max.",
           outcomeText:
             "Vous saisissez une plume qui n'etait pas la un instant plus tot. Les mots sortent d'eux-memes. La page les absorbe. Quand vous relevez les yeux, vous vous sentez plus solide — comme si vous veniez de vous reecrire un peu mieux.",
         },
@@ -3014,13 +3081,13 @@ export const fr = {
       choices: [
         {
           label: "Ecouter la prophetie",
-          description: "Gagnez 30 PV max.",
+          description: "Gagnez 12 PV max.",
           outcomeText:
             "Ses mots s'impriment en vous comme une encre indelebile. Vous ne comprenez pas tout — mais quelque chose en vous s'est prepare pour ce qui vient. Votre enveloppe s'en souvient, meme si votre esprit l'oublie.",
         },
         {
           label: "Offrir un tribut (30 or)",
-          description: "Perdez 30 or, gagnez 45 PV max.",
+          description: "Perdez 30 or, gagnez 18 PV max.",
           outcomeText:
             "Elle accepte l'offrande sans la regarder. En echange, elle pose un doigt froid sur votre sternum — et une vie supplementaire s'inscrit en vous, comme une revision dans les marges d'un manuscrit deja termine.",
         },
@@ -3035,13 +3102,13 @@ export const fr = {
       choices: [
         {
           label: "Prendre un peu de fil",
-          description: "Gagnez 20 PV max.",
+          description: "Gagnez 8 PV max.",
           outcomeText:
             "Le fil vous guide le long d'un chemin que vous n'auriez pas trouve seul. Il vous mene jusqu'a une salle baignee de lumiere, puis disparait. Vous avez trouve ce qu'il fallait trouver.",
         },
         {
           label: "Derouler la bobine entiere",
-          description: "Gagnez 40 PV max. Perdez 15 PV.",
+          description: "Gagnez 24 PV max. Perdez 15 PV.",
           outcomeText:
             "Le fil se tend, trop. Il vous traverse, reecrit quelques chapitres, en arrache d'autres. Ce que vous gagnez en endurance, vous le payez en chair. Le labyrinthe prend toujours son peage.",
         },
@@ -3069,7 +3136,7 @@ export const fr = {
         },
         {
           label: "La contempler avant de la prendre",
-          description: "Gagnez 35 PV max.",
+          description: "Gagnez 14 PV max.",
           outcomeText:
             "Vous observez sa lumiere jusqu'a ce qu'elle s'imprime derriere vos paupieres. Quand vous la prenez enfin, quelque chose de plus profond a deja change en vous — non pas la chair, mais le texte qui vous definit.",
         },
@@ -3090,13 +3157,13 @@ export const fr = {
       choices: [
         {
           label: "Accepter le fragment d'immortalite",
-          description: "Gagnez 50 PV max. Perdez 25 PV.",
+          description: "Gagnez 30 PV max. Perdez 25 PV.",
           outcomeText:
             "L'aiguille vous pique. La douleur est breve, intense — puis vient quelque chose d'autre, plus ancien que la douleur. Votre corps apprend une nouvelle definition de lui-meme. Plus de capacite. Moins d'integrite immediate. C'est exactement ce que Kostchei avait promis.",
         },
         {
           label: "Marchander les termes",
-          description: "Gagnez 25 PV max et 25 or.",
+          description: "Gagnez 10 PV max et 25 or.",
           outcomeText:
             "Il rit — le son d'une bibliotheque qui brule a l'envers. Mais il accepte. Un fragment plus petit, un prix plus petit. Quelque chose de precieux tombe de la boite en os comme par inadvertance.",
         },
@@ -3118,13 +3185,13 @@ export const fr = {
       choices: [
         {
           label: "Offrir un oeil",
-          description: "Gagnez 45 PV max. Perdez 20 PV.",
+          description: "Gagnez 27 PV max. Perdez 20 PV.",
           outcomeText:
             "Le corbeau s'approche. Ce qui suit n'est pas de la douleur — c'est une reecriture. Odin vous voit de l'interieur, et ce qu'il voit le satisfait assez pour laisser quelque chose en echange. Vous repartez avec moins d'integrite et beaucoup plus de profondeur.",
         },
         {
           label: "Offrir de l'or a la place",
-          description: "Perdez 30 or, gagnez 30 PV max.",
+          description: "Perdez 30 or, gagnez 12 PV max.",
           outcomeText:
             "Le corbeau cligne de ses yeux blancs. Odin accepte l'or — les dieux ont toujours besoin d'or, meme ceux qui pretendent le contraire. Un echange satisfaisant pour les deux parties.",
         },
@@ -3145,7 +3212,7 @@ export const fr = {
       choices: [
         {
           label: "Defendre votre valeur en mots",
-          description: "Gagnez 25 PV max.",
+          description: "Gagnez 10 PV max.",
           outcomeText:
             "Vous parlez. Elle ecoute avec une attention absolue. Quand vous avez fini, elle note quelque chose et referme son livre. « Suffisant, dit-elle. Pour l'instant. » C'est un compliment, dans sa bouche.",
         },
@@ -3172,13 +3239,13 @@ export const fr = {
       choices: [
         {
           label: "Presenter votre deck a la balance",
-          description: "Gagnez 25 PV max.",
+          description: "Gagnez 10 PV max.",
           outcomeText:
             "La balance oscille, hesite, puis penche du cote de la plume. « Pas parfait, dit Anubis. Mais suffisant pour continuer. » Il ajoute quelque chose dans vos reserves vitales avant de vous congedier d'un geste.",
         },
         {
           label: "Offrir une carte a la balance",
-          description: "Perdez 10 PV. Retirez 1 carte. Gagnez 45 PV max.",
+          description: "Perdez 10 PV. Retirez 1 carte. Gagnez 27 PV max.",
           outcomeText:
             "La balance se stabilise dans l'equilibre parfait. Anubis incline la tete avec une satisfaction rare. Ce que vous avez donne etait ce qui alourdissait votre coeur.",
         },
@@ -3199,7 +3266,7 @@ export const fr = {
       choices: [
         {
           label: "Copier un parchemin legitimement",
-          description: "Gagnez 25 PV max et 20 or.",
+          description: "Gagnez 10 PV max et 20 or.",
           outcomeText:
             "Thoth acquiesce sans lever les yeux. Vous copiez ce qui est permis. Sa connaissance s'imprime en vous comme de l'encre bien seche — permanente, legitime, a vous.",
         },
@@ -3212,7 +3279,7 @@ export const fr = {
         },
         {
           label: "Lire par-dessus son epaule",
-          description: "Gagnez 20 PV max.",
+          description: "Gagnez 8 PV max.",
           outcomeText:
             "Il vous laisse regarder. Il note meme votre presence dans son livre. Un lecteur silencieux qui n'interrompt pas merite toujours quelque chose.",
         },
@@ -3233,7 +3300,7 @@ export const fr = {
         },
         {
           label: "Repondre : la Memoire",
-          description: "Gagnez 25 PV max.",
+          description: "Gagnez 10 PV max.",
           outcomeText:
             "« La memoire survit a tout, dit-elle. Meme a la censure. Oui. » Elle pose une patte sur votre epaule une fraction de seconde — juste assez pour que quelque chose de sa propre permanence deteigne sur vous.",
         },
@@ -3262,7 +3329,7 @@ export const fr = {
         },
         {
           label: "Lire avec les paupieres mi-closes",
-          description: "Gagnez 25 PV max.",
+          description: "Gagnez 10 PV max.",
           outcomeText:
             "Un apercu. Suffisamment pour que quelque chose change en vous. Pas assez pour que vous sachiez precisement quoi. Le Bibliothecaire note dans son registre sans visage : « lecture partielle ».",
         },
@@ -3283,7 +3350,7 @@ export const fr = {
       choices: [
         {
           label: "Resonner avec l'echo",
-          description: "Gagnez 30 PV max.",
+          description: "Gagnez 12 PV max.",
           outcomeText:
             "Vous laissez le son passer par vous. Quelque chose d'aussi vieux que la premiere lettre jamais ecrite s'installe dans vos os. Votre capacite s'accroit. Le son repart satisfait d'avoir trouve un recipient assez profond.",
         },
@@ -3310,13 +3377,13 @@ export const fr = {
       choices: [
         {
           label: "Entrer dans la porte",
-          description: "Gagnez 50 PV max. Ajoutez 2 Parchemins Maudits.",
+          description: "Gagnez 20 PV max. Ajoutez 2 Parchemins Maudits.",
           outcomeText:
             "Ce que vous voyez de l'autre cote ne se traduit pas. Mais votre corps traduit l'experience en capacite. Le prix : deux fragments de cette vision se coincent dans votre deck, refusant de partir.",
         },
         {
           label: "Regarder depuis le seuil",
-          description: "Gagnez 25 PV max.",
+          description: "Gagnez 10 PV max.",
           outcomeText:
             "Un apercu depuis l'embrasure — assez pour agrandir ce que vous pouvez contenir, pas assez pour perdre le fil de ce que vous etes. La porte se ferme d'elle-meme quand vous reculez.",
         },
@@ -3338,13 +3405,13 @@ export const fr = {
       choices: [
         {
           label: "Accepter la benediction",
-          description: "Gagnez 30 PV max.",
+          description: "Gagnez 12 PV max.",
           outcomeText:
             "Il trace un glyphe sur votre front avec la pointe de sa langue. Ca ne brule pas — ca grave. Quelque chose de nouveau est inscrit dans votre existence. Quetzalcoatl repart en silence, satisfait d'avoir transmis quelque chose d'ancien.",
         },
         {
           label: "Offrir votre sang pour plus de puissance",
-          description: "Gagnez 45 PV max. Perdez 15 PV.",
+          description: "Gagnez 27 PV max. Perdez 15 PV.",
           outcomeText:
             "Vous posez une paume ouverte devant lui. Il trace le glyphe dans votre sang. C'est plus profond que la chair — une inscription dans quelque chose de plus fondamental. Le prix est visible. L'echange est juste.",
         },
@@ -3366,13 +3433,13 @@ export const fr = {
         {
           label: "Sacrifier une carte a l'autel",
           description:
-            "Perdez 10 PV. Retirez 1 carte. Gagnez 20 PV max et 40 or.",
+            "Perdez 10 PV. Retirez 1 carte. Gagnez 12 PV max et 40 or.",
           outcomeText:
             "Le couteau d'obsidienne coupe proprement. La carte brule sur l'autel en une flamme bleue. La Pretresse note le sacrifice dans son codex, satisfaite. Ce que vous perdez etait ce qui vous alourdissait.",
         },
         {
           label: "Offrir de l'or a la place",
-          description: "Perdez 30 or, gagnez 25 PV max.",
+          description: "Perdez 30 or, gagnez 10 PV max.",
           outcomeText:
             "Elle accepte l'or avec une legere deception. L'or n'est pas le sacrifice prefere de l'autel. Mais c'est une offrande acceptable. Elle ecrit votre nom dans le codex — a l'encre ordinaire.",
         },
@@ -3399,7 +3466,7 @@ export const fr = {
         },
         {
           label: "Lui confier un de vos secrets",
-          description: "Gagnez 35 PV max.",
+          description: "Gagnez 14 PV max.",
           outcomeText:
             "Il penche la tete et ecoute. Ce qu'il fait de votre secret, vous ne savez pas. Mais en echange, il vous confie quelque chose — non pas en mots, mais en capacite. Votre enveloppe peut contenir davantage.",
         },
@@ -3421,13 +3488,13 @@ export const fr = {
       choices: [
         {
           label: "Recevoir la formule par recitation",
-          description: "Gagnez 25 PV max.",
+          description: "Gagnez 10 PV max.",
           outcomeText:
             "Il parle pendant plusieurs minutes, les memes mots en boucle jusqu'a ce qu'ils s'impriment. Vous ne comprenez pas tout — mais quelque chose en vous change comme une page qui se tourne. La formule travaille sans que vous la compreniez.",
         },
         {
           label: "La transcrire en echange de 20 or",
-          description: "Perdez 20 or, gagnez 40 PV max.",
+          description: "Perdez 20 or, gagnez 16 PV max.",
           outcomeText:
             "Il grimace legerement en voyant la plume. « Les druides n'ecrivent pas. Mais toi, tu peux. » Vous transcrivez la formule. L'or paye sa generosite. Ce que vous avez note est plus ancre, plus profond — parce qu'ecrit et entendu a la fois.",
         },
@@ -3448,13 +3515,13 @@ export const fr = {
       choices: [
         {
           label: "Plonger la main dans l'encre",
-          description: "Gagnez 30 PV max. Perdez 15 PV.",
+          description: "Gagnez 18 PV max. Perdez 15 PV.",
           outcomeText:
             "L'encre est froide et epaisse, comme plonger la main dans la nuit. La Dame vous laisse prendre le livre — puis prend quelque chose en echange, sans violence. Vous repartez avec plus de capacite et une blessure que vous ne pouvez pas localiser.",
         },
         {
           label: "Lui offrir 30 or",
-          description: "Perdez 30 or, gagnez 25 PV max.",
+          description: "Perdez 30 or, gagnez 10 PV max.",
           outcomeText:
             "La main disparait un instant, reapparait avec le livre tendu. L'or disparait sous la surface sans faire de bruit. Ce que vous avez paye, vous ne l'aurez pas en retour. Ce que vous avez recu, vous y tenez.",
         },
@@ -3475,7 +3542,7 @@ export const fr = {
       choices: [
         {
           label: "Regarder votre propre fin",
-          description: "Gagnez 50 PV max. Perdez 20 PV.",
+          description: "Gagnez 30 PV max. Perdez 20 PV.",
           outcomeText:
             "Ce que vous voyez n'est pas traduisible. Mais votre corps reagit a la vision comme a une alarme — en se fortifiant, en s'epaississant, en apprenant a durer plus longtemps. La douleur du present vaut le futur qu'elle repousse.",
         },
@@ -3503,7 +3570,7 @@ export const fr = {
       choices: [
         {
           label: "Lui raconter votre voyage",
-          description: "Gagnez 30 PV max.",
+          description: "Gagnez 12 PV max.",
           outcomeText:
             "Il ecoute avec tous ses yeux. Quand vous avez fini, il sourit. « Une bonne histoire. Pas la meilleure que j'ai entendue. Mais honnete. » Il tisse quelque chose dans votre existence avant de remonter a son plafond.",
         },
@@ -3549,105 +3616,114 @@ export const fr = {
       ],
     },
     scribe_1_first_meeting: {
-      title: "Le Scribe Efface",
+      title: "Le Scribe Effacé",
       flavorText:
-        "Entre deux rayons, presque invisible. Pas un fantome — quelque chose entre un homme et une annotation dans les marges. Il ecrit dans l'air, mais sa plume ne laisse aucune trace.",
-      description: "Il ne semble pas vous voir. Ou ne veut pas etre vu.",
+        "Entre deux rayons, presque invisible. Pas un fantôme — quelque chose entre un homme et une annotation dans les marges. Il écrit dans l'air, mais sa plume ne laisse aucune trace.",
+      description: "Il ne semble pas vous voir. Ou ne veut pas être vu.",
       choices: [
         {
           label: "L'observer en silence",
           description: "Le regarder sans intervenir.",
           outcomeText:
-            "Il continue d'ecrire dans le vide. Vous repartez avec la certitude d'avoir manque quelque chose, sans savoir quoi.",
+            "Il continue d'écrire dans le vide. Vous repartez avec la certitude d'avoir manqué quelque chose, sans savoir quoi.",
         },
         {
           label: "Lui adresser la parole",
           description: "Tenter le contact.",
           outcomeText:
-            "Il sursaute. Ouvre la bouche. La referme. L'ouvre encore. « Il y avait un mot, dit-il finalement. Je ne retrouve plus lequel. » Vous ne savez pas quoi repondre a ca.",
+            "Il sursaute. Ouvre la bouche. La referme. L'ouvre encore. « Il y avait un mot, dit-il finalement. Je ne retrouve plus lequel. » Vous ne savez pas quoi répondre à ça.",
         },
         {
           label: "L'ignorer et passer",
           description: "Ce n'est pas votre affaire.",
           outcomeText:
-            "Il disparait de votre champ de vision avant meme que vous ayez tourne le dos. Rien ne s'est passe. Et pourtant.",
+            "Il disparaît de votre champ de vision avant même que vous ayez tourné le dos. Rien ne s'est passé. Et pourtant.",
         },
       ],
     },
     scribe_2_lost_words: {
       title: "Les Pages Dechirées",
       flavorText:
-        "Il est assis par terre, entoure de pages qu'il a lui-meme arrachees, essayant de les reassembler. Il ne leve pas les yeux quand vous approchez.",
+        "Il est assis par terre, entouré de pages qu'il a lui-même arrachées, essayant de les réassembler. Il ne lève pas les yeux quand vous approchez.",
       description:
-        "Les fragments ne correspondent a rien. Il cherche quelque chose qu'il a perdu lui-meme.",
+        "Les fragments ne correspondent à rien. Il cherche quelque chose qu'il a perdu lui-même.",
+      // Remplace la description quand la réponse à la première rencontre est connue.
+      recall: {
+        compassionate:
+          "Il lève les yeux vers vous. « Toi, tu m'as parlé. De ça au moins, je me souviens. » Les fragments ne correspondent à rien, mais il vous fait une place parmi les pages.",
+        neutral:
+          "Il lève brièvement les yeux. « Tu regardais, la dernière fois. Tu regardes encore. » Les fragments ne correspondent à rien. Il cherche quelque chose qu'il a perdu lui-même.",
+        hostile:
+          "En vous voyant, il ramène les pages contre lui. « Tu as continué ton chemin, la dernière fois. » Les fragments ne correspondent à rien, et il ne compte pas vous les montrer.",
+      },
       choices: [
         {
-          label: "L'aider a rassembler les pages",
+          label: "L'aider à rassembler les pages",
           description: "Tendre la main.",
           outcomeText:
-            "Il vous laisse faire sans protester. Les pages ne s'assemblent pas — les fragments ne correspondent a rien. Mais il vous regarde faire avec quelque chose qui ressemble a de la gratitude.",
+            "Il vous laisse faire sans protester. Les pages ne s'assemblent pas — les fragments ne correspondent à rien. Mais il vous regarde faire avec quelque chose qui ressemble à de la gratitude.",
         },
         {
           label: "Regarder sans intervenir",
           description: "Observer de loin.",
           outcomeText:
-            "Les pages sont couvertes d'une ecriture qui ressemble vaguement a la votre. Vous decidez que c'est une coincidence.",
+            "Les pages sont couvertes d'une écriture qui ressemble vaguement à la vôtre. Vous décidez que c'est une coïncidence.",
         },
         {
           label: "Lui dire que c'est inutile",
-          description: "Etre direct.",
+          description: "Être direct.",
           outcomeText:
-            "Il s'arrete. Vous regarde. « Tu as peut-etre raison, dit-il. Mais je dois essayer quand meme. » Il reprend. Vous partez.",
+            "Il s'arrête. Vous regarde. « Tu as peut-être raison, dit-il. Mais je dois essayer quand même. » Il reprend. Vous partez.",
         },
       ],
     },
     scribe_3_familiar_face: {
       title: "Le Visage Connu",
       flavorText:
-        "Il vous arrete dans un couloir, et cette fois c'est lui qui prend l'initiative. « Je te connais, dit-il. Pas de cette expedition. De l'autre. Ou peut-etre... de la prochaine. »",
+        "Il vous arrête dans un couloir, et cette fois c'est lui qui prend l'initiative. « Je te connais, dit-il. Pas de cette expédition. De l'autre. Ou peut-être... de la prochaine. »",
       description:
-        "Il parle de vous comme d'un personnage recurrent. Il n'a pas tort.",
+        "Il parle de vous comme d'un personnage récurrent. Il n'a pas tort.",
       choices: [
         {
           label: "Jouer le jeu",
-          description: "Hocher la tete.",
+          description: "Hocher la tête.",
           outcomeText:
-            "Votre acquiescement le detend. « Je savais. Les bons Archivistes reviennent toujours. » Il dit 'bons' d'une facon etrange, comme si le mot avait un prix.",
+            "Votre acquiescement le détend. « Je savais. Les bons Archivistes reviennent toujours. » Il dit 'bons' d'une façon étrange, comme si le mot avait un prix.",
         },
         {
-          label: "Le corriger : vous ne vous etes jamais vus",
-          description: "Etre honnete.",
+          label: "Le corriger : vous ne vous êtes jamais vus",
+          description: "Être honnête.",
           outcomeText:
-            "Il reflechit. « Non, dit-il. Peut-etre que tu as raison. Peut-etre que c'etait quelqu'un d'autre. » Il hoche la tete comme si c'etait une reponse satisfaisante. Ce n'en est pas une.",
+            "Il réfléchit. « Non, dit-il. Peut-être que tu as raison. Peut-être que c'était quelqu'un d'autre. » Il hoche la tête comme si c'était une réponse satisfaisante. Ce n'en est pas une.",
         },
         {
-          label: "Partir sans repondre",
-          description: "Ne pas s'arreter.",
+          label: "Partir sans répondre",
+          description: "Ne pas s'arrêter.",
           outcomeText:
             "Il ne dit rien. Vous sentez son regard dans votre dos pendant tout le couloir suivant.",
         },
       ],
     },
     scribe_4_torn_pages: {
-      title: "L'Encre Effacee",
+      title: "L'Encre Effacée",
       flavorText:
-        "Il vous montre une page. De pres, on distingue les traces — quelque chose etait la. Pas une tache : une ecriture deliberement effacee. Quelqu'un a pris le temps de tout retirer.",
-      description: "Ces pages ont ete censurees. Pas par accident.",
+        "Il vous montre une page. De près, on distingue les traces — quelque chose était là. Pas une tache : une écriture délibérément effacée. Quelqu'un a pris le temps de tout retirer.",
+      description: "Ces pages ont été censurées. Pas par accident.",
       choices: [
         {
           label: "Essayer de lire les traces",
-          description: "Regarder de plus pres.",
+          description: "Regarder de plus près.",
           outcomeText:
-            "Avec assez de lumiere et d'attention, quelques mots ressortent. Des noms. Des lieux. Et un titre qui revient plusieurs fois : Archiviste Principal. Vous relevez les yeux. Il attend.",
+            "Avec assez de lumière et d'attention, quelques mots ressortent. Des noms. Des lieux. Et un titre qui revient plusieurs fois : Archiviste Principal. Vous relevez les yeux. Il attend.",
         },
         {
-          label: "Lui demander qui a fait ca",
+          label: "Lui demander qui a fait ça",
           description: "Poser la question.",
           outcomeText:
-            "« Quelqu'un qui croyait que certaines histoires etaient trop dangereuses. » Il replie la page soigneusement. « Quelqu'un qui se croyait raisonnable. »",
+            "« Quelqu'un qui croyait que certaines histoires étaient trop dangereuses. » Il replie la page soigneusement. « Quelqu'un qui se croyait raisonnable. »",
         },
         {
-          label: "Detourner le regard",
+          label: "Détourner le regard",
           description: "Ne pas regarder.",
           outcomeText:
             "Il replie la page sans un mot. Il ne vous en voudra pas. Il ne s'y attend pas.",
@@ -3655,133 +3731,133 @@ export const fr = {
       ],
     },
     scribe_5_the_name: {
-      title: "Le Prenom Perdu",
+      title: "Le Prénom Perdu",
       flavorText:
         "Il vous aborde en murmurant quelque chose. Une syllabe. Puis deux. Il essaie de reconstituer quelque chose d'essentiel qu'il a perdu avant de savoir qu'il l'avait.",
       description:
         "Il cherche son nom. Ce qui reste d'un homme quand le nom s'en va.",
       choices: [
         {
-          label: "L'encourager a chercher",
+          label: "L'encourager à chercher",
           description: "Rester avec lui.",
           outcomeText:
-            "Vous attendez. Il essaie. « E... » Il s'arrete. « Il me semble que ca commencait par un E. Ou peut-etre que c'est quelqu'un d'autre. » Il sourit, defait. Vous restez la jusqu'a ce qu'il renonce.",
+            "Vous attendez. Il essaie. « E... » Il s'arrête. « Il me semble que ça commençait par un E. Ou peut-être que c'est quelqu'un d'autre. » Il sourit, défait. Vous restez là jusqu'à ce qu'il renonce.",
         },
         {
           label: "Attendre en silence",
           description: "Laisser le silence faire son travail.",
           outcomeText:
-            "Le silence entre vous deux est confortable. Il finit par renoncer pour ce soir — si ce lieu a des soirs. « Merci d'etre reste », dit-il sans explication.",
+            "Le silence entre vous deux est confortable. Il finit par renoncer pour ce soir — si ce lieu a des soirs. « Merci d'être resté », dit-il sans explication.",
         },
         {
-          label: "Lui dire que ca n'a plus d'importance",
+          label: "Lui dire que ça n'a plus d'importance",
           description: "Clore le sujet.",
           outcomeText:
-            "Il vous regarde longuement. « C'est vrai, finit-il par dire. Et c'est peut-etre le probleme. » Il part avant vous.",
+            "Il vous regarde longuement. « C'est vrai, finit-il par dire. Et c'est peut-être le problème. » Il part avant vous.",
         },
       ],
     },
     scribe_6_the_warning: {
       title: "Ce qui Vous Attend",
       flavorText:
-        "Il vous intercepte avec une urgence inhabituelle. Son visage est plus net que d'habitude, plus present. « Je me souviens de quelque chose, dit-il. Je dois te le dire avant que ca parte. »",
+        "Il vous intercepte avec une urgence inhabituelle. Son visage est plus net que d'habitude, plus présent. « Je me souviens de quelque chose, dit-il. Je dois te le dire avant que ça parte. »",
       description:
-        "Il a quelque chose de precis a transmettre. Une derniere fois.",
+        "Il a quelque chose de précis à transmettre. Une dernière fois.",
       choices: [
         {
-          label: "Ecouter attentivement",
+          label: "Écouter attentivement",
           description: "Lui donner toute votre attention.",
           outcomeText:
-            "Il vous parle d'une force — pas un ennemi, une direction. Quelque chose qui s'est decide a tout simplifier. « Les histoires simples ne blessent personne, dit cette chose. Elle a tort. Les histoires simples n'existent pas. » Il vous regarde comme si vous deviez comprendre quelque chose de plus.",
+            "Il vous parle d'une force — pas un ennemi, une direction. Quelque chose qui s'est décidé à tout simplifier. « Les histoires simples ne blessent personne, dit cette chose. Elle a tort. Les histoires simples n'existent pas. » Il vous regarde comme si vous deviez comprendre quelque chose de plus.",
         },
         {
-          label: "Ecouter sans repondre",
+          label: "Écouter sans répondre",
           description: "Absorber sans commenter.",
           outcomeText:
-            "Il parle. Vous absorbez. Vous n'etes pas sur de tout comprendre, mais le ton suffit. Quelque chose de grave arrive.",
+            "Il parle. Vous absorbez. Vous n'êtes pas sûr de tout comprendre, mais le ton suffit. Quelque chose de grave arrive.",
         },
         {
-          label: "Lui dire qu'il delire",
+          label: "Lui dire qu'il délire",
           description: "Rejeter ses mots.",
           outcomeText:
-            "Son regard se vide un instant. « Oui, dit-il. Peut-etre. » Il repart. Ce soir-la, vous ne dormez pas — si ce lieu permet le sommeil.",
+            "Son regard se vide un instant. « Oui, dit-il. Peut-être. » Il repart. Ce soir-là, vous ne dormez pas — si ce lieu permet le sommeil.",
         },
       ],
     },
     scribe_7_the_other: {
-      title: "Celui qui a Commence",
+      title: "Celui qui a Commencé",
       flavorText:
-        "Sans preambule : « Il y avait un Archiviste avant toi. Avant moi aussi, je crois. Il a decide que certaines histoires etaient trop... compliquees. » Une pause. « Il faut le retrouver. »",
+        "Sans préambule : « Il y avait un Archiviste avant toi. Avant moi aussi, je crois. Il a décidé que certaines histoires étaient trop... compliquées. » Une pause. « Il faut le retrouver. »",
       description:
-        "Il parle de quelqu'un sans realiser qu'il parle de lui-meme.",
+        "Il parle de quelqu'un sans réaliser qu'il parle de lui-même.",
       choices: [
         {
           label: "Lui demander d'en dire plus",
           description: "Creuser.",
           outcomeText:
-            "Il cherche. Le souvenir est fragmente. « Il s'appelait... » Il s'arrete. Quelque chose dans ses yeux change — une seconde de panique, puis ca se referme. « Je ne me souviens plus. Desole. » Vous le croyez.",
+            "Il cherche. Le souvenir est fragmenté. « Il s'appelait... » Il s'arrête. Quelque chose dans ses yeux change — une seconde de panique, puis ça se referme. « Je ne me souviens plus. Désolé. » Vous le croyez.",
         },
         {
-          label: "Observer sa reaction",
-          description: "Le regarder parler de lui-meme.",
+          label: "Observer sa réaction",
+          description: "Le regarder parler de lui-même.",
           outcomeText:
-            "Ce qui est frappant, c'est qu'il parle de cet homme avec de la colere. Pas de la culpabilite. Pas encore.",
+            "Ce qui est frappant, c'est qu'il parle de cet homme avec de la colère. Pas de la culpabilité. Pas encore.",
         },
         {
           label: "Couper court",
-          description: "Pas le temps pour ca.",
+          description: "Pas le temps pour ça.",
           outcomeText:
-            "Il s'arrete a mi-phrase. Hoche la tete. « Tu as raison. On n'a peut-etre pas le temps. » Mais il avait quelque chose a finir. Il ne finira pas aujourd'hui.",
+            "Il s'arrête à mi-phrase. Hoche la tête. « Tu as raison. On n'a peut-être pas le temps. » Mais il avait quelque chose à finir. Il ne finira pas aujourd'hui.",
         },
       ],
     },
     scribe_8_the_truth: {
       title: "L'Archiviste d'Avant",
       flavorText:
-        "Sa voix est stable. Plus stable que toutes les fois precedentes. « Je me souviens de mon role. Pas de mon nom encore. Mais mon role : Archiviste Principal du Panlibrarium. Avant toi. »",
-      description: "Il sait ce qu'il etait. Pas encore ce qu'il a fait.",
+        "Sa voix est stable. Plus stable que toutes les fois précédentes. « Je me souviens de mon rôle. Pas de mon nom encore. Mais mon rôle : Archiviste Principal du Panlibrarium. Avant toi. »",
+      description: "Il sait ce qu'il était. Pas encore ce qu'il a fait.",
       choices: [
         {
           label: "Lui dire que vous le croyez",
           description: "Lui accorder votre confiance.",
           outcomeText:
-            "Il ferme les yeux une seconde. « C'est plus que ce que j'esperais. » Vous ne savez pas exactement a quoi vous croyez. Mais vous y croyez quand meme.",
+            "Il ferme les yeux une seconde. « C'est plus que ce que j'espérais. » Vous ne savez pas exactement à quoi vous croyez. Mais vous y croyez quand même.",
         },
         {
           label: "Garder votre distance",
           description: "Rester prudent.",
           outcomeText:
-            "Ce n'est pas de la mefiance — c'est de la prudence. Il comprend. « Tu as raison d'attendre, dit-il. Je n'ai pas encore tout dit. »",
+            "Ce n'est pas de la méfiance — c'est de la prudence. Il comprend. « Tu as raison d'attendre, dit-il. Je n'ai pas encore tout dit. »",
         },
         {
-          label: "L'accuser : c'est lui qui a tout casse",
+          label: "L'accuser : c'est lui qui a tout cassé",
           description: "Dire ce que vous pensez.",
           outcomeText:
-            "Il palit. Ou plutot, ce qui lui sert de presence se contracte. « Je n'exclus pas cette possibilite », dit-il apres un silence. Ce n'est pas un deni.",
+            "Il pâlit. Ou plutôt, ce qui lui sert de présence se contracte. « Je n'exclus pas cette possibilité », dit-il après un silence. Ce n'est pas un déni.",
         },
       ],
     },
     scribe_9_the_choice: {
       title: "Ce que Tu Ferais",
       flavorText:
-        "« Supposons, dit-il, que tu aies lu toutes les histoires. Que tu saches lesquelles rendent les gens violents. Lesquelles leur donnent de mauvaises idees. Des idees dangereuses. Qu'est-ce que tu ferais ? »",
+        "« Supposons, dit-il, que tu aies lu toutes les histoires. Que tu saches lesquelles rendent les gens violents. Lesquelles leur donnent de mauvaises idées. Des idées dangereuses. Qu'est-ce que tu ferais ? »",
       description:
-        "Il ne pose pas une question rhetorique. Il veut vraiment savoir.",
+        "Il ne pose pas une question rhétorique. Il veut vraiment savoir.",
       choices: [
         {
           label: "Rien. Les histoires s'appartiennent.",
-          description: "Defendre la liberte des recits.",
+          description: "Défendre la liberté des récits.",
           outcomeText:
-            "Il hoche la tete lentement. « C'est ce que j'aurais dit, autrefois. » Une pause. « Avant de voir ce que certaines histoires faisaient aux gens. » Mais il n'a pas l'air de vous contredire.",
+            "Il hoche la tête lentement. « C'est ce que j'aurais dit, autrefois. » Une pause. « Avant de voir ce que certaines histoires faisaient aux gens. » Mais il n'a pas l'air de vous contredire.",
         },
         {
-          label: "Ca depend de l'histoire.",
-          description: "Etre nuance.",
+          label: "Ça dépend de l'histoire.",
+          description: "Être nuancé.",
           outcomeText:
-            "« Une reponse raisonnable, dit-il. C'est exactement comme ca que ca commence. »",
+            "« Une réponse raisonnable, dit-il. C'est exactement comme ça que ça commence. »",
         },
         {
-          label: "Les effacer. Proteger les lecteurs.",
+          label: "Les effacer. Protéger les lecteurs.",
           description: "Choisir la censure.",
           outcomeText:
             "Quelque chose dans son visage change — pas de la satisfaction, de la douleur. « Oui, dit-il. C'est ce que j'aurais dit aussi. »",
@@ -3789,28 +3865,28 @@ export const fr = {
       ],
     },
     scribe_10_the_reveal: {
-      title: "Ce qui ne Peut pas etre Efface",
+      title: "Ce qui ne Peut pas être Effacé",
       flavorText:
-        "Il est entierement la. Lucide, stable, effrayant dans sa clarte. « Je suis celui dont je t'ai parle. L'Archiviste qui a commence. Je t'ai cherche pendant toutes ces rencontres parce que je ne me souvenais pas encore. Maintenant oui. »",
+        "Il est entièrement là. Lucide, stable, effrayant dans sa clarté. « Je suis celui dont je t'ai parlé. L'Archiviste qui a commencé. Je t'ai cherché pendant toutes ces rencontres parce que je ne me souvenais pas encore. Maintenant oui. »",
       description: "Il sait. Il dit tout. Il a quelques minutes.",
       choices: [
         {
           label: "Lui dire que vous le saviez",
-          description: "Lui offrir cette grace.",
+          description: "Lui offrir cette grâce.",
           outcomeText:
-            "Vous mentiez — vous le suspectez, mais vous ne le saviez pas vraiment. Il sourit. « Peu importe. Maintenant tu dois aller plus loin que moi. Ce que tu trouveras la-bas, c'est ce que je suis devenu. Tue-le si tu peux. Ou... non. Ecoute-le d'abord. »",
+            "Vous mentiez — vous le suspectez, mais vous ne le saviez pas vraiment. Il sourit. « Peu importe. Maintenant tu dois aller plus loin que moi. Ce que tu trouveras là-bas, c'est ce que je suis devenu. Tue-le si tu peux. Ou... non. Écoute-le d'abord. »",
         },
         {
           label: "Rester silencieux",
-          description: "Laisser le poids de la verite exister.",
+          description: "Laisser le poids de la vérité exister.",
           outcomeText:
-            "Il n'attend pas de reponse. Il sait que certaines verites n'appellent pas de mots. Il disparait lentement — litteralement, pas par metaphore. Son encre se dissout. « Bonne chance, Archiviste. »",
+            "Il n'attend pas de réponse. Il sait que certaines vérités n'appellent pas de mots. Il disparaît lentement — littéralement, pas par métaphore. Son encre se dissout. « Bonne chance, Archiviste. »",
         },
         {
           label: "Lui tourner le dos",
           description: "Ne pas vouloir entendre.",
           outcomeText:
-            "Il ne vous rappelle pas. Quand vous regardez derriere vous, il n'est plus la. Dans le couloir vide, une page flotte encore — couverte d'une ecriture que vous reconnaissez maintenant comme la sienne.",
+            "Il ne vous rappelle pas. Quand vous regardez derrière vous, il n'est plus là. Dans le couloir vide, une page flotte encore — couverte d'une écriture que vous reconnaissez maintenant comme la sienne.",
         },
       ],
     },
@@ -3865,13 +3941,13 @@ export const fr = {
       choices: [
         {
           label: "Accepter l'epreuve",
-          description: "Gagnez 40 PV max. Perdez 20 PV.",
+          description: "Gagnez 24 PV max. Perdez 20 PV.",
           outcomeText:
             "Ce que l'epreuve demande, vous le payez en chair. Ce qu'elle donne en retour, vous le portez dans votre enveloppe comme une revision profonde. Nyame fait une note dans ses propres archives. Vous avez passe. Pas facilement — mais passe.",
         },
         {
           label: "Offrir de l'or pour une epreuve allégee",
-          description: "Perdez 40 or, gagnez 30 PV max.",
+          description: "Perdez 40 or, gagnez 12 PV max.",
           outcomeText:
             "La voix se tait un moment. « L'or ne dispense pas de l'epreuve. Mais il paye pour une version plus courte. » Une lumiere breve. Une douleur breve. Un gain reel.",
         },

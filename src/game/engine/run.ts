@@ -54,6 +54,7 @@ import {
   getFirstRunScriptedEndResources,
 } from "./first-run-script";
 import { isClogCardDefinitionId } from "./status-cards";
+import { readScribeMemoryFromResources } from "./scribe-memory";
 
 type EnemyDef = (typeof enemyDefinitions)[0];
 const TRACKED_ENEMY_DEFINITION_IDS = new Set(
@@ -328,6 +329,39 @@ function filterEncounterCandidates(
   return candidates;
 }
 
+// Keep the encounter's strongest threats when trading numbers for fewer targets.
+// A pair needs a tier-three leader and a distinct tier-two (or better) partner.
+function chooseEncounterFormation(
+  enemies: EnemyDef[],
+  roll: number
+): EnemyDef[] {
+  if (enemies.length !== 4 || roll >= 1 / 3) return enemies;
+
+  const ranked = [...enemies].sort(
+    (a, b) => getEnemyDangerCost(b) - getEnemyDangerCost(a) || b.maxHp - a.maxHp
+  );
+  const leader = ranked[0]!;
+  const partner = ranked.find((enemy) => enemy.id !== leader.id);
+  if (roll < 1 / 12 && leader.tier >= 3 && partner && partner.tier >= 2) {
+    return [leader, partner];
+  }
+
+  // Keep the original attack order. Remove a duplicate first, then the
+  // weakest combatant, preserving the group's only support or control unit.
+  const thematicCount = enemies.filter(isThematicEnemy).length;
+  const duplicate = ranked.find(
+    (enemy, i) => ranked.findIndex((other) => other.id === enemy.id) < i
+  );
+  const drop =
+    duplicate ??
+    ranked
+      .reverse()
+      .find((enemy) => thematicCount !== 1 || !isThematicEnemy(enemy));
+  if (!drop) return enemies;
+  const index = enemies.lastIndexOf(drop);
+  return enemies.filter((_, i) => i !== index);
+}
+
 /**
  * Create a new run with starter deck and generated map.
  */
@@ -351,7 +385,10 @@ export function createNewRun(
   availableCharacters: string[] = ["scribe"],
   difficultyMaxByCharacter: Record<string, number> = {},
   firstRunScript: FirstRunScriptState | null = null,
-  winsByDifficultySnapshot: Record<string, number> = {}
+  winsByDifficultySnapshot: Record<string, number> = {},
+  // Account resources holding the Erased Scribe memory. The server passes the
+  // whole account resources as the start merchant pool, so default to it.
+  scribeMemoryResources: Record<string, number> = startMerchantResourcePool
 ): RunState {
   const runCharacterId = inferRunCharacterId(starterCards);
   // Build starter deck instances
@@ -468,6 +505,7 @@ export function createNewRun(
     seenEventIds: [],
     scribeAttitude: 0,
     scribeChoices: {},
+    scribeMemory: readScribeMemoryFromResources(scribeMemoryResources),
     encounteredEnemies: initialEncounteredEnemies,
     enemyKillCounts: initialEnemyKillCounts,
     relicPersistentStats: { strength: 0, focus: 0, inkMax: 0 },
@@ -1279,6 +1317,8 @@ function buildFloorMapCandidate(
     mapRules,
     rng
   );
+  // Separate stream so a smaller group never rerolls the next room or boss.
+  const formationRng = createRNG(`${rng.seed}-formations-${biome}-${floor}`);
 
   return template.map((depthNodes, depthIndex) =>
     depthNodes.map((node) => {
@@ -1393,7 +1433,8 @@ function buildFloorMapCandidate(
           1,
           false,
           false,
-          isInfiniteMode
+          isInfiniteMode,
+          formationRng.next()
         ).enemyIds,
         undefined,
         node.nextKeys
@@ -1722,7 +1763,8 @@ function generateRoomEnemies(
   minEnemyCount = 1,
   allowElite = true,
   bossOnlyCombats = false,
-  isInfiniteMode = false
+  isInfiniteMode = false,
+  formationRoll = 1
 ): { enemyIds: string[]; isElite: boolean } {
   const difficultyModifiers = getDifficultyModifiers(difficultyLevel);
   const postFloorEscalation = getPostFloorCapEscalation(floor, isInfiniteMode);
@@ -1879,8 +1921,12 @@ function generateRoomEnemies(
     }
   }
 
+  const formation =
+    difficultyLevel >= 3 && !isInfiniteMode
+      ? chooseEncounterFormation(selectedEnemies, formationRoll)
+      : selectedEnemies;
   return {
-    enemyIds: selectedEnemies.map((enemy) => enemy.id),
+    enemyIds: formation.map((enemy) => enemy.id),
     isElite: false,
   };
 }
@@ -2195,13 +2241,17 @@ export function completeCombat(
   const healFlat = Math.max(0, runState.metaBonuses?.healAfterCombatFlat ?? 0);
   const healPctMultiplier = activeRelicIds.includes("menders_charm") ? 1.5 : 1;
   const healFlatBonus = activeRelicIds.includes("vital_flask") ? 5 : 0;
-  const effectiveHealPct = healPct * healPctMultiplier;
 
   // Blood Grimoire relic: gain max HP for each enemy killed this combat
   const roomChoicesForRelic = runState.map[runState.currentRoom];
   const selectedRoomForRelic =
     roomChoicesForRelic?.find((r) => r.completed) ?? roomChoicesForRelic?.[0];
   const isEliteRoom = selectedRoomForRelic?.isElite ?? false;
+  const encounterHealPct =
+    isEliteRoom || isBossRoom
+      ? Math.max(0, runState.metaBonuses?.healAfterEliteOrBoss ?? 0)
+      : 0;
+  const effectiveHealPct = (healPct + encounterHealPct) * healPctMultiplier;
   const enemyCount = combatResult.enemies.length;
   const skaldGoldBonus = activeRelicIds.includes("viking_skald_ledger")
     ? Math.min(30, enemyCount)

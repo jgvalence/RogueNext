@@ -49,7 +49,7 @@ describe("relic fallback localization", () => {
       "La premiere SKILL de chaque tour donne +1 Ink."
     );
 
-    expect(description).toContain("Competence");
+    expect(description).toContain("Compétence");
     expect(description).toContain("Encre");
     expect(description).not.toContain("SKILL");
     expect(description).not.toContain("Ink");
@@ -118,20 +118,20 @@ describe("relic fallback localization", () => {
         "giant_baobab_seed",
         "At end of turn, if you have no Block, gain 6 Block."
       )
-    ).toBe("A la fin du tour, si vous n'avez pas d'Armure, gagnez 6 Armure.");
+    ).toBe("À la fin du tour, si vous n'avez pas d'Armure, gagnez 6 Armure.");
     expect(
       localizeRelicDescription(
         "library_margin_inkpot",
         "La premiere SKILL de chaque tour donne +1 Ink."
       )
-    ).toBe("La premiere carte Competence de chaque tour donne +1 Encre.");
+    ).toBe("La première carte Compétence de chaque tour donne +1 Encre.");
     expect(
       localizeRelicDescription(
         "library_archivist_eye",
         "Debut de combat: +1 draw, +2 Focus. La premiere Curse piochee est Exhautee."
       )
     ).toBe(
-      "Au debut du combat, gagnez +1 pioche et 2 Concentration. La premiere Malediction piochee est Exhautee."
+      "Au début du combat, gagnez +1 pioche et 2 Concentration. La première Malédiction piochée est Épuisée."
     );
     expect(
       localizeRelicDescription(
@@ -139,7 +139,7 @@ describe("relic fallback localization", () => {
         "Premiere ATTACK sur cible full HP: +4 degats."
       )
     ).toBe(
-      "La premiere Attaque sur une cible a tous ses PV inflige 4 degats supplementaires."
+      "La première Attaque sur une cible à tous ses PV inflige 4 dégâts supplémentaires."
     );
   });
 

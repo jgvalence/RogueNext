@@ -451,12 +451,33 @@ export function getShopUnavailableReason(
     usableItemCapacity: number;
   },
   item: ShopItem
-): "invalid" | "gold" | "hp" | "deck" | "inventory" | "allies" | "owned" | "fullHealth" | null {
+):
+  | "invalid"
+  | "gold"
+  | "hp"
+  | "deck"
+  | "inventory"
+  | "allies"
+  | "owned"
+  | "fullHealth"
+  | null {
   if (!Number.isFinite(item.price) || item.price < 0) return "invalid";
   if (state.gold < item.price) return "gold";
-  if ((item.type === "purge" || item.type === "blood_purge") && state.deck.length <= 1) return "deck";
-  if (item.type === "blood_purge" && state.playerCurrentHp <= Math.max(0, item.hpCost ?? 0)) return "hp";
-  if (item.type === "heal" && state.playerCurrentHp >= (state.playerMaxHp ?? Infinity)) return "fullHealth";
+  if (
+    (item.type === "purge" || item.type === "blood_purge") &&
+    state.deck.length <= 1
+  )
+    return "deck";
+  if (
+    item.type === "blood_purge" &&
+    state.playerCurrentHp <= Math.max(0, item.hpCost ?? 0)
+  )
+    return "hp";
+  if (
+    item.type === "heal" &&
+    state.playerCurrentHp >= (state.playerMaxHp ?? Infinity)
+  )
+    return "fullHealth";
   if (item.type === "card" && !item.cardDef) return "invalid";
   if (item.type === "relic") {
     if (!item.relicId) return "invalid";
@@ -465,11 +486,16 @@ export function getShopUnavailableReason(
   if (item.type === "ally") {
     if (!item.allyId) return "invalid";
     if (state.allyIds.includes(item.allyId)) return "owned";
-    if (state.allyIds.length >= Math.min(GAME_CONSTANTS.MAX_ALLIES, Math.max(0, state.allySlots))) return "allies";
+    if (
+      state.allyIds.length >=
+      Math.min(GAME_CONSTANTS.MAX_ALLIES, Math.max(0, state.allySlots))
+    )
+      return "allies";
   }
   if (item.type === "usable_item") {
     if (!item.usableItemDef) return "invalid";
-    if (state.usableItems.length >= state.usableItemCapacity) return "inventory";
+    if (state.usableItems.length >= state.usableItemCapacity)
+      return "inventory";
   }
   return null;
 }
@@ -478,12 +504,19 @@ export function buyShopItem(
   runState: RunState,
   item: ShopItem
 ): RunState | null {
-  if (getShopUnavailableReason({
-    ...runState,
-    allySlots: runState.metaBonuses?.allySlots ?? 0,
-    usableItems: runState.usableItems ?? [],
-    usableItemCapacity: runState.usableItemCapacity ?? GAME_CONSTANTS.MAX_USABLE_ITEMS,
-  }, item)) return null;
+  if (
+    getShopUnavailableReason(
+      {
+        ...runState,
+        allySlots: runState.metaBonuses?.allySlots ?? 0,
+        usableItems: runState.usableItems ?? [],
+        usableItemCapacity:
+          runState.usableItemCapacity ?? GAME_CONSTANTS.MAX_USABLE_ITEMS,
+      },
+      item
+    )
+  )
+    return null;
 
   let state = {
     ...runState,
@@ -592,6 +625,109 @@ export function getRemainingStartMerchantResources(
     remaining[key] = Math.max(0, available - spentAmount);
   }
   return remaining;
+}
+
+type StartMerchantReservationState = Pick<
+  RunState,
+  | "startMerchantResourcePool"
+  | "startMerchantSpentResources"
+  | "startMerchantCompleted"
+  | "floor"
+  | "currentRoom"
+  | "combat"
+>;
+
+/**
+ * Account resources that the active run will still debit when it ends.
+ *
+ * Start-merchant purchases are only removed from the account at the end of the
+ * run. Until then they must stay out of reach of the Library, otherwise the
+ * same Pages could pay twice. While the merchant is still open, its whole pool
+ * stays committed: the player can still spend any of it there.
+ *
+ * `accountResources` is the pool fallback used for saves older than the pool,
+ * exactly as the run loader does.
+ */
+export function getStartMerchantReservedResources(
+  runState: Partial<StartMerchantReservationState> | null | undefined,
+  accountResources: Record<string, number> = {}
+): Partial<Record<BiomeResource, number>> {
+  if (!runState) return {};
+  const spent = sanitizeResourcePool(
+    runState.startMerchantSpentResources ?? {}
+  );
+  // Same inference as the loader for saves that predate the flag.
+  const merchantOpen =
+    runState.startMerchantCompleted === undefined
+      ? runState.floor === 1 &&
+        runState.currentRoom === 0 &&
+        (runState.combat ?? null) === null
+      : !runState.startMerchantCompleted;
+  const pool = merchantOpen
+    ? sanitizeResourcePool(
+        runState.startMerchantResourcePool ?? accountResources
+      )
+    : ({} as Record<BiomeResource, number>);
+  const reserved: Partial<Record<BiomeResource, number>> = {};
+  for (const key of BIOME_RESOURCE_KEYS) {
+    const amount = Math.max(spent[key] ?? 0, pool[key] ?? 0);
+    if (amount > 0) reserved[key] = amount;
+  }
+  return reserved;
+}
+
+/** Account resources the Library may spend while a run is in progress. */
+export function getSpendableResources(
+  accountResources: Record<string, number>,
+  reserved: Partial<Record<BiomeResource, number>>
+): Record<string, number> {
+  const spendable = { ...accountResources };
+  for (const [key, amount] of Object.entries(reserved)) {
+    if (!amount) continue;
+    spendable[key] = Math.max(0, (spendable[key] ?? 0) - amount);
+  }
+  return spendable;
+}
+
+/**
+ * Start-merchant state only moves forward: the pool is fixed when the run is
+ * created, spending never goes down, and a closed merchant stays closed. The
+ * Library reservation and the end-of-run debit both rely on it.
+ *
+ * A field missing from `previous` is a save older than the merchant: the run
+ * loader fills it in, so its first saved value is accepted as is.
+ */
+export function getStartMerchantTransitionError(
+  previous: Partial<StartMerchantReservationState>,
+  next: Partial<StartMerchantReservationState>
+): string | null {
+  if (previous.startMerchantResourcePool !== undefined) {
+    const before = sanitizeResourcePool(previous.startMerchantResourcePool);
+    const after = sanitizeResourcePool(next.startMerchantResourcePool ?? {});
+    if (
+      BIOME_RESOURCE_KEYS.some(
+        (key) => (before[key] ?? 0) !== (after[key] ?? 0)
+      )
+    ) {
+      return "Start merchant pool cannot change";
+    }
+  }
+  const spentAfter = next.startMerchantSpentResources ?? {};
+  for (const [key, amount] of Object.entries(
+    previous.startMerchantSpentResources ?? {}
+  )) {
+    if (!Number.isFinite(amount)) continue;
+    if ((spentAfter[key] ?? 0) < amount) {
+      return "Start merchant spending cannot decrease";
+    }
+  }
+  if (
+    previous.startMerchantCompleted === true &&
+    next.startMerchantCompleted !== true
+  ) {
+    return "Start merchant cannot reopen";
+  }
+  return null;
 }
 
 function canPayStartMerchantOffer(

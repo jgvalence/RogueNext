@@ -23,6 +23,8 @@ const checkpoint = (state: RunState) =>
     state.combat === null,
     state.combat?.phase === "COMBAT_WON",
     state.combat?.phase === "COMBAT_LOST",
+    // A Scribe answer is remembered by the account: never leave it unsaved.
+    state.scribeChoices,
   ]);
 export function useAutoSave(
   state: RunState,

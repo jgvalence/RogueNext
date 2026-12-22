@@ -11,10 +11,21 @@ import {
   RogueTag,
 } from "@/components/ui/rogue";
 import type { RunHistoryEntry } from "@/server/actions/runs";
+import { getCardDefinitionById } from "@/game/data";
+import { localizeCardName } from "@/lib/i18n/card-text";
 
 interface RunHistoryClientProps {
   entries: RunHistoryEntry[];
   loadError: string | null;
+}
+
+function localizeHistoryCardName(
+  definitionId: string,
+  fallback: string,
+  t: ReturnType<typeof useTranslation>["t"]
+): string {
+  const definition = getCardDefinitionById(definitionId);
+  return definition ? localizeCardName(definition, t) : fallback;
 }
 
 function formatDate(date: Date, locale: string): string {
@@ -199,9 +210,7 @@ function RunCard({ entry }: { entry: RunHistoryEntry }) {
             {entry.deck.map((card) => (
               <li key={`${card.definitionId}:${card.upgraded}:${card.branch}`}>
                 <span className="text-amber-300">{card.count} × </span>
-                {t(`cards.${card.definitionId}.name`, {
-                  defaultValue: card.name,
-                })}
+                {localizeHistoryCardName(card.definitionId, card.name, t)}
                 {card.upgraded && ` +${card.branch ?? ""}`}
               </li>
             ))}

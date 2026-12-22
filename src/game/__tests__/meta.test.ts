@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { makeTestCombat, makeTestRunState } from "@/test/factories/game-state";
 import { computeMetaBonuses } from "@/game/engine/meta";
+import { createRNG } from "@/game/engine/rng";
+import { completeCombat } from "@/game/engine/run";
+import { ComputedMetaBonusesSchema } from "@/game/schemas/meta";
 
 describe("meta progression bonuses", () => {
   it("grants each story once even if a legacy unlock list contains duplicates", () => {
@@ -35,12 +39,50 @@ describe("meta progression bonuses", () => {
     expect(bonuses.startingRegen).toBe(1);
   });
 
-  it("gives Celtic a sustain capstone instead of more starting block", () => {
+  it("keeps the Cauldron's healing separate from unconditional recovery", () => {
     const bonuses = computeMetaBonuses(["le_chaudron_de_dagda"]);
 
-    expect(bonuses.healAfterCombat).toBe(5);
-    expect(bonuses.startingBlock).toBe(0);
+    expect(bonuses.healAfterEliteOrBoss).toBe(10);
+    expect(bonuses.healAfterCombat).toBe(0);
+    const saved = ComputedMetaBonusesSchema.parse({ healAfterCombat: 5 });
+    expect(saved).toMatchObject({
+      healAfterCombat: 5,
+      healAfterEliteOrBoss: 0,
+    });
   });
+
+  it.each([
+    ["ordinary", false, 47],
+    ["elite", false, 57],
+    ["boss", false, 57],
+    ["ordinary", true, 49],
+    ["elite", true, 64],
+  ] as const)(
+    "applies Dagda on the selected %s room (charm %s)",
+    (kind, charm, expectedHp) => {
+      const run = makeTestRunState({
+        playerMaxHp: 100,
+        selectedDifficultyLevel: 5,
+        relicIds: charm ? ["menders_charm"] : [],
+        metaBonuses: {
+          ...computeMetaBonuses(["le_chaudron_de_dagda", "mabinogion"]),
+          healAfterCombat: 4,
+        },
+      });
+      run.currentRoom = kind === "boss" ? run.map.length - 1 : 0;
+      const room = run.map[run.currentRoom]![0]!;
+      // The unchosen lane has the opposite elite flag.
+      run.map[run.currentRoom] = [
+        { ...room, completed: false, isElite: kind !== "elite" },
+        { ...room, completed: true, isElite: kind === "elite" },
+      ];
+      const result = makeTestCombat({ phase: "COMBAT_WON" });
+      result.player.currentHp = 40;
+      result.player.maxHp = 100;
+      const next = completeCombat(run, result, 0, createRNG("dagda-heal"));
+      expect(next.playerCurrentHp).toBe(expectedHp);
+    }
+  );
 
   it("distributes ally slots across trees and caps them at 3", () => {
     const bonuses = computeMetaBonuses([

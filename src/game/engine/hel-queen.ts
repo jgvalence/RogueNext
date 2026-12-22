@@ -274,7 +274,9 @@ export function applyHelQueenAbilityMechanics(
       current,
       [{ type: "DAMAGE", value: cashoutDamage }],
       {
-        source: { type: "enemy", instanceId: enemyInstanceId },
+        // The cash-out converts Bleed already on the player; Hel's Strength
+        // must not inflate it beyond the previewed Bleed x per-stack total.
+        source: { type: "enemy", instanceId: enemyInstanceId, flatBonus: true },
         target: "player",
       },
       rng

@@ -122,7 +122,8 @@ export const relicDefinitions: RelicDefinitionData[] = [
   {
     id: "guardian_dune_amulet",
     name: "Amulette des Dunes Gardiennes",
-    description: "At the start of each turn, recover 2 HP if below half health.",
+    description:
+      "At the start of each turn, recover 2 HP if below half health.",
     rarity: "UNCOMMON",
     archetypeTags: ["HEAL"],
   },
@@ -483,7 +484,8 @@ export const relicDefinitions: RelicDefinitionData[] = [
   {
     id: "archivists_lens",
     name: "Archivist's Lens",
-    description: "+2 max Ink. The first Power played each combat grants 2 Focus and draws 2 cards.",
+    description:
+      "+2 max Ink. The first Power played each combat grants 2 Focus and draws 2 cards.",
     rarity: "BOSS",
     archetypeTags: ["INK"],
     sourceBossId: "the_archivist",
@@ -499,7 +501,8 @@ export const relicDefinitions: RelicDefinitionData[] = [
   {
     id: "cernunnos_horn",
     name: "Cernunnos's Horn",
-    description: "Start each combat with 3 Thorns. End a turn without Block to gain 2 Thorns.",
+    description:
+      "Start each combat with 3 Thorns. End a turn without Block to gain 2 Thorns.",
     rarity: "BOSS",
     archetypeTags: ["DRAW"],
     sourceBossId: "cernunnos_shade",
@@ -514,7 +517,8 @@ export const relicDefinitions: RelicDefinitionData[] = [
   {
     id: "deathless_bone",
     name: "Deathless Bone",
-    description: "+1 max Energy, but add 1 Dazed to your discard pile at combat start.",
+    description:
+      "+1 max Energy, but add 1 Dazed to your discard pile at combat start.",
     rarity: "BOSS",
     archetypeTags: ["BLOCK"],
     sourceBossId: "koschei_deathless",
@@ -522,14 +526,16 @@ export const relicDefinitions: RelicDefinitionData[] = [
   {
     id: "eye_of_maat",
     name: "Eye of Maat",
-    description: "+1 max Energy. Your first card each turn grants a boon based on its type.",
+    description:
+      "+1 max Energy. Your first card each turn grants a boon based on its type.",
     rarity: "BOSS",
     sourceBossId: "osiris_judgment",
   },
   {
     id: "griot_drum",
     name: "Griot's Drum",
-    description: "Every third card each turn grants a reward based on its type.",
+    description:
+      "Every third card each turn grants a reward based on its type.",
     rarity: "BOSS",
     archetypeTags: ["BLOCK", "STRENGTH"],
     sourceBossId: "soundiata_spirit",
@@ -537,7 +543,8 @@ export const relicDefinitions: RelicDefinitionData[] = [
   {
     id: "guardians_seal",
     name: "Guardian's Seal",
-    description: "+2 max Ink. Once per turn, spending your last Ink grants 1 Energy.",
+    description:
+      "+2 max Ink. Once per turn, spending your last Ink grants 1 Energy.",
     rarity: "BOSS",
     archetypeTags: ["INK"],
     sourceBossId: "chapter_guardian",
@@ -579,7 +586,8 @@ export const relicDefinitions: RelicDefinitionData[] = [
   {
     id: "quetzal_feather",
     name: "Quetzal Feather",
-    description: "The first card each turn grants 5 Block, 2 Ink, or 1 Energy based on its type.",
+    description:
+      "The first card each turn grants 5 Block, 2 Ink, or 1 Energy based on its type.",
     rarity: "BOSS",
     archetypeTags: ["STRENGTH"],
     sourceBossId: "quetzalcoatl_wrath",
@@ -596,7 +604,8 @@ export const relicDefinitions: RelicDefinitionData[] = [
   {
     id: "solar_disc",
     name: "Solar Disc",
-    description: "+1 max Energy. At turn end, convert up to 2 unspent Energy into Ink.",
+    description:
+      "+1 max Energy. At turn end, convert up to 2 unspent Energy into Ink.",
     rarity: "BOSS",
     archetypeTags: ["INK"],
     sourceBossId: "ra_avatar",
@@ -604,7 +613,8 @@ export const relicDefinitions: RelicDefinitionData[] = [
   {
     id: "stone_pendant",
     name: "Stone Pendant",
-    description: "Your first Attack each turn against an undamaged enemy grants 8 Block.",
+    description:
+      "Your first Attack each turn against an undamaged enemy grants 8 Block.",
     rarity: "BOSS",
     archetypeTags: ["STRENGTH"],
     sourceBossId: "medusa",
@@ -612,14 +622,16 @@ export const relicDefinitions: RelicDefinitionData[] = [
   {
     id: "void_shard",
     name: "Void Shard",
-    description: "Every fifth card played grants 2 Focus, but adds 1 Dazed to your discard pile.",
+    description:
+      "Every fifth card played grants 2 Focus, but adds 1 Dazed to your discard pile.",
     rarity: "BOSS",
     sourceBossId: "nyarlathotep_shard",
   },
   {
     id: "weavers_thread",
     name: "Weaver's Thread",
-    description: "Every third Skill played each turn draws 1 card and grants 2 Block.",
+    description:
+      "Every third Skill played each turn draws 1 card and grants 2 Block.",
     rarity: "BOSS",
     archetypeTags: ["DRAW"],
     sourceBossId: "anansi_weaver",
@@ -636,7 +648,8 @@ export const relicDefinitions: RelicDefinitionData[] = [
   {
     id: "yaga_skull",
     name: "Yaga's Skull",
-    description: "Draw 1 extra card each turn, but add 1 Dazed to your discard pile every third turn.",
+    description:
+      "Draw 1 extra card each turn, but add 1 Dazed to your discard pile every third turn.",
     rarity: "BOSS",
     archetypeTags: ["DRAW"],
     sourceBossId: "baba_yaga_hut",
@@ -1270,9 +1283,9 @@ export const relicDefinitions: RelicDefinitionData[] = [
   },
   {
     id: "bibliothecaire_margin_tabs",
-    name: "Onglets de Marge",
+    name: "Margin Tabs",
     description:
-      "Fin de tour: si vous gardez au moins 3 cartes en main, gagnez 5 Block.",
+      "End your turn with at least 3 cards in hand to gain 5 Block. Against groups of 3 or more, raise your Block to at least 16 if a card you played this turn drew or archived a card without granting Block.",
     rarity: "COMMON",
     archetypeTags: ["BLOCK"],
   },
@@ -1316,7 +1329,8 @@ export const relicDefinitions: RelicDefinitionData[] = [
   {
     id: "bleeding_thistle",
     name: "Bleeding Thistle",
-    description: "Your first Attack each turn grants 3 Block. Every third Attack each turn applies 2 Bleed to all enemies.",
+    description:
+      "Your first Attack each turn grants 3 Block plus 1 per additional living enemy before the hit. Every third Attack each turn applies 2 Bleed to all enemies.",
     rarity: "COMMON",
     archetypeTags: ["BLEED"],
   },

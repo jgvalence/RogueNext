@@ -77,6 +77,8 @@ function formatBonus(
       return t("library.bonus.unlockPowerSlot", { slot: bonus.slot });
     case "HEAL_AFTER_COMBAT":
       return t("library.bonus.healAfterCombat", { value: bonus.value });
+    case "HEAL_AFTER_ELITE_OR_BOSS":
+      return t("library.bonus.healAfterEliteOrBoss", { value: bonus.value });
     case "HEAL_AFTER_COMBAT_FLAT":
       return t("library.bonus.healAfterCombatFlat", { value: bonus.value });
     case "EXHAUST_KEEP_CHANCE":

@@ -1,4 +1,5 @@
 import type { CombatState } from "../schemas/combat-state";
+import { getEnemyHitModifier } from "./opening-traits";
 import type {
   BuffInstance,
   EnemyAbility,
@@ -1169,6 +1170,18 @@ export function getEnemyIntentAbilityExtraEffects(
     default:
       return passiveExtras;
   }
+}
+
+export function getEnemyIntentStrength(
+  state: CombatState,
+  enemy: EnemyState
+): number {
+  // Both Library bosses gain Strength before resolving their phase-change hit.
+  const pending =
+    (enemy.definitionId === "chapter_guardian" ||
+      enemy.definitionId === "the_archivist") &&
+    shouldPreviewEnemyPhaseTwo(enemy);
+  return getEnemyHitModifier(state, enemy) + (pending ? 2 : 0);
 }
 
 export function shouldPreviewEnemyPhaseTwo(enemy: EnemyState): boolean {

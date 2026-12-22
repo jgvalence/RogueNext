@@ -1,94 +1,248 @@
-# Panlibrarium — suivi des travaux
+# Panlibrarium · Liste de travail
 
-Dernière consolidation : **12 octobre 2026**. Ce fichier est la liste de référence des travaux ouverts. Les audits datés conservent leurs mesures historiques ; une ancienne case ouverte ne doit pas relancer un chantier déjà livré.
+**Mise à jour du 22 décembre 2026** · Règles `2026-12-21.3` · [État du jeu](ETAT_DU_JEU.md) · [Passe du 22/12](passe-nuit-2026-12-22/README.md) · [Derniers résultats](bilan-2026-12-18/OFFENSIVE.md) · [Ancien suivi](TODO-HISTORIQUE.md)
 
-La référence de production avant la refonte des menus est `e0e0d3e` : reprise des anciennes sauvegardes corrigée, sans annulation des parties. La nouvelle passe est détaillée dans [son rapport](REFONTE_MENUS_2026-10-11.md). Les cases non cochées ci-dessous sont le travail restant.
+## Reprendre ici
 
-La [passe autonome du 12 octobre](PASSE_AUTONOME_2026-10-12.md) traite les douze lots techniques : 685 tests, 108 parcours et 2 130 simulations d’équilibrage (dont 30 rejeux historiques). Les chiffres détaillés sont dans [les résultats](validation-2026-10-12/RESULTATS.md). Griot Rythme reste faible en D5 : 0/20 puis 5/60 nouvelles graines ; les anciennes graines reproduisent 4/30. Aucun équilibrage parfait n’est revendiqué.
+**Prochaine étape proposée · écran de récompense compact sur un vrai téléphone (VIS-04c)** — Les décisions de la [passe du 22/12](passe-nuit-2026-12-22/README.md) ont été tranchées le matin, puis l’ensemble a été relu. Reste à choisir le libellé de la rareté UNCOMMON. Côté équilibrage, BAL-04c a écarté l’hypothèse du pilote : environ la moitié des départs meurent avant la finale (BAL-05), et la riposte du boss, Koschei en tête, cause le plus de finales perdues.
 
-## Où trouver le détail
+| Besoin                                   | Premier ticket | Où aller                           |
+| ---------------------------------------- | -------------- | ---------------------------------- |
+| Retouches graphiques, lisibilité, mobile | VIS-04c        | [Écrans et illustrations](#visuel) |
+| Pioche, Archives, Armure et boss         | BAL-04d        | [Équilibrage](#equilibre)          |
+| Courbe D1–D5 avec déblocages             | BAL-03c        | [Équilibrage](#equilibre)          |
+| Envie de relancer, routes et variété     | REJ-01         | [Rejouabilité](#rejouabilite)      |
+| Déblocages et liberté de progression     | META-01        | [Progression](#progression)        |
+| Premières parties, ressenti et appareils | QA-02          | [Essais](#essais)                  |
+| Scribe Effacé, décisions et super boss   | NAR-02c        | [Histoire](#histoire)              |
+| Sauvegardes, performances et livraison   | TECH-03        | [Fiabilité](#fiabilite)            |
+| Commandes et compte rendu                | SUIVI          | [Boîte à outils](#suivi)           |
 
-Assouplissement ciblé : [courbe progressive du premier étage D0](d0-progressive-2026-10-12/RESULTATS.md), de −12,5 % en première salle à −5 % au boss. Remplace la baisse uniforme de 3,08 %. 120 simulations supplémentaires et 367 tests réussis ; la validation humaine du départ sans méta reste ouverte.
+### Consigne courte à copier pour une session
 
+> Lis uniquement « Reprendre ici » et le ticket VIS-04c de docs/TODO.md. Réalise ce ticket, teste ce qui a changé et mets à jour la case, la preuve et la prochaine action. Si une validation humaine manque, laisse-la ouverte. Évite de refaire l’audit ou les simulations générales.
 
-Retour de compréhension traité : [tutoriel mobile du 12 octobre](TUTORIEL_MOBILE_2026-10-12.md), sept étapes, actions guidées et reprise corrigée. QA-02 et TXT-01 restent ouverts jusqu’à un nouvel essai avec une personne découvrant le jeu.
+Remplacer l’identifiant selon le sujet. Pour retrouver un ticket, utiliser par exemple `rg -n -A 3 "^- .*VIS-04a " docs/TODO.md`. Les chemins sont relatifs à la racine du dépôt. Les dossiers indiqués au début d’une section s’appliquent aux noms de fichiers courts.
 
-Passe complémentaire : [présentation du combat mobile](PASSE_COMBAT_MOBILE_2026-10-11.md) — héros visible, portraits ennemis bornés et plus nets, intentions regroupées et ciblage tactile. Le téléphone communiqué par le joueur est un Redmi Note 11 Pro 5G ; la validation sur cet appareil physique reste à faire.
+- **Session courte, effort faible** — Une vérification, une capture, un test, une retouche locale ou un texte FR/EN. Prendre une seule case et son contexte immédiat.
+- **Session standard, effort moyen** — Une modification de règle ou d’interface avec tests. Conserver une comparaison avant/après. Réserver une analyse plus poussée aux écarts inexpliqués, aux sauvegardes et aux décisions qui touchent plusieurs systèmes.
+- **En fin de session** — Cocher uniquement ce qui a une preuve. Si le travail est partiel, ajouter sous la case la dernière étape réussie, le blocage éventuel et le prochain geste. Reporter en haut l’identifiant suivant. Inscrire les mesures dans un compte rendu daté et conserver ici un lien court.
 
+**Ordre proposé avant le prochain ajout de contenu** — D’abord rendre les décisions lisibles et vérifier la finale. Ensuite observer deux parties consécutives, les parcours de déblocage et la reprise sur téléphone. Préparer en parallèle la continuité du Scribe avec les scènes existantes. Décider du rôle du Censeur une fois les conséquences d’un premier choix jouables. Les priorités suivantes sont des recommandations de travail.
 
-Correctif après retours mobiles : [combat, lecture des cartes et récompenses](CORRECTIF_MOBILE_2026-10-11.md). Les cartes minuscules en paysage et les faux choix A/B des récompenses sont corrigés ; la validation physique QA-01 reste ouverte.
+### Acquis à préserver
 
-| Document | Usage |
-| --- | --- |
-| [État du jeu](ETAT_DU_JEU.md) | Bilan actuel et limites de validation |
-| [Passe finale d’équilibrage et de recette](PASSE_FINALE_EQUILIBRAGE_ET_RECETTE_2026-10-10.md) | Résultats des cinq chantiers, matrices et preuves navigateur |
-| [Audit visuel et TODO](AUDIT_VISUEL_ET_TODO.md#suivi-actuel--11-octobre-2026) | Travail graphique restant, dont Bibliothèque, méta-progression et menus |
-| [Audit des cartes](AUDIT_CARTES_ET_TODO.md) et [audit des reliques](AUDIT_RELIQUES_ET_TODO.md) | Conception, outils et questions à vérifier avec des joueurs |
-| [Méta-progression](META_PROGRESSION.md) | Fonctionnement des ressources, histoires et bonus |
+- [x] **VIS-01 et VIS-02** — Combat chargé et gestes vérifiés en navigateur, états du marchand et des événements harmonisés. [Preuves et limites](PASSE_AUTONOME_2026-10-12.md).
+- [x] **UI-01 à UI-05** — Accueil, Bibliothèque, collection, bestiaire, historique, classement et règles harmonisés. [Menus](REFONTE_MENUS_2026-10-11.md).
+- [x] **ART-00** — [275 illustrations de cartes](ILLUSTRATIONS_CARTES_2026-10-10.md), [101 illustrations d’ennemis dont 18 boss](ILLUSTRATIONS_ENNEMIS_BOSS_2026-10-10.md) et [lieux et événements](ILLUSTRATIONS_LIEUX_2026-10-10.md) intégrés. Garder la direction peinte, encre et laiton.
+- [x] **TECH-01** — Contrats d’effets, reprise d’anciennes statistiques, récompenses, achats et purges déjà couverts sur les scénarios de [l’ancien suivi](TODO-HISTORIQUE.md). Maintenir ces tests.
+- [x] **JEU-01** — [Premier embranchement, Encre au deuxième combat, Refrain et diversité des récompenses](bilan-2026-12-18/CORRECTIONS.md), [groupes](bilan-2026-12-18/RENCONTRES.md), [défi du boss](bilan-2026-12-18/BOSS.md) et [Onglets](bilan-2026-12-18/ONGLETS.md) en place. Vérifier leur usage en conditions réelles.
+- [x] **BAL-00** — Quatre attaques de Pioche et Archives, bonus visible et D4 intermédiaire intégrés. [Bilan et variante écartée](bilan-2026-12-18/OFFENSIVE.md). Les tests ciblés passent. L’amélioration des chances de victoire reste à confirmer dans BAL-04.
+- [x] **NAR-01** — Dix scènes du Scribe et trente réponses dans chaque langue inventoriées. [Diagnostic des tirages et de la finale](bilan-2026-12-18/AVANT-CONTENU.md).
 
-## La liste des cinq travaux : où en est-on ?
+<a id="visuel"></a>
 
-| Ordre initial | Travail | État au 11 octobre | Ce qui reste |
-| --- | --- | --- | --- |
-| 1 | Rendre le Griot plus accessible sans méta | Ajustements livrés : masque à 0 énergie, défense de la relique de départ. Confirmation indépendante D0 : 16 victoires sur 30, contre 21, 26 et 21 pour les autres personnages. | Observer des premières parties humaines ; le Griot reste le plus exigeant de cet échantillon. |
-| 2 | Renforcer Griot Rythme et Scribe Encre en D2 | Ajustements livrés. Série finale : respectivement 17/30 et 22/30. | Mesurer le confort des enchaînements et les offres de cartes en jeu réel. |
-| 3 | Reprendre D3–D5 | Progression recalibrée ; les 13 orientations testées ont des victoires dans chacune des six difficultés. | Réduire les écarts résiduels si les parties humaines les confirment, notamment Dette/Armure face à Rythme/Saignement/Encre. |
-| 4 | Affiner les cartes et améliorations | Cartes et branches différenciées ; audit des 237 cartes collectables, offres et choix mesurés. | Lisibilité et intérêt des cartes complexes, choix A/B et cartes délaissées par les joueurs. |
-| 5 | Tester le parcours réel bureau/mobile | Parcours navigateur complets réalisés : défaite tardive sur bureau et victoire sur trois étages en mobile émulé ; persistance contrôlée. Essais de combat/reprise et de PWA également réalisés en production. | Sessions humaines sur Android et iPhone physiques, dont Safari/PWA, performances et interruptions réelles. |
-| Prérequis | Respecter les intentions cachées dans le simulateur | Corrigé pour cartes, pouvoirs et estimations de potions ; tests d’invariance et actions via le reducer du jeu. | Conserver ces contrôles lors des prochains changements du pilote. Ce correctif n’est plus à refaire. |
+## 1. Écrans et illustrations
 
-Les 3 540 simulations finales ne sont pas des parties humaines. Les profils méta sont `average` en D0–D1 et `strong` en D2–D5, sauf la série spécifique sans méta. Le test hors Armure interdit les cartes offensives armure/épines mais conserve les reliques et consommables. Les anciennes estimations « le joueur fera 5–10 points de mieux » ne sont pas une mesure validée.
+**But** — Le joueur peut évaluer les options, prévoir les conséquences puis agir sans toucher la mauvaise cible. Commencer par une scène reproductible. Les anciennes captures servent à choisir le cas à retester. Les composants de jeu sont sous `src/app/game/_components/`. [Audit visuel](AUDIT_VISUEL_ET_TODO.md) · [Combat mobile](PASSE_COMBAT_MOBILE_2026-10-11.md).
 
-## Bibliothèque et menus — implémentés le 11 octobre
+### P1 · Comparer et décider sur téléphone
 
-Périmètre détaillé et critères : [audit visuel](AUDIT_VISUEL_ET_TODO.md#bibliothèque-méta-progression-et-pages-du-menu).
+- [x] **VIS-04a · État initial des récompenses** — Ouvrir `rewards/RewardScreen.tsx` après un combat ordinaire. Prendre trois cartes dont une encrée et une à texte long. Noter à 390 × 844 combien de noms, coûts, effets et commandes sont visibles sans défilement. Joindre capture, langue et étapes de reproduction. [Ancienne capture](mobile-2026-10-11/390x844-rewards.png).
+  - 22/12 · Fait en émulation, FR et EN : 2 noms, coûts et effets visibles sur 3, 0 variante encrée sur 2, troisième carte hors écran. [Compte rendu et captures](passe-nuit-2026-12-22/VIS.md).
+- [x] **VIS-04b · Comparaison** — Si la lecture comparative échoue, essayer une ligne ou liste compacte par option avec nom, coût, effet déterminant et disponibilité de la variante encrée. Garder le détail accessible en un geste et l’option de passer. Valider que consulter, revenir ou glisser ne choisit aucune carte et que le choix final est attribué une seule fois.
+  - 22/12 · Fait : ligne compacte sur téléphone et en paysage bas (`RewardCardOption.tsx`, `use-compact-reward-layout.ts`), 3 offres sur 3 lisibles à 390 × 844. Cinq tests dans `RewardScreen.test.tsx` : consulter, revenir ou glisser ne choisit rien, un double toucher ne choisit qu’une fois. La page `/dev/rewards-preview` qui a servi aux captures a été supprimée le 22/12 au matin. [Preuves](passe-nuit-2026-12-22/VIS.md).
+- [ ] **VIS-04c · Formats extrêmes** — Rejouer avec 320 px de largeur, un paysage de faible hauteur et un bureau de 1 440 px. Vérifier FR/EN, clavier, focus, texte long, aucun bouton recouvert. Contrôler que les branches A/B ne sont proposées que lors d’une vraie amélioration. Archiver les mêmes scènes après correction.
+  - 22/12 · Partiel : bon à 390 × 844, 844 × 390 et 1 440 × 900. À 320 × 568, un court défilement est nécessaire. **À 568 × 320, 2 offres sur 3 seulement.** Aucun bouton recouvert. Les branches A/B diffèrent toujours de la carte de base. Prochain geste : masquer la consigne ou passer à trois colonnes étroites en paysage bas, puis tester sur téléphone. [Détails](passe-nuit-2026-12-22/VIS.md).
+- [ ] **VIS-05a · Menaces hors cadre** — Dans `combat/EnemyCard.tsx`, `combat-battlefield.tsx` et `combat-mobile-grid.tsx`, préparer cinq ennemis, deux alliés et dix cartes. Défiler jusqu’à masquer une attaque. Identifier les dégâts totaux, la cible sélectionnée et les intentions cachées. Si nécessaire, garder le total visible et signaler les menaces hors champ sans divulguer une intention masquée.
+- [ ] **VIS-05b · Ciblage** — Avec la même scène, essayer inspection longue, glissement, sélection, annulation et changement de cible. Tuer la cible du milieu et rejouer une attaque de zone. Vérifier portrait, barre de vie, icônes et texte de chaque entité. Aucun geste de lecture ne doit jouer de carte.
+- [ ] **VIS-06a · Lire les synergies** — Dans `combat/HandArea.tsx`, `GameCard.tsx`, `InkGauge.tsx`, comparer Histoire Orale avant/après Vision, puis Archives d’Apollon après Index et au tour suivant. Essayer une carte améliorée, une encrée et un ennemi avec Armure. Le bonus affiché, les dégâts après protection et les PV réellement perdus doivent s’expliquer. Vérifier le retour à zéro.
+  - 22/12 · Pas encore de code. L’analyse et la liste des tests à écrire sont dans [VIS](passe-nuit-2026-12-22/VIS.md#vis-06a--analyse-préliminaire-sans-modification). La main et le moteur utilisent la même fonction de bonus.
+- [ ] **VIS-06b · Anticiper la fin de tour** — Vérifier les Onglets avec deux puis trois cartes en main, le Refrain à 2/3 avant rupture et le défi du boss aux tours 1 et 2. Observer si le joueur sait annoncer la conséquence avant validation. Retoucher le libellé ou l’ordre des éléments qui l’induisent en erreur.
+- [ ] **VIS-07 · Carte du monde et salles** — Vérifier `map/FloorMap.tsx`, `merchant/`, `special/` et `preboss/`. Distinguer route accessible, route passée et destination bloquée sans dépendre de la couleur. Montrer le prix, le coût en PV, la raison d’indisponibilité et le résultat d’un choix au toucher. Reprendre après achat ou événement et vérifier le coût unique.
 
-- [x] **UI-01 — Socle commun des pages hors expédition.** Harmoniser navigation, titres, panneaux, boutons, icônes, états de chargement/erreur/vide et retours vers l’accueil. Conserver la direction peinte, encre et laiton du jeu.
-- [x] **UI-02 — Bibliothèque et méta-progression `/library`.** Donner une présence de lieu aux rayonnages/biomes ; hiérarchiser ressources, histoires disponibles, prérequis, coûts, progression et bonus réellement gagnés après plafonnement. Reprendre les fenêtres d’histoire et le feedback de déblocage.
-- [x] **UI-03 — Accueil `/` et authentification.** Harmoniser les commandes et leur hiérarchie, les états connecté/déconnecté, le retour à une partie et l’installation PWA. L’accueil possède déjà un décor illustré : l’intégrer au socle commun, sans le considérer comme manquant.
-- [x] **UI-04 — Collection et bestiaire.** Harmoniser `/library/collection` et `/library/bestiary`, filtres, verrouillages, maîtrise/lore, fiches et agrandissements avec la Bibliothèque ; réutiliser les illustrations existantes.
-- [x] **UI-05 — Historique, classement et règles.** Harmoniser `/runs`, `/leaderboard` et `/rules`, détails de partie, longues listes, recherche/navigation et états vides. Le classement reste non certifié.
-- [ ] **UI-06 — Compléments de recette.** Les 40 contrôles de pages en 1440/390/320 px et paysage, FR/EN, clavier/focus, modales, déblocages et reprise sont consignés dans le rapport. Restent les appareils physiques, safe areas iOS, mémoire/fluidité et une revue humaine des textes/contrastes. Captures après modification disponibles ; aucune série avant/après rétroactive n’est revendiquée.
+### P2 · Finition graphique, son et textes
 
-Réalisation et preuves : [refonte des menus du 11 octobre](REFONTE_MENUS_2026-10-11.md). UI-06 conserve les limites de recette, notamment appareils physiques, performances et absence de série de captures avant modification.
+- [ ] **UI-06 · Menus et Bibliothèque** — Revoir l’accueil avec et sans partie, les prérequis, le gain après plafond, les fiches verrouillées, les listes longues, la recherche vide et le retour après fermeture. Vérifier les marges iOS, le contraste des petits chiffres, le clavier et le focus des modales. Conserver les captures des cas corrigés.
+- [ ] **ART-01a · Inventaire des retouches** — Parcourir cartes en grand et en main, portraits de boss, invocations, lieux et choix. Pour chaque anomalie relever identifiant, fichier, écran, capture et défaut précis de cadrage, netteté, contraste ou cohérence. Essayer d’abord cadrage et fond du texte. Comparer à taille de jeu et contrôler le poids de l’image.
+- [ ] **ART-01b · Manques réels** — Après ART-01a, isoler les besoins du prologue, des reliques, objets et décors. Pour chaque image retenue préciser usage, format, silhouette, zone masquée par l’interface, provenance et taille cible. Vérifier le chargement, l’image de secours et la cohérence avec la [direction des cartes](card-design-bible.md).
+- [ ] **VIS-03 · Audio et mouvement** — Rejouer frappe multiple, Armure, Épines, poison, saignement, soin et Encre à vitesse normale puis rapide. Refaire en mouvement réduit et en muet après une interruption. Relever les volumes gênants, effets superposés ou animations qui cachent la cible. Vérifier que l’ordre des actions et le résultat restent identiques. [Animations existantes](ANIMATIONS_COMBAT_2026-10-12.md).
+- [ ] **TXT-01 · Compréhension FR/EN** — Relire prologue, tutoriel, cartes complexes, reliques à compteur et bestiaire dans les deux langues. Demander une reformulation des coûts, cibles et durées avant usage. Corriger les ambiguïtés et vérifier accents, pluriels, variables et troncatures dans les deux formats.
+  - 22/12 · Partiel : 28 noms anglais et 4 noms français de cartes ajoutés, 27 noms accentués, cartes du bestiaire nommées d’après l’ennemi traduit, historique `/runs` traduit. Accents restaurés dans les reliques et les capacités ennemies, puis à la main dans les dix scènes du Scribe le 22/12 au matin. **Le reste de `fr.ts` est à traiter**, avec une relecture. L’outil ponctuel de la nuit a été supprimé ; sa méthode est décrite dans la [coordination](passe-nuit-2026-12-22/COORDINATION.md#txt-01--textes-fren-partiel). [Détails](passe-nuit-2026-12-22/COORDINATION.md#txt-01--textes-fren-partiel).
 
-## P1 — Validation sur appareils et avec des joueurs
+<a id="equilibre"></a>
 
-- [ ] **QA-01 — Android réel et iPhone/Safari réel.** Jouer une expédition, vérifier ciblage et cartes chargées, événements, marchand, boss, récompenses, fermeture/reprise et coupure réseau. Distinguer navigateur et PWA installée ; noter appareil, version, scénario et résultat.
-- [ ] **QA-02 — Premières parties sans méta.** Tester les quatre personnages dès qu’ils sont accessibles ; suivre les morts précoces, la compréhension de l’Encre, des intentions et des déblocages. Priorité au Griot.
-- [ ] **BAL-01 — Confort D2 puis D3–D5.** Comparer à progression méta comparable, en priorité Griot Rythme/Saignement et Scribe Encre. Distinguer puissance des cartes, accès aux synergies et limites du pilote avant un nouveau buff.
-- [ ] **BAL-02 — Diversité effectivement jouée.** Exploiter les offres, sélections, utilisations, retraits et branches A/B ; vérifier les routes inter-biomes et les synergies à installation lente. Ne pas traiter une carte ignorée par le robot comme automatiquement mauvaise.
-- [ ] **META-01 — Cadence de progression.** Vérifier les premiers déblocages, bonus de Bibliothèque, places d’alliés et intérêt du palier 2 russe. Mesurer le ressenti des coûts et des prérequis dans la nouvelle UI-02.
+## 2. Équilibrage
 
-## P2 — Finition, lisibilité et performances
+**Objectif** — Une montée exigeante et gagnable malgré les déblocages. Aucun pourcentage cible humain n’est arrêté. Distinguer puissance des cartes, possibilité de les obtenir, décisions du pilote et habileté réelle. [Mesures actuelles et commandes](bilan-2026-12-18/OFFENSIVE.md) · [Comparaison Armure](bilan-2026-12-18/ARMURE.md).
 
-- [x] **VIS-01 — Combat, recette technique.** Neuf formats, cinq ennemis et deux alliés, main de dix cartes, gestes sans jeu accidentel, inspection et ciblage vérifiés. Les effets sont couverts par les contrats moteur ; la cohérence artistique et le confort restent dans QA-01.
-- [x] **VIS-02 — Marchands et événements.** Disponibilités moteur/UI unifiées, motifs et coûts visibles, purges persistantes et sans double paiement. Recette tactile et tests : [rapport du 12 octobre](PASSE_AUTONOME_2026-10-12.md).
-- [ ] **VIS-03 — Audio et mouvement.** [Effets de combat distincts](ANIMATIONS_COMBAT_2026-10-12.md) implémentés : frappes multiples, poison/saignement, armure, soin et encre ; durées liées à la vitesse, sons et mouvement réduit. Audio muet, reprise du thème et nettoyage contrôlés le 12 octobre. Restent la comparaison humaine des volumes et la qualité perceptive des transitions/feedbacks.
-- [ ] **PERF-01 — Téléphones modestes.** Chargement CPU ×4/réseau ralenti et douze cycles de fenêtres mesurés le 12 octobre ; musiques sorties du précache et écrans secondaires différés. Restent fluidité/mémoire sur longues sessions et mises à jour PWA sur appareils physiques, notamment iOS.
-- [ ] **TXT-01 — Compréhension et textes.** Parité de 2 699 clés FR/EN et variables contrôlée, Bazar traduit. Reste la lecture humaine du tutoriel/prologue, de l’anglais, des cartes complexes et du lore du bestiaire.
-- [x] **TECH-01 — Contrats d’effets et persistance.** Contrats transversaux des cartes normales/encrées A/B ajoutés, sérialisation après chaque salle, conflits/requêtes incertaines et purge d’événement reprise sans second coût. Les six tests des anciennes statistiques sont conservés.
-- [ ] **TECH-02 — Convention AntD historique.** Le contrôle `antd:first:check` signale encore 25 primitives dans 12 fichiers préexistants non modifiés par cette passe. Refactoriser séparément les composants concernés ; baseline inchangée.
+| Repère du 21 décembre                  | Ce qui est mesuré                                                            | Conséquence pour la suite                                                                 |
+| -------------------------------------- | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| D1 → D5 avec progression               | Bibliothécaire, mêmes 60 essais par niveau, 58 → 48 → 44 → 32 → 22 victoires | Courbe globale descendante. D1 très accessible. Vérifier les autres héros.                |
+| D4 → D5, six stratégies                | 211/360 → 133/360. L’écart passe de 29,2 à 21,7 points                       | D4 plus dure. La Bibliothécaire pèse la moitié des essais. Vérifier le passage depuis D3. |
+| D5 à 36 histoires                      | Pioche 19/60, Archives 20/60, Armure 24/60                                   | Analyser la préparation du tour et les pertes contre les groupes.                         |
+| D5 à 45 histoires, collection complète | Pioche 19/60, Archives 17/60, Armure 25/60                                   | Le rapprochement vient surtout du recul d’Armure. Vérifier les finales perdues.           |
 
-## P3 — Évolutions à arbitrer après validation
+### P1 · Comprendre la finale avant une nouvelle modification
 
-Ces pistes sont conservées du précédent backlog. Elles ne sont pas nécessaires pour considérer les cinq passes précédentes livrées.
+- [x] **BAL-04a · Décrire une défaite** — Avec `scripts/simulate.ts` et `simulation-combat-policy.ts`, retrouver une finale perdue en Pioche ou Archives à collection complète. Conserver graine, héros, deck, reliques, boss, PV d’entrée, main, énergie, Encre et menace visible aux tours 1 à 3. Identifier le premier enchaînement possible et son coût. Si le journal ne suffit pas, ajouter une trace locale optionnelle sans modifier le tirage.
+  - 22/12 · Fait sur un cas : `bilan-1812-0`, Pioche, D5 max, finale Koschei. Le premier enchaînement possible au tour 1 est Archives du Temple → Malédiction d’Obsidienne (3 Énergie), non joué. Outil `scripts/trace-finale.ts`. Archives mesurées ensuite dans BAL-04c. [Rapport](passe-nuit-2026-12-22/BAL-04.md).
+- [ ] **BAL-04b · Tester l’ordre des actions** — Rejouer le même état avec l’attaque immédiate puis avec préparation. Comparer Vision → Histoire Orale, récupération → Archives d’Apollon, retour d’archive → Page du Nécronomicon. Noter dégâts utiles, Armure sacrifiée, cartes restantes, défi du boss et survie au tour suivant. Ne donner au pilote aucune information cachée.
+  - 22/12 · Fait sur le même cas : avec préparation, la défaite devient une victoire en 9 tours (7 PV restants). L’attaque immédiate et le respect du défi perdent. À étendre à d’autres départs. [Rapport](passe-nuit-2026-12-22/BAL-04.md).
+  - 22/12 matin · Généralisé par les rejeux de BAL-04c sur 61 finales : la préparation ne gagne qu’une finale nette par voie, l’attaque immédiate aucune. Les trois enchaînements cités n’ont pas été comparés un par un.
+- [x] **BAL-04c · Localiser la cause** — Sur plusieurs boss, classer les défaites par absence d’offre, attaque jamais piochée, coût d’installation, préparation non reconnue par le pilote, perte de PV avant la finale ou riposte impossible à absorber. Comparer les finales atteintes et les finales gagnées avec les mêmes dénominateurs. Retenir une seule hypothèse à corriger.
+  - 22/12 · Fait sur 60 départs par voie, D5 max, collection complète. Pioche 20/60, finales 20/32. Archives 24/60, finales 24/29. **Hypothèse du pilote écartée** : la préparation ne gagne qu’une finale nette par voie (+3 −2 en Pioche, +2 −1 en Archives). Environ la moitié des départs meurent avant la finale (28 et 31). Première cause des finales perdues : la riposte du boss. Koschei n’est battu qu’une fois sur 6. Aucune carte ni aucun pilote modifié. Ces départs ne sont pas ceux du bilan du 21/12 : ne pas comparer les totaux. [Rapport](passe-nuit-2026-12-22/BAL-04.md).
+- [ ] **BAL-04d · Contrôle Armure** — Comparer Pioche, Archives et Armure à départ et méta identiques. Distinguer protection ordinaire, conversion d’Armure en dégâts et Épines. Refaire un contrôle sans cartes offensives d’Armure, en recensant les reliques et objets qui restent actifs. Mesurer aussi le nombre de tours. Ne pas répéter le simple passage de +2/+6 à +3/+9, déjà testé.
+- [ ] **BAL-04e · Confirmation indépendante** — Après une modification justifiée, garder une liste de graines inédites hors des réglages. Exporter les parties avant et après. Comparer résultats par voie, par boss et par lot, avec gains et pertes sur les mêmes départs. Si le gain change de signe selon le lot, indiquer l’incertitude et éviter de multiplier les ajustements.
 
-- [ ] **NAR-01 — Narration.** Revalider le périmètre de [l’évolution narrative](evolution-histoire.md) : flags de run, Hubris/Maât, événements associés, quêtes/serments, sceaux, Censeur et fins conditionnelles. Vérifier l’existant avant chaque lot ; ne pas confondre mécaniques de cartes et statistiques narratives de run.
-- [ ] **CONTENT-01 — Extensions.** Décider de personnages supplémentaires et d’histoires dédiées à des cartes seulement après les retours sur le contenu actuel.
-- [ ] **ART-01 — Compléments artistiques.** Illustration dédiée au prologue, objets/reliques et éléments de décor si la nouvelle composition le justifie. Les cartes, ennemis/boss et lieux ne sont plus des lots d’illustrations entièrement à produire.
-- [ ] **AUTH-01 — Adaptateur de base de données d’authentification.** Réévaluer le besoin et la compatibilité de l’adaptateur actuellement commenté si les parcours d’authentification évoluent ; l’inscription et la connexion actuelles ont été testées en production.
-- [ ] **RANK-01 — Avant toute compétition certifiée.** Exécuter ou rejouer les actions côté serveur avant d’admettre les résultats dans un classement certifié. Les validations de sauvegarde actuelles ne certifient pas une partie jouée côté client.
+### P1 · Vérifier toute la montée
 
-## Livré récemment — ne pas remettre dans l’ouvert
+- [x] **BAL-03a · Fidélité des parcours** — Comparer les biomes proposés par `src/game/engine/run.ts` à ceux de `scripts/simulate.ts`. Tester la Bibliothèque en D0 et D1–D5, au départ puis au changement d’étage. Préserver la possibilité de reproduire les anciennes séries. Documenter la règle de choix et vérifier qu’une graine rejouée produit le même trajet.
+  - 22/12 · Fait. Le simulateur ne proposait jamais la Bibliothèque en D1–D5 et ignorait l’Atlas. Ajouts : `scripts/simulation-biomes.ts`, option `--biomes legacy|game` et test `simulation-biomes.test.ts`. **Depuis le 22/12 au matin, `game` est la valeur par défaut** ; `legacy` rejoue les anciennes séries à l’identique. Constats côté jeu : `recoverPendingBiomeChoices` propose toujours `[LIBRARY, x]`, et le trajet des étages 2–3 dépend du RNG du reducer. [Rapport](passe-nuit-2026-12-22/BAL-03.md).
+- [x] **BAL-03b · Comptes en progression** — Reprendre [le premier compte](bilan-2026-12-18/profils-d1-d5.json) et [le second](bilan-2026-12-18/profils-confirmation.json). Vérifier par niveau histoires, pouvoirs, cartes et reliques réellement éligibles, bestiaire et versions de règles. Garder D0 sans méta et D5 complète dans des groupes séparés.
+  - 22/12 · Fait. Comptes reproduits. Pouvoir 1 seulement de D1 à D5 : l’acheteur simulé dépense les Glyphes. Pages figées après D0, D0 hors jeu, `papyrus_d_ani` modifié depuis, profils sans version de règles. `--save-climb` enregistre désormais la version. [Rapport](passe-nuit-2026-12-22/BAL-03.md).
+- [ ] **BAL-03c · Comparaison par héros** — Pour les quatre héros, employer les mêmes préfixes à chaque niveau et comparer D1 à D5 avec les déblocages du niveau. Commencer par une petite série reproductible et élargir les écarts douteux. Publier victoires/total, morts par étage, groupes, élites, finales atteintes, finales gagnées et tours. Donner aussi une moyenne où chaque héros pèse autant.
+- [ ] **BAL-03d · Vérifier les deux marches** — Comparer D3 → D4 et D4 → D5 en séparant PV, dégâts, fréquence des élites et riposte finale. Rejouer les cas où la difficulté monte et les victoires augmentent. Distinguer variation de tirage et effet d’un déblocage en refaisant le cas à méta constante. Conserver une D5 gagnable avec plusieurs voies.
+- [ ] **BAL-01 · Autres voies** — Contrôler Scribe Encre/Épuisement, Griot Rythme/Saignement/Poison et Fou Dette. Commencer en D2 et D5. Comparer temps d’installation, premiers dégâts reçus et capacité à finir un groupe ou une cible unique. Vérifier notamment les trois premiers tours et l’accès à Gris-Gris. Distinguer un héros difficile à apprendre d’une stratégie réellement en échec.
+- [ ] **BAL-05 · Rencontres ordinaires** — Dans `run.ts`, `combat.ts` et `enemies.ts`, relever les duos, trios et quatuors rencontrés, l’intention du premier tour, les dégâts inévitables et le nombre d’actions avant défaite. Rapporter les morts au nombre de rencontres de chaque taille. Vérifier que la diversité des groupes ne disparaît pas après correction.
+  - 22/12 · Partiel : une série D2 Scribe Encre, 59/60, aucune mort sur 1 409 combats ordinaires. Il manque D5 et les autres héros. Séries prêtes dans `passe-nuit-2026-12-22/outils/lancer-series.sh`. [Rapport](passe-nuit-2026-12-22/STATS-RENCONTRES-ROUTES-RELIQUES.md).
 
-- [x] Cinq passes initiales et simulateur : voir les réserves de validation humaine dans le tableau ci-dessus.
-- [x] Illustrations des [275 cartes](ILLUSTRATIONS_CARTES_2026-10-10.md), des [101 ennemis dont 18 boss](ILLUSTRATIONS_ENNEMIS_BOSS_2026-10-10.md) et des [lieux/50 événements](ILLUSTRATIONS_LIEUX_2026-10-10.md).
-- [x] Historique `/runs`, tutoriels et vitesses de combat ; ces fonctionnalités existent déjà.
-- [x] Reprise des récompenses, des achats et de la purge ; finalisation sans attribution doublée dans les scénarios testés.
-- [x] Publication GitHub/Vercel et installation/mise à jour PWA contrôlées dans Chromium.
-- [x] Correctif `e0e0d3e` du 11 octobre : statistiques manquantes des anciennes sauvegardes complétées au chargement serveur, dans le cache client et via `LOAD_RUN`. Erreur reproduite puis reprise vérifiée en production sur un compte jetable ; aucune partie réelle annulée.
+<a id="rejouabilite"></a>
 
-## Règle de mise à jour
+## 3. Rejouabilité et plaisir de jeu
 
-Pour clore une tâche, ajouter la modification livrée, la preuve ou le scénario vérifié, et la limite éventuelle. Une simulation, un navigateur émulé et un essai humain sur téléphone sont trois validations distinctes. Les anciennes mesures restent dans leurs rapports datés ; les priorités actives restent ici.
+**Question à trancher** — Après une partie, quelle décision le joueur voudrait-il prendre autrement à la suivante ? Consigner un exemple précis et le comportement de la deuxième partie. [Observations de décembre](bilan-2026-12-18/README.md) · [Cartes](AUDIT_CARTES_ET_TODO.md) · [Reliques](AUDIT_RELIQUES_ET_TODO.md).
+
+### P1 · Changer de plan d’une expédition à l’autre
+
+- [ ] **REJ-01 · Première vraie décision** — Rejouer le départ guidé puis une nouvelle tentative en D0. Relever avant le quatrième combat la première carte, route ou dépense d’Encre qui oriente le deck. Si deux tentatives se jouent à l’identique, essayer une alternative dans une récompense ou un événement existant. Vérifier que les deux options ont une raison d’être et que le tutoriel reste compréhensible.
+- [x] **REJ-02 · Itinéraires** — Dans `src/game/engine/run.ts` et `run-conditions.ts`, comparer deux routes disponibles au même embranchement. Compter les bifurcations qui changent réellement risque, récompense ou accès au marchand, repos et atelier. Tester un départ sans marchand et un deck aléatoire. Documenter les situations où la destination est systématiquement choisie pour un seul déblocage.
+  - 22/12 · Fait sur 7 200 cartes générées. Le marchand est toujours seul en salle 8 : aucun embranchement n’y donne un accès exclusif, et un départ sans marchand est la règle. 85,3 % des embranchements changent le risque, le repos/atelier ou le contenu. Plus d’écart d’élites après la salle 10. Piste : marchand sur certaines voies seulement. [Rapport](passe-nuit-2026-12-22/STATS-RENCONTRES-ROUTES-RELIQUES.md).
+- [ ] **REJ-03 · Rythme et longueur** — Mesurer durée réelle, combats et tours par étage, taille finale du deck, cartes acceptées, refusées, retirées et temps passé à lire. Comparer une victoire courte, une victoire longue et une défaite tardive. Localiser les combats gagnés d’avance qui s’éternisent et les choix répétés sans enjeu. Tester un changement local à la fois.
+  - 22/12 · Partiel, simulation D2 : environ 32 combats et 68 tours par partie, deck final de 38 cartes. Les combats ordinaires durent 1,4 à 2,4 tours, et environ 31 % des tours sont sans enjeu. Durée réelle non mesurée.
+- [ ] **REJ-04 · Deuxième partie libre** — Exploiter QA-03. Comparer intention annoncée et choix effectifs du héros, de la première destination, du premier pouvoir et des trois premières récompenses. Identifier une envie de tester une synergie, un objectif de progression ou un frein précis. Si la personne s’arrête, consigner sa raison sans l’inciter à relancer.
+- [ ] **REJ-05 · Fin de partie** — Examiner `run-end/RunOutcomeScreen.tsx` et `/runs` après victoire, défaite et abandon. Vérifier que le joueur identifie la cause du résultat, ce qu’il conserve et ce qu’il peut tenter ensuite. Si nécessaire, proposer une indication fondée sur sa partie, sans ajouter d’écran obligatoire. Tester la reprise et la navigation vers la Bibliothèque.
+  - 22/12 · Partiel : la rareté des déblocages est maintenant traduite. La cause d’une défaite se limite au type de rencontre. Aucune indication sur ce qu’on peut tenter ensuite : piste d’une ligne « vous pouvez débloquer X ». [Détails](passe-nuit-2026-12-22/COORDINATION.md#rej-05--fin-de-partie-revue-de-code-partiel).
+
+### P2 · Variété des cartes, améliorations et reliques
+
+- [ ] **BAL-02a · Offres et doublons** — Séparer cartes éligibles, proposées, prises, jouées et retirées, par héros, étage et niveau de collection. Examiner particulièrement Archives d’Apollon après son bonus offensif. Mesurer copies par deck, part des cartes jouées, position dans l’offre et durée des combats. Comparer à l’[ajustement des offres](bilan-2026-12-18/CORRECTIONS.md).
+- [ ] **BAL-02b · Branches A/B** — Dans `card-upgrades.ts` et `card-offers.ts`, lister les branches systématiquement ignorées, contrôler la variante encrée et les effets qu’elle conserve. Demander au joueur dans quel deck il choisirait chaque branche. Pour chaque anomalie distinguer texte, disponibilité et puissance. Vérifier effet, coût et aperçu après correction.
+- [ ] **BAL-02c · Diversité des stratégies** — Croiser les treize orientations du simulateur avec les cartes disponibles au premier étage et au dernier. Vérifier qu’un déclencheur et une récompense accessibles se rencontrent dans la même partie. Examiner Griot, Fou, puis biomes africain et aztèque. Consigner au moins un exemple d’adaptation réussie et un échec d’installation.
+- [ ] **REL-01 · Reliques dominantes** — Comparer offres, achats, refus et usages au même stade. Examiner `bookmark`, `spectral_inkwell`, `arcane_reservoir`, `energy_crystal`, puis `philosophers_tome` et `eternal_flow` avec et sans bonus permanents. Contrôler les cumuls Poison/Saignement. Comparer les choix de boss à rareté et biome comparables. Éviter de confondre l’effet d’une relique tardive et la survie nécessaire pour l’obtenir.
+  - 22/12 · Outil prêt, une seule série D2 : `spectral_inkwell` prise 44 fois sur 44 offres. `bookmark`, `arcane_reservoir`, `philosophers_tome` et `eternal_flow` jamais proposées. Rien de concluant.
+- [ ] **REL-02 · Compréhension et mémoire** — Faire choisir une relique avant de donner une explication, puis demander son effet après un combat. Comparer description FR/EN, compteur visible et déclenchement réel. Vérifier les contreparties sur téléphone et la concordance avec `relics.ts`. Reprendre l’audit statistique lorsque le volume de parties humaines le permet.
+
+<a id="progression"></a>
+
+## 4. Progression permanente
+
+Repères dans [META_PROGRESSION.md](META_PROGRESSION.md), `src/game/data/histoires.ts`, `src/game/engine/meta.ts`, `rewards.ts` et `src/app/library/_components/HistoireModal.tsx`. Distinguer les **45 histoires achetables** de la relation avec un PNJ.
+
+- [ ] **META-01 · Premiers achats** — Sur un compte neuf, terminer le premier combat puis perdre ou gagner. Relever Pages gagnées, premier achat possible, prérequis, bonus promis et effet au départ suivant. Vérifier le plafonnement, les places d’alliés et l’intérêt du deuxième palier russe. Noter les achats que personne ne comprend ou n’envisage.
+  - 22/12 · Calcul statique seulement. Première histoire en environ 6 combats. Palier 3 hors Bibliothèque : environ 130 à 140 combats ordinaires équivalents, prérequis compris. [Table](passe-nuit-2026-12-22/COORDINATION.md#meta-01--meta-04--coûts-des-histoires-calcul-statique).
+- [ ] **META-02 · Dépendance à l’Égypte** — Mesurer le délai réel jusqu’aux pouvoirs 2 et 3, destinations proposées et choisies, Glyphes obtenus après victoire ou défaite, achats concurrents. Comparer à une route où l’Égypte apparaît rarement. Si elle devient obligatoire dans les faits, comparer une source alternative et un coût ajusté, puis vérifier Griot et D5 complète.
+- [ ] **META-03 · Effet des déblocages** — Séparer acquisition de cartes et reliques, bonus des histoires, alliés et pouvoirs. Comparer des départs identiques en changeant une famille à la fois. Noter capacité d’Encre, soins, PV maximaux, énergie et survie au dernier boss. Vérifier les gains de PV des événements répétés et les prérequis des histoires retirées.
+- [ ] **META-04 · Objectifs après victoire** — Relever la fréquence de nouveaux déblocages après 0, 3, 6, 10 et 20 parties. Vérifier doublons de seuils du bestiaire, ressources devenues inutiles, premier gain de difficulté et répétition. Demander quel déblocage le joueur vise ensuite et quelle décision ce but modifie.
+
+<a id="essais"></a>
+
+## 5. Essais humains et appareils
+
+Une simulation vérifie une tendance, un navigateur émulé vérifie une interface, un essai humain renseigne sur le plaisir et la compréhension. Conserver les trois types de résultats séparément. Ces cases restent ouvertes tant que leurs observations manquent.
+
+- [ ] **QA-02 · Première découverte** — Compte sans progression. Observer la première utilisation volontaire d’Encre, la lecture d’une intention, le choix événement/marchand/élite et le premier achat. Laisser jouer sans conseiller une stratégie. Tester les quatre héros dès leur disponibilité, en particulier le premier essai du Griot. Relever les morts précoces et la première incompréhension.
+- [ ] **QA-03 · Envie de relancer** — Après victoire ou défaite, laisser le joueur libre de quitter. Demander « Qu’as-tu envie d’essayer différemment ? » puis « À quel moment pensais-tu avoir gagné ou perdu ? ». Noter la réponse exacte, la relance spontanée et la première décision différente. Lier le résultat à REJ-04.
+- [ ] **QA-04 · Compréhension avancée** — Sur une partie D4 ou D5, proposer un combat de groupe et un boss. Demander à la personne de prévoir sa protection, les dégâts et le résultat d’un pouvoir. Observer un arbitrage Encre contre attaque encrée et un tour de préparation. Comparer avec BAL-04 sans assimiler le comportement humain à celui du pilote.
+- [ ] **QA-01a · Android physique** — Priorité au Redmi Note 11 Pro 5G indiqué par le joueur. Noter version Android, navigateur et mode installé. Tester portrait et paysage, main chargée, ciblage, marchand, événement, récompense et boss. Mettre en veille, rouvrir, passer hors ligne puis revenir. Comparer la salle, les PV et les achats avant/après.
+- [ ] **QA-01b · iPhone physique** — Refaire QA-01a dans Safari puis depuis l’écran d’accueil. Vérifier encoches, barre inférieure, clavier, modales, audio après verrouillage et reprise après fermeture. Documenter séparément les résultats du navigateur et de la PWA.
+
+### Fiche rapide à compléter par essai
+
+| Informations | À renseigner                                                                          |
+| ------------ | ------------------------------------------------------------------------------------- |
+| Contexte     | Date, règles, personne anonymisée ou pilote, expérience, appareil, langue et durée    |
+| Départ       | Héros, difficulté, graine si disponible, histoires, pouvoirs, condition et biome      |
+| Décisions    | Première orientation, hésitation, pivot, Encre, carte ou relique marquante            |
+| Friction     | Salle, action, résultat attendu, résultat obtenu, reproduction et capture si possible |
+| Issue        | Étage, groupe ou boss, victoire/défaite/abandon, durée ressentie, acquisition         |
+| Suite        | Relance spontanée, raison donnée, changement réel et identifiant à traiter            |
+
+<a id="histoire"></a>
+
+## 6. Histoire, PNJ et super boss
+
+**Intention du jeu** — Les choix lors des rencontres avec un PNJ doivent pouvoir être reconnus plus tard et influencer le super boss final. Le Scribe Effacé et le Censeur constituent la première piste documentée. La place du Censeur et la conséquence précise restent à décider. [Vision narrative](evolution-histoire.md) · [Vérifications dans le code](bilan-2026-12-18/AVANT-CONTENU.md).
+
+### P1 · Rendre l’histoire existante accessible
+
+- [x] **NAR-02a · Contrat de mémoire** — Suivre les réponses de `src/game/engine/run-events.ts` à `src/game/schemas/run-state.ts`, puis à `src/server/services/run/run-progression-sync.service.ts` et au départ dans `run.ts`. Décrire les cas inconnu, ignoré, hostile, neutre et compatissant. Vérifier les valeurs de compte 1, 2 et 3. Décider de la répétition d’un choix, de la défaite et de l’abandon. Ne pas traiter une absence comme une réponse neutre.
+  - 22/12 · Fait (tests). Codes : 1 hostile, 2 neutre, 3 compatissant. L’absence vaut « inconnu ». Défaite et abandon conservent les réponses. Souvenir par compte. Trois bugs corrigés : écrasement, valeurs non valides, `NaN`. Nouveau module `scribe-memory.ts`. [Contrat](passe-nuit-2026-12-22/NAR-02.md).
+- [x] **NAR-02b · Premier lien entre deux parties** — Utiliser les scènes 1 et 2 existantes. Aider, refuser ou répondre de façon neutre, clore la partie puis en démarrer une autre. Relire le souvenir sans additionner deux fois l’attitude. La scène suivante doit reconnaître le choix dans les deux langues. Préserver la découverte initiale d’un compte sans souvenir.
+  - 22/12 · Fait (tests, pas de navigateur). Champ `scribeMemory` figé au départ. La scène 2 rappelle la réponse à la scène 1 en FR et EN, textes relus. **Décisions confirmées le 22/12 au matin** : une scène mémorisée n’est plus reproposée, même par le tirage de repli ; la première réponse fait foi ; la mémoire est commune à tous les héros. [Raisons](passe-nuit-2026-12-22/NAR-02.md).
+- [ ] **NAR-02c · Continuité des dix scènes** — Vérifier l’ordre et les paliers, dont la scène 10 en D5. Aujourd’hui six rencontres devraient tenir au troisième étage pour tout terminer en une campagne. Répartir les scènes entre les parties. Comparer une rencontre de rattrapage en l’absence de Bibliothèque et un emplacement réservé. Mesurer les occasions réellement accessibles, les refus et les événements ordinaires conservés.
+  - 22/12 · Partiel : analyse statique des paliers. Avec la mémoire entre parties, la contrainte « six scènes au troisième étage » disparaît. Les scènes 1 et 2 dépendent encore de la Bibliothèque.
+- [x] **NAR-02d · Reprise et intégrité** — Tester sauvegarde avant et après choix, fermeture, deuxième validation, synchronisation tardive, changement de héros, ancien compte et partie en cours. Vérifier qu’un souvenir est enregistré une seule fois et que le joueur peut poursuivre sans perdre son expédition. Tester deux suites de choix de même attitude totale avec des réponses différentes.
+  - 22/12 · Fait par 10 tests d’intégration sur base simulée (`scribe-memory-lifecycle.test.ts`) : sauvegarde avant et après, double validation, synchronisation tardive, abandon, changement de héros, ancien compte. Depuis le 22/12 au matin, une réponse au Scribe déclenche une sauvegarde immédiate. Un choix ne peut plus guère se perdre quand une nouvelle partie remplace l’ancienne.
+
+### P3 · Premier contenu narratif à arbitrer
+
+- [ ] **NAR-03a · Place du Censeur** — Comparer une finale principale à une confrontation facultative après D5. Préciser accès, refus, rejouabilité, défaite, récompenses, historique et mode infini. La campagne se termine actuellement après le boss du troisième biome. Le Censeur a une illustration et aucune définition jouable. Consigner la décision avant de modifier la victoire de campagne.
+- [ ] **NAR-03b · Une décision, une mécanique** — Prototyper une conséquence de la neuvième rencontre sur les histoires dangereuses. Tester deux possibilités. Le joueur pourrait récupérer une carte censurée ou choisir une carte à mettre de côté pour interrompre une attaque. Prévoir un parcours viable sans souvenir, un effet lisible avant l’action et un rappel du choix qui l’explique. Comparer à deck et tirage identiques.
+- [ ] **NAR-03c · Finale complète** — Après arbitrage, définir ennemi, intentions, riposte, interface, textes et résultat. Tester les quatre héros avec et sans souvenir, reprise en plein combat, refus, victoire, défaite et seconde tentative. Dans l’option facultative, conserver la victoire D5 déjà acquise et éviter la double attribution.
+- [ ] **CONTENT-01 · Extensions à trier ensuite** — Autres PNJ récurrents, quêtes et serments de biome, sceaux, codex, variables mythiques, quatre fins envisagées, héros, cartes et histoires dédiées. Reprendre aussi la revue mythologique du [document de conception](evolution-histoire.md). Pour chaque ajout, définir la nouvelle décision offerte, le coût de production et le risque de dilution des récompenses.
+
+<a id="fiabilite"></a>
+
+## 7. Fiabilité et livraison
+
+- [ ] **TECH-03 · Sauvegardes** — Vérifier `src/app/game/_services/run-save-client.ts`, `reward-checkpoint.ts`, `run-phase.ts` et les services de `src/server/services/run/`. Tester fermeture avant et après validation, rechargement, perte de réseau, envoi répété et ancienne sauvegarde. Comparer salle, main, archives, bonus du tour, achats, récompenses et état du boss. Une action confirmée ne doit jamais être payée ou créditée deux fois.
+  - 22/12 · Partiel. Double envoi concurrent corrigé (`run-persistence.service.ts`). 39 tests d’aller-retour JSON ↔ schéma sur boss, élites et reliques. Fin de partie rejouée sans double crédit. **Double dépense de Pages corrigée le 22/12 au matin** : la Bibliothèque ne dépense plus ce que la partie en cours doit encore débiter et affiche ces ressources comme réservées. Le déblocage d’histoire est une transaction sérialisable, et une sauvegarde ne peut plus faire reculer le marchand de départ (11 tests). Restent ouverts : victoire non confirmée transformée en abandon, limite de 64 Ko de `keepalive`, essai sur téléphone. [Rapport](passe-nuit-2026-12-22/TECH-03_DATA-01.md).
+- [ ] **PERF-01 · Téléphones modestes** — Partir du [rapport existant](PASSE_AUTONOME_2026-10-12.md). Sur une partie longue, relever temps d’ouverture, ralentissements en combat chargé, mémoire disponible et réactivité après plusieurs ouvertures de fiches. Refaire après mise en veille, reprise audio et mise à jour de la PWA. Distinguer appareil réel et émulation. Comparer la même scène avant et après optimisation.
+- [ ] **DATA-01 · Mesures durables** — Contrôler `src/game/engine/run-analytics.ts`, `analytics-cohorts.ts` et `src/game/schemas/analytics.ts`. Séparer règles, difficulté, progression, héros et source des parties. Vérifier les statistiques manquantes d’anciens comptes. Conserver les résultats individuels des futures séries dès leur exécution, avec nom de fichier unique, puis un résumé lié ici.
+  - 22/12 · Partiel : `parseRunAnalyticsLenient`, parties illisibles comptées (`incompleteAnalytics`), première partie isolée, mauvais `damageMetric` corrigé. À faire : brancher `src/app/admin/stats/page.tsx`. L’archétype compte les cartes de départ (deux `it.fails`).
+- [ ] **TECH-02 · Composants historiques** — Relancer `npm.cmd run antd:first:check` si une tâche touche ces composants. Les 25 primitives signalées dans 12 fichiers sont une mesure d’octobre à actualiser. Migrer par écran et contrôler clavier, tactile et états désactivés. Documenter les écarts restants.
+  - 22/12 · Mesure : 33 primitives dans 21 fichiers de production. Le contrôle échouait déjà sur `27d1eba` à cause du découpage du combat. Les fichiers de test sont maintenant exclus. Après revue, lancer `antd:first:update-baseline`. [Détails](passe-nuit-2026-12-22/COORDINATION.md#tech-02--composants-historiques-mesure-actualisée).
+- [ ] **QA-05 · Avant une livraison** — Sur la version retenue, exécuter les tests complets, le contrôle TypeScript, le lint et la compilation. Vérifier un parcours victoire et un parcours défaite, FR/EN, sauvegarde et reprise. Noter les résultats manquants et les erreurs reproductibles. Distinguer vérification locale, publication et essai sur appareil physique.
+- [ ] **AUTH-01 · Si l’authentification évolue** — Réévaluer le besoin de l’adaptateur de base de données commenté. Vérifier inscription, connexion, retour à la partie et isolation des comptes avec des données de test.
+- [ ] **RANK-01 · Si le classement devient compétitif** — Définir comment le serveur valide ou rejoue les actions avant certification. Distinguer les parties historiques et les parties vérifiées. Tester une partie valide et un résultat incohérent.
+
+<a id="suivi"></a>
+
+## 8. Boîte à outils et journal
+
+### Choisir le contrôle adapté
+
+Utiliser seulement les commandes pertinentes pour le ticket. Les exemples ci-dessous sont prévus pour PowerShell à la racine du dépôt. Un contrôle de trois départs sert à vérifier la configuration et la trace. Il ne permet pas de conclure sur l’équilibrage.
+
+| Besoin                                       | Commande ou référence                                                                                                                                                                               |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Retrouver la tâche et les changements locaux | `rg -n -A 3 "^- .*BAL-04a " docs/TODO.md` et `git status --short`                                                                                                                                   |
+| Interface locale                             | `npm.cmd run dev` puis vérifier la scène indiquée                                                                                                                                                   |
+| Pioche, Archives et protection               | `npm.cmd test -- src/game/__tests__/library-attacks.test.ts src/game/__tests__/margin-tabs.test.ts src/lib/i18n/card-text.test.ts`                                                                  |
+| Courbe, finale et pilote                     | `npm.cmd test -- src/game/__tests__/difficulty.test.ts src/game/__tests__/final-boss.test.ts src/game/__tests__/simulation-progression.test.ts src/game/__tests__/simulation-combat-policy.test.ts` |
+| Reprise et événements                        | `npm.cmd test -- src/game/__tests__/run-events.test.ts src/app/game/_services/run-save-client.test.ts src/server/services/run/run-persistence.service.test.ts`                                      |
+| Catalogue selon le sujet                     | `npm.cmd run audit:cards`, `audit:builds`, `audit:relics`, `audit:unlocks`, `audit:stories`, `audit:text` ou `audit:assets` avec le même préfixe                                                    |
+| Vérifications générales                      | `npm.cmd run type-check`, `npm.cmd test -- --reporter=dot --maxWorkers=3 --minWorkers=1 --pool=threads`, `npm.cmd run lint`, `npm.cmd run build`                                                    |
+
+### Reproduire un cas précis
+
+Remplacer le préfixe et le nom de sortie à chaque nouvel essai. Garder les mêmes graines avant et après une modification. La première commande emploie les déblocages du compte à 36 histoires, la deuxième les 45 histoires et la collection entière. Les profils et résultats de décembre restent dans [le dossier du bilan](bilan-2026-12-18/README.md). Depuis le 22/12, le simulateur tire les biomes comme le jeu. Pour rejouer une série antérieure, dont celles du bilan, ajouter `--biomes legacy`.
+
+```powershell
+npm.cmd run simulate -- 3 5 null bibliothecaire none essai-pioche --build draw --climb docs/bilan-2026-12-18/profils-d1-d5.json --verbose --json essai-pioche-d5-progression.json
+npm.cmd run simulate -- 3 5 null bibliothecaire max essai-pioche --build draw --full-collection --verbose --json essai-pioche-d5-complete.json
+```
+
+Pour isoler les attaques d’Armure, ajouter `--no-armor-payoffs`. Pour vérifier le rechargement après chaque salle, ajouter `--validate-checkpoints`. Le pilote utilise notamment `draw`, `archive`, `armor`, `ink`, `exhaust`, `rhythm`, `bleed`, `poison` et `debt`. La liste complète est en tête de [simulate.ts](../scripts/simulate.ts).
+
+### Journal de reprise
+
+| Date et règles            | Ticket             | Résultat et preuve                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | Limite et prochaine action                                                                                                                                                                 |
+| ------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 22/12/2026 · 2026-12-21.3 | Décisions et revue | Double dépense de Pages corrigée : réservation, transaction sérialisable, marchand de départ à sens unique dans les sauvegardes. Mémoire du Scribe confirmée, avec sauvegarde immédiate et repli sans Scribe. `--biomes game` par défaut. BAL-04c sur 60 départs par voie : hypothèse du pilote écartée. Page `/dev/rewards-preview` supprimée. Revue de l’ensemble : 4 points corrigés (Hel, Onglets de Marge, champs du marchand, transaction). TypeScript sans erreur, 946 tests dans 83 fichiers, ESLint sans erreur. [Synthèse](passe-nuit-2026-12-22/README.md#revue-avant-commit-2212-au-matin). | Build non lancé (base distante dans `.env`). Outils `scripts/tmp-nuit/` supprimés. Reste à décider : rareté UNCOMMON. Prochaine étape : VIS-04c sur téléphone.                             |
+| 22/12/2026 · 2026-12-21.3 | Passe autonome     | [Synthèse](passe-nuit-2026-12-22/README.md). Cochés : VIS-04a/b, BAL-03a/b, REJ-02, NAR-02a/b/d. Partiels : VIS-04c, TXT-01, BAL-04a–c, BAL-05, REJ-03, REJ-05, REL-01, NAR-02c, TECH-03, DATA-01. Vérification finale : TypeScript sans erreur, 932 tests dans 82 fichiers.                                                                                                                                                                                                                                                                                                                            | Rien n’est commité. Les décisions à prendre et les anomalies sont listées dans la synthèse. Lint et build complets non relancés. Prochaine étape : décisions TECH-03/NAR-02, puis VIS-04c. |
+| 21/12/2026 · 2026-12-21.3 | BAL-00             | [Réglages et résultats agrégés](bilan-2026-12-18/OFFENSIVE.md). TypeScript et 77 tests ciblés réussis dans six fichiers, couvrant attaques, difficulté, Onglets, textes et composants de combat.                                                                                                                                                                                                                                                                                                                                                                                                        | Les résultats individuels de cette passe et la fin de la suite complète n’ont pas été récupérés après interruption. BAL-04a et DATA-01 restent ouverts.                                    |
+| 21/12/2026                | SUIVI              | [Ancienne liste conservée](TODO-HISTORIQUE.md). Les travaux ouverts sont regroupés ici par décision à prendre et résultat attendu.                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | Prochaine session proposée sur VIS-04a.                                                                                                                                                    |
+
+Pour la prochaine ligne, indiquer date et version, identifiant, modification ou observation, commande et résultat, chemin de la preuve, réserve et prochain identifiant. En cas d’interruption, conserver aussi le dernier lot achevé et le nom du fichier de sortie.

@@ -194,7 +194,11 @@ export function applyFlatBonusDamage(
   return resolveEffects(
     state,
     [{ type: "DAMAGE", value: bonusDamage }],
-    { source: { type: "enemy", instanceId: enemyInstanceId }, target },
+    // The main hit already applied the attacker's Strength.
+    {
+      source: { type: "enemy", instanceId: enemyInstanceId, flatBonus: true },
+      target,
+    },
     rng
   );
 }

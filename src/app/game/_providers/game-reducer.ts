@@ -77,8 +77,15 @@ import {
 import { applyUsableItem } from "@/game/engine/items";
 import { matchesCardCharacter } from "@/game/engine/card-filters";
 import { characterDefinitions, getCharacterById } from "@/game/data/characters";
-import { ensureFirstCombatTutorialInkedCardInHand } from "@/game/engine/first-combat-tutorial";
-import { applyFirstRunOpeningCombatAdvantage } from "@/game/engine/first-run-script";
+import {
+  ensureFirstCombatTutorialInkedCardInHand,
+  ensureTutorialInk,
+  PRACTICE_COMBAT_INK,
+} from "@/game/engine/first-combat-tutorial";
+import {
+  applyFirstRunOpeningCombatAdvantage,
+  shouldShowFirstRunMapTutorial,
+} from "@/game/engine/first-run-script";
 import { nanoid } from "nanoid";
 
 function mergeCounts(
@@ -301,6 +308,17 @@ export function createGameReducer(deps: ReducerDeps) {
           state.currentRoom === 0
         ) {
           combat = applyFirstRunOpeningCombatAdvantage(combat);
+        } else if (
+          state.firstRunScript?.enabled &&
+          state.selectedDifficultyLevel === 0 &&
+          state.floor === 1 &&
+          state.currentRoom > 0 &&
+          state.analytics.combatsStarted === 1
+        ) {
+          // The second fight may come after a merchant or event. Give the
+          // player one unguided chance to choose a power or an inked card.
+          combat = ensureFirstCombatTutorialInkedCardInHand(combat, cardDefs);
+          combat = ensureTutorialInk(combat, PRACTICE_COMBAT_INK);
         }
 
         if (
@@ -358,6 +376,8 @@ export function createGameReducer(deps: ReducerDeps) {
               getRelicExhaustKeepChance(state.relicIds),
           }
         );
+        // A rejected play must not spend the first attack bonus or count as a card.
+        if (combat === state.combat) return state;
         if (playedCardDef && state.relicIds.length > 0) {
           combat = applyRelicsOnCardPlayed(
             combat,
@@ -385,24 +405,7 @@ export function createGameReducer(deps: ReducerDeps) {
         }
 
         if (action.payload.minimumInkCurrent != null) {
-          const minimumInkCurrent = Math.max(
-            0,
-            Math.floor(action.payload.minimumInkCurrent)
-          );
-          const nextInkCurrent = Math.min(
-            combat.player.inkMax,
-            Math.max(combat.player.inkCurrent, minimumInkCurrent)
-          );
-
-          if (nextInkCurrent !== combat.player.inkCurrent) {
-            combat = {
-              ...combat,
-              player: {
-                ...combat.player,
-                inkCurrent: nextInkCurrent,
-              },
-            };
-          }
+          combat = ensureTutorialInk(combat, action.payload.minimumInkCurrent);
         }
 
         if (combat === state.combat) return state;
@@ -533,24 +536,17 @@ export function createGameReducer(deps: ReducerDeps) {
         return applySurvivalOnceIfNeeded({ ...state, combat }, rng);
       }
 
-      case "SELECT_ROOM":
-        if (
-          state.firstRunScript?.enabled &&
-          state.firstRunScript.step === "MAP_INTRO" &&
-          state.floor === 1 &&
-          state.currentRoom === 1 &&
-          action.payload.choiceIndex !== 2
-        ) {
-          return state;
-        }
+      case "SELECT_ROOM": {
+        const selected = selectRoom(state, action.payload.choiceIndex);
+        if (selected === state) return state;
+        const room =
+          selected.map[state.currentRoom]?.[action.payload.choiceIndex];
         return {
-          ...selectRoom(state, action.payload.choiceIndex),
+          ...selected,
           firstRunScript:
-            state.firstRunScript?.enabled &&
-            state.firstRunScript.step === "MAP_INTRO" &&
-            state.floor === 1 &&
-            state.currentRoom === 1 &&
-            action.payload.choiceIndex === 2
+            state.firstRunScript &&
+            shouldShowFirstRunMapTutorial(state) &&
+            room?.isElite
               ? {
                   ...state.firstRunScript,
                   step: "FORCED_ELITE" as const,
@@ -558,6 +554,7 @@ export function createGameReducer(deps: ReducerDeps) {
               : state.firstRunScript,
           merchantRerollCount: 0,
         };
+      }
 
       case "APPLY_DIFFICULTY":
         return applyDifficultyToRun(state, action.payload.difficultyLevel);

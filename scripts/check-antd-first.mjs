@@ -19,6 +19,8 @@ function walkFiles(directory) {
       files.push(...walkFiles(fullPath));
       continue;
     }
+    // Test files render raw primitives as fixtures; they never ship to players.
+    if (/\.(test|spec)\.[jt]sx$/.test(entry.name)) continue;
     if (VALID_EXTENSIONS.has(path.extname(entry.name))) {
       files.push(fullPath);
     }

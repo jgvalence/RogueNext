@@ -82,6 +82,7 @@ export function shouldShowFirstRunMapTutorial(runState: RunState): boolean {
     runState.firstRunScript?.step === "MAP_INTRO" &&
     runState.floor === 1 &&
     runState.currentRoom === FIRST_RUN_SCRIPT_MAP_ROOM_INDEX &&
+    !runState.map[runState.currentRoom]?.some((room) => room.completed) &&
     runState.combat === null
   );
 }

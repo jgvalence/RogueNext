@@ -26,7 +26,7 @@ const DESCRIPTION_RULES: Record<MetaBonus["type"], DescriptionRule> = {
     en: [/max energy/],
   },
   EXTRA_INK_MAX: {
-    fr: [/ink max/],
+    fr: [/(?:encre|ink) max/],
     en: [/max ink/],
   },
   INK_PER_CARD_CHANCE: {
@@ -93,6 +93,10 @@ const DESCRIPTION_RULES: Record<MetaBonus["type"], DescriptionRule> = {
   HEAL_AFTER_COMBAT: {
     fr: [/pv max.*apres chaque combat/],
     en: [/max hp after combat/],
+  },
+  HEAL_AFTER_ELITE_OR_BOSS: {
+    fr: [/pv max.*apres.*elite ou un boss/],
+    en: [/max hp.*after.*elite or boss/],
   },
   HEAL_AFTER_COMBAT_FLAT: {
     fr: [/pv.*apres chaque combat/],

@@ -1,0 +1,50 @@
+
+## Finales par voie et par boss (gagnées / atteintes)
+draw · anansi_weaver                     2/2
+draw · baba_yaga_hut                     2/2
+draw · cernunnos_shade                   0/1
+draw · dagda_shadow                      1/2
+draw · fenrir                            3/4
+draw · hydra_aspect                      1/1
+draw · koschei_deathless                 1/4
+draw · medusa                            2/2
+draw · nyarlathotep_shard                1/1
+draw · osiris_judgment                   0/1
+draw · quetzalcoatl_wrath                3/3
+draw · ra_avatar                         2/4
+draw · shub_spawn                        2/4
+draw · tezcatlipoca_echo                 0/1
+
+## Marqueurs : finales atteintes avec le marqueur → gagnées
+draw     lowHp         2 finales sur 32, gagnées 0 (0 %) · sans le marqueur 20/30
+draw     noPayoff      4 finales sur 32, gagnées 3 (75 %) · sans le marqueur 17/28
+draw     neverDrawn    0 finales sur 32, gagnées 0 (—) · sans le marqueur 20/32
+draw     missedPrep   20 finales sur 32, gagnées 13 (65 %) · sans le marqueur 7/12
+draw     setupCost     8 finales sur 32, gagnées 3 (38 %) · sans le marqueur 17/24
+draw     challengeFailed   9 finales sur 32, gagnées 5 (56 %) · sans le marqueur 15/23
+
+## Cause principale des finales perdues
+draw : 12 perdues sur 32 atteintes → {
+  'préparation non reconnue par le pilote': 2,
+  'riposte impossible à absorber': 4,
+  'PV perdus avant la finale': 2,
+  "coût d'installation": 3,
+  'offre écartée par le pilote': 1
+}
+
+## Rejeu de la finale depuis l'entrée (même état, même RNG)
+draw : base 20/32 · attack 19 {"gagne":[39,40],"perd":[14,29,31]} · prep 21 {"gagne":[0,40,47],"perd":[31,50]} · defi 19 {"gagne":[21],"perd":[14,29]}
+
+## Détail des finales perdues
+draw #0 koschei_deathless entrée 113/113 boss restant 80/320 T7 · payoffs deck 4 joués 2 (bonus 0, manqués 2) · T1 boss -22 → garde 25, riposte au passage T2 +0, défi évité false · mort T7 PV 2 armure 3 menace visible 25 → préparation non reconnue par le pilote
+draw #3 koschei_deathless entrée 60/95 boss restant 208/320 T4 · payoffs deck 2 joués 1 (bonus 0, manqués 1) · T1 boss -33 → garde 52, riposte au passage T2 +6, défi évité false · mort T4 PV 6 armure 11 menace visible 33 → riposte impossible à absorber
+draw #9 shub_spawn entrée 52/119 boss restant 271/428 T3 · payoffs deck 2 joués 1 (bonus 0, manqués 0) · T1 boss -30 → garde 40, riposte au passage T2 +0, défi évité true · mort T3 PV 12 armure 7 menace visible 45 → PV perdus avant la finale
+draw #12 ra_avatar entrée 65/111 boss restant 158/357 T7 · payoffs deck 2 joués 3 (bonus 3, manqués 2) · T1 boss -21 → garde 24, riposte au passage T2 +0, défi évité true · mort T7 PV 2 armure 3 menace visible 32 → riposte impossible à absorber
+draw #19 ra_avatar entrée 100/111 boss restant 20/357 T15 · payoffs deck 2 joués 3 (bonus 1, manqués 2) · T1 boss -0 → garde 2, riposte au passage T2 +0, défi évité true · mort T15 PV 3 armure 0 menace visible 41 → coût d'installation
+draw #21 dagda_shadow entrée 72/113 boss restant 159/285 T6 · payoffs deck 0 joués 0 (bonus 0, manqués 0) · T1 boss -0 → garde 1, riposte au passage T2 +0, défi évité false · mort T6 PV 16 armure 16 menace visible 55 → offre écartée par le pilote
+draw #39 shub_spawn entrée 115/119 boss restant 232/428 T7 · payoffs deck 2 joués 1 (bonus 0, manqués 1) · T1 boss -0 → garde 5, riposte au passage T2 +0, défi évité false · mort T7 PV 2 armure 22 menace visible 73 → coût d'installation
+draw #40 fenrir entrée 96/110 boss restant 64/367 T8 · payoffs deck 4 joués 3 (bonus 3, manqués 2) · T1 boss -0 → garde 8, riposte au passage T2 +0, défi évité true · mort T8 PV 2 armure 19 menace visible 18 → préparation non reconnue par le pilote
+draw #41 osiris_judgment entrée 64/109 boss restant 308/367 T7 · payoffs deck 2 joués 1 (bonus 1, manqués 0) · T1 boss -0 → garde 2, riposte au passage T2 +2, défi évité true · mort T7 PV 9 armure 16 menace visible 40 → riposte impossible à absorber
+draw #47 koschei_deathless entrée 43/103 boss restant 198/320 T5 · payoffs deck 2 joués 2 (bonus 1, manqués 2) · T1 boss -21 → garde 35, riposte au passage T2 +0, défi évité true · mort T5 PV 3 armure 20 menace visible 36 → PV perdus avant la finale
+draw #49 tezcatlipoca_echo entrée 88/101 boss restant 188/329 T6 · payoffs deck 3 joués 3 (bonus 2, manqués 0) · T1 boss -65 → garde 65, riposte au passage T2 +19, défi évité true · mort T6 PV 2 armure 22 menace visible 32 → coût d'installation
+draw #52 cernunnos_shade entrée 74/115 boss restant 66/292 T14 · payoffs deck 4 joués 0 (bonus 0, manqués 0) · T1 boss -0 → garde 6, riposte au passage T2 +6, défi évité true · mort T14 PV 2 armure 21 menace visible 35 → riposte impossible à absorber

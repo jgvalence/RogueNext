@@ -5,7 +5,8 @@ import {
   ENEMY_IMAGES,
   COMBAT_BACKGROUNDS,
 } from "../src/lib/assets";
-const folder = "docs/validation-2026-10-12";
+// Set AUDIT_OUT to keep new results out of the dated October evidence folder.
+const folder = process.env.AUDIT_OUT ?? "docs/validation-2026-10-12";
 const missing: string[] = [];
 const sources = new Set([
   ...Object.values(CARD_IMAGES),

@@ -20,9 +20,11 @@ import {
   updateBestInfiniteFloor,
 } from "@/game/engine/difficulty";
 import { isInfiniteRunConditionId } from "@/game/engine/run-conditions";
+import { BiomeResource } from "@/game/schemas/enums";
 import type { RunState } from "@/game/schemas/run-state";
 import { incrementRunStatsInternal } from "@/server/services/progression-stats.service";
 import { markFirstRunGuidedStoryTutorialPending } from "@/game/engine/library-tutorial";
+import { writeScribeChoicesToResources } from "@/game/engine/scribe-memory";
 
 const EMPTY_CARD_UNLOCK_PROGRESS = {
   enteredBiomes: {},
@@ -30,19 +32,6 @@ const EMPTY_CARD_UNLOCK_PROGRESS = {
   eliteKillsByBiome: {},
   bossKillsByBiome: {},
   byCharacter: {},
-};
-
-const SCRIBE_RESOURCE_KEYS: Record<string, string> = {
-  scribe_1_first_meeting: "__SCRIBE_1_ATT",
-  scribe_2_lost_words: "__SCRIBE_2_ATT",
-  scribe_3_familiar_face: "__SCRIBE_3_ATT",
-  scribe_4_torn_pages: "__SCRIBE_4_ATT",
-  scribe_5_the_name: "__SCRIBE_5_ATT",
-  scribe_6_the_warning: "__SCRIBE_6_ATT",
-  scribe_7_the_other: "__SCRIBE_7_ATT",
-  scribe_8_the_truth: "__SCRIBE_8_ATT",
-  scribe_9_the_choice: "__SCRIBE_9_ATT",
-  scribe_10_the_reveal: "__SCRIBE_10_ATT",
 };
 
 export interface SyncRunEndProgressionInput {
@@ -98,6 +87,26 @@ function applySpentStartMerchantResources(
   }
 
   return nextResources;
+}
+
+const BIOME_RESOURCE_KEYS = new Set<string>(BiomeResource.options);
+
+// Only biome currencies can be spent at the start merchant; any other key in a
+// client value would debit an account flag or counter instead.
+function mergeSpentResources(
+  ...sources: Array<Record<string, number> | undefined>
+): Record<string, number> {
+  const merged: Record<string, number> = {};
+  for (const source of sources) {
+    for (const [resource, spent] of Object.entries(source ?? {})) {
+      if (!BIOME_RESOURCE_KEYS.has(resource)) continue;
+      const safeSpent = Number.isFinite(spent)
+        ? Math.max(0, Math.floor(spent))
+        : 0;
+      merged[resource] = Math.max(merged[resource] ?? 0, safeSpent);
+    }
+  }
+  return merged;
 }
 
 function mergeProgressMap(
@@ -227,24 +236,13 @@ function buildStandardRunResources(
   );
 }
 
+// Every end status (victory, defeat, abandon) keeps validated answers.
+// The first answer recorded for a scene wins; see scribe-memory.ts.
 function applyScribeChoices(
   resources: Record<string, number>,
   runState: RunState
 ): Record<string, number> {
-  const scribeChoices = runState.scribeChoices ?? {};
-  if (Object.keys(scribeChoices).length === 0) {
-    return resources;
-  }
-
-  const scribeDelta: Record<string, number> = {};
-  for (const [eventId, attitudeDelta] of Object.entries(scribeChoices)) {
-    const key = SCRIBE_RESOURCE_KEYS[eventId];
-    if (key) {
-      scribeDelta[key] = attitudeDelta + 2;
-    }
-  }
-
-  return { ...resources, ...scribeDelta };
+  return writeScribeChoicesToResources(resources, runState.scribeChoices);
 }
 
 export async function syncRunEndProgression(
@@ -273,10 +271,12 @@ export async function syncRunEndProgression(
     difficultyLevel,
     input.status
   );
-  const startMerchantSpentResources =
-    input.startMerchantSpentResources ??
-    runState.startMerchantSpentResources ??
-    {};
+  // Never debit less than the saved run recorded: a stale or missing client
+  // value must not erase a start-merchant purchase.
+  const startMerchantSpentResources = mergeSpentResources(
+    runState.startMerchantSpentResources,
+    input.startMerchantSpentResources
+  );
   const currentResources = applySpentStartMerchantResources(
     currentResourcesBase,
     startMerchantSpentResources

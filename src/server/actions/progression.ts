@@ -21,6 +21,11 @@ import {
   type RunConditionCollectionRow,
 } from "@/game/engine/run-conditions";
 import { readEnemyKillCountsFromResources } from "@/game/engine/bestiary";
+import {
+  getSpendableResources,
+  getStartMerchantReservedResources,
+} from "@/game/engine/merchant";
+import type { RunState } from "@/game/schemas/run-state";
 
 export interface LeaderboardEntry {
   rank: number;
@@ -47,8 +52,11 @@ const MAX_LEADERBOARD_TIME_DIFFICULTY = 5;
 // Helpers
 // ---------------------------------------------------------------------------
 
-async function getOrCreateProgression(userId: string): Promise<MetaProgress> {
-  const row = await prisma.userProgression.findUnique({
+async function getOrCreateProgression(
+  userId: string,
+  db: Prisma.TransactionClient = prisma
+): Promise<MetaProgress> {
+  const row = await db.userProgression.findUnique({
     where: { userId },
     select: {
       resources: true,
@@ -69,7 +77,7 @@ async function getOrCreateProgression(userId: string): Promise<MetaProgress> {
       ),
     };
   }
-  await prisma.userProgression.create({
+  await db.userProgression.create({
     data: { userId, resources: {}, unlockedStoryIds: [] },
   });
   return {
@@ -78,6 +86,45 @@ async function getOrCreateProgression(userId: string): Promise<MetaProgress> {
     totalRuns: 0,
     winsByDifficulty: {},
     bestTimeByDifficultyMs: {},
+  };
+}
+
+/**
+ * Resources still owed by the runs in progress (start-merchant purchases are
+ * only debited when the run ends). The Library must not spend them again.
+ */
+async function getActiveRunReservedResources(
+  userId: string,
+  accountResources: Record<string, number>,
+  db: Prisma.TransactionClient = prisma
+): Promise<Record<string, number>> {
+  const activeRuns = await db.run.findMany({
+    where: { userId, status: "IN_PROGRESS" },
+    select: { state: true },
+  });
+  const reserved: Record<string, number> = {};
+  for (const run of activeRuns) {
+    const runReserved = getStartMerchantReservedResources(
+      run.state as Partial<RunState> | null,
+      accountResources
+    );
+    for (const [resource, amount] of Object.entries(runReserved)) {
+      reserved[resource] = (reserved[resource] ?? 0) + (amount ?? 0);
+    }
+  }
+  return reserved;
+}
+
+/** Progression as the Library shows it: reserved resources are not spendable. */
+function withReservedResources(
+  progression: MetaProgress,
+  reserved: Record<string, number>
+): MetaProgress {
+  if (Object.keys(reserved).length === 0) return progression;
+  return {
+    ...progression,
+    resources: getSpendableResources(progression.resources, reserved),
+    reservedResources: reserved,
   };
 }
 
@@ -146,7 +193,13 @@ export async function getProgressionAction() {
   try {
     const user = await requireAuth();
     const progression = await getOrCreateProgression(user.id!);
-    return success({ progression });
+    const reserved = await getActiveRunReservedResources(
+      user.id!,
+      progression.resources
+    );
+    return success({
+      progression: withReservedResources(progression, reserved),
+    });
   } catch (error) {
     return handleServerActionError(error);
   }
@@ -422,57 +475,87 @@ export async function unlockStoryAction(
   try {
     const { storyId } = unlockStorySchema.parse(input);
     const user = await requireAuth();
-    const progression = await getOrCreateProgression(user.id!);
+    const userId = user.id!;
 
     // Trouver la définition
     const histoire = histoireDefinitions.find((h) => h.id === storyId);
     if (!histoire) throw new Error(`Histoire inconnue : ${storyId}`);
 
-    // Vérifier qu'elle n'est pas déjà débloquée
-    if (progression.unlockedStoryIds.includes(storyId)) {
-      throw new Error(`Histoire déjà débloquée : ${storyId}`);
-    }
+    // Lecture, vérification et débit dans une seule transaction : un autre
+    // déblocage, un début ou une fin de partie ne peuvent pas s'intercaler et
+    // faire payer deux fois les mêmes ressources.
+    const unlocked = await prisma.$transaction(
+      async (tx) => {
+        const progression = await getOrCreateProgression(userId, tx);
 
-    // Vérifier les prérequis
-    for (const prereq of histoire.prerequis) {
-      if (!progression.unlockedStoryIds.includes(prereq)) {
-        throw new Error(`Prérequis manquant : ${prereq}`);
-      }
-    }
+        // Vérifier qu'elle n'est pas déjà débloquée
+        if (progression.unlockedStoryIds.includes(storyId)) {
+          throw new Error(`Histoire déjà débloquée : ${storyId}`);
+        }
 
-    // Vérifier les ressources
-    for (const [resource, cost] of Object.entries(histoire.cout)) {
-      const available = progression.resources[resource] ?? 0;
-      if (available < cost) {
-        throw new Error(
-          `Ressources insuffisantes : ${resource} (${available}/${cost})`
+        // Vérifier les prérequis
+        for (const prereq of histoire.prerequis) {
+          if (!progression.unlockedStoryIds.includes(prereq)) {
+            throw new Error(`Prérequis manquant : ${prereq}`);
+          }
+        }
+
+        // Vérifier les ressources, sans compter celles que la partie en cours
+        // doit encore débiter (achats du marchand de départ).
+        const reserved = await getActiveRunReservedResources(
+          userId,
+          progression.resources,
+          tx
         );
-      }
-    }
+        const spendable = getSpendableResources(
+          progression.resources,
+          reserved
+        );
+        for (const [resource, cost] of Object.entries(histoire.cout)) {
+          const available = spendable[resource] ?? 0;
+          if (available < cost) {
+            throw new Error(
+              (reserved[resource] ?? 0) > 0
+                ? `Ressources réservées par l'expédition en cours : ${resource} (${available}/${cost} disponibles)`
+                : `Ressources insuffisantes : ${resource} (${available}/${cost})`
+            );
+          }
+        }
 
-    // Débiter les ressources et ajouter l'histoire
-    const updatedResources = { ...progression.resources };
-    for (const [resource, cost] of Object.entries(histoire.cout)) {
-      updatedResources[resource] = (updatedResources[resource] ?? 0) - cost;
-    }
-    const finalResources =
-      storyId === FIRST_RUN_GUIDED_STORY_ID
-        ? clearFirstRunGuidedStoryTutorial(updatedResources)
-        : updatedResources;
-    const updatedStoryIds = [...progression.unlockedStoryIds, storyId];
+        // Débiter les ressources et ajouter l'histoire
+        const updatedResources = { ...progression.resources };
+        for (const [resource, cost] of Object.entries(histoire.cout)) {
+          updatedResources[resource] = (updatedResources[resource] ?? 0) - cost;
+        }
+        const finalResources =
+          storyId === FIRST_RUN_GUIDED_STORY_ID
+            ? clearFirstRunGuidedStoryTutorial(updatedResources)
+            : updatedResources;
+        const updatedStoryIds = [...progression.unlockedStoryIds, storyId];
 
-    await prisma.userProgression.update({
-      where: { userId: user.id! },
-      data: {
-        resources: finalResources as Prisma.InputJsonValue,
-        unlockedStoryIds: updatedStoryIds as Prisma.InputJsonValue,
+        await tx.userProgression.update({
+          where: { userId },
+          data: {
+            resources: finalResources as Prisma.InputJsonValue,
+            unlockedStoryIds: updatedStoryIds as Prisma.InputJsonValue,
+          },
+        });
+
+        return { finalResources, reserved, updatedStoryIds };
       },
-    });
+      {
+        isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
+        timeout: 15000,
+      }
+    );
 
     return success({
       unlockedStoryId: storyId,
-      resources: finalResources,
-      unlockedStoryIds: updatedStoryIds,
+      resources: getSpendableResources(
+        unlocked.finalResources,
+        unlocked.reserved
+      ),
+      unlockedStoryIds: unlocked.updatedStoryIds,
     });
   } catch (error) {
     return handleServerActionError(error);

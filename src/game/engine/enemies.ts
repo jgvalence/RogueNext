@@ -50,6 +50,53 @@ const PREDATOR_FORMATION_NAME = "Predator Formation";
 const DOMINION_SWEEP_NAME = "Dominion Sweep";
 const ALLY_RECKONING_NAME = "Ally Reckoning";
 
+// For a full group about to attack in unison, one combatant guards first
+// and telegraphs its deferred strike on the following turn.
+export function staggerOpeningAttacks(
+  enemies: EnemyState[],
+  definitions: Map<string, EnemyDefinition>
+): EnemyState[] {
+  if (enemies.length !== 4) return enemies;
+  const attacks = (ability: EnemyAbility) =>
+    ability.effects.some(
+      (effect) =>
+        effect.type === "DAMAGE" || effect.type === "DAMAGE_PER_TARGET_BLOCK"
+    );
+  let guard: { enemy: EnemyState; intent: number; damage: number } | undefined;
+  for (const enemy of enemies) {
+    const def = definitions.get(enemy.definitionId);
+    if (!def || def.isElite || def.isBoss || def.isScriptedOnly) return enemies;
+    const opening = def.abilities[enemy.intentIndex];
+    if (!opening || !attacks(opening)) return enemies;
+
+    const intent = def.abilities.findIndex(
+      (ability) =>
+        !attacks(ability) &&
+        ability.effects.some((effect) => effect.type === "BLOCK")
+    );
+    if (intent < 0) continue;
+    const damage = opening.effects.reduce(
+      (sum, effect) => sum + (effect.type === "DAMAGE" ? effect.value : 0),
+      0
+    );
+    if (!guard || damage < guard.damage) guard = { enemy, intent, damage };
+  }
+  if (!guard) return enemies;
+  const { enemy, intent } = guard;
+  return enemies.map((unit) =>
+    unit === enemy
+      ? {
+          ...unit,
+          intentIndex: intent,
+          mechanicFlags: {
+            ...unit.mechanicFlags,
+            deferredStrike: unit.intentIndex,
+          },
+        }
+      : unit
+  );
+}
+
 function evaluateCondition(
   condition: AbilityCondition,
   state: CombatState,
@@ -236,19 +283,26 @@ export function executeOneEnemyTurn(
   const enemyAfterTurn =
     current.enemies.find((e) => e.instanceId === freshEnemy.instanceId) ??
     freshEnemy;
-  const nextIntent = getNextIntentIndex(
-    { ...enemyAfterTurn, intentIndex: usedIntentIndex },
-    enemyDef,
-    rng,
-    current
-  );
+  const deferredStrike = enemy.mechanicFlags?.deferredStrike;
+  const nextIntent =
+    deferredStrike ??
+    getNextIntentIndex(
+      { ...enemyAfterTurn, intentIndex: usedIntentIndex },
+      enemyDef,
+      rng,
+      current
+    );
   current = {
     ...current,
-    enemies: current.enemies.map((e) =>
-      e.instanceId === freshEnemy.instanceId
-        ? { ...e, intentIndex: nextIntent }
-        : e
-    ),
+    enemies: current.enemies.map((e) => {
+      if (e.instanceId !== freshEnemy.instanceId) return e;
+      const next = { ...e, intentIndex: nextIntent };
+      if (deferredStrike != null) {
+        next.mechanicFlags = { ...e.mechanicFlags };
+        delete next.mechanicFlags.deferredStrike;
+      }
+      return next;
+    }),
   };
 
   return synchronizeKoscheiCombatState(
@@ -309,7 +363,11 @@ function pickAbilityForEnemyTurn(
     return { ability: null, usedIntentIndex: enemy.intentIndex };
   }
 
-  if (enemyDef.role !== "SUPPORT") {
+  // A guard shown to the player stays a guard even if all its allies die.
+  if (
+    enemyDef.role !== "SUPPORT" ||
+    enemy.mechanicFlags?.deferredStrike != null
+  ) {
     return { ability: defaultAbility, usedIntentIndex: enemy.intentIndex };
   }
 
@@ -382,7 +440,14 @@ export function finalizeEnemyRound(state: CombatState): CombatState {
         current.relicModifiers?.enemyBleedDamageMultiplier ?? 1.5;
       const afterPoison = applyPoison(e, enemyPoisonMultiplier);
       const afterBleed = applyBleed(afterPoison, enemyBleedMultiplier);
-      feedback.push(...statusTickFeedback(e.instanceId, e.currentHp, afterPoison.currentHp, afterBleed.currentHp));
+      feedback.push(
+        ...statusTickFeedback(
+          e.instanceId,
+          e.currentHp,
+          afterPoison.currentHp,
+          afterBleed.currentHp
+        )
+      );
       return {
         ...e,
         currentHp: afterBleed.currentHp,
@@ -398,7 +463,14 @@ export function finalizeEnemyRound(state: CombatState): CombatState {
     current.relicModifiers?.playerBleedDamageMultiplier ?? 1;
   const playerAfterPoison = applyPoison(current.player, playerPoisonMultiplier);
   const playerAfterBleed = applyBleed(playerAfterPoison, playerBleedMultiplier);
-  feedback.push(...statusTickFeedback("player", current.player.currentHp, playerAfterPoison.currentHp, playerAfterBleed.currentHp));
+  feedback.push(
+    ...statusTickFeedback(
+      "player",
+      current.player.currentHp,
+      playerAfterPoison.currentHp,
+      playerAfterBleed.currentHp
+    )
+  );
   current = {
     ...current,
     player: {
@@ -410,7 +482,14 @@ export function finalizeEnemyRound(state: CombatState): CombatState {
       if (a.currentHp <= 0) return a;
       const afterPoison = applyPoison(a);
       const afterBleed = applyBleed(afterPoison);
-      feedback.push(...statusTickFeedback(a.instanceId, a.currentHp, afterPoison.currentHp, afterBleed.currentHp));
+      feedback.push(
+        ...statusTickFeedback(
+          a.instanceId,
+          a.currentHp,
+          afterPoison.currentHp,
+          afterBleed.currentHp
+        )
+      );
       return {
         ...a,
         currentHp: afterBleed.currentHp,

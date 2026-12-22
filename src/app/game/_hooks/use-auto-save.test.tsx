@@ -23,16 +23,31 @@ const tick = async (ms = 2100) => {
 };
 describe("autosave acknowledgements and complete snapshots", () => {
   it("saves the final boss offer before victory finalization", async () => {
-    const state = makeTestRunState({status: "VICTORY", pendingRewards: {
-      floor: 3, room: 16, isBoss: true, isElite: false,
-      gold: 50, biomeResources: {}, cardIds: ["heavy_strike"], relicIds: [], allyIds: [],
-      bossMaxHpBonus: 10, usableItemDropDefinitionId: null,
-      rerollsRemaining: 0, rerollCounter: 0, rerollCardIds: [],
-    }});
+    const state = makeTestRunState({
+      status: "VICTORY",
+      pendingRewards: {
+        floor: 3,
+        room: 16,
+        isBoss: true,
+        isElite: false,
+        gold: 50,
+        biomeResources: {},
+        cardIds: ["heavy_strike"],
+        relicIds: [],
+        allyIds: [],
+        bossMaxHpBonus: 10,
+        usableItemDropDefinitionId: null,
+        rerollsRemaining: 0,
+        rerollCounter: 0,
+        rerollCardIds: [],
+      },
+    });
     renderHook(() => useAutoSave(state));
     await tick();
     expect(save).toHaveBeenCalledTimes(1);
-    expect(save.mock.calls[0]![0].state.pendingRewards.cardIds).toEqual(["heavy_strike"]);
+    expect(save.mock.calls[0]![0].state.pendingRewards.cardIds).toEqual([
+      "heavy_strike",
+    ]);
   });
   it("debounces ordinary changes and increments acknowledged revisions", async () => {
     const state = makeTestRunState();
@@ -57,6 +72,21 @@ describe("autosave acknowledgements and complete snapshots", () => {
       initialProps: { state },
     });
     rerender({ state: { ...state, combat: makeTestCombat() } });
+    expect(save).toHaveBeenCalledTimes(1);
+    await tick(0);
+  });
+  it("saves a Scribe answer immediately", async () => {
+    const state = makeTestRunState();
+    const { rerender } = renderHook(({ state }) => useAutoSave(state), {
+      initialProps: { state },
+    });
+    rerender({
+      state: {
+        ...state,
+        scribeAttitude: 1,
+        scribeChoices: { scribe_1_first_meeting: 1 },
+      },
+    });
     expect(save).toHaveBeenCalledTimes(1);
     await tick(0);
   });

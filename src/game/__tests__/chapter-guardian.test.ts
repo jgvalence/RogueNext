@@ -190,8 +190,10 @@ describe("chapter guardian", () => {
       1
     );
 
+    const announced = state.enemies[0]!.intentIndex;
+    expect(def.abilities[announced]?.name).toBe("Rebind Chapter");
     const ended = endPlayerTurn(state);
-    expect(ended.enemies[0]?.intentIndex).toBe(6);
+    expect(ended.enemies[0]?.intentIndex).toBe(announced);
     expect(ended.enemies[0]?.mechanicFlags?.chapter_guardian_open_chapter).toBe(
       0
     );
@@ -207,8 +209,9 @@ describe("chapter guardian", () => {
       enemyDefs
     );
 
-    expect(rebound.player.currentHp).toBe(71);
-    expect(rebound.enemies[0]?.block).toBe(0);
+    expect(rebound.player.currentHp).toBe(ended.player.currentHp);
+    expect(rebound.enemies[0]?.block).toBe(12);
+    expect(rebound.enemies[0]?.intentIndex).not.toBe(announced);
     expect(
       rebound.enemies[0]?.mechanicFlags?.chapter_guardian_binding_martial_active
     ).toBe(1);

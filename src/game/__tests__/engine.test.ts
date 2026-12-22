@@ -3465,39 +3465,50 @@ describe("Combat flow", () => {
     expect(combat.enemies[0]?.block).toBe(0);
   });
 
-  it("at higher difficulties, elite combats can start with an escort enemy", () => {
-    const starterCards = [...cardDefs.values()].filter((c) => c.isStarterCard);
-    const runState = {
-      ...createNewRun(
-        "run-1",
-        "combat-elite-escort",
-        starterCards,
-        createRNG("combat-elite-escort")
-      ),
-      floor: 3,
-      selectedDifficultyLevel: 4,
-    };
-    const deterministicEscortRng = {
-      seed: "combat-elite-escort-open",
-      next: () => 0,
-      nextInt: (min: number) => min,
-      shuffle: <T>(arr: readonly T[]) => [...arr],
-      pick: <T>(arr: readonly T[]) => arr[0]!,
-    };
+  it.each([
+    [2, 0, 1],
+    [3, 0.44, 2],
+    [3, 0.45, 1],
+    [4, 0.45, 2],
+    [5, 0.55, 2],
+  ] as const)(
+    "D%d elite with roll %f starts with %d enemies",
+    (level, roll, count) => {
+      const starterCards = [...cardDefs.values()].filter(
+        (c) => c.isStarterCard
+      );
+      const runState = {
+        ...createNewRun(
+          "run-1",
+          "combat-elite-escort",
+          starterCards,
+          createRNG("combat-elite-escort")
+        ),
+        floor: 3,
+        selectedDifficultyLevel: level,
+      };
+      const deterministicEscortRng = {
+        seed: "combat-elite-escort-open",
+        next: () => roll,
+        nextInt: (min: number) => min,
+        shuffle: <T>(arr: readonly T[]) => [...arr],
+        pick: <T>(arr: readonly T[]) => arr[0]!,
+      };
 
-    const combat = initCombat(
-      runState,
-      ["ink_archon"],
-      enemyDefs,
-      allyDefs,
-      cardDefs,
-      deterministicEscortRng
-    );
+      const combat = initCombat(
+        runState,
+        ["ink_archon"],
+        enemyDefs,
+        allyDefs,
+        cardDefs,
+        deterministicEscortRng
+      );
 
-    expect(combat.enemies).toHaveLength(2);
-    expect(combat.enemies[0]?.definitionId).toBe("ink_archon");
-    expect(combat.enemies[1]?.isElite).not.toBe(true);
-  });
+      expect(combat.enemies).toHaveLength(count);
+      expect(combat.enemies[0]?.definitionId).toBe("ink_archon");
+      if (count === 2) expect(combat.enemies[1]?.isElite).not.toBe(true);
+    }
+  );
 
   it("endPlayerTurn discards hand and changes phase", () => {
     const state = makeMinimalCombat({
@@ -6026,6 +6037,49 @@ describe("Legacy run robustness (missing fields from old DB records)", () => {
 // ============================
 
 describe("Rewards", () => {
+  it("diversifies the second slot after a pair without banning extra copies", () => {
+    const apollo = "apollos_archive";
+    const alternative = "nordic_treatise";
+    const pool = ["brace", apollo, alternative].map((id) => cardDefs.get(id)!);
+    const draw = (ids: string[]) =>
+      generateCombatRewards(
+        1,
+        0,
+        false,
+        false,
+        1,
+        pool,
+        createRNG("pair"),
+        "LIBRARY",
+        [],
+        undefined,
+        [],
+        0,
+        0,
+        undefined,
+        0,
+        0,
+        0,
+        undefined,
+        1,
+        false,
+        "bibliothecaire",
+        ids.map((definitionId, i) => ({
+          instanceId: String(i),
+          definitionId,
+          upgraded: i === 0,
+        }))
+      ).cardChoices.map((card) => card.id);
+
+    expect(draw([apollo])).toEqual(["brace", apollo, alternative]);
+    expect(draw([apollo, apollo])).toEqual(["brace", alternative, apollo]);
+    expect(draw([apollo, apollo, alternative, alternative])).toEqual([
+      "brace",
+      apollo,
+      alternative,
+    ]);
+  });
+
   it("scores mechanically distinct reward choices above redundant ones", () => {
     const attack = cardDefs.get("heavy_strike")!;
     const redundantAttack = cardDefs.get("mythic_blow")!;
@@ -7390,7 +7444,9 @@ describe("Relics", () => {
       voidState = applyRelicsOnCardPlayed(voidState, ["void_shard"], "SKILL");
     }
     expect(voidState.player.focus).toBe(2);
-    expect(voidState.discardPile.some((card) => card.definitionId === "dazed")).toBe(true);
+    expect(
+      voidState.discardPile.some((card) => card.definitionId === "dazed")
+    ).toBe(true);
 
     let woven = makeMinimalCombat({
       drawPile: [
@@ -7414,17 +7470,28 @@ describe("Relics", () => {
     expect(getBuffStacks(cernunnos.player.buffs, "THORNS")).toBe(5);
 
     const yaga = applyRelicsOnTurnStart(
-      { ...applyRelicsOnCombatStart(makeMinimalCombat(), ["yaga_skull"]), turnNumber: 3 },
+      {
+        ...applyRelicsOnCombatStart(makeMinimalCombat(), ["yaga_skull"]),
+        turnNumber: 3,
+      },
       ["yaga_skull"]
     );
-    expect(yaga.player.drawCount).toBe(makeMinimalCombat().player.drawCount + 1);
-    expect(yaga.discardPile.some((card) => card.definitionId === "dazed")).toBe(true);
+    expect(yaga.player.drawCount).toBe(
+      makeMinimalCombat().player.drawCount + 1
+    );
+    expect(yaga.discardPile.some((card) => card.definitionId === "dazed")).toBe(
+      true
+    );
 
     const deathless = applyRelicsOnCombatStart(makeMinimalCombat(), [
       "deathless_bone",
     ]);
-    expect(deathless.player.energyMax).toBe(makeMinimalCombat().player.energyMax + 1);
-    expect(deathless.discardPile.some((card) => card.definitionId === "dazed")).toBe(true);
+    expect(deathless.player.energyMax).toBe(
+      makeMinimalCombat().player.energyMax + 1
+    );
+    expect(
+      deathless.discardPile.some((card) => card.definitionId === "dazed")
+    ).toBe(true);
   });
 
   it("stone_pendant rewards opening on an undamaged target", () => {
@@ -7462,6 +7529,35 @@ describe("Relics", () => {
     );
     expect(getBuffStacks(antler.player.buffs, "THORNS")).toBe(3);
     expect(antler.player.currentHp).toBe(71);
+  });
+
+  it("counts living enemies before the first hit for the Griot's guard", () => {
+    const state = makeMinimalCombat();
+    const beforeState = {
+      ...state,
+      enemies: [12, 14, 11, 0].map((currentHp, index) => ({
+        ...state.enemies[0]!,
+        instanceId: String(index),
+        currentHp,
+      })),
+    };
+    const afterHit = {
+      ...state,
+      enemies: beforeState.enemies.slice(1),
+    };
+    const first = applyRelicsOnCardPlayed(
+      afterHit,
+      ["bleeding_thistle"],
+      "ATTACK",
+      { beforeState }
+    );
+    expect(first.player.block).toBe(5);
+    const second = applyRelicsOnCardPlayed(
+      first,
+      ["bleeding_thistle"],
+      "ATTACK"
+    );
+    expect(second.player.block).toBe(5);
   });
 
   it("Griot mastery relics trigger on rhythmic thirds", () => {
@@ -7721,10 +7817,9 @@ describe("Relics", () => {
       },
     });
     const odd = applyRelicsOnTurnStart(state, ["phoenix_ash"]);
-    const even = applyRelicsOnTurnStart(
-      { ...state, turnNumber: 2 },
-      ["phoenix_ash"]
-    );
+    const even = applyRelicsOnTurnStart({ ...state, turnNumber: 2 }, [
+      "phoenix_ash",
+    ]);
     expect(odd.player.currentHp).toBe(30);
     expect(even.player.currentHp).toBe(34);
   });
@@ -8012,29 +8107,35 @@ describe("Debuff blocked by armor", () => {
     expect(getBuffStacks(result.player.buffs, "POISON")).toBe(0);
   });
 
-  it.each([[4, 2], [5, 3]])("at difficulty %i, boss poison has %i stacks", (difficultyLevel, stacks) => {
-    const state = makeMinimalCombat({
-      difficultyLevel,
-      player: { ...makeMinimalCombat().player, block: 0 },
-      enemies: [
-        {
-          ...makeMinimalCombat().enemies[0]!,
-          instanceId: "boss-1",
-          isBoss: true,
-        },
-      ],
-    });
-    const effects: Effect[] = [
-      { type: "APPLY_DEBUFF", value: 2, buff: "POISON" },
-    ];
-    const result = resolveEffects(
-      state,
-      effects,
-      { source: { type: "enemy", instanceId: "boss-1" }, target: "player" },
-      rng
-    );
-    expect(getBuffStacks(result.player.buffs, "POISON")).toBe(stacks);
-  });
+  it.each([
+    [4, 2],
+    [5, 3],
+  ])(
+    "at difficulty %i, boss poison has %i stacks",
+    (difficultyLevel, stacks) => {
+      const state = makeMinimalCombat({
+        difficultyLevel,
+        player: { ...makeMinimalCombat().player, block: 0 },
+        enemies: [
+          {
+            ...makeMinimalCombat().enemies[0]!,
+            instanceId: "boss-1",
+            isBoss: true,
+          },
+        ],
+      });
+      const effects: Effect[] = [
+        { type: "APPLY_DEBUFF", value: 2, buff: "POISON" },
+      ];
+      const result = resolveEffects(
+        state,
+        effects,
+        { source: { type: "enemy", instanceId: "boss-1" }, target: "player" },
+        rng
+      );
+      expect(getBuffStacks(result.player.buffs, "POISON")).toBe(stacks);
+    }
+  );
 
   it("at difficulty 5, block prevents normal enemy debuffs", () => {
     const state = makeMinimalCombat({

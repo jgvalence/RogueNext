@@ -146,6 +146,10 @@ export const RunStateSchema = z.object({
   // Per-encounter attitude delta for the Erased Scribe (key = event id, value = -1/0/+1)
   // Persisted individually to meta-progression at end of run for granular boss reactions
   scribeChoices: z.record(z.string(), z.number().int()).default({}),
+  // Account memory of previous Scribe answers, frozen at run start
+  // (key = event id, value = -1/0/+1). Absent key = unknown, never neutral.
+  // Optional: saves created before this field behave as before.
+  scribeMemory: z.record(z.string(), z.number().int()).optional(),
   // Bestiary discovery map (key = enemy id, value = discovered category)
   encounteredEnemies: z
     .record(z.string(), EncounteredEnemyTypeSchema)
