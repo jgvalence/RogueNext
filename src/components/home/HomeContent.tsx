@@ -2,10 +2,12 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 
 import { useTranslation } from "react-i18next";
 import { LogoutButton } from "@/components/auth/LogoutButton";
 import { IOSInstallBanner } from "@/components/shared/IOSInstallBanner";
+import { hasUnseenReleaseNotes } from "@/lib/release-notes";
 
 const cinzel = { className: "font-serif" };
 
@@ -19,6 +21,14 @@ export function HomeContent({
   hasActiveRun = false,
 }: HomeContentProps) {
   const { t } = useTranslation();
+  // Read after mount: the server render cannot know what this device has seen.
+  const [hasUnseenNotes, setHasUnseenNotes] = useState(false);
+  useEffect(() => {
+    setHasUnseenNotes(hasUnseenReleaseNotes());
+  }, []);
+  const releaseNotesBadge = hasUnseenNotes
+    ? t("releaseNotes.newBadge")
+    : undefined;
 
   return (
     <main
@@ -124,6 +134,12 @@ export function HomeContent({
                 label={t("home.rules")}
                 font={cinzel.className}
               />
+              <MenuItem
+                href="/changelog"
+                label={t("home.releaseNotes")}
+                font={cinzel.className}
+                badge={releaseNotesBadge}
+              />
               <MenuItemLogout
                 label={t("home.logout")}
                 font={cinzel.className}
@@ -152,6 +168,12 @@ export function HomeContent({
                 label={t("home.rules")}
                 font={cinzel.className}
               />
+              <MenuItem
+                href="/changelog"
+                label={t("home.releaseNotes")}
+                font={cinzel.className}
+                badge={releaseNotesBadge}
+              />
             </>
           )}
         </nav>
@@ -175,11 +197,13 @@ function MenuItem({
   label,
   primary = false,
   font,
+  badge,
 }: {
   href: string;
   label: string;
   primary?: boolean;
   font: string;
+  badge?: string;
 }) {
   return (
     <Link
@@ -199,6 +223,11 @@ function MenuItem({
         } `}
       />
       {label}
+      {badge ? (
+        <span className="ml-3 rounded-full border border-amber-300/45 bg-amber-300/15 px-2 py-0.5 font-sans text-[0.6rem] font-semibold tracking-[0.18em] text-amber-200 shadow-[0_0_12px_rgba(252,211,77,0.25)]">
+          {badge}
+        </span>
+      ) : null}
     </Link>
   );
 }

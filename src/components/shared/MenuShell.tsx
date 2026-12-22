@@ -12,6 +12,7 @@ export function isMenuRoute(path: string) {
     "/runs",
     "/leaderboard",
     "/rules",
+    "/changelog",
     "/auth/signin",
     "/auth/signup",
   ].some((route) => path === route || path.startsWith(route + "/"));
@@ -28,6 +29,7 @@ export function MenuShell({ children }: { children: ReactNode }) {
     ["/runs", "history"],
     ["/leaderboard", "leaderboard"],
     ["/rules", "rules"],
+    ["/changelog", "releaseNotes"],
   ];
   return (
     <div className="menu-shell">

@@ -26,6 +26,7 @@ export const en = {
     history: "Chronicles",
     leaderboard: "Leaderboard",
     rules: "Handbook",
+    releaseNotes: "What's new",
     skip: "Skip to content",
     footer: "Every recovered story restores a world.",
     libraryKicker: "The memory of Panlibrarium",
@@ -75,6 +76,7 @@ export const en = {
     leaderboard: "Leaderboard",
     runs: "History",
     rules: "Rules",
+    releaseNotes: "What's new",
     logout: "Logout",
     signup: "Sign up",
     signin: "Sign in",
@@ -163,6 +165,22 @@ export const en = {
       VICTORY: "Victory",
       DEFEAT: "Defeat",
     },
+  },
+  releaseNotes: {
+    kicker: "Release notes",
+    title: "What's new",
+    subtitle: "Changes to Panlibrarium, newest first.",
+    backHome: "Home",
+    latest: "Latest",
+    newBadge: "New",
+    sections: {
+      gameplay: "Gameplay",
+      balance: "Balance",
+      interface: "Interface",
+      fixes: "Fixes",
+    },
+    reconstructed:
+      "Notes from before December 2026 were reconstructed from the project history.",
   },
   relicArchetype: {
     BLEED: "Bleed",

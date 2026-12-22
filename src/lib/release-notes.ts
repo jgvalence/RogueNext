@@ -1,0 +1,602 @@
+/**
+ * Player-facing release notes, newest first, shown on /changelog.
+ *
+ * Add one entry per deploy that players can notice, written from the
+ * player's side of the screen (no file names, no internal tools). When
+ * `DEFAULT_RUN_ANALYTICS.rulesVersion` changes, the entry for that deploy
+ * carries the new value: release-notes.test.ts fails until it does.
+ *
+ * Entries dated before December 2026 were reconstructed from the project
+ * history; the page says so.
+ */
+
+export type ReleaseNoteLocale = "fr" | "en";
+export type LocalizedText = Record<ReleaseNoteLocale, string>;
+
+export const RELEASE_NOTE_SECTION_KINDS = [
+  "gameplay",
+  "balance",
+  "interface",
+  "fixes",
+] as const;
+export type ReleaseNoteSectionKind =
+  (typeof RELEASE_NOTE_SECTION_KINDS)[number];
+
+export interface ReleaseNoteSection {
+  kind: ReleaseNoteSectionKind;
+  items: LocalizedText[];
+}
+
+export interface ReleaseNote {
+  /** Stable identifier, also stored on the device once the note is read. */
+  id: string;
+  /** Deploy date, `YYYY-MM-DD`. */
+  date: string;
+  /** Rules version of the runs started after this deploy, when it changed. */
+  rulesVersion?: string;
+  title: LocalizedText;
+  summary?: LocalizedText;
+  sections: ReleaseNoteSection[];
+}
+
+export const RELEASE_NOTES: readonly ReleaseNote[] = [
+  {
+    id: "2026-12-22",
+    date: "2026-12-22",
+    rulesVersion: "2026-12-21.3",
+    title: {
+      fr: "Nouvelles ouvertures, finale repensée et mémoire du Scribe",
+      en: "New openings, a reworked finale and the Scribe’s memory",
+    },
+    summary: {
+      fr: "Une grande passe d’équilibrage. Le Scribe, le Griot et la Bibliothécaire ont de nouvelles réponses face aux groupes, le boss final pose un choix dès le premier tour à partir de D3, et la difficulté monte plus nettement de D1 à D5.",
+      en: "A major balance update. The Scribe, the Griot and the Librarian gain new answers against groups, from D3 the final boss asks for a decision on the very first turn, and difficulty now climbs more clearly from D1 to D5.",
+    },
+    sections: [
+      {
+        kind: "gameplay",
+        items: [
+          {
+            fr: "Scribe : la première carte jouée en version encrée dans un combat rend tous les ennemis Faibles pour ce tour. Face à trois ennemis ou plus, elle donne aussi 8 Armure par ennemi au-delà du deuxième.",
+            en: "Scribe: the first card played inked in each combat makes every enemy Weak for the turn. Against three or more enemies, it also grants 8 Block per enemy beyond the second.",
+          },
+          {
+            fr: "Griot : la première avancée du Refrain dans un combat apporte une protection jusqu’au tour suivant. Chaque charge de Poison (2 au plus) ou de Saignement sur un ennemi retire 1 aux dégâts de base de chacun de ses coups, jusqu’à 3 par coup.",
+            en: "Griot: the first Refrain step in each combat grants protection until the next turn. Each stack of Poison (2 at most) or Bleed on an enemy removes 1 from the base damage of each of its hits, up to 3 per hit.",
+          },
+          {
+            fr: "Bibliothécaire : Histoire Orale et Malédiction d’Obsidienne infligent 2 dégâts de plus par carte piochée ce tour grâce à une carte ou un pouvoir, jusqu’à 3 cartes ; la pioche de début de tour ne compte pas. Archives d’Apollon et Page du Nécronomicon infligent 6 dégâts de plus si une carte a été archivée ou récupérée ce tour. La main affiche le bonus.",
+            en: "Librarian: Oral History and Obsidian Curse deal 2 more damage per card drawn this turn by a card or a power, up to 3 cards; the start-of-turn draw does not count. Apollo’s Archive and Necronomicon Page deal 6 more damage if a card was archived or retrieved this turn. Your hand shows the bonus.",
+          },
+          {
+            fr: "Onglets de Marge (relique de départ de la Bibliothécaire) : face à trois ennemis ou plus, l’Armure de fin de tour monte à 16 au minimum si une carte jouée ce tour a fait piocher ou archiver sans donner d’Armure. Il faut toujours garder 3 cartes en main, et l’écran indique l’Armure prévue.",
+            en: "Margin Tabs (the Librarian’s starting relic): against three or more enemies, end-of-turn Block rises to at least 16 if a card played this turn drew or archived a card without granting Block. You still need to keep 3 cards in hand, and the screen shows the expected Block.",
+          },
+          {
+            fr: "Boss final (D3 à D5, hors mode infini) : au premier tour, il annonce sa capacité du tour suivant. Pour l’empêcher de gagner de la Force, il faut finir le tour sur le bon type de carte (Attaque, Compétence ou au moins 2 Encre dépensées, selon le boss) ou garder 1 Énergie. Sinon, il gagne pour tout le combat +4 Force en D3, +6 en D4 et +8 en D5.",
+            en: "Final boss (D3 to D5, outside endless mode): on the first turn, it announces its next ability. To stop it from gaining Strength, end your turn on the right card type (Attack, Skill or at least 2 Ink spent, depending on the boss) or keep 1 Energy. Otherwise it gains, for the whole fight, +4 Strength in D3, +6 in D4 and +8 in D5.",
+          },
+          {
+            fr: "En D4 et D5, le boss final se met aussi en garde au deuxième tour, selon les PV qu’il a perdus. Ce qui reste de cette garde à la fin du tour renforce son attaque : l’entamer, se protéger ou l’étourdir sont trois réponses possibles.",
+            en: "In D4 and D5, the final boss also raises a guard on the second turn, based on the HP it has lost. Whatever guard remains at the end of your turn strengthens its attack: break through it, defend, or stun the boss.",
+          },
+          {
+            fr: "Le Scribe Effacé se souvient : la première réponse donnée à chacune de ses scènes est conservée d’une expédition à l’autre, même après une défaite ou un abandon, et vaut pour tous les héros. Ses scènes s’enchaînent désormais d’une expédition à l’autre, et la deuxième rappelle la première.",
+            en: "The Erased Scribe remembers: your first answer to each of the Scribe’s scenes is kept from one expedition to the next, even after a defeat or an abandoned run, and applies to every hero. The scenes now carry on from one expedition to the next, and the second one recalls the first.",
+          },
+        ],
+      },
+      {
+        kind: "balance",
+        items: [
+          {
+            fr: "Difficulté : les ennemis frappent plus fort à partir de D1, de +4 % en D1, +8 % en D2, +14 % en D3, +16 % en D4 et +19 % en D5. Leurs PV augmentent un peu en D1, D3 et D4 (3 % au plus) et de 8 % en D5. L’Archiviste (D0) ne change pas.",
+            en: "Difficulty: enemies hit harder from D1 on: +4% in D1, +8% in D2, +14% in D3, +16% in D4 and +19% in D5. Their HP rises slightly in D1, D3 and D4 (3% at most) and by 8% in D5. Archivist (D0) is unchanged.",
+          },
+          {
+            fr: "En D4 et D5, le combat final est plus rude : le boss a 15 % ou 25 % de PV en plus, et les dégâts des ennemis de ce combat augmentent d’autant.",
+            en: "In D4 and D5, the final fight is tougher: the boss has 15% or 25% more HP, and enemy damage in that fight rises by the same amount.",
+          },
+          {
+            fr: "Censeur (D3) : les élites sont escortées plus souvent (45 % au lieu de 30 %).",
+            en: "Censor (D3): elites bring an escort more often (45% instead of 30%).",
+          },
+          {
+            fr: "À partir de D3, environ un tiers des groupes de quatre ennemis ordinaires devient un trio ou un duo qui garde les adversaires les plus dangereux. Quand quatre ennemis s’apprêtent tous à attaquer, l’un d’eux peut commencer par se protéger (« Puis attaque »).",
+            en: "From D3, about a third of ordinary four-enemy groups become a trio or a duo that keeps the most dangerous foes. When all four enemies are about to attack, one of them may guard first (“Attacks next”).",
+          },
+          {
+            fr: "Chardon Sanglant (relique de départ du Griot) : la première Attaque du tour donne 3 Armure, plus 1 par ennemi vivant au-delà du premier, au lieu de 3 fixes.",
+            en: "Bleeding Thistle (the Griot’s starting relic): the first Attack each turn grants 3 Block, plus 1 per living enemy beyond the first, instead of a flat 3.",
+          },
+          {
+            fr: "Papyrus d’Ani (histoire) : augmente de 1 la réserve d’Encre maximale, au lieu de donner 3 Encre au début de chaque combat.",
+            en: "Papyrus of Ani (story): increases max Ink by 1 instead of granting 3 Ink at the start of each combat.",
+          },
+          {
+            fr: "Chaudron de Dagda (histoire) : rend 10 % des PV max après une victoire contre une élite ou un boss, au lieu de 5 % après chaque combat.",
+            en: "Dagda’s Cauldron (story): restores 10% of max HP after defeating an elite or a boss, instead of 5% after every combat.",
+          },
+          {
+            fr: "Événements : les choix qui soignent et augmentent les PV max donnent 8 à 20 PV au lieu de 20 à 50. Ceux qui coûtent des PV augmentent le maximum de 12 à 30 et laissent toujours au moins 1 PV.",
+            en: "Events: choices that heal and raise max HP now give 8 to 20 HP instead of 20 to 50. Choices that cost HP raise max HP by 12 to 30 and always leave at least 1 HP.",
+          },
+          {
+            fr: "Récompenses : quand le deck contient déjà deux exemplaires d’une carte, la deuxième proposition privilégie une autre carte.",
+            en: "Rewards: when your deck already holds two copies of a card, the second offer favours a different card.",
+          },
+        ],
+      },
+      {
+        kind: "interface",
+        items: [
+          {
+            fr: "Récompenses sur téléphone : les trois cartes proposées tiennent sur un écran, en lignes compactes (coût, nom, effet, version encrée). Toucher une ligne ouvre le détail, et « Choisir cette carte » confirme.",
+            en: "Rewards on phones: the three offered cards fit on one screen as compact rows (cost, name, effect, inked version). Tap a row to open its details, then “Pick this card” to confirm.",
+          },
+          {
+            fr: "Griot : le Refrain affiche son compteur et le prochain type de carte attendu.",
+            en: "Griot: the Refrain now shows its counter and the next card type it expects.",
+          },
+          {
+            fr: "Tutoriel : les trois chemins de la première carte mènent bien à la salle choisie, y compris après une reprise. Au deuxième combat guidé, le héros dispose d’au moins 3 Encre pour essayer une carte encrée.",
+            en: "Tutorial: all three paths on the first map lead to the chosen room, including after resuming. In the second guided combat, your hero has at least 3 Ink to try an inked card.",
+          },
+          {
+            fr: "Textes : les cartes des héros ont un nom dans chaque langue, les cartes du bestiaire prennent le nom de leur ennemi (« Dossier : Draugr ») et les accents sont rétablis dans les reliques, les capacités ennemies et les scènes du Scribe. L’historique des parties traduit aussi les noms de cartes.",
+            en: "Texts: hero cards have a name in each language, bestiary cards take their enemy’s name (“Draugr Dossier”), and French accents are restored in relics, enemy abilities and the Scribe’s scenes. Run history now translates card names too.",
+          },
+        ],
+      },
+      {
+        kind: "fixes",
+        items: [
+          {
+            fr: "La Force des ennemis s’applique à tous leurs coups, comme l’annoncent leurs intentions, y compris quand un boss de la Bibliothèque change de phase.",
+            en: "Enemy Strength now applies to all of their hits, as their intents show, including when a Library boss changes phase.",
+          },
+          {
+            fr: "Gardien de chapitre : une fois tous ses liens brisés, il exécute bien l’action annoncée qui les restaure, au lieu d’une attaque imprévue.",
+            en: "Chapter Guardian: once all its bindings are broken, it now performs the announced action that restores them, instead of an unexpected attack.",
+          },
+          {
+            fr: "Une carte refusée faute d’Énergie ne déclenche plus d’effet de relique (le Chardon Sanglant perdait son bonus de première Attaque).",
+            en: "A card refused for lack of Energy no longer triggers relic effects (Bleeding Thistle used to lose its first-Attack bonus).",
+          },
+          {
+            fr: "Marchand des origines : les ressources qu’il peut encore utiliser, puis celles qui y ont été dépensées, restent réservées jusqu’à la fin de l’expédition. La Bibliothèque les affiche et ne permet plus de les dépenser deux fois.",
+            en: "Origin Merchant: the resources it can still use, then those spent there, stay reserved until the expedition ends. The Library shows them and no longer lets you spend them twice.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "2026-10-12",
+    date: "2026-10-12",
+    rulesVersion: "2026-10-12.2",
+    title: { fr: "Le jeu illustré", en: "The illustrated game" },
+    summary: {
+      fr: "Panlibrarium prend des couleurs : cartes, ennemis, boss et lieux sont illustrés.",
+      en: "Panlibrarium comes to life: cards, enemies, bosses and places are now illustrated.",
+    },
+    sections: [
+      {
+        kind: "interface",
+        items: [
+          {
+            fr: "Illustrations pour les cartes, les ennemis, les boss et les lieux.",
+            en: "Artwork for cards, enemies, bosses and places.",
+          },
+          {
+            fr: "Bibliothèque redessinée et menus du jeu harmonisés.",
+            en: "Redesigned Library and unified game menus.",
+          },
+          {
+            fr: "Sur téléphone, le combat met en scène des portraits lisibles du héros et des ennemis, et les récompenses de cartes se lisent mieux.",
+            en: "On phones, combat stages readable hero and enemy portraits, and card rewards are easier to read.",
+          },
+          {
+            fr: "Coups, Poison, Saignement, Armure, soins, pioche et Encre ont chacun leur animation en combat.",
+            en: "Hits, Poison, Bleed, Block, healing, draws and Ink each have their own combat animation.",
+          },
+          {
+            fr: "Tutoriel plus clair sur téléphone et reprise de partie plus fiable.",
+            en: "Clearer tutorial on phones and more reliable resuming.",
+          },
+        ],
+      },
+      {
+        kind: "balance",
+        items: [
+          {
+            fr: "Archiviste (D0) : au premier étage, les ennemis frappent un peu moins fort, et l’écart se réduit jusqu’au premier boss.",
+            en: "Archivist (D0): on the first floor, enemies hit a little softer, and the gap narrows until the first boss.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "2026-06-27",
+    date: "2026-06-27",
+    title: {
+      fr: "Version installable et historique",
+      en: "Installable app and run history",
+    },
+    sections: [
+      {
+        kind: "interface",
+        items: [
+          {
+            fr: "Le jeu s’installe comme une application, sur l’écran d’accueil et en plein écran.",
+            en: "The game can be installed as an app, on the home screen and in full screen.",
+          },
+          {
+            fr: "Nouvelle page Historique : les dernières parties terminées, avec héros, biome, étage, difficulté et score.",
+            en: "New History page: your latest finished runs, with hero, biome, floor, difficulty and score.",
+          },
+          {
+            fr: "Combat sur téléphone : ennemis en défilement, barres compactes, Encre et fin de tour toujours visibles, chiffres de dégâts et vibrations (réglables dans le menu). L’écran ne se met plus en veille pendant un combat.",
+            en: "Combat on phones: scrolling enemies, compact bars, Ink and End Turn always visible, damage numbers and vibrations (toggle in the menu). The screen no longer goes to sleep during combat.",
+          },
+          {
+            fr: "Aperçu d’une carte au toucher dans les récompenses et les améliorations.",
+            en: "Tap to preview a card in rewards and upgrades.",
+          },
+          {
+            fr: "Transitions entre les écrans, mode paysage sur téléphone et prise en compte de l’encoche des iPhone.",
+            en: "Screen transitions, landscape mode on phones and support for the iPhone notch.",
+          },
+        ],
+      },
+      {
+        kind: "gameplay",
+        items: [
+          {
+            fr: "Les reliques proposées tiennent davantage compte de la stratégie du deck.",
+            en: "Offered relics take your deck’s strategy into account more.",
+          },
+          {
+            fr: "La préparation d’expédition montre tous les héros et toutes les difficultés, y compris ceux encore verrouillés.",
+            en: "Expedition setup shows every hero and difficulty, including locked ones.",
+          },
+        ],
+      },
+      {
+        kind: "fixes",
+        items: [
+          {
+            fr: "Les ennemis vaincus ne peuvent plus être ciblés.",
+            en: "Defeated enemies can no longer be targeted.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "2026-06-09",
+    date: "2026-06-09",
+    title: { fr: "Le Griot et le Fou", en: "The Griot and the Fool" },
+    sections: [
+      {
+        kind: "gameplay",
+        items: [
+          {
+            fr: "Deux nouveaux héros à débloquer : le Griot, maître du Poison, du Saignement et des malédictions, et le Fou, qui frappe fort en prenant des risques.",
+            en: "Two new heroes to unlock: the Griot, master of Poison, Bleed and curses, and the Fool, who hits hard by taking risks.",
+          },
+          {
+            fr: "Relance des récompenses : une relance gratuite par combat, davantage grâce à certaines histoires.",
+            en: "Reward rerolls: one free reroll per combat, more with certain stories.",
+          },
+          {
+            fr: "Événements rares : la Bibliothèque Interdite, où une carte s’obtient contre des PV, et le Caveau des Civilisations, où une relique au choix s’achète avec de l’or.",
+            en: "Rare events: The Forbidden Library, where a card costs HP, and The Vault of Civilizations, where gold buys a relic of your choice.",
+          },
+        ],
+      },
+      {
+        kind: "balance",
+        items: [
+          {
+            fr: "Conditions de départ rééquilibrées et histoires en double remplacées.",
+            en: "Rebalanced starting conditions and replaced duplicate stories.",
+          },
+        ],
+      },
+      {
+        kind: "interface",
+        items: [
+          {
+            fr: "Connexion par pseudo et mot de passe.",
+            en: "Sign in with a username and password.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "2026-05-27",
+    date: "2026-05-27",
+    title: {
+      fr: "Équilibrage et Bazar des Reliques",
+      en: "Balance and the Relic Bazaar",
+    },
+    sections: [
+      {
+        kind: "gameplay",
+        items: [
+          {
+            fr: "Nouvelle salle spéciale, le Bazar des Reliques : un marchand propose d’échanger une relique contre l’une des trois qu’il présente.",
+            en: "New special room, the Relic Bazaar: a merchant offers to trade one of your relics for one of the three on display.",
+          },
+        ],
+      },
+      {
+        kind: "balance",
+        items: [
+          {
+            fr: "PV des boss revus dans tous les biomes : la plupart baissent, ceux des Abysses Lovecraftiennes augmentent.",
+            en: "Boss HP revised in every biome: most go down, while the Lovecraftian Abyss bosses go up.",
+          },
+          {
+            fr: "Deck de départ renforcé : Frappe inflige 8 dégâts au lieu de 6, et Défense donne 6 Armure au lieu de 5.",
+            en: "Stronger starting deck: Strike deals 8 damage instead of 6, and Defend grants 6 Block instead of 5.",
+          },
+          {
+            fr: "Poison et Saignement infligent davantage de dégâts par charge.",
+            en: "Poison and Bleed deal more damage per stack.",
+          },
+          {
+            fr: "Difficultés 3 à 5 recalibrées.",
+            en: "Difficulties 3 to 5 recalibrated.",
+          },
+        ],
+      },
+      {
+        kind: "interface",
+        items: [
+          {
+            fr: "Ennemis animés, et tuiles du marchand, salle d’amélioration et écran de récompenses retravaillés.",
+            en: "Animated enemies, and reworked merchant tiles, upgrade room and reward screen.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "2026-03-22",
+    date: "2026-03-22",
+    title: {
+      fr: "Boss uniques et combat repensé",
+      en: "Unique bosses and a redesigned combat screen",
+    },
+    sections: [
+      {
+        kind: "gameplay",
+        items: [
+          {
+            fr: "Chaque biome a ses propres boss : 18 au total, chacun avec sa mécanique.",
+            en: "Every biome has its own bosses: 18 in total, each with its own mechanic.",
+          },
+          {
+            fr: "Bestiaire enrichi et nouveaux déblocages.",
+            en: "Expanded bestiary and new unlocks.",
+          },
+          {
+            fr: "Après un boss, choix entre deux cartes rares, puis une relique ou des PV max.",
+            en: "After a boss, pick one of two rare cards, then a relic or max HP.",
+          },
+        ],
+      },
+      {
+        kind: "balance",
+        items: [
+          {
+            fr: "Les cartes rares sont plus rares, et les élites ne garantissent plus une carte rare.",
+            en: "Rare cards are rarer, and elites no longer guarantee a rare card.",
+          },
+          {
+            fr: "Difficultés 4 et 5 plus exigeantes : ennemis plus forts, plus d’élites, moins de soins et boutique plus chère.",
+            en: "Difficulties 4 and 5 are tougher: stronger enemies, more elites, less healing and pricier shops.",
+          },
+        ],
+      },
+      {
+        kind: "interface",
+        items: [
+          {
+            fr: "Écran de combat repensé sur téléphone et ordinateur, avec un thème par biome et des intentions ennemies plus lisibles.",
+            en: "Combat screen redesigned on phones and desktop, with a theme per biome and clearer enemy intents.",
+          },
+          {
+            fr: "Écran de fin de partie enrichi : ressources gagnées, cartes et reliques débloquées.",
+            en: "Richer end-of-run screen: resources earned, cards and relics unlocked.",
+          },
+          {
+            fr: "Classement : tri par meilleur temps de victoire pour chaque difficulté.",
+            en: "Leaderboard: sort by best victory time for each difficulty.",
+          },
+          {
+            fr: "La carte se recentre automatiquement sur la position actuelle.",
+            en: "The map automatically centres on your current position.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "2026-03-09",
+    date: "2026-03-09",
+    title: {
+      fr: "Le Scribe Effacé et le tutoriel",
+      en: "The Erased Scribe and the tutorial",
+    },
+    sections: [
+      {
+        kind: "gameplay",
+        items: [
+          {
+            fr: "Le Scribe Effacé apparaît : dix rencontres qui révèlent son histoire.",
+            en: "The Erased Scribe appears: ten encounters that reveal the Scribe’s story.",
+          },
+          {
+            fr: "De nouvelles cartes se débloquent au fil de la progression.",
+            en: "New cards unlock as you progress.",
+          },
+        ],
+      },
+      {
+        kind: "interface",
+        items: [
+          {
+            fr: "Tutoriel de première expédition : préparation, combat, récompenses et carte.",
+            en: "First-expedition tutorial: setup, combat, rewards and map.",
+          },
+          {
+            fr: "Carte des étages redessinée, avec des noms de salles et le parcours des salles visitées.",
+            en: "Redesigned floor map with named rooms and a trail of visited rooms.",
+          },
+          {
+            fr: "Musique dans les menus et pendant les parties.",
+            en: "Music in menus and during runs.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "2026-03-01",
+    date: "2026-03-01",
+    title: {
+      fr: "Marchand des origines, alliés et classement",
+      en: "Origin Merchant, allies and leaderboard",
+    },
+    sections: [
+      {
+        kind: "gameplay",
+        items: [
+          {
+            fr: "Marchand des origines : avant le départ, les ressources de la Bibliothèque s’échangent contre des cartes, des reliques, des objets, des PV ou de l’or.",
+            en: "Origin Merchant: before setting out, trade Library resources for cards, relics, items, HP or gold.",
+          },
+          {
+            fr: "Choix du biome de départ après la première partie.",
+            en: "Choose your starting biome after your first run.",
+          },
+          {
+            fr: "Objets consommables, butin et reliques de boss.",
+            en: "Consumable items, loot and boss relics.",
+          },
+          {
+            fr: "24 ennemis, 23 cartes et 8 reliques supplémentaires, et un nouvel effet : le Saignement.",
+            en: "24 more enemies, 23 more cards and 8 more relics, plus a new effect: Bleed.",
+          },
+          {
+            fr: "Alliés persistants : ils gardent leurs PV d’un combat à l’autre et peuvent tomber définitivement.",
+            en: "Persistent allies: they keep their HP between combats and can fall for good.",
+          },
+          {
+            fr: "Difficultés avancées, conditions de départ et écran de préparation d’expédition.",
+            en: "Advanced difficulties, starting conditions and an expedition setup screen.",
+          },
+        ],
+      },
+      {
+        kind: "interface",
+        items: [
+          { fr: "Classement des joueurs.", en: "Player leaderboard." },
+          {
+            fr: "Aperçu des dégâts infligés et reçus, avec des intentions ennemies ajustées selon les effets en cours.",
+            en: "Preview of damage dealt and taken, with enemy intents adjusted for active effects.",
+          },
+          {
+            fr: "Un décor pour chaque biome et un menu en jeu (abandon, son, règles).",
+            en: "A backdrop for each biome and an in-game menu (abandon, sound, rules).",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "2026-02-23",
+    date: "2026-02-23",
+    title: { fr: "Première version jouable", en: "First playable version" },
+    sections: [
+      {
+        kind: "gameplay",
+        items: [
+          {
+            fr: "Combats de deck-building, carte des étages et Bibliothèque pour une progression permanente.",
+            en: "Deck-building combat, a floor map and the Library for permanent progression.",
+          },
+          {
+            fr: "Difficulté progressive et conditions de partie.",
+            en: "Progressive difficulty and run conditions.",
+          },
+        ],
+      },
+      {
+        kind: "interface",
+        items: [
+          {
+            fr: "Règles du jeu, sur une page et pendant les combats.",
+            en: "Game rules, on a page and during combat.",
+          },
+          {
+            fr: "Jeu en français et en anglais.",
+            en: "Play in French or English.",
+          },
+          {
+            fr: "Affichage adapté au téléphone et plein écran.",
+            en: "Phone-friendly layout and full screen.",
+          },
+        ],
+      },
+    ],
+  },
+];
+
+export const LATEST_RELEASE_NOTE_ID = RELEASE_NOTES[0]!.id;
+
+export const RELEASE_NOTES_SEEN_STORAGE_KEY = "rogue-next-release-notes-seen";
+
+type SeenStorage = Pick<Storage, "getItem" | "setItem">;
+
+function getBrowserStorage(): SeenStorage | null {
+  if (typeof window === "undefined") return null;
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * True when the newest note has not been opened on this device. Without
+ * storage the badge stays hidden: it could never be dismissed.
+ */
+export function hasUnseenReleaseNotes(
+  storage: SeenStorage | null = getBrowserStorage()
+): boolean {
+  if (!storage) return false;
+  try {
+    return (
+      storage.getItem(RELEASE_NOTES_SEEN_STORAGE_KEY) !== LATEST_RELEASE_NOTE_ID
+    );
+  } catch {
+    return false;
+  }
+}
+
+export function markReleaseNotesSeen(
+  storage: SeenStorage | null = getBrowserStorage()
+): void {
+  if (!storage) return;
+  try {
+    storage.setItem(RELEASE_NOTES_SEEN_STORAGE_KEY, LATEST_RELEASE_NOTE_ID);
+  } catch {
+    /* Storage can be full or disabled; the page stays usable. */
+  }
+}

@@ -27,6 +27,7 @@ export const fr = {
     history: "Chroniques",
     leaderboard: "Classement",
     rules: "Manuel",
+    releaseNotes: "Nouveautés",
     skip: "Aller au contenu",
     footer: "Chaque histoire retrouvée restaure un monde.",
     libraryKicker: "La mémoire du Panlibrarium",
@@ -77,6 +78,7 @@ export const fr = {
     leaderboard: "Classement",
     runs: "Historique",
     rules: "Regles",
+    releaseNotes: "Nouveautés",
     logout: "Deconnexion",
     signup: "S'inscrire",
     signin: "Se connecter",
@@ -166,6 +168,22 @@ export const fr = {
       VICTORY: "Victoire",
       DEFEAT: "Defaite",
     },
+  },
+  releaseNotes: {
+    kicker: "Notes de version",
+    title: "Nouveautés",
+    subtitle: "Les changements de Panlibrarium, du plus récent au plus ancien.",
+    backHome: "Accueil",
+    latest: "Dernière version",
+    newBadge: "Nouveau",
+    sections: {
+      gameplay: "Jeu",
+      balance: "Équilibrage",
+      interface: "Interface",
+      fixes: "Corrections",
+    },
+    reconstructed:
+      "Les notes antérieures à décembre 2026 ont été reconstituées à partir de l’historique du projet.",
   },
   relicArchetype: {
     BLEED: "Saignement",
