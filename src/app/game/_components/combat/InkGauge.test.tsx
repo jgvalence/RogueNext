@@ -44,8 +44,10 @@ describe("character opening hints", () => {
     combat.hand = combat.hand.slice(0, 2);
     rerender(view(0));
     expect(screen.getByRole("status")).toHaveTextContent(
-      "au moins 3 cartes en main"
+      "Onglets de Marge inactifs. 2 en main"
     );
+    // Two cards in hand: no Block may be announced, the relic does nothing.
+    expect(screen.getByRole("status")).not.toHaveTextContent("Armure");
     combat.phase = "ALLIES_ENEMIES_TURN";
     rerender(view(0));
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
@@ -120,7 +122,12 @@ describe("RefrainStatus", () => {
     const { rerender } = render(view(2, "ATTACK"));
     expect(screen.getByRole("status")).toHaveTextContent("Refrain 2/3");
     expect(screen.getByRole("status")).toHaveTextContent("Compétence Rythme");
+    expect(screen.getByRole("status")).toHaveTextContent("Au 3e temps");
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Une Attaque Rythme ramènerait à 0"
+    );
     rerender(view(3, "SKILL"));
+    expect(screen.getByRole("status")).not.toHaveTextContent("ramènerait");
     expect(screen.getByRole("status")).toHaveTextContent("Refrain 0/3");
     expect(screen.getByRole("status")).toHaveTextContent("Attaque Rythme");
   });

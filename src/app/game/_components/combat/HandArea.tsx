@@ -2,7 +2,7 @@
 
 import { useRef, useLayoutEffect, useMemo, useState, useEffect } from "react";
 import { vibrate } from "@/lib/haptics";
-import type { PointerEvent as ReactPointerEvent, RefObject } from "react";
+import type { RefObject } from "react";
 import type {
   CardInstance,
   CardDefinition,
@@ -23,6 +23,7 @@ import { getCardPetrifiedCostBonus } from "@/game/engine/medusa";
 import { RogueButton, RogueModal } from "@/components/ui/rogue";
 import { CardArtwork } from "../shared/CardArtwork";
 import { GameCard } from "./GameCard";
+import { useLongPress } from "../shared/use-long-press";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils/cn";
 import {
@@ -117,9 +118,6 @@ interface MobileHandCardProps {
   onPlayInked: () => void;
 }
 
-const MOBILE_CARD_LONG_PRESS_MS = 420;
-const MOBILE_CARD_LONG_PRESS_MOVE_TOLERANCE_PX = 12;
-
 function getDisplayedCardState(
   combatState: CombatState,
   card: CardInstance,
@@ -182,66 +180,9 @@ function MobileHandCard({
   );
   const hasInkedVariant = Boolean(displayDefinition.inkedVariant);
   const inkMarkCost = displayDefinition.inkedVariant?.inkMarkCost ?? 0;
-  const longPressTimeoutRef = useRef<number | null>(null);
-  const longPressOriginRef = useRef<{ x: number; y: number } | null>(null);
-  const suppressNextClickRef = useRef(false);
-
-  const clearLongPress = () => {
-    if (longPressTimeoutRef.current !== null) {
-      window.clearTimeout(longPressTimeoutRef.current);
-      longPressTimeoutRef.current = null;
-    }
-    longPressOriginRef.current = null;
-  };
-
-  useEffect(() => {
-    return () => {
-      if (longPressTimeoutRef.current !== null) {
-        window.clearTimeout(longPressTimeoutRef.current);
-        longPressTimeoutRef.current = null;
-      }
-      longPressOriginRef.current = null;
-    };
-  }, []);
-
-  const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (event.pointerType === "mouse") return;
-
-    const target = event.target as HTMLElement | null;
-    if (target?.closest("button")) return;
-
-    clearLongPress();
-    suppressNextClickRef.current = false;
-    longPressOriginRef.current = {
-      x: event.clientX,
-      y: event.clientY,
-    };
-    longPressTimeoutRef.current = window.setTimeout(() => {
-      suppressNextClickRef.current = true;
-      onOpenPreview();
-      longPressTimeoutRef.current = null;
-      longPressOriginRef.current = null;
-    }, MOBILE_CARD_LONG_PRESS_MS);
-  };
-
-  const handlePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (longPressTimeoutRef.current === null || !longPressOriginRef.current) {
-      return;
-    }
-
-    const movedX = Math.abs(event.clientX - longPressOriginRef.current.x);
-    const movedY = Math.abs(event.clientY - longPressOriginRef.current.y);
-    if (
-      movedX > MOBILE_CARD_LONG_PRESS_MOVE_TOLERANCE_PX ||
-      movedY > MOBILE_CARD_LONG_PRESS_MOVE_TOLERANCE_PX
-    ) {
-      clearLongPress();
-    }
-  };
-
-  const handlePointerEnd = () => {
-    clearLongPress();
-  };
+  const longPress = useLongPress(onOpenPreview, {
+    ignore: ".mobile-card-actions",
+  });
 
   const triggerInkedPlay = () => {
     if (canPlayInked) onPlayInked();
@@ -259,17 +200,9 @@ function MobileHandCard({
       role="group"
       aria-label={`${localizedName}. ${localizeCardDescription(displayDefinition, t, combatState)}`}
       onClick={() => {
-        if (suppressNextClickRef.current) {
-          suppressNextClickRef.current = false;
-          return;
-        }
         if (canPlay) onPlay();
       }}
-      onPointerDown={handlePointerDown}
-      onPointerMove={handlePointerMove}
-      onPointerUp={handlePointerEnd}
-      onPointerCancel={handlePointerEnd}
-      onPointerLeave={handlePointerEnd}
+      {...longPress}
       className={cn(
         "bg-slate-950/96 relative flex h-[150px] w-[106px] shrink-0 cursor-pointer touch-pan-x select-none flex-col overflow-hidden rounded-[18px] border p-2 text-left shadow-[0_10px_18px_rgba(2,6,23,0.45)] transition-all duration-200 [-webkit-touch-callout:none] [@media(max-height:400px)]:!h-[108px] [@media(max-height:400px)]:!w-[76px] [@media(max-height:540px)]:h-[132px] [@media(max-height:540px)]:w-[94px]",
         style.border,
@@ -301,7 +234,7 @@ function MobileHandCard({
       />
       <RogueButton
         type="text"
-        className="mobile-card-play !absolute !inset-0 !z-20 !h-full !w-full !border-0 !bg-transparent !p-0"
+        className="mobile-card-play !absolute !inset-0 !z-20 !h-full !w-full !border-0 !bg-transparent !p-0 disabled:!pointer-events-none"
         disabled={!canPlay}
         aria-label={`${localizedName}. ${localizeCardDescription(displayDefinition, t, combatState)}`}
       />
@@ -475,6 +408,17 @@ export function HandArea({
     mobilePreviewCard && mobilePreviewDef
       ? getDisplayedCardState(combatState, mobilePreviewCard, mobilePreviewDef)
       : null;
+  const mobilePreviewSelected =
+    mobilePreviewCard !== null &&
+    selectedCardId === mobilePreviewCard.instanceId;
+  // The main button acts on the version already chosen in the hand.
+  const mobilePreviewInked = mobilePreviewSelected && pendingInked;
+  const mobilePreviewTargeting =
+    (mobilePreviewInked && mobilePreviewDef?.inkedVariant?.targeting) ||
+    mobilePreviewDef?.targeting;
+  const mobilePreviewNeedsTarget =
+    mobilePreviewTargeting === "SINGLE_ENEMY" ||
+    mobilePreviewTargeting === "SINGLE_ALLY";
   const mobilePreviewCanInked = mobilePreviewCard
     ? canPlayCardInked(combatState, mobilePreviewCard.instanceId, cardDefs)
     : false;
@@ -594,23 +538,26 @@ export function HandArea({
                   disabled={
                     disableCardInteractions ||
                     tutorialPlayableInkedCardId !== null ||
-                    !canPlayCard(
-                      combatState,
-                      mobilePreviewCard.instanceId,
-                      cardDefs
-                    )
+                    !(mobilePreviewInked
+                      ? mobilePreviewCanInked
+                      : canPlayCard(
+                          combatState,
+                          mobilePreviewCard.instanceId,
+                          cardDefs
+                        ))
                   }
                   onClick={() => {
-                    onPlayCard(mobilePreviewCard.instanceId, false);
+                    onPlayCard(
+                      mobilePreviewCard.instanceId,
+                      mobilePreviewInked
+                    );
                     setMobilePreviewCardId(null);
                   }}
                 >
                   {t(
-                    mobilePreviewDef.targeting === "SINGLE_ENEMY" ||
-                      mobilePreviewDef.targeting === "SINGLE_ALLY"
+                    mobilePreviewNeedsTarget
                       ? "combat.chooseTargetCta"
-                      : selectedCardId === mobilePreviewCard.instanceId &&
-                          !pendingInked
+                      : mobilePreviewSelected
                         ? "combat.playCardCta"
                         : "combat.selectCardCta"
                   )}
@@ -649,10 +596,8 @@ export function HandArea({
                 ) > 0
               }
               isWebbed={isCardWebbed(combatState, mobilePreviewCard.instanceId)}
-              isSelected={selectedCardId === mobilePreviewCard.instanceId}
-              isPendingInked={
-                selectedCardId === mobilePreviewCard.instanceId && pendingInked
-              }
+              isSelected={mobilePreviewSelected}
+              isPendingInked={mobilePreviewInked}
               onInkedClick={() => {
                 onPlayCard(mobilePreviewCard.instanceId, true);
                 setMobilePreviewCardId(null);
@@ -661,8 +606,7 @@ export function HandArea({
               reading
               className="!h-[288px] !w-[176px] !cursor-default !opacity-100 shadow-[0_26px_54px_rgba(2,6,23,0.82)] !saturate-100"
             />
-            {(mobilePreviewDef.targeting === "SINGLE_ENEMY" ||
-              mobilePreviewDef.targeting === "SINGLE_ALLY") && (
+            {mobilePreviewNeedsTarget && (
               <p className="mt-2 text-center text-[11px] font-semibold leading-tight text-slate-100">
                 {t("visual.previewHint")}
               </p>

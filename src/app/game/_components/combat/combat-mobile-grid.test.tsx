@@ -145,7 +145,6 @@ function gridElement(
       selectingEnemyTarget={false}
       selectingAllyTarget={false}
       selfCanRetargetToAlly={false}
-      selectedCardId={null}
       actingEnemyId={null}
       attackingEnemyId={null}
       isSelectingCheatKillTarget={false}
@@ -160,6 +159,7 @@ function gridElement(
       onMobileAllyPress={vi.fn()}
       onMobileEnemyPress={vi.fn()}
       onOpenPlayerInfo={vi.fn()}
+      onInspect={vi.fn()}
       getEnemyDisplayName={(enemy) => enemy.name}
       markEnemyArtFailure={vi.fn()}
       isArmorTutorialStep={false}

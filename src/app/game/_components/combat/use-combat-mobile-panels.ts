@@ -178,6 +178,8 @@ export function useCombatMobilePanels({
     handleMobileEnemyPress,
     handleMobileAllyPress,
     closeMobileInfoPanel,
+    /** Opens a sheet to read it, whatever card is selected. */
+    inspectMobileEntity: setMobileInfoPanel,
     handleMobilePlayerPress,
     closeMobileInkPanel,
     closeMobileInventoryPanel,

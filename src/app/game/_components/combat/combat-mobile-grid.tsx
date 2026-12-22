@@ -1,6 +1,12 @@
 "use client";
 
-import { type RefObject, useEffect, useRef, useState } from "react";
+import {
+  type ComponentProps,
+  type RefObject,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { CharacterPortrait, AllyPortrait } from "../shared/CharacterPortrait";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils/cn";
@@ -20,6 +26,8 @@ import { resolveEnemyAbilityTarget } from "@/game/engine/enemies";
 import { shouldHideEnemyIntent } from "@/game/engine/difficulty";
 import type { IncomingDamagePreview } from "@/game/engine/incoming-damage";
 import { MobileIncomingDamage } from "./combat-badges";
+import type { MobileInfoPanelState } from "./combat-view-types";
+import { useLongPress } from "../shared/use-long-press";
 import { getEnemyImageSrc } from "@/lib/assets";
 import { EnemyArtwork } from "../shared/EnemyArtwork";
 import { localizeAllyName } from "@/lib/i18n/entity-text";
@@ -141,7 +149,6 @@ interface CombatMobileGridProps {
   selectingEnemyTarget: boolean;
   selectingAllyTarget: boolean;
   selfCanRetargetToAlly: boolean;
-  selectedCardId: string | null;
   actingEnemyId: string | null;
   attackingEnemyId: string | null;
   isSelectingCheatKillTarget: boolean;
@@ -154,6 +161,8 @@ interface CombatMobileGridProps {
   onMobileAllyPress: (allyInstanceId: string) => void;
   onMobileEnemyPress: (enemyInstanceId: string) => void;
   onOpenPlayerInfo: () => void;
+  onInspect: (panel: MobileInfoPanelState) => void;
+  tapCardAgain?: boolean;
   canTargetPlayer?: boolean;
   getEnemyDisplayName: (enemy: CombatState["enemies"][number]) => string;
   markEnemyArtFailure: (enemyDefinitionId: string) => void;
@@ -236,6 +245,7 @@ interface MobileEnemyPortraitProps {
   isArmorTutorialStep: boolean;
   markEnemyArtFailure: (id: string) => void;
   onClick: () => void;
+  onInspect: () => void;
 }
 
 function MobileEnemyPortrait({
@@ -259,8 +269,10 @@ function MobileEnemyPortrait({
   isArmorTutorialStep,
   markEnemyArtFailure,
   onClick,
+  onInspect,
 }: MobileEnemyPortraitProps) {
   const { t } = useTranslation();
+  const longPress = useLongPress(onInspect);
   const prevHp = useRef(enemy.currentHp);
   const wasDead = useRef(enemy.currentHp <= 0);
   const [isDying, setIsDying] = useState(false);
@@ -351,6 +363,7 @@ function MobileEnemyPortrait({
       type="button"
       data-keep-selection="true"
       onClick={onClick}
+      {...longPress}
       className={cn(
         "mobile-enemy-portrait relative min-w-[46%] flex-1 shrink-0 snap-start border text-left transition-all duration-200",
         cardRounding,
@@ -483,6 +496,21 @@ function MobileEnemyPortrait({
   );
 }
 
+function MobileAllyButton({
+  onInspect,
+  ...props
+}: ComponentProps<"button"> & { onInspect: () => void }) {
+  const longPress = useLongPress(onInspect);
+  return (
+    <button
+      type="button"
+      data-keep-selection="true"
+      {...props}
+      {...longPress}
+    />
+  );
+}
+
 interface MobilePlayerBarProps {
   characterId: string;
   player: CombatState["player"];
@@ -490,6 +518,7 @@ interface MobilePlayerBarProps {
   playerHit: boolean;
   isArmorTutorialStep: boolean;
   onOpenPlayerInfo: () => void;
+  onInspect: () => void;
   canTargetPlayer?: boolean;
 }
 
@@ -500,9 +529,11 @@ function MobilePlayerBar({
   playerHit,
   isArmorTutorialStep,
   onOpenPlayerInfo,
+  onInspect,
   canTargetPlayer = false,
 }: MobilePlayerBarProps) {
   const { t } = useTranslation();
+  const longPress = useLongPress(onInspect);
   const prevHp = useRef(player.currentHp);
 
   useEffect(() => {
@@ -518,6 +549,7 @@ function MobilePlayerBar({
       type="button"
       data-keep-selection="true"
       onClick={onOpenPlayerInfo}
+      {...longPress}
       data-hit={playerHit || undefined}
       data-fx-target="player"
       className={cn(
@@ -581,7 +613,6 @@ export function CombatMobileGrid({
   selectingEnemyTarget,
   selectingAllyTarget,
   selfCanRetargetToAlly,
-  selectedCardId,
   actingEnemyId,
   attackingEnemyId,
   isSelectingCheatKillTarget,
@@ -591,6 +622,8 @@ export function CombatMobileGrid({
   onMobileAllyPress,
   onMobileEnemyPress,
   onOpenPlayerInfo,
+  onInspect,
+  tapCardAgain = false,
   canTargetPlayer = false,
   getEnemyDisplayName,
   markEnemyArtFailure,
@@ -613,7 +646,9 @@ export function CombatMobileGrid({
           <span>
             {selectingEnemyTarget || isSelectingCheatKillTarget
               ? t("combat.chooseTargetCta")
-              : t("combat.mobileEnemies")}
+              : tapCardAgain
+                ? t("combat.mobileTapCardAgain")
+                : t("combat.mobileEnemies")}
           </span>
           <span>
             {combat.enemies.filter((enemy) => enemy.currentHp > 0).length}
@@ -663,10 +698,7 @@ export function CombatMobileGrid({
 
               const isDead = enemy.currentHp <= 0;
               const isTargetable =
-                selectingEnemyTarget &&
-                selectedCardId !== null &&
-                enemy.currentHp > 0 &&
-                !actingEnemyId;
+                selectingEnemyTarget && enemy.currentHp > 0 && !actingEnemyId;
               const isCheatSelectable =
                 isSelectingCheatKillTarget && enemy.currentHp > 0;
               const isActing = actingEnemyId === enemy.instanceId;
@@ -714,6 +746,9 @@ export function CombatMobileGrid({
                   onClick={() => {
                     if (!isDead) onMobileEnemyPress(enemy.instanceId);
                   }}
+                  onInspect={() =>
+                    onInspect({ type: "enemy", instanceId: enemy.instanceId })
+                  }
                 />
               );
             })}
@@ -742,12 +777,13 @@ export function CombatMobileGrid({
             incomingDamage.allies[ally.instanceId]?.hpLoss ?? 0;
 
           return (
-            <button
+            <MobileAllyButton
               key={`mobile-ally-${ally.instanceId}`}
               data-fx-target={ally.instanceId}
-              type="button"
-              data-keep-selection="true"
               onClick={() => onMobileAllyPress(ally.instanceId)}
+              onInspect={() =>
+                onInspect({ type: "ally", instanceId: ally.instanceId })
+              }
               className={cn(
                 "flex w-full items-center gap-2 overflow-hidden rounded-xl border px-2 py-1.5 text-left transition-all duration-200",
                 isDead
@@ -789,7 +825,7 @@ export function CombatMobileGrid({
                   {Math.max(0, ally.currentHp)}/{ally.maxHp}
                 </p>
               </div>
-            </button>
+            </MobileAllyButton>
           );
         })}
 
@@ -801,6 +837,7 @@ export function CombatMobileGrid({
           playerHit={playerHit}
           isArmorTutorialStep={isArmorTutorialStep}
           onOpenPlayerInfo={onOpenPlayerInfo}
+          onInspect={() => onInspect({ type: "player" })}
           canTargetPlayer={canTargetPlayer && !actingEnemyId}
         />
       </div>

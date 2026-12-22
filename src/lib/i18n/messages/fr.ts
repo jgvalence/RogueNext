@@ -1830,8 +1830,9 @@ export const fr = {
       "Première carte encrée · Tous les ennemis deviennent Faibles ce tour.",
     groupBlock: "+{{block}} Armure.",
     marginTabsBlock: "Onglets de Marge · {{block}} Armure en fin de tour.",
+    marginTabsInactive: "Onglets de Marge inactifs.",
     marginTabsHand:
-      "Finissez le tour avec au moins 3 cartes en main pour les déclencher.",
+      "{{count}} en main : finissez le tour avec au moins 3 cartes en main.",
     marginTabsPlay:
       "Pour passer à {{min}} : jouez une carte qui pioche ou archive sans donner d’Armure.",
     marginTabsReady: "Minimum de {{min}} activé.",
@@ -1843,6 +1844,11 @@ export const fr = {
     nextRhythmAttack: "Attaque Rythme ou pouvoir",
     nextRhythmSkill: "Compétence Rythme ou pouvoir",
     startRhythm: "Alterner les cartes ou jouer un pouvoir",
+    refrainReward:
+      "Au 3e temps : 1 carte, et 1 Énergie (carte) ou 1 Encre (pouvoir).",
+    refrainBreakAttack: "Une Attaque Rythme ramènerait à 0.",
+    refrainBreakSkill: "Une Compétence Rythme ramènerait à 0.",
+    refrainBreakAny: "Une carte Rythme jouée en premier ramènerait à 0.",
     refrainPower: "Au 3e temps, le pouvoir rend 1 Encre et pioche 1 carte.",
     capacityRequired:
       "Capacité requise : {{cost}} Encre. Cherchez une relique qui augmente la capacité.",
@@ -1957,6 +1963,9 @@ export const fr = {
     enemyOverview: "Tous les ennemis et leurs menaces",
     mobileEnemies: "Ennemis · intentions",
     mobileBrowseEnemies: "faire défiler",
+    mobileTapCardAgain: "Retapez la carte pour la jouer",
+    mobileNextMove: "Prochain coup",
+    playOnTargetCta: "Jouer sur cette cible",
     mobileOffscreenEnemies: "{{count}} hors écran",
     mobileIncoming: "Prévu : −{{hp}} PV",
     mobileIncomingUnknown: "Prévu : ?",

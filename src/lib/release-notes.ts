@@ -41,6 +41,50 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    id: "2026-12-22.5",
+    date: "2026-12-22",
+    title: {
+      fr: "Lire sans jouer, savoir ce qui vous attend",
+      en: "Read without playing, know what is coming",
+    },
+    sections: [
+      {
+        kind: "interface",
+        items: [
+          {
+            fr: "Téléphone : restez appuyé sur une carte, un ennemi, un allié ou votre héros pour lire sa fiche. Ce geste ne joue plus jamais de carte.",
+            en: "Phone: press and hold a card, an enemy, an ally or your hero to read its details. This gesture never plays a card anymore.",
+          },
+          {
+            fr: "Les ennemis s’illuminent aussi quand vous visez avec un objet ou un pouvoir d’Encre. Sur téléphone, un message rappelle comment jouer la carte choisie.",
+            en: "Enemies also light up when you aim with an item or an Ink power. On phones, a message reminds you how to play the selected card.",
+          },
+          {
+            fr: "Refrain : ce que donne le 3e temps et la carte qui le ferait repartir à zéro sont affichés. Onglets de Marge : le jeu dit clairement quand ils sont inactifs.",
+            en: "Refrain: the third beat’s reward and the card that would reset it are now shown. Margin Tabs: the game clearly says when they are inactive.",
+          },
+          {
+            fr: "Petits téléphones : les intentions des ennemis et du boss restent visibles.",
+            en: "Small phones: enemy and boss intents stay visible.",
+          },
+        ],
+      },
+      {
+        kind: "fixes",
+        items: [
+          {
+            fr: "Les PV que vous allez perdre ce tour-ci comptent maintenant le Poison et le Saignement, les bonus des boss, l’action de vos alliés et l’Armure donnée par vos reliques en fin de tour.",
+            en: "The HP you are about to lose this turn now counts Poison and Bleed, boss bonuses, your allies’ actions and the Armor your relics grant at the end of the turn.",
+          },
+          {
+            fr: "Une carte n’est plus dépensée pour rien si sa cible vient de mourir.",
+            en: "A card is no longer wasted when its target has just died.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "2026-12-22.4",
     date: "2026-12-22",
     title: {

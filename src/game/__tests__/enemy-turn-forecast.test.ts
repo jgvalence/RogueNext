@@ -1,0 +1,144 @@
+import { describe, expect, it } from "vitest";
+import { buildAllyDefsMap, buildEnemyDefsMap } from "@/game/data";
+import { relicDefinitions } from "@/game/data/relics";
+import { makeTestCombat } from "@/test/factories/game-state";
+import type { CombatState } from "../schemas/combat-state";
+import { endPlayerTurn, executeAlliesEnemiesTurn } from "../engine/combat";
+import { forecastEnemyTurn } from "../engine/enemy-turn-forecast";
+import { createRNG } from "../engine/rng";
+
+const enemyDefs = buildEnemyDefsMap();
+const allyDefs = buildAllyDefsMap();
+
+function scene(
+  enemies: Array<[definitionId: string, intentIndex: number]>,
+  allyCount = 0
+): CombatState {
+  const combat = makeTestCombat({
+    turnNumber: 4,
+    enemies: enemies.map(([definitionId, intentIndex], i) => {
+      const def = enemyDefs.get(definitionId)!;
+      return {
+        instanceId: `e${i + 1}`,
+        definitionId,
+        name: def.name,
+        isBoss: def.isBoss,
+        isElite: def.isElite,
+        currentHp: def.maxHp,
+        maxHp: def.maxHp,
+        block: 0,
+        speed: def.speed,
+        buffs: [],
+        intentIndex,
+      };
+    }),
+    allies: [...allyDefs.values()].slice(0, allyCount).map((def, i) => ({
+      instanceId: `a${i + 1}`,
+      definitionId: def.id,
+      name: def.name,
+      currentHp: def.maxHp,
+      maxHp: def.maxHp,
+      block: 0,
+      speed: def.speed,
+      buffs: [],
+      intentIndex: 0,
+    })),
+    hand: ["strike", "strike", "defend", "defend"].map((definitionId, i) => ({
+      instanceId: `h${i}`,
+      definitionId,
+      upgraded: false,
+    })),
+  });
+  combat.player = { ...combat.player, currentHp: 200, maxHp: 200, block: 3 };
+  return combat;
+}
+
+const forecast = (combat: CombatState, relicIds: string[] = []) =>
+  forecastEnemyTurn({ combat, relicIds, enemyDefs, allyDefs });
+
+/** HP really lost by the hero and allies once the turn has been played. */
+function played(combat: CombatState, relicIds: string[], seed: string) {
+  const after = executeAlliesEnemiesTurn(
+    endPlayerTurn(combat, relicIds),
+    enemyDefs,
+    allyDefs,
+    createRNG(seed)
+  );
+  return [
+    combat.player.currentHp - after.player.currentHp,
+    ...combat.allies.map((ally, i) =>
+      Math.max(0, ally.currentHp - after.allies[i]!.currentHp)
+    ),
+  ];
+}
+const announced = (combat: CombatState, relicIds: string[] = []) => {
+  const { player, allies } = forecast(combat, relicIds);
+  return [
+    player.hpLoss,
+    ...combat.allies.map((ally) => allies[ally.instanceId]!.hpLoss),
+  ];
+};
+
+const intent = (enemyId: string, name: string) =>
+  enemyDefs.get(enemyId)!.abilities.findIndex((a) => a.name === name);
+
+describe("forecastEnemyTurn", () => {
+  it("matches the played turn for every enemy ability, whatever the seed", () => {
+    const gaps: string[] = [];
+    for (const def of enemyDefs.values())
+      def.abilities.forEach((ability, index) => {
+        for (const allies of [0, 2]) {
+          const combat = scene([[def.id, index]], allies);
+          const expected = announced(combat).join();
+          for (const seed of ["one", "two"])
+            if (played(combat, [], seed).join() !== expected)
+              gaps.push(`${def.id} / ${ability.name} / ${allies}`);
+        }
+      });
+    expect(gaps).toEqual([]);
+  });
+
+  it("matches the played turn for every relic", () => {
+    const combat = scene([["ink_slime", 0]]);
+    for (const { id } of relicDefinitions)
+      expect([id, ...announced(combat, [id])]).toEqual([
+        id,
+        ...played(combat, [id], "one"),
+      ]);
+  });
+
+  it("counts Poison that hurts on the turn it is applied", () => {
+    const { player } = forecast(
+      scene([["scroll_serpent", intent("scroll_serpent", "Venomous Bite")]])
+    );
+    expect(player.hpLoss).toBe(8);
+  });
+
+  it("counts Block granted by a relic at the end of the turn", () => {
+    const combat = scene([["ink_slime", 0]]);
+    expect(forecast(combat, ["guard_czar_medal"]).player.hpLoss).toBeLessThan(
+      forecast(combat).player.hpLoss
+    );
+  });
+
+  it("leaves a hidden attack out and leaves the combat untouched", () => {
+    const attack = intent("tome_colossus", "Titan Crush");
+    const combat = scene([
+      ["tome_colossus", attack],
+      ["tome_colossus", attack],
+    ]);
+    const before = structuredClone(combat);
+    const result = forecastEnemyTurn({
+      combat,
+      relicIds: [],
+      enemyDefs,
+      allyDefs,
+      isIntentHidden: (enemy) => enemy.instanceId === "e2",
+    });
+    expect(result.player).toEqual(
+      forecast(scene([["tome_colossus", attack]])).player
+    );
+    expect(result.hasHiddenIntent).toBe(true);
+    expect(combat).toEqual(before);
+  });
+});

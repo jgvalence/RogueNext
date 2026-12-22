@@ -1,0 +1,96 @@
+import type { CombatState } from "../schemas/combat-state";
+import type { AllyDefinition, EnemyDefinition } from "../schemas/entities";
+import { endPlayerTurn } from "./combat";
+import {
+  executeAlliesTurn,
+  executeOneEnemyTurn,
+  finalizeEnemyRound,
+} from "./enemies";
+import {
+  computeIncomingDamage,
+  type IncomingDamagePreview,
+} from "./incoming-damage";
+import { createRNG } from "./rng";
+
+interface EnemyTurnForecastInput {
+  combat: CombatState;
+  relicIds: string[];
+  enemyDefs: Map<string, EnemyDefinition>;
+  allyDefs: Map<string, AllyDefinition>;
+  /** Intents the player may not read: those enemies are left out. */
+  isIntentHidden?: (enemy: CombatState["enemies"][number]) => boolean;
+}
+
+/**
+ * HP the hero and allies would lose if the turn ended now.
+ *
+ * The engine plays the end of turn on the immutable state: end-of-turn relics,
+ * allies, visible enemies by speed, then Poison and Bleed. Nothing has to be
+ * described twice, so a relic or a boss rule cannot be forgotten.
+ * `total` stays the raw damage announced by the intents, before Armor.
+ */
+export function forecastEnemyTurn({
+  combat,
+  relicIds,
+  enemyDefs,
+  allyDefs,
+  isIntentHidden,
+}: EnemyTurnForecastInput): IncomingDamagePreview {
+  // A separate seed: the forecast must neither consume nor reveal the run's RNG.
+  const rng = createRNG("enemy-turn-forecast");
+  const hidden = new Set(
+    combat.enemies
+      .filter((enemy) => enemy.currentHp > 0 && isIntentHidden?.(enemy))
+      .map((enemy) => enemy.instanceId)
+  );
+
+  const ended = endPlayerTurn(combat, relicIds);
+  let after = executeAlliesTurn(
+    { ...ended, enemies: ended.enemies.map((e) => ({ ...e, block: 0 })) },
+    allyDefs,
+    rng
+  );
+  const won = after.enemies.every((enemy) => enemy.currentHp <= 0);
+  if (!won) {
+    const order = after.enemies
+      .filter((enemy) => enemy.currentHp > 0)
+      .sort((a, b) => b.speed - a.speed);
+    for (const { instanceId } of order) {
+      if (hidden.has(instanceId)) continue;
+      const enemy = after.enemies.find((e) => e.instanceId === instanceId);
+      const def = enemy && enemyDefs.get(enemy.definitionId);
+      if (!enemy || !def || enemy.currentHp <= 0) continue;
+      after = executeOneEnemyTurn(after, enemy, def, rng, enemyDefs);
+    }
+    after = finalizeEnemyRound(after);
+  }
+
+  const announced = computeIncomingDamage(combat, enemyDefs, {
+    isIntentHidden,
+  });
+  const entry = (total: number, before: number, now: number) => {
+    const hpLoss = Math.max(0, before - now);
+    return { total: Math.max(total, hpLoss), hpLoss };
+  };
+  return {
+    player: entry(
+      announced.player.total,
+      combat.player.currentHp,
+      after.player.currentHp
+    ),
+    allies: Object.fromEntries(
+      combat.allies
+        .filter((ally) => ally.currentHp > 0)
+        .map((ally) => [
+          ally.instanceId,
+          entry(
+            announced.allies[ally.instanceId]?.total ?? 0,
+            ally.currentHp,
+            after.allies.find((a) => a.instanceId === ally.instanceId)
+              ?.currentHp ?? 0
+          ),
+        ])
+    ),
+    hasHiddenIntent: hidden.size > 0,
+  };
+}

@@ -28,7 +28,7 @@ import {
 } from "./combat-mobile-drawers";
 import { CombatMobileInfoPanel } from "./combat-mobile-info-panel";
 import { CombatOverlays } from "./combat-overlays";
-import { computeIncomingDamage } from "@/game/engine/incoming-damage";
+import { forecastEnemyTurn } from "@/game/engine/enemy-turn-forecast";
 import { applyRelicsOnTurnEnd, MARGIN_TABS_ID } from "@/game/engine/relics";
 import {
   getArchivistEffectiveCardDefinition,
@@ -362,7 +362,7 @@ export function CombatView({
     selectedUsableItemDef,
     needsTarget,
     needsItemEnemyTarget,
-    selectingEnemyTarget,
+    aimingAtEnemy,
     selectingAllyTarget,
     selfCanRetargetToAlly,
     pileTitle,
@@ -382,6 +382,7 @@ export function CombatView({
     closePileOverlay,
     handleGlobalClick,
     closeMobileInfoPanel,
+    inspectMobileEntity,
     handleMobilePlayerPress,
     handlePlayerClick,
     canTargetPlayer,
@@ -499,7 +500,11 @@ export function CombatView({
   const incomingDamage = useMemo(
     () =>
       combat.phase === "PLAYER_TURN"
-        ? computeIncomingDamage(projectedCombat, enemyDefs, {
+        ? forecastEnemyTurn({
+            combat,
+            relicIds: runState.relicIds,
+            enemyDefs,
+            allyDefs,
             isIntentHidden: (enemy) =>
               shouldHideEnemyIntent(
                 combat.difficultyLevel ?? 0,
@@ -513,14 +518,7 @@ export function CombatView({
             allies: {},
             hasHiddenIntent: false,
           },
-    [
-      combat.phase,
-      combat.difficultyLevel,
-      combat.turnNumber,
-      combat.hand,
-      projectedCombat,
-      enemyDefs,
-    ]
+    [combat, runState.relicIds, enemyDefs, allyDefs]
   );
 
   const {
@@ -650,10 +648,9 @@ export function CombatView({
         combat={combat}
         allyDefs={allyDefs}
         enemyDefs={enemyDefs}
-        selectingEnemyTarget={selectingEnemyTarget}
+        selectingEnemyTarget={aimingAtEnemy}
         selectingAllyTarget={selectingAllyTarget}
         selfCanRetargetToAlly={selfCanRetargetToAlly}
-        selectedCardId={selectedCardId}
         actingEnemyId={actingEnemyId}
         attackingEnemyId={attackingEnemyId}
         isSelectingCheatKillTarget={isSelectingCheatKillTarget}
@@ -666,6 +663,8 @@ export function CombatView({
         onMobileAllyPress={handleMobileAllyPress}
         onMobileEnemyPress={handleMobileEnemyPress}
         onOpenPlayerInfo={handleMobilePlayerPress}
+        onInspect={inspectMobileEntity}
+        tapCardAgain={selectedCardId !== null && !needsTarget}
         canTargetPlayer={canTargetPlayer}
         onPlayerClick={handlePlayerClick}
         getEnemyDisplayName={getEnemyDisplayName}
@@ -741,10 +740,11 @@ export function CombatView({
 
       <CombatMobileInfoPanel
         mobileInfoPanel={mobileInfoPanel}
+        characterId={runState.characterId}
         combat={combat}
         enemyDefs={enemyDefs}
         allyDefs={allyDefs}
-        selectingEnemyTarget={selectingEnemyTarget}
+        selectingEnemyTarget={aimingAtEnemy}
         selectingAllyTarget={selectingAllyTarget}
         selfCanRetargetToAlly={selfCanRetargetToAlly}
         selectedCardId={selectedCardId}

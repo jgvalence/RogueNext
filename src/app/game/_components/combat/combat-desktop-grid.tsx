@@ -46,7 +46,6 @@ interface CombatDesktopGridProps {
   selectingEnemyTarget: boolean;
   selectingAllyTarget: boolean;
   selfCanRetargetToAlly: boolean;
-  selectedCardId: string | null;
   actingEnemyId: string | null;
   attackingEnemyId: string | null;
   isSelectingCheatKillTarget: boolean;
@@ -80,7 +79,6 @@ export function CombatDesktopGrid({
   selectingEnemyTarget,
   selectingAllyTarget,
   selfCanRetargetToAlly,
-  selectedCardId,
   actingEnemyId,
   attackingEnemyId,
   isSelectingCheatKillTarget,
@@ -338,10 +336,7 @@ export function CombatDesktopGrid({
           { playerHand: combat.hand }
         );
         const isTargetable =
-          selectingEnemyTarget &&
-          selectedCardId !== null &&
-          enemy.currentHp > 0 &&
-          !actingEnemyId;
+          selectingEnemyTarget && enemy.currentHp > 0 && !actingEnemyId;
         const isCheatSelectable =
           isSelectingCheatKillTarget && enemy.currentHp > 0;
         const isActing = actingEnemyId === enemy.instanceId;

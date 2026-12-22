@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils/cn";
 import type { CombatState } from "@/game/schemas/combat-state";
 import type { IncomingDamagePreview } from "@/game/engine/incoming-damage";
+import type { MobileInfoPanelState } from "./combat-view-types";
 import type { AllyDefinition, EnemyDefinition } from "@/game/schemas/entities";
 import type { BiomeType } from "@/game/schemas/enums";
 import { COMBAT_BACKGROUNDS, COMBAT_BACKGROUND_FALLBACKS } from "@/lib/assets";
@@ -34,7 +35,6 @@ interface CombatBattlefieldProps {
   selectingEnemyTarget: boolean;
   selectingAllyTarget: boolean;
   selfCanRetargetToAlly: boolean;
-  selectedCardId: string | null;
   actingEnemyId: string | null;
   attackingEnemyId: string | null;
   isSelectingCheatKillTarget: boolean;
@@ -47,6 +47,9 @@ interface CombatBattlefieldProps {
   onMobileAllyPress: (allyInstanceId: string) => void;
   onMobileEnemyPress: (enemyInstanceId: string) => void;
   onOpenPlayerInfo: () => void;
+  onInspect: (panel: MobileInfoPanelState) => void;
+  /** The selected card has no target: tapping it again plays it. */
+  tapCardAgain: boolean;
   canTargetPlayer: boolean;
   onPlayerClick: () => void;
   getEnemyDisplayName: (enemy: CombatState["enemies"][number]) => string;
@@ -79,7 +82,6 @@ export function CombatBattlefield({
   selectingEnemyTarget,
   selectingAllyTarget,
   selfCanRetargetToAlly,
-  selectedCardId,
   actingEnemyId,
   attackingEnemyId,
   isSelectingCheatKillTarget,
@@ -92,6 +94,8 @@ export function CombatBattlefield({
   onMobileAllyPress,
   onMobileEnemyPress,
   onOpenPlayerInfo,
+  onInspect,
+  tapCardAgain,
   canTargetPlayer,
   onPlayerClick,
   getEnemyDisplayName,
@@ -260,7 +264,6 @@ export function CombatBattlefield({
           selectingEnemyTarget={selectingEnemyTarget}
           selectingAllyTarget={selectingAllyTarget}
           selfCanRetargetToAlly={selfCanRetargetToAlly}
-          selectedCardId={selectedCardId}
           actingEnemyId={actingEnemyId}
           attackingEnemyId={attackingEnemyId}
           isSelectingCheatKillTarget={isSelectingCheatKillTarget}
@@ -273,6 +276,8 @@ export function CombatBattlefield({
           onMobileAllyPress={onMobileAllyPress}
           onMobileEnemyPress={onMobileEnemyPress}
           onOpenPlayerInfo={onOpenPlayerInfo}
+          onInspect={onInspect}
+          tapCardAgain={tapCardAgain}
           canTargetPlayer={canTargetPlayer}
           getEnemyDisplayName={getEnemyDisplayName}
           markEnemyArtFailure={markEnemyArtFailure}
@@ -293,7 +298,6 @@ export function CombatBattlefield({
           selectingEnemyTarget={selectingEnemyTarget}
           selectingAllyTarget={selectingAllyTarget}
           selfCanRetargetToAlly={selfCanRetargetToAlly}
-          selectedCardId={selectedCardId}
           actingEnemyId={actingEnemyId}
           attackingEnemyId={attackingEnemyId}
           isSelectingCheatKillTarget={isSelectingCheatKillTarget}

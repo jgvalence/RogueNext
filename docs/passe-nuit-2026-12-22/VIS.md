@@ -122,6 +122,29 @@ Scène : quatre ennemis (le maximum du jeu), deux alliés, dix cartes, en émula
 - Sur ordinateur, le total incluait les intentions masquées (22 affiché, dont 18 venant du boss). Il affiche maintenant « 4 + ? ».
 - Captures : [avant](captures/vis05a-390x844-avant.png), [après, attaque sélectionnée](captures/vis05a-390x844-apres.png), [paysage](captures/vis05a-844x390-apres.png).
 
+## VIS-05b · Ciblage (fait)
+
+Gestes tactiles rejoués dans Chrome en émulation, main et PV relevés après chacun.
+
+| Geste                                     | Avant                            | Après            |
+| ----------------------------------------- | -------------------------------- | ---------------- |
+| Appui long sur une carte                  | la sélectionne                   | ouvre sa fiche   |
+| Appui long sur une Défense sélectionnée   | **la joue**                      | ouvre sa fiche   |
+| Appui long sur un ennemi, attaque choisie | **l’attaque**                    | ouvre sa fiche   |
+| « Lire » sur une carte choisie en encré   | bouton « Sélectionner » qui joue | bouton « Jouer » |
+| Viser avec un objet ou Silence            | aucune cible éclairée            | cibles éclairées |
+
+Glisser la main ou une carte, annuler, changer de carte et changer de cible étaient déjà corrects. [Fiche d’un ennemi](captures/vis05b-390x844-lire-ennemi.png).
+
+## VIS-06b · Anticiper la fin de tour (partiel)
+
+- **PV à perdre** : l’ancienne formule sous-estimait 66 attaques sur 359 (Serpent de parchemin : 2 annoncés, 8 réels) et surestimait avec 6 reliques d’Armure en fin de tour. La nouvelle joue la fin de tour avec le moteur, alliés compris. Aucun écart sur 3 180 essais. Les ennemis à intention masquée restent exclus.
+- **Onglets de Marge** : avec 2 cartes, le bandeau annonçait de l’Armure alors que la relique ne se déclenche pas.
+- **Refrain** : [gain du 3e temps et carte qui casse la série](captures/vis06b-390x844-refrain.png).
+- **Défi du boss** : textes justes aux tours 1 et 2. [Boss au tour 2 en 360 × 640](captures/vis06b-360x640-boss-tour2.png), intention masquée auparavant.
+- Limite : en 320 × 568, face à un boss avec défi, il faut défiler pour atteindre « Lire ». L’appui long l’évite.
+- Reste : observer un joueur.
+
 ## VIS-06a · Analyse préliminaire, sans modification
 
 **Mise à jour du 22/12 au soir** : tests écrits et défaut corrigé, voir VIS-06a dans la [liste de travail](../TODO.md). `buildIncomingDamagePreviewMap`, cité plus bas, a été remplacé par `engine/card-damage-preview.ts`.

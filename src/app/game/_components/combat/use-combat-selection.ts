@@ -45,7 +45,7 @@ export function useCombatSelection({
   canAct,
 }: UseCombatSelectionParams) {
   const selectionOrigin = useRef<HTMLElement | null>(null);
-  const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
+  const [chosenCardId, setSelectedCardId] = useState<string | null>(null);
   const [selectedUsableItemId, setSelectedUsableItemId] = useState<
     string | null
   >(null);
@@ -58,9 +58,16 @@ export function useCombatSelection({
     useState(false);
   const [playingCardId, setPlayingCardId] = useState<string | null>(null);
 
-  const selectedCard = selectedCardId
-    ? combat.hand.find((card) => card.instanceId === selectedCardId)
+  const latestCombat = useRef(combat);
+  useEffect(() => {
+    latestCombat.current = combat;
+  }, [combat]);
+
+  const selectedCard = chosenCardId
+    ? combat.hand.find((card) => card.instanceId === chosenCardId)
     : null;
+  // A card that left the hand is no longer selected.
+  const selectedCardId = selectedCard?.instanceId ?? null;
   const selectedDef = selectedCard
     ? (cardDefs.get(selectedCard.definitionId) ?? null)
     : null;
@@ -80,6 +87,11 @@ export function useCombatSelection({
     selectedUsableItemDef?.targeting === "SINGLE_ENEMY";
   const selectingEnemyTarget = selectedTargeting === "SINGLE_ENEMY";
   const selectingAllyTarget = selectedTargeting === "SINGLE_ALLY";
+  /** The next tap on an enemy uses a card, an item or an ink power on it. */
+  const aimingAtEnemy =
+    selectingEnemyTarget ||
+    Boolean(needsItemEnemyTarget) ||
+    pendingEnemyTargetInkPower !== null;
   const selfCanRetargetToAlly =
     selectedTargeting === "SELF" &&
     (pendingInked && selectedDef?.inkedVariant
@@ -158,7 +170,13 @@ export function useCombatSelection({
       setPlayingCardId(instanceId);
       clearCardSelection();
       setTimeout(() => {
-        onPlayCard(instanceId, targetId, useInked);
+        // The card played just before may have killed the target: keep this one.
+        const { enemies, allies } = latestCombat.current;
+        const target = [...enemies, ...allies].find(
+          (entity) => entity.instanceId === targetId
+        );
+        if (targetId === null || (target && target.currentHp > 0))
+          onPlayCard(instanceId, targetId, useInked);
         setPlayingCardId(null);
       }, scaleCombatDelay(280));
     },
@@ -278,7 +296,8 @@ export function useCombatSelection({
 
   const handlePlayCard = useCallback(
     (instanceId: string, useInked: boolean) => {
-      if (!canAct) return;
+      // Already on its way to the table: a third tap must not select it again.
+      if (!canAct || instanceId === playingCardId) return;
       selectionOrigin.current =
         document.activeElement instanceof HTMLElement
           ? document.activeElement
@@ -326,6 +345,7 @@ export function useCombatSelection({
       cardDefs,
       selectedCardId,
       pendingInked,
+      playingCardId,
       triggerCardPlay,
       clearInkPowerTargets,
     ]
@@ -392,6 +412,7 @@ export function useCombatSelection({
     needsTarget,
     needsItemEnemyTarget,
     selectingEnemyTarget,
+    aimingAtEnemy,
     selectingAllyTarget,
     selfCanRetargetToAlly,
     canTargetPlayer,

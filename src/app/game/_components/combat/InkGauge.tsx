@@ -107,19 +107,24 @@ export function MarginTabsStatus({
     !canUseMarginTabs(combat)
   )
     return null;
-  const hint =
-    combat.hand.length < 3
-      ? t("inkGauge.marginTabsHand")
-      : combat.relicFlags?.turn_margin_tabs_ready
-        ? t("inkGauge.marginTabsReady", { min: MARGIN_TABS_MIN_BLOCK })
-        : t("inkGauge.marginTabsPlay", { min: MARGIN_TABS_MIN_BLOCK });
+  const active = combat.hand.length >= 3;
+  // Announce the relic's Block only when ending the turn now would grant it.
+  const hint = !active
+    ? t("inkGauge.marginTabsHand", { count: combat.hand.length })
+    : combat.relicFlags?.turn_margin_tabs_ready
+      ? t("inkGauge.marginTabsReady", { min: MARGIN_TABS_MIN_BLOCK })
+      : block < MARGIN_TABS_MIN_BLOCK
+        ? t("inkGauge.marginTabsPlay", { min: MARGIN_TABS_MIN_BLOCK })
+        : null;
   return (
     <p
       role="status"
       className="mb-1 text-center text-xs leading-4 text-slate-200"
     >
-      <strong className="text-cyan-200">
-        {t("inkGauge.marginTabsBlock", { block })}
+      <strong className={active ? "text-cyan-200" : "text-amber-300"}>
+        {active
+          ? t("inkGauge.marginTabsBlock", { block })
+          : t("inkGauge.marginTabsInactive")}
       </strong>{" "}
       {hint}
     </p>
@@ -184,6 +189,16 @@ export function RefrainStatus({
             ? t("inkGauge.nextRhythmSkill")
             : t("inkGauge.startRhythm")}
       </span>
+      {beat > 0 && (
+        <span className="text-center text-slate-300">
+          {beat === REFRAIN_LENGTH - 1 && `${t("inkGauge.refrainReward")} `}
+          {nextType === "ATTACK"
+            ? t("inkGauge.refrainBreakSkill")
+            : nextType === "SKILL"
+              ? t("inkGauge.refrainBreakAttack")
+              : t("inkGauge.refrainBreakAny")}
+        </span>
+      )}
       {(ready || active) && (
         <span className={active ? "text-emerald-300" : "text-cyan-200"}>
           {t(active ? "inkGauge.beatActive" : "inkGauge.firstBeat", {

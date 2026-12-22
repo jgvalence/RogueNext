@@ -26,6 +26,7 @@ import {
 
 interface CombatMobileInfoPanelProps {
   mobileInfoPanel: MobileInfoPanelState;
+  characterId: string;
   combat: CombatState;
   enemyDefs: Map<string, EnemyDefinition>;
   allyDefs: Map<string, AllyDefinition>;
@@ -43,6 +44,7 @@ interface CombatMobileInfoPanelProps {
 
 export function CombatMobileInfoPanel({
   mobileInfoPanel,
+  characterId,
   combat,
   enemyDefs,
   allyDefs,
@@ -82,6 +84,8 @@ export function CombatMobileInfoPanel({
       onClick={onClose}
     >
       <div
+        role="dialog"
+        aria-modal="true"
         data-keep-selection="true"
         className="combat-mobile-info-sheet w-full overflow-hidden rounded-t-3xl bg-slate-950 shadow-2xl"
         onClick={(event) => event.stopPropagation()}
@@ -109,10 +113,7 @@ export function CombatMobileInfoPanel({
             const hpRatio =
               enemy.maxHp > 0 ? Math.max(0, enemy.currentHp) / enemy.maxHp : 0;
             const canTargetNow =
-              selectingEnemyTarget &&
-              selectedCardId !== null &&
-              !actingEnemyId &&
-              enemy.currentHp > 0;
+              selectingEnemyTarget && !actingEnemyId && enemy.currentHp > 0;
 
             return (
               <>
@@ -121,14 +122,16 @@ export function CombatMobileInfoPanel({
                   <div className="relative flex items-start justify-between gap-3">
                     <div className="min-w-0 flex-1">
                       <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-rose-400/70">
-                        Ennemi
+                        {t("combat.enemy")}
                       </p>
                       <h2 className="mt-0.5 truncate text-2xl font-black text-white">
                         {getEnemyDisplayName(enemy)}
                       </h2>
                       <div className="mt-3">
                         <div className="mb-1 flex justify-between text-xs">
-                          <span className="text-slate-400">PV</span>
+                          <span className="text-slate-400">
+                            {t("combat.hp")}
+                          </span>
                           <span className="font-bold text-slate-200">
                             {Math.max(0, enemy.currentHp)}/{enemy.maxHp}
                           </span>
@@ -151,7 +154,7 @@ export function CombatMobileInfoPanel({
                     {enemy.block > 0 && (
                       <div className="flex flex-shrink-0 flex-col items-center rounded-2xl border border-blue-500/40 bg-blue-950/80 px-4 py-2">
                         <p className="text-[9px] font-bold uppercase tracking-wider text-blue-400">
-                          Armure
+                          {t("combat.block")}
                         </p>
                         <p className="text-2xl font-black text-blue-200">
                           {enemy.block}
@@ -164,7 +167,7 @@ export function CombatMobileInfoPanel({
                 <div className="max-h-[40vh] space-y-3 overflow-y-auto px-5 py-3">
                   <div>
                     <p className="mb-1.5 text-[9px] font-bold uppercase tracking-[0.18em] text-slate-500">
-                      Prochain coup
+                      {t("combat.mobileNextMove")}
                     </p>
                     {ability && !hideIntent ? (
                       <div className="rounded-2xl border border-rose-800/50 bg-rose-950/30 px-4 py-3">
@@ -205,7 +208,7 @@ export function CombatMobileInfoPanel({
                   {enemyStatusMarkers.length > 0 && (
                     <div>
                       <p className="mb-1.5 text-[9px] font-bold uppercase tracking-[0.18em] text-slate-500">
-                        Effets actifs
+                        {t("combat.activeEffects")}
                       </p>
                       <div className="rounded-2xl border border-slate-800/60 bg-slate-900/40 px-4 py-3">
                         {renderEnemyStatusMarkerDetails(enemyStatusMarkers)}
@@ -225,7 +228,7 @@ export function CombatMobileInfoPanel({
                         onClose();
                       }}
                     >
-                      {t("combat.chooseTargetCta")}
+                      {t("combat.playOnTargetCta")}
                     </RogueButton>
                   )}
                   <RogueButton
@@ -262,14 +265,16 @@ export function CombatMobileInfoPanel({
                   <div className="relative flex items-start justify-between gap-3">
                     <div className="min-w-0 flex-1">
                       <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-indigo-400/70">
-                        Joueur
+                        {t("combat.player")}
                       </p>
                       <h2 className="mt-0.5 text-2xl font-black text-white">
-                        {t("combat.player")}
+                        {t(`characters.${characterId}.name`)}
                       </h2>
                       <div className="mt-3">
                         <div className="mb-1 flex justify-between text-xs">
-                          <span className="text-slate-400">PV</span>
+                          <span className="text-slate-400">
+                            {t("combat.hp")}
+                          </span>
                           <span className="font-bold text-slate-200">
                             {Math.max(0, player.currentHp)}/{player.maxHp}
                           </span>
@@ -292,7 +297,7 @@ export function CombatMobileInfoPanel({
                     {player.block > 0 && (
                       <div className="flex flex-shrink-0 flex-col items-center rounded-2xl border border-blue-500/40 bg-blue-950/80 px-4 py-2">
                         <p className="text-[9px] font-bold uppercase tracking-wider text-blue-400">
-                          Armure
+                          {t("combat.block")}
                         </p>
                         <p className="text-2xl font-black text-blue-200">
                           {player.block}
@@ -306,7 +311,7 @@ export function CombatMobileInfoPanel({
                   <div className="grid grid-cols-2 gap-2">
                     <div className="rounded-2xl border border-yellow-800/40 bg-yellow-950/20 px-4 py-2.5">
                       <p className="text-[9px] font-bold uppercase tracking-wider text-yellow-500">
-                        Energie
+                        {t("combat.energy")}
                       </p>
                       <p className="text-xl font-black text-yellow-200">
                         {player.energyCurrent}
@@ -317,7 +322,7 @@ export function CombatMobileInfoPanel({
                     </div>
                     <div className="rounded-2xl border border-cyan-800/40 bg-cyan-950/20 px-4 py-2.5">
                       <p className="text-[9px] font-bold uppercase tracking-wider text-cyan-500">
-                        Ink
+                        {t("combat.ink")}
                       </p>
                       <p className="text-xl font-black text-cyan-200">
                         {player.inkCurrent}
@@ -331,7 +336,7 @@ export function CombatMobileInfoPanel({
                   {playerStatusMarkers.length > 0 && (
                     <div>
                       <p className="mb-1.5 text-[9px] font-bold uppercase tracking-[0.18em] text-slate-500">
-                        Effets actifs
+                        {t("combat.activeEffects")}
                       </p>
                       <div className="rounded-2xl border border-slate-800/60 bg-slate-900/40 px-4 py-3">
                         {renderStatusMarkerDetailsForPlayer(
@@ -390,7 +395,9 @@ export function CombatMobileInfoPanel({
                       </h2>
                       <div className="mt-3">
                         <div className="mb-1 flex justify-between text-xs">
-                          <span className="text-slate-400">PV</span>
+                          <span className="text-slate-400">
+                            {t("combat.hp")}
+                          </span>
                           <span className="font-bold text-slate-200">
                             {Math.max(0, ally.currentHp)}/{ally.maxHp}
                           </span>
@@ -413,7 +420,7 @@ export function CombatMobileInfoPanel({
                     {ally.block > 0 && (
                       <div className="flex flex-shrink-0 flex-col items-center rounded-2xl border border-blue-500/40 bg-blue-950/80 px-4 py-2">
                         <p className="text-[9px] font-bold uppercase tracking-wider text-blue-400">
-                          Armure
+                          {t("combat.block")}
                         </p>
                         <p className="text-2xl font-black text-blue-200">
                           {ally.block}
@@ -427,7 +434,7 @@ export function CombatMobileInfoPanel({
                   {intent && (
                     <div>
                       <p className="mb-1.5 text-[9px] font-bold uppercase tracking-[0.18em] text-slate-500">
-                        Prochain coup
+                        {t("combat.mobileNextMove")}
                       </p>
                       <div className="rounded-2xl border border-cyan-800/50 bg-cyan-950/30 px-4 py-3">
                         <p className="text-sm font-bold text-cyan-200">
@@ -443,7 +450,7 @@ export function CombatMobileInfoPanel({
                   {ally.buffs.length > 0 && (
                     <div>
                       <p className="mb-1.5 text-[9px] font-bold uppercase tracking-[0.18em] text-slate-500">
-                        Effets actifs
+                        {t("combat.activeEffects")}
                       </p>
                       <div className="rounded-2xl border border-slate-800/60 bg-slate-900/40 px-4 py-3">
                         {renderBuffTooltipDetails(ally.buffs)}
@@ -463,7 +470,7 @@ export function CombatMobileInfoPanel({
                         onClose();
                       }}
                     >
-                      {t("combat.chooseTargetCta")}
+                      {t("combat.playOnTargetCta")}
                     </RogueButton>
                   )}
                   <RogueButton

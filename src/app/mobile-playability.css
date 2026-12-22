@@ -102,11 +102,13 @@
     font-size: 13px; line-height: 1.35;
     display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden;
   }
+  .combat-view .mobile-enemy-portrait, .combat-view .combat-mobile-allies > button { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
   .combat-view .mobile-card-actions { display: flex; flex-shrink: 0; gap: 4px; }
   .combat-view .mobile-card-actions > button,
   .combat-view [data-mobile-hand-card] .mobile-card-inspect {
     position: static; flex: 1; min-width: 0; min-height: 44px; height: 44px; margin: 0; padding: 0 4px; font-size: 12px;
   }
+  .combat-view .mobile-card-actions > button { letter-spacing: 0; gap: 4px; }
   .combat-view .mobile-card-preview { padding: 10px; }
   .combat-view .mobile-card-preview > [data-card-reading] { width: min(320px, calc(100vw - 44px)) !important; height: auto !important; }
   .combat-view .mobile-preview-close { position: sticky; top: 0; z-index: 5; min-height: 44px; background: #101b2b; }
@@ -244,6 +246,7 @@
   .combat-view [data-battlefield]:has(.combat-boss-mechanics details[open]) { min-height: 330px; }
   .combat-view .mobile-hand-scroll { height: 164px !important; }
   .combat-view [data-mobile-hand-card] { height: 154px !important; }
+  .combat-view [data-mobile-hand-card] .mobile-card-effect { -webkit-line-clamp: 2; }
   .combat-view .combat-mobile-grid { display: grid; grid-template-columns: minmax(0, 1fr) 180px; gap: 10px; padding: 0; }
   .mobile-enemy-rail { grid-column: 1; min-height: 0; }
   .mobile-encounter-caption { padding-bottom: 2px; font-size: 10px; }
@@ -304,7 +307,29 @@
   .combat-mobile-enemies[data-crowded] .mobile-target-mark,
   .combat-mobile-enemies[data-crowded] [data-targetable] .mobile-enemy-role { display: none; }
 }
+@media (max-width: 1023px) and (orientation: portrait) and (max-height: 680px) {
+  /* A boss adds two panels: let the screen scroll rather than hide its intent. */
+  .combat-view:has(.combat-boss-mechanics) { overflow-y: auto; }
+  .combat-view [data-battlefield]:has(.combat-boss-mechanics) { min-height: 252px; flex-shrink: 0; }
+  .combat-view .mobile-enemy-portrait { min-height: 0; }
+  .mobile-enemy-art { min-height: 0; }
+  .mobile-enemy-details { gap: 2px; padding: 4px 6px; }
+  .mobile-enemy-details .mobile-hp-track { display: none; }
+  .combat-view .mobile-enemy-intent { padding: 1px 4px; }
+  .combat-view .combat-mobile-enemies[data-mobile-row="2"] > .mobile-enemy-roster { width: 100%; gap: 6px; }
+  .combat-view .combat-mobile-enemies[data-mobile-row="2"] .mobile-enemy-portrait { flex: 1 1 0; width: 0; min-width: 0; }
+  .combat-mobile-enemies[data-mobile-row="2"] .mobile-enemy-art { width: 44px; }
+  .combat-view:has(.combat-boss-mechanics) .mobile-hand-scroll { height: 188px !important; }
+  .combat-view:has(.combat-boss-mechanics) [data-mobile-hand-card] { height: 174px !important; }
+  .combat-view:has(.combat-boss-mechanics) [data-mobile-hand-card] .mobile-card-heading { min-height: 38px; }
+  .combat-view:has(.combat-boss-mechanics) [data-mobile-hand-card] .mobile-card-effect { -webkit-line-clamp: 3; }
+}
 @media (max-width: 1023px) and (orientation: portrait) and (max-height: 600px) {
+  /* Smallest phones: the enemies' intents matter more than the pictures. */
+  .combat-view .mobile-hand-scroll { height: 188px !important; }
+  .combat-view [data-mobile-hand-card] { height: 174px !important; }
+  .combat-view [data-mobile-hand-card] .mobile-card-heading { min-height: 38px; }
+  .combat-view [data-mobile-hand-card] .mobile-card-effect { -webkit-line-clamp: 3; padding: 5px; }
   .combat-mobile-enemies[data-crowded] .mobile-enemy-details { gap: 2px; padding: 4px 6px; }
   .combat-mobile-enemies[data-crowded] .mobile-hp-track { display: none; }
   .combat-view .combat-mobile-enemies[data-crowded] .mobile-enemy-portrait { min-height: 0; }
@@ -312,6 +337,10 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .combat-view .mobile-enemy-portrait, .combat-view .mobile-enemy-portrait * { animation: none !important; transition: none !important; }
+}
+/* A clamped line would show through the bottom padding: use a border there. */
+@media (max-width: 1023px) {
+  .combat-view [data-mobile-hand-card] .mobile-card-effect { padding-bottom: 0; border-bottom: 5px solid #07101b; }
 }
 /* Safari on iPhone zooms into any field below 16px and stays zoomed. */
 @media (pointer: coarse) {

@@ -1840,7 +1840,7 @@ export const en = {
     ATTACK: "Finish with an Attack or save 1 Energy.",
     SKILL: "Finish with a Skill or save 1 Energy.",
     INK: "Spend 2 Ink ({{spent}}/2) or save 1 Energy.",
-    safe: "End now to prevent the boss from gaining +{{strength}} Strength.",
+    safe: "If you end now, the boss does not gain +{{strength}} Strength.",
     danger:
       "If you end now, the boss gains +{{strength}} Strength for this fight.",
     prevented: "Strength bonus prevented.",
@@ -1855,8 +1855,9 @@ export const en = {
     firstInkedCard: "First inked card · All enemies become Weak this turn.",
     groupBlock: "+{{block}} Block.",
     marginTabsBlock: "Margin Tabs · {{block}} Block at turn end.",
+    marginTabsInactive: "Margin Tabs inactive.",
     marginTabsHand:
-      "End your turn with at least 3 cards in hand to trigger them.",
+      "{{count}} in hand: end your turn with at least 3 cards in hand.",
     marginTabsPlay:
       "To reach {{min}}: play a card that draws or archives without granting Block.",
     marginTabsReady: "Minimum of {{min}} active.",
@@ -1868,6 +1869,10 @@ export const en = {
     nextRhythmAttack: "Rhythm Attack or power",
     nextRhythmSkill: "Rhythm Skill or power",
     startRhythm: "Alternate cards or use a power",
+    refrainReward: "Third beat: 1 card, plus 1 Energy (card) or 1 Ink (power).",
+    refrainBreakAttack: "A Rhythm Attack would reset it to 0.",
+    refrainBreakSkill: "A Rhythm Skill would reset it to 0.",
+    refrainBreakAny: "A Rhythm card played first would reset it to 0.",
     refrainPower:
       "On the third beat, the power refunds 1 Ink and draws 1 card.",
     capacityRequired:
@@ -1982,6 +1987,9 @@ export const en = {
     enemyOverview: "All enemies and their threats",
     mobileEnemies: "Enemies · intents",
     mobileBrowseEnemies: "scroll to see all",
+    mobileTapCardAgain: "Tap the card again to play it",
+    mobileNextMove: "Next move",
+    playOnTargetCta: "Play on this target",
     mobileOffscreenEnemies: "{{count}} off screen",
     mobileIncoming: "Next: −{{hp}} HP",
     mobileIncomingUnknown: "Next: ?",

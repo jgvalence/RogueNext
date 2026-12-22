@@ -314,7 +314,7 @@ export function CombatPlayerZone({
                   theme.sidePanelTitle
                 )}
               >
-                Inventaire
+                {t("combat.inventory")}
               </p>
               <div data-keep-selection="true" className="flex flex-wrap gap-1">
                 {usableItems.length === 0 ? (
@@ -324,7 +324,7 @@ export function CombatPlayerZone({
                       theme.inventoryButton
                     )}
                   >
-                    Vide
+                    {t("combat.inventoryEmpty")}
                   </div>
                 ) : (
                   usableItems.map((item) => {
@@ -432,7 +432,7 @@ export function CombatPlayerZone({
                     theme.sidePanelTitle
                   )}
                 >
-                  Epuise
+                  {t("combat.exhaustPile")}
                 </span>
                 <span
                   className={cn("text-xl font-black", theme.pileButtonValue)}
