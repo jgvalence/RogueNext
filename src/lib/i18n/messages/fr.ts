@@ -88,15 +88,15 @@ export const fr = {
     ritualTitle: "Plan d'expédition",
     ritualSubtitle:
       "Tracez votre route, optimisez votre deck, puis terrassez le boss final.",
-    pathLabel: "Sequence de progression",
+    pathLabel: "Séquence de progression",
     modeLabel: "Mode",
     modeValue: "Roguelike tactique",
-    pathSteps: ["Combat", "Elite", "Marchand", "Boss"],
+    pathSteps: ["Combat", "Élite", "Marchand", "Boss"],
     quickFacts: {
-      floors: "Etages",
-      rooms: "Salles / etage",
+      floors: "Étages",
+      rooms: "Salles / étage",
       rewardChoices: "Choix de carte",
-      startingEnergy: "Energie de depart",
+      startingEnergy: "Énergie de départ",
     },
     tags: [
       "Combats tactiques",
@@ -111,24 +111,24 @@ export const fr = {
     kicker: "Classement global",
     title: "Hall des Archivistes",
     subtitle:
-      "Compare la progression infinie ou les meilleurs temps de victoire par difficulte.",
+      "Compare la progression infinie ou les meilleurs temps de victoire par difficulté.",
     backHome: "Accueil",
     loadError: "Impossible de charger le classement: {{message}}",
-    empty: "Aucune statistique d'expedition disponible pour le moment.",
+    empty: "Aucune statistique d'expédition disponible pour le moment.",
     playerFallback: "Archiviste {{id}}",
     you: "Vous",
     noTime: "-",
     none: "-",
     filters: {
       kicker: "Tri du classement",
-      limit: "Top {{count}} joueurs affiches.",
+      limit: "Top {{count}} joueurs affichés.",
       sortLabel: "Trier par",
-      difficultyLabel: "Difficulte",
-      allDifficulties: "Toutes les difficultes",
+      difficultyLabel: "Difficulté",
+      allDifficulties: "Toutes les difficultés",
       summaryProgression:
-        "Classement progression: etage infini, puis victoires, difficulte max et temps.",
+        "Classement progression: étage infini, puis victoires, difficulté max et temps.",
       summaryVictoryTimeAll:
-        "Classement par meilleur temps de victoire, toutes difficultes confondues.",
+        "Classement par meilleur temps de victoire, toutes difficultés confondues.",
       summaryVictoryTimeDifficulty:
         "Classement par meilleur temps de victoire en D{{difficulty}}.",
       sortOptions: {
@@ -140,25 +140,25 @@ export const fr = {
       rank: "Rang",
       player: "Joueur",
       wins: "Victoires",
-      runs: "Expeditions",
+      runs: "Expéditions",
       winRate: "Taux de victoire",
-      bestInfiniteFloor: "Etage infini max",
-      bestDifficulty: "Difficulte max",
-      bestTime: "Temps par difficulte",
+      bestInfiniteFloor: "Étage infini max",
+      bestDifficulty: "Difficulté max",
+      bestTime: "Temps par difficulté",
       bestTimeVictory: "Temps victoire",
       bestTimeDifficulty: "Temps victoire D{{difficulty}}",
     },
   },
   runs: {
-    kicker: "Journal des expeditions",
+    kicker: "Journal des expéditions",
     title: "Historique",
-    subtitle: "Tes 50 dernieres parties terminees.",
+    subtitle: "Tes 50 dernières parties terminées.",
     backHome: "Accueil",
     loadError: "Impossible de charger l'historique : {{message}}",
     empty:
-      "Aucune partie terminee pour le moment. Lance ta premiere expedition !",
+      "Aucune partie terminée pour le moment. Lance ta première expédition !",
     columns: {
-      floor: "Etage",
+      floor: "Étage",
       difficulty: "Diff.",
       score: "Score",
       relics: "Reliques",
@@ -166,7 +166,7 @@ export const fr = {
     },
     status: {
       VICTORY: "Victoire",
-      DEFEAT: "Defaite",
+      DEFEAT: "Défaite",
     },
   },
   releaseNotes: {
@@ -189,7 +189,7 @@ export const fr = {
     BLEED: "Saignement",
     BLOCK: "Armure",
     DRAW: "Pioche",
-    EXHAUST: "Epuisement",
+    EXHAUST: "Épuisement",
     HEAL: "Soin",
     INK: "Encre",
     POISON: "Poison",
@@ -209,23 +209,23 @@ export const fr = {
       goSignup: "S'inscrire",
     },
     signup: {
-      subtitle: "Creez votre compte pour jouer",
-      passwordPlaceholder: "6 caracteres minimum",
+      subtitle: "Créez votre compte pour jouer",
+      passwordPlaceholder: "6 caractères minimum",
       loading: "Inscription...",
       submit: "S'inscrire",
-      hasAccount: "Deja un compte ?",
+      hasAccount: "Déjà un compte ?",
       goSignin: "Se connecter",
-      autoSigninError: "Compte cree, mais connexion impossible. Reessayez.",
+      autoSigninError: "Compte créé, mais connexion impossible. Réessayez.",
     },
   },
   biome: {
-    LIBRARY: "La Bibliotheque",
-    VIKING: "Contrees Vikings",
-    GREEK: "Grece Antique",
-    EGYPTIAN: "Egypte Eternelle",
+    LIBRARY: "La Bibliothèque",
+    VIKING: "Contrées Vikings",
+    GREEK: "Grèce Antique",
+    EGYPTIAN: "Égypte Éternelle",
     LOVECRAFTIAN: "Abysses Lovecraftiennes",
-    AZTEC: "Empire Azteque",
-    CELTIC: "Forets Celtiques",
+    AZTEC: "Empire Aztèque",
+    CELTIC: "Forêts Celtiques",
     RUSSIAN: "Steppes Russes",
     AFRICAN: "Savanes Africaines",
   },
@@ -233,259 +233,259 @@ export const fr = {
     bonusCapReached:
       "Le plafond est déjà atteint : cette histoire n’ajoute plus de bonus de ce type.",
     backHome: "Accueil",
-    title: "Bibliotheque du Panlibrarium",
-    collectedStories: "{{unlocked}}/{{total}} histoires collectees",
+    title: "Bibliothèque du Panlibrarium",
+    collectedStories: "{{unlocked}}/{{total}} histoires collectées",
     collection: "Collection",
     bestiary: "Bestiaire",
-    startRun: "Commencer une expedition",
+    startRun: "Commencer une expédition",
     tier: "Palier",
     permanentBonus: "Bonus permanent",
-    cost: "Cout",
+    cost: "Coût",
     availableAmount: "disponibles",
-    prerequisites: "Prerequis",
-    ownedStory: "Histoire possedee",
-    unlocking: "Deblocage...",
-    unlock: "Debloquer",
-    missingPrereqs: "Prerequis manquants",
+    prerequisites: "Prérequis",
+    ownedStory: "Histoire possédée",
+    unlocking: "Déblocage...",
+    unlock: "Débloquer",
+    missingPrereqs: "Prérequis manquants",
     insufficientResources: "Ressources insuffisantes",
     genericError: "Une erreur est survenue.",
     reservedByActiveRun:
       "Réservé par l’expédition en cours : {{list}}. Ces ressources seront débitées à la fin de l’expédition.",
-    loadErrorTitle: "Impossible de charger la bibliotheque",
+    loadErrorTitle: "Impossible de charger la bibliothèque",
     collectionLoadErrorTitle: "Impossible de charger la collection",
     firstVisitTutorial: {
-      kicker: "Tutoriel bibliotheque",
-      title: "Ici, tu transformes tes expeditions en progression permanente",
+      kicker: "Tutoriel bibliothèque",
+      title: "Ici, tu transformes tes expéditions en progression permanente",
       description:
-        "La Bibliotheque est le lieu de ta progression permanente. Les ressources gagnees pendant tes expeditions sont depensees ici pour debloquer des histoires qui renforceront les suivantes.",
+        "La Bibliothèque est le lieu de ta progression permanente. Les ressources gagnées pendant tes expéditions sont dépensées ici pour débloquer des histoires qui renforceront les suivantes.",
       resourcesTitle: "Ressources",
       resourcesDescription:
-        "Chaque biome donne sa propre ressource apres les combats. Le bandeau en haut montre ton stock actuel pour savoir quelles histoires tu peux acheter.",
-      treeTitle: "Arbre de competences",
+        "Chaque biome donne sa propre ressource après les combats. Le bandeau en haut montre ton stock actuel pour savoir quelles histoires tu peux acheter.",
+      treeTitle: "Arbre de compétences",
       treeDescription:
-        "Chaque livre est un noeud de l'arbre. Debloquer une histoire accorde un bonus permanent, mais certaines branches demandent d'abord des prerequis ou plus de ressources.",
-      tip: "Commence par les noeuds accessibles du biome Bibliotheque, puis ouvre les autres branches au fil de tes expeditions.",
-      gotIt: "Explorer la bibliotheque",
+        "Chaque livre est un noeud de l'arbre. Débloquer une histoire accorde un bonus permanent, mais certaines branches demandent d'abord des prérequis ou plus de ressources.",
+      tip: "Commence par les noeuds accessibles du biome Bibliothèque, puis ouvre les autres branches au fil de tes expéditions.",
+      gotIt: "Explorer la bibliothèque",
     },
     guidedStoryTutorial: {
       kicker: "Premier achat",
       description:
-        "Tu as recupere juste assez de Pages pour debloquer l'Encyclopedie du Savoir. Cette histoire te donnera +1 pioche sur toutes tes prochaines expeditions.",
+        "Tu as récupéré juste assez de Pages pour débloquer l'Encyclopédie du Savoir. Cette histoire te donnera +1 pioche sur toutes tes prochaines expéditions.",
     },
     bonus: {
       extraDraw: "+{{value}} pioche par tour",
-      extraEnergyMax: "+{{value}} energie max",
+      extraEnergyMax: "+{{value}} énergie max",
       extraInkMax: "+{{value}} encre max",
       inkPerCardChance:
         "+{{value}}% de chance de gagner de l'encre en jouant une carte",
-      inkPerCardValue: "+{{value}} encre quand l'effet se declenche",
+      inkPerCardValue: "+{{value}} encre quand l'effet se déclenche",
       startingInk: "Commence le combat avec +{{value}} encre",
-      startingBlock: "+{{value}} armure au debut du combat",
-      startingStrength: "+{{value}} force au debut du combat",
-      startingFocus: "+{{value}} focus au debut du combat",
-      startingRegen: "Recupere +{{value}} PV au debut du tour",
-      firstHitDamageReduction: "Premier coup subi : -{{value}}% degats",
+      startingBlock: "+{{value}} armure au début du combat",
+      startingStrength: "+{{value}} force au début du combat",
+      startingFocus: "+{{value}} focus au début du combat",
+      startingRegen: "Récupère +{{value}} PV au début du tour",
+      firstHitDamageReduction: "Premier coup subi : -{{value}}% dégâts",
       extraHp: "+{{value}} PV max",
-      extraHandAtStart: "+{{value}} cartes en main de depart",
-      attackBonus: "+{{value}} degats des cartes Attaque",
-      allySlots: "+{{value}} emplacement(s) allie",
-      startingGold: "+{{value}} or de depart a chaque expedition",
-      extraCardRewardChoices: "+{{value}} choix de carte en recompense",
-      relicDiscount: "{{value}}% de reduction sur les reliques",
-      lootLuck: "+{{value}} qualite du butin",
-      unlockInkPower: "Debloque le pouvoir d'encre {{power}}",
-      unlockPowerSlot: "Debloque le pouvoir de rang {{slot}}",
-      healAfterCombat: "Recupere {{value}}% des PV max apres combat",
+      extraHandAtStart: "+{{value}} cartes en main de départ",
+      attackBonus: "+{{value}} dégâts des cartes Attaque",
+      allySlots: "+{{value}} emplacement(s) allié",
+      startingGold: "+{{value}} or de départ à chaque expédition",
+      extraCardRewardChoices: "+{{value}} choix de carte en récompense",
+      relicDiscount: "{{value}}% de réduction sur les reliques",
+      lootLuck: "+{{value}} qualité du butin",
+      unlockInkPower: "Débloque le pouvoir d'encre {{power}}",
+      unlockPowerSlot: "Débloque le pouvoir de rang {{slot}}",
+      healAfterCombat: "Récupère {{value}}% des PV max après combat",
       healAfterEliteOrBoss:
         "Récupérez {{value}} % de vos PV max après une victoire contre une élite ou un boss",
-      healAfterCombatFlat: "Recupere {{value}} PV apres combat",
+      healAfterCombatFlat: "Récupère {{value}} PV après combat",
       exhaustKeepChance:
-        "{{value}}% de chance qu'une carte avec Epuisement ne soit pas epuisee (hors pouvoirs)",
-      survivalOnce: "Survit a 1 PV une fois par expedition",
-      freeUpgradePerRun: "Ameliore une carte gratuitement a chaque expedition",
+        "{{value}}% de chance qu'une carte avec Épuisement ne soit pas épuisée (hors pouvoirs)",
+      survivalOnce: "Survit à 1 PV une fois par expédition",
+      freeUpgradePerRun: "Améliore une carte gratuitement à chaque expédition",
       startingUncommonCardChoice:
-        "Commence chaque expedition avec un choix parmi 3 cartes inhabituelles",
+        "Commence chaque expédition avec un choix parmi 3 cartes inhabituelles",
       startingRareCard:
-        "Commence chaque expedition avec une carte rare aleatoire",
+        "Commence chaque expédition avec une carte rare aléatoire",
     },
   },
   gameHub: {
     loading: "Chargement...",
-    retry: "Reessayer",
-    unknownError: "Impossible de charger les donnees du jeu.",
+    retry: "Réessayer",
+    unknownError: "Impossible de charger les données du jeu.",
     failedToStart: "Impossible de lancer la partie : {{message}}",
   },
   collection: {
     title: "Collection",
-    unlockedCount: "{{unlocked}}/{{total}} debloquees",
+    unlockedCount: "{{unlocked}}/{{total}} débloquées",
     cardSummary:
-      "{{unlocked}} debloquees - {{locked}} bloquees - {{total}} cartes",
+      "{{unlocked}} débloquées - {{locked}} bloquées - {{total}} cartes",
     relicSummary:
-      "{{unlocked}} debloquees - {{locked}} bloquees - {{total}} reliques",
-    backToLibrary: "Retour bibliotheque",
-    startRun: "Commencer une expedition",
+      "{{unlocked}} débloquées - {{locked}} bloquées - {{total}} reliques",
+    backToLibrary: "Retour bibliothèque",
+    startRun: "Commencer une expédition",
     tabs: {
-      runOptions: "Options de depart",
+      runOptions: "Options de départ",
       cards: "Cartes",
       relics: "Reliques",
     },
     allBiomes: "Tous les biomes",
     allTypes: "Tous les types",
     attack: "Attaque",
-    defenseSkill: "Defense (Competence)",
+    defenseSkill: "Défense (Compétence)",
     power: "Pouvoir",
     allOwnerships: "Toutes les origines",
     neutralOnly: "Neutres",
-    characterTypedOnly: "Liees a un personnage",
-    allRarities: "Toutes les raretes",
+    characterTypedOnly: "Liées à un personnage",
+    allRarities: "Toutes les raretés",
     bossRelicRarity: "Relique de boss",
-    allStates: "Tous les etats",
-    unlocked: "Debloquee",
-    locked: "Bloquee",
+    allStates: "Tous les états",
+    unlocked: "Débloquée",
+    locked: "Bloquée",
     searchPlaceholder: "Rechercher une carte...",
     searchRelicPlaceholder: "Rechercher une relique...",
     noCardsForFilters: "Aucune carte pour ces filtres.",
     noRelicsForFilters: "Aucune relique pour ces filtres.",
-    energy: "energie",
+    energy: "énergie",
     neutralBadge: "Neutre",
-    characterTypedBadge: "Liee a {{character}}",
+    characterTypedBadge: "Liée à {{character}}",
     relicSourceBoss: "Source : boss {{boss}}",
-    relicSourceGeneral: "Source : generale",
-    whyLocked: "Pourquoi cette carte est bloquee",
-    whyRelicLocked: "Pourquoi cette relique est bloquee",
+    relicSourceGeneral: "Source : générale",
+    whyLocked: "Pourquoi cette carte est bloquée",
+    whyRelicLocked: "Pourquoi cette relique est bloquée",
     missingCondition: "Condition manquante",
     progress: "Progression",
-    alwaysUnlocked: "Toujours debloquee",
-    relicUnlockBestGold: "Atteindre {{gold}} or sur une meme expedition",
+    alwaysUnlocked: "Toujours débloquée",
+    relicUnlockBestGold: "Atteindre {{gold}} or sur une même expédition",
     relicUnlockDifficultyWins:
-      "Gagner {{wins}} expedition(s) en difficulte {{difficulty}}",
+      "Gagner {{wins}} expédition(s) en difficulté {{difficulty}}",
     relicUnlockCharacterDifficultyWins:
-      "Gagner {{wins}} expedition(s) en difficulte {{difficulty}} avec {{character}}",
+      "Gagner {{wins}} expédition(s) en difficulté {{difficulty}} avec {{character}}",
     runConditions: {
-      title: "Options de depart",
+      title: "Options de départ",
       summary:
-        "{{unlocked}}/{{total}} debloquees - Expeditions : {{runs}} - Victoires : {{wins}}",
-      unlockCondition: "Condition de debloquage",
-      unlockRuns: "Terminer au moins {{runs}} expedition(s)",
-      unlockWins: "Gagner au moins {{wins}} expedition(s)",
+        "{{unlocked}}/{{total}} débloquées - Expéditions : {{runs}} - Victoires : {{wins}}",
+      unlockCondition: "Condition de déblocage",
+      unlockRuns: "Terminer au moins {{runs}} expédition(s)",
+      unlockWins: "Gagner au moins {{wins}} expédition(s)",
       unlockEnemyKills: "Vaincre {{enemy}} {{kills}} fois",
       unlockLootedCard: "Obtenir {{card}} au moins une fois",
       unlockRunsAndWins:
-        "Terminer au moins {{runs}} expedition(s) et gagner {{wins}} expedition(s)",
+        "Terminer au moins {{runs}} expédition(s) et gagner {{wins}} expédition(s)",
     },
   },
   bestiary: {
     title: "Bestiaire des royaumes",
     cardDossier: "Dossier : {{enemy}}",
     cardTrophy: "Trophée : {{enemy}}",
-    discoveredCount: "{{discovered}}/{{total}} entrees decouvertes",
-    backToLibrary: "Retour bibliotheque",
-    startRun: "Commencer une expedition",
+    discoveredCount: "{{discovered}}/{{total}} entrées découvertes",
+    backToLibrary: "Retour bibliothèque",
+    startRun: "Commencer une expédition",
     allBiomes: "Tous les biomes",
     allTypes: "Tous les types",
-    noEntries: "Aucune entree pour ce filtre.",
+    noEntries: "Aucune entrée pour ce filtre.",
     type: {
       NORMAL: "Normal",
-      ELITE: "Elite",
+      ELITE: "Élite",
       BOSS: "Boss",
     },
     state: {
-      discovered: "Decouverte",
-      locked: "Verrouillee",
+      discovered: "Découverte",
+      locked: "Verrouillée",
     },
     lockedName: "???",
-    lockedLore: "Cette entree sera revelee apres votre premiere rencontre.",
+    lockedLore: "Cette entrée sera révélée après votre première rencontre.",
     stats: "Stats de base",
     hp: "PV",
     speed: "Vitesse",
     kills: "Victoires",
     loreTier: "Notice {{current}}/{{total}}",
-    nextLoreAt: "prochaine notice a {{count}}",
+    nextLoreAt: "prochaine notice à {{count}}",
   },
   runCondition: {
     select: {
-      kicker: "Nouvelle expedition",
-      title: "Choisis une option de depart",
+      kicker: "Nouvelle expédition",
+      title: "Choisis une option de départ",
       subtitle: "Choisis 1 option parmi 3.",
       pickAction: "Choisir cette option",
     },
     bossStart: {
-      name: "Benediction de {{boss}}",
-      description: "Commence l'expedition avec : {{bonus}}.",
-      bonusFallback: "Bonus de depart du boss",
+      name: "Bénédiction de {{boss}}",
+      description: "Commence l'expédition avec : {{bonus}}.",
+      bonusFallback: "Bonus de départ du boss",
     },
     category: {
       LIGHT_BOON: "Petit avantage",
       BOON_WITH_DRAWBACK: "Avantage + malus",
       BONUS_CARD: "Carte bonus",
       GOOD_BAD_CARD: "Bonne + mauvaise carte",
-      SPECIAL_RULE: "Regle speciale",
-      UNIQUE_MECHANIC: "Mecanique unique",
+      SPECIAL_RULE: "Règle spéciale",
+      UNIQUE_MECHANIC: "Mécanique unique",
     },
     definitions: {
       vanilla_run: {
         name: "Sans modificateur",
-        description: "Expedition classique, sans regle speciale.",
+        description: "Expédition classique, sans règle spéciale.",
       },
       quiet_pockets: {
         name: "Poches bien remplies",
         description: "Commence avec +20 or.",
       },
       tempered_flesh: {
-        name: "Chair temperee",
+        name: "Chair tempérée",
         description: "Commence avec +10 PV max.",
       },
       open_grimoire: {
         name: "Grimoire ouvert",
-        description: "Ajoute Sceau d'Archive au deck de depart.",
+        description: "Ajoute Sceau d'Archive au deck de départ.",
       },
       inked_beginning: {
         name: "Encre initiale",
         description:
-          "Commence chaque combat avec +2 encre et gagnez 10 or de depart.",
+          "Commence chaque combat avec +2 encre et gagnez 10 or de départ.",
       },
       battle_manual: {
         name: "Manuel de bataille",
-        description: "Ameliore 2 cartes aleatoires de votre deck de depart.",
+        description: "Améliore 2 cartes aléatoires de votre deck de départ.",
       },
       packed_supplies: {
         name: "Ravitaillement",
         description:
-          "Retire 1 carte de depart aleatoire et ajoute 1 carte aleatoire.",
+          "Retire 1 carte de départ aléatoire et ajoute 1 carte aléatoire.",
       },
       curators_patronage: {
         name: "Patronage du conservateur",
         description:
-          "Commence avec la relique Sacoche de Preparation, mais perdez 12 PV max.",
+          "Commence avec la relique Sacoche de Préparation, mais perdez 12 PV max.",
       },
       fractured_archive: {
-        name: "Archive fracturee",
+        name: "Archive fracturée",
         description:
-          "Ameliore 3 cartes aleatoires, mais ajoute 2 cartes Regret hantant a votre deck.",
+          "Améliore 3 cartes aléatoires, mais ajoute 2 cartes Regret hantant à votre deck.",
       },
       severed_index: {
-        name: "Index tronque",
+        name: "Index tronqué",
         description:
-          "Retire 2 cartes de depart aleatoires, puis ajoute 1 carte rare aleatoire et ameliore 1 carte aleatoire.",
+          "Retire 2 cartes de départ aléatoires, puis ajoute 1 carte rare aléatoire et améliore 1 carte aléatoire.",
       },
       merciless_routes: {
         name: "Routes impitoyables",
         description:
-          "Pas de marchands et un seul chemin, mais les recompenses de combat sont doublees.",
+          "Pas de marchands et un seul chemin, mais les récompenses de combat sont doublées.",
       },
       forbidden_contract: {
         name: "Contrat interdit",
         description:
-          "Ajoute Chapitre legendaire et 1 carte Regret hantant, mais perdez 6 PV max.",
+          "Ajoute Chapitre légendaire et 1 carte Regret hantant, mais perdez 6 PV max.",
       },
       single_path: {
         name: "Chemin unique",
         description:
-          "Une seule option de salle a chaque etape. Ameliore 1 carte et gagnez 10 or de depart.",
+          "Une seule option de salle à chaque étape. Améliore 1 carte et gagnez 10 or de départ.",
       },
       eventful_routes: {
-        name: "Routes agitees",
-        description: "Pas de marchands, davantage de salles speciales.",
+        name: "Routes agitées",
+        description: "Pas de marchands, davantage de salles spéciales.",
       },
       battle_rite: {
         name: "Rite de guerre",
@@ -493,133 +493,133 @@ export const fr = {
       },
       chaos_draft: {
         name: "Draft chaotique",
-        description: "Le deck de depart est remplace par 10 cartes aleatoires.",
+        description: "Le deck de départ est remplacé par 10 cartes aléatoires.",
       },
       boss_rush: {
-        name: "Ruee vers les boss",
+        name: "Ruée vers les boss",
         description:
-          "Tous les combats deviennent des combats de boss. Les recompenses de combat sont doublees.",
+          "Tous les combats deviennent des combats de boss. Les récompenses de combat sont doublées.",
       },
       veterans_oath: {
         name: "Voeu de Snokin",
         description:
-          "Recuperez tous vos PV apres chaque combat, mais perdez 30 PV max.",
+          "Récupérez tous vos PV après chaque combat, mais perdez 30 PV max.",
       },
       ink_lender: {
-        name: "Pret d'encre",
+        name: "Prêt d'encre",
         description:
-          "Commence chaque combat avec +2 encre et +1 encre par carte jouee, mais perdez 8 PV max.",
+          "Commence chaque combat avec +2 encre et +1 encre par carte jouée, mais perdez 8 PV max.",
       },
       prepared_wards: {
-        name: "Protections preparees",
+        name: "Protections préparées",
         description: "Commence avec la relique Ruban de garde.",
       },
       archivist_cache: {
-        name: "Reserve d'archiviste",
+        name: "Réserve d'archiviste",
         description:
-          "Ajoute 2 cartes aleatoires communes ou peu communes au deck de depart.",
+          "Ajoute 2 cartes aléatoires communes ou peu communes au deck de départ.",
       },
       rare_tithe: {
         name: "Offrande rare",
-        description: "Ajoute 1 carte rare aleatoire, mais perdez 14 PV max.",
+        description: "Ajoute 1 carte rare aléatoire, mais perdez 14 PV max.",
       },
       surgical_cut: {
         name: "Coupe chirurgicale",
         description:
-          "Retire 2 cartes de depart aleatoires et ameliore 2 cartes aleatoires.",
+          "Retire 2 cartes de départ aléatoires et améliore 2 cartes aléatoires.",
       },
       quick_studies: {
-        name: "Etudes eclair",
+        name: "Études éclair",
         description:
-          "Ameliore 1 carte aleatoire et ajoute 1 carte peu commune ou rare aleatoire.",
+          "Améliore 1 carte aléatoire et ajoute 1 carte peu commune ou rare aléatoire.",
       },
       cursed_compendium: {
         name: "Compendium maudit",
         description:
-          "Ajoute 3 cartes communes ou peu communes aleatoires, mais aussi 1 carte Regret hantant a votre deck.",
+          "Ajoute 3 cartes communes ou peu communes aléatoires, mais aussi 1 carte Regret hantant à votre deck.",
       },
       crystal_loan: {
-        name: "Pret de cristal",
+        name: "Prêt de cristal",
         description:
-          "Commence avec la relique Cristal d'energie, ameliore 1 carte aleatoire, mais ajoute 1 carte Regret hantant a votre deck.",
+          "Commence avec la relique Cristal d'énergie, améliore 1 carte aléatoire, mais ajoute 1 carte Regret hantant à votre deck.",
       },
       inkwell_bargain: {
         name: "Marche de l'encrier",
         description:
-          "Commence avec la relique Reservoir d'encrier, mais perdez 10 PV max.",
+          "Commence avec la relique Réservoir d'encrier, mais perdez 10 PV max.",
       },
       forged_lexicon: {
-        name: "Lexique forge",
+        name: "Lexique forgé",
         description:
-          "Commence avec la relique Lexique de bataille, mais ajoute 1 carte Regret hantant a votre deck.",
+          "Commence avec la relique Lexique de bataille, mais ajoute 1 carte Regret hantant à votre deck.",
       },
       isolated_trials: {
-        name: "Epreuves isolees",
+        name: "Épreuves isolées",
         description:
-          "Un seul chemin a chaque salle, retire 1 carte de depart, ameliore 1 carte et ajoute 1 carte peu commune ou rare aleatoire.",
+          "Un seul chemin à chaque salle, retire 1 carte de départ, améliore 1 carte et ajoute 1 carte peu commune ou rare aléatoire.",
       },
       grim_shortcuts: {
         name: "Raccourcis funestes",
         description:
-          "Un seul chemin, davantage de salles speciales et +20 or de depart.",
+          "Un seul chemin, davantage de salles spéciales et +20 or de départ.",
       },
       fateful_manuscript: {
         name: "Manuscrit fatal",
         description:
-          "Commence avec +1 energie max et +1 pioche par tour, mais ajoute 2 cartes Regret hantant et perdez 12 PV max.",
+          "Commence avec +1 énergie max et +1 pioche par tour, mais ajoute 2 cartes Regret hantant et perdez 12 PV max.",
       },
       infinite_mode: {
         name: "Mode infini",
         description:
-          "Pas de limite d'etages. Aucune ressource de biome en fin d'expedition. La difficulte explose apres l'etage 3.",
+          "Pas de limite d'étages. Aucune ressource de biome en fin d'expédition. La difficulté explose après l'étage 3.",
       },
     },
   },
   runSetup: {
-    kicker: "Preparation de l'expedition",
-    title: "Configure ton expedition",
+    kicker: "Préparation de l'expédition",
+    title: "Configure ton expédition",
     subtitle:
-      "Choisis la difficulte, le type d'expedition, puis prepare tes options de depart avant d'entrer dans la premiere salle.",
+      "Choisis la difficulté, le type d'expédition, puis prépare tes options de départ avant d'entrer dans la première salle.",
     intro: {
-      kicker: "Les archives brisees",
-      previous: "Precedent",
+      kicker: "Les archives brisées",
+      previous: "Précédent",
       next: "Continuer",
-      begin: "Preparer l'expedition",
+      begin: "Préparer l'expédition",
       skip: "Passer le prologue",
       steps: {
         memory: {
           symbol: "✦",
           title: "Le Panlibrarium",
-          text: "Le Panlibrarium conservait toutes les histoires jamais racontees. Puis une catastrophe a dechire ses rayonnages : les recits ont ete disperses, leurs personnages corrompus et des mondes entiers ont commence a s'effacer.",
+          text: "Le Panlibrarium conservait toutes les histoires jamais racontées. Puis une catastrophe a déchiré ses rayonnages : les récits ont été dispersés, leurs personnages corrompus et des mondes entiers ont commencé à s'effacer.",
         },
         mission: {
           symbol: "⌁",
           title: "Retrouver les histoires perdues",
-          text: "Tu es l'un de ses derniers gardiens. Chaque expedition t'envoie dans un fragment de recit. Affronte ce qui le retient prisonnier, recupere ses pages, puis rapporte-les a la Bibliotheque pour reconstruire la memoire du Panlibrarium.",
+          text: "Tu es l'un de ses derniers gardiens. Chaque expédition t'envoie dans un fragment de récit. Affronte ce qui le retient prisonnier, récupère ses pages, puis rapporte-les à la Bibliothèque pour reconstruire la mémoire du Panlibrarium.",
         },
         journey: {
           symbol: "→",
           title: "Chaque tentative compte",
-          text: "Traverse les salles, choisis tes combats et construis un deck capable d'atteindre le gardien du biome. Une defaite met fin a l'expedition, mais les histoires retrouvees, les connaissances et certains debloquages te preparent a revenir plus loin.",
+          text: "Traverse les salles, choisis tes combats et construis un deck capable d'atteindre le gardien du biome. Une défaite met fin à l'expédition, mais les histoires retrouvées, les connaissances et certains déblocages te préparent à revenir plus loin.",
         },
       },
       goals: {
         explore: {
           label: "Explorer",
-          text: "Choisis une route et survis salle apres salle.",
+          text: "Choisis une route et survis salle après salle.",
         },
         recover: {
-          label: "Recuperer",
+          label: "Récupérer",
           text: "Gagne cartes, reliques et fragments d'histoires.",
         },
         return: {
           label: "Rapporter",
-          text: "Reviens a la Bibliotheque pour restaurer le Panlibrarium.",
+          text: "Reviens à la Bibliothèque pour restaurer le Panlibrarium.",
         },
       },
     },
     firstRunTutorial: {
-      kicker: "Premiere expedition",
+      kicker: "Première expédition",
       title: "Ta première partie",
       subtitle:
         "Un guide t’accompagne dans le premier combat. Tu peux garder les options de départ proposées.",
@@ -627,7 +627,7 @@ export const fr = {
         chooseDifficulty:
           "Choisis « Archiviste » : c’est le premier niveau de difficulté.",
         pickMode:
-          "Selectionne Normal pour une expedition classique en 3 etages.",
+          "Sélectionne Normal pour une expédition classique en 3 étages.",
         planRoute:
           "Touche « Lancer l’expédition », puis « Affrontement » sur la carte pour entrer en combat.",
         combatFlow:
@@ -639,57 +639,57 @@ export const fr = {
     sections: {
       character: "Personnage",
       startingStoryCard: "Carte de chronique",
-      difficulty: "Difficulte",
-      runType: "Type d'expedition",
-      runCondition: "Option de depart",
+      difficulty: "Difficulté",
+      runType: "Type d'expédition",
+      runCondition: "Option de départ",
       preGameOptions: "Options d'avant-partie",
     },
     startingStoryCardHint:
-      "Ce bonus de chronique te laisse choisir 1 carte inhabituelle avant le depart.",
-    selected: "Selectionne",
+      "Ce bonus de chronique te laisse choisir 1 carte inhabituelle avant le départ.",
+    selected: "Sélectionné",
     modeType: "Mode",
     modeHint:
       "Choisis d'abord entre Normal et Infini, puis configure tes options d'avant-partie.",
     modeLockedHint:
-      "Le type d'expedition est verrouille apres la selection d'une option de depart.",
+      "Le type d'expédition est verrouillé après la sélection d'une option de départ.",
     modeNormal: "Normal",
     modeNormalDescription:
-      "Expedition classique en 3 etages, avec progression standard et ressources de fin d'expedition.",
+      "Expédition classique en 3 étages, avec progression standard et ressources de fin d'expédition.",
     modeInfinite: "Infini",
     modeInfiniteDescription:
-      "Pas de limite d'etages. Concu pour grimper dans le classement. Aucune ressource de biome n'est accordee.",
-    continue: "Lancer l'expedition",
-    readyHint: "Preparation complete. Tu peux lancer l'expedition.",
+      "Pas de limite d'étages. Conçu pour grimper dans le classement. Aucune ressource de biome n'est accordée.",
+    continue: "Lancer l'expédition",
+    readyHint: "Préparation complète. Tu peux lancer l'expédition.",
     missingHint: "Finalise les choix obligatoires pour continuer.",
-    characterLocked: "Personnage verrouille",
-    unlockAtRuns: "Disponible apres {{count}} parties",
-    difficultyLocked: "Niveau verrouille",
-    difficultyLockedHint: "Complete le niveau precedent pour debloquer",
+    characterLocked: "Personnage verrouillé",
+    unlockAtRuns: "Disponible après {{count}} parties",
+    difficultyLocked: "Niveau verrouillé",
+    difficultyLockedHint: "Complète le niveau précédent pour débloquer",
   },
   runDifficulty: {
     select: {
-      kicker: "Difficulte",
+      kicker: "Difficulté",
       title: "Choisis un niveau",
-      subtitle: "Termine un niveau pour debloquer le suivant.",
-      pickAction: "Choisir cette difficulte",
+      subtitle: "Termine un niveau pour débloquer le suivant.",
+      pickAction: "Choisir cette difficulté",
     },
     levelLabel: "Niveau {{level}}",
     levels: {
       0: {
-        chapter: "Chapitre I — Eveil",
+        chapter: "Chapitre I — Éveil",
         subtitle: "L'anomalie dans l'encre",
         name: "Archiviste",
-        description: "Experience standard, ideale pour decouvrir le jeu.",
+        description: "Expérience standard, idéale pour découvrir le jeu.",
       },
       1: {
         chapter: "Chapitre II — Perturbation",
         subtitle: "Les Tomes se contaminent",
         name: "Veilleur",
-        description: "Les ennemis deviennent un peu plus menacants.",
+        description: "Les ennemis deviennent un peu plus menaçants.",
       },
       2: {
         chapter: "Chapitre III — Corruption",
-        subtitle: "Les histoires se melangent",
+        subtitle: "Les histoires se mélangent",
         name: "Conservateur",
         description:
           "La pression monte: les combats demandent plus de rigueur.",
@@ -702,15 +702,15 @@ export const fr = {
           "Les élites peuvent venir avec un renfort. Leurs intentions et celles des boss sont cachées tous les 3 tours. Davantage de contrôles.",
       },
       4: {
-        chapter: "Chapitre V — Amnesie",
-        subtitle: "Derniere chance",
+        chapter: "Chapitre V — Amnésie",
+        subtitle: "Dernière chance",
         name: "Abyssal",
         description:
           "Les règles D3 restent actives. Les événements sont plus risqués. 3 % des dégâts des attaques traversent l’armure. En finale, le boss a 15 % de PV en plus et les ennemis infligent 15 % de dégâts de base en plus.",
       },
       5: {
-        chapter: "Chapitre VI — L'Abime",
-        subtitle: "Il ne reste plus rien a perdre",
+        chapter: "Chapitre VI — L'Abîme",
+        subtitle: "Il ne reste plus rien à perdre",
         name: "Mythique",
         description:
           "Règles D4 avec les bonus de finale portés à 25 %. Boss et élites commencent avec de l’armure. Les altérations des boss augmentent de 1. Plus d’élites, un peu moins de soins et 75 % de chances de relique d’élite.",
@@ -728,41 +728,41 @@ export const fr = {
         "Remplace le prochain combat de boss en choisissant un biome et l'un de ses boss.",
       biomeLabel: "Biome",
       bossLabel: "Boss",
-      plannedBoss: "Boss prevu dans la salle : {{boss}} du biome {{biome}}",
+      plannedBoss: "Boss prévu dans la salle : {{boss}} du biome {{biome}}",
     },
     devShortcut: {
       kicker: "Raccourci DEV",
-      subtitle: "Ignore le routing et saute directement a la salle du boss.",
+      subtitle: "Ignore le routing et saute directement à la salle du boss.",
       action: "Aller au boss",
     },
     relicBossSelector: {
       kicker: "Choix de Boss",
       subtitle:
-        "Depense la charge de la relique pour choisir quel boss de ce biome tu affrontes.",
+        "Dépense la charge de la relique pour choisir quel boss de ce biome tu affrontes.",
       biomeLabel: "Biome",
       bossLabel: "Boss",
-      plannedBoss: "Boss prevu dans la salle : {{boss}} du biome {{biome}}",
-      readyKicker: "Relique prete",
+      plannedBoss: "Boss prévu dans la salle : {{boss}} du biome {{biome}}",
+      readyKicker: "Relique prête",
       readySubtitle:
-        "Le Sceau du Chasseur n'a pas encore ete utilise. Tu peux le depenser ici pour choisir le boss du biome.",
+        "Le Sceau du Chasseur n'a pas encore été utilisé. Tu peux le dépenser ici pour choisir le boss du biome.",
       useAction: "Utiliser le Sceau du Chasseur",
       cancelAction: "Le garder pour plus tard",
     },
-    elite: "Elite",
+    elite: "Élite",
     enemyCount_one: "{{count}} ennemi",
     enemyCount_other: "{{count}} ennemis",
     combatPreview: {
       resourcesLabel: "Ressources",
-      resourcesBonusHint: "Bonus aleatoire: +1 autre biome",
+      resourcesBonusHint: "Bonus aléatoire: +1 autre biome",
       resourcesBonusShort: "+1?",
     },
-    floorComplete: "Etage termine !",
+    floorComplete: "Étage terminé !",
     roomType: {
       COMBAT: "Affrontement",
       COMBAT_ELITE: "Épreuve d'Élite",
       MERCHANT: "Scriptorium",
       SPECIAL: "Chronique",
-      SPECIAL_EVENT: "Evenement",
+      SPECIAL_EVENT: "Événement",
       SPECIAL_HEAL: "Halte de repos",
       SPECIAL_UPGRADE: "Forge des marges",
       PRE_BOSS: "Antichambre",
@@ -771,7 +771,7 @@ export const fr = {
     reward: {
       card: "Carte",
       relic: "Relique",
-      ally: "Allie",
+      ally: "Allié",
       maxHp: "PV max",
     },
     firstMapTutorial: {
@@ -786,25 +786,25 @@ export const fr = {
   },
   stories: {
     encyclopedie_du_savoir: {
-      title: "Encyclopedie du Savoir",
+      title: "Encyclopédie du Savoir",
       description:
-        "Un traite exhaustif consignant les techniques de memorisation rapide. +1 carte piochee par tour.",
+        "Un traite exhaustif consignant les techniques de mémorisation rapide. +1 carte piochée par tour.",
     },
     traite_de_lenergie: {
-      title: "Traite de l'Energie",
+      title: "Traite de l'Énergie",
       description:
         "Un manuel sur la canalisation vitale. Commence chaque combat avec 2 Ink.",
     },
     le_grand_livre_des_sorts: {
       title: "Le Grand Livre des Sorts",
       description:
-        "Le grimoire interdit de la tradition russe. Ses marges cachent des chemins vers les recompenses les plus rares. +2 qualite du butin.",
+        "Le grimoire interdit de la tradition russe. Ses marges cachent des chemins vers les récompenses les plus rares. +2 qualité du butin.",
     },
     saga_de_ragnar: {
       title: "Saga de Ragnar",
       author: "Anonyme",
       description:
-        "Les exploits de Ragnar Lodbrok mis en vers. +1 Force au debut de chaque combat.",
+        "Les exploits de Ragnar Lodbrok mis en vers. +1 Force au début de chaque combat.",
     },
   },
   cards: {
@@ -881,7 +881,7 @@ export const fr = {
     frost_nail: { name: "Griffe de givre" },
     iron_samovar: { name: "Samovar de fer" },
     bear_claw: { name: "Griffe d'ours" },
-    permafrost_ward: { name: "Protection de pergelisol" },
+    permafrost_ward: { name: "Protection de pergélisol" },
     ancestral_drum: { name: "Tambour ancestral" },
     trickster_snare: { name: "Piège du filou" },
     griot_legacy: { name: "Héritage du griot" },
@@ -997,7 +997,7 @@ export const fr = {
     blizzard_verse: { name: "Vers du Blizzard" },
     firebird_script: { name: "Écriture de l'Oiseau de Feu" },
     baba_yaga_deal: { name: "Marché de Baba Yaga" },
-    koschei_strike: { name: "Frappe de Kochtcheï" },
+    koschei_strike: { name: "Frappe de Koschei" },
     folk_epic: { name: "Épopée Populaire" },
     // RUSSIAN — Bibliothécaire
     fur_binding: { name: "Reliure de Fourrure" },
@@ -1038,12 +1038,12 @@ export const fr = {
       description: "+2 encre max",
     },
     energy_crystal: {
-      name: "Cristal d'energie",
-      description: "+1 energie par tour",
+      name: "Cristal d'énergie",
+      description: "+1 énergie par tour",
     },
     bookmark: {
       name: "Marque-page",
-      description: "Piochez 1 carte supplementaire par tour.",
+      description: "Piochez 1 carte supplémentaire par tour.",
     },
     ink_stamp: {
       name: "Tampon d'encre",
@@ -1052,35 +1052,35 @@ export const fr = {
     iron_binding: {
       name: "Reliure de fer",
       description:
-        "+1 encre a chaque declenchement d'un effet d'encre par carte.",
+        "+1 encre à chaque déclenchement d'un effet d'encre par carte.",
     },
     blighted_compass: {
-      name: "Boussole fletrie",
+      name: "Boussole flétrie",
       description: "+1 pioche par tour, mais commence le combat avec Faible.",
     },
     cursed_diacrit: {
       name: "Diacritique maudit",
       description:
-        "+1 energie par tour, mais ajoute 1 malediction a chaque combat.",
+        "+1 énergie par tour, mais ajoute 1 malédiction à chaque combat.",
     },
     runic_bulwark: {
       name: "Rempart runique",
-      description: "Commencez chaque combat avec 1 Concentration et 2 Epines.",
+      description: "Commencez chaque combat avec 1 Concentration et 2 Épines.",
     },
     eternal_hourglass: {
-      name: "Sablier eternel",
-      description: "Conservez votre energie non depensee entre les tours.",
+      name: "Sablier éternel",
+      description: "Conservez votre énergie non dépensée entre les tours.",
     },
     briar_codex: {
-      name: "Codex d'epines",
-      description: "Commencez chaque combat avec 2 Epines.",
+      name: "Codex d'épines",
+      description: "Commencez chaque combat avec 2 Épines.",
     },
     warded_ribbon: {
       name: "Ruban de garde",
-      description: "Commencez chaque combat avec 4 armure et 1 Epine.",
+      description: "Commencez chaque combat avec 4 armure et 1 Épine.",
     },
     inkwell_reservoir: {
-      name: "Reservoir d'encrier",
+      name: "Réservoir d'encrier",
       description: "+1 encre max. Commencez chaque combat avec 1 encre.",
     },
     battle_lexicon: {
@@ -1089,63 +1089,63 @@ export const fr = {
     },
     vital_flask: {
       name: "Flasque vitale",
-      description: "Recuperez 5 PV apres chaque combat.",
+      description: "Récupérez 5 PV après chaque combat.",
     },
     menders_charm: {
-      name: "Charme du guerisseur",
-      description: "Augmente de 50 % les soins recuperes apres chaque combat.",
+      name: "Charme du guérisseur",
+      description: "Augmente de 50 % les soins récupérés après chaque combat.",
     },
     menders_inkwell: {
-      name: "Encrier du guerisseur",
+      name: "Encrier du guérisseur",
       description:
-        "Chaque fois que vous depensez de l'encre, recuperez autant de PV.",
+        "Chaque fois que vous dépensez de l'encre, récupérez autant de PV.",
     },
     echoing_inkstone: {
-      name: "Pierre d'encre resonante",
+      name: "Pierre d'encre résonante",
       description:
-        "Double les effets des cartes encrees, des cartes a cout d'encre et des effets bases sur votre encre actuelle.",
+        "Double les effets des cartes encrées, des cartes à coût d'encre et des effets basés sur votre encre actuelle.",
     },
     gilded_ledger: {
-      name: "Registre dore",
-      description: "Augmente de 50 % l'or gagne en recompense de combat.",
+      name: "Registre doré",
+      description: "Augmente de 50 % l'or gagné en récompense de combat.",
     },
     plague_carillon: {
       name: "Carillon pestilentiel",
-      description: "Chaque carte jouee inflige 1 degat a tous les ennemis.",
+      description: "Chaque carte jouée inflige 1 dégât à tous les ennemis.",
     },
     phoenix_ash: {
-      name: "Cendre de phenix",
-      description: "Recuperez 2 PV au debut de chaque tour.",
+      name: "Cendre de phénix",
+      description: "Récupérez 2 PV au début de chaque tour.",
     },
     ink_spindle: {
       name: "Fuseau d'encre",
       description:
-        "A la fin de votre tour, gagnez 1 Concentration si votre main est vide.",
+        "À la fin de votre tour, gagnez 1 Concentration si votre main est vide.",
     },
     omens_compass: {
-      name: "Boussole des presages",
+      name: "Boussole des présages",
       description:
-        "Les recompenses de boss ont plus de chances de proposer une relique de boss supplementaire.",
+        "Les récompenses de boss ont plus de chances de proposer une relique de boss supplémentaire.",
     },
     lucky_charm: {
       name: "Porte-bonheur",
       description:
-        "Ameliore la qualite du butin et augmente les chances d'obtenir de meilleures raretes.",
+        "Améliore la qualité du butin et augmente les chances d'obtenir de meilleures raretés.",
     },
     haggler_satchel: {
-      name: "Besace du negociant",
+      name: "Besace du négociant",
       description:
-        "Le premier achat chez chaque marchand reapprovisionne tout le stock.",
+        "Le premier achat chez chaque marchand réapprovisionne tout le stock.",
     },
     surgeons_quill: {
       name: "Plume du chirurgien",
       description:
-        "Vous pouvez purger jusqu'a 3 fois par visite chez le marchand.",
+        "Vous pouvez purger jusqu'à 3 fois par visite chez le marchand.",
     },
     blood_grimoire: {
       name: "Grimoire de sang",
       description:
-        "Gagnez 1 PV max par ennemi normal vaincu, 2 par elite et 5 par boss.",
+        "Gagnez 1 PV max par ennemi normal vaincu, 2 par élite et 5 par boss.",
     },
     guardians_seal: {
       name: "Sceau du gardien",
@@ -1159,7 +1159,7 @@ export const fr = {
     wyrm_venom_signet: {
       name: "Sceau du ver venimeux",
       description:
-        "Applique 1 Faiblesse a tous les ennemis au debut du combat.",
+        "Applique 1 Faiblesse à tous les ennemis au début du combat.",
     },
     wolf_fang: {
       name: "Croc de loup",
@@ -1167,27 +1167,27 @@ export const fr = {
     },
     hels_crown: {
       name: "Couronne de Hel",
-      description: "Commencez chaque combat avec 2 Force et 4 Epines.",
+      description: "Commencez chaque combat avec 2 Force et 4 Épines.",
     },
     stone_pendant: {
       name: "Pendentif de pierre",
       description: "Commencez chaque combat avec 1 Force et 1 Concentration.",
     },
     hydra_scale: {
-      name: "Ecaille d'hydre",
-      description: "Commencez chaque combat avec 1 Force et 5 Epines.",
+      name: "Écaille d'hydre",
+      description: "Commencez chaque combat avec 1 Force et 5 Épines.",
     },
     solar_disc: {
       name: "Disque solaire",
-      description: "+1 energie max. Commencez chaque combat avec 2 encre.",
+      description: "+1 énergie max. Commencez chaque combat avec 2 encre.",
     },
     eye_of_maat: {
-      name: "Oeil de Maat",
+      name: "Oeil de Maât",
       description:
-        "+1 energie max. Commencez chaque combat avec 1 Concentration.",
+        "+1 énergie max. Commencez chaque combat avec 1 Concentration.",
     },
     void_shard: {
-      name: "Eclat du vide",
+      name: "Éclat du vide",
       description: "Commencez chaque combat avec 2 Concentration.",
     },
     shub_idol: {
@@ -1201,23 +1201,23 @@ export const fr = {
     quetzal_feather: {
       name: "Plume de quetzal",
       description:
-        "Commencez chaque combat avec 1 Force, 1 Concentration et 1 energie.",
+        "Commencez chaque combat avec 1 Force, 1 Concentration et 1 énergie.",
     },
     dagdas_club: {
       name: "Gourdin de Dagda",
-      description: "Commencez chaque combat avec 6 Epines.",
+      description: "Commencez chaque combat avec 6 Épines.",
     },
     cernunnos_horn: {
       name: "Corne de Cernunnos",
-      description: "Commencez chaque combat avec 6 Epines et +1 pioche.",
+      description: "Commencez chaque combat avec 6 Épines et +1 pioche.",
     },
     yaga_skull: {
-      name: "Crane de Yaga",
-      description: "Commencez chaque combat avec +1 pioche et 3 Epines.",
+      name: "Crâne de Yaga",
+      description: "Commencez chaque combat avec +1 pioche et 3 Épines.",
     },
     deathless_bone: {
       name: "Os de l'immortel",
-      description: "+1 energie max. Commencez chaque combat avec 10 armure.",
+      description: "+1 énergie max. Commencez chaque combat avec 10 armure.",
     },
     griot_drum: {
       name: "Tambour du griot",
@@ -1228,45 +1228,45 @@ export const fr = {
       description: "Commencez chaque combat avec +1 pioche et 2 Concentration.",
     },
     thorn_mantle: {
-      name: "Manteau d'epines",
-      description: "Gagnez 1 Epine au debut de chaque tour.",
+      name: "Manteau d'épines",
+      description: "Gagnez 1 Épine au début de chaque tour.",
     },
     spectral_inkwell: {
       name: "Encrier spectral",
-      description: "Gagnez 1 encre au debut de chaque tour.",
+      description: "Gagnez 1 encre au début de chaque tour.",
     },
     fading_grimoire: {
-      name: "Grimoire fane",
-      description: "Gagnez 1 Force au debut de chaque tour.",
+      name: "Grimoire fané",
+      description: "Gagnez 1 Force au début de chaque tour.",
     },
     iron_codex: {
       name: "Codex de fer",
       description:
-        "A la fin de votre tour, gagnez 1 armure par carte encore en main.",
+        "À la fin de votre tour, gagnez 1 armure par carte encore en main.",
     },
     resonant_quill: {
-      name: "Plume resonante",
+      name: "Plume résonante",
       description:
-        "A la fin de votre tour, gagnez 1 encre par carte non jouee (max. 3).",
+        "À la fin de votre tour, gagnez 1 encre par carte non jouée (max. 3).",
     },
     ember_seal: {
       name: "Sceau de braise",
       description:
-        "A la fin de votre tour, gagnez 3 armure par energie non depensee.",
+        "À la fin de votre tour, gagnez 3 armure par énergie non dépensée.",
     },
     scholars_stone: {
-      name: "Pierre de l'erudit",
-      description: "Chaque carte Attaque jouee vous donne 1 encre.",
+      name: "Pierre de l'érudit",
+      description: "Chaque carte Attaque jouée vous donne 1 encre.",
     },
     reactive_binding: {
-      name: "Reliure reactive",
-      description: "Chaque carte Competence jouee vous donne 1 armure.",
+      name: "Reliure réactive",
+      description: "Chaque carte Compétence jouée vous donne 1 armure.",
     },
   },
   usableItems: {
     potion_damage: {
-      name: "Potion de degats",
-      description: "Inflige 14 degats a un ennemi.",
+      name: "Potion de dégâts",
+      description: "Inflige 14 dégâts à un ennemi.",
     },
     potion_block: {
       name: "Potion de bouclier",
@@ -1289,28 +1289,28 @@ export const fr = {
       description: "Pioche 3 cartes.",
     },
     potion_energy: {
-      name: "Elixir d'elan",
-      description: "Gagne 2 Energie.",
+      name: "Élixir d'élan",
+      description: "Gagne 2 Énergie.",
     },
     potion_poison: {
       name: "Fiole de venin",
-      description: "Applique 8 Poison a un ennemi.",
+      description: "Applique 8 Poison à un ennemi.",
     },
     potion_bleed: {
-      name: "Ampoule ecarlate",
-      description: "Applique 8 Saignement a un ennemi.",
+      name: "Ampoule écarlate",
+      description: "Applique 8 Saignement à un ennemi.",
     },
     potion_weakness: {
-      name: "Brume pale",
-      description: "Applique 2 Faiblesse a un ennemi.",
+      name: "Brume pâle",
+      description: "Applique 2 Faiblesse à un ennemi.",
     },
     potion_vulnerable: {
       name: "Solvant de marge",
-      description: "Applique 2 Vulnerable a un ennemi.",
+      description: "Applique 2 Vulnérable à un ennemi.",
     },
     potion_guardian: {
       name: "Baume de garde",
-      description: "Gagne 8 Armure et 1 Epine.",
+      description: "Gagne 8 Armure et 1 Épine.",
     },
   },
   gameCard: {
@@ -1318,13 +1318,13 @@ export const fr = {
     energyDebt: "Dette : {{value}} Énergie à rembourser aux prochains tours",
     type: {
       ATTACK: "Attaque",
-      SKILL: "Competence",
+      SKILL: "Compétence",
       POWER: "Pouvoir",
       STATUS: "Statut",
-      CURSE: "Malediction",
+      CURSE: "Malédiction",
     },
     rarity: {
-      STARTER: "Depart",
+      STARTER: "Départ",
       COMMON: "Commun",
       UNCOMMON: "Inhabituel",
       RARE: "Rare",
@@ -1346,69 +1346,69 @@ export const fr = {
       },
     },
     effect: {
-      damage: "Inflige {{value}} degats",
-      damageAll: "Inflige {{value}} degats a tous les ennemis",
-      damageEqualBlock: "Inflige des degats egaux a votre armure",
+      damage: "Inflige {{value}} dégâts",
+      damageAll: "Inflige {{value}} dégâts à tous les ennemis",
+      damageEqualBlock: "Inflige des dégâts égaux à votre armure",
       damagePerTargetBlock:
-        "Inflige {{value}} degats par point d'armure de la cible",
-      damagePerDebuff: "Inflige {{value}} degats par {{buff}} sur la cible",
+        "Inflige {{value}} dégâts par point d'armure de la cible",
+      damagePerDebuff: "Inflige {{value}} dégâts par {{buff}} sur la cible",
       damageIfTargetHasDebuff:
-        "Si la cible a deja {{buff}}, inflige {{value}} degats",
+        "Si la cible a déjà {{buff}}, inflige {{value}} dégâts",
       damagePerThisCardPlayed:
-        "Inflige {{value}} degats supplementaires pour chaque fois que cette carte a ete jouee ce combat",
+        "Inflige {{value}} dégâts supplémentaires pour chaque fois que cette carte a été jouée ce combat",
       damagePerCurrentInk:
-        "Inflige {{value}} degats par encre actuelle, puis retire toute votre encre",
+        "Inflige {{value}} dégâts par encre actuelle, puis retire toute votre encre",
       damagePerClogInDiscard:
-        "Inflige {{value}} degats par statut/malediction dans votre defausse",
+        "Inflige {{value}} dégâts par statut/malédiction dans votre défausse",
       damagePerExhaustedCard:
-        "Inflige {{value}} degats par carte dans votre pile d'epuisement",
+        "Inflige {{value}} dégâts par carte dans votre pile d'épuisement",
       playerDrawBonus:
         "+{{value}} par carte piochée via tes cartes ou pouvoirs ce tour, jusqu’à {{limit}} cartes",
       archiveBonus:
         "+{{value}} si tu as archivé une carte ou récupéré une carte des archives ou de la défausse ce tour",
       damagePerDrawnThisTurn:
-        "Inflige {{value}} degats par carte piochee ce tour",
+        "Inflige {{value}} dégâts par carte piochée ce tour",
       damagePerDotStacks:
-        "Inflige {{value}} degats par cumul de Poison et Saignement sur la cible",
+        "Inflige {{value}} dégâts par cumul de Poison et Saignement sur la cible",
       damageBonusIfUpgradedInHand:
-        "Si cette carte est amelioree en main : +{{value}} degats",
+        "Si cette carte est améliorée en main : +{{value}} dégâts",
       block: "Gagne {{value}} armure",
       blockPerCurrentInk:
         "Gagne {{value}} armure par encre actuelle, puis retire toute votre encre",
       blockPerDebuff: "Gagne {{value}} armure par {{buff}} sur les ennemis",
       blockPerExhaustedCard:
-        "Gagne {{value}} armure par carte dans votre pile d'epuisement",
+        "Gagne {{value}} armure par carte dans votre pile d'épuisement",
       applyBuffPerExhaustedCard:
-        "Gagne {{value}} {{buff}} par carte dans votre pile d'epuisement",
+        "Gagne {{value}} {{buff}} par carte dans votre pile d'épuisement",
       applyBuffPerDebuff:
         "Gagne {{value}} {{buff}} par {{scalingBuff}} sur les ennemis",
       retriggerThornsOnWeakAttack:
-        "Quand un ennemi Affaibli vous attaque, vos Epines se declenchent {{value}} fois de plus ce combat",
+        "Quand un ennemi Affaibli vous attaque, vos Épines se déclenchent {{value}} fois de plus ce combat",
       heal: "Soigne {{value}} PV",
       draw_one: "Pioche {{count}} carte",
       draw_other: "Pioche {{count}} cartes",
       doublePoison: "Double le Poison de la cible",
       triplePoison: "Triple le Poison de la cible",
-      gainEnergy: "Gagne {{value}} energie",
+      gainEnergy: "Gagne {{value}} énergie",
       gainInk: "Gagne {{value}} encre",
       gainStrength: "Gagne {{value}} Force",
       gainFocus: "Gagne {{value}} Concentration",
       applyDebuff: "Applique {{value}} {{buff}}",
-      applyDebuffAll: "Applique {{value}} {{buff}} a tous les ennemis",
+      applyDebuffAll: "Applique {{value}} {{buff}} à tous les ennemis",
       applyBuff: "Gagne {{value}} {{buff}}",
-      nextCardDoubleDamage: "La prochaine attaque inflige le double de degats",
+      nextCardDoubleDamage: "La prochaine attaque inflige le double de dégâts",
       rhythmReward:
         "Alterne Attaque et Compétence pour gagner {{value}} Encre et avancer le Refrain, sinon il repart à zéro. Au 3e temps, pioche 1 carte et gagne 1 Énergie",
       takeEnergyDebt:
         "Emprunte {{value}} Énergie maintenant ; rembourse-la au début des prochains tours",
-      copyLastCardToHand: "Ajoute en main une copie de la derniere carte jouee",
+      copyLastCardToHand: "Ajoute en main une copie de la dernière carte jouée",
       topdeckFromDiscard:
-        "Place une carte aleatoire de la defausse au sommet de la pioche",
+        "Place une carte aléatoire de la défausse au sommet de la pioche",
       archiveAndDraw:
-        "Archive et ameliore une autre carte jusqu'au prochain tour, puis pioche {{value}}",
+        "Archive et améliore une autre carte jusqu'au prochain tour, puis pioche {{value}}",
       revealAndReverseTop:
-        "Revele et inverse les {{value}} prochaines cartes de ta pioche",
-      emptyDrawPileBlock: "Si ta pioche est vide, gagne {{value}} Blocage",
+        "Révèle et inverse les {{value}} prochaines cartes de ta pioche",
+      emptyDrawPileBlock: "Si ta pioche est vide, gagne {{value}} Armure",
       propagateDot:
         "Porte le Poison et le Saignement des autres ennemis à au moins {{value}} fois ceux de la cible, sans additionner les charges existantes",
       exactEnergyReward:
@@ -1416,40 +1416,40 @@ export const fr = {
       exactInkReward:
         "Si votre Encre est à 0 à la résolution de cet effet, gagne {{value}} Énergie",
       drainInk: "Retire {{value}} encre",
-      exhaust: "Epuisement",
+      exhaust: "Épuisement",
       unplayable: "Injouable",
-      addToDraw: "Ajoute une carte a la pioche",
-      addToDrawCount_one: "Ajoute {{count}} carte a la pioche",
-      addToDrawCount_other: "Ajoute {{count}} cartes a la pioche",
+      addToDraw: "Ajoute une carte à la pioche",
+      addToDrawCount_one: "Ajoute {{count}} carte à la pioche",
+      addToDrawCount_other: "Ajoute {{count}} cartes à la pioche",
       addThisCardToDraw_one:
-        "Ajoute {{count}} copie de cette carte a votre pioche",
+        "Ajoute {{count}} copie de cette carte à votre pioche",
       addThisCardToDraw_other:
-        "Ajoute {{count}} copies de cette carte a votre pioche",
-      addToDiscard: "Ajoute une carte a la defausse",
-      addToDiscardCount_one: "Ajoute {{count}} carte a la defausse",
-      addToDiscardCount_other: "Ajoute {{count}} cartes a la defausse",
+        "Ajoute {{count}} copies de cette carte à votre pioche",
+      addToDiscard: "Ajoute une carte à la défausse",
+      addToDiscardCount_one: "Ajoute {{count}} carte à la défausse",
+      addToDiscardCount_other: "Ajoute {{count}} cartes à la défausse",
       addThisCardToDiscard_one:
-        "Ajoute {{count}} copie de cette carte a votre defausse",
+        "Ajoute {{count}} copie de cette carte à votre défausse",
       addThisCardToDiscard_other:
-        "Ajoute {{count}} copies de cette carte a votre defausse",
+        "Ajoute {{count}} copies de cette carte à votre défausse",
       moveRandomNonClogDiscardToHand:
-        "Remonte {{value}} carte(s) aleatoire(s) non statut/malediction de votre defausse vers votre main",
+        "Remonte {{value}} carte(s) aléatoire(s) non statut/malédiction de votre défausse vers votre main",
       freezeHandCards: "Gèle {{value}} carte(s)",
       retainCards:
         "Conserve {{value}} autre(s) carte(s) aléatoire(s) en main jusqu’au prochain tour",
       nextDrawToDiscardThisTurn:
-        "Votre prochaine pioche va en defausse ce tour-ci",
+        "Votre prochaine pioche va en défausse ce tour-ci",
       disableInkPowerThisTurn:
-        "Desactive le pouvoir d'encre {{power}} ce tour-ci",
-      increaseCardCostThisTurn: "Les cartes coutent +{{value}} ce tour-ci",
+        "Désactive le pouvoir d'encre {{power}} ce tour-ci",
+      increaseCardCostThisTurn: "Les cartes coûtent +{{value}} ce tour-ci",
       increaseCardCostNextTurn:
-        "Les cartes coutent +{{value}} au prochain tour",
+        "Les cartes coûtent +{{value}} au prochain tour",
       reduceDrawThisTurn: "Pioche -{{value}} ce tour-ci",
       reduceDrawNextTurn: "Pioche -{{value}} au prochain tour",
-      forceDiscardRandom: "Defausse {{value}} carte(s) aleatoire(s)",
+      forceDiscardRandom: "Défausse {{value}} carte(s) aléatoire(s)",
       whenRandomlyDiscarded:
-        "Si cette carte est defaussee aleatoirement : {{effects}}",
-      upgradeRandomCardInHand: "Ameliore une carte aleatoire en main",
+        "Si cette carte est défaussée aléatoirement : {{effects}}",
+      upgradeRandomCardInHand: "Améliore une carte aléatoire en main",
     },
   },
   buff: {
@@ -1458,57 +1458,57 @@ export const fr = {
     POISON: {
       label: "Poison",
       description:
-        "Inflige 1,5 x {{stacks}} degats en fin de tour, puis diminue de 1.",
+        "Inflige 1,5 x {{stacks}} dégâts en fin de tour, puis diminue de 1.",
     },
     WEAK: {
       label: "Faible",
-      description: "Reduit les degats infliges de 25%.",
+      description: "Réduit les dégâts infligés de 25%.",
     },
     VULNERABLE: {
-      label: "Vulnerable",
-      description: "Augmente les degats subis de 50%.",
+      label: "Vulnérable",
+      description: "Augmente les dégâts subis de 50%.",
     },
     STUN: {
-      label: "Etourdi",
+      label: "Étourdi",
       description: "Passe son prochain tour.",
     },
     STUN_IMMUNITY: {
       label: "Anti-stun",
-      description: "Ne peut pas etre etourdi ce tour-ci.",
+      description: "Ne peut pas être étourdi ce tour-ci.",
     },
     STRENGTH: {
       label: "Force",
-      description: "Augmente tous les degats infliges de {{stacks}}.",
+      description: "Augmente tous les dégâts infligés de {{stacks}}.",
     },
     FOCUS: {
       label: "Concentration",
-      description: "Augmente l'armure gagnee de {{stacks}}.",
+      description: "Augmente l'armure gagnée de {{stacks}}.",
     },
     THORNS: {
-      label: "Epines",
-      description: "Inflige {{stacks}} degats aux attaquants.",
+      label: "Épines",
+      description: "Inflige {{stacks}} dégâts aux attaquants.",
     },
     BLEED: {
       label: "Saignement",
       description:
-        "Inflige 1,5 x {{stacks}} degats en fin de tour (ne diminue pas, expire par duree).",
+        "Inflige 1,5 x {{stacks}} dégâts en fin de tour (ne diminue pas, expire par durée).",
     },
     WARD: {
       label: "Garde",
-      description: "Annule le prochain degat subi.",
+      description: "Annule le prochain dégât subi.",
     },
     EXHAUST_ENERGY: {
       label: "Flux de braise",
       description:
-        "Chaque fois qu'une de vos cartes est epuisee, gagnez 1 energie.",
+        "Chaque fois qu'une de vos cartes est épuisée, gagnez 1 énergie.",
     },
     POISON_BURST: {
       label: "Rite venimeux",
       description:
-        "Chaque fois que vos cartes appliquent 6 Poison au total, inflige 5 degats a tous les ennemis.",
+        "Chaque fois que vos cartes appliquent 6 Poison au total, inflige 5 dégâts à tous les ennemis.",
     },
     STONEBOUND: {
-      label: "Petrifie",
+      label: "Pétrifié",
       description: "Ne peut pas gagner d'armure.",
     },
   },
@@ -1516,14 +1516,14 @@ export const fr = {
     victory: "Victoire!",
     gold: "Or",
     chooseRareCard: "Choisissez une carte rare:",
-    cardPicked: "Carte ajoutee au deck.",
-    chooseReward: "Choisissez une recompense:",
-    chooseRewardCardOrRelic: "Choisissez votre recompense: carte ou relique",
-    chooseRewardCard: "Choisissez votre recompense: carte",
-    chooseRewardRelic: "Choisissez votre recompense: relique",
-    chooseRewardAlly: "Choisissez votre recompense: allie",
-    noRewardChoices: "Aucune recompense disponible.",
-    chooseCardToAdd: "Choisissez une carte a ajouter a votre deck:",
+    cardPicked: "Carte ajoutée au deck.",
+    chooseReward: "Choisissez une récompense:",
+    chooseRewardCardOrRelic: "Choisissez votre récompense: carte ou relique",
+    chooseRewardCard: "Choisissez votre récompense: carte",
+    chooseRewardRelic: "Choisissez votre récompense: relique",
+    chooseRewardAlly: "Choisissez votre récompense: allié",
+    noRewardChoices: "Aucune récompense disponible.",
+    chooseCardToAdd: "Choisissez une carte à ajouter à votre deck:",
     pickThisCard: "Choisir cette carte",
     compact: {
       listLabel: "Cartes proposées",
@@ -1537,67 +1537,67 @@ export const fr = {
     continue: "Continuer",
     skip: "Passer",
     reroll: "Relancer",
-    vitality: "Vitalite",
+    vitality: "Vitalité",
     maxHp: "PV max",
-    maxHpDescription: "Augmente votre sante maximale de facon permanente",
-    ally: "Allie",
+    maxHpDescription: "Augmente votre santé maximale de façon permanente",
+    ally: "Allié",
     firstRewardTutorial: {
-      kicker: "Tutoriel recompense",
+      kicker: "Tutoriel récompense",
       title: "Renforcer ton deck",
       description:
-        "Apres un combat, choisis une recompense qui sert ton plan: carte, relique ou allie selon les options.",
-      tip: "Au debut, privilegie les cartes simples et efficaces plutot que les effets trop situationnels.",
+        "Après un combat, choisis une récompense qui sert ton plan: carte, relique ou allié selon les options.",
+      tip: "Au début, privilégie les cartes simples et efficaces plutôt que les effets trop situationnels.",
       gotIt: "Compris",
     },
     target: {
       allEnemies: "tous les ennemis",
       lowestHpEnemy: "ennemi avec le moins de PV",
-      allyPriority: "allie prioritaire",
-      self: "soi-meme",
+      allyPriority: "allié prioritaire",
+      self: "soi-même",
       player: "joueur",
     },
     effect: {
-      damage: "degats {{value}}",
-      damageEqualBlock: "degats egaux a votre armure",
-      damagePerDebuff: "degats {{value}} par {{buff}}",
-      damageIfTargetHasDebuff: "si la cible a deja {{buff}}: degats {{value}}",
+      damage: "dégâts {{value}}",
+      damageEqualBlock: "dégâts égaux à votre armure",
+      damagePerDebuff: "dégâts {{value}} par {{buff}}",
+      damageIfTargetHasDebuff: "si la cible a déjà {{buff}}: dégâts {{value}}",
       damagePerThisCardPlayed:
-        "degats {{value}} par fois que cette carte a ete jouee ce combat",
-      damagePerCurrentInk: "degats {{value}} par encre actuelle, retire tout",
+        "dégâts {{value}} par fois que cette carte à été jouée ce combat",
+      damagePerCurrentInk: "dégâts {{value}} par encre actuelle, retire tout",
       damagePerClogInDiscard:
-        "degats {{value}} par statut/malediction defausse",
-      damagePerExhaustedCard: "degats {{value}} par carte epuisee",
-      damagePerDrawnThisTurn: "degats {{value}} par carte piochee ce tour",
+        "dégâts {{value}} par statut/malédiction défausse",
+      damagePerExhaustedCard: "dégâts {{value}} par carte épuisée",
+      damagePerDrawnThisTurn: "dégâts {{value}} par carte piochée ce tour",
       damageBonusIfUpgradedInHand:
-        "si cette carte est amelioree en main : +{{value}} degats",
+        "si cette carte est améliorée en main : +{{value}} dégâts",
       heal: "soin {{value}}",
       block: "armure {{value}}",
       blockPerCurrentInk: "armure {{value}} par encre actuelle, retire tout",
       blockPerDebuff: "armure {{value}} par {{buff}}",
-      blockPerExhaustedCard: "armure {{value}} par carte epuisee",
-      applyBuffPerExhaustedCard: "gagne {{value}} {{buff}} par carte epuisee",
-      retriggerThornsOnWeakAttack: "epines retrigger contre faible +{{value}}",
+      blockPerExhaustedCard: "armure {{value}} par carte épuisée",
+      applyBuffPerExhaustedCard: "gagne {{value}} {{buff}} par carte épuisée",
+      retriggerThornsOnWeakAttack: "épines retrigger contre faible +{{value}}",
       drawCards: "pioche {{value}}",
       doublePoison: "double le poison",
       gainInk: "gagne {{value}} encre",
-      gainEnergy: "gagne {{value}} energie",
+      gainEnergy: "gagne {{value}} énergie",
       gainFocus: "gagne {{value}} concentration",
       gainStrength: "gagne {{value}} force",
       applyBuff: "buff {{buff}} {{value}}",
       applyDebuff: "debuff {{buff}} {{value}}",
       drainInk: "retire {{value}} encre",
-      exhaust: "epuisement",
+      exhaust: "épuisement",
       moveRandomNonClogDiscardToHand:
-        "remonte {{value}} carte non clog de la defausse",
+        "remonte {{value}} carte non clog de la défausse",
       freezeHandCards: "gèle {{value}} carte(s)",
       nextDrawToDiscardThisTurn:
-        "votre prochaine pioche va en defausse ce tour",
-      increaseCardCostThisTurn: "les cartes coutent +{{value}} ce tour",
+        "votre prochaine pioche va en défausse ce tour",
+      increaseCardCostThisTurn: "les cartes coûtent +{{value}} ce tour",
       increaseCardCostNextTurn:
-        "les cartes coutent +{{value}} au prochain tour",
+        "les cartes coûtent +{{value}} au prochain tour",
       reduceDrawThisTurn: "pioche -{{value}} ce tour",
       reduceDrawNextTurn: "pioche -{{value}} au prochain tour",
-      forceDiscardRandom: "defausse aleatoire {{value}}",
+      forceDiscardRandom: "défausse aléatoire {{value}}",
       fallback: "{{type}} {{value}}",
     },
     resources: {
@@ -1615,8 +1615,8 @@ export const fr = {
   gameError: {
     title: "Une erreur est survenue",
     description:
-      "Une erreur est survenue dans la partie. Votre progression a ete sauvegardee automatiquement.",
-    tryAgain: "Reessayer",
+      "Une erreur est survenue dans la partie. Votre progression a été sauvegardée automatiquement.",
+    tryAgain: "Réessayer",
     backToMenu: "Retour au menu",
   },
   run: {
@@ -1640,73 +1640,83 @@ export const fr = {
     retrySave: "Réessayer",
     reloadSave: "Recharger",
     loading: "Chargement de la partie...",
-    notFound: "Expedition introuvable",
-    freeUpgradeTitle: "Amelioration gratuite (Manuel de revision)",
+    notFound: "Expédition introuvable",
+    freeUpgradeTitle: "Amélioration gratuite (Manuel de révision)",
     freeUpgradeSubtitle:
-      "Choisis une carte non amelioree. Survole pour voir l'amelioration.",
+      "Choisis une carte non améliorée. Survole pour voir l'amélioration.",
     victoryTitle: "Victoire !",
     victorySubtitle:
-      "Vous avez conquis les {{floor}} etages de la Bibliotheque Interdite !",
-    defeatTitle: "Defaite",
-    defeatSubtitle: "Votre histoire s'arrete ici...",
+      "Vous avez conquis les {{floor}} étages de la Bibliothèque Interdite !",
+    defeatTitle: "Défaite",
+    defeatSubtitle: "Votre histoire s'arrête ici...",
     defeatNarrative: {
-      kicker: "L'expedition s'acheve",
+      kicker: "L'expédition s'achève",
       normal: {
         title: "La page se referme",
-        text: "Tes forces t'abandonnent et le passage se dissout autour de toi. Ce fragment d'histoire reste incomplet, mais ce que tu en as arrache ne sera pas totalement perdu.",
+        text: "Tes forces t'abandonnent et le passage se dissout autour de toi. Ce fragment d'histoire reste incomplet, mais ce que tu en as arraché ne sera pas totalement perdu.",
       },
       elite: {
-        title: "L'elite gardait encore ce chapitre",
+        title: "L'élite gardait encore ce chapitre",
         text: "Tu as atteint un gardien plus dangereux que les créatures ordinaires, mais il a brisé ton expédition. Les élites exigent un deck préparé, de la défense et le bon moment pour dépenser ton encre.",
       },
       boss: {
-        title: "Le gardien refuse de ceder l'histoire",
-        text: "Le coeur du recit etait devant toi. Son gardien a referme le chapitre avant que tu puisses le liberer. Tu connais maintenant une partie de ses mecanismes ; la prochaine expedition pourra etre construite pour les contrer.",
+        title: "Le gardien refuse de céder l'histoire",
+        text: "Le coeur du récit était devant toi. Son gardien a refermé le chapitre avant que tu puisses le libérer. Tu connais maintenant une partie de ses mécanismes ; la prochaine expédition pourra être construite pour les contrer.",
       },
       returnPromise:
-        "Le Panlibrarium se souviendra de cette tentative. Retourne a la Bibliotheque, apprends, puis ouvre de nouveau le livre.",
+        "Le Panlibrarium se souviendra de cette tentative. Retourne à la Bibliothèque, apprends, puis ouvre de nouveau le livre.",
     },
-    abandonedTitle: "Expedition abandonnee",
-    abandonedSubtitle: "Vous avez quitte cette aventure.",
-    goldEarned: "Or gagne : {{gold}}",
+    abandonedTitle: "Expédition abandonnée",
+    abandonedSubtitle: "Vous avez quitté cette aventure.",
+    goldEarned: "Or gagné : {{gold}}",
     goldSimple: "Or : {{gold}}",
     deckSize: "Taille du deck : {{count}} cartes",
     relicCount: "Reliques : {{count}}",
     reachedRoom: "Atteint : Salle {{room}}/{{total}}",
-    unlockCount_one: "{{count}} debloquage",
-    unlockCount_other: "{{count}} debloquages",
-    resourcesGained: "Ressources gagnees pendant cette expedition",
+    unlockCount_one: "{{count}} déblocage",
+    unlockCount_other: "{{count}} déblocages",
+    resourcesGained: "Ressources gagnées pendant cette expédition",
     resourceModifierBonus:
-      "C'etait votre premiere victoire sur la difficulte {{level}}. Les ressources sont creditees a {{percent}}%.",
+      "C'était votre première victoire sur la difficulté {{level}}. Les ressources sont créditées à {{percent}}%.",
     resourceModifierReduced:
-      "La difficulte {{level}} a deja ete validee. Seuls {{percent}}% des ressources sont credites sur les expeditions repetees.",
-    cardsUnlocked: "Cartes debloquees pendant cette expedition",
-    relicsUnlocked: "Reliques debloquees pendant cette expedition",
-    newBestiaryEntryTitle: "Nouvelle entree du Bestiaire",
+      "La difficulté {{level}} a déjà été validée. Seuls {{percent}}% des ressources sont crédités sur les expéditions répétées.",
+    cardsUnlocked: "Cartes débloquées pendant cette expédition",
+    relicsUnlocked: "Reliques débloquées pendant cette expédition",
+    newBestiaryEntryTitle: "Nouvelle entrée du Bestiaire",
     newBestiaryEntrySingle: "{{name}} ajoute au Bestiaire",
     newBestiaryEntryMultiple:
-      "{{count}} nouvelles entrees ajoutees au Bestiaire",
+      "{{count}} nouvelles entrées ajoutées au Bestiaire",
     none: "Aucune",
-    backToLibrary: "Bibliotheque",
+    backToLibrary: "Bibliothèque",
   },
   layout: {
     audio: { music: "Musique", effects: "Effets sonores" },
     largeText: "Texte agrandi (cartes et indicateurs)",
     iosInstallTitle: "Installe l'app pour jouer sans les barres du navigateur",
-    iosInstallHint: "Partager → Sur l'ecran d'accueil",
+    iosInstallHint: "Partager → Sur l'écran d'accueil",
     iosInstallDismiss: "Plus tard",
+    iosFullscreen: {
+      title: "Plein écran sur iPhone",
+      reason:
+        "L’iPhone ne permet pas à un site de passer en plein écran. Le jeu le peut depuis l’écran d’accueil :",
+      share: "Touche Partager (parfois dans le menu « … »).",
+      add: "Choisis « Sur l’écran d’accueil ».",
+      open: "Lance Panlibrarium depuis sa nouvelle icône.",
+      signIn:
+        "Il faudra peut-être te reconnecter la première fois. Ta progression reste sur ton compte.",
+    },
     rotate: "TOURNE",
     rotateDevice: "Tourne ton appareil",
-    rotateHint: "Panlibrarium necessite le mode paysage",
-    floor: "Etage {{floor}}",
+    rotateHint: "Panlibrarium nécessite le mode paysage",
+    floor: "Étage {{floor}}",
     room: "Salle",
     time: "Temps {{value}}",
     hp: "PV",
     gold: "Or",
     viewDeck: "Voir le deck",
     deck: "Deck",
-    fullscreen: "Plein ecran",
-    exitFullscreen: "Quitter le plein ecran",
+    fullscreen: "Plein écran",
+    exitFullscreen: "Quitter le plein écran",
     showRelics: "Voir les reliques",
     relics: "Reliques",
     menu: "Menu",
@@ -1715,81 +1725,81 @@ export const fr = {
     unmute: "Remettre le son",
     vibrationOn: "Vibration : ON",
     vibrationOff: "Vibration : OFF",
-    abandonConfirm: "Terminer cette expedition maintenant ?",
-    abandonRun: "Terminer l'expedition",
+    abandonConfirm: "Terminer cette expédition maintenant ?",
+    abandonRun: "Terminer l'expédition",
     yourRelics: "Vos reliques",
     noRelicsYet: "Aucune relique pour le moment.",
   },
   biomeSelect: {
-    floorCleared: "Etage {{floor}} termine",
+    floorCleared: "Étage {{floor}} terminé",
     title: "Choisis ton destin",
-    subtitle: "Selectionne le royaume a explorer ensuite",
+    subtitle: "Sélectionne le royaume à explorer ensuite",
     enemies: "Ennemis",
     enterRealm: "Entrer dans ce royaume",
-    floorProgress: "Etage {{floor}} sur {{total}}",
+    floorProgress: "Étage {{floor}} sur {{total}}",
     biomes: {
       LIBRARY: {
-        name: "La Bibliotheque Interdite",
+        name: "La Bibliothèque Interdite",
         description:
-          "Des tomes antiques et des creatures d'encre hantent des rayonnages sans fin.",
+          "Des tomes antiques et des créatures d'encre hantent des rayonnages sans fin.",
         enemyPreview:
-          "Gelatines d'encre, Spectres des tomes, Gardien des chapitres",
-        flavor: "Les pages murmurent un savoir defendu...",
+          "Gélatines d'encre, Spectres des tomes, Gardien des chapitres",
+        flavor: "Les pages murmurent un savoir défendu...",
       },
       VIKING: {
-        name: "Le Nord gele",
+        name: "Le Nord gèle",
         description:
-          "Des guerriers nordiques et des betes mythiques parcourent des halls pris par la glace.",
+          "Des guerriers nordiques et des bêtes mythiques parcourent des halls pris par la glace.",
         enemyPreview: "Draugr, Vierges au bouclier, Fenrir",
         flavor: "Le Valhalla attend ceux qui en sont dignes.",
       },
       GREEK: {
-        name: "Le Pantheon labyrinthique",
+        name: "Le Panthéon labyrinthique",
         description:
-          "Des monstres olympiens gardent les tresors du monde antique.",
-        enemyPreview: "Harpies, Cyclopes, Meduse",
+          "Des monstres olympiens gardent les trésors du monde antique.",
+        enemyPreview: "Harpies, Cyclopes, Méduse",
         flavor: "Les dieux jouent avec la vie des mortels.",
       },
       EGYPTIAN: {
-        name: "Les Sables eternels",
+        name: "Les Sables éternels",
         description:
-          "Des gardiens immortels protegent les secrets des pharaons.",
-        enemyPreview: "Nuées de scarabees, Gardes d'Anubis, Avatar de Ra",
+          "Des gardiens immortels protègent les secrets des pharaons.",
+        enemyPreview: "Nuées de scarabées, Gardes d'Anubis, Avatar de Ra",
         flavor: "La mort n'est qu'un commencement.",
       },
       LOVECRAFTIAN: {
-        name: "Le Vide exterieur",
-        description: "Des horreurs eldritch venues d'au-dela de la realite.",
-        enemyPreview: "Profonds, Cultistes du vide, Eclat de Nyarlathotep",
-        flavor: "Les etoiles s'alignent selon des motifs indicibles.",
+        name: "Le Vide extérieur",
+        description: "Des horreurs eldritch venues d'au-delà de la réalité.",
+        enemyPreview: "Profonds, Cultistes du vide, Éclat de Nyarlathotep",
+        flavor: "Les étoiles s'alignent selon des motifs indicibles.",
       },
       AZTEC: {
         name: "Le Temple d'obsidienne",
         description:
-          "Des guerriers jaguar et des serpents a plumes reclament leur tribut.",
-        enemyPreview: "Jaguar solaire, Pretre de sang, Echo de Tezcatlipoca",
-        flavor: "Le cinquieme soleil doit etre nourri.",
+          "Des guerriers jaguar et des serpents à plumes réclament leur tribut.",
+        enemyPreview: "Jaguar solaire, Prêtre de sang, Écho de Tezcatlipoca",
+        flavor: "Le cinquième soleil doit être nourri.",
       },
       CELTIC: {
         name: "L'Autre-Monde voile de brume",
         description:
-          "Des creatures feeriques et des esprits druidiques vivent au-dela du voile.",
-        enemyPreview: "Banshee, Druide epineux, Ombre de Dagda",
-        flavor: "Les anciennes voies ont la memoire longue.",
+          "Des créatures féeriques et des esprits druidiques vivent au-delà du voile.",
+        enemyPreview: "Banshee, Druide épineux, Ombre de Dagda",
+        flavor: "Les anciennes voies ont la mémoire longue.",
       },
       RUSSIAN: {
-        name: "La Foret d'hiver",
+        name: "La Forêt d'hiver",
         description:
-          "Des esprits slaves et des demons sylvestres rodent dans une nuit eternelle.",
-        enemyPreview: "Sorciere de givre, Lechi, Kochei l'Immortel",
+          "Des esprits slaves et des démons sylvestres rodent dans une nuit éternelle.",
+        enemyPreview: "Sorcière de givre, Lechi, Koschei l'Immortel",
         flavor: "La maison de Baba Yaga tourne sur ses pattes de poulet.",
       },
       AFRICAN: {
         name: "La Savane des esprits",
         description:
-          "Des orishas et des betes ancestrales parcourent les plaines sacrees.",
-        enemyPreview: "Meute d'hyenes, Chasseur masque, Anansi le Tisseur",
-        flavor: "Les ancetres veillent sur ceux qui se souviennent.",
+          "Des orishas et des bêtes ancestrales parcourent les plaines sacrées.",
+        enemyPreview: "Meute d'hyènes, Chasseur masqué, Anansi le Tisseur",
+        flavor: "Les ancêtres veillent sur ceux qui se souviennent.",
       },
     },
   },
@@ -1844,7 +1854,7 @@ export const fr = {
       // Scribe
       CALLIGRAPHIE: {
         label: "Calligraphie",
-        desc: "Ameliore une carte aleatoire en main (ce combat)",
+        desc: "Améliore une carte aléatoire en main (ce combat)",
       },
       ENCRE_NOIRE: {
         label: "Encre Noire",
@@ -1852,20 +1862,20 @@ export const fr = {
       },
       SEAL: {
         label: "Sceau",
-        desc: "Gagne 6 Blocage, plus 2 par carte amelioree en main (maximum +6)",
+        desc: "Gagne 6 Armure, plus 2 par carte améliorée en main (maximum +6)",
       },
       // Bibliothecaire
       VISION: {
         label: "Vision",
-        desc: "Revele et inverse les 3 prochaines cartes, puis pioche 2 cartes",
+        desc: "Révèle et inverse les 3 prochaines cartes, puis pioche 2 cartes",
       },
       INDEX: {
         label: "Index",
-        desc: "Recupere une carte de la defausse",
+        desc: "Récupère une carte de la défausse",
       },
       SILENCE: {
         label: "Chhhut",
-        desc: "Un ennemi passe son prochain tour. Les elites et boss resistent 1 tour ensuite",
+        desc: "Un ennemi passe son prochain tour. Les élites et boss résistent 1 tour ensuite",
       },
       // Griot
       VENIN: {
@@ -1883,7 +1893,7 @@ export const fr = {
       // Fou
       DOUBLE_MISE: {
         label: "Double Mise",
-        desc: "La prochaine carte jouee inflige x2 degats. Dette : -1 Energie au prochain tour",
+        desc: "La prochaine carte jouée inflige x2 dégâts. Dette : -1 Énergie au prochain tour",
       },
       PACTE_SANG: {
         label: "Pacte de Sang",
@@ -1891,12 +1901,12 @@ export const fr = {
       },
       FRENETIQUE: {
         label: "Frénétique",
-        desc: "Pioche 3 cartes puis en defausse 1 au hasard. Rend 1 Encre si elle etait amelioree",
+        desc: "Pioche 3 cartes puis en défausse 1 au hasard. Rend 1 Encre si elle était améliorée",
       },
       // Legacy
       REWRITE: {
-        label: "Reecriture",
-        desc: "Recupere une carte de la defausse",
+        label: "Réécriture",
+        desc: "Récupère une carte de la défausse",
       },
       LOST_CHAPTER: {
         label: "Chapitre perdu",
@@ -1908,7 +1918,7 @@ export const fr = {
     scribe: {
       name: "Le Scribe",
       description:
-        "Améliore ses cartes. Sa première carte encrée de chaque combat rend les ennemis Faibles ce tour et donne 8 Blocage par ennemi vivant au-delà du deuxième.",
+        "Améliore ses cartes. Sa première carte encrée de chaque combat rend les ennemis Faibles ce tour et donne 8 Armure par ennemi vivant au-delà du deuxième.",
     },
     bibliothecaire: {
       name: "La Bibliothécaire",
@@ -1947,6 +1957,11 @@ export const fr = {
     enemyOverview: "Tous les ennemis et leurs menaces",
     mobileEnemies: "Ennemis · intentions",
     mobileBrowseEnemies: "faire défiler",
+    mobileOffscreenEnemies: "{{count}} hors écran",
+    mobileIncoming: "Prévu : −{{hp}} PV",
+    mobileIncomingUnknown: "Prévu : ?",
+    incomingHiddenHint:
+      "Un ennemi cache son intention : elle n’est pas comptée dans ce total.",
     noCardsInHand: "Aucune carte en main",
     enemy: "Ennemi",
     summonOne: "{{summoner}} invoque {{target}} !",
@@ -1955,19 +1970,19 @@ export const fr = {
     enemyTurn: "Tour ennemi",
     turn: "Tour",
     drawPile: "Pioche",
-    drawPileRevealed: "Pioche · {{count}} prochaines revelees",
-    discardPile: "Defausse",
-    exhaustPile: "Epuisement",
+    drawPileRevealed: "Pioche · {{count}} prochaines révélées",
+    discardPile: "Défausse",
+    exhaustPile: "Épuisement",
     debugTitle: "Debug apparition ennemi",
-    debugPlanned: "Prevu",
-    debugThematic: "Unite thematique presente",
+    debugPlanned: "Prévu",
+    debugThematic: "Unité thématique présente",
     drawDebugTitle: "Debug pioche",
     drawDebugSummary:
       "Main {{hand}}/{{max}} - Pioche/tour {{draw}} - Overflow en attente {{overflow}}",
-    drawDebugNoEvents: "Aucun evenement de pioche.",
+    drawDebugNoEvents: "Aucun événement de pioche.",
     yes: "OUI",
     no: "NON",
-    chooseAllyFor: "Choisissez un allie pour ",
+    chooseAllyFor: "Choisissez un allié pour ",
     chooseTargetFor: "Choisissez une cible pour ",
     tapSelfOrAlly:
       "Retapez la carte ou cliquez votre héros pour la jouer, ou cliquez un allié pour le cibler",
@@ -1980,38 +1995,38 @@ export const fr = {
     hp: "PV",
     spd: "VIT",
     block: "Armure",
-    noAbility: "Aucune capacite",
+    noAbility: "Aucune capacité",
     activeEffects: "Effets actifs",
     deadInCombat: "Mort au combat",
     next: "Suivant",
-    devChooseEnemy: "DEV : choisissez un ennemi a tuer",
+    devChooseEnemy: "DEV : choisissez un ennemi à tuer",
     player: "Joueur",
     endTurn: "Fin du tour",
     cancelKill: "[DEV] Annuler",
     devKill: "[DEV] Tuer",
     draw: "Pioche",
-    discard: "Defausse",
-    exhaust: "Epuisement",
+    discard: "Défausse",
+    exhaust: "Épuisement",
     cardsCount_one: "{{count}} carte",
     cardsCount_other: "{{count}} cartes",
-    drawOrderMasked: "(ordre de pioche masque)",
-    selectRewrite: "Selectionnez une carte a recuperer avec Reecriture",
+    drawOrderMasked: "(ordre de pioche masquée)",
+    selectRewrite: "Sélectionnez une carte à récupérer avec Réécriture",
     noCardsInPile: "Aucune carte dans cette pile.",
-    handOverflowTitle: "Main surchargee",
+    handOverflowTitle: "Main surchargée",
     handOverflowSubtitle:
-      "Vous avez depasse la limite de main. Choisissez {{count}} carte(s) a epuiser.",
+      "Vous avez dépassé la limite de main. Choisissez {{count}} carte(s) à épuiser.",
     handOverflowHint:
-      "Les depassements de pioche causes par les ennemis sont epuises automatiquement.",
+      "Les dépassements de pioche causés par les ennemis sont épuisés automatiquement.",
     section: "Combat",
-    energy: "Energie",
+    energy: "Énergie",
     ink: "Encre",
     inventory: "Inventaire",
     inventoryEmpty: "Inventaire vide",
     energyShort: "EN",
     you: "Vous",
     allEnemies: "Tous les ennemis",
-    allAllies: "Tous les allies",
-    ally: "Allie",
+    allAllies: "Tous les alliés",
+    ally: "Allié",
     firstCombatTutorial: {
       kicker: "Premier combat",
       actionRequired: "À toi de jouer",
@@ -2392,13 +2407,13 @@ export const fr = {
       mortalCompact: "Mortel",
       hiddenDeathLabel: "la mort cachée",
       stageDetail:
-        "Kochtcheï ne peut pas tomber sous 1 PV tant que {{vessel}} existe ({{broken}}/3 réceptacles brisés). Détruisez-le pour faire apparaître le suivant : coffre, puis œuf, puis aiguille.",
+        "Koschei ne peut pas tomber sous 1 PV tant que {{vessel}} existe ({{broken}}/3 réceptacles brisés). Détruisez-le pour faire apparaître le suivant : coffre, puis œuf, puis aiguille.",
       stagePhaseTwoDetail:
-        "Kochtcheï ne peut pas tomber sous 1 PV tant que {{vessel}} existe ({{broken}}/3 réceptacles brisés). En phase 2, le prochain réceptacle brisé (hors aiguille) se reforme une fois.",
+        "Koschei ne peut pas tomber sous 1 PV tant que {{vessel}} existe ({{broken}}/3 réceptacles brisés). En phase 2, le prochain réceptacle brisé (hors aiguille) se reforme une fois.",
       resealDetail:
-        "Kochtcheï reforme {{vessel}} lors de sa prochaine action : il faudra le briser à nouveau.",
+        "Koschei reforme {{vessel}} lors de sa prochaine action : il faudra le briser à nouveau.",
       mortalLabel: "Mortel",
-      mortalDetail: "L'aiguille est brisée : Kochtcheï peut enfin être achevé.",
+      mortalDetail: "L'aiguille est brisée : Koschei peut enfin être achevé.",
     },
     chapterGuardian: {
       martialLabel: "Lien martial",
@@ -2441,16 +2456,16 @@ export const fr = {
     strength: "Force",
     focus: "Concentration",
     blockTooltip:
-      "Absorbe les degats entrants ce tour. Reinitialise au debut de votre tour.",
-    strengthTooltip: "Augmente tous les degats infliges de {{value}}.",
-    focusTooltip: "Augmente l'armure gagnee de {{value}}.",
+      "Absorbe les dégâts entrants ce tour. Réinitialise au début de votre tour.",
+    strengthTooltip: "Augmente tous les dégâts infligés de {{value}}.",
+    focusTooltip: "Augmente l'armure gagnée de {{value}}.",
     attackBonusBadge: "ATQ +{{value}}",
     attackBonusTooltip:
-      "Vos cartes Attaque infligent {{value}} degat(s) supplementaire(s).",
-    extraCardCost: "Cartes +{{value}} cout",
+      "Vos cartes Attaque infligent {{value}} dégât(s) supplémentaire(s).",
+    extraCardCost: "Cartes +{{value}} coût",
     drawPenalty: "Pioche -{{value}}",
-    nextDrawDiscard: "Prochaine pioche en defausse",
-    inkPowerLocked: "Pouvoir d'encre bloque",
+    nextDrawDiscard: "Prochaine pioche en défausse",
+    inkPowerLocked: "Pouvoir d'encre bloqué",
   },
   cardPicker: {
     cancel: "Annuler",
@@ -2460,22 +2475,22 @@ export const fr = {
     label: "Antichambre",
     title: "L'Antichambre",
     flavorText:
-      "Les torches vacillent sans raison. La salle suivante pese deja sur l'air — dense, patiente, immobile.",
+      "Les torches vacillent sans raison. La salle suivante pèse déjà sur l'air — dense, patiente, immobile.",
     subtitle: "Une seule voie. Choisis-la avec soin.",
     hp: "PV : {{current}}/{{max}}",
     healTitle: "Vasque de restauration",
     healDesc:
-      "L'eau qui coule sur ces pierres porte l'odeur de l'encre. Quelque chose d'ecrit dans ces murs peut encore vous refermer.",
+      "L'eau qui coule sur ces pierres porte l'odeur de l'encre. Quelque chose d'écrit dans ces murs peut encore vous refermer.",
     upgradeTitle: "Table du copiste",
     upgradeDesc:
-      "Un etabli charge d'outils d'enlumineur. Parfaire une carte avant l'epreuve finale.",
-    upgradeHint: "Survole une carte pour voir l'amelioration",
+      "Un établi chargé d'outils d'enlumineur. Parfaire une carte avant l'épreuve finale.",
+    upgradeHint: "Survole une carte pour voir l'amélioration",
     upgradeAction: "Parfaire",
-    huntTitle: "Le defi du gardien",
+    huntTitle: "Le défi du gardien",
     huntDesc:
-      "Un adversaire veille a l'entree. Le vaincre libere un fragment de relique perdue.",
+      "Un adversaire veille à l'entrée. Le vaincre libère un fragment de relique perdue.",
     healSignal: "Jusqu'a +{{amount}} PV",
-    upgradeSignal: "Ameliorer 1 carte",
+    upgradeSignal: "Améliorer 1 carte",
     huntSignal: "Affronter le gardien",
   },
   special: {
@@ -2493,18 +2508,18 @@ export const fr = {
     choiceUnavailable: "Conditions non réunies ou aucune récompense disponible",
     healTitle: "Source de soin",
     healDesc:
-      "Entre deux rangees de grimoires, une vasque de pierre affleure le sol. L'eau qui s'en ecoule porte l'odeur de l'encre et du vieux parchemin. On dit que les mots des livres detruits s'y sont dissous — et qu'en boire, c'est laisser quelque chose d'ecrit vous recoudre de l'interieur.",
+      "Entre deux rangées de grimoires, une vasque de pierre affleure le sol. L'eau qui s'en écoule porte l'odeur de l'encre et du vieux parchemin. On dit que les mots des livres détruits s'y sont dissous — et qu'en boire, c'est laisser quelque chose d'écrit vous recoudre de l'intérieur.",
     currentHp: "Actuel : {{current}}/{{max}}",
     healAction: "Soigner",
     healChoiceHint:
       "Choisissez entre vous soigner gratuitement ou purifier une carte contre un lourd sacrifice de PV.",
     healPurgeAction: "Purifier une carte",
-    upgradeTitle: "Enclume enchantee",
-    upgradeHint: "Survole une carte pour voir l'amelioration",
-    upgradeHintTouch: "Appuie sur une carte pour voir l'amelioration",
-    upgradeAction: "Ameliorer",
-    eventLabel: "Evenement",
-    relicLabel: "Relique revelee",
+    upgradeTitle: "Enclume enchantée",
+    upgradeHint: "Survole une carte pour voir l'amélioration",
+    upgradeHintTouch: "Appuie sur une carte pour voir l'amélioration",
+    upgradeAction: "Améliorer",
+    eventLabel: "Événement",
+    relicLabel: "Relique révélée",
     eventStats: "PV : {{current}}/{{max}} - Or : {{gold}}",
     choiceSignals: {
       goldCost: "-{{amount}} or",
@@ -2515,17 +2530,17 @@ export const fr = {
       chooseCard: "Choisir une carte",
       chooseRelic: "Choisir une relique",
       relic: "Gagner une relique",
-      curse: "Recevoir une malediction",
+      curse: "Recevoir une malédiction",
       risk: "Risque",
     },
-    purgePickerTitle: "Choisissez une carte a retirer",
+    purgePickerTitle: "Choisissez une carte à retirer",
     purgePickerSubtitle:
-      "Cette carte sera definitivement supprimee de votre deck.",
+      "Cette carte sera définitivement supprimée de votre deck.",
     eventContinue: "Continuer",
-    eventPurgeAction: "Choisir une carte a retirer",
+    eventPurgeAction: "Choisir une carte à retirer",
     eventRewardPickerTitle: "Choisissez 1 carte",
     eventRewardPickerSubtitle:
-      "Le scriptorium vous propose des cartes alignees avec l'archetype choisi.",
+      "Le scriptorium vous propose des cartes alignées avec l'archétype choisi.",
     relicPickerTitle: "Choisissez une relique",
     relicPickerSubtitle:
       "Toutes les reliques disponibles vous sont accessibles.",
@@ -2535,22 +2550,22 @@ export const fr = {
     kicker: "Avant-partie",
     title: "Marchand des origines",
     subtitle:
-      "Echange tes ressources de la Bibliotheque contre des bonus pour l'expedition.",
+      "Échange tes ressources de la Bibliothèque contre des bonus pour l'expédition.",
     noResources: "Aucune ressource disponible",
-    cost: "Cout",
-    bought: "Achete",
-    trade: "Echanger",
+    cost: "Coût",
+    bought: "Achète",
+    trade: "Échanger",
     insufficient: "Ressources insuffisantes",
-    bonusGoldName: "Bourse d'eclaireur",
-    bonusGoldDescription: "+{{amount}} or pour cette expedition",
-    bonusMaxHpName: "Benediction de cuir",
-    bonusMaxHpDescription: "+{{amount}} PV max pour cette expedition",
+    bonusGoldName: "Bourse d'éclaireur",
+    bonusGoldDescription: "+{{amount}} or pour cette expédition",
+    bonusMaxHpName: "Bénédiction de cuir",
+    bonusMaxHpDescription: "+{{amount}} PV max pour cette expédition",
     continue: "Continuer l'aventure",
     offerType: {
       CARD: "Carte",
       RELIC: "Relique",
       USABLE_ITEM: "Consommable",
-      ALLY: "Allie",
+      ALLY: "Allié",
       BONUS_GOLD: "Bonus or",
       BONUS_MAX_HP: "Bonus PV max",
       default: "Offre",
@@ -2558,20 +2573,20 @@ export const fr = {
   },
   // Alias de compatibilite pour une ancienne faute de frappe de cle i18n.
   startMarchant: {
-    bonusGoldName: "Bourse d'eclaireur",
-    bonusGoldDescription: "+{{amount}} or pour cette expedition",
-    bonusMaxHpName: "Benediction de cuir",
-    bonusMaxHpDescription: "+{{amount}} PV max pour cette expedition",
+    bonusGoldName: "Bourse d'éclaireur",
+    bonusGoldDescription: "+{{amount}} or pour cette expédition",
+    bonusMaxHpName: "Bénédiction de cuir",
+    bonusMaxHpDescription: "+{{amount}} PV max pour cette expédition",
   },
   shop: {
-    kicker: "Echoppe itinerante",
+    kicker: "Échoppe itinérante",
     title: "Marchand",
     stall: "Objets sur le comptoir",
-    hint: "Choisissez avec soin : l'or depense ne reviendra pas.",
+    hint: "Choisissez avec soin : l'or dépensé ne reviendra pas.",
     merchantLines: {
       welcome:
-        "Approchez. Chaque objet a deja appartenu a une histoire qui n'est jamais revenue.",
-      purchase: "Un choix interessant. Voyons s'il vous gardera en vie.",
+        "Approchez. Chaque objet a déjà appartenu à une histoire qui n'est jamais revenue.",
+      purchase: "Un choix intéressant. Voyons s'il vous gardera en vie.",
       reroll:
         "Rien ne se perd ici. Je change seulement ce que vous pouvez voir.",
       leave:
@@ -2588,10 +2603,10 @@ export const fr = {
     itemDescription: {
       heal: "Restaure {{amount}} PV",
       maxHp: "+{{amount}} PV max",
-      purge: "Retire 1 carte de votre deck definitivement.",
+      purge: "Retire 1 carte de votre deck définitivement.",
       bloodPurge: "Retire 1 carte de votre deck en sacrifiant {{amount}} PV.",
     },
-    energyCost: "{{cost}} energie",
+    energyCost: "{{cost}} énergie",
     sold: "VENDU",
     soldOut: "RUPTURE",
     inventoryFull: "Inventaire plein",
@@ -2611,44 +2626,44 @@ export const fr = {
     purgesLeft: "Purges restantes : {{count}}",
     reroll: "Relancer la boutique ({{price}} or)",
     autoRestock:
-      "Besace du negociant : reapprovisionnement auto, {{count}} charge restante.",
+      "Besace du négociant : réapprovisionnement auto, {{count}} charge restante.",
     leave: "Quitter la boutique",
-    purgePickerTitle: "Purge - choisissez une carte a retirer",
+    purgePickerTitle: "Purge - choisissez une carte à retirer",
     purgePickerSubtitle:
-      "Cette carte sera definitivement supprimee de votre deck.",
+      "Cette carte sera définitivement supprimée de votre deck.",
   },
   rules: {
     quickGuide: "Guide rapide",
     back: "Retour",
     close: "Fermer",
     gameTitle: "Panlibrarium",
-    pageTitle: "Regles du jeu",
+    pageTitle: "Règles du jeu",
     sections: {
       overview: {
-        title: "Apercu",
+        title: "Aperçu",
         emoji: "📚",
-        text: "Panlibrarium est un roguelike deck-builder: vous progressez salle apres salle, vous renforcez votre deck, puis vous affrontez un boss de biome. Chaque decision compte: cartes choisies, reliques, gestion de vos ressources et ordre des combats. Le but est de survivre aux 3 etages et vaincre les boss.",
+        text: "Panlibrarium est un roguelike deck-builder: vous progressez salle après salle, vous renforcez votre deck, puis vous affrontez un boss de biome. Chaque décision compte: cartes choisies, reliques, gestion de vos ressources et ordre des combats. Le but est de survivre aux 3 étages et vaincre les boss.",
       },
       runStructure: {
         title: "Structure d'une partie",
         emoji: "🧭",
         bullets: [
-          "Une expedition se compose de 3 etages.",
-          "Chaque etage contient 16 salles, avec progression de gauche a droite.",
-          "La difficulte monte progressivement jusqu'au combat de boss.",
-          "Apres un boss, vous passez au biome suivant avec de nouveaux ennemis et themes.",
+          "Une expédition se compose de 3 étages.",
+          "Chaque étage contient 16 salles, avec progression de gauche à droite.",
+          "La difficulté monte progressivement jusqu'au combat de boss.",
+          "Après un boss, vous passez au biome suivant avec de nouveaux ennemis et thèmes.",
         ],
       },
       combat: {
         title: "Le combat",
         emoji: "⚔️",
         intro:
-          "Le combat repose sur l'energie, la main, la pioche et la defausse. Vous jouez vos cartes pendant votre tour, puis les ennemis agissent.",
-        turnTitle: "Deroule d'un tour",
+          "Le combat repose sur l'énergie, la main, la pioche et la défausse. Vous jouez vos cartes pendant votre tour, puis les ennemis agissent.",
+        turnTitle: "Déroulé d'un tour",
         steps: [
-          "Debut de tour: energie restauree (3), effets des reliques appliques.",
-          "Tour joueur: jouer des cartes depuis la main (cout en energie).",
-          "Fin de tour: la main est defaussee, puis phase ennemie.",
+          "Début de tour: énergie restaurée (3), effets des reliques appliqués.",
+          "Tour joueur: jouer des cartes depuis la main (coût en énergie).",
+          "Fin de tour: la main est défaussée, puis phase ennemie.",
           "Phase ennemie: attaques par ordre de vitesse.",
         ],
       },
@@ -2656,44 +2671,44 @@ export const fr = {
         title: "Types de cartes",
         emoji: "🃏",
         attack: "Attaque",
-        attackDesc: "inflige des degats.",
-        skill: "Competence",
-        skillDesc: "defense, pioche, gain de ressources, utilitaires.",
+        attackDesc: "inflige des dégâts.",
+        skill: "Compétence",
+        skillDesc: "défense, pioche, gain de ressources, utilitaires.",
         power: "Pouvoir",
-        powerDesc: "effets persistants, souvent tres puissants.",
-        upgradesPrefix: "Les cartes peuvent etre",
-        upgradesKey: "ameliorees",
-        upgradesSuffix: "pour augmenter leurs effets ou reduire leur cout.",
+        powerDesc: "effets persistants, souvent très puissants.",
+        upgradesPrefix: "Les cartes peuvent être",
+        upgradesKey: "améliorées",
+        upgradesSuffix: "pour augmenter leurs effets ou réduire leur coût.",
       },
       ink: {
         title: "L'encre",
         emoji: "🖋️",
         bullets: [
-          "L'encre est la ressource secondaire du combat (max 5 par defaut).",
-          "Ce maximum peut etre augmente via certaines reliques.",
-          "Marquer une carte avec de l'encre (cout variable) amplifie son effet.",
+          "L'encre est la ressource secondaire du combat (max 5 par défaut).",
+          "Ce maximum peut être augmenté via certaines reliques.",
+          "Marquer une carte avec de l'encre (coût variable) amplifie son effet.",
           "Vous pouvez utiliser 1 pouvoir d'encre par tour.",
         ],
         tableHeaders: {
           power: "Pouvoir",
-          cost: "Cout",
+          cost: "Coût",
           effect: "Effet",
         },
         rows: [
           {
-            power: "Reecriture",
+            power: "Réécriture",
             cost: "3 encre",
-            effect: "Reprendre une carte de la defausse en main.",
+            effect: "Reprendre une carte de la défausse en main.",
           },
           {
             power: "Chapitre Perdu",
             cost: "2 encre",
-            effect: "Piocher 2 cartes supplementaires.",
+            effect: "Piocher 2 cartes supplémentaires.",
           },
           {
             power: "Sceau",
             cost: "2 encre",
-            effect: "Gagner 8 armure immediatement.",
+            effect: "Gagner 8 armure immédiatement.",
           },
         ],
       },
@@ -2703,17 +2718,17 @@ export const fr = {
         tableHeaders: {
           room: "Salle",
           content: "Contenu",
-          reward: "Recompense",
+          reward: "Récompense",
         },
         rows: [
           {
             room: "Combats",
-            content: "1 a 4 ennemis",
-            reward: "Or + 3 cartes a choisir",
+            content: "1 à 4 ennemis",
+            reward: "Or + 3 cartes à choisir",
           },
           {
-            room: "Elite",
-            content: "1 ennemi elite (des salle 3)",
+            room: "Élite",
+            content: "1 ennemi élite (des salle 3)",
             reward: "Or bonus + relique",
           },
           {
@@ -2722,19 +2737,19 @@ export const fr = {
             reward: "-",
           },
           {
-            room: "Speciale",
-            content: "Soin 30% PV, amelioration carte, ou evenement",
+            room: "Spéciale",
+            content: "Soin 30% PV, amélioration carte, ou événement",
             reward: "-",
           },
           {
             room: "Antichambre",
-            content: "Combat elite",
-            reward: "Acces au boss",
+            content: "Combat élite",
+            reward: "Accès au boss",
           },
           {
             room: "Boss",
             content: "Boss du biome",
-            reward: "3 reliques a choisir",
+            reward: "3 reliques à choisir",
           },
         ],
       },
@@ -2748,34 +2763,34 @@ export const fr = {
         rows: [
           {
             effect: "Force",
-            impact: "Augmente les degats infliges.",
+            impact: "Augmente les dégâts infligés.",
           },
           {
             effect: "Concentration",
             impact: "Renforce certains effets utilitaires et de cartes.",
           },
           {
-            effect: "Vulnerable",
-            impact: "Vous subissez plus de degats.",
+            effect: "Vulnérable",
+            impact: "Vous subissez plus de dégâts.",
           },
           {
             effect: "Faible",
-            impact: "Vos attaques infligent moins de degats.",
+            impact: "Vos attaques infligent moins de dégâts.",
           },
           {
             effect: "Poison",
-            impact: "Degats progressifs a chaque tour.",
+            impact: "Dégâts progressifs à chaque tour.",
           },
         ],
       },
       tips: {
-        title: "Conseils de depart",
+        title: "Conseils de départ",
         emoji: "💡",
         bullets: [
-          "Gardez un deck compact au debut: moins de cartes, plus de coherence.",
-          "Priorisez les cartes de defense avant le premier boss.",
-          "Depensez l'encre quand l'impact est decisif, pas automatiquement.",
-          "Le marchand est ideal pour purger les cartes faibles et stabiliser votre plan.",
+          "Gardez un deck compact au début: moins de cartes, plus de cohérence.",
+          "Priorisez les cartes de défense avant le premier boss.",
+          "Dépensez l'encre quand l'impact est décisif, pas automatiquement.",
+          "Le marchand est idéal pour purger les cartes faibles et stabiliser votre plan.",
         ],
       },
     },
@@ -2784,406 +2799,406 @@ export const fr = {
     scriptorium_catalog: {
       title: "Le Catalogue du Scriptorium",
       flavorText:
-        "Un pupitre rotatif presente trois index relies par des fils d'encre. Chacun ouvre un rayon different du Scriptorium, comme si les cartes y attendaient deja votre decision.",
+        "Un pupitre rotatif présente trois index reliés par des fils d'encre. Chacun ouvre un rayon différent du Scriptorium, comme si les cartes y attendaient déjà votre décision.",
       description:
-        "Choisissez une discipline. Le Scriptorium vous proposera ensuite trois cartes coherentes avec cet axe.",
+        "Choisissez une discipline. Le Scriptorium vous proposera ensuite trois cartes cohérentes avec cet axe.",
       choices: [
         {
-          label: "Ouvrir les traites defensifs",
-          description: "Recevez 3 cartes axees defense.",
+          label: "Ouvrir les traites défensifs",
+          description: "Recevez 3 cartes axées défense.",
           outcomeText:
-            "Les rayons coulissent avec un bruit de chaines bien huilees. Des pages de garde, des sceaux et des bastions de papier se presentent a vous.",
+            "Les rayons coulissent avec un bruit de chaînes bien huilées. Des pages de garde, des sceaux et des bastions de papier se présentent à vous.",
         },
         {
           label: "Consulter les manuscrits de restauration",
-          description: "Recevez 3 cartes axees soin.",
+          description: "Recevez 3 cartes axées soin.",
           outcomeText:
-            "Une odeur de baume, d'herbes seches et d'encre claire remonte des etageres. Les ouvrages qui guerissent ont ete sortis pour vous.",
+            "Une odeur de baume, d'herbes sèches et d'encre claire remonte des étagères. Les ouvrages qui guérissent ont été sortis pour vous.",
         },
         {
           label: "Suivre les marges d'encre vive",
-          description: "Recevez 3 cartes axees encre.",
+          description: "Recevez 3 cartes axées encre.",
           outcomeText:
-            "Les filaments noirs se mettent a briller. Les pages choisies pulsent deja d'une energie liquide, pretes a nourrir votre encre.",
+            "Les filaments noirs se mettent à briller. Les pages choisies pulsent déjà d'une énergie liquide, prêtes à nourrir votre encre.",
         },
       ],
     },
     scarlet_index: {
-      title: "L'Index Ecarlate",
+      title: "L'Index Écarlate",
       flavorText:
-        "Une table de consultation est couverte de fiches rouges. Certaines sont tachees de sang, d'autres noircies jusqu'au bord. Toutes semblent pointer vers des manieres plus brutales de raconter une histoire.",
+        "Une table de consultation est couverte de fiches rouges. Certaines sont tachées de sang, d'autres noircies jusqu'au bord. Toutes semblent pointer vers des manières plus brutales de raconter une histoire.",
       description:
-        "Choisissez une ligne de lecture agressive. L'index ecarlate vous ouvrira ensuite trois cartes adaptees.",
+        "Choisissez une ligne de lecture agressive. L'index écarlate vous ouvrira ensuite trois cartes adaptées.",
       choices: [
         {
           label: "Suivre les annotations sanglantes",
-          description: "Recevez 3 cartes axees saignement.",
+          description: "Recevez 3 cartes axées saignement.",
           outcomeText:
-            "Les fiches se superposent en une piste nette. La douleur devient une methode, et l'index vous remet des pages qui savent la prolonger.",
+            "Les fiches se superposent en une piste nette. La douleur devient une méthode, et l'index vous remet des pages qui savent la prolonger.",
         },
         {
-          label: "Explorer les pages consumees",
-          description: "Recevez 3 cartes axees epuisement.",
+          label: "Explorer les pages consumées",
+          description: "Recevez 3 cartes axées épuisement.",
           outcomeText:
-            "Les coins brules s'effritent sous vos doigts. Ce qui disparait vite laisse parfois la trace la plus utile, et le Scriptorium semble d'accord.",
+            "Les coins brûlés s'effritent sous vos doigts. Ce qui disparaît vite laisse parfois la trace la plus utile, et le Scriptorium semble d'accord.",
         },
         {
-          label: "Chercher les reserves d'encre ferreuse",
-          description: "Recevez 3 cartes axees encre.",
+          label: "Chercher les réserves d'encre ferreuse",
+          description: "Recevez 3 cartes axées encre.",
           outcomeText:
-            "L'encre y est plus lourde, presque metallique. Les cartes extraites de ce rayon promettent une puissance breve, mais dense.",
+            "L'encre y est plus lourde, presque métallique. Les cartes extraites de ce rayon promettent une puissance brève, mais dense.",
         },
       ],
     },
     war_ledger: {
       title: "Le Registre de Guerre",
       flavorText:
-        "Sous une cloche de verre repose un registre massif, rempli de campagnes annotees, de retraits ordonnes et de blessures converties en doctrine. En l'ouvrant, vous sentez trois strategies possibles tirer sur la reliure.",
+        "Sous une cloche de verre repose un registre massif, rempli de campagnes annotées, de retraits ordonnés et de blessures converties en doctrine. En l'ouvrant, vous sentez trois stratégies possibles tirer sur la reliure.",
       description:
         "Choisissez un plan de bataille. Le registre vous proposera ensuite trois cartes dans cette direction.",
       choices: [
         {
-          label: "Etudier les lignes de boucliers",
-          description: "Recevez 3 cartes axees defense.",
+          label: "Étudier les lignes de boucliers",
+          description: "Recevez 3 cartes axées défense.",
           outcomeText:
-            "Le registre s'ouvre sur des formations patientes et denses. Les cartes qui emergent parlent de tenue, de garde et de murs qui refusent de ceder.",
+            "Le registre s'ouvre sur des formations patientes et denses. Les cartes qui émergent parlent de tenue, de garde et de murs qui refusent de céder.",
         },
         {
           label: "Relire les campagnes d'attrition",
-          description: "Recevez 3 cartes axees saignement.",
+          description: "Recevez 3 cartes axées saignement.",
           outcomeText:
-            "Des cartes de blessures lentes, de pressions repetees et de coupures methodiques glissent hors des pages. Rien ici n'est rapide; tout y est fatal.",
+            "Des cartes de blessures lentes, de pressions répétées et de coupures méthodiques glissent hors des pages. Rien ici n'est rapide; tout y est fatal.",
         },
         {
           label: "Examiner les doctrines de sacrifice",
-          description: "Recevez 3 cartes axees epuisement.",
+          description: "Recevez 3 cartes axées épuisement.",
           outcomeText:
             "Certaines manoeuvres ne servent qu'une fois. Le registre les classe pourtant parmi les plus importantes, et vous en confie trois exemples.",
         },
       ],
     },
     mysterious_tome: {
-      title: "Le Tome Scelle",
+      title: "Le Tome Scellé",
       flavorText:
-        "Derriere une vitrine brisee, un tome aux pages noires vous observe. L'encre a l'interieur bouge d'elle-meme, cherchant un lecteur depuis des decennies.",
+        "Derrière une vitrine brisée, un tome aux pages noires vous observe. L'encre à l'intérieur bouge d'elle-même, cherchant un lecteur depuis des décennies.",
       description: "Osez-vous l'ouvrir ?",
       choices: [
         {
-          label: "Decacheter le tome",
+          label: "Décacheter le tome",
           description: "Perdez 10 PV, gagnez 50 or.",
           outcomeText:
-            "Vos doigts saignent sur les pages. Le tome boit, satisfait. Une pluie de pieces d'or glisse d'entre les feuilles, prix laisse par un autre lecteur, autrefois.",
+            "Vos doigts saignent sur les pages. Le tome boit, satisfait. Une pluie de pièces d'or glisse d'entre les feuilles, prix laissé par un autre lecteur, autrefois.",
         },
         {
           label: "Refermer la vitrine",
           description: "Rien ne se passe.",
           outcomeText:
-            "Le tome se ferme dans un claquement sec. A travers le verre, vous voyez les pages se retourner, cherchant une autre victime.",
+            "Le tome se ferme dans un claquement sec. À travers le verre, vous voyez les pages se retourner, cherchant une autre victime.",
         },
       ],
     },
     ink_fountain: {
       title: "La Fontaine d'Encre",
       flavorText:
-        "Au centre de la salle, une vasque de marbre noir deborde d'une encre lumineuse. Elle murmure dans une langue que vous n'avez jamais apprise — et pourtant, vous comprenez chaque mot.",
+        "Au centre de la salle, une vasque de marbre noir déborde d'une encre lumineuse. Elle murmure dans une langue que vous n'avez jamais apprise — et pourtant, vous comprenez chaque mot.",
       description: "Que faites-vous de cette encre ?",
       choices: [
         {
-          label: "Boire a la vasque",
+          label: "Boire à la vasque",
           description: "Gagnez 5 PV et 25 or.",
           outcomeText:
-            "L'encre est froide, etrangement douce. Elle rouvre vos blessures d'un cote et les referme de l'autre. Des mots anciens brillent un instant dans vos veines.",
+            "L'encre est froide, étrangement douce. Elle rouvre vos blessures d'un côté et les referme de l'autre. Des mots anciens brillent un instant dans vos veines.",
         },
         {
           label: "Remplir vos poches",
           description: "Gagnez 75 or.",
           outcomeText:
-            "L'encre solidifie au contact de l'air en pieces d'or parfaitement rondes. Un marche equitable pour la Bibliotheque — elle reprend toujours ce qu'elle donne.",
+            "L'encre solidifie au contact de l'air en pièces d'or parfaitement rondes. Un marche équitable pour la Bibliothèque — elle reprend toujours ce qu'elle donne.",
         },
       ],
     },
     wandering_scribe: {
       title: "Le Scribe Errant",
       flavorText:
-        "Un vieillard voute erre entre les rayons, sa plume grattant le vide. Il ne semble pas vous voir jusqu'au moment ou il se retourne brusquement. « Je peux te reecrire, dit-il. Contre paiement. »",
-      description: "Ses services ont un cout. Ses soins, aussi.",
+        "Un vieillard voûté erre entre les rayons, sa plume grattant le vide. Il ne semble pas vous voir jusqu'au moment où il se retourne brusquement. « Je peux te réécrire, dit-il. Contre paiement. »",
+      description: "Ses services ont un coût. Ses soins, aussi.",
       choices: [
         {
           label: "Payer ses services (30 or)",
           description: "Perdez 30 or, gagnez 8 PV max.",
           outcomeText:
-            "Il trace des runes dans votre paume. Elles brulent, puis disparaissent. Vous vous sentez plus solide — plus difficile a effacer.",
+            "Il trace des runes dans votre paume. Elles brûlent, puis disparaissent. Vous vous sentez plus solide — plus difficile à effacer.",
         },
         {
           label: "Accepter ses soins",
           description: "Gagnez 10 PV.",
           outcomeText:
-            "Il vous tamponne les blessures avec une encre etrange et repart sans un mot, sa plume reprenant son mouvement perpetuel.",
+            "Il vous tamponne les blessures avec une encre étrange et repart sans un mot, sa plume reprenant son mouvement perpétuel.",
         },
       ],
     },
     ancient_sarcophagus: {
       title: "Le Sarcophage des Mots",
       flavorText:
-        "Le sarcophage est debout, ses inscriptions luisant d'une lumiere d'outre-monde. Le couvercle tremble legerement, comme si quelque chose a l'interieur cherchait a sortir — ou a vous faire entrer.",
+        "Le sarcophage est debout, ses inscriptions luisant d'une lumière d'outre-monde. Le couvercle tremble légèrement, comme si quelque chose à l'intérieur cherchait à sortir — ou à vous faire entrer.",
       description:
-        "L'essence a l'interieur peut vous fortifier... a quel prix ?",
+        "L'essence à l'intérieur peut vous fortifier... à quel prix ?",
       choices: [
         {
           label: "Absorber l'essence",
           description: "Gagnez 8 PV max.",
           outcomeText:
-            "L'energie ancienne vous enveloppe. Quelque chose de vieux s'installe en vous — bienveillant, pour l'instant.",
+            "L'énergie ancienne vous enveloppe. Quelque chose de vieux s'installe en vous — bienveillant, pour l'instant.",
         },
         {
           label: "Prendre le risque",
           description: "Gagnez 18 PV max, perdez 15 PV.",
           outcomeText:
-            "L'essence vous traverse comme un courant. Elle prend plus qu'elle ne donne dans l'immediat — mais les cicatrices virent au violet, signe d'une transformation profonde.",
+            "L'essence vous traverse comme un courant. Elle prend plus qu'elle ne donne dans l'immédiat — mais les cicatrices virent au violet, signe d'une transformation profonde.",
         },
         {
-          label: "Laisser scelle",
+          label: "Laisser scellé",
           description: "Rien ne se passe.",
           outcomeText:
-            "Vous vous eloignez. Derriere vous, le couvercle cesse de trembler. Ce n'etait peut-etre pas si urgent, finalement.",
+            "Vous vous éloignez. Derrière vous, le couvercle cesse de trembler. Ce n'était peut-être pas si urgent, finalement.",
         },
       ],
     },
     whispering_idol: {
       title: "L'Idole Chuchotante",
       flavorText:
-        "L'idole est a peine plus grande que votre main, taillee dans un marbre couleur de cendre. Quand elle parle, toute la salle retient son souffle. « Tu veux de l'or, dit-elle. Tout le monde en veut. Mais moi, je veux quelque chose de toi. »",
-      description: "Un pacte de richesse maudite vous est propose.",
+        "L'idole est à peine plus grande que votre main, taillée dans un marbre couleur de cendre. Quand elle parle, toute la salle retient son souffle. « Tu veux de l'or, dit-elle. Tout le monde en veut. Mais moi, je veux quelque chose de toi. »",
+      description: "Un pacte de richesse maudite vous est proposé.",
       choices: [
         {
           label: "Accepter le pacte",
-          description: "Gagnez 90 or. Ajoutez Parchemin Maudit a votre deck.",
+          description: "Gagnez 90 or. Ajoutez Parchemin Maudit à votre deck.",
           outcomeText:
-            "L'or tombe de nulle part. Le pacte est scelle d'une encre noire qui tatoue votre poignet une fraction de seconde avant de disparaitre.",
+            "L'or tombe de nulle part. Le pacte est scellé d'une encre noire qui tatoue votre poignet une fraction de seconde avant de disparaître.",
         },
         {
           label: "Forcer le destin",
           description:
-            "Gagnez 140 or. Ajoutez 2 cartes Regret hantant a votre deck.",
+            "Gagnez 140 or. Ajoutez 2 cartes Regret hantant à votre deck.",
           outcomeText:
-            "L'idole rit — ou du moins, quelque chose qui y ressemble. Elle vous donne plus que demande. Elle prend aussi plus que prevu.",
+            "L'idole rit — ou du moins, quelque chose qui y ressemble. Elle vous donne plus que demandé. Elle prend aussi plus que prévu.",
         },
         {
           label: "Refuser",
           description: "Vous repartez sans rien.",
           outcomeText:
-            "L'idole se tait. Vous sentez son regard dans votre dos jusqu'a ce que vous quittiez la salle — et encore apres.",
+            "L'idole se tait. Vous sentez son regard dans votre dos jusqu'à ce que vous quittiez la salle — et encore après.",
         },
       ],
     },
     ruthless_scrivener: {
       title: "Le Copiste Implacable",
       flavorText:
-        "Assis a son pupitre, il revise un manuscrit avec une precision chirurgicale, biffant des passages entiers sans hesiter. En vous voyant entrer, il leve des yeux pales comme du papier. « Votre deck est trop verbeux. Je peux le corriger. »",
+        "Assis à son pupitre, il révise un manuscrit avec une précision chirurgicale, biffant des passages entiers sans hésiter. En vous voyant entrer, il lève des yeux pales comme du papier. « Votre deck est trop verbeux. Je peux le corriger. »",
       description:
-        "La purge coute du sang. Mais un deck allege vaut parfois le prix.",
+        "La purge coûte du sang. Mais un deck allégé vaut parfois le prix.",
       choices: [
         {
           label: "Payer en sang",
           description:
-            "Perdez 10 PV. Retirez definitivement 1 carte de votre deck.",
+            "Perdez 10 PV. Retirez définitivement 1 carte de votre deck.",
           outcomeText:
-            "Il opere avec sa plume comme avec un scalpel. Une douleur vive, puis le soulagement etrange de savoir qu'une voix inutile a ete reduite au silence.",
+            "Il opère avec sa plume comme avec un scalpel. Une douleur vive, puis le soulagement étrange de savoir qu'une voix inutile a été réduite au silence.",
         },
         {
           label: "Refuser et repartir",
           description: "Rien ne se passe.",
           outcomeText:
-            "Il hausse les epaules et reprend son manuscrit. « Revenez quand vous serez pret a etre edite. » Il ne vous regarde pas partir.",
+            "Il hausse les épaules et reprend son manuscrit. « Revenez quand vous serez prêt à être édité. » Il ne vous regarde pas partir.",
         },
       ],
     },
     loyal_scribe: {
-      title: "Apprenti Scribe Egare",
+      title: "Apprenti Scribe Égaré",
       flavorText:
-        "Un jeune apprenti s'est perdu dans les meandres de la Bibliotheque depuis la Censure. Ses mains sont tachees d'encre jusqu'aux coudes, et il porte sous le bras une pile de grimoires qu'il essaie de sauver.",
+        "Un jeune apprenti s'est perdu dans les méandres de la Bibliothèque depuis la Censure. Ses mains sont tachées d'encre jusqu'aux coudes, et il porte sous le bras une pile de grimoires qu'il essaie de sauver.",
       description:
-        "Il cherche un protecteur. Ses connaissances des textes anciens pourraient vous etre precieuses.",
+        "Il cherche un protecteur. Ses connaissances des textes anciens pourraient vous être précieuses.",
       choices: [
         {
           label: "L'accueillir",
           description: "L'Apprenti Scribe rejoint votre groupe.",
           outcomeText:
-            "Il vous suit avec un melange de soulagement et de peur. Son savoir sera utile — a condition qu'il survive assez longtemps pour en faire la demonstration.",
+            "Il vous suit avec un mélange de soulagement et de peur. Son savoir sera utile — à condition qu'il survive assez longtemps pour en faire la démonstration.",
         },
         {
           label: "Refuser",
           description: "Vous continuez seul.",
           outcomeText:
-            "Il vous regarde vous eloigner sans un mot. Vous esperez qu'il trouvera un autre voyageur avant que les ombres de la Bibliotheque ne le rattrapent.",
+            "Il vous regarde vous éloigner sans un mot. Vous espérez qu'il trouvera un autre voyageur avant que les ombres de la Bibliothèque ne le rattrapent.",
         },
       ],
     },
     wandering_knight: {
       title: "Chevalier des Mots",
       flavorText:
-        "Il se tient debout dans la penombre, son armure couverte de runes gravees a la main. Sa bibliotheque a brule, ou pire, a ete censuree. Il cherche un nouveau serment a preter, une cause qui merite d'etre defendue.",
+        "Il se tient debout dans la pénombre, son armure couverte de runes gravées à la main. Sa bibliothèque a brûlé, ou pire, a été censurée. Il cherche un nouveau serment à prêter, une cause qui mérite d'être défendue.",
       description:
-        "Sa magie de protection peut vous proteger. Son serment vous lierait l'un a l'autre.",
+        "Sa magie de protection peut vous protéger. Son serment vous lierait l'un à l'autre.",
       choices: [
         {
           label: "Accepter son serment",
           description: "Le Chevalier des Mots rejoint votre groupe.",
           outcomeText:
-            "Il pose un genou a terre, sa main sur l'un de vos grimoires comme serment. Quelque chose de chaud traverse vos veines, sa loyaute imprimee dans l'encre de son armure.",
+            "Il pose un genou à terre, sa main sur l'un de vos grimoires comme serment. Quelque chose de chaud traverse vos veines, sa loyauté imprimée dans l'encre de son armure.",
         },
         {
-          label: "Decliner",
+          label: "Décliner",
           description: "Vous continuez votre chemin.",
           outcomeText:
-            "Il hoche la tete, sans amertume. « Je trouverai une autre cause digne de moi. » Vous esperez que c'est vrai.",
+            "Il hoche la tête, sans amertume. « Je trouverai une autre cause digne de moi. » Vous espérez que c'est vrai.",
         },
       ],
     },
     ink_familiar_encounter: {
       title: "Familier d'Encre",
       flavorText:
-        "Quelque chose vous observe depuis l'ombre entre deux etageres — une silhouette a peine plus grande qu'un chat, faite entierement d'encre vivante qui pulse doucement. Ses yeux, deux points d'encre brillante, ne vous quittent pas.",
+        "Quelque chose vous observe depuis l'ombre entre deux étagères — une silhouette à peine plus grande qu'un chat, faite entièrement d'encre vivante qui pulse doucement. Ses yeux, deux points d'encre brillante, ne vous quittent pas.",
       description:
-        "Il cherche un maitre. L'encre qui le compose reagit a votre presence.",
+        "Il cherche un maître. L'encre qui le compose réagit à votre présence.",
       choices: [
         {
           label: "L'apprivoiser",
           description: "Le Familier d'Encre rejoint votre groupe.",
           outcomeText:
-            "Il s'approche lentement, renifle votre main, puis s'enroule autour de votre avant-bras comme un tatouage vivant. Il est a vous — et d'une certaine facon, vous etes a lui.",
+            "Il s'approche lentement, renifle votre main, puis s'enroule autour de votre avant-bras comme un tatouage vivant. Il est à vous — et d'une certaine façon, vous êtes à lui.",
         },
         {
           label: "L'ignorer",
           description: "Vous continuez votre chemin.",
           outcomeText:
-            "Il vous suit du regard jusqu'a ce que vous disparaissiez au detour d'une etagere. L'encre fremit. Puis le silence.",
+            "Il vous suit du regard jusqu'à ce que vous disparaissiez au détour d'une étagère. L'encre frémit. Puis le silence.",
         },
       ],
     },
     mirror_of_bronze: {
       title: "Le Miroir de Bronze",
       flavorText:
-        "Le miroir de bronze poli trone entre deux colonnes de marbre. Il ne reflete pas votre visage, mais celui de quelqu'un que vous auriez pu etre. La silhouette sourit et tend la main depuis l'autre cote du metal froid.",
-      description: "Que faites-vous face a ce reflet venu de l'autre cote ?",
+        "Le miroir de bronze poli trône entre deux colonnes de marbre. Il ne reflète pas votre visage, mais celui de quelqu'un que vous auriez pu être. La silhouette sourit et tend la main depuis l'autre côté du métal froid.",
+      description: "Que faites-vous face à ce reflet venu de l'autre côté ?",
       choices: [
         {
           label: "Tendre la main en retour",
           description: "Gagnez 12 PV max. Perdez 15 PV.",
           outcomeText:
-            "Vos doigts traversent le metal froid. La silhouette prend quelque chose de vous — de la vitalite brute — et en echange, grave de nouvelles lignes sur votre corps. Vous sortez avec plus de capacite et moins de certitudes.",
+            "Vos doigts traversent le métal froid. La silhouette prend quelque chose de vous — de la vitalité brute — et en échange, grave de nouvelles lignes sur votre corps. Vous sortez avec plus de capacité et moins de certitudes.",
         },
         {
           label: "Briser le miroir",
           description:
-            "Gagnez 90 or. Ajoutez 1 carte Regret hantant a votre deck.",
+            "Gagnez 90 or. Ajoutez 1 carte Regret hantant à votre deck.",
           outcomeText:
-            "Le bronze vole en eclats. Les morceaux saignent quelques instants avant de se solidifier en pieces d'or. La silhouette disparait avec un rire qui ressemble etrangement a de la reconnaissance. Les regrets restent.",
+            "Le bronze vole en éclats. Les morceaux saignent quelques instants avant de se solidifier en pièces d'or. La silhouette disparaît avec un rire qui ressemble étrangement à de la reconnaissance. Les regrets restent.",
         },
         {
           label: "Regarder sans agir",
           description: "Rien ne se passe.",
           outcomeText:
-            "Vous observez jusqu'a ce que la silhouette se lasse de vous et se detourne. Certaines verites ne valent pas le prix de leur acquisition.",
+            "Vous observez jusqu'à ce que la silhouette se lasse de vous et se détourne. Certaines vérités ne valent pas le prix de leur acquisition.",
         },
       ],
     },
     turning_house: {
       title: "La Maison qui Tourne",
       flavorText:
-        "La salle pivote lentement sur elle-meme, et les etageres changent de place quand vous ne les regardez pas. Dans le fauteuil au centre, une vieille femme tricote avec des aiguilles en os. Elle ne leve pas les yeux. « Assieds-toi, dit-elle. Les maisons qui tournent n'attendent pas. »",
-      description: "Que demandez-vous a la gardienne de cette maison ?",
+        "La salle pivote lentement sur elle-même, et les étagères changent de place quand vous ne les regardez pas. Dans le fauteuil au centre, une vieille femme tricote avec des aiguilles en os. Elle ne lève pas les yeux. « Assieds-toi, dit-elle. Les maisons qui tournent n'attendent pas. »",
+      description: "Que demandez-vous à la gardienne de cette maison ?",
       choices: [
         {
-          label: "S'asseoir et ecouter",
+          label: "S'asseoir et écouter",
           description: "Gagnez 14 PV max.",
           outcomeText:
-            "Elle parle pendant ce qui semble des heures — en symboles, en images, dans des langues oubliees. Vous ne comprenez pas tout. Mais quand vous vous levez, votre corps est plus capable de tenir debout.",
+            "Elle parle pendant ce qui semble des heures — en symboles, en images, dans des langues oubliées. Vous ne comprenez pas tout. Mais quand vous vous levez, votre corps est plus capable de tenir debout.",
         },
         {
           label: "Chercher la sortie de force",
           description: "Gagnez 75 or. Perdez 15 PV.",
           outcomeText:
-            "La maison resiste. Les etageres bougent. Vous trebuchez, vous cognez des angles qui ne devraient pas exister. Mais vous trouvez la sortie — avec votre or et vos bleus.",
+            "La maison résiste. Les étagères bougent. Vous trébuchez, vous cognez des angles qui ne devraient pas exister. Mais vous trouvez la sortie — avec votre or et vos bleus.",
         },
         {
-          label: "Prendre un objet sur l'etagere",
+          label: "Prendre un objet sur l'étagère",
           description: "Gagnez 15 PV et 15 or.",
           outcomeText:
-            "La vieille femme ne reagit pas — ou fait semblant. L'objet que vous prenez semble vous choisir autant que l'inverse. Equitable, pour une maison qui tourne.",
+            "La vieille femme ne réagit pas — ou fait semblant. L'objet que vous prenez semble vous choisir autant que l'inverse. Équitable, pour une maison qui tourne.",
         },
       ],
     },
     skald_fire: {
       title: "Le Feu des Skalds",
       flavorText:
-        "Le brasier au centre de la salle brule depuis des siecles, sans bois ni carburant. Les flammes sont d'un bleu glacial. Quand vous approchez la main, ce n'est pas la chaleur qui mord — c'est un froid qui descend jusqu'a la moelle.",
+        "Le brasier au centre de la salle brûle depuis des siècles, sans bois ni carburant. Les flammes sont d'un bleu glacial. Quand vous approchez la main, ce n'est pas la chaleur qui mord — c'est un froid qui descend jusqu'à la moelle.",
       description: "Le feu des skalds exige un sacrifice ou un chant.",
       choices: [
         {
           label: "Plonger les mains dans le feu",
           description: "Gagnez 24 PV max. Perdez 20 PV.",
           outcomeText:
-            "Le froid vous arrache un cri. Mais vos mains ressortent marquees de runes lumineuses qui s'effacent en quelques secondes. Ce que le feu a pris, il l'a rendu centuple sous une autre forme.",
+            "Le froid vous arrache un cri. Mais vos mains ressortent marquées de runes lumineuses qui s'effacent en quelques secondes. Ce que le feu a pris, il l'a rendu centuple sous une autre forme.",
         },
         {
-          label: "Reciter une strophe",
+          label: "Réciter une strophe",
           description: "Gagnez 50 or.",
           outcomeText:
-            "Les flammes bleues vacillent. Elles reconnaissent les mots, ou peut-etre les aiment-elles. De l'or tombe de l'air comme recompense pour un poeme recite dans la bonne langue, au bon moment.",
+            "Les flammes bleues vacillent. Elles reconnaissent les mots, ou peut-être les aiment-elles. De l'or tombe de l'air comme récompense pour un poème récité dans la bonne langue, au bon moment.",
         },
         {
           label: "Repartir sans un mot",
           description: "Rien ne se passe.",
           outcomeText:
-            "Le feu reste indifferent. Certains brasiers attendent d'etre honores. Vous tournez le dos et repartez, intact.",
+            "Le feu reste indifférent. Certains brasiers attendent d'être honorés. Vous tournez le dos et repartez, intact.",
         },
       ],
     },
     blank_page: {
       title: "La Page Blanche",
       flavorText:
-        "Au milieu d'un couloir vide, une page blanche est epinglee a hauteur d'yeux. Pas un mot. Pas une illustration. Et pourtant, vous avez le sentiment qu'elle vous attendait depuis le debut de votre voyage — depuis peut-etre avant.",
+        "Au milieu d'un couloir vide, une page blanche est épinglée à hauteur d'yeux. Pas un mot. Pas une illustration. Et pourtant, vous avez le sentiment qu'elle vous attendait depuis le début de votre voyage — depuis peut-être avant.",
       description: "La page est vierge. Que faites-vous de ce vide ?",
       choices: [
         {
-          label: "Ecrire ta force",
+          label: "Écrire ta force",
           description: "Gagnez 8 PV max.",
           outcomeText:
-            "Vous saisissez une plume qui n'etait pas la un instant plus tot. Les mots sortent d'eux-memes. La page les absorbe. Quand vous relevez les yeux, vous vous sentez plus solide — comme si vous veniez de vous reecrire un peu mieux.",
+            "Vous saisissez une plume qui n'était pas la un instant plus tôt. Les mots sortent d'eux-mêmes. La page les absorbe. Quand vous relevez les yeux, vous vous sentez plus solide — comme si vous veniez de vous réécrire un peu mieux.",
         },
         {
           label: "Effacer ta faiblesse",
           description: "Perdez 10 PV. Retirez 1 carte de votre deck.",
           outcomeText:
-            "La page se dechire avec un son presque humain. Les morceaux se consument dans l'air. Quelque chose dans votre deck s'allege — une voix qui parlait trop fort, reduite au silence.",
+            "La page se déchire avec un son presque humain. Les morceaux se consument dans l'air. Quelque chose dans votre deck s'allège — une voix qui parlait trop fort, réduite au silence.",
         },
         {
           label: "Tourner les talons",
           description: "Rien ne se passe.",
           outcomeText:
-            "Vous repartez. Derriere vous, vous entendez quelque chose s'ecrire sur la page. Vous ne vous retournez pas.",
+            "Vous repartez. Derrière vous, vous entendez quelque chose s'écrire sur la page. Vous ne vous retournez pas.",
         },
       ],
     },
     sealed_reliquary: {
-      title: "Le Reliquaire Scelle",
+      title: "Le Reliquaire Scellé",
       flavorText:
-        "Un reliquaire couvert de poussiere est pose sur un socle au centre de la piece. Il pulse d'une encre lumineuse, comme s'il attendait d'etre reclame depuis longtemps.",
+        "Un reliquaire couvert de poussière est posé sur un socle au centre de la pièce. Il pulse d'une encre lumineuse, comme s'il attendait d'être réclamé depuis longtemps.",
       description:
-        "Une relique vous est destinee parmi celles que renferme ce reliquaire.",
+        "Une relique vous est destinée parmi celles que renferme ce reliquaire.",
       choices: [
         {
-          label: "Reclamer la relique",
+          label: "Réclamer la relique",
           description: "Obtenez 1 relique.",
           outcomeText:
-            "Vos doigts se referment sur l'objet. Le reliquaire se vide, apaise. Ce qu'il gardait etait pour vous — ou du moins, c'est ce qu'il veut vous faire croire.",
+            "Vos doigts se referment sur l'objet. Le reliquaire se vide, apaisé. Ce qu'il gardait était pour vous — ou du moins, c'est ce qu'il veut vous faire croire.",
         },
         {
           label: "Laisser la relique",
           description: "Ne prenez rien. Continuez.",
           outcomeText:
-            "Vous tournez le dos au reliquaire. Il vous regarde partir en silence. Peut-etre vous rappellera-t-il, plus loin.",
+            "Vous tournez le dos au reliquaire. Il vous regarde partir en silence. Peut-être vous rappellera-t-il, plus loin.",
         },
       ],
     },
@@ -3191,27 +3206,27 @@ export const fr = {
     oracle_of_delphi: {
       title: "La Pythie de Delphes",
       flavorText:
-        "La Pythie est assise sur son trepied d'or au-dessus d'une crevasse dont s'echappent des vapeurs d'encre. Ses yeux sont revolses, ses levres forment des mots dans une langue de fumee. Elle ne vous regarde pas — elle regarde a travers le temps.",
+        "La Pythie est assise sur son trépied d'or au-dessus d'une crevasse dont s'échappent des vapeurs d'encre. Ses yeux sont révulsés, ses lèvres forment des mots dans une langue de fumée. Elle ne vous regarde pas — elle regarde à travers le temps.",
       description: "Elle voit ce qui vous attend. Voulez-vous savoir ?",
       choices: [
         {
-          label: "Ecouter la prophetie",
+          label: "Écouter la prophétie",
           description: "Gagnez 12 PV max.",
           outcomeText:
-            "Ses mots s'impriment en vous comme une encre indelebile. Vous ne comprenez pas tout — mais quelque chose en vous s'est prepare pour ce qui vient. Votre enveloppe s'en souvient, meme si votre esprit l'oublie.",
+            "Ses mots s'impriment en vous comme une encre indélébile. Vous ne comprenez pas tout — mais quelque chose en vous s'est préparé pour ce qui vient. Votre enveloppe s'en souvient, même si votre esprit l'oublie.",
         },
         {
           label: "Offrir un tribut (30 or)",
           description: "Perdez 30 or, gagnez 18 PV max.",
           outcomeText:
-            "Elle accepte l'offrande sans la regarder. En echange, elle pose un doigt froid sur votre sternum — et une vie supplementaire s'inscrit en vous, comme une revision dans les marges d'un manuscrit deja termine.",
+            "Elle accepte l'offrande sans la regarder. En échange, elle pose un doigt froid sur votre sternum — et une vie supplémentaire s'inscrit en vous, comme une révision dans les marges d'un manuscrit déjà terminé.",
         },
       ],
     },
     thread_of_ariadne: {
       title: "Le Fil d'Ariane",
       flavorText:
-        "Un fil d'argent est tendu dans l'obscurite du couloir, courant entre les etageres comme une veine dans un corps de pierre. A l'une de ses extremites, une femme dont les traits changent chaque fois que vous la regardez tient la bobine. « Ce fil te menera a ce dont tu as besoin. Combien veux-tu en prendre ? »",
+        "Un fil d'argent est tendu dans l'obscurité du couloir, courant entre les étagères comme une veine dans un corps de pierre. À l'une de ses extrémités, une femme dont les traits changent chaque fois que vous la regardez tient la bobine. « Ce fil te mènera à ce dont tu as besoin. Combien veux-tu en prendre ? »",
       description:
         "Le fil peut vous guider. Mais plus vous en prenez, plus vous vous liez.",
       choices: [
@@ -3219,19 +3234,19 @@ export const fr = {
           label: "Prendre un peu de fil",
           description: "Gagnez 8 PV max.",
           outcomeText:
-            "Le fil vous guide le long d'un chemin que vous n'auriez pas trouve seul. Il vous mene jusqu'a une salle baignee de lumiere, puis disparait. Vous avez trouve ce qu'il fallait trouver.",
+            "Le fil vous guide le long d'un chemin que vous n'auriez pas trouvé seul. Il vous mène jusqu'à une salle baignée de lumière, puis disparaît. Vous avez trouvé ce qu'il fallait trouver.",
         },
         {
-          label: "Derouler la bobine entiere",
+          label: "Dérouler la bobine entière",
           description: "Gagnez 24 PV max. Perdez 15 PV.",
           outcomeText:
-            "Le fil se tend, trop. Il vous traverse, reecrit quelques chapitres, en arrache d'autres. Ce que vous gagnez en endurance, vous le payez en chair. Le labyrinthe prend toujours son peage.",
+            "Le fil se tend, trop. Il vous traverse, réécrit quelques chapitres, en arrache d'autres. Ce que vous gagnez en endurance, vous le payez en chair. Le labyrinthe prend toujours son péage.",
         },
         {
           label: "Laisser le fil",
           description: "Rien ne se passe.",
           outcomeText:
-            "La femme range sa bobine sans un mot. Les labyrinthes ont des sorties meme sans guide. Il faudra seulement chercher plus longtemps.",
+            "La femme range sa bobine sans un mot. Les labyrinthes ont des sorties même sans guide. Il faudra seulement chercher plus longtemps.",
         },
       ],
     },
@@ -3239,54 +3254,54 @@ export const fr = {
     firebird_feather: {
       title: "La Plume de Zhar-Ptitsa",
       flavorText:
-        "Une plume de feu dore est posee sur une etagere, brulant sans consumer le bois, eclairant d'une lumiere orange tous les grimoires alentour. Elle ne semble pas avoir de proprietaire — ou plutot, elle attend d'en avoir un.",
+        "Une plume de feu doré est posée sur une étagère, brûlant sans consumer le bois, éclairant d'une lumière orange tous les grimoires alentour. Elle ne semble pas avoir de propriétaire — ou plutôt, elle attend d'en avoir un.",
       description:
-        "La plume de l'Oiseau de Feu apporte la chance a qui sait la saisir.",
+        "La plume de l'Oiseau de Feu apporte la chance à qui sait la saisir.",
       choices: [
         {
           label: "Prendre la plume",
           description: "Gagnez 25 PV et 25 or.",
           outcomeText:
-            "La plume brule froid dans votre main — une contradiction qui devient une verite. Sa chaleur vous traverse, cicatrisant ce qui etait blesse, transformant ce qui n'avait pas de forme. De l'or tombe de vos poches comme effet secondaire, comme si la fortune suivait la lumiere.",
+            "La plume brûle froid dans votre main — une contradiction qui devient une vérité. Sa chaleur vous traverse, cicatrisant ce qui était blessé, transformant ce qui n'avait pas de forme. De l'or tombe de vos poches comme effet secondaire, comme si la fortune suivait la lumière.",
         },
         {
           label: "La contempler avant de la prendre",
           description: "Gagnez 14 PV max.",
           outcomeText:
-            "Vous observez sa lumiere jusqu'a ce qu'elle s'imprime derriere vos paupieres. Quand vous la prenez enfin, quelque chose de plus profond a deja change en vous — non pas la chair, mais le texte qui vous definit.",
+            "Vous observez sa lumière jusqu'à ce qu'elle s'imprime derrière vos paupières. Quand vous la prenez enfin, quelque chose de plus profond a déjà changé en vous — non pas la chair, mais le texte qui vous définit.",
         },
         {
           label: "La laisser pour un autre",
           description: "Rien ne se passe.",
           outcomeText:
-            "La plume continue de bruler, indifferente. Peut-etre que la prochaine personne a passer ici etait celle qui en avait vraiment besoin. Peut-etre que c'etait vous.",
+            "La plume continue de brûler, indifférente. Peut-être que la prochaine personne à passer ici était celle qui en avait vraiment besoin. Peut-être que c'était vous.",
         },
       ],
     },
     kostchei_needle: {
-      title: "L'Aiguille de Kostchei",
+      title: "L'Aiguille de Koschei",
       flavorText:
-        "Une boite en os est ouverte sur un socle. A l'interieur : un oeuf. Dans l'oeuf : un canard. Dans le canard : un lievre. Dans le lievre : une aiguille dont la pointe brille d'un noir absolu. Une voix sans source : « Mon ame est immortelle. Je peux en preter un fragment. »",
+        "Une boite en os est ouverte sur un socle. À l'intérieur : un oeuf. Dans l'oeuf : un canard. Dans le canard : un lièvre. Dans le lièvre : une aiguille dont la pointe brille d'un noir absolu. Une voix sans source : « Mon âme est immortelle. Je peux en prêter un fragment. »",
       description:
-        "Kostchei l'Immortel propose un fragment d'eternite. Ses marches ont toujours un prix cache.",
+        "Koschei l'Immortel propose un fragment d'éternité. Ses marches ont toujours un prix caché.",
       choices: [
         {
-          label: "Accepter le fragment d'immortalite",
+          label: "Accepter le fragment d'immortalité",
           description: "Gagnez 30 PV max. Perdez 25 PV.",
           outcomeText:
-            "L'aiguille vous pique. La douleur est breve, intense — puis vient quelque chose d'autre, plus ancien que la douleur. Votre corps apprend une nouvelle definition de lui-meme. Plus de capacite. Moins d'integrite immediate. C'est exactement ce que Kostchei avait promis.",
+            "L'aiguille vous pique. La douleur est brève, intense — puis vient quelque chose d'autre, plus ancien que la douleur. Votre corps apprend une nouvelle définition de lui-même. Plus de capacité. Moins d'intégrité immédiate. C'est exactement ce que Koschei avait promis.",
         },
         {
           label: "Marchander les termes",
           description: "Gagnez 10 PV max et 25 or.",
           outcomeText:
-            "Il rit — le son d'une bibliotheque qui brule a l'envers. Mais il accepte. Un fragment plus petit, un prix plus petit. Quelque chose de precieux tombe de la boite en os comme par inadvertance.",
+            "Il rit — le son d'une bibliothèque qui brûle à l'envers. Mais il accepte. Un fragment plus petit, un prix plus petit. Quelque chose de précieux tombe de la boite en os comme par inadvertance.",
         },
         {
-          label: "Refuser l'immortalite partielle",
+          label: "Refuser l'immortalité partielle",
           description: "Rien ne se passe.",
           outcomeText:
-            "L'aiguille se remballe d'elle-meme dans le lievre dans le canard dans l'oeuf dans la boite. « Tu reviendras, dit la voix. Tout le monde revient. »",
+            "L'aiguille se remballe d'elle-même dans le lièvre dans le canard dans l'oeuf dans la boite. « Tu reviendras, dit la voix. Tout le monde revient. »",
         },
       ],
     },
@@ -3294,54 +3309,54 @@ export const fr = {
     huginn_bargain: {
       title: "Le Regard de Huginn",
       flavorText:
-        "Un corbeau d'une intelligence inquietante est pose sur une etagere a hauteur des yeux. Ses iris sont entierement blancs — les yeux d'Odin, depouilles de leur pupille pour voir plus loin. Il incline la tete. « Le Allfather te regarde. Il a des questions sur toi. Laisse-le voir. »",
+        "Un corbeau d'une intelligence inquiétante est posé sur une étagère à hauteur des yeux. Ses iris sont entièrement blancs — les yeux d'Odin, dépouillés de leur pupille pour voir plus loin. Il incline la tête. « Le Allfather te regarde. Il a des questions sur toi. Laisse-le voir. »",
       description:
-        "Odin veut voir a travers vous. Cette vision se paye toujours.",
+        "Odin veut voir à travers vous. Cette vision se paye toujours.",
       choices: [
         {
           label: "Offrir un oeil",
           description: "Gagnez 27 PV max. Perdez 20 PV.",
           outcomeText:
-            "Le corbeau s'approche. Ce qui suit n'est pas de la douleur — c'est une reecriture. Odin vous voit de l'interieur, et ce qu'il voit le satisfait assez pour laisser quelque chose en echange. Vous repartez avec moins d'integrite et beaucoup plus de profondeur.",
+            "Le corbeau s'approche. Ce qui suit n'est pas de la douleur — c'est une réécriture. Odin vous voit de l'intérieur, et ce qu'il voit le satisfait assez pour laisser quelque chose en échange. Vous repartez avec moins d'intégrité et beaucoup plus de profondeur.",
         },
         {
-          label: "Offrir de l'or a la place",
+          label: "Offrir de l'or à la place",
           description: "Perdez 30 or, gagnez 12 PV max.",
           outcomeText:
-            "Le corbeau cligne de ses yeux blancs. Odin accepte l'or — les dieux ont toujours besoin d'or, meme ceux qui pretendent le contraire. Un echange satisfaisant pour les deux parties.",
+            "Le corbeau cligne de ses yeux blancs. Odin accepte l'or — les dieux ont toujours besoin d'or, même ceux qui prétendent le contraire. Un échange satisfaisant pour les deux parties.",
         },
         {
           label: "Refuser de se laisser voir",
           description: "Rien ne se passe.",
           outcomeText:
-            "Le corbeau hause ses ailes dans ce qui ressemble a un haussement d'epaules. « Il t'a deja vu de toute facon, dit-il. Il voulait juste etre poli. »",
+            "Le corbeau hausse ses ailes dans ce qui ressemble à un haussement d'épaules. « Il t'a déjà vu de toute façon, dit-il. Il voulait juste être poli. »",
         },
       ],
     },
     valkyrie_verdict: {
       title: "Le Verdict de la Valkyrie",
       flavorText:
-        "Une guerriere en armure tachee d'encre vous observe depuis le haut d'une etagere. Elle ecrit quelque chose dans un grand livre. Elle leve les yeux. « Je t'evalue, dit-elle simplement. Montre-moi ce que tu vaux. »",
+        "Une guerrière en armure tachée d'encre vous observe depuis le haut d'une étagère. Elle écrit quelque chose dans un grand livre. Elle lève les yeux. « Je t'évalue, dit-elle simplement. Montre-moi ce que tu vaux. »",
       description:
-        "Elle choisit qui merite de continuer. Montrez-lui votre valeur.",
+        "Elle choisit qui mérite de continuer. Montrez-lui votre valeur.",
       choices: [
         {
-          label: "Defendre votre valeur en mots",
+          label: "Défendre votre valeur en mots",
           description: "Gagnez 10 PV max.",
           outcomeText:
-            "Vous parlez. Elle ecoute avec une attention absolue. Quand vous avez fini, elle note quelque chose et referme son livre. « Suffisant, dit-elle. Pour l'instant. » C'est un compliment, dans sa bouche.",
+            "Vous parlez. Elle écoute avec une attention absolue. Quand vous avez fini, elle note quelque chose et referme son livre. « Suffisant, dit-elle. Pour l'instant. » C'est un compliment, dans sa bouche.",
         },
         {
           label: "Lui montrer vos blessures",
           description: "Gagnez 25 PV.",
           outcomeText:
-            "Elle inspecte chaque cicatrice avec la rigueur d'un architecte qui lit un plan. « Tu as survecu a tout ca. Alors tu peux survivre a ce qui vient. » Elle pose une main brievement sur votre poitrine. La douleur diminue.",
+            "Elle inspecte chaque cicatrice avec la rigueur d'un architecte qui lit un plan. « Tu as survécu à tout ça. Alors tu peux survivre à ce qui vient. » Elle pose une main brièvement sur votre poitrine. La douleur diminue.",
         },
         {
-          label: "Refuser l'evaluation",
+          label: "Refuser l'évaluation",
           description: "Rien ne se passe.",
           outcomeText:
-            "Elle marque un X dans son livre et dit quelque chose de definitif. Peut-etre que vous serez reevalue plus tard. Peut-etre pas.",
+            "Elle marque un X dans son livre et dit quelque chose de définitif. Peut-être que vous serez réévalué plus tard. Peut-être pas.",
         },
       ],
     },
@@ -3349,81 +3364,81 @@ export const fr = {
     anubis_scales: {
       title: "La Balance d'Anubis",
       flavorText:
-        "Anubis lui-meme est debout dans la salle, sa tete de chacal tournee vers vous avec une curiosite sans emotion. Sur une balance de lapis-lazuli, une plume blanche attend. Il designe votre poitrine. « Ton coeur, dit-il. Ou ce qui en tient lieu dans la Bibliotheque. »",
-      description: "Anubis juge tous les coeurs. Le votre est-il assez leger ?",
+        "Anubis lui-même est debout dans la salle, sa tête de chacal tournée vers vous avec une curiosité sans émotion. Sur une balance de lapis-lazuli, une plume blanche attend. Il désigne votre poitrine. « Ton coeur, dit-il. Ou ce qui en tient lieu dans la Bibliothèque. »",
+      description: "Anubis juge tous les coeurs. Le votre est-il assez léger ?",
       choices: [
         {
-          label: "Presenter votre deck a la balance",
+          label: "Présenter votre deck à la balance",
           description: "Gagnez 10 PV max.",
           outcomeText:
-            "La balance oscille, hesite, puis penche du cote de la plume. « Pas parfait, dit Anubis. Mais suffisant pour continuer. » Il ajoute quelque chose dans vos reserves vitales avant de vous congedier d'un geste.",
+            "La balance oscille, hésite, puis penche du côté de la plume. « Pas parfait, dit Anubis. Mais suffisant pour continuer. » Il ajoute quelque chose dans vos réserves vitales avant de vous congédier d'un geste.",
         },
         {
-          label: "Offrir une carte a la balance",
+          label: "Offrir une carte à la balance",
           description: "Perdez 10 PV. Retirez 1 carte. Gagnez 27 PV max.",
           outcomeText:
-            "La balance se stabilise dans l'equilibre parfait. Anubis incline la tete avec une satisfaction rare. Ce que vous avez donne etait ce qui alourdissait votre coeur.",
+            "La balance se stabilise dans l'équilibre parfait. Anubis incline la tête avec une satisfaction rare. Ce que vous avez donné était ce qui alourdissait votre coeur.",
         },
         {
           label: "Fuir le jugement",
-          description: "Ajoutez 2 cartes Regret hantant a votre deck.",
+          description: "Ajoutez 2 cartes Regret hantant à votre deck.",
           outcomeText:
-            "Vous courez. Derriere vous, Anubis note votre nom avec soin. Les dieux des morts n'oublient jamais les noms. Les Regrets vous rattrapent avant que vous ayez atteint la porte.",
+            "Vous courez. Derrière vous, Anubis note votre nom avec soin. Les dieux des morts n'oublient jamais les noms. Les Regrets vous rattrapent avant que vous ayez atteint la porte.",
         },
       ],
     },
     thoth_archives: {
       title: "Les Archives de Thoth",
       flavorText:
-        "Thoth, le scribe des dieux, est assis a un pupitre monumental, son bec d'ibis effleurant un rouleau qui se deroule a l'infini. Il leve une main sans lever les yeux. « Je suis occupe a tout noter. Mais tu peux regarder. Ou meme prendre. A tes risques. »",
+        "Thoth, le scribe des dieux, est assis à un pupitre monumental, son bec d'ibis effleurant un rouleau qui se déroule à l'infini. Il lève une main sans lever les yeux. « Je suis occupé à tout noter. Mais tu peux regarder. Ou même prendre. À tes risques. »",
       description:
-        "Les archives de Thoth contiennent tout — y compris des choses que vous n'etiez pas cense voir.",
+        "Les archives de Thoth contiennent tout — y compris des choses que vous n'étiez pas censé voir.",
       choices: [
         {
-          label: "Copier un parchemin legitimement",
+          label: "Copier un parchemin légitimement",
           description: "Gagnez 10 PV max et 20 or.",
           outcomeText:
-            "Thoth acquiesce sans lever les yeux. Vous copiez ce qui est permis. Sa connaissance s'imprime en vous comme de l'encre bien seche — permanente, legitime, a vous.",
+            "Thoth acquiesce sans lever les yeux. Vous copiez ce qui est permis. Sa connaissance s'imprime en vous comme de l'encre bien sèche — permanente, légitime, à vous.",
         },
         {
           label: "Voler le rouleau principal",
           description:
-            "Gagnez 60 or. Ajoutez 1 carte Regret hantant a votre deck.",
+            "Gagnez 60 or. Ajoutez 1 carte Regret hantant à votre deck.",
           outcomeText:
-            "Vos doigts se referment sur le rouleau. Thoth ecrit quelque chose dans son grand livre sans lever les yeux. Il note toujours tout. Le rouleau se transforme en or dans vos mains, mais quelque chose de sa nature reste en vous sous forme de regret.",
+            "Vos doigts se referment sur le rouleau. Thoth écrit quelque chose dans son grand livre sans lever les yeux. Il note toujours tout. Le rouleau se transforme en or dans vos mains, mais quelque chose de sa nature reste en vous sous forme de regret.",
         },
         {
-          label: "Lire par-dessus son epaule",
+          label: "Lire par-dessus son épaule",
           description: "Gagnez 8 PV max.",
           outcomeText:
-            "Il vous laisse regarder. Il note meme votre presence dans son livre. Un lecteur silencieux qui n'interrompt pas merite toujours quelque chose.",
+            "Il vous laisse regarder. Il note même votre présence dans son livre. Un lecteur silencieux qui n'interrompt pas mérite toujours quelque chose.",
         },
       ],
     },
     sphinx_riddle: {
-      title: "L'Enigme de la Grande Sphinge",
+      title: "L'Énigme de la Grande Sphinge",
       flavorText:
-        "La Sphinge bloque un couloir entre deux etageres immenses. Elle est vivante, patiente, et tient entre ses pattes un codex qu'elle lit avec une lenteur deliberee. Elle leve les yeux. « Une enigme, dit-elle. Pas de mauvaise reponse — juste des reponses differentes. »",
+        "La Sphinge bloque un couloir entre deux étagères immenses. Elle est vivante, patiente, et tient entre ses pattes un codex qu'elle lit avec une lenteur délibérée. Elle lève les yeux. « Une énigme, dit-elle. Pas de mauvaise réponse — juste des réponses différentes. »",
       description:
-        "La Sphinge pose une question a laquelle toutes les reponses sont vraies. Chacune ouvre une porte differente.",
+        "La Sphinge pose une question à laquelle toutes les réponses sont vraies. Chacune ouvre une porte différente.",
       choices: [
         {
-          label: "Repondre : l'Encre",
+          label: "Répondre : l'Encre",
           description: "Gagnez 35 or.",
           outcomeText:
-            "Elle sourit — pour autant qu'une sphinge puisse sourire. « L'encre cree et detruit a la fois. Oui. Voila qui te ressemble. » Elle depose des pieces d'or entre ses pattes et vous laisse passer.",
+            "Elle sourit — pour autant qu'une sphinge puisse sourire. « L'encre crée et détruit à la fois. Oui. Voilà qui te ressemble. » Elle dépose des pièces d'or entre ses pattes et vous laisse passer.",
         },
         {
-          label: "Repondre : la Memoire",
+          label: "Répondre : la Mémoire",
           description: "Gagnez 10 PV max.",
           outcomeText:
-            "« La memoire survit a tout, dit-elle. Meme a la censure. Oui. » Elle pose une patte sur votre epaule une fraction de seconde — juste assez pour que quelque chose de sa propre permanence deteigne sur vous.",
+            "« La mémoire survit à tout, dit-elle. Même à la censure. Oui. » Elle pose une patte sur votre épaule une fraction de seconde — juste assez pour que quelque chose de sa propre permanence déteigne sur vous.",
         },
         {
           label: "Garder le silence",
           description: "Rien ne se passe.",
           outcomeText:
-            "Elle attend une heure entiere. Puis elle reprend son codex. « Le silence est aussi une reponse, dit-elle. Pas la plus utile, mais la plus honnete. » Elle s'ecarte et vous laisse passer.",
+            "Elle attend une heure entière. Puis elle reprend son codex. « Le silence est aussi une réponse, dit-elle. Pas la plus utile, mais la plus honnête. » Elle s'écarte et vous laisse passer.",
         },
       ],
     },
@@ -3431,165 +3446,165 @@ export const fr = {
     forbidden_lexicon: {
       title: "Le Lexique Interdit",
       flavorText:
-        "Le Bibliothecaire n'a pas de visage, ou plutot il en a trop, qui se succedent trop vite pour etre comptes. Il tient un lexique dont les mots changent quand vous le regardez. « Ce que tu peux lire dans ce livre ne peut pas etre vu deux fois, dit-il. Choisis ce que tu peux supporter. »",
+        "Le Bibliothécaire n'a pas de visage, ou plutôt il en a trop, qui se succèdent trop vite pour être comptés. Il tient un lexique dont les mots changent quand vous le regardez. « Ce que tu peux lire dans ce livre ne peut pas être vu deux fois, dit-il. Choisis ce que tu peux supporter. »",
       description:
-        "Le Bibliothecaire propose une connaissance qui ne peut etre vue qu'une fois. Le prix se paye en clarte mentale.",
+        "Le Bibliothécaire propose une connaissance qui ne peut être vue qu'une fois. Le prix se paye en clarté mentale.",
       choices: [
         {
           label: "Lire le passage interdit",
           description:
-            "Gagnez 50 or. Ajoutez 1 carte Regret hantant a votre deck.",
+            "Gagnez 50 or. Ajoutez 1 carte Regret hantant à votre deck.",
           outcomeText:
-            "Les mots entrent par les yeux et ressortent autrement. Ce que vous comprenez n'a pas de traduction. Ce que vous retenez, c'est de l'or. Ce que vous perdez se nomme lui-meme « regret », faute d'un meilleur terme.",
+            "Les mots entrent par les yeux et ressortent autrement. Ce que vous comprenez n'a pas de traduction. Ce que vous retenez, c'est de l'or. Ce que vous perdez se nomme lui-même « regret », faute d'un meilleur terme.",
         },
         {
-          label: "Lire avec les paupieres mi-closes",
+          label: "Lire avec les paupières mi-closes",
           description: "Gagnez 10 PV max.",
           outcomeText:
-            "Un apercu. Suffisamment pour que quelque chose change en vous. Pas assez pour que vous sachiez precisement quoi. Le Bibliothecaire note dans son registre sans visage : « lecture partielle ».",
+            "Un aperçu. Suffisamment pour que quelque chose change en vous. Pas assez pour que vous sachiez précisément quoi. Le Bibliothécaire note dans son registre sans visage : « lecture partielle ».",
         },
         {
           label: "Fermer le livre",
           description: "Rien ne se passe.",
           outcomeText:
-            "Le Bibliothecaire range le lexique dans un espace qui n'existait pas avant qu'il en ait besoin. « Tu reviendras peut-etre, dit-il. Tout le monde revient. »",
+            "Le Bibliothécaire range le lexique dans un espace qui n'existait pas avant qu'il en ait besoin. « Tu reviendras peut-être, dit-il. Tout le monde revient. »",
         },
       ],
     },
     deep_echo: {
-      title: "L'Echo des Abysses",
+      title: "L'Écho des Abysses",
       flavorText:
-        "Un son qui n'est pas tout a fait un son vient d'en dessous — a travers le plancher de la Bibliotheque, a travers des kilometres de pierre et d'encre. Ce n'est pas un cri. Ce n'est pas un chant. C'est quelque chose qui essaie de se souvenir de comment resonner dans un espace humain.",
+        "Un son qui n'est pas tout à fait un son vient d'en dessous — à travers le plancher de la Bibliothèque, à travers des kilomètres de pierre et d'encre. Ce n'est pas un cri. Ce n'est pas un chant. C'est quelque chose qui essaie de se souvenir de comment résonner dans un espace humain.",
       description:
-        "L'echo cherche une reponse. Lui en donner une pourrait etre benefique — ou simplement etrange.",
+        "L'écho cherche une réponse. Lui en donner une pourrait être bénéfique — ou simplement étrange.",
       choices: [
         {
-          label: "Resonner avec l'echo",
+          label: "Résonner avec l'écho",
           description: "Gagnez 12 PV max.",
           outcomeText:
-            "Vous laissez le son passer par vous. Quelque chose d'aussi vieux que la premiere lettre jamais ecrite s'installe dans vos os. Votre capacite s'accroit. Le son repart satisfait d'avoir trouve un recipient assez profond.",
+            "Vous laissez le son passer par vous. Quelque chose d'aussi vieux que la première lettre jamais écrite s'installe dans vos os. Votre capacité s'accroît. Le son repart satisfait d'avoir trouvé un récipient assez profond.",
         },
         {
-          label: "Absorber l'echo dans un grimoire",
+          label: "Absorber l'écho dans un grimoire",
           description: "Gagnez 20 PV et 20 or.",
           outcomeText:
-            "L'echo entre dans le grimoire ouvert et devient temporairement visible — une pulsation d'encre noire qui se solidifie en quelques secondes en quelque chose d'utile. Le livre se referme. Ce qu'il contient maintenant, vous ne savez pas.",
+            "L'écho entre dans le grimoire ouvert et devient temporairement visible — une pulsation d'encre noire qui se solidifie en quelques secondes en quelque chose d'utile. Le livre se referme. Ce qu'il contient maintenant, vous ne savez pas.",
         },
         {
-          label: "Ignorer l'echo",
+          label: "Ignorer l'écho",
           description: "Rien ne se passe.",
           outcomeText:
-            "L'echo s'en va chercher une autre oreille. Quelque part dans la Bibliotheque, quelqu'un d'autre entend ce bruit et prend une decision differente.",
+            "L'écho s'en va chercher une autre oreille. Quelque part dans la Bibliothèque, quelqu'un d'autre entend ce bruit et prend une décision différente.",
         },
       ],
     },
     dreaming_gate: {
-      title: "La Porte du Reve",
+      title: "La Porte du Rêve",
       flavorText:
-        "Une porte qui n'est pas attachee a un mur est debout dans la salle. De l'autre cote de son cadre, ce n'est pas une autre piece — c'est quelque chose que la langue humaine n'a jamais nomme, qui ressemble a un ciel mais n'en est pas un, ou des etoiles qui ne sont pas des etoiles bougent comme de l'ecriture sur une page tournee trop vite.",
+        "Une porte qui n'est pas attachée à un mur est debout dans la salle. De l'autre côté de son cadre, ce n'est pas une autre pièce — c'est quelque chose que la langue humaine n'a jamais nommé, qui ressemble à un ciel mais n'en est pas un, ou des étoiles qui ne sont pas des étoiles bougent comme de l'écriture sur une page tournée trop vite.",
       description:
-        "La porte mene ailleurs. L'ailleurs a des effets secondaires.",
+        "La porte mène ailleurs. L'ailleurs a des effets secondaires.",
       choices: [
         {
           label: "Entrer dans la porte",
           description: "Gagnez 20 PV max. Ajoutez 2 Parchemins Maudits.",
           outcomeText:
-            "Ce que vous voyez de l'autre cote ne se traduit pas. Mais votre corps traduit l'experience en capacite. Le prix : deux fragments de cette vision se coincent dans votre deck, refusant de partir.",
+            "Ce que vous voyez de l'autre côté ne se traduit pas. Mais votre corps traduit l'expérience en capacité. Le prix : deux fragments de cette vision se coincent dans votre deck, refusant de partir.",
         },
         {
           label: "Regarder depuis le seuil",
           description: "Gagnez 10 PV max.",
           outcomeText:
-            "Un apercu depuis l'embrasure — assez pour agrandir ce que vous pouvez contenir, pas assez pour perdre le fil de ce que vous etes. La porte se ferme d'elle-meme quand vous reculez.",
+            "Un aperçu depuis l'embrasure — assez pour agrandir ce que vous pouvez contenir, pas assez pour perdre le fil de ce que vous êtes. La porte se ferme d'elle-même quand vous reculez.",
         },
         {
           label: "Sceller la porte",
           description: "Rien ne se passe.",
           outcomeText:
-            "Vous scellez la porte avec ce qui vous tombe sous la main. Elle s'ouvre quelques minutes plus tard dans une autre partie de la Bibliotheque. Certaines portes ne peuvent pas etre scellees.",
+            "Vous scellez la porte avec ce qui vous tombe sous la main. Elle s'ouvre quelques minutes plus tard dans une autre partie de la Bibliothèque. Certaines portes ne peuvent pas être scellées.",
         },
       ],
     },
     // ── AZTEC ──────────────────────────────────────────────────────────────
     quetzalcoatl_blessing: {
-      title: "La Benediction de Quetzalcoatl",
+      title: "La Bénédiction de Quetzalcoatl",
       flavorText:
-        "Un serpent couvert de plumes vertes et d'or serpente entre les etageres, trop grand pour cette salle, et pourtant la. Il s'arrete devant vous, sa tete a hauteur de votre poitrine. Sur sa langue fourchue, des glyphes naissent et disparaissent. « Scribe, dit-il. Tu meritertes une marque. »",
+        "Un serpent couvert de plumes vertes et d'or serpente entre les étagères, trop grand pour cette salle, et pourtant là. Il s'arrête devant vous, sa tête à hauteur de votre poitrine. Sur sa langue fourchue, des glyphes naissent et disparaissent. « Scribe, dit-il. Tu meritertes une marque. »",
       description:
         "Le Serpent Plumeux offre un glyphe de puissance. Le sang amplifie toujours le don.",
       choices: [
         {
-          label: "Accepter la benediction",
+          label: "Accepter la bénédiction",
           description: "Gagnez 12 PV max.",
           outcomeText:
-            "Il trace un glyphe sur votre front avec la pointe de sa langue. Ca ne brule pas — ca grave. Quelque chose de nouveau est inscrit dans votre existence. Quetzalcoatl repart en silence, satisfait d'avoir transmis quelque chose d'ancien.",
+            "Il trace un glyphe sur votre front avec la pointe de sa langue. Ça ne brûle pas — ça grave. Quelque chose de nouveau est inscrit dans votre existence. Quetzalcoatl repart en silence, satisfait d'avoir transmis quelque chose d'ancien.",
         },
         {
           label: "Offrir votre sang pour plus de puissance",
           description: "Gagnez 27 PV max. Perdez 15 PV.",
           outcomeText:
-            "Vous posez une paume ouverte devant lui. Il trace le glyphe dans votre sang. C'est plus profond que la chair — une inscription dans quelque chose de plus fondamental. Le prix est visible. L'echange est juste.",
+            "Vous posez une paume ouverte devant lui. Il trace le glyphe dans votre sang. C'est plus profond que la chair — une inscription dans quelque chose de plus fondamental. Le prix est visible. L'échange est juste.",
         },
         {
-          label: "S'incliner et decliner respectueusement",
+          label: "S'incliner et décliner respectueusement",
           description: "Gagnez 10 PV.",
           outcomeText:
-            "Il incline la tete, respectueux en retour. Un refus poli merite un don poli — une petite guerison, offerte sans commentaire. Puis il repart dans les couloirs, plus grand que les etageres.",
+            "Il incline la tête, respectueux en retour. Un refus poli mérite un don poli — une petite guérison, offerte sans commentaire. Puis il repart dans les couloirs, plus grand que les étagères.",
         },
       ],
     },
     obsidian_altar: {
       title: "L'Autel d'Obsidienne",
       flavorText:
-        "L'autel est taille dans un bloc d'obsidienne qui absorbe la lumiere plutot qu'il ne la reflechit. La Pretresse du Codex est debout derriere, vetue de plumes et d'encre sechee. Elle tient un couteau de verre volcanique. « Tout connaisseur sait que la connaissance se paye. Que donneras-tu ? »",
+        "L'autel est taillé dans un bloc d'obsidienne qui absorbe la lumière plutôt qu'il ne la réfléchit. La Prêtresse du Codex est debout derrière, vêtue de plumes et d'encre séchée. Elle tient un couteau de verre volcanique. « Tout connaisseur sait que la connaissance se paye. Que donneras-tu ? »",
       description:
-        "La Pretresse du Codex reclame un sacrifice. Ce qu'elle donne en retour vaut le prix.",
+        "La Prêtresse du Codex réclame un sacrifice. Ce qu'elle donne en retour vaut le prix.",
       choices: [
         {
-          label: "Sacrifier une carte a l'autel",
+          label: "Sacrifier une carte à l'autel",
           description:
             "Perdez 10 PV. Retirez 1 carte. Gagnez 12 PV max et 40 or.",
           outcomeText:
-            "Le couteau d'obsidienne coupe proprement. La carte brule sur l'autel en une flamme bleue. La Pretresse note le sacrifice dans son codex, satisfaite. Ce que vous perdez etait ce qui vous alourdissait.",
+            "Le couteau d'obsidienne coupe proprement. La carte brûle sur l'autel en une flamme bleue. La Prêtresse note le sacrifice dans son codex, satisfaite. Ce que vous perdez était ce qui vous alourdissait.",
         },
         {
-          label: "Offrir de l'or a la place",
+          label: "Offrir de l'or à la place",
           description: "Perdez 30 or, gagnez 10 PV max.",
           outcomeText:
-            "Elle accepte l'or avec une legere deception. L'or n'est pas le sacrifice prefere de l'autel. Mais c'est une offrande acceptable. Elle ecrit votre nom dans le codex — a l'encre ordinaire.",
+            "Elle accepte l'or avec une légère déception. L'or n'est pas le sacrifice préféré de l'autel. Mais c'est une offrande acceptable. Elle écrit votre nom dans le codex — à l'encre ordinaire.",
         },
         {
           label: "Reculer devant l'autel",
           description: "Perdez 15 PV.",
           outcomeText:
-            "La Pretresse dit quelque chose dans une langue que vous ne connaissez pas. Ce n'est pas une malediction — c'est pire. C'est de la deception. L'obsidienne vous effleure au passage. Certains autels reagissent au manque de respect.",
+            "La Prêtresse dit quelque chose dans une langue que vous ne connaissez pas. Ce n'est pas une malédiction — c'est pire. C'est de la déception. L'obsidienne vous effleure au passage. Certains autels réagissent au manque de respect.",
         },
       ],
     },
     xolotl_crossing: {
-      title: "La Traversee de Xolotl",
+      title: "La Traversée de Xolotl",
       flavorText:
-        "Un chien sans poil, a la peau bleue tachee de la couleur de la nuit, est assis dans le couloir et vous regarde avec des yeux qui ont vu l'envers de toutes les choses. C'est Xolotl — le guide des morts. « Je peux te montrer le chemin le plus court, dit-il. Si tu m'accompagnes. »",
+        "Un chien sans poil, à la peau bleue tachée de la couleur de la nuit, est assis dans le couloir et vous regarde avec des yeux qui ont vu l'envers de toutes les choses. C'est Xolotl — le guide des morts. « Je peux te montrer le chemin le plus court, dit-il. Si tu m'accompagnes. »",
       description:
-        "Xolotl guide les ames a travers ce que les vivants ne voient pas. Un privilege rare.",
+        "Xolotl guide les âmes à travers ce que les vivants ne voient pas. Un privilège rare.",
       choices: [
         {
           label: "Suivre le guide des morts",
           description: "Gagnez 25 PV et 20 or.",
           outcomeText:
-            "Il trotte devant vous a travers des couloirs que vous n'aviez pas remarques. Certaines portes s'ouvrent d'elles-memes. Quand il s'arrete, vous etes ailleurs — soigne et plus riche, sans avoir compris comment.",
+            "Il trotte devant vous à travers des couloirs que vous n'aviez pas remarqués. Certaines portes s'ouvrent d'elles-mêmes. Quand il s'arrête, vous êtes ailleurs — soigné et plus riche, sans avoir compris comment.",
         },
         {
           label: "Lui confier un de vos secrets",
           description: "Gagnez 14 PV max.",
           outcomeText:
-            "Il penche la tete et ecoute. Ce qu'il fait de votre secret, vous ne savez pas. Mais en echange, il vous confie quelque chose — non pas en mots, mais en capacite. Votre enveloppe peut contenir davantage.",
+            "Il penche la tête et écoute. Ce qu'il fait de votre secret, vous ne savez pas. Mais en échange, il vous confie quelque chose — non pas en mots, mais en capacité. Votre enveloppe peut contenir davantage.",
         },
         {
           label: "Choisir votre propre chemin",
           description: "Rien ne se passe.",
           outcomeText:
-            "Il vous regarde partir avec la patience de quelqu'un qui sait que tout le monde revient sur ses pas. Puis il repart, peut-etre chercher une autre ame a guider.",
+            "Il vous regarde partir avec la patience de quelqu'un qui sait que tout le monde revient sur ses pas. Puis il repart, peut-être chercher une autre âme à guider.",
         },
       ],
     },
@@ -3597,81 +3612,81 @@ export const fr = {
     druid_memory: {
       title: "La Formule du Druide",
       flavorText:
-        "Le Druide de la Memoire n'a pas de livre — ses textes sont tous dans sa tete, memorises sur des generations de druides avant lui. Il murmure en marchant, repetant des formules que personne d'autre ne peut ecrire. En vous voyant, il s'arrete. « Tu portes des grimoires. Tu sais donc ecrire. C'est mieux que rien. »",
+        "Le Druide de la Mémoire n'a pas de livre — ses textes sont tous dans sa tête, mémorisés sur des générations de druides avant lui. Il murmure en marchant, répétant des formules que personne d'autre ne peut écrire. En vous voyant, il s'arrête. « Tu portes des grimoires. Tu sais donc écrire. C'est mieux que rien. »",
       description:
         "Les druides gardent la connaissance vivante. Il peut vous en transmettre une partie.",
       choices: [
         {
-          label: "Recevoir la formule par recitation",
+          label: "Recevoir la formule par récitation",
           description: "Gagnez 10 PV max.",
           outcomeText:
-            "Il parle pendant plusieurs minutes, les memes mots en boucle jusqu'a ce qu'ils s'impriment. Vous ne comprenez pas tout — mais quelque chose en vous change comme une page qui se tourne. La formule travaille sans que vous la compreniez.",
+            "Il parle pendant plusieurs minutes, les mêmes mots en boucle jusqu'à ce qu'ils s'impriment. Vous ne comprenez pas tout — mais quelque chose en vous change comme une page qui se tourne. La formule travaille sans que vous la compreniez.",
         },
         {
-          label: "La transcrire en echange de 20 or",
+          label: "La transcrire en échange de 20 or",
           description: "Perdez 20 or, gagnez 16 PV max.",
           outcomeText:
-            "Il grimace legerement en voyant la plume. « Les druides n'ecrivent pas. Mais toi, tu peux. » Vous transcrivez la formule. L'or paye sa generosite. Ce que vous avez note est plus ancre, plus profond — parce qu'ecrit et entendu a la fois.",
+            "Il grimace légèrement en voyant la plume. « Les druides n'écrivent pas. Mais toi, tu peux. » Vous transcrivez la formule. L'or paye sa générosité. Ce que vous avez noté est plus ancré, plus profond — parce qu'écrit et entendu à la fois.",
         },
         {
           label: "Refuser d'apprendre",
           description: "Rien ne se passe.",
           outcomeText:
-            "Il hausse les epaules. « Les formules choisissent leurs porteurs. Peut-etre pas toi aujourd'hui. » Il reprend sa recitation et disparait entre les rayons.",
+            "Il hausse les épaules. « Les formules choisissent leurs porteurs. Peut-être pas toi aujourd'hui. » Il reprend sa récitation et disparaît entre les rayons.",
         },
       ],
     },
     lady_of_the_lake: {
       title: "La Dame du Lac Encre",
       flavorText:
-        "Au fond d'une salle, une etendue d'encre parfaitement immobile reflete le plafond comme une eau noire. Une main emerge lentement, tenant un livre scelle par trois chaines. Une voix monte de sous la surface : « Ce livre te protegera. Si tu oses le prendre. »",
+        "Au fond d'une salle, une étendue d'encre parfaitement immobile reflète le plafond comme une eau noire. Une main émerge lentement, tenant un livre scellé par trois chaînes. Une voix monte de sous la surface : « Ce livre te protégera. Si tu oses le prendre. »",
       description:
-        "La Dame du Lac Encre tient quelque chose pour vous. Le prendre a un cout.",
+        "La Dame du Lac Encre tient quelque chose pour vous. Le prendre a un coût.",
       choices: [
         {
           label: "Plonger la main dans l'encre",
           description: "Gagnez 18 PV max. Perdez 15 PV.",
           outcomeText:
-            "L'encre est froide et epaisse, comme plonger la main dans la nuit. La Dame vous laisse prendre le livre — puis prend quelque chose en echange, sans violence. Vous repartez avec plus de capacite et une blessure que vous ne pouvez pas localiser.",
+            "L'encre est froide et épaisse, comme plonger la main dans la nuit. La Dame vous laisse prendre le livre — puis prend quelque chose en échange, sans violence. Vous repartez avec plus de capacité et une blessure que vous ne pouvez pas localiser.",
         },
         {
           label: "Lui offrir 30 or",
           description: "Perdez 30 or, gagnez 10 PV max.",
           outcomeText:
-            "La main disparait un instant, reapparait avec le livre tendu. L'or disparait sous la surface sans faire de bruit. Ce que vous avez paye, vous ne l'aurez pas en retour. Ce que vous avez recu, vous y tenez.",
+            "La main disparaît un instant, réapparaît avec le livre tendu. L'or disparaît sous la surface sans faire de bruit. Ce que vous avez payé, vous ne l'aurez pas en retour. Ce que vous avez reçu, vous y tenez.",
         },
         {
           label: "Reculer doucement",
           description: "Rien ne se passe.",
           outcomeText:
-            "La main reste tendue une longue minute. Puis elle se retire lentement, emportant le livre. Le lac redevient parfaitement immobile, comme si rien ne s'etait passe.",
+            "La main reste tendue une longue minute. Puis elle se retire lentement, emportant le livre. Le lac redevient parfaitement immobile, comme si rien ne s'était passé.",
         },
       ],
     },
     morrigan_crow: {
       title: "Le Corbeau de Morrigan",
       flavorText:
-        "Le corbeau est immense — pas naturellement, mais comme si la salle autour de lui avait retreci. Il porte dans son bec une plume detachee de son propre corps. Sur cette plume : votre nom, ecrit en sang seche. Il pose la plume a vos pieds. « Je suis venu voir ton futur. Et te proposer d'en changer. »",
+        "Le corbeau est immense — pas naturellement, mais comme si la salle autour de lui avait rétréci. Il porte dans son bec une plume détachée de son propre corps. Sur cette plume : votre nom, écrit en sang sèche. Il pose la plume à vos pieds. « Je suis venu voir ton futur. Et te proposer d'en changer. »",
       description:
-        "Morrigan voit votre mort. Elle propose de la retarder — a condition de la regarder en face.",
+        "Morrigan voit votre mort. Elle propose de la retarder — à condition de la regarder en face.",
       choices: [
         {
           label: "Regarder votre propre fin",
           description: "Gagnez 30 PV max. Perdez 20 PV.",
           outcomeText:
-            "Ce que vous voyez n'est pas traduisible. Mais votre corps reagit a la vision comme a une alarme — en se fortifiant, en s'epaississant, en apprenant a durer plus longtemps. La douleur du present vaut le futur qu'elle repousse.",
+            "Ce que vous voyez n'est pas traduisible. Mais votre corps réagit à la vision comme à une alarme — en se fortifiant, en s'épaississant, en apprenant à durer plus longtemps. La douleur du présent vaut le futur qu'elle repousse.",
         },
         {
-          label: "Interpreter les presages de richesse",
+          label: "Interpréter les présages de richesse",
           description: "Gagnez 40 or.",
           outcomeText:
-            "Le corbeau montre autre chose aussi — des eclats d'or dans votre avenir proche. Morrigan voit tout : la mort, mais aussi ce qui la precede. Vous choisissez de ne regarder que cette partie-la.",
+            "Le corbeau montre autre chose aussi — des éclats d'or dans votre avenir proche. Morrigan voit tout : la mort, mais aussi ce qui la précède. Vous choisissez de ne regarder que cette partie-la.",
         },
         {
           label: "Chasser le corbeau",
           description: "Rien ne se passe.",
           outcomeText:
-            "Il s'envole avec votre plume. Les propheties se realisent avec ou sans le consentement des interesses. Il aurait peut-etre ete preferable de savoir.",
+            "Il s'envolé avec votre plume. Les prophéties se réalisent avec ou sans le consentement des intéressés. Il aurait peut-être été préférable de savoir.",
         },
       ],
     },
@@ -3679,24 +3694,24 @@ export const fr = {
     anansi_story: {
       title: "L'Histoire d'Anansi",
       flavorText:
-        "Entre les fils d'une toile geante qui court de rayon en rayon comme un second plafond, Anansi l'Araignee est suspendu dans son corps d'homme-araignee, lisant sept livres simultanement. Il descend lentement. « Toute connaissance est une histoire, dit-il. Et toute histoire a un echange au coeur. »",
+        "Entre les fils d'une toile géante qui court de rayon en rayon comme un second plafond, Anansi l'Araignée est suspendu dans son corps d'homme-araignée, lisant sept livres simultanément. Il descend lentement. « Toute connaissance est une histoire, dit-il. Et toute histoire a un échange au coeur. »",
       description:
-        "Anansi tisse des recits comme d'autres tissent des filets. Ce qu'il offre a toujours plusieurs sens.",
+        "Anansi tisse des récits comme d'autres tissent des filets. Ce qu'il offre a toujours plusieurs sens.",
       choices: [
         {
           label: "Lui raconter votre voyage",
           description: "Gagnez 12 PV max.",
           outcomeText:
-            "Il ecoute avec tous ses yeux. Quand vous avez fini, il sourit. « Une bonne histoire. Pas la meilleure que j'ai entendue. Mais honnete. » Il tisse quelque chose dans votre existence avant de remonter a son plafond.",
+            "Il écoute avec tous ses yeux. Quand vous avez fini, il sourit. « Une bonne histoire. Pas la meilleure que j'ai entendue. Mais honnête. » Il tisse quelque chose dans votre existence avant de remonter à son plafond.",
         },
         {
-          label: "Ecouter une de ses histoires",
+          label: "Écouter une de ses histoires",
           description: "Gagnez 15 PV et 15 or.",
           outcomeText:
-            "Son histoire commence simplement, puis devient complexe, puis ironique, puis profonde, puis elle se retourne et revele quelque chose que vous ne saviez pas sur vous-meme. Vous partez avec moins de blessures et plus d'or.",
+            "Son histoire commence simplement, puis devient complexe, puis ironique, puis profonde, puis elle se retourne et révèle quelque chose que vous ne saviez pas sur vous-même. Vous partez avec moins de blessures et plus d'or.",
         },
         {
-          label: "Refuser l'echange",
+          label: "Refuser l'échange",
           description: "Rien ne se passe.",
           outcomeText:
             "Il vous regarde partir avec l'amusement de quelqu'un qui sait comment l'histoire se termine. « Tu reviendras, dit-il. Les bons personnages reviennent toujours. »",
@@ -3706,27 +3721,27 @@ export const fr = {
     griot_song: {
       title: "Le Chant du Griot",
       flavorText:
-        "Le Griot des Pages est assis entre les rayons, sa kora appuyee contre une etagere, des pages volantes tournant autour de lui comme des oiseaux qui auraient oublie comment voler. Quand il chante, les mots de tous les livres autour de lui vibrent legerement dans leur reliure.",
+        "Le Griot des Pages est assis entre les rayons, sa kora appuyée contre une étagère, des pages volantes tournant autour de lui comme des oiseaux qui auraient oublié comment voler. Quand il chante, les mots de tous les livres autour de lui vibrent légèrement dans leur reliure.",
       description:
-        "Le chant du griot guerit ce que les medicaments ne peuvent pas atteindre. Il chante pour qui prend le temps d'ecouter.",
+        "Le chant du griot guérit ce que les médicaments ne peuvent pas atteindre. Il chante pour qui prend le temps d'écouter.",
       choices: [
         {
-          label: "Ecouter la melodie complete",
+          label: "Écouter la mélodie complète",
           description: "Gagnez 30 PV.",
           outcomeText:
-            "La melodie prend du temps. Elle suit vos cicatrices, les adresse une par une. Quand elle se tait, vous etes moins blesse. Pas entierement — mais significativement.",
+            "La mélodie prend du temps. Elle suit vos cicatrices, les adresse une par une. Quand elle se tait, vous êtes moins blessé. Pas entièrement — mais significativement.",
         },
         {
           label: "Fredonner avec lui",
           description: "Gagnez 25 PV et 15 or.",
           outcomeText:
-            "Il sourit en vous entendant essayer. Votre voix n'est pas belle — mais elle est sincere, et le griot recompense toujours la sincerite. La guerison s'accompagne d'un petit tresor tire de nulle part.",
+            "Il sourit en vous entendant essayer. Votre voix n'est pas belle — mais elle est sincère, et le griot récompense toujours la sincérité. La guérison s'accompagne d'un petit trésor tiré de nulle part.",
         },
         {
           label: "Partir rapidement",
           description: "Gagnez 10 PV.",
           outcomeText:
-            "Il chante quand meme quelques mesures dans votre direction. Meme une ecoute distraite merite quelque chose. Vous partez un peu moins blesse.",
+            "Il chante quand même quelques mesures dans votre direction. Même une écoute distraite mérite quelque chose. Vous partez un peu moins blessé.",
         },
       ],
     },
@@ -3757,7 +3772,7 @@ export const fr = {
       ],
     },
     scribe_2_lost_words: {
-      title: "Les Pages Dechirées",
+      title: "Les Pages Déchirées",
       flavorText:
         "Il est assis par terre, entouré de pages qu'il a lui-même arrachées, essayant de les réassembler. Il ne lève pas les yeux quand vous approchez.",
       description:
@@ -4006,71 +4021,71 @@ export const fr = {
       ],
     },
     arcane_library: {
-      title: "La Bibliotheque Interdite",
+      title: "La Bibliothèque Interdite",
       flavorText:
-        "Une aile de la Bibliotheque est condamnee derriere une grille de fer noirci. A travers les barreaux, vous distinguez des etageres qui s'etendent a l'infini — des cartes que personne n'a le droit de toucher. La serrure a cede. Personne ne regarde.",
+        "Une aile de la Bibliothèque est condamnée derrière une grille de fer noirci. À travers les barreaux, vous distinguez des étagères qui s'étendent à l'infini — des cartes que personne n'a le droit de toucher. La serrure a cédé. Personne ne regarde.",
       description:
-        "Toutes les cartes connues sont a portee de main. Mais la connaissance interdite laisse des cicatrices.",
+        "Toutes les cartes connues sont à portée de main. Mais la connaissance interdite laisse des cicatrices.",
       choices: [
         {
           label: "Entrer et choisir une carte (-15 PV)",
           description: "Choisissez n'importe quelle carte. Perdez 15 PV.",
           outcomeText:
-            "La carte s'arrache de l'etagere avec une resistance imperceptible, comme si elle savait qu'elle ne devrait pas partir. Quelque chose brule dans votre poitrine — pas la douleur d'une blessure, mais celle d'une comprehension que votre corps n'etait pas pret a recevoir.",
+            "La carte s'arrache de l'étagère avec une résistance imperceptible, comme si elle savait qu'elle ne devrait pas partir. Quelque chose brûle dans votre poitrine — pas la douleur d'une blessure, mais celle d'une compréhension que votre corps n'était pas prêt à recevoir.",
         },
         {
           label: "Refermer la grille",
           description: "Ne prenez rien. Continuez.",
           outcomeText:
-            "Vous tournez le dos a l'aile interdite. La grille se referme dans votre dos avec un claquement definitif. Certaines connaissances sont mieux laissees la ou elles sont.",
+            "Vous tournez le dos à l'aile interdite. La grille se referme dans votre dos avec un claquement définitif. Certaines connaissances sont mieux laissées là où elles sont.",
         },
       ],
     },
     forbidden_vault: {
       title: "Le Caveau des Civilisations",
       flavorText:
-        "Une porte basse s'ouvre sur une salle souterraine. Des vitrines poussiereuses alignent des reliques de dizaines de civilisations — grecques, egyptiennes, celtes, d'autres sans nom. Un cartel pose sur la plus grande vitrine dit : « Tout est a vendre. A ceux qui peuvent payer. »",
+        "Une porte basse s'ouvre sur une salle souterraine. Des vitrines poussiéreuses alignent des reliques de dizaines de civilisations — grecques, égyptiennes, celtes, d'autres sans nom. Un cartel posé sur la plus grande vitrine dit : « Tout est à vendre. À ceux qui peuvent payer. »",
       description:
-        "Des reliques de tous les peuples, entassees dans l'oubli. Certaines attendent d'etre reclamees.",
+        "Des reliques de tous les peuples, entassées dans l'oubli. Certaines attendent d'être réclamées.",
       choices: [
         {
           label: "Acheter une relique (75 or)",
           description: "Choisissez n'importe quelle relique. Payez 75 or.",
           outcomeText:
-            "Vous deposez les pieces sur le cartel. Elles disparaissent avant meme d'avoir touche la surface. La relique que vous avez choisie est froide dans votre main — froide et vivante, comme si elle avait attendu ce moment depuis longtemps.",
+            "Vous déposez les pièces sur le cartel. Elles disparaissent avant même d'avoir touché la surface. La relique que vous avez choisie est froide dans votre main — froide et vivante, comme si elle avait attendu ce moment depuis longtemps.",
         },
         {
           label: "Quitter le caveau",
           description: "Ne prenez rien. Continuez.",
           outcomeText:
-            "Vous ressortez les mains vides. Derriere vous, la porte du caveau se referme. Vous entendez le bruit de nombreuses serrures.",
+            "Vous ressortez les mains vides. Derrière vous, la porte du caveau se referme. Vous entendez le bruit de nombreuses serrures.",
         },
       ],
     },
     nyame_trial: {
-      title: "L'Epreuve de Nyame",
+      title: "L'Épreuve de Nyame",
       flavorText:
-        "Le plafond de la salle est une fenetre sur quelque chose qui ressemble a un ciel — et dans ce ciel, un oeil immense vous regarde. Nyame, le dieu du ciel, a lu tous les livres de la Bibliotheque depuis son plafond depuis le premier jour. Il vous a vus arriver. « Une epreuve, dit la voix d'en haut. Pour mesurer si tu meritertes de continuer. »",
+        "Le plafond de la salle est une fenêtre sur quelque chose qui ressemble à un ciel — et dans ce ciel, un oeil immense vous regarde. Nyame, le dieu du ciel, a lu tous les livres de la Bibliothèque depuis son plafond depuis le premier jour. Il vous a vus arriver. « Une épreuve, dit la voix d'en haut. Pour mesurer si tu meritertes de continuer. »",
       description:
-        "Nyame juge depuis son ciel. Son epreuve est difficile mais juste.",
+        "Nyame juge depuis son ciel. Son épreuve est difficile mais juste.",
       choices: [
         {
-          label: "Accepter l'epreuve",
+          label: "Accepter l'épreuve",
           description: "Gagnez 24 PV max. Perdez 20 PV.",
           outcomeText:
-            "Ce que l'epreuve demande, vous le payez en chair. Ce qu'elle donne en retour, vous le portez dans votre enveloppe comme une revision profonde. Nyame fait une note dans ses propres archives. Vous avez passe. Pas facilement — mais passe.",
+            "Ce que l'épreuve demande, vous le payez en chair. Ce qu'elle donne en retour, vous le portez dans votre enveloppe comme une révision profonde. Nyame fait une note dans ses propres archives. Vous avez passé. Pas facilement — mais passe.",
         },
         {
-          label: "Offrir de l'or pour une epreuve allégee",
+          label: "Offrir de l'or pour une épreuve allégée",
           description: "Perdez 40 or, gagnez 12 PV max.",
           outcomeText:
-            "La voix se tait un moment. « L'or ne dispense pas de l'epreuve. Mais il paye pour une version plus courte. » Une lumiere breve. Une douleur breve. Un gain reel.",
+            "La voix se tait un moment. « L'or ne dispense pas de l'épreuve. Mais il paye pour une version plus courte. » Une lumière brève. Une douleur brève. Un gain réel.",
         },
         {
           label: "Ignorer le regard et avancer",
           description: "Rien ne se passe.",
           outcomeText:
-            "L'oeil vous suit jusqu'a la prochaine salle. Nyame note quelque chose dans ses archives. Peut-etre pour une prochaine occasion. Peut-etre pour ne jamais l'oublier.",
+            "L'oeil vous suit jusqu'à la prochaine salle. Nyame note quelque chose dans ses archives. Peut-être pour une prochaine occasion. Peut-être pour ne jamais l'oublier.",
         },
       ],
     },

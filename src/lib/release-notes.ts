@@ -41,6 +41,54 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    id: "2026-12-22.4",
+    date: "2026-12-22",
+    title: {
+      fr: "Des textes soignés, des dégâts mieux annoncés",
+      en: "Polished texts, clearer damage previews",
+    },
+    sections: [
+      {
+        kind: "interface",
+        items: [
+          {
+            fr: "Les accents sont rétablis dans tout le jeu en français : effets de cartes, reliques, menus, événements et récits (« Inflige 6 dégâts à tous les ennemis » au lieu de « degats a tous »). « Blocage » devient partout « Armure ».",
+            en: "French texts now carry their accents throughout the game: card effects, relics, menus, events and stories.",
+          },
+          {
+            fr: "Téléphone en paysage : les trois cartes de récompense s’affichent côte à côte.",
+            en: "Phone in landscape: the three reward cards are shown side by side.",
+          },
+          {
+            fr: "Combat sur téléphone : les PV que vous allez perdre ce tour-ci sont annoncés sur le héros et ses alliés. Davantage d’ennemis tiennent à l’écran et ceux qui dépassent sont comptés.",
+            en: "Combat on phones: the HP you are about to lose this turn is shown on your hero and allies. More enemies fit on screen, and those out of view are counted.",
+          },
+          {
+            fr: "iPhone : le bouton « Plein écran » explique comment ajouter le jeu à l’écran d’accueil, seul moyen de jouer sans les barres du navigateur.",
+            en: "iPhone: the “Fullscreen” button explains how to add the game to the Home Screen, the only way to play without the browser bars.",
+          },
+        ],
+      },
+      {
+        kind: "fixes",
+        items: [
+          {
+            fr: "En sélectionnant une attaque, les PV perdus annoncés sur l’ennemi tiennent compte de tous ses effets : dégâts liés à l’Encre, aux cartes améliorées, aux altérations… « Frappe folle », la carte de départ du Fou, n’affichait rien.",
+            en: "When you select an attack, the HP loss shown on the enemy now counts all of its effects: damage from Ink, upgraded cards, debuffs and more. The Fool’s starter card “Mad Strike” showed nothing.",
+          },
+          {
+            fr: "Quand un ennemi cache son intention, le total des dégâts prévus ne la trahit plus : il affiche « + ? ».",
+            en: "When an enemy hides its intent, the expected damage total no longer gives it away: it shows “+ ?”.",
+          },
+          {
+            fr: "iPhone : l’écran ne reste plus zoomé après la saisie dans un champ.",
+            en: "iPhone: the screen no longer stays zoomed in after typing in a field.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "2026-12-22.3",
     date: "2026-12-22",
     rulesVersion: "2026-12-22.1",
@@ -65,7 +113,7 @@ export const RELEASE_NOTES: readonly ReleaseNote[] = [
             en: "Anansi: a webbed card arrives frozen only once, then returns to normal. Before, it stayed frozen on every draw.",
           },
           {
-            fr: "Aperçus d’intention corrigés : soin de Kochtcheï (6, pas 12), Armure des Os de Baba Yaga (4, puis 6 en phase 2), effets fantômes retirés (Feu de sorcière, Ragoût d’âmes, Regard pétrifiant), Hébété du Voile indicible de Shub ajouté en phase 2.",
+            fr: "Aperçus d’intention corrigés : soin de Koschei (6, pas 12), Armure des Os de Baba Yaga (4, puis 6 en phase 2), effets fantômes retirés (Feu de sorcière, Ragoût d’âmes, Regard pétrifiant), Hébété du Voile indicible de Shub ajouté en phase 2.",
             en: "Intent previews fixed: Koschei’s heal (6, not 12), Baba Yaga’s Bones Block (4, then 6 in phase 2), phantom effects removed (Witchfire, Soul Stew, Petrifying Gaze), Dazed from Shub’s Eldritch Veil added in phase 2.",
           },
           {

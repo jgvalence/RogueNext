@@ -1,35 +1,72 @@
+import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils/cn";
 
 /**
  * Small badge showing incoming damage for the next enemy turn.
  * Red   = net damage after current block (block < damage).
  * Green = current block fully absorbs the hit.
+ * Amber with "?" = an enemy hides its intent, so more may come.
  */
 export function IncomingDamageBadge({
   incoming,
   highlight = false,
+  uncertain = false,
 }: {
   incoming: {
     total: number;
     hpLoss: number;
   };
   highlight?: boolean;
+  uncertain?: boolean;
 }) {
+  const { t } = useTranslation();
   const covered = incoming.hpLoss <= 0;
   const displayedDamage = covered ? incoming.total : incoming.hpLoss;
   return (
     <div
+      data-incoming-damage
+      title={uncertain ? t("combat.incomingHiddenHint") : undefined}
       className={cn(
         "absolute -top-3 right-1 z-20 rounded border px-1 py-0.5 text-[10px] font-bold",
         highlight &&
           "ring-2 ring-rose-200/80 ring-offset-2 ring-offset-slate-950",
-        covered
-          ? "border-green-700/80 bg-green-950/90 text-green-300"
-          : "border-red-700/80 bg-red-950/90 text-red-300"
+        !covered
+          ? "border-red-700/80 bg-red-950/90 text-red-300"
+          : uncertain
+            ? "border-amber-600/80 bg-amber-950/90 text-amber-200"
+            : "border-green-700/80 bg-green-950/90 text-green-300"
       )}
     >
-      {covered ? "\uD83D\uDEE1" : "\u2694"} {displayedDamage}
+      {covered && !uncertain ? "\uD83D\uDEE1" : "\u2694"}{" "}
+      {incoming.total > 0 && displayedDamage}
+      {uncertain && (incoming.total > 0 ? " + ?" : "?")}
     </div>
+  );
+}
+
+/** Phone version, spelled out: enemy cards can be scrolled out of view. */
+export function MobileIncomingDamage({
+  incoming,
+  uncertain,
+}: {
+  incoming: { total: number; hpLoss: number };
+  uncertain: boolean;
+}) {
+  const { t } = useTranslation();
+  if (incoming.total <= 0 && !uncertain) return null;
+  return (
+    <span
+      data-incoming-damage
+      data-level={
+        incoming.hpLoss > 0 ? "danger" : uncertain ? "unknown" : "covered"
+      }
+      className="mobile-incoming-damage"
+    >
+      {incoming.total <= 0
+        ? t("combat.mobileIncomingUnknown")
+        : t("combat.mobileIncoming", { hp: incoming.hpLoss })}
+      {incoming.total > 0 && uncertain && " + ?"}
+    </span>
   );
 }
 

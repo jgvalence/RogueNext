@@ -1,7 +1,6 @@
 ﻿import { type ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import type { CombatState } from "@/game/schemas/combat-state";
-import type { CardDefinition } from "@/game/schemas/cards";
 import type {
   EnemyAbility,
   BuffInstance,
@@ -13,7 +12,6 @@ import {
   calculateDamage,
   computeDamageFromTargetBlock,
 } from "@/game/engine/damage";
-import { applyBuff } from "@/game/engine/buffs";
 import {
   getEnemyIntentAbilityExtraEffects,
   getEnemyIntentActiveDamageBonusTotal,
@@ -2577,85 +2575,6 @@ function resolveEnemyIntentTargetBuffs(
       (entry) => entry.instanceId === resolvedTarget.instanceId
     )?.buffs ?? []
   );
-}
-
-export function buildIncomingDamagePreviewMap(
-  combat: CombatState,
-  definition: CardDefinition | null,
-  effects: Effect[],
-  selectedCardId: string | null
-): Map<string, number> {
-  const result = new Map<string, number>();
-  if (!selectedCardId || !definition) return result;
-  if (
-    definition.targeting !== "SINGLE_ENEMY" &&
-    definition.targeting !== "ALL_ENEMIES"
-  ) {
-    return result;
-  }
-  if (!effects.some((e) => e.type === "DAMAGE")) return result;
-
-  for (const enemy of combat.enemies) {
-    if (enemy.currentHp <= 0) continue;
-    result.set(
-      enemy.instanceId,
-      computeIncomingDamageAgainstEnemy(
-        effects,
-        combat.player.strength,
-        combat.player.buffs,
-        enemy.block,
-        enemy.buffs
-      )
-    );
-  }
-
-  return result;
-}
-
-function computeIncomingDamageAgainstEnemy(
-  effects: Effect[],
-  attackerStrength: number,
-  attackerBuffs: CombatState["player"]["buffs"],
-  targetBlock: number,
-  targetBuffs: CombatState["enemies"][number]["buffs"]
-): number {
-  let totalHpLoss = 0;
-  let tempBlock = Math.max(0, targetBlock);
-  let tempStrength = attackerStrength;
-  let tempTargetBuffs = targetBuffs;
-
-  for (const effect of effects) {
-    if (effect.type === "GAIN_STRENGTH") {
-      tempStrength += effect.value;
-      continue;
-    }
-
-    if (
-      (effect.type === "APPLY_DEBUFF" || effect.type === "APPLY_BUFF") &&
-      effect.buff
-    ) {
-      tempTargetBuffs = applyBuff(
-        tempTargetBuffs,
-        effect.buff,
-        effect.value,
-        effect.duration
-      );
-      continue;
-    }
-
-    if (effect.type === "DAMAGE") {
-      const rawDamage = calculateDamage(
-        effect.value,
-        { strength: tempStrength, buffs: attackerBuffs },
-        { buffs: tempTargetBuffs }
-      );
-      const blocked = Math.min(tempBlock, rawDamage);
-      tempBlock -= blocked;
-      totalHpLoss += Math.max(0, rawDamage - blocked);
-    }
-  }
-
-  return Math.max(0, totalHpLoss);
 }
 
 export function resolveEnemyIntentTargetLabel(

@@ -337,7 +337,7 @@ export function RewardScreen({
       {!isBoss && !isElite && (
         <>
           <p
-            className="animate-reward-enter text-sm text-gray-400"
+            className="reward-instruction animate-reward-enter text-sm text-gray-400"
             style={{ animationDelay: "160ms" }}
           >
             {t("reward.chooseCardToAdd")}

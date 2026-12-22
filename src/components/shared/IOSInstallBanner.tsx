@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { isIosBrowserTab } from "@/lib/utils/ios";
 
 const STORAGE_KEY = "ios-install-dismissed";
 
@@ -10,12 +11,8 @@ export function IOSInstallBanner() {
   const [show, setShow] = useState(false);
 
   useEffect(() => {
-    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
-    const isStandalone = window.matchMedia(
-      "(display-mode: standalone)"
-    ).matches;
     const dismissed = localStorage.getItem(STORAGE_KEY);
-    setShow(isIOS && !isStandalone && !dismissed);
+    setShow(isIosBrowserTab() && !dismissed);
   }, []);
 
   const dismiss = () => {

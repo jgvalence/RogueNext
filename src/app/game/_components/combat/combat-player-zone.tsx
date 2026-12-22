@@ -408,7 +408,7 @@ export function CombatPlayerZone({
                   theme.sidePanelTitle
                 )}
               >
-                Defausse
+                {t("combat.discardPile")}
               </span>
               <span className={cn("text-xl font-black", theme.pileButtonValue)}>
                 {combat.discardPile.length}

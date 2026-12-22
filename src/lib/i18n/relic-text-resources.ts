@@ -31,7 +31,7 @@ const RELIC_TEXT_OVERRIDES: Record<RelicTextLocale, RelicTextOverrides> = {
     cernunnos_horn: {
       name: "Cor de Cernunnos",
       description:
-        "Commencez chaque combat avec 3 Epines. Terminez un tour sans Armure pour gagner 2 Epines.",
+        "Commencez chaque combat avec 3 Épines. Terminez un tour sans Armure pour gagner 2 Épines.",
     },
     deathless_bone: {
       name: "Os de l'Immortel",
@@ -61,7 +61,7 @@ const RELIC_TEXT_OVERRIDES: Record<RelicTextLocale, RelicTextOverrides> = {
     solar_disc: {
       name: "Disque solaire",
       description:
-        "+1 Énergie maximale. En fin de tour, convertissez jusqu'à 2 Energies non dépensées en Encre.",
+        "+1 Énergie maximale. En fin de tour, convertissez jusqu'à 2 Énergies non dépensées en Encre.",
     },
     stone_pendant: {
       name: "Pendentif de pierre",
@@ -69,7 +69,7 @@ const RELIC_TEXT_OVERRIDES: Record<RelicTextLocale, RelicTextOverrides> = {
         "Votre première Attaque de chaque tour contre un ennemi indemne donne 8 Armure.",
     },
     void_shard: {
-      name: "Eclat du Vide",
+      name: "Éclat du Vide",
       description:
         "Toutes les 5 cartes jouées, gagnez 2 Concentration, mais ajoutez 1 Hébété à votre défausse.",
     },
@@ -79,14 +79,14 @@ const RELIC_TEXT_OVERRIDES: Record<RelicTextLocale, RelicTextOverrides> = {
         "Toutes les 3 Compétences jouées dans un tour, piochez 1 carte et gagnez 2 Armure.",
     },
     yaga_skull: {
-      name: "Crane de Yaga",
+      name: "Crâne de Yaga",
       description:
         "Piochez 1 carte supplémentaire par tour, mais ajoutez 1 Hébété à votre défausse tous les 3 tours.",
     },
     viking_hel_signet: {
       name: "Sceau de Hel",
       description:
-        "Au début du combat, appliquez 1 Vulnerable à tous les ennemis. La première Attaque de chaque tour contre une cible Vulnerable donne 2 Epines.",
+        "Au début du combat, appliquez 1 Vulnérable à tous les ennemis. La première Attaque de chaque tour contre une cible Vulnérable donne 2 Épines.",
     },
     // Older relic pool: explicit editorial cleanup for entries that still
     // came from mixed French/English source text.
@@ -105,7 +105,7 @@ const RELIC_TEXT_OVERRIDES: Record<RelicTextLocale, RelicTextOverrides> = {
       description: "Commencez chaque combat avec 10 Armure.",
     },
     giant_baobab_seed: {
-      name: "Graine du Baobab geant",
+      name: "Graine du Baobab géant",
       description:
         "À la fin du tour, si vous n'avez pas d'Armure, gagnez 6 Armure.",
     },
@@ -114,13 +114,13 @@ const RELIC_TEXT_OVERRIDES: Record<RelicTextLocale, RelicTextOverrides> = {
       description: "Commencez chaque combat avec 4 Armure et 2 Encres.",
     },
     apep_shadow_scale: {
-      name: "Ecaille d'ombre d'Apep",
+      name: "Écaille d'ombre d'Apep",
       description:
-        "Appliquez 1 Vulnerable à tous les ennemis au début du combat.",
+        "Appliquez 1 Vulnérable à tous les ennemis au début du combat.",
     },
     archon_ink_crown: {
       name: "Couronne de l'Archonte d'encre",
-      description: "Commencez chaque combat avec 3 Epines.",
+      description: "Commencez chaque combat avec 3 Épines.",
     },
     alchemists_bandolier: {
       name: "Bandoulière d'alchimiste",
@@ -148,11 +148,11 @@ const RELIC_TEXT_OVERRIDES: Record<RelicTextLocale, RelicTextOverrides> = {
       description: "Commencez chaque combat avec 4 Encres.",
     },
     cossack_iron_spur: {
-      name: "Eperon du Cosaque de fer",
+      name: "Éperon du Cosaque de fer",
       description: "À la fin du tour, gagnez 1 Encre.",
     },
     guard_czar_medal: {
-      name: "Medaille du Garde du tsar",
+      name: "Médaille du Garde du tsar",
       description: "À la fin du tour, gagnez 4 Armure.",
     },
     guardian_dune_amulet: {
@@ -183,22 +183,22 @@ const RELIC_TEXT_OVERRIDES: Record<RelicTextLocale, RelicTextOverrides> = {
     },
     shaman_storm_totem: {
       name: "Totem d'orage du chaman",
-      description: "Commencez chaque combat avec 6 Armure et 1 Epine.",
+      description: "Commencez chaque combat avec 6 Armure et 1 Épine.",
     },
     wadjet_emerald_eye: {
-      name: "Œil d'emeraude de Wadjet",
+      name: "Œil d'émeraude de Wadjet",
       description: "Commencez chaque combat avec 1 Force et 6 Armure.",
     },
     wraith_torn_folio: {
-      name: "Folio dechire du spectre",
+      name: "Folio déchiré du spectre",
       description: "Commencez chaque combat avec 1 Force.",
     },
     apprentice_oak_scroll: {
-      name: "Parchemin du chene initiatique",
+      name: "Parchemin du chêne initiatique",
       description: "Récupérez 2 PV au début de chaque tour.",
     },
     phoenix_ash: {
-      name: "Cendre de phenix",
+      name: "Cendre de phénix",
       description: "Au début de chaque tour pair, récupérez 4 PV.",
     },
     beast_bog_heart: {
@@ -210,11 +210,11 @@ const RELIC_TEXT_OVERRIDES: Record<RelicTextLocale, RelicTextOverrides> = {
       description: "Commencez chaque combat avec 2 Force.",
     },
     broodling_hydra_spine: {
-      name: "Epine du rejeton d'Hydre",
+      name: "Épine du rejeton d'Hydre",
       description: "Chaque carte Attaque jouée vous donne 1 Force.",
     },
     cultist_flayed_mask: {
-      name: "Masque de l'Ecorche",
+      name: "Masque de l'Écorché",
       description: "Appliquez 2 Poison à tous les ennemis au début du combat.",
     },
     einherjar_oath_band: {
@@ -222,7 +222,7 @@ const RELIC_TEXT_OVERRIDES: Record<RelicTextLocale, RelicTextOverrides> = {
       description: "Commencez chaque combat avec 1 Énergie et 1 Concentration.",
     },
     golem_pulp_core: {
-      name: "Noyau de pate golem",
+      name: "Noyau de pâte golem",
       description: "Piochez 1 carte supplémentaire chaque tour.",
     },
     harbinger_storm_bell: {
@@ -274,15 +274,15 @@ const RELIC_TEXT_OVERRIDES: Record<RelicTextLocale, RelicTextOverrides> = {
     },
     library_catalog_discount: {
       description:
-        "Chez le marchand, le coût de purge des cartes est reduit de 50 %.",
+        "Chez le marchand, le coût de purge des cartes est réduit de 50 %.",
     },
     viking_frost_torc: {
       description:
-        "Les dégâts de Poison que vous subissez sont reduits de 40 %.",
+        "Les dégâts de Poison que vous subissez sont réduits de 40 %.",
     },
     viking_maiden_rune: {
       description:
-        "Toutes les 3 cartes Compétence jouées pendant un combat, gagnez 1 Epine.",
+        "Toutes les 3 cartes Compétence jouées pendant un combat, gagnez 1 Épine.",
     },
     viking_valkyrie_feather: {
       description: "À chaque ennemi vaincu, piochez 1 carte (max 2 par tour).",
@@ -299,7 +299,7 @@ const RELIC_TEXT_OVERRIDES: Record<RelicTextLocale, RelicTextOverrides> = {
         "La première fois que votre main se vide en combat, gagnez 1 Énergie et piochez 2 cartes.",
     },
     greek_harpy_pinion: {
-      name: "Remige de Harpie",
+      name: "Rémige de Harpie",
       description:
         "Séquence Compétence, Compétence, Attaque : piochez 1 carte.",
     },
@@ -322,7 +322,7 @@ const RELIC_TEXT_OVERRIDES: Record<RelicTextLocale, RelicTextOverrides> = {
     },
     egypt_tomb_censer: {
       description:
-        "La première carte Compétence de chaque tour coute 0 Énergie.",
+        "La première carte Compétence de chaque tour coûte 0 Énergie.",
     },
     egypt_ushabti_ward: {
       description: "Quand vous gagnez de la Concentration, soignez 2 PV.",
@@ -358,7 +358,7 @@ const RELIC_TEXT_OVERRIDES: Record<RelicTextLocale, RelicTextOverrides> = {
         "Chez le marchand, 1 choix de relique supplémentaire est propose, mais les prix augmentent de 10 %.",
     },
     aztec_eagle_standard: {
-      description: "Quand vous appliquez Vulnerable, gagnez 3 Armure.",
+      description: "Quand vous appliquez Vulnérable, gagnez 3 Armure.",
     },
     aztec_tzitzimitl_star: {
       description:
@@ -369,7 +369,7 @@ const RELIC_TEXT_OVERRIDES: Record<RelicTextLocale, RelicTextOverrides> = {
     },
     celtic_morrigan_feather: {
       description:
-        "À chaque affaiblissement inflige, gagnez 1 Epine (max 5 par combat).",
+        "À chaque affaiblissement infligé, gagnez 1 Épine (max 5 par combat).",
     },
     celtic_briar_seed: {
       description: "Le Saignement inflige 2,5 dégâts par stack au lieu de 1,5.",
@@ -379,11 +379,11 @@ const RELIC_TEXT_OVERRIDES: Record<RelicTextLocale, RelicTextOverrides> = {
     },
     celtic_cernunnos_antler: {
       description:
-        "Commencez chaque combat avec 3 Epines. Votre première Compétence de chaque tour vous soigne de 1 PV si vous avez des Epines.",
+        "Commencez chaque combat avec 3 Épines. Votre première Compétence de chaque tour vous soigne de 1 PV si vous avez des Épines.",
     },
     celtic_grove_compass: {
       description:
-        "Votre première carte Compétence de chaque tour vous donne 3 Armure si vous avez des Epines.",
+        "Votre première carte Compétence de chaque tour vous donne 3 Armure si vous avez des Épines.",
     },
     celtic_oak_geas: {
       description:
@@ -391,7 +391,7 @@ const RELIC_TEXT_OVERRIDES: Record<RelicTextLocale, RelicTextOverrides> = {
     },
     russian_wolf_pelt: {
       description:
-        "Les dégâts de Bleed que vous subissez sont reduits de 40 %.",
+        "Les dégâts de Saignement que vous subissez sont réduits de 40 %.",
     },
     russian_rusalka_teardrop: {
       description:
@@ -439,7 +439,7 @@ const RELIC_TEXT_OVERRIDES: Record<RelicTextLocale, RelicTextOverrides> = {
         "À la 3e carte Compétence d'un tour, gagnez 1 Énergie et 6 Armure.",
     },
     blighted_compass: {
-      name: "Compas Fletri",
+      name: "Compas Flétri",
       description:
         "Piochez 2 cartes supplémentaires par tour, mais commencez chaque combat avec 2 Faiblesse.",
     },
@@ -451,22 +451,22 @@ const RELIC_TEXT_OVERRIDES: Record<RelicTextLocale, RelicTextOverrides> = {
     dagdas_club: {
       name: "Massue du Dagda",
       description:
-        "Commencez chaque combat avec 2 Epines. Gagnez 1 Epine par tour.",
+        "Commencez chaque combat avec 2 Épines. Gagnez 1 Épine par tour.",
     },
     hels_crown: {
       name: "Couronne de Hel",
       description:
-        "Commencez chaque combat avec 1 Force. Votre première carte Compétence de chaque tour vous donne 3 Armure et 1 Epine.",
+        "Commencez chaque combat avec 1 Force. Votre première carte Compétence de chaque tour vous donne 3 Armure et 1 Épine.",
     },
     hydra_scale: {
-      name: "Ecaille de l'Hydre",
+      name: "Écaille de l'Hydre",
       description:
-        "Commencez chaque combat avec 2 Epines. Toutes les 3 cartes Attaque jouées dans un tour, gagnez 2 Epines.",
+        "Commencez chaque combat avec 2 Épines. Toutes les 3 cartes Attaque jouées dans un tour, gagnez 2 Épines.",
     },
     obsidian_mirror: {
       name: "Miroir d'obsidienne",
       description:
-        "La première carte Attaque de chaque tour applique 1 Vulnerable à sa cible.",
+        "La première carte Attaque de chaque tour applique 1 Vulnérable à sa cible.",
     },
     shub_idol: {
       name: "Idole de Shub",
@@ -499,7 +499,7 @@ const RELIC_TEXT_OVERRIDES: Record<RelicTextLocale, RelicTextOverrides> = {
         "Toutes les 3 cartes Compétence jouées dans un tour, appliquez 2 Poison à tous les ennemis.",
     },
     arcane_reservoir: {
-      name: "Reservoir Arcanique",
+      name: "Réservoir Arcanique",
       description: "Pendant les tours impairs, gagnez 2 Encre.",
     },
     plague_vial: {
@@ -523,7 +523,7 @@ const RELIC_TEXT_OVERRIDES: Record<RelicTextLocale, RelicTextOverrides> = {
         "Gagnez 1 Énergie par tour et commencez le combat avec 2 Force, mais ajoutez une Malédiction à votre défausse.",
     },
     eternal_flow: {
-      name: "Flux Eternel",
+      name: "Flux Éternel",
       description:
         "Cycle par tour : gagnez 3 Encre, puis 6 Armure, puis 2 Force.",
     },
@@ -533,7 +533,7 @@ const RELIC_TEXT_OVERRIDES: Record<RelicTextLocale, RelicTextOverrides> = {
         "Le Poison inflige +1,0 dégâts par stack (cumulable avec autres reliques Poison).",
     },
     hemorrhage_codex: {
-      name: "Codex Hemorragique",
+      name: "Codex Hémorragique",
       description:
         "Le Saignement inflige +1,0 dégâts par stack (cumulable avec autres reliques Saignement).",
     },

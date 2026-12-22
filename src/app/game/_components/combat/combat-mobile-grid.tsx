@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { type RefObject, useEffect, useRef, useState } from "react";
 import { CharacterPortrait, AllyPortrait } from "../shared/CharacterPortrait";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils/cn";
@@ -18,6 +18,8 @@ import {
 } from "./combat-view-helpers";
 import { resolveEnemyAbilityTarget } from "@/game/engine/enemies";
 import { shouldHideEnemyIntent } from "@/game/engine/difficulty";
+import type { IncomingDamagePreview } from "@/game/engine/incoming-damage";
+import { MobileIncomingDamage } from "./combat-badges";
 import { getEnemyImageSrc } from "@/lib/assets";
 import { EnemyArtwork } from "../shared/EnemyArtwork";
 import { localizeAllyName } from "@/lib/i18n/entity-text";
@@ -91,6 +93,46 @@ function useMobileRailEnemies(
   );
 }
 
+/**
+ * Living enemies the player cannot fully see without scrolling the rail, or
+ * null when the browser cannot tell. It counts enemies, never what they plan.
+ */
+function useOffscreenEnemyCount(
+  railRef: RefObject<HTMLDivElement | null>,
+  enemies: CombatState["enemies"]
+): number | null {
+  const [visibility, setVisibility] = useState<ReadonlyMap<
+    string,
+    boolean
+  > | null>(null);
+  const idsKey = enemies.map((enemy) => enemy.instanceId).join("|");
+
+  useEffect(() => {
+    const rail = railRef.current;
+    if (!rail || typeof IntersectionObserver === "undefined") return undefined;
+    const observer = new IntersectionObserver(
+      (entries) =>
+        setVisibility((current) => {
+          const next = new Map(current);
+          for (const entry of entries) {
+            const id = entry.target.getAttribute("data-enemy-id");
+            if (id) next.set(id, entry.intersectionRatio >= 0.85);
+          }
+          return next;
+        }),
+      { root: rail, threshold: [0, 0.85] }
+    );
+    for (const card of rail.querySelectorAll("[data-enemy-id]"))
+      observer.observe(card);
+    return () => observer.disconnect();
+  }, [railRef, idsKey]);
+
+  if (!visibility) return null;
+  return enemies.filter(
+    (enemy) => enemy.currentHp > 0 && visibility.get(enemy.instanceId) === false
+  ).length;
+}
+
 interface CombatMobileGridProps {
   characterId?: string;
   combat: CombatState;
@@ -117,6 +159,7 @@ interface CombatMobileGridProps {
   markEnemyArtFailure: (enemyDefinitionId: string) => void;
   isArmorTutorialStep: boolean;
   aoeFlashMap: Map<string, { delay: number; color: string }>;
+  incomingDamage: IncomingDamagePreview;
   incomingDamageByEnemyId: Map<string, number>;
 }
 
@@ -443,6 +486,7 @@ function MobileEnemyPortrait({
 interface MobilePlayerBarProps {
   characterId: string;
   player: CombatState["player"];
+  incomingDamage: IncomingDamagePreview;
   playerHit: boolean;
   isArmorTutorialStep: boolean;
   onOpenPlayerInfo: () => void;
@@ -452,6 +496,7 @@ interface MobilePlayerBarProps {
 function MobilePlayerBar({
   characterId,
   player,
+  incomingDamage,
   playerHit,
   isArmorTutorialStep,
   onOpenPlayerInfo,
@@ -489,9 +534,15 @@ function MobilePlayerBar({
         <CharacterPortrait identity={characterId} />
       </div>
       <div className="mobile-hero-details">
-        <p className="mobile-hero-name">
-          {t(`characters.${characterId}.name`)}
-        </p>
+        <div className="mobile-hero-heading">
+          <p className="mobile-hero-name">
+            {t(`characters.${characterId}.name`)}
+          </p>
+          <MobileIncomingDamage
+            incoming={incomingDamage.player}
+            uncertain={incomingDamage.hasHiddenIntent}
+          />
+        </div>
         <div className="mobile-vitals">
           <span>
             {Math.max(0, player.currentHp)}/{player.maxHp} {t("combat.hp")}
@@ -545,12 +596,15 @@ export function CombatMobileGrid({
   markEnemyArtFailure,
   isArmorTutorialStep,
   aoeFlashMap,
+  incomingDamage,
   incomingDamageByEnemyId,
 }: CombatMobileGridProps) {
   const { t } = useTranslation();
 
   const railEnemies = useMobileRailEnemies(combat.enemies);
   const enemyCount = railEnemies.length;
+  const railRef = useRef<HTMLDivElement>(null);
+  const offscreenCount = useOffscreenEnemyCount(railRef, railEnemies);
 
   return (
     <div className="combat-mobile-grid flex h-full w-full min-w-0 flex-col gap-1 px-1 pb-1 pt-1 lg:hidden">
@@ -563,10 +617,20 @@ export function CombatMobileGrid({
           </span>
           <span>
             {combat.enemies.filter((enemy) => enemy.currentHp > 0).length}
-            {enemyCount > 2 && ` · ${t("combat.mobileBrowseEnemies")}`}
+            {offscreenCount === null
+              ? enemyCount > 2 && ` · ${t("combat.mobileBrowseEnemies")}`
+              : offscreenCount > 0 && (
+                  <strong className="mobile-offscreen-count">
+                    {" · "}
+                    {t("combat.mobileOffscreenEnemies", {
+                      count: offscreenCount,
+                    })}
+                  </strong>
+                )}
           </span>
         </div>
         <div
+          ref={railRef}
           data-mobile-row={enemyCount}
           data-crowded={enemyCount > 2 || undefined}
           className="combat-mobile-enemies"
@@ -674,6 +738,8 @@ export function CombatMobileGrid({
             ally.currentHp > 0 &&
             !actingEnemyId;
           const isDead = ally.currentHp <= 0;
+          const allyHpLoss =
+            incomingDamage.allies[ally.instanceId]?.hpLoss ?? 0;
 
           return (
             <button
@@ -698,14 +764,19 @@ export function CombatMobileGrid({
               <span className="min-w-0 flex-1 truncate text-[10px] font-black leading-tight text-cyan-50">
                 {localizedAllyName}
               </span>
-              {ally.block > 0 && (
+              {(ally.block > 0 || allyHpLoss > 0) && (
                 <span
                   className={cn(
                     "shrink-0 text-[9px] font-black",
                     isArmorTutorialStep ? "text-cyan-200" : "text-cyan-300/70"
                   )}
                 >
-                  ARM {ally.block}
+                  {allyHpLoss > 0 && (
+                    <span data-incoming-damage className="mobile-ally-incoming">
+                      −{allyHpLoss} {t("combat.hp")}{" "}
+                    </span>
+                  )}
+                  {ally.block > 0 && `ARM ${ally.block}`}
                 </span>
               )}
               <div className="w-16 shrink-0">
@@ -726,6 +797,7 @@ export function CombatMobileGrid({
         <MobilePlayerBar
           characterId={characterId}
           player={combat.player}
+          incomingDamage={incomingDamage}
           playerHit={playerHit}
           isArmorTutorialStep={isArmorTutorialStep}
           onOpenPlayerInfo={onOpenPlayerInfo}

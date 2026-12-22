@@ -40,6 +40,8 @@ export const metadata: Metadata = {
     follow: true,
   },
   manifest: "/manifest.webmanifest",
+  // iPhone reads its Home Screen icon from here.
+  icons: { icon: "/favicon.ico", apple: "/icon-192.png" },
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",

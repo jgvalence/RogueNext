@@ -83,7 +83,7 @@ export function RewardCardOption({
           >
             {name}
           </span>
-          <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">
+          <span className="reward-option-meta text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">
             {type} · {rarity}
           </span>
         </span>
@@ -106,7 +106,7 @@ export function RewardCardOption({
       </span>
       <span
         aria-hidden="true"
-        className="self-center text-lg leading-none text-amber-200/70"
+        className="reward-option-chevron self-center text-lg leading-none text-amber-200/70"
       >
         ›
       </span>

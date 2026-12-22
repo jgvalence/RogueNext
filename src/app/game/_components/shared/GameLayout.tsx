@@ -4,6 +4,7 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Checkbox, Slider } from "antd";
 import { useTranslation } from "react-i18next";
 import { useGame } from "../../_providers/game-provider";
+import { FullscreenButton } from "./FullscreenButton";
 import { setSoundsEnabled } from "@/lib/sound";
 import {
   readAudioPreferences,
@@ -94,8 +95,6 @@ export function GameLayout({
   const [showDeckViewer, setShowDeckViewer] = useState(false);
   const [showRules, setShowRules] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
-  const [isFullscreen, setIsFullscreen] = useState(false);
-  const [supportsFullscreen, setSupportsFullscreen] = useState(false);
   const [combatSpeed, setCombatSpeed] = useState<CombatSpeed>(1);
   const layoutRef = useRef<HTMLDivElement>(null);
 
@@ -103,7 +102,6 @@ export function GameLayout({
     setSupportsVibration(
       typeof navigator !== "undefined" && "vibrate" in navigator
     );
-    setSupportsFullscreen(Boolean(document.fullscreenEnabled));
     setCombatSpeed(readCombatSpeed());
     setAudioLevels(readAudioPreferences());
     try {
@@ -145,16 +143,6 @@ export function GameLayout({
     };
   }, [combatSpeed]);
 
-  useEffect(() => {
-    const syncFullscreenState = () => {
-      setIsFullscreen(Boolean(document.fullscreenElement));
-    };
-    syncFullscreenState();
-    document.addEventListener("fullscreenchange", syncFullscreenState);
-    return () =>
-      document.removeEventListener("fullscreenchange", syncFullscreenState);
-  }, []);
-
   const ownedRelics = state.relicIds
     .map((id) => relicDefinitions.find((r) => r.id === id))
     .filter((r): r is (typeof relicDefinitions)[number] => Boolean(r));
@@ -186,18 +174,6 @@ export function GameLayout({
     const next = !vibrationOn;
     setVibrationOn(next);
     setHapticsEnabled(next);
-  };
-
-  const toggleFullscreen = async () => {
-    try {
-      if (document.fullscreenElement) {
-        await document.exitFullscreen();
-        return;
-      }
-      await document.documentElement.requestFullscreen();
-    } catch {
-      // Browser may block fullscreen when not allowed by user gesture/policy.
-    }
   };
 
   const triggerMobileCombatAction = (
@@ -308,17 +284,7 @@ export function GameLayout({
               {state.deck.length}
             </span>
           </RogueButton>
-          {supportsFullscreen && (
-            <RogueButton
-              onClick={toggleFullscreen}
-              className="!h-auto !rounded !border !border-cyan-700/70 !bg-transparent !px-2 !py-1 !text-xs !font-semibold !text-cyan-200 transition hover:!border-cyan-400 hover:!text-white"
-              title={t("layout.fullscreen")}
-            >
-              {isFullscreen
-                ? t("layout.exitFullscreen")
-                : t("layout.fullscreen")}
-            </RogueButton>
-          )}
+          <FullscreenButton />
 
           {state.relicIds.length > 0 && (
             <RogueButton

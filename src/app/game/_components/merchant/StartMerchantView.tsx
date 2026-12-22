@@ -126,9 +126,7 @@ export function StartMerchantView({
       case "ALLY": {
         const ally = offer.allyId ? allyDefs.get(offer.allyId) : undefined;
         return ally
-          ? `${ally.maxHp} ${t("combat.hp")} - ${ally.speed} ${t(
-              "combat.spd"
-            )}`
+          ? `${ally.maxHp} ${t("combat.hp")} - ${ally.speed} ${t("combat.spd")}`
           : offer.description;
       }
       case "BONUS_GOLD":
@@ -145,7 +143,7 @@ export function StartMerchantView({
   };
 
   return (
-    <div className="flex min-h-[calc(100vh-3rem)] flex-col items-center gap-6 px-4 py-10">
+    <div className="flex min-h-[calc(100dvh-3rem)] flex-col items-center gap-6 px-4 py-10">
       <div className="text-center">
         <p className="text-sm font-medium uppercase tracking-widest text-emerald-400/70">
           {t("startMerchant.kicker")}

@@ -456,7 +456,7 @@ export function RunSetupScreen({
 
   if (showPanlibrariumIntro) {
     return (
-      <div className="panlibrarium-intro relative flex min-h-[calc(100vh-3rem)] items-center justify-center overflow-hidden bg-[#03070c] px-4 py-8 text-amber-50">
+      <div className="panlibrarium-intro relative flex min-h-[calc(100dvh-3rem)] items-center justify-center overflow-hidden bg-[#03070c] px-4 py-8 text-amber-50">
         <div className="pointer-events-none absolute inset-0">
           <div className="bg-amber-500/12 absolute left-1/2 top-[18%] h-80 w-80 -translate-x-1/2 rounded-full blur-[110px]" />
           <div className="absolute inset-x-[8%] bottom-[8%] h-[38%] rounded-[50%] border-t border-amber-200/10 bg-[radial-gradient(ellipse_at_center,rgba(120,53,15,0.16),transparent_70%)] [transform:perspective(500px)_rotateX(58deg)]" />
@@ -548,7 +548,7 @@ export function RunSetupScreen({
   }
 
   return (
-    <div className="expedition-setup relative min-h-[calc(100vh-3rem)] overflow-hidden bg-[#05090F] px-4 py-8 text-amber-50 sm:px-6 sm:py-10">
+    <div className="expedition-setup relative min-h-[calc(100dvh-3rem)] overflow-hidden bg-[#05090F] px-4 py-8 text-amber-50 sm:px-6 sm:py-10">
       <div className="pointer-events-none absolute inset-0">
         <div className="absolute -left-28 top-8 h-72 w-72 rounded-full bg-amber-700/15 blur-[100px]" />
         <div className="absolute right-0 top-0 h-72 w-72 rounded-full bg-sky-700/10 blur-[110px]" />

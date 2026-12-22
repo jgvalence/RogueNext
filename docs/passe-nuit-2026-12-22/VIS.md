@@ -87,9 +87,44 @@ Mêmes scènes, FR et EN, scène ordinaire et scène « texte long ». Mesures a
   - Les branches proposées sont donc toujours une modification réelle. Ce script mesure une différence, pas la valeur des branches. Juger si chaque branche est réellement meilleure reste une question d’équilibrage.
 - Captures de la matrice : `captures/vis04c-<format>-<langue>[-long].png`.
 
-**Reste à faire (VIS-04c)** : 568 × 320 ne montre que deux offres sur trois. Une piste serait de masquer la consigne « Choisissez une carte… » ou de passer à trois colonnes étroites sous 600 px de large en paysage. Il faudrait aussi une validation sur un vrai téléphone (iOS Safari avec barre d’adresse, Android Chrome) et un essai au lecteur d’écran.
+**Correction du 22/12 au soir (paysage bas)** : sous 541 px de haut en paysage, la liste passe à trois colonnes, le chevron disparaît et la consigne « Choisissez une carte… » est masquée à l’écran (toujours lue au lecteur d’écran). Sous 600 px de large, le coût passe dans le coin, la ligne type/rareté disparaît et l’effet dispose de 6 lignes. Mesures en émulation avec une page d’aperçu temporaire, supprimée ensuite. FR et EN, textes courts et longs :
+
+| Format    | Noms, effets, encre | Effets coupés | Type et rareté | Défilement          |
+| --------- | ------------------- | ------------: | -------------- | ------------------- |
+| 480 × 320 | 3 / 3               |             0 | masqués        | 6 px en FR, 0 en EN |
+| 568 × 320 | 3 / 3               |             0 | masqués        | aucun               |
+| 667 × 375 | 3 / 3               |             0 | affichés       | aucun               |
+| 740 × 360 | 3 / 3               |             0 | affichés       | aucun               |
+| 844 × 390 | 3 / 3               |             0 | affichés       | aucun               |
+| 932 × 430 | 3 / 3               |             0 | affichés       | aucun               |
+
+En FR court seulement : 390 × 844 montre 3 offres sur 3 sans défilement. 320 × 568 est inchangé (3 noms, 2 effets, 87 px de défilement).
+
+Une première version du même soir coupait la fin de certains effets à 568 × 320 et masquait type et rareté jusqu’à 1 023 px de large. La mesure « effets visibles » ne détectait pas ces coupures ; une mesure des textes tronqués a été ajoutée.
+
+Captures : [568 × 320](captures/vis04c-568x320-fr-trois-colonnes.png), [texte long](captures/vis04c-568x320-long-trois-colonnes.png), [480 × 320](captures/vis04c-480x320-fr-trois-colonnes.png).
+
+**Reste à faire (VIS-04c)** : validation sur un vrai téléphone (iOS Safari avec barre d’adresse, Android Chrome) et essai au lecteur d’écran.
+
+## VIS-05a · Menaces hors cadre (fait)
+
+Scène : quatre ennemis (le maximum du jeu), deux alliés, dix cartes, en émulation. Page de test temporaire, supprimée ensuite.
+
+| Format                          | Intentions visibles avant | Après                     |
+| ------------------------------- | ------------------------- | ------------------------- |
+| 390 × 844                       | 2 sur 4                   | 4 sur 4                   |
+| 844 × 390                       | 2 sur 4, une partielle    | 4 sur 4                   |
+| 360 × 640                       | 1 sur 4                   | 2 sur 4, « 2 hors écran » |
+| 320 × 568 et 568 × 320          | non relevé ici            | 2 sur 4, « 2 hors écran » |
+| Boss et deux ennemis, 390 × 844 | non relevé ici            | 2 sur 3, « 1 hors écran » |
+
+- Les PV à perdre sont affichés sur le héros et chaque allié. Le téléphone ne montrait aucun total.
+- Sur ordinateur, le total incluait les intentions masquées (22 affiché, dont 18 venant du boss). Il affiche maintenant « 4 + ? ».
+- Captures : [avant](captures/vis05a-390x844-avant.png), [après, attaque sélectionnée](captures/vis05a-390x844-apres.png), [paysage](captures/vis05a-844x390-apres.png).
 
 ## VIS-06a · Analyse préliminaire, sans modification
+
+**Mise à jour du 22/12 au soir** : tests écrits et défaut corrigé, voir VIS-06a dans la [liste de travail](../TODO.md). `buildIncomingDamagePreviewMap`, cité plus bas, a été remplacé par `engine/card-damage-preview.ts`.
 
 Le ticket n’a pas été entamé côté code : l’arrêt a été demandé avant le premier fichier. Voici ce que la lecture du code établit, à reprendre tel quel :
 

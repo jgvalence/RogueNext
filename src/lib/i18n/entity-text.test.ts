@@ -38,11 +38,11 @@ describe("relic fallback localization", () => {
     await i18n.changeLanguage("fr");
 
     expect(localizeRelicName("reactive_binding", "Reactive Binding")).toBe(
-      "Reliure reactive"
+      "Reliure réactive"
     );
     expect(
       localizeRelicName("giant_baobab_seed", "Graine du Baobab GAant")
-    ).toBe("Graine du Baobab geant");
+    ).toBe("Graine du Baobab géant");
 
     const description = localizeRelicDescription(
       "library_margin_inkpot",
@@ -66,7 +66,7 @@ describe("relic fallback localization", () => {
         "wyrm_venom_signet",
         "Apply 1 Weak to all enemies at combat start."
       )
-    ).toBe("Applique 1 Faiblesse a tous les ennemis au debut du combat.");
+    ).toBe("Applique 1 Faiblesse à tous les ennemis au début du combat.");
   });
 
   it("provides generated relic text entries for the whole relic pool", () => {

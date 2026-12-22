@@ -4,6 +4,7 @@ import type { ReactNode, RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils/cn";
 import type { CombatState } from "@/game/schemas/combat-state";
+import type { IncomingDamagePreview } from "@/game/engine/incoming-damage";
 import type { AllyDefinition, EnemyDefinition } from "@/game/schemas/entities";
 import type { BiomeType } from "@/game/schemas/enums";
 import { COMBAT_BACKGROUNDS, COMBAT_BACKGROUND_FALLBACKS } from "@/lib/assets";
@@ -53,19 +54,7 @@ interface CombatBattlefieldProps {
   isArmorTutorialStep: boolean;
   allySlots: Array<CombatState["allies"][number] | null>;
   enemySlots: Array<CombatState["enemies"][number] | null>;
-  incomingDamage: {
-    player: {
-      total: number;
-      hpLoss: number;
-    };
-    allies: Record<
-      string,
-      {
-        total: number;
-        hpLoss: number;
-      }
-    >;
-  };
+  incomingDamage: IncomingDamagePreview;
   incomingDamageByEnemyId: Map<string, number>;
   onAllyClick: (allyInstanceId: string) => void;
   onEnemyClick: (enemyInstanceId: string) => void;
@@ -289,6 +278,7 @@ export function CombatBattlefield({
           markEnemyArtFailure={markEnemyArtFailure}
           isArmorTutorialStep={isArmorTutorialStep}
           aoeFlashMap={aoeFlashMap}
+          incomingDamage={incomingDamage}
           incomingDamageByEnemyId={incomingDamageByEnemyId}
         />
 

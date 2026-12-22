@@ -119,11 +119,11 @@ describe("buildPlayerStatusMarkers", () => {
     );
 
     expect(markers[0]?.compactLabel).toBe("+1C");
-    expect(markers[0]?.detailLabel).toBe("les cartes coutent +1 ce tour");
+    expect(markers[0]?.detailLabel).toBe("les cartes coûtent +1 ce tour");
     expect(markers[1]?.compactLabel).toBe(">+2C");
     expect(markers[1]?.pending).toBe(true);
     expect(markers[1]?.detailLabel).toBe(
-      "les cartes coutent +2 au prochain tour"
+      "les cartes coûtent +2 au prochain tour"
     );
     expect(markers[2]?.compactLabel).toBe(">-1D");
     expect(markers[2]?.detailLabel).toBe("pioche -1 au prochain tour");
@@ -140,7 +140,7 @@ describe("buildPlayerStatusMarkers", () => {
 
     expect(markers[0]?.compactLabel).toBe("D>DIS");
     expect(markers[0]?.detailLabel).toBe(
-      "votre prochaine pioche va en defausse ce tour"
+      "votre prochaine pioche va en défausse ce tour"
     );
   });
 
@@ -176,7 +176,7 @@ describe("buildPlayerStatusMarkers", () => {
     expect(attackBonusMarker).toBeDefined();
     expect(attackBonusMarker?.compactLabel).toBe("ATQ +2");
     expect(attackBonusMarker?.symbolLabel).toBe("A+2");
-    expect(attackBonusMarker?.detailLabel).toBe("+2 degats des cartes Attaque");
+    expect(attackBonusMarker?.detailLabel).toBe("+2 dégâts des cartes Attaque");
     expect(attackBonusMarker?.detailText).toContain("2");
   });
 });

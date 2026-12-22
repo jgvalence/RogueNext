@@ -4,6 +4,7 @@ import type { KeyboardEvent as ReactKeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils/cn";
 import type { CombatState } from "@/game/schemas/combat-state";
+import type { IncomingDamagePreview } from "@/game/engine/incoming-damage";
 import type { AllyDefinition, EnemyDefinition } from "@/game/schemas/entities";
 import { Tooltip } from "../shared/Tooltip";
 import { HpBar } from "../shared/HpBar";
@@ -51,19 +52,7 @@ interface CombatDesktopGridProps {
   isSelectingCheatKillTarget: boolean;
   newlySummonedIds: Set<string>;
   enemyArtFailures: Set<string>;
-  incomingDamage: {
-    player: {
-      total: number;
-      hpLoss: number;
-    };
-    allies: Record<
-      string,
-      {
-        total: number;
-        hpLoss: number;
-      }
-    >;
-  };
+  incomingDamage: IncomingDamagePreview;
   incomingDamageByEnemyId: Map<string, number>;
   attackBonus: number;
   playerHit: boolean;
@@ -294,9 +283,11 @@ export function CombatDesktopGrid({
           <div className="absolute -top-2 left-2 flex max-w-[90%] items-center gap-1 overflow-hidden">
             {renderCompactStatusMarkersForPlayer(playerStatusMarkers)}
           </div>
-          {incomingDamage.player.total > 0 && (
+          {(incomingDamage.player.total > 0 ||
+            incomingDamage.hasHiddenIntent) && (
             <IncomingDamageBadge
               incoming={incomingDamage.player}
+              uncertain={incomingDamage.hasHiddenIntent}
               highlight={isIncomingDamageTutorialStep}
             />
           )}

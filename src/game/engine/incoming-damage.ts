@@ -16,6 +16,16 @@ export interface IncomingDamagePreview {
   player: IncomingDamageEntry;
   /** Total incoming pressure and expected HP loss per living ally. */
   allies: Record<string, IncomingDamageEntry>;
+  /** A living enemy keeps its intent secret: the totals leave it out. */
+  hasHiddenIntent: boolean;
+}
+
+interface IncomingDamageOptions {
+  /**
+   * Tells which intents the player is not allowed to read. Their damage must
+   * stay out of the totals, or the hidden attack could be deduced from them.
+   */
+  isIntentHidden?: (enemy: CombatState["enemies"][number]) => boolean;
 }
 
 /**
@@ -29,11 +39,13 @@ export interface IncomingDamagePreview {
  */
 export function computeIncomingDamage(
   state: CombatState,
-  enemyDefs: Map<string, EnemyDefinition>
+  enemyDefs: Map<string, EnemyDefinition>,
+  { isIntentHidden }: IncomingDamageOptions = {}
 ): IncomingDamagePreview {
   const result: IncomingDamagePreview = {
     player: { total: 0, hpLoss: 0 },
     allies: {},
+    hasHiddenIntent: false,
   };
   let playerBlock = Math.max(0, state.player.block);
   const allyBlocks: Record<string, number> = Object.fromEntries(
@@ -78,6 +90,10 @@ export function computeIncomingDamage(
 
   for (const enemy of state.enemies) {
     if (enemy.currentHp <= 0) continue;
+    if (isIntentHidden?.(enemy)) {
+      result.hasHiddenIntent = true;
+      continue;
+    }
 
     const def = enemyDefs.get(enemy.definitionId);
     if (!def) continue;

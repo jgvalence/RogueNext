@@ -19,8 +19,9 @@ import { CombatTargetPrompts } from "./combat-target-prompts";
 import { useCombatVisualEffects } from "./use-combat-visual-effects";
 import { useFirstCombatTutorial } from "./use-first-combat-tutorial";
 import { useCombatInteractions } from "./use-combat-interactions";
+import { shouldHideEnemyIntent } from "@/game/engine/difficulty";
+import { buildCardDamagePreview } from "@/game/engine/card-damage-preview";
 import { getCardPlayDetails } from "@/game/engine/cards";
-import { buildIncomingDamagePreviewMap } from "./combat-view-helpers";
 import {
   MobileInkPanelOverlay,
   MobileInventoryPanelOverlay,
@@ -460,13 +461,22 @@ export function CombatView({
       attackBonus,
       selectedCard.upgradeBranch ?? "A"
     );
-    return buildIncomingDamagePreviewMap(
+    return buildCardDamagePreview({
       combat,
-      { ...effectiveDefinition, targeting: preview.effectiveTargeting },
-      preview.effects,
-      selectedCardId
-    );
-  }, [selectedDef, selectedCardId, combat, pendingInked, attackBonus]);
+      cardInstanceId: selectedCardId,
+      targeting: preview.effectiveTargeting,
+      useInked: pendingInked,
+      attackBonus,
+      cardDefs,
+    });
+  }, [
+    selectedDef,
+    selectedCardId,
+    combat,
+    pendingInked,
+    attackBonus,
+    cardDefs,
+  ]);
 
   const allySlots = useMemo(
     () => Array.from({ length: 3 }, (_, index) => combat.allies[index] ?? null),
@@ -489,12 +499,28 @@ export function CombatView({
   const incomingDamage = useMemo(
     () =>
       combat.phase === "PLAYER_TURN"
-        ? computeIncomingDamage(projectedCombat, enemyDefs)
+        ? computeIncomingDamage(projectedCombat, enemyDefs, {
+            isIntentHidden: (enemy) =>
+              shouldHideEnemyIntent(
+                combat.difficultyLevel ?? 0,
+                combat.turnNumber,
+                enemy,
+                { playerHand: combat.hand }
+              ),
+          })
         : {
             player: { total: 0, hpLoss: 0 },
-            allies: {} as Record<string, { total: number; hpLoss: number }>,
+            allies: {},
+            hasHiddenIntent: false,
           },
-    [combat.phase, projectedCombat, enemyDefs]
+    [
+      combat.phase,
+      combat.difficultyLevel,
+      combat.turnNumber,
+      combat.hand,
+      projectedCombat,
+      enemyDefs,
+    ]
   );
 
   const {

@@ -27,10 +27,7 @@ function buildPlayer(block: number): PlayerState {
   };
 }
 
-function buildEnemyState(
-  definitionId: string,
-  intentName: string
-): EnemyState {
+function buildEnemyState(definitionId: string, intentName: string): EnemyState {
   const definition = enemyDefs.get(definitionId);
   if (!definition) {
     throw new Error(`Missing enemy definition ${definitionId}`);
@@ -113,7 +110,9 @@ describe("computeIncomingDamage", () => {
     expect(incoming.player.total).toBe(5);
     expect(incoming.player.hpLoss).toBe(3);
     expect(unarmoredIncoming.player.hpLoss).toBe(2);
-    expect(incoming.player.hpLoss).toBeGreaterThan(unarmoredIncoming.player.hpLoss);
+    expect(incoming.player.hpLoss).toBeGreaterThan(
+      unarmoredIncoming.player.hpLoss
+    );
   });
 
   it("makes Soul Weighing more dangerous to high-block targets", () => {
@@ -132,7 +131,28 @@ describe("computeIncomingDamage", () => {
     expect(incoming.player.total).toBe(5);
     expect(incoming.player.hpLoss).toBe(3);
     expect(unarmoredIncoming.player.hpLoss).toBe(2);
-    expect(incoming.player.hpLoss).toBeGreaterThan(unarmoredIncoming.player.hpLoss);
+    expect(incoming.player.hpLoss).toBeGreaterThan(
+      unarmoredIncoming.player.hpLoss
+    );
+  });
+
+  it("never lets a hidden intent be deduced from the total", () => {
+    const visible = buildEnemyState("tome_colossus", "Titan Crush");
+    const hidden = { ...visible, instanceId: "hidden" };
+    const combat = {
+      ...buildCombatState(0, visible),
+      enemies: [visible, hidden],
+    };
+    const alone = computeIncomingDamage(
+      { ...combat, enemies: [visible] },
+      enemyDefs
+    );
+    const preview = computeIncomingDamage(combat, enemyDefs, {
+      isIntentHidden: (enemy) => enemy.instanceId === "hidden",
+    });
+    expect(preview.player).toEqual(alone.player);
+    expect(preview.hasHiddenIntent).toBe(true);
+    expect(alone.hasHiddenIntent).toBe(false);
   });
 
   it("keeps fully blocked attacks at zero HP loss", () => {

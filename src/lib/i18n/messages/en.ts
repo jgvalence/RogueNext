@@ -1729,6 +1729,16 @@ export const en = {
     iosInstallTitle: "Install the app to play without browser bars",
     iosInstallHint: "Share → Add to Home Screen",
     iosInstallDismiss: "Later",
+    iosFullscreen: {
+      title: "Fullscreen on iPhone",
+      reason:
+        "iPhone does not let a website go fullscreen. The game can when opened from the Home Screen:",
+      share: "Tap Share (sometimes inside the “…” menu).",
+      add: "Choose “Add to Home Screen”.",
+      open: "Open Panlibrarium from its new icon.",
+      signIn:
+        "You may need to sign in again the first time. Your progress stays on your account.",
+    },
     rotate: "ROTATE",
     rotateDevice: "Rotate your device",
     rotateHint: "Panlibrarium requires landscape mode",
@@ -1972,6 +1982,11 @@ export const en = {
     enemyOverview: "All enemies and their threats",
     mobileEnemies: "Enemies · intents",
     mobileBrowseEnemies: "scroll to see all",
+    mobileOffscreenEnemies: "{{count}} off screen",
+    mobileIncoming: "Next: −{{hp}} HP",
+    mobileIncomingUnknown: "Next: ?",
+    incomingHiddenHint:
+      "An enemy is hiding its intent: it is not counted in this total.",
     noCardsInHand: "No cards in hand",
     enemy: "Enemy",
     summonOne: "{{summoner}} summons {{target}}!",

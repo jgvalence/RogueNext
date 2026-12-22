@@ -164,6 +164,11 @@ function gridElement(
       markEnemyArtFailure={vi.fn()}
       isArmorTutorialStep={false}
       aoeFlashMap={new Map()}
+      incomingDamage={{
+        player: { total: 0, hpLoss: 0 },
+        allies: {},
+        hasHiddenIntent: false,
+      }}
       incomingDamageByEnemyId={new Map()}
       {...props}
     />
@@ -230,6 +235,86 @@ describe("CombatMobileGrid boss mechanics", () => {
     expect(chip).not.toBeNull();
     expect(chip).toHaveTextContent("3/3");
     expect(chip?.textContent).not.toMatch(/CROWN/);
+  });
+});
+
+describe("CombatMobileGrid threats out of view", () => {
+  const fourEnemies = () =>
+    buildCombatState({
+      allies: [buildAllyState("ink_familiar", "ally-1")],
+      enemies: Array.from({ length: 4 }, (_, i) =>
+        buildEnemyState("ink_slime", `enemy-${i}`)
+      ),
+    });
+
+  it("keeps the expected loss on the hero and allies", () => {
+    const { container } = renderGrid(fourEnemies(), {
+      incomingDamage: {
+        player: { total: 28, hpLoss: 25 },
+        allies: { "ally-1": { total: 6, hpLoss: 6 } },
+        hasHiddenIntent: false,
+      },
+    });
+    const hero = container.querySelector(
+      ".mobile-player-summary [data-incoming-damage]"
+    );
+    expect(hero).toHaveAttribute("data-level", "danger");
+    expect(hero).not.toHaveTextContent("?");
+    expect(
+      container.querySelector('[data-fx-target="ally-1"]')
+    ).toHaveTextContent("−6");
+  });
+
+  it("says that a hidden intent is missing from the total", () => {
+    const { container } = renderGrid(fourEnemies(), {
+      incomingDamage: {
+        player: { total: 3, hpLoss: 0 },
+        allies: {},
+        hasHiddenIntent: true,
+      },
+    });
+    const hero = container.querySelector(
+      ".mobile-player-summary [data-incoming-damage]"
+    );
+    expect(hero).toHaveAttribute("data-level", "unknown");
+    expect(hero).toHaveTextContent("+ ?");
+  });
+
+  it("counts the living enemies that need scrolling", () => {
+    let notify: IntersectionObserverCallback = () => {};
+    vi.stubGlobal(
+      "IntersectionObserver",
+      class {
+        constructor(callback: IntersectionObserverCallback) {
+          notify = callback;
+        }
+        observe() {}
+        disconnect() {}
+      }
+    );
+    const { container } = renderGrid(fourEnemies());
+    const caption = () =>
+      container.querySelector(".mobile-encounter-caption")!.textContent;
+    const report = (ratios: number[]) =>
+      act(() =>
+        notify(
+          ratios.map(
+            (intersectionRatio, i) =>
+              ({
+                target: container.querySelector(
+                  `[data-enemy-id="enemy-${i}"]`
+                )!,
+                intersectionRatio,
+              }) as unknown as IntersectionObserverEntry
+          ),
+          {} as IntersectionObserver
+        )
+      );
+    report([1, 1, 0.4, 0]);
+    expect(caption()).toContain("combat.mobileOffscreenEnemies");
+    report([1, 1, 1, 1]);
+    expect(caption()).not.toContain("combat.mobileOffscreenEnemies");
+    vi.unstubAllGlobals();
   });
 });
 
