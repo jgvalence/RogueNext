@@ -41,6 +41,26 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    id: "2026-12-23.5",
+    date: "2026-12-23",
+    rulesVersion: "2026-12-23.5",
+    title: {
+      fr: "La difficulté 1 vous prépare à la suite",
+      en: "Difficulty 1 prepares you for what follows",
+    },
+    sections: [
+      {
+        kind: "balance",
+        items: [
+          {
+            fr: "Difficulté 1 : les élites et les boss ont 6 % de PV en plus et frappent 9 % plus fort. Les combats ordinaires ne changent pas.",
+            en: "Difficulty 1: elites and bosses have 6% more HP and hit 9% harder. Ordinary fights are unchanged.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "2026-12-23.4",
     date: "2026-12-23",
     title: {

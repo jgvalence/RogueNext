@@ -26,6 +26,7 @@ import { applyRelicsOnTurnStart, applyRelicsOnTurnEnd } from "./relics";
 import {
   getDifficultyFloorRamp,
   getDifficultyModifiers,
+  getEliteAndBossMultipliers,
   getEnemyStartingBlock,
   getOpeningDamageMultiplier,
   getPostFloorCapEscalation,
@@ -222,6 +223,11 @@ export function initCombat(
     runState.floor,
     isInfinite
   );
+  const isChallenge = (id: string) => {
+    const def = enemyDefs.get(id);
+    return Boolean(def?.isBoss || def?.isElite);
+  };
+  const challenge = getEliteAndBossMultipliers(difficultyLevel);
   const diff0Ramp = getDifficultyFloorRamp(difficultyLevel, runState.floor);
   const floorEnemyHpMultiplier =
     (1 + (runState.floor - 1) * 0.15) *
@@ -234,6 +240,7 @@ export function initCombat(
     difficultyMods.enemyDamageMultiplier *
     postFloorEscalation.enemyDamageMultiplier *
     diff0Ramp.enemyDamageMultiplier *
+    (enemyIds.some(isChallenge) ? challenge.enemyDamageMultiplier : 1) *
     getOpeningDamageMultiplier(
       difficultyLevel,
       runState.floor,
@@ -264,7 +271,10 @@ export function initCombat(
     const scaledHp = Math.max(
       1,
       Math.round(
-        def.maxHp * floorEnemyHpMultiplier * (def.isBoss ? finaleMultiplier : 1)
+        def.maxHp *
+          floorEnemyHpMultiplier *
+          (def.isBoss ? finaleMultiplier : 1) *
+          (isChallenge(id) ? challenge.enemyHpMultiplier : 1)
       )
     );
     const startingBlock = getEnemyStartingBlock(

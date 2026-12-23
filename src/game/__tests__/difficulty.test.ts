@@ -11,6 +11,7 @@ import {
   getDifficultyModifiers,
   getDifficultyFloorRamp,
   getEarnedResourceMultiplierForRun,
+  getEliteAndBossMultipliers,
   getEnemyStartingBlock,
   getPostFloorCapEscalation,
   getRelicUnlockDetails,
@@ -89,6 +90,24 @@ describe("Run difficulty progression", () => {
     for (let win = 0; win < 5; win++)
       resources = recordCharacterDifficultyVictory(resources, "scribe", 5);
     expect(multiplier("scribe", 5)).toBe(1);
+  });
+
+  it("keeps D1 elites and bosses above plain D1 and never above D2", () => {
+    expect(getEliteAndBossMultipliers(0)).toEqual(
+      getEliteAndBossMultipliers(2)
+    );
+    for (const floor of [1, 2, 3])
+      for (const key of [
+        "enemyHpMultiplier",
+        "enemyDamageMultiplier",
+      ] as const) {
+        const strength = (level: number) =>
+          getDifficultyModifiers(level)[key] *
+          getDifficultyFloorRamp(level, floor)[key];
+        const challenge = strength(1) * getEliteAndBossMultipliers(1)[key];
+        expect(challenge).toBeGreaterThan(strength(1));
+        expect(challenge).toBeLessThan(strength(2));
+      }
   });
 
   it("keeps D0 at base values and raises pressure from D1", () => {

@@ -408,6 +408,16 @@ export function getDifficultyFloorRamp(level: number, floor: number) {
   };
 }
 
+/**
+ * D1 teaches what D2 expects: its elites and bosses fight close to D2 strength
+ * without passing it, while ordinary fights keep the gentler D1 pace.
+ */
+export function getEliteAndBossMultipliers(level: number) {
+  return clampDifficulty(level) === 1
+    ? { enemyHpMultiplier: 1.06, enemyDamageMultiplier: 1.09 }
+    : { enemyHpMultiplier: 1, enemyDamageMultiplier: 1 };
+}
+
 /** D0 discovery allowance: -12.5% at entry, tapering to -5% at the boss.
  * Normalize by map length so shortened/extended floors keep both endpoints.
  */
