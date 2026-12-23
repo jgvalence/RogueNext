@@ -37,6 +37,9 @@ const PURGE_DISCOUNT_RELIC_ID = "library_catalog_discount";
 const FREE_REROLL_RELIC_ID = "african_legba_key";
 const FORBIDDEN_CONTRACT_RELIC_ID = "love_forbidden_contract";
 const SHOP_REROLL_GROWTH = 1.6;
+const SHOP_RELIC_OFFERS = 2;
+/** Pays 300 gold on pickup: sold for gold, it would be free money. */
+const GOLD_PAYING_RELIC_ID = "aztec_codex_market";
 type StartMerchantCostProfile = {
   minFlat: number;
   maxFlat: number;
@@ -208,8 +211,63 @@ export interface ShopItem {
   price: number;
 }
 
-function getBloodPurgeHpCost(floor: number): number {
-  return Math.min(30, 10 + Math.max(1, floor) * 4);
+const PURGE_GOLD_STEP = 25;
+const PURGE_HP_STEP = 6;
+
+/** Every purge bought from a merchant makes the next ones dearer, all run long. */
+function getBloodPurgeHpCost(floor: number, purgesBought: number): number {
+  return (
+    Math.min(30, 14 + Math.max(1, floor) * 4) + purgesBought * PURGE_HP_STEP
+  );
+}
+
+function getGoldPurgePrice(
+  floor: number,
+  selectedDifficultyLevel: number,
+  relicIds: string[],
+  purgesBought: number
+): number {
+  const price =
+    scaleShopPrice(68 + floor * 10) + purgesBought * PURGE_GOLD_STEP;
+  return Math.max(
+    1,
+    Math.round(
+      applyDifficultyShopPrice(
+        Math.round(price * getMerchantPurgeCostMultiplier(relicIds)),
+        selectedDifficultyLevel
+      ) * getMerchantPriceMultiplier(relicIds)
+    )
+  );
+}
+
+/** Purges on the counter at today's price: the stock outlives a purchase. */
+export function repricePurges(
+  items: ShopItem[],
+  run: {
+    floor: number;
+    selectedDifficultyLevel: number;
+    relicIds: string[];
+    purgesBought: number;
+  }
+): ShopItem[] {
+  return items.map((item) => {
+    if (item.type === "purge")
+      return {
+        ...item,
+        price: getGoldPurgePrice(
+          run.floor,
+          run.selectedDifficultyLevel,
+          run.relicIds,
+          run.purgesBought
+        ),
+      };
+    if (item.type === "blood_purge")
+      return {
+        ...item,
+        hpCost: getBloodPurgeHpCost(run.floor, run.purgesBought),
+      };
+    return item;
+  });
 }
 
 export type StartMerchantOfferType =
@@ -246,18 +304,18 @@ export function generateShopInventory(
   _unlockedDifficultyLevelSnapshot = 0,
   selectedDifficultyLevel = 0,
   relicDiscount = 0,
-  usableItems?: UsableItemInstance[],
+  _usableItems?: UsableItemInstance[],
   usableItemCapacity: number = GAME_CONSTANTS.MAX_USABLE_ITEMS,
   unlockedRelicIds?: string[],
   currentAllyIds: string[] = [],
   allySlots = 0,
-  characterId?: string
+  characterId?: string,
+  purgesBought = 0
 ): ShopItem[] {
   const items: ShopItem[] = [];
   const lootLuck = getTotalLootLuck(ownedRelicIds);
   const clampedRelicDiscount = Math.max(0, Math.min(95, relicDiscount));
   const merchantPriceMultiplier = getMerchantPriceMultiplier(ownedRelicIds);
-  const purgeCostMultiplier = getMerchantPurgeCostMultiplier(ownedRelicIds);
   const extraRelicOffers = getMerchantExtraRelicOfferCount(ownedRelicIds);
   const applyRelicDiscount = (price: number) =>
     Math.max(0, Math.round(price * (1 - clampedRelicDiscount / 100)));
@@ -292,10 +350,11 @@ export function generateShopInventory(
     });
   }
 
-  // 1-2 relic offers (contract relic can add one extra choice)
+  // 2 relic offers (contract relic can add one extra choice)
   const availableRelics = ALL_SHOP_RELICS.filter(
     (r) =>
       !ownedRelicIds.includes(r.id) &&
+      r.id !== GOLD_PAYING_RELIC_ID &&
       getShopRelicRarity(r.id) !== "BOSS" &&
       (!unlockedRelicIds || unlockedRelicIds.includes(r.id))
   );
@@ -305,7 +364,7 @@ export function generateShopInventory(
         ...relic,
         rarity: getShopRelicRarity(relic.id),
       })),
-      Math.max(1, 1 + extraRelicOffers),
+      SHOP_RELIC_OFFERS + extraRelicOffers,
       rng,
       lootLuck
     );
@@ -352,11 +411,11 @@ export function generateShopInventory(
     ),
   });
 
-  const purgePrice = applyMerchantMultiplier(
-    applyDifficultyShopPrice(
-      Math.round(scaleShopPrice(68 + floor * 10) * purgeCostMultiplier),
-      selectedDifficultyLevel
-    )
+  const purgePrice = getGoldPurgePrice(
+    floor,
+    selectedDifficultyLevel,
+    ownedRelicIds,
+    purgesBought
   );
   const purgeOfferCount = getMerchantPurgeUsesPerVisit(ownedRelicIds);
 
@@ -370,7 +429,7 @@ export function generateShopInventory(
     id: "purge-blood-1",
     type: "blood_purge",
     price: 0,
-    hpCost: getBloodPurgeHpCost(floor),
+    hpCost: getBloodPurgeHpCost(floor, purgesBought),
   });
 
   for (let purgeIndex = 2; purgeIndex <= purgeOfferCount - 1; purgeIndex += 1) {
@@ -381,8 +440,8 @@ export function generateShopInventory(
     });
   }
 
-  const hasUsableSlot = (usableItems?.length ?? 0) < usableItemCapacity;
-  if (hasUsableSlot && usableItemDefinitions.length > 0) {
+  // Shown even when the bag is full: the counter then says why.
+  if (usableItemCapacity > 0 && usableItemDefinitions.length > 0) {
     const itemDef = rng.pick(usableItemDefinitions);
     items.push({
       id: nanoid(),
@@ -567,6 +626,10 @@ export function buyShopItem(
     case "purge": {
       // Gold is deducted above. Card removal is handled by the UI
       // (opens CardPickerModal, then dispatches REMOVE_CARD_FROM_DECK).
+      state = {
+        ...state,
+        merchantPurgesBought: (state.merchantPurgesBought ?? 0) + 1,
+      };
       break;
     }
     case "blood_purge": {
@@ -575,6 +638,7 @@ export function buyShopItem(
       state = {
         ...state,
         playerCurrentHp: state.playerCurrentHp - hpCost,
+        merchantPurgesBought: (state.merchantPurgesBought ?? 0) + 1,
       };
       break;
     }

@@ -41,6 +41,72 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    id: "2026-12-23.2",
+    date: "2026-12-23",
+    rulesVersion: "2026-12-23.2",
+    title: {
+      fr: "Plus lisible sur téléphone",
+      en: "Easier to read on a phone",
+    },
+    summary: {
+      fr: "Vos objets, vos reliques et votre deck sont enfin à portée de doigt, et les cartes se lisent partout de la même façon.",
+      en: "Your items, relics and deck are at last within reach, and cards read the same way everywhere.",
+    },
+    sections: [
+      {
+        kind: "interface",
+        items: [
+          {
+            fr: "Nouveau bouton Inventaire sur téléphone : objets, reliques et deck au même endroit. En combat, un bouton Objets s’affiche à côté de l’Encre dès que vous en portez un.",
+            en: "New Inventory button on phones: items, relics and deck in one place. In combat, an Items button sits next to your Ink as soon as you carry one.",
+          },
+          {
+            fr: "Table du copiste et Enclume enchantée : les cartes sont grandes et leur nom entier. Touchez-en une pour comparer ses deux améliorations.",
+            en: "Copyist’s Table and Enchanted Anvil: cards are large, with their full name. Tap one to compare its two upgrades.",
+          },
+          {
+            fr: "Marchand : cartes de même hauteur, objets rangés dessous, et l’étal visible dès l’arrivée quand le téléphone est tenu en paysage.",
+            en: "Merchant: cards share the same height, goods sit below them, and the stall is visible at once when the phone is held sideways.",
+          },
+          {
+            fr: "Deck, pioche et défausse : les cartes s’affichent en grand, avec le texte complet de leur version encrée.",
+            en: "Deck, draw and discard piles: cards are shown large, with the full text of their inked version.",
+          },
+        ],
+      },
+      {
+        kind: "balance",
+        items: [
+          {
+            fr: "Marchand : chaque purge achetée rend les suivantes plus chères jusqu’à la fin de l’expédition, de 25 or et de 6 PV. La première purge de sang coûte 4 PV de plus : 18, 22 ou 26 PV selon l’étage.",
+            en: "Merchant: each purge you buy makes the next ones dearer until the end of the expedition, by 25 gold and 6 HP. The first blood purge costs 4 more HP: 18, 22 or 26 HP depending on the floor.",
+          },
+          {
+            fr: "Marchand : deux reliques au comptoir au lieu d’une. Un objet y est toujours présenté, avec la mention « Inventaire plein » s’il ne vous reste plus de place. Le Trésor du Codex, qui donne 300 or, n’y est plus vendu : il rapportait plus qu’il ne coûtait.",
+            en: "Merchant: two relics on the counter instead of one. An item is always on display, marked “Inventory full” when you have no room left. The Codex Treasure, which gives 300 gold, is no longer sold there: it paid back more than it cost.",
+          },
+          {
+            fr: "Récompenses : une carte vue dans les deux dernières récompenses n’est plus proposée dans la suivante, tant que votre collection le permet.",
+            en: "Rewards: a card seen in your last two rewards is no longer offered in the next one, as long as your collection allows it.",
+          },
+          {
+            fr: "L’Archiviste corrompu : l’Encrier pâle vise d’abord vos cartes améliorées. Une carte touchée porte l’étiquette « Version de base » : elle perd son amélioration et sa version encrée, mais le reste de son effet fonctionne.",
+            en: "The Corrupted Archivist: the Pale Inkwell targets your upgraded cards first. An affected card is labelled “Base version”: it loses its upgrade and inked version, but the rest of its effect still works.",
+          },
+        ],
+      },
+      {
+        kind: "fixes",
+        items: [
+          {
+            fr: "Téléphone en paysage : une étiquette (carte gelée, censurée…) ne cache plus l’effet de la carte.",
+            en: "Phone held sideways: a label (frozen, redacted…) no longer hides the card’s effect.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "2026-12-23.1",
     date: "2026-12-23",
     rulesVersion: "2026-12-23.1",

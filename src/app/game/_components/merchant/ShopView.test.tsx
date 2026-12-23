@@ -66,6 +66,50 @@ function buildInventory(cardItem: ShopItem): ShopItem[] {
 }
 
 describe("ShopView", () => {
+  it("raises the purge price as soon as one has been bought", () => {
+    const onBuy = vi.fn();
+    vi.mocked(generateShopInventory).mockReturnValue([
+      { id: "purge-gold-1", type: "purge", price: 90 },
+      { id: "purge-blood-1", type: "blood_purge", price: 0, hpCost: 18 },
+    ]);
+    vi.mocked(getMerchantAutoRestockCharges).mockReturnValue(0);
+    vi.mocked(getShopRerollPrice).mockReturnValue(25);
+    render(
+      <ShopView
+        floor={1}
+        gold={500}
+        playerCurrentHp={60}
+        relicIds={[]}
+        unlockedCardIds={[]}
+        unlockedRelicIds={[]}
+        unlockedDifficultyLevelSnapshot={0}
+        selectedDifficultyLevel={0}
+        relicDiscount={0}
+        characterId="scribe"
+        cardDefs={cardDefs}
+        rng={createRNG("purge-price")}
+        deck={[
+          { instanceId: "strike-1", definitionId: "strike", upgraded: false },
+          { instanceId: "defend-1", definitionId: "defend", upgraded: false },
+        ]}
+        usableItems={[]}
+        usableItemCapacity={3}
+        rerollCount={0}
+        purgesBought={1}
+        allyIds={[]}
+        allySlots={0}
+        onBuy={onBuy}
+        onReroll={vi.fn()}
+        onRemoveCard={vi.fn()}
+        onLeave={vi.fn()}
+      />
+    );
+    fireEvent.click(
+      screen.getAllByText("shop.itemName.bloodPurge")[0]!.closest("button")!
+    );
+    expect(onBuy.mock.calls[0]![0]).toMatchObject({ hpCost: 24 });
+  });
+
   it("restores a paid purge without charging again or regenerating inventory", () => {
     const onBuy = vi.fn(),
       onRemoveCard = vi.fn(),

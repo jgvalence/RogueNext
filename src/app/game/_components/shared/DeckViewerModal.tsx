@@ -4,6 +4,7 @@ import { RogueButton, RogueModal, RogueTag } from "@/components/ui/rogue";
 import type { CardInstance } from "@/game/schemas/cards";
 import type { CardDefinition } from "@/game/schemas/cards";
 import { GameCard } from "../combat/GameCard";
+import { localizeCardType } from "@/lib/i18n/card-text";
 import { useTranslation } from "react-i18next";
 
 interface DeckViewerModalProps {
@@ -65,7 +66,7 @@ export function DeckViewerModal({
                 bordered={false}
                 className="rounded bg-slate-700/70 px-1.5 py-0.5 text-[10px] font-medium text-slate-300"
               >
-                {count} {type.charAt(0) + type.slice(1).toLowerCase()}
+                {count} {localizeCardType(type as CardDefinition["type"], t)}
               </RogueTag>
             ))}
           </div>
@@ -73,8 +74,8 @@ export function DeckViewerModal({
       }
       className="[&_.ant-modal-content]:!max-h-[85vh] [&_.ant-modal-content]:!overflow-hidden [&_.ant-modal-content]:!rounded-xl [&_.ant-modal-content]:!border [&_.ant-modal-content]:!border-slate-700 [&_.ant-modal-content]:!bg-slate-900 [&_.ant-modal-header]:!border-b [&_.ant-modal-header]:!border-slate-700/60 [&_.ant-modal-header]:!bg-transparent"
     >
-      <div className="max-h-[65vh] overflow-y-auto p-1">
-        <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7">
+      <div className="card-picker-scroll max-h-[65vh] overflow-y-auto p-1">
+        <div className="card-picker-grid grid gap-3">
           {sorted.map((card) => {
             const def = cardDefs.get(card.definitionId);
             if (!def) return null;
@@ -86,7 +87,9 @@ export function DeckViewerModal({
                   upgraded={card.upgraded}
                   upgradeBranch={card.upgradeBranch ?? "A"}
                   canPlay={false}
+                  className="!cursor-default !opacity-100 !saturate-100"
                   size="sm"
+                  reading
                 />
               </div>
             );

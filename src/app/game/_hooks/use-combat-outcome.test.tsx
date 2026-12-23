@@ -24,7 +24,8 @@ vi.mock("@/server/actions/run", () => ({
   endRunAction: (...args: unknown[]) => endRunActionMock(...args),
 }));
 
-vi.mock("@/game/engine/rewards", () => ({
+vi.mock("@/game/engine/rewards", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/game/engine/rewards")>()),
   generateCombatRewards: (...args: unknown[]) =>
     generateCombatRewardsMock(...args),
 }));
@@ -263,7 +264,8 @@ describe("useCombatOutcome", () => {
       expect.any(Array),
       expect.any(Number),
       expect.any(Number),
-      expect.any(Number)
+      expect.any(Number),
+      expect.any(Array)
     );
     expect(params.setIsBossRewards).toHaveBeenCalledWith(true);
   });

@@ -73,6 +73,8 @@ export const RunStateSchema = z.object({
   gold: z.number().int().default(0),
   maxGoldReached: z.number().int().default(0),
   merchantRerollCount: z.number().int().min(0).default(0),
+  // Purges bought from merchants this run: each one raises the next price
+  merchantPurgesBought: z.number().int().min(0).optional(),
   analytics: RunAnalyticsSchema.default({}),
   playerMaxHp: z.number().int(),
   playerCurrentHp: z.number().int(),

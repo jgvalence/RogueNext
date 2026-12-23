@@ -872,7 +872,7 @@ export function GameCard({
                         <p
                           className="mt-1 leading-[1.2] text-cyan-100/85"
                           style={
-                            size === "lg"
+                            size === "lg" || reading
                               ? undefined
                               : {
                                   display: "-webkit-box",
@@ -908,7 +908,7 @@ export function GameCard({
                         <p
                           className="mt-1 leading-[1.2] text-slate-300/75"
                           style={
-                            size === "lg"
+                            size === "lg" || reading
                               ? undefined
                               : {
                                   display: "-webkit-box",

@@ -1135,7 +1135,7 @@ describe("enemy intent previews", () => {
     );
 
     expect(
-      chips.some((chip) => chip.includes("Defeated: lifts corruption"))
+      chips.some((chip) => chip.includes("Alive: +1 cost on some cards"))
     ).toBe(true);
   });
 

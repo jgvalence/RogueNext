@@ -24,6 +24,7 @@ import { LogoutButton } from "@/components/auth/LogoutButton";
 import { relicDefinitions } from "@/game/data/relics";
 import { isRunConditionCardLootUnlockResourceKey } from "@/game/engine/run-conditions";
 import { DeckViewerModal } from "./DeckViewerModal";
+import { BagIcon, InventoryModal } from "./InventoryModal";
 import { RulesModal } from "./RulesModal";
 import {
   localizeRelicDescription,
@@ -34,17 +35,6 @@ import {
   writeCombatSpeed,
   type CombatSpeed,
 } from "@/lib/combat-speed";
-
-const ARCHETYPE_TAG_STYLES: Record<string, string> = {
-  BLEED: "border-rose-500/50 bg-rose-500/15 text-rose-200",
-  BLOCK: "border-slate-400/50 bg-slate-400/15 text-slate-200",
-  DRAW: "border-sky-400/50 bg-sky-400/15 text-sky-200",
-  EXHAUST: "border-violet-400/50 bg-violet-400/15 text-violet-200",
-  HEAL: "border-emerald-400/50 bg-emerald-400/15 text-emerald-200",
-  INK: "border-cyan-400/50 bg-cyan-400/15 text-cyan-200",
-  POISON: "border-lime-400/50 bg-lime-400/15 text-lime-200",
-  STRENGTH: "border-orange-400/50 bg-orange-400/15 text-orange-200",
-};
 
 const RELIC_RARITY_STYLES: Record<string, string> = {
   COMMON: "border-slate-500/70 bg-slate-700/70 text-slate-100",
@@ -205,9 +195,11 @@ export function GameLayout({
           >
             {t("layout.floor", { floor: state.floor })}
           </RogueTag>
-          <span className="text-xs text-slate-500 sm:text-sm">|</span>
+          <span className="topbar-room-label text-xs text-slate-500 sm:text-sm">
+            |
+          </span>
           <span className="text-xs text-slate-400 sm:text-sm">
-            {t("layout.room")}{" "}
+            <span className="topbar-room-label">{t("layout.room")} </span>
             <span className="font-semibold text-slate-200">
               {displayedRoom}
             </span>
@@ -302,20 +294,15 @@ export function GameLayout({
           </RogueButton>
           <FullscreenButton />
 
-          {state.relicIds.length > 0 && (
-            <RogueButton
-              onClick={() => setShowRelics((v) => !v)}
-              className="!hidden !h-auto items-center gap-1.5 !rounded !border !border-purple-700/50 !bg-transparent !px-2 !py-1 hover:!border-purple-500/70 sm:!flex lg:!hidden"
-              title={t("layout.showRelics")}
-            >
-              <span className="text-xs text-purple-400">
-                {t("layout.relics")}
-              </span>
-              <span className="text-sm font-semibold text-purple-300">
-                {state.relicIds.length}
-              </span>
-            </RogueButton>
-          )}
+          <RogueButton
+            onClick={() => setShowRelics(true)}
+            className="game-inventory-button !flex !h-auto !items-center !gap-1 !rounded !border !border-amber-600/60 !bg-transparent !px-2 !py-1 !text-xs !font-semibold !text-amber-200 lg:!hidden"
+            aria-label={t("combat.inventory")}
+            title={t("combat.inventory")}
+          >
+            <BagIcon />
+            <span className="hidden sm:inline">{t("combat.inventory")}</span>
+          </RogueButton>
           {ownedRelics.length > 0 && (
             <div
               className="hidden items-center gap-1 lg:flex"
@@ -577,17 +564,15 @@ export function GameLayout({
               </div>
             )}
 
-            {state.relicIds.length > 0 && (
-              <RogueButton
-                onClick={() => {
-                  setShowRelics(true);
-                  setShowMenu(false);
-                }}
-                className="!h-auto !w-full !rounded !border !border-purple-700/60 !bg-transparent !px-3 !py-2 !text-sm !font-semibold !text-purple-300 hover:!border-purple-500 hover:!text-purple-200"
-              >
-                {t("layout.relics")} ({state.relicIds.length})
-              </RogueButton>
-            )}
+            <RogueButton
+              onClick={() => {
+                setShowRelics(true);
+                setShowMenu(false);
+              }}
+              className="!h-auto !w-full !rounded !border !border-amber-600/60 !bg-transparent !px-3 !py-2 !text-sm !font-semibold !text-amber-200 hover:!border-amber-400"
+            >
+              {t("combat.inventory")}
+            </RogueButton>
 
             <RogueButton
               onClick={() => {
@@ -640,64 +625,25 @@ export function GameLayout({
       )}
 
       {showRelics && (
-        <RogueModal
-          open
-          onCancel={() => setShowRelics(false)}
-          footer={null}
-          centered
-          destroyOnClose
-          width={860}
-          className="[&_.ant-modal-body]:!p-4 [&_.ant-modal-close]:!text-slate-300 [&_.ant-modal-content]:!rounded-xl [&_.ant-modal-content]:!border [&_.ant-modal-content]:!border-slate-700 [&_.ant-modal-content]:!bg-slate-900"
-        >
-          <div className="mb-3 flex items-center justify-between">
-            <h3 className="text-lg font-semibold text-slate-100">
-              {t("layout.yourRelics")}
-            </h3>
-            <RogueButton
-              onClick={() => setShowRelics(false)}
-              className="!h-auto !rounded !border !border-slate-600 !bg-transparent !px-2 !py-1 !text-xs !text-slate-300 hover:!border-slate-400"
-            >
-              {t("common.close")}
-            </RogueButton>
-          </div>
-
-          {ownedRelics.length === 0 ? (
-            <p className="text-sm text-slate-400">{t("layout.noRelicsYet")}</p>
-          ) : (
-            <div className="space-y-2">
-              {ownedRelics.map((relic) => (
-                <div
-                  key={relic.id}
-                  className="rounded border border-slate-700 bg-slate-950/60 p-3"
-                >
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <p className="text-sm font-semibold text-slate-100">
-                      {localizeRelicName(relic.id, relic.name)}
-                    </p>
-                    <RogueTag className="text-xs uppercase tracking-wide text-slate-400">
-                      {relic.rarity}
-                    </RogueTag>
-                    {relic.archetypeTags?.map((tag) => (
-                      <span
-                        key={tag}
-                        className={cn(
-                          "rounded-full border px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.14em]",
-                          ARCHETYPE_TAG_STYLES[tag] ??
-                            "border-slate-500/40 bg-slate-500/10 text-slate-300"
-                        )}
-                      >
-                        {t(`relicArchetype.${tag}`, { defaultValue: tag })}
-                      </span>
-                    ))}
-                  </div>
-                  <p className="text-sm text-slate-300">
-                    {localizeRelicDescription(relic.id, relic.description)}
-                  </p>
-                </div>
-              ))}
-            </div>
-          )}
-        </RogueModal>
+        <InventoryModal
+          items={state.usableItems ?? []}
+          itemCapacity={state.usableItemCapacity}
+          relics={ownedRelics}
+          deckSize={state.deck.length}
+          onUseItems={
+            state.combat
+              ? () => {
+                  setShowRelics(false);
+                  triggerMobileCombatAction("open-inventory");
+                }
+              : undefined
+          }
+          onOpenDeck={() => {
+            setShowRelics(false);
+            setShowDeckViewer(true);
+          }}
+          onClose={() => setShowRelics(false)}
+        />
       )}
     </div>
   );

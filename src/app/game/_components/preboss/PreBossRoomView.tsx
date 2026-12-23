@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState } from "react";
 
 import type {
   CardInstance,
@@ -8,19 +8,10 @@ import type {
   CardUpgradeBranch,
 } from "@/game/schemas/cards";
 import { cn } from "@/lib/utils/cn";
-import {
-  UpgradePreviewPortal,
-  type UpgradePreviewHoverInfo,
-} from "../shared/UpgradePreviewPortal";
+import { isUpgradableCard, UpgradePicker } from "../shared/UpgradePicker";
 import { useTranslation } from "react-i18next";
-import {
-  localizeCardDescription,
-  localizeCardName,
-  localizeCardType,
-} from "@/lib/i18n/card-text";
 import { getHpAfterHealRoom } from "@/game/engine/run";
 import { RogueButton } from "@/components/ui/rogue";
-import { CardActionModal } from "../shared/CardActionModal";
 
 const cinzel = { className: "font-serif" };
 
@@ -76,7 +67,7 @@ export function PreBossRoomView({
     relicIds,
   });
   const canHeal = hpAfterHeal > playerCurrentHp;
-  const canUpgrade = deck.some((card) => isUpgradable(card, cardDefs));
+  const canUpgrade = deck.some((card) => isUpgradableCard(card, cardDefs));
   const choices = [
     {
       key: "heal",
@@ -216,19 +207,6 @@ export function PreBossRoomView({
   );
 }
 
-function isUpgradable(
-  card: CardInstance,
-  cardDefs: Map<string, CardDefinition>
-): boolean {
-  const def = cardDefs.get(card.definitionId);
-  return (
-    !card.upgraded &&
-    def !== undefined &&
-    def.type !== "CURSE" &&
-    def.type !== "STATUS"
-  );
-}
-
 function UpgradeSubView({
   deck,
   cardDefs,
@@ -241,27 +219,6 @@ function UpgradeSubView({
   onBack: () => void;
 }) {
   const { t } = useTranslation();
-  const [selected, setSelected] = useState<string | null>(null);
-  const [pendingUpgrade, setPendingUpgrade] = useState<{
-    instanceId: string;
-    def: CardDefinition;
-  } | null>(null);
-  const [hoverInfo, setHoverInfo] = useState<UpgradePreviewHoverInfo | null>(
-    null
-  );
-
-  const handleMouseEnter = useCallback(
-    (e: React.MouseEvent<HTMLElement>, def: CardDefinition) => {
-      setHoverInfo({ definition: def, anchorEl: e.currentTarget });
-    },
-    []
-  );
-
-  const handleMouseLeave = useCallback(() => {
-    setHoverInfo(null);
-  }, []);
-
-  const upgradable = deck.filter((card) => isUpgradable(card, cardDefs));
 
   return (
     <div className="relative isolate flex min-h-full flex-col items-center gap-5 overflow-hidden px-4 py-10">
@@ -292,93 +249,24 @@ function UpgradeSubView({
         {t("preBoss.upgradeHint")}
       </p>
 
-      <div className="flex max-w-2xl flex-wrap justify-center gap-3">
-        {upgradable.map((card) => {
-          const def = cardDefs.get(card.definitionId);
-          if (!def) return null;
-          const isSelected = selected === card.instanceId;
-          return (
-            <RogueButton
-              key={card.instanceId}
-              onClick={() => setSelected(card.instanceId)}
-              onMouseEnter={(e) => handleMouseEnter(e, def)}
-              onMouseLeave={handleMouseLeave}
-              type="text"
-              className={cn(
-                "!relative !flex !h-auto !w-32 !min-w-0 !cursor-pointer !flex-col !items-center !gap-1 !whitespace-normal !rounded !border-2 !p-3 !text-center !transition-all !duration-150",
-                isSelected
-                  ? "!border-amber-400/60 !bg-amber-950/50 !ring-1 !ring-amber-400/30"
-                  : "!border-amber-500/15 !bg-amber-950/10 hover:!border-amber-500/30 hover:!bg-amber-950/30"
-              )}
-            >
-              <span className="block w-full whitespace-normal break-words text-xs font-bold leading-tight text-amber-100 [overflow-wrap:anywhere]">
-                {localizeCardName(def, t)}
-              </span>
-              <span className="block w-full whitespace-normal break-words text-[11px] leading-tight text-amber-200/75 [overflow-wrap:anywhere]">
-                {localizeCardType(def.type, t)} —{" "}
-                {t(`gameCard.rarity.${def.rarity}`, {
-                  defaultValue: def.rarity,
-                })}
-              </span>
-              <span className="line-clamp-2 block w-full whitespace-normal break-words text-[11px] leading-tight text-amber-100/75 [overflow-wrap:anywhere]">
-                {localizeCardDescription(def, t)}
-              </span>
-            </RogueButton>
-          );
-        })}
-      </div>
+      <UpgradePicker
+        deck={deck}
+        cardDefs={cardDefs}
+        actionLabel={t("preBoss.upgradeAction")}
+        onUpgrade={onUpgrade}
+      />
 
-      <div className="mt-2 flex gap-4">
-        <RogueButton
-          disabled={!selected}
-          onClick={() => {
-            if (!selected) return;
-            const card = deck.find((entry) => entry.instanceId === selected);
-            const def = card ? cardDefs.get(card.definitionId) : undefined;
-            if (def) setPendingUpgrade({ instanceId: selected, def });
-          }}
-          type="text"
-          className={cn(
-            cinzel.className,
-            "!group !flex !h-auto !items-center !gap-3 !py-[0.42rem] !text-[1.1rem] !font-semibold !uppercase !tracking-[0.16em] !outline-none !transition-all !duration-150",
-            selected
-              ? "!cursor-pointer !text-amber-100"
-              : "!cursor-not-allowed !text-amber-100/20"
-          )}
-        >
-          {selected && (
-            <span className="inline-block h-[1.5px] w-8 shrink-0 rounded-full bg-gradient-to-r from-amber-400 to-amber-300/0 opacity-90" />
-          )}
-          {t("preBoss.upgradeAction")}
-        </RogueButton>
-
-        <RogueButton
-          onClick={onBack}
-          type="text"
-          className={cn(
-            cinzel.className,
-            "!group !flex !h-auto !items-center !gap-2 !py-[0.42rem] !text-[1rem] !font-normal !uppercase !tracking-[0.14em]",
-            "!cursor-pointer !text-amber-100/30 !transition-colors !duration-150 hover:!text-amber-100/70"
-          )}
-        >
-          {t("common.back")}
-        </RogueButton>
-      </div>
+      <RogueButton
+        onClick={onBack}
+        className={cn(
+          cinzel.className,
+          "!min-h-11 !border-amber-400/40 !bg-slate-950/70 !px-6 !text-base !text-amber-100"
+        )}
+      >
+        {t("common.back")}
+      </RogueButton>
 
       <Divider dim />
-      <UpgradePreviewPortal info={hoverInfo} />
-      {pendingUpgrade && (
-        <CardActionModal
-          mode="upgrade"
-          card={pendingUpgrade.def}
-          actionLabel={t("preBoss.upgradeAction")}
-          onAction={(branch) => {
-            onUpgrade(pendingUpgrade.instanceId, branch);
-            setPendingUpgrade(null);
-          }}
-          onCancel={() => setPendingUpgrade(null)}
-        />
-      )}
     </div>
   );
 }

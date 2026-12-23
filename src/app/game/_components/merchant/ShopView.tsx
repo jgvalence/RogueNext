@@ -8,6 +8,7 @@ import {
   getMerchantAutoRestockCharges,
   getShopRerollPrice,
   getShopUnavailableReason,
+  repricePurges,
 } from "@/game/engine/merchant";
 import type { CardDefinition, CardInstance } from "@/game/schemas/cards";
 import type { UsableItemInstance } from "@/game/schemas/items";
@@ -50,6 +51,7 @@ interface ShopViewProps {
   usableItems: UsableItemInstance[];
   usableItemCapacity: number;
   rerollCount: number;
+  purgesBought?: number;
   allyIds: string[];
   allySlots: number;
   onBuy: (item: ShopItem) => void;
@@ -93,6 +95,7 @@ export function ShopView({
   usableItems,
   usableItemCapacity,
   rerollCount,
+  purgesBought = 0,
   allyIds,
   allySlots,
   onBuy,
@@ -165,7 +168,18 @@ export function ShopView({
       allySlots,
     ]
   );
-  const [inventory, setInventory] = useState<ShopItem[]>(inventorySeed);
+  const [stock, setInventory] = useState<ShopItem[]>(inventorySeed);
+  // A purge raises the price of the next one, on this counter too.
+  const inventory = useMemo(
+    () =>
+      repricePurges(stock, {
+        floor,
+        selectedDifficultyLevel,
+        relicIds,
+        purgesBought,
+      }),
+    [stock, floor, selectedDifficultyLevel, relicIds, purgesBought]
+  );
   useEffect(() => {
     onCheckpointChange?.({
       inventory,
@@ -277,7 +291,7 @@ export function ShopView({
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-slate-950/20 via-slate-950/50 to-slate-950/95" />
       <div className="pointer-events-none absolute inset-0 opacity-[0.06] [background-image:linear-gradient(rgba(251,191,36,0.28)_1px,transparent_1px),linear-gradient(90deg,rgba(251,191,36,0.28)_1px,transparent_1px)] [background-size:52px_52px]" />
       <div className="relative mx-auto grid w-full max-w-7xl gap-6 lg:grid-cols-[17rem_1fr] lg:items-start">
-        <aside className="relative overflow-hidden rounded-[2rem] border border-amber-400/20 bg-gradient-to-b from-amber-950/45 to-slate-950/90 p-5 shadow-[0_24px_70px_rgba(0,0,0,0.4)]">
+        <aside className="merchant-greeting relative overflow-hidden rounded-[2rem] border border-amber-400/20 bg-gradient-to-b from-amber-950/45 to-slate-950/90 p-5 shadow-[0_24px_70px_rgba(0,0,0,0.4)]">
           <p className="text-[0.6rem] font-bold uppercase tracking-[0.35em] text-amber-300/55">
             {t("shop.kicker")}
           </p>
@@ -314,7 +328,7 @@ export function ShopView({
             </div>
           </div>
 
-          <div className="shop-stall relative mt-5 flex min-h-64 flex-wrap items-stretch justify-center gap-4 rounded-2xl border border-amber-950/70 bg-[linear-gradient(180deg,rgba(69,26,3,0.15),rgba(15,8,5,0.72))] px-4 pb-10 pt-5 shadow-[inset_0_-18px_35px_rgba(0,0,0,0.35)]">
+          <div className="shop-stall relative mt-5 grid min-h-64 gap-4 rounded-2xl border border-amber-950/70 bg-[linear-gradient(180deg,rgba(69,26,3,0.15),rgba(15,8,5,0.72))] px-4 pb-10 pt-5 shadow-[inset_0_-18px_35px_rgba(0,0,0,0.35)]">
             {inventory.map((item) => {
               const isSold = soldIds.has(item.id);
               const isMaxHp = item.type === "max_hp";
@@ -343,7 +357,7 @@ export function ShopView({
                   <div
                     key={item.id}
                     className={cn(
-                      "flex flex-col items-center gap-1.5 transition-all duration-300",
+                      "shop-card flex flex-col items-stretch gap-1.5 transition-all duration-300",
                       recentlyPurchasedId === item.id &&
                         "scale-105 drop-shadow-[0_0_20px_rgba(251,191,36,0.55)]"
                     )}
@@ -351,7 +365,7 @@ export function ShopView({
                     <GameCard
                       definition={item.cardDef}
                       canPlay
-                      size="lg"
+                      size="sm"
                       reading
                       className="!cursor-default"
                     />
@@ -516,7 +530,7 @@ export function ShopView({
                     !isSold && canBuyItem ? () => handleBuy(item) : undefined
                   }
                   className={cn(
-                    "shop-tile group relative flex w-36 flex-col items-stretch overflow-hidden rounded-xl border bg-slate-950 text-left shadow-md transition-all duration-200",
+                    "shop-tile group relative flex flex-col items-stretch overflow-hidden rounded-xl border bg-slate-950 text-left shadow-md transition-all duration-200",
                     tileAccent.border,
                     recentlyPurchasedId === item.id &&
                       "scale-105 shadow-[0_0_28px_rgba(251,191,36,0.42)]",

@@ -970,6 +970,7 @@ function GameContent({
               state.usableItemCapacity ?? GAME_CONSTANTS.MAX_USABLE_ITEMS
             }
             rerollCount={state.merchantRerollCount ?? 0}
+            purgesBought={state.merchantPurgesBought ?? 0}
             allyIds={state.allyIds ?? []}
             allySlots={state.metaBonuses?.allySlots ?? 0}
             onBuy={handleMerchantBuy}

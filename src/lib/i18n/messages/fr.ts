@@ -1140,8 +1140,8 @@ export const fr = {
       webbed: "Piégée",
       neutral: "Neutre",
       redaction: {
-        COST: "Coût corrompu",
-        TEXT: "Effets censurés",
+        COST: "Coût +1",
+        TEXT: "Version de base",
       },
     },
     effect: {
@@ -1542,7 +1542,9 @@ export const fr = {
     vibrationOff: "Vibration : OFF",
     abandonConfirm: "Terminer cette expédition maintenant ?",
     abandonRun: "Terminer l'expédition",
-    yourRelics: "Vos reliques",
+    items: "Objets",
+    useItem: "Utiliser un objet",
+    itemsCombatOnly: "Les objets s’utilisent pendant un combat.",
     noRelicsYet: "Aucune relique pour le moment.",
   },
   biomeSelect: {
@@ -1939,9 +1941,9 @@ export const fr = {
       "Censure {{value}} carte : perd amélioration et version encrée",
     redactCardFlexible: "Corrompt ou censure {{value}} carte",
     restoreCostRedactionsOnDefeat:
-      "En vie : corrompt les coûts | Vaincu : lève la corruption",
+      "En vie : +1 coût à des cartes | Vaincu : annulé",
     restoreTextRedactionsOnDefeat:
-      "En vie : censure les effets | Vaincu : lève la censure",
+      "En vie : prive des cartes d’amélioration et d’Encre | Vaincu : annulé",
     bonusDamageFlat: "+{{bonus}} bonus",
     conditionalBonusVsDebuffed:
       "+{{bonus}} si vous avez Faible, Vulnérable ou Poison",
@@ -2270,10 +2272,10 @@ export const fr = {
       costCompact: "+1 coût ×{{count}}",
       costDetail:
         "{{count}} de vos cartes coûtent +1 tant que cet encrier est en vie. Détruisez-le pour lever la corruption.",
-      textLabel: "Effets censurés",
+      textLabel: "Cartes censurées",
       textCompact: "Censure ×{{count}}",
       textDetail:
-        "{{count}} de vos cartes perdent leur amélioration et leur version encrée tant que cet encrier est en vie. Détruisez-le pour lever la censure.",
+        "{{count}} de vos cartes ne gardent que leur version de base : ni amélioration, ni version encrée. Le reste de leur effet fonctionne. Détruisez cet encrier pour les rétablir.",
     },
   },
   playerStats: {
@@ -2309,7 +2311,7 @@ export const fr = {
     upgradeTitle: "Table du copiste",
     upgradeDesc:
       "Un établi chargé d'outils d'enlumineur. Parfaire une carte avant l'épreuve finale.",
-    upgradeHint: "Survolez une carte pour voir l'amélioration",
+    upgradeHint: "Choisissez une carte pour comparer ses deux améliorations",
     upgradeNone: "Aucune carte à améliorer",
     healFull: "PV déjà au maximum : passer sans gain",
     upgradeAction: "Parfaire",
@@ -2342,8 +2344,7 @@ export const fr = {
       "Choisissez entre vous soigner gratuitement ou purifier une carte contre un lourd sacrifice de PV.",
     healPurgeAction: "Purifier une carte",
     upgradeTitle: "Enclume enchantée",
-    upgradeHint: "Survolez une carte pour voir l'amélioration",
-    upgradeHintTouch: "Touchez une carte pour voir l'amélioration",
+    upgradeHint: "Choisissez une carte pour comparer ses deux améliorations",
     upgradeAction: "Améliorer",
     eventLabel: "Événement",
     relicLabel: "Relique révélée",
@@ -2436,8 +2437,10 @@ export const fr = {
     itemDescription: {
       heal: "Restaure {{amount}} PV",
       maxHp: "+{{amount}} PV max",
-      purge: "Retire 1 carte de votre deck définitivement.",
-      bloodPurge: "Retire 1 carte de votre deck en sacrifiant {{amount}} PV.",
+      purge:
+        "Retire 1 carte de votre deck. Chaque purge achetée rend les suivantes plus chères.",
+      bloodPurge:
+        "Retire 1 carte de votre deck en sacrifiant {{amount}} PV. Chaque purge achetée rend les suivantes plus chères.",
     },
     energyCost: "{{cost}} énergie",
     sold: "VENDU",

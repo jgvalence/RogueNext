@@ -6529,7 +6529,7 @@ describe("Merchant", () => {
 
     expect(bloodPurgeOffer).toMatchObject({
       type: "blood_purge",
-      hpCost: 18,
+      hpCost: 22,
     });
   });
 

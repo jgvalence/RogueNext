@@ -251,6 +251,39 @@ export function getCombatBiomeResources(
   );
 }
 
+const REWARDS_WITHOUT_REPEAT = 2;
+
+/** Cards shown by the last two card rewards, the current room left aside. */
+export function getRecentRewardCardIds(
+  offers: RunState["analytics"]["rewardOffers"],
+  floor: number,
+  room: number
+): string[] {
+  const rooms: string[] = [];
+  const cardIds = new Set<string>();
+  for (const offer of [...(offers ?? [])].reverse()) {
+    if (offer.cards.length === 0) continue;
+    if (offer.floor === floor && offer.room === room) continue;
+    const key = `${offer.floor}:${offer.room}`;
+    if (!rooms.includes(key)) {
+      if (rooms.length === REWARDS_WITHOUT_REPEAT) break;
+      rooms.push(key);
+    }
+    for (const id of offer.cards) cardIds.add(id);
+  }
+  return [...cardIds];
+}
+
+/** Leaves recent cards out, unless too few would remain to fill the reward. */
+function withoutRecentCards(
+  cards: CardDefinition[],
+  recentCardIds: readonly string[],
+  needed: number
+): CardDefinition[] {
+  const fresh = cards.filter((card) => !recentCardIds.includes(card.id));
+  return fresh.length >= needed ? fresh : cards;
+}
+
 /** Every normal victory offers a draft; the player may skip it. */
 export function shouldOfferNormalCardReward(
   _floor: number,
@@ -293,7 +326,8 @@ export function generateCombatRewards(
   currentDeck: CardInstance[] = [],
   playerCurrentHp?: number,
   playerMaxHp?: number,
-  canopicProgress = 0
+  canopicProgress = 0,
+  recentCardIds: readonly string[] = []
 ): CombatRewards {
   const lootLuck = getTotalLootLuck(currentRelicIds, metaLootLuckBonus);
   const hasOmensCompass = currentRelicIds.includes("omens_compass");
@@ -316,7 +350,7 @@ export function generateCombatRewards(
 
   // Card reward: keep one choice anchored in the current biome when possible,
   // then fill the rest from unlocked off-biome / neutral cards for variety.
-  const rewardEligibleCards = filterRewardCards(
+  const unlockedRewardCards = filterRewardCards(
     allCards,
     unlockedCardIds,
     characterId
@@ -349,15 +383,22 @@ export function generateCombatRewards(
             ? synergyMult
             : 1
       : undefined;
-  const rareRewardCards = rewardEligibleCards.filter(
-    (card) => card.rarity === "RARE"
-  );
 
   const extraChoices =
     Math.max(0, Math.floor(extraCardRewardChoices)) +
     (hasOracleDrachma ? 1 : 0) +
     (hasVoidCompass ? 1 : 0) +
     (isElite && hasGriotArchive ? 1 : 0);
+  const rewardEligibleCards = withoutRecentCards(
+    unlockedRewardCards,
+    recentCardIds,
+    GAME_CONSTANTS.CARD_REWARD_CHOICES + extraChoices
+  );
+  const rareRewardCards = withoutRecentCards(
+    unlockedRewardCards.filter((card) => card.rarity === "RARE"),
+    recentCardIds,
+    2
+  );
   let cardChoices: CardDefinition[];
   if (isBoss) {
     // Boss: 2 rare card choices

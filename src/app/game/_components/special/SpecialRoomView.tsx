@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 
 import type {
   CardDefinition,
@@ -29,11 +29,7 @@ import { buildArchetypeEventCardChoices } from "@/game/engine/archetype-offers";
 import { relicDefinitions, type RelicDefinitionData } from "@/game/data/relics";
 import { weightedSampleByRarity } from "@/game/engine/loot";
 import { cn } from "@/lib/utils/cn";
-import { CardActionModal } from "../shared/CardActionModal";
-import {
-  UpgradePreviewPortal,
-  type UpgradePreviewHoverInfo,
-} from "../shared/UpgradePreviewPortal";
+import { UpgradePicker } from "../shared/UpgradePicker";
 import { CardPickerModal } from "../shared/CardPickerModal";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
@@ -46,7 +42,6 @@ import {
   localizeRelicName,
 } from "@/lib/i18n/entity-text";
 import { RogueButton, RogueEmpty, RogueModal } from "@/components/ui/rogue";
-import { GameCard } from "../combat/GameCard";
 import { playSound } from "@/lib/sound";
 import { RoomArtwork } from "../shared/RoomArtwork";
 
@@ -254,14 +249,21 @@ function RoomBackdrop({
 function RoomEmblem({
   kind,
   eventId,
+  compact = false,
 }: {
   kind: RoomSceneKind;
   eventId?: string;
+  /** Leaves the first phone screen to the choices below. */
+  compact?: boolean;
 }) {
   return (
     <RoomArtwork
       scene={eventId ?? ROOM_SCENES[kind]}
-      className="room-encounter-art block h-[clamp(180px,32vh,360px)] w-full max-w-3xl overflow-hidden rounded-2xl border border-amber-300/25 shadow-[0_18px_60px_#0008]"
+      className={cn(
+        "room-encounter-art block h-[clamp(180px,32vh,360px)] w-full max-w-3xl overflow-hidden rounded-2xl border border-amber-300/25 shadow-[0_18px_60px_#0008]",
+        compact &&
+          "max-lg:h-28 [@media(max-width:1023px)_and_(max-height:540px)]:hidden"
+      )}
     />
   );
 }
@@ -442,52 +444,6 @@ function UpgradeRoom({
   onSkip: () => void;
 }) {
   const { t } = useTranslation();
-  const [selected, setSelected] = useState<string | null>(null);
-  const [hoverInfo, setHoverInfo] = useState<UpgradePreviewHoverInfo | null>(
-    null
-  );
-  const [pinnedInfo, setPinnedInfo] = useState<UpgradePreviewHoverInfo | null>(
-    null
-  );
-  const [pendingUpgrade, setPendingUpgrade] = useState<{
-    instanceId: string;
-    def: CardDefinition;
-  } | null>(null);
-  const [isTouchDevice, setIsTouchDevice] = useState(false);
-  const cardElsRef = useRef<Map<string, HTMLElement>>(new Map());
-
-  useEffect(() => {
-    setIsTouchDevice(window.matchMedia("(hover: none)").matches);
-  }, []);
-
-  const handleCardMouseEnter = useCallback(
-    (e: React.MouseEvent<HTMLElement>, def: CardDefinition) => {
-      setHoverInfo({ definition: def, anchorEl: e.currentTarget });
-    },
-    []
-  );
-  const handleCardMouseLeave = useCallback(() => {
-    setHoverInfo(null);
-  }, []);
-
-  const handleCardClick = useCallback(
-    (instanceId: string, def: CardDefinition) => {
-      if (isTouchDevice) {
-        setPendingUpgrade({ instanceId, def });
-      } else {
-        setSelected(instanceId);
-        const el = cardElsRef.current.get(instanceId);
-        if (el) setPinnedInfo({ definition: def, anchorEl: el });
-      }
-    },
-    [isTouchDevice]
-  );
-
-  const upgradable = deck.filter((c) => {
-    if (c.upgraded) return false;
-    const def = cardDefs.get(c.definitionId);
-    return def ? def.type !== "CURSE" && def.type !== "STATUS" : false;
-  });
 
   return (
     <div className="relative isolate flex min-h-full flex-col items-center gap-5 overflow-hidden px-4 py-10">
@@ -495,116 +451,34 @@ function UpgradeRoom({
       <Divider />
       <RoomLabel label={t("special.upgradeTitle")} />
 
-      <RoomEmblem kind="upgrade" />
+      <RoomEmblem kind="upgrade" compact />
 
       <RoomTitle>{t("special.upgradeTitle")}</RoomTitle>
 
       <div className="h-px w-10 bg-gradient-to-r from-amber-500/60 to-transparent" />
 
       <p className="max-w-md text-center text-sm italic text-amber-200/50">
-        {isTouchDevice
-          ? t("special.upgradeHintTouch")
-          : t("special.upgradeHint")}
+        {t("special.upgradeHint")}
       </p>
 
-      <div className="flex max-w-4xl flex-wrap justify-center gap-3">
-        {upgradable.map((card) => {
-          const def = cardDefs.get(card.definitionId);
-          if (!def) return null;
-          const isSelected = selected === card.instanceId;
-          return (
-            <div
-              key={card.instanceId}
-              ref={(el) => {
-                if (el) cardElsRef.current.set(card.instanceId, el);
-                else cardElsRef.current.delete(card.instanceId);
-              }}
-              onMouseEnter={(e) => handleCardMouseEnter(e, def)}
-              onMouseLeave={handleCardMouseLeave}
-            >
-              <GameCard
-                definition={def}
-                upgraded={card.upgraded}
-                upgradeBranch={card.upgradeBranch ?? "A"}
-                canPlay={true}
-                isSelected={isSelected}
-                size="sm"
-                scrollable={true}
-                onClick={() => handleCardClick(card.instanceId, def)}
-              />
-            </div>
-          );
-        })}
-      </div>
+      <UpgradePicker
+        deck={deck}
+        cardDefs={cardDefs}
+        actionLabel={t("special.upgradeAction")}
+        onUpgrade={onUpgrade}
+      />
 
-      {!isTouchDevice && (
-        <div className="mt-2 flex gap-4">
-          <RogueButton
-            disabled={!selected}
-            onClick={() => {
-              if (!selected) return;
-              const card = deck.find((entry) => entry.instanceId === selected);
-              const def = card ? cardDefs.get(card.definitionId) : undefined;
-              if (def) setPendingUpgrade({ instanceId: selected, def });
-            }}
-            type="text"
-            className={cn(
-              cinzel.className,
-              "!group !flex !h-auto !items-center !gap-3 !py-[0.42rem] !text-[1.1rem] !font-semibold !uppercase !tracking-[0.16em] !outline-none !transition-all !duration-150",
-              selected
-                ? "!cursor-pointer !text-amber-100"
-                : "!cursor-not-allowed !text-amber-100/20"
-            )}
-          >
-            {selected && (
-              <span className="inline-block h-[1.5px] w-8 shrink-0 rounded-full bg-gradient-to-r from-amber-400 to-amber-300/0 opacity-90" />
-            )}
-            {t("special.upgradeAction")}
-          </RogueButton>
-
-          <RogueButton
-            onClick={onSkip}
-            type="text"
-            className={cn(
-              cinzel.className,
-              "!group !flex !h-auto !items-center !gap-2 !py-[0.42rem] !text-[1rem] !font-normal !uppercase !tracking-[0.14em]",
-              "!cursor-pointer !text-amber-100/30 !transition-colors !duration-150 hover:!text-amber-100/70"
-            )}
-          >
-            {t("reward.skip")}
-          </RogueButton>
-        </div>
-      )}
-
-      {isTouchDevice && (
-        <RogueButton
-          onClick={onSkip}
-          type="text"
-          className={cn(
-            cinzel.className,
-            "!group !flex !h-auto !items-center !gap-2 !py-[0.42rem] !text-[1rem] !font-normal !uppercase !tracking-[0.14em]",
-            "!cursor-pointer !text-amber-100/30 !transition-colors !duration-150 hover:!text-amber-100/70"
-          )}
-        >
-          {t("reward.skip")}
-        </RogueButton>
-      )}
+      <RogueButton
+        onClick={onSkip}
+        className={cn(
+          cinzel.className,
+          "!min-h-11 !border-amber-400/40 !bg-slate-950/70 !px-6 !text-base !text-amber-100"
+        )}
+      >
+        {t("reward.skip")}
+      </RogueButton>
 
       <Divider dim />
-      <UpgradePreviewPortal info={hoverInfo ?? pinnedInfo} />
-
-      {pendingUpgrade && (
-        <CardActionModal
-          mode="upgrade"
-          card={pendingUpgrade.def}
-          actionLabel={t("special.upgradeAction")}
-          onAction={(branch) => {
-            onUpgrade(pendingUpgrade.instanceId, branch);
-            setPendingUpgrade(null);
-          }}
-          onCancel={() => setPendingUpgrade(null)}
-        />
-      )}
     </div>
   );
 }

@@ -4,7 +4,9 @@ import { playCard, canPlayCard, canPlayCardInked } from "../engine/cards";
 import { initCombat } from "../engine/combat";
 import { executeOneEnemyTurn } from "../engine/enemies";
 import {
+  applyArchivistAbilityMechanics,
   ARCHIVIST_BLACK_INKWELL_ID,
+  ARCHIVIST_ID,
   ARCHIVIST_PALE_INKWELL_ID,
 } from "../engine/archivist";
 import type { CombatState } from "../schemas/combat-state";
@@ -226,6 +228,34 @@ describe("the corrupted archivist", () => {
     );
 
     expect(result.player.block).toBe(8);
+  });
+
+  it("the pale inkwell redacts an upgraded card before a mere inked one", () => {
+    const state = makeMinimalCombat({
+      drawPile: [
+        { instanceId: "inked", definitionId: "mythic_blow", upgraded: false },
+        { instanceId: "upgraded", definitionId: "strike", upgraded: true },
+      ],
+    });
+    const next = applyArchivistAbilityMechanics(
+      {
+        ...state,
+        enemies: [ARCHIVIST_ID, ARCHIVIST_PALE_INKWELL_ID].map(
+          (definitionId) => ({
+            ...state.enemies[0]!,
+            instanceId: definitionId,
+            definitionId,
+            currentHp: 18,
+            maxHp: 18,
+          })
+        ),
+      },
+      "Void Library",
+      makeDeterministicRng("pale-target")
+    );
+    expect(next.cardRedactions?.map((r) => [r.cardInstanceId, r.type])).toEqual(
+      [["upgraded", "TEXT"]]
+    );
   });
 
   it("Ink Erasure applies a new cost redaction while the black inkwell lives", () => {

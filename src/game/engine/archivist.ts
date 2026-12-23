@@ -177,10 +177,12 @@ function getRedactionCandidates(
     nonStatusCards.length > 0 ? nonStatusCards : withoutSameSource;
 
   if (type === "TEXT") {
-    const premiumPool = basePool.filter((card) => {
-      const definition = cardDefs.get(card.definitionId);
-      return Boolean(definition && (card.upgraded || definition.inkedVariant));
-    });
+    // An upgraded card first: losing an unused inked version goes unnoticed.
+    const upgradedPool = basePool.filter((card) => card.upgraded);
+    if (upgradedPool.length > 0) return upgradedPool;
+    const premiumPool = basePool.filter(
+      (card) => cardDefs.get(card.definitionId)?.inkedVariant
+    );
     return premiumPool.length > 0 ? premiumPool : basePool;
   }
 

@@ -8,6 +8,7 @@ import { endRunAction } from "../_services/run-save-client";
 import { useCombatFeedbackSettled } from "./use-combat-feedback-settled";
 import {
   generateCombatRewards,
+  getRecentRewardCardIds,
   type CombatRewards,
 } from "@/game/engine/rewards";
 import { getRunConditionById } from "@/game/engine/run-conditions";
@@ -128,6 +129,11 @@ export function useCombatOutcome({
       const runConditionRewardMultiplier =
         getRunConditionById(state.selectedRunConditionId)?.effects
           .combatRewardMultiplier ?? 1;
+      const recentCardIds = getRecentRewardCardIds(
+        state.analytics.rewardOffers,
+        state.floor,
+        state.currentRoom
+      );
       const combatRewards = generateCombatRewards(
         state.floor,
         state.currentRoom,
@@ -153,7 +159,8 @@ export function useCombatOutcome({
         state.deck,
         combat.player.currentHp,
         combat.player.maxHp,
-        state.canopicProgress ?? 0
+        state.canopicProgress ?? 0,
+        recentCardIds
       );
       setRewards(combatRewards);
       setIsBossRewards(isBoss);
@@ -186,6 +193,7 @@ export function useCombatOutcome({
         deck: state.deck,
         playerCurrentHp: combat.player.currentHp,
         playerMaxHp: combat.player.maxHp,
+        recentCardIds,
       };
       setRerollGenerator(() => (rerollIndex: number) => {
         const rerollRng = createRNG(
@@ -219,7 +227,9 @@ export function useCombatOutcome({
           rerollParams.characterId,
           rerollParams.deck,
           rerollParams.playerCurrentHp,
-          rerollParams.playerMaxHp
+          rerollParams.playerMaxHp,
+          0,
+          rerollParams.recentCardIds
         ).cardChoices;
       });
 

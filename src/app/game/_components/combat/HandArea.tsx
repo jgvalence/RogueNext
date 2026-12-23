@@ -180,6 +180,12 @@ function MobileHandCard({
   );
   const hasInkedVariant = Boolean(displayDefinition.inkedVariant);
   const inkMarkCost = displayDefinition.inkedVariant?.inkMarkCost ?? 0;
+  const hasStatusBadge =
+    isFrozen ||
+    isRetained ||
+    isWebbed ||
+    isPetrified ||
+    redactionTypes.length > 0;
   const longPress = useLongPress(onOpenPreview, {
     ignore: ".mobile-card-actions",
   });
@@ -197,6 +203,7 @@ function MobileHandCard({
       data-card-selected={isSelected}
       data-card-inked={isPendingInked}
       data-has-ink={hasInkedVariant}
+      data-has-status={hasStatusBadge || undefined}
       role="group"
       aria-label={`${localizedName}. ${localizeCardDescription(displayDefinition, t, combatState)}`}
       onClick={() => {
@@ -263,42 +270,48 @@ function MobileHandCard({
           >
             {localizedName}
           </p>
-          {isFrozen && (
-            <span className="bg-cyan-300/12 mt-1.5 inline-flex rounded-full border border-cyan-200/45 px-1.5 py-0.5 text-[7px] font-black uppercase tracking-[0.14em] text-cyan-50">
-              {t("gameCard.labels.frozen")}
-            </span>
-          )}
-          {isRetained && (
-            <span className="mt-1 inline-flex rounded border border-emerald-300/60 bg-emerald-950 px-1 text-[9px] text-emerald-100">
-              {t("gameCard.retained")}
-            </span>
-          )}
-          {isWebbed && (
-            <span className="mt-1.5 inline-flex rounded-full border border-amber-200/35 bg-amber-200/10 px-1.5 py-0.5 text-[7px] font-black uppercase tracking-[0.14em] text-amber-100">
-              {t("gameCard.labels.webbed", {
-                defaultValue: "Webbed",
-              })}
-            </span>
-          )}
-          {!isFrozen && isPetrified && (
-            <span className="mt-1.5 inline-flex rounded-full border border-stone-300/35 bg-stone-200/10 px-1.5 py-0.5 text-[7px] font-black uppercase tracking-[0.14em] text-stone-100">
-              {t("gameCard.labels.petrified")}
-            </span>
+          {hasStatusBadge && (
+            <div className="mobile-card-badges mt-1 flex flex-wrap gap-1">
+              {isFrozen && (
+                <span className="bg-cyan-300/12 inline-flex rounded-full border border-cyan-200/45 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-[0.04em] text-cyan-50">
+                  {t("gameCard.labels.frozen")}
+                </span>
+              )}
+              {isRetained && (
+                <span className="inline-flex rounded border border-emerald-300/60 bg-emerald-950 px-1 text-[9px] text-emerald-100">
+                  {t("gameCard.retained")}
+                </span>
+              )}
+              {isWebbed && (
+                <span className="inline-flex rounded-full border border-amber-200/35 bg-amber-200/10 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-[0.04em] text-amber-100">
+                  {t("gameCard.labels.webbed", {
+                    defaultValue: "Webbed",
+                  })}
+                </span>
+              )}
+              {!isFrozen && isPetrified && (
+                <span className="inline-flex rounded-full border border-stone-300/35 bg-stone-200/10 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-[0.04em] text-stone-100">
+                  {t("gameCard.labels.petrified")}
+                </span>
+              )}
+              {redactionTypes.includes("COST") && (
+                <span className="bg-amber-300/16 inline-flex rounded-full border border-amber-200/45 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-[0.04em] text-amber-50">
+                  {t("gameCard.labels.redaction.COST", {
+                    defaultValue: "Cout +1",
+                  })}
+                </span>
+              )}
+              {redactionTypes.includes("TEXT") && (
+                <span className="inline-flex rounded-full border border-slate-200/30 bg-slate-200/10 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-[0.04em] text-slate-100">
+                  {t("gameCard.labels.redaction.TEXT", {
+                    defaultValue: "Texte censure",
+                  })}
+                </span>
+              )}
+            </div>
           )}
           {!isFrozen && upgraded && (
-            <div className="mt-1.5 h-1.5 w-9 rounded-full bg-gradient-to-r from-amber-400 via-yellow-200 to-amber-400 shadow-[0_0_10px_rgba(245,158,11,0.26)]" />
-          )}
-          {redactionTypes.includes("COST") && (
-            <span className="bg-amber-300/16 mt-1.5 inline-flex rounded-full border border-amber-200/45 px-1.5 py-0.5 text-[7px] font-black uppercase tracking-[0.14em] text-amber-50">
-              {t("gameCard.labels.redaction.COST", { defaultValue: "Cout +1" })}
-            </span>
-          )}
-          {redactionTypes.includes("TEXT") && (
-            <span className="mt-1.5 inline-flex rounded-full border border-slate-200/30 bg-slate-200/10 px-1.5 py-0.5 text-[7px] font-black uppercase tracking-[0.14em] text-slate-100">
-              {t("gameCard.labels.redaction.TEXT", {
-                defaultValue: "Texte censure",
-              })}
-            </span>
+            <div className="mobile-card-upgrade-bar mt-1.5 h-1.5 w-9 rounded-full bg-gradient-to-r from-amber-400 via-yellow-200 to-amber-400 shadow-[0_0_10px_rgba(245,158,11,0.26)]" />
           )}
           {!isFrozen &&
             !isWebbed &&

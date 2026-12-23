@@ -756,6 +756,8 @@ function simulateRun(
     result.startingRelics = run.unlockedRelicIds.length;
 
     let safetyLimit = 600;
+    // The two last card rewards, which the next one never repeats.
+    let recentRewardCards: string[][] = [];
 
     while (run.status === "IN_PROGRESS" && safetyLimit-- > 0) {
       if (process.argv.includes("--validate-checkpoints")) {
@@ -893,8 +895,15 @@ function simulateRun(
           run.characterId,
           run.deck,
           run.playerCurrentHp,
-          run.playerMaxHp
+          run.playerMaxHp,
+          0,
+          recentRewardCards.flat()
         );
+        if (rewards.cardChoices.length > 0)
+          recentRewardCards = [
+            ...recentRewardCards.slice(-1),
+            rewards.cardChoices.map((card) => card.id),
+          ];
 
         const goldReward = rewards.gold;
         const biomeResources = (rewards.biomeResources ?? {}) as Parameters<
@@ -1030,7 +1039,8 @@ function simulateRun(
           run.unlockedRelicIds,
           run.allyIds ?? [],
           run.metaBonuses?.allySlots ?? 0,
-          run.characterId
+          run.characterId,
+          run.merchantPurgesBought ?? 0
         );
 
         const hpPct = run.playerCurrentHp / run.playerMaxHp;
@@ -1051,18 +1061,16 @@ function simulateRun(
           }
         }
 
-        // Priority 2: buy best relic if affordable
-        const relicOffers = shopItems.filter(
-          (i) => i.type === "relic" && run.gold >= i.price
-        );
-        if (relicOffers.length > 0) {
-          const best = relicOffers.reduce((a, b) =>
-            scoreRelicForBuild(a.relicId ?? "", config.buildType) >=
-            scoreRelicForBuild(b.relicId ?? "", config.buildType)
-              ? a
-              : b
+        // Priority 2: buy relics while affordable, best first
+        const relicOffers = shopItems
+          .filter((i) => i.type === "relic")
+          .sort(
+            (a, b) =>
+              scoreRelicForBuild(b.relicId ?? "", config.buildType) -
+              scoreRelicForBuild(a.relicId ?? "", config.buildType)
           );
-          const updated = buyShopItem(run, best);
+        for (const offer of relicOffers) {
+          const updated = buyShopItem(run, offer);
           if (updated) {
             run = updated;
             result.relicsGained++;

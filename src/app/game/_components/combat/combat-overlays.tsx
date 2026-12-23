@@ -115,7 +115,7 @@ export function CombatOverlays({
                 {t("combat.noCardsInHand")}
               </p>
             ) : (
-              <div className="grid max-h-[62vh] grid-cols-2 gap-2 overflow-auto pr-1 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+              <div className="card-picker-grid grid max-h-[62vh] gap-2 overflow-auto pr-1">
                 {combat.hand.map((card) => {
                   const definition = cardDefs.get(card.definitionId);
                   if (!definition) return null;
@@ -140,7 +140,9 @@ export function CombatOverlays({
                         costModifier={displayState.archivistCostModifier}
                         redactionTypes={displayState.redactionTypes}
                         size="sm"
+                        reading
                         canPlay={false}
+                        className="!opacity-100 !saturate-100"
                       />
                     </button>
                   );
@@ -189,7 +191,7 @@ export function CombatOverlays({
                 {t("combat.noCardsInPile")}
               </p>
             ) : (
-              <div className="grid max-h-[64vh] grid-cols-2 gap-2 overflow-auto pr-1 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+              <div className="card-picker-grid grid max-h-[64vh] gap-2 overflow-auto pr-1">
                 {pileCards.map((card) => {
                   const definition = cardDefs.get(card.definitionId);
                   if (!definition) return null;
@@ -223,6 +225,7 @@ export function CombatOverlays({
                             costModifier={displayState.archivistCostModifier}
                             redactionTypes={displayState.redactionTypes}
                             size="sm"
+                            reading
                           />
                         </button>
                       ) : (
@@ -233,7 +236,9 @@ export function CombatOverlays({
                           costModifier={displayState.archivistCostModifier}
                           redactionTypes={displayState.redactionTypes}
                           size="sm"
+                          reading
                           canPlay={false}
+                          className="!opacity-100 !saturate-100"
                         />
                       )}
                     </div>

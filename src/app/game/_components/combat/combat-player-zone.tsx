@@ -176,6 +176,23 @@ export function CombatPlayerZone({
               readyPowerClassName={theme.inkPowerReady}
             />
           </div>
+          {usableItems.length > 0 && (
+            <RogueButton
+              type="text"
+              className="combat-items-button !flex !h-auto !shrink-0 !flex-col !gap-0 !rounded-lg !border !border-amber-500/60 !bg-amber-950/45 !px-2 !py-1 !text-[11px] !font-black !leading-tight !text-amber-100"
+              aria-label={`${t("combat.inventory")} (${usableItems.length})`}
+              onClick={() =>
+                window.dispatchEvent(
+                  new CustomEvent("game:mobile-combat-action", {
+                    detail: { action: "open-inventory" },
+                  })
+                )
+              }
+            >
+              <span>{t("layout.items")}</span>
+              <span className="text-[13px]">{usableItems.length}</span>
+            </RogueButton>
+          )}
           <RogueButton
             type="text"
             className={cn(

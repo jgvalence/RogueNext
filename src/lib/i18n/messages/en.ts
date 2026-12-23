@@ -1311,8 +1311,8 @@ export const en = {
       webbed: "Webbed",
       neutral: "Neutral",
       redaction: {
-        COST: "Cost Corrupted",
-        TEXT: "Effects Redacted",
+        COST: "Cost +1",
+        TEXT: "Base version",
       },
     },
     effect: {
@@ -1699,7 +1699,9 @@ export const en = {
     vibrationOff: "Vibration: OFF",
     abandonConfirm: "End this expedition now?",
     abandonRun: "End expedition",
-    yourRelics: "Your relics",
+    items: "Items",
+    useItem: "Use an item",
+    itemsCombatOnly: "Items are used during a fight.",
     noRelicsYet: "No relics yet.",
   },
   biomeSelect: {
@@ -2082,9 +2084,9 @@ export const en = {
     redactCardText: "Redacts {{value}} card: loses upgrade and inked version",
     redactCardFlexible: "Corrupts or redacts {{value}} card",
     restoreCostRedactionsOnDefeat:
-      "Alive: corrupts costs | Defeated: lifts corruption",
+      "Alive: +1 cost on some cards | Defeated: undone",
     restoreTextRedactionsOnDefeat:
-      "Alive: redacts effects | Defeated: lifts redaction",
+      "Alive: some cards lose upgrade and Ink | Defeated: undone",
     bonusDamageFlat: "+{{bonus}} bonus",
     conditionalBonusVsDebuffed:
       "+{{bonus}} if you have Weak, Vulnerable or Poison",
@@ -2408,10 +2410,10 @@ export const en = {
       costCompact: "+1 cost ×{{count}}",
       costDetail:
         "{{count}} of your cards cost +1 while this inkwell is alive. Destroy it to lift the corruption.",
-      textLabel: "Redacted Effects",
+      textLabel: "Redacted Cards",
       textCompact: "Redacted ×{{count}}",
       textDetail:
-        "{{count}} of your cards lose their upgrade and inked version while this inkwell is alive. Destroy it to lift the redaction.",
+        "{{count}} of your cards keep only their base version: no upgrade and no inked version. The rest of their effect works. Destroy this inkwell to restore them.",
     },
   },
   playerStats: {
@@ -2446,7 +2448,7 @@ export const en = {
     upgradeTitle: "The Copyist's Table",
     upgradeDesc:
       "A workbench covered in illuminator's tools. Refine one card before the final trial.",
-    upgradeHint: "Hover a card to preview the upgrade",
+    upgradeHint: "Choose a card to compare its two upgrades",
     upgradeNone: "No card left to upgrade",
     healFull: "Already at full HP: move on with no gain",
     upgradeAction: "Refine",
@@ -2479,8 +2481,7 @@ export const en = {
       "Choose between healing for free or purging a card through a costly blood sacrifice.",
     healPurgeAction: "Purge a card",
     upgradeTitle: "Enchanted Anvil",
-    upgradeHint: "Hover a card to preview the upgrade",
-    upgradeHintTouch: "Tap a card to preview the upgrade",
+    upgradeHint: "Choose a card to compare its two upgrades",
     upgradeAction: "Upgrade",
     eventLabel: "Event",
     relicLabel: "Revealed Relic",
@@ -2570,8 +2571,10 @@ export const en = {
     itemDescription: {
       heal: "Restore {{amount}} HP",
       maxHp: "+{{amount}} Max HP",
-      purge: "Remove 1 card from your deck permanently.",
-      bloodPurge: "Remove 1 card from your deck by sacrificing {{amount}} HP.",
+      purge:
+        "Remove 1 card from your deck. Each purge you buy makes the next ones dearer.",
+      bloodPurge:
+        "Remove 1 card from your deck by sacrificing {{amount}} HP. Each purge you buy makes the next ones dearer.",
     },
     energyCost: "{{cost}} energy",
     sold: "SOLD",
