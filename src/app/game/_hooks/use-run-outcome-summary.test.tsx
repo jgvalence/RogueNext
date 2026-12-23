@@ -1,6 +1,7 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { buildCardDefsMap } from "@/game/data";
+import { recordCharacterDifficultyVictory } from "@/game/engine/difficulty";
 import { makeTestRunState } from "@/test/factories/game-state";
 import { useRunOutcomeSummary } from "./use-run-outcome-summary";
 
@@ -59,7 +60,11 @@ describe("useRunOutcomeSummary", () => {
     const state = makeTestRunState({
       status: "VICTORY",
       selectedDifficultyLevel: 2,
-      winsByDifficultySnapshot: { "2": 1 },
+      startMerchantResourcePool: recordCharacterDifficultyVictory(
+        {},
+        "scribe",
+        2
+      ),
       earnedResources: {
         PAGES: 6,
         RUNES: 1,
@@ -75,6 +80,31 @@ describe("useRunOutcomeSummary", () => {
     );
 
     expect(result.current.earnedResourceMultiplier).toBe(1);
-    expect(result.current.earnedResourcesSummary).toEqual([["PAGES", 6], ["RUNES", 1]]);
+    expect(result.current.earnedResourcesSummary).toEqual([
+      ["PAGES", 6],
+      ["RUNES", 1],
+    ]);
+  });
+
+  it("adds half again on a hero's first win on a difficulty", () => {
+    const { result } = renderHook(() =>
+      useRunOutcomeSummary({
+        state: makeTestRunState({
+          status: "VICTORY",
+          characterId: "griot",
+          selectedDifficultyLevel: 2,
+          startMerchantResourcePool: recordCharacterDifficultyVictory(
+            {},
+            "scribe",
+            2
+          ),
+          earnedResources: { PAGES: 6 },
+        }),
+        isInfiniteMode: false,
+        cardDefs: buildCardDefsMap(),
+      })
+    );
+
+    expect(result.current.earnedResourcesSummary).toEqual([["PAGES", 9]]);
   });
 });

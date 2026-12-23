@@ -44,7 +44,7 @@ if (process.argv[2] === "meta") {
         cumulativeCost[resource] = (cumulativeCost[resource] ?? 0) + cost;
       }
     const resource = BIOME_RESOURCE[story.biome];
-    const yieldPerFight = getResourcesForCombat(story.biome, false, false, 1)[
+    const yieldPerFight = getResourcesForCombat(story.biome, false, true, 1)[
       resource
     ]!;
     return {
@@ -54,7 +54,7 @@ if (process.argv[2] === "meta") {
       prerequisites: story.prerequis,
       cost: story.cout,
       cumulativeCost,
-      normalFloor1FightsForOwnCost: Math.ceil(
+      d1BossesForOwnCost: Math.ceil(
         (story.cout[resource] ?? 0) / yieldPerFight
       ),
       bonusesAfterPrerequisites: computeMetaBonuses(required),

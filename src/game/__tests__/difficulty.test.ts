@@ -15,7 +15,6 @@ import {
   getPostFloorCapEscalation,
   getRelicUnlockDetails,
   hasClearedDifficultyBefore,
-  hasClearedDifficultyGloballyBefore,
   isRelicUnlocked,
   readCharacterWinsByDifficultyFromResources,
   recordCharacterDifficultyVictory,
@@ -68,22 +67,28 @@ describe("Run difficulty progression", () => {
     expect(eliteCanDropRelic(5, 0.8)).toBe(true);
   });
 
-  it("preserves normal resources after clearing a difficulty", () => {
+  it("pays each hero's first win on a difficulty, and never cuts a replay", () => {
     let resources = unlockNextDifficultyOnVictory({}, 0, "scribe");
     resources = recordCharacterDifficultyVictory(resources, "scribe", 0);
 
     expect(hasClearedDifficultyBefore(resources, "scribe", 0)).toBe(true);
-    expect(hasClearedDifficultyGloballyBefore({ "0": 1 }, 0)).toBe(true);
-    expect(hasClearedDifficultyGloballyBefore({ "0": 1 }, 1)).toBe(false);
     expect(hasClearedDifficultyBefore(resources, "scribe", 1)).toBe(false);
-    expect(getEarnedResourceMultiplierForRun({ "0": 1 }, 0, "VICTORY")).toBe(1);
-    expect(getEarnedResourceMultiplierForRun({}, 0, "VICTORY")).toBe(1);
-    expect(getEarnedResourceMultiplierForRun({}, 1, "VICTORY")).toBe(1.25);
-    expect(getEarnedResourceMultiplierForRun({ "0": 1 }, 1, "VICTORY")).toBe(
-      1.25
-    );
-    expect(getEarnedResourceMultiplierForRun({ "1": 1 }, 1, "VICTORY")).toBe(1);
-    expect(getEarnedResourceMultiplierForRun({ "0": 1 }, 0, "DEFEAT")).toBe(1);
+    const multiplier = (
+      hero: string,
+      level: number,
+      status: "VICTORY" | "DEFEAT" = "VICTORY"
+    ) => getEarnedResourceMultiplierForRun(resources, hero, level, status);
+    expect(multiplier("griot", 0)).toBe(1);
+    expect(multiplier("scribe", 0)).toBe(1);
+    expect(multiplier("scribe", 1)).toBe(1.5);
+    expect(multiplier("scribe", 1, "DEFEAT")).toBe(1);
+
+    resources = recordCharacterDifficultyVictory(resources, "scribe", 1);
+    expect(multiplier("scribe", 1)).toBe(1);
+    expect(multiplier("griot", 1)).toBe(1.5);
+    for (let win = 0; win < 5; win++)
+      resources = recordCharacterDifficultyVictory(resources, "scribe", 5);
+    expect(multiplier("scribe", 5)).toBe(1);
   });
 
   it("keeps D0 at base values and raises pressure from D1", () => {

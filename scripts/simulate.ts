@@ -623,6 +623,13 @@ interface SimRunResult {
   damageTaken: number;
   combats: number;
   bossesDefeated: number;
+  /** Meta resources paid by each fight won, before the end-of-run multiplier. */
+  resourceFights: {
+    floor: number;
+    kind: "normal" | "elite" | "boss";
+    biome: BiomeType;
+    amount: number;
+  }[];
   cardsAdded: number;
   relicsGained: number;
   deckSizeAtEnd: number;
@@ -661,6 +668,7 @@ function simulateRun(
     damageTaken: 0,
     combats: 0,
     bossesDefeated: 0,
+    resourceFights: [],
     cardsAdded: 0,
     relicsGained: 0,
     deckSizeAtEnd: 0,
@@ -909,6 +917,15 @@ function simulateRun(
         const biomeResources = (rewards.biomeResources ?? {}) as Parameters<
           typeof completeCombat
         >[4];
+        result.resourceFights.push({
+          floor: run.floor,
+          kind: isBoss ? "boss" : room.isElite ? "elite" : "normal",
+          biome: run.currentBiome,
+          amount: Object.values(biomeResources ?? {}).reduce(
+            (sum, value) => sum + (value ?? 0),
+            0
+          ),
+        });
 
         for (const choice of rewards.cardChoices) {
           (draftStats[choice.id] ??= { offered: 0, picked: 0 }).offered++;

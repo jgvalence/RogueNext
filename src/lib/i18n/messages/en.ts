@@ -260,7 +260,7 @@ export const en = {
         "The Library is your long-term progression hub. Resources earned during expeditions are spent here to unlock stories that strengthen every future expedition.",
       resourcesTitle: "Resources",
       resourcesDescription:
-        "Each biome grants its own resource after combat. The bar at the top shows your current stock so you can see which stories you can afford.",
+        "Elites and bosses grant the resource of their biome, more on each difficulty. The bar at the top shows your current stock so you can see which stories you can afford.",
       treeTitle: "Skill tree",
       treeDescription:
         "Each book is a node in the tree. Unlocking a story grants a permanent bonus, but deeper branches require prerequisites or more resources first.",
@@ -660,6 +660,8 @@ export const en = {
     unlockAtRuns: "Available after {{count}} runs",
     difficultyLocked: "Level locked",
     difficultyLockedHint: "Complete the previous level to unlock",
+    difficultyResources: "Resources: {{elite}} per elite, {{boss}} per boss",
+    difficultyFirstWin: "+{{percent}}% on this hero's first win",
   },
   runDifficulty: {
     select: {
@@ -1378,6 +1380,8 @@ export const en = {
       revealAndReverseTop:
         "Reveal and reverse the top {{value}} cards of your draw pile",
       emptyDrawPileBlock: "If your draw pile is empty, gain {{value}} Block",
+      propagateDotOne:
+        "Other enemies end up with at least as much Poison and Bleed as the target",
       propagateDot:
         "Raise other enemies' Poison and Bleed to at least {{value}} times the target's stacks, without adding to existing stacks",
       exactEnergyReward:
@@ -1386,6 +1390,7 @@ export const en = {
         "If Ink is 0 when this effect resolves, gain {{value}} Energy",
       drainInk: "Drain {{value}} ink",
       exhaust: "Exhaust",
+      exhaustAtEndOfTurn: "Exhausts at end of turn",
       unplayable: "Unplayable",
       addToDraw: "Add a card to draw pile",
       addToDrawCount_one: "Add {{count}} card to draw pile",
@@ -1401,9 +1406,12 @@ export const en = {
         "Add {{count}} copy of this card to your discard pile",
       addThisCardToDiscard_other:
         "Add {{count}} copies of this card to your discard pile",
+      moveRandomNonClogDiscardToHandOne:
+        "Return a random card from your discard to your hand, except Statuses and Curses",
       moveRandomNonClogDiscardToHand:
         "Return {{value}} random non-Status/Curse card(s) from your discard to your hand",
       freezeHandCards: "Freeze {{value}} card(s)",
+      retainCardsOne: "Retain another random card in hand until next turn",
       retainCards:
         "Retain {{value}} other random card(s) in hand until next turn",
       nextDrawToDiscardThisTurn: "Your next draw goes to discard this turn",
@@ -1650,9 +1658,7 @@ export const en = {
     unlockCount_other: "{{count}} unlocks",
     resourcesGained: "Resources gained during this expedition",
     resourceModifierBonus:
-      "This was your first clear of difficulty {{level}}. Resources are credited at {{percent}}%.",
-    resourceModifierReduced:
-      "Difficulty {{level}} was already cleared. Only {{percent}}% of resources are credited on repeat expeditions.",
+      "This hero's first win on difficulty {{level}}: +{{percent}}% resources, already counted below.",
     cardsUnlocked: "Cards unlocked during this expedition",
     relicsUnlocked: "Relics unlocked during this expedition",
     newBestiaryEntryTitle: "New Bestiary entry",

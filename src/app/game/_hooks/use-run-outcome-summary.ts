@@ -33,15 +33,18 @@ export function useRunOutcomeSummary({
       return 1;
     }
     return getEarnedResourceMultiplierForRun(
-      state.winsByDifficultySnapshot ?? {},
+      // Raw account record at the start of the run, difficulty wins included.
+      state.startMerchantResourcePool ?? {},
+      state.characterId ?? "scribe",
       state.selectedDifficultyLevel ?? 0,
       state.status
     );
   }, [
     isInfiniteMode,
+    state.characterId,
     state.selectedDifficultyLevel,
+    state.startMerchantResourcePool,
     state.status,
-    state.winsByDifficultySnapshot,
   ]);
 
   const earnedResourcesSummary = useMemo(() => {

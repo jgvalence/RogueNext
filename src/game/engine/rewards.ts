@@ -231,7 +231,7 @@ export function getCombatBiomeResources(
   biome: BiomeType,
   isElite: boolean,
   isBoss: boolean,
-  floor: number,
+  difficultyLevel: number,
   relicIds: string[] = [],
   combatRewardMultiplier = 1,
   canopicProgress = 0
@@ -239,15 +239,15 @@ export function getCombatBiomeResources(
   const multiplier = Math.max(1, combatRewardMultiplier);
   const hasCanopic = relicIds.includes(GOLDEN_CANOPIC_RELIC_ID);
   return Object.fromEntries(
-    Object.entries(getResourcesForCombat(biome, isElite, isBoss, floor)).map(
-      ([resource, amount]) => {
-        const base = Math.round(amount * multiplier);
-        const bonus = hasCanopic
-          ? Math.floor((canopicProgress + base) / GOLDEN_CANOPIC_STEP)
-          : 0;
-        return [resource, base + bonus];
-      }
-    )
+    Object.entries(
+      getResourcesForCombat(biome, isElite, isBoss, difficultyLevel)
+    ).map(([resource, amount]) => {
+      const base = Math.round(amount * multiplier);
+      const bonus = hasCanopic
+        ? Math.floor((canopicProgress + base) / GOLDEN_CANOPIC_STEP)
+        : 0;
+      return [resource, base + bonus];
+    })
   );
 }
 
@@ -453,7 +453,7 @@ export function generateCombatRewards(
         biome,
         isElite,
         isBoss,
-        floor,
+        selectedDifficultyLevel,
         currentRelicIds,
         combatRewardMultiplier,
         canopicProgress

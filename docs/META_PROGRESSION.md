@@ -10,18 +10,18 @@ Ce document decrit l'etat reel implemente dans le code.
 
 ## Ressources
 
-En mode normal, un combat gagné donne uniquement la ressource du biome de la rencontre. Les combats du mode infini ne donnent aucune ressource de biome.
+Règles du 23 décembre 2026 (`2026-12-23.3`). Seuls les élites et les boss donnent une ressource, celle du biome de la rencontre. Les combats ordinaires et le mode infini n'en donnent pas.
 
-Scaling actuel:
+| Difficulté                          |  D0 |  D1 |  D2 |  D3 |  D4 |  D5 |
+| ----------------------------------- | --: | --: | --: | --: | --: | --: |
+| Par élite                           |   1 |   2 |   2 |   3 |   3 |   4 |
+| Par boss                            |   4 |   6 |   8 |   9 |  11 |  13 |
+| Partie gagnée, environ 5 à 6 élites |  18 |  29 |  35 |  43 |  51 |  60 |
 
-- Normal: base
-- Elite: ~x1.35
-- Boss: ~x2.2
-- Multiplicateur biome:
-  - `LIBRARY`: x1.5
-  - autres biomes: x0.7
-- Premiere victoire globale a une difficulte: x1.25 sur les ressources gagnees, sauf en D0 depuis le 22/12/2026 (ses deux etages en Bibliotheque payaient deja x1.5 ; une premiere victoire achetait environ quatre histoires)
-- Re-clear d'une difficulte deja validee: multiplicateur final x1, sans penalite de repetition (correction du 9 octobre 2026)
+- Première victoire de chaque héros sur une difficulté : +50 %, à partir de la D1.
+- Rejouer une difficulté ne réduit jamais les gains.
+- Les montants ne dépendent plus du biome ni de l'étage.
+- La première partie guidée garantit toujours 11 Pages.
 
 ## Histoires et bonus
 

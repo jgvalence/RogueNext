@@ -91,13 +91,16 @@ describe("simulated climb", () => {
     },
   };
 
-  it("spends the first global victory bonus once and records wins by character", () => {
+  it("pays the first victory bonus once per hero and records wins by character", () => {
     const d1Run = { ...run, selectedDifficultyLevel: 1 };
     const first = advanceHistory(newHistory(), d1Run);
     expect(first.storyIds).toEqual(["encyclopedie_du_savoir"]);
-    expect(first.resources.PAGES).toBe(0);
+    // 9 Pages x1.5 = 14, minus the 11 of the first story.
+    expect(first.resources.PAGES).toBe(3);
+    expect(advanceHistory(first, d1Run).resources.PAGES).toBe(12);
     const second = advanceHistory(first, { ...d1Run, characterId: "griot" });
-    expect(second.resources.PAGES).toBe(9);
+    expect(second.storyIds).toContain("traite_de_lenergie");
+    expect(second.resources.PAGES).toBe(1);
     expect(second.winsByDifficulty).toEqual({ 1: 2 });
     expect(second.characterWinsByDifficulty).toEqual({
       scribe: { 1: 1 },

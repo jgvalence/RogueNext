@@ -6,6 +6,11 @@ import { useTranslation } from "react-i18next";
 import type { CardDefinition } from "@/game/schemas/cards";
 import type { AllyDefinition } from "@/game/schemas/entities";
 import type { RunState } from "@/game/schemas/run-state";
+import {
+  FIRST_CLEAR_RESOURCE_MULTIPLIER,
+  hasFirstClearBonus,
+} from "@/game/engine/difficulty";
+import { RESOURCES_PER_BOSS, RESOURCES_PER_ELITE } from "@/game/engine/meta";
 import { createRNG } from "@/game/engine/rng";
 import {
   addInitialCharacterCardUnlocks,
@@ -804,6 +809,27 @@ export function RunSetupScreen({
                       ? t(`runDifficulty.levels.${level}.description`)
                       : t("runSetup.difficultyLockedHint")}
                   </p>
+                  {isUnlocked && (
+                    <p className="mt-2 text-xs font-semibold text-emerald-200/90">
+                      {t("runSetup.difficultyResources", {
+                        elite: RESOURCES_PER_ELITE[level],
+                        boss: RESOURCES_PER_BOSS[level],
+                      })}
+                      {hasFirstClearBonus(
+                        runState.startMerchantResourcePool ?? {},
+                        draftCharacterId,
+                        level
+                      ) && (
+                        <span className="block text-amber-200/90">
+                          {t("runSetup.difficultyFirstWin", {
+                            percent: Math.round(
+                              (FIRST_CLEAR_RESOURCE_MULTIPLIER - 1) * 100
+                            ),
+                          })}
+                        </span>
+                      )}
+                    </p>
+                  )}
                 </RogueButton>
               );
             })}

@@ -41,6 +41,64 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    id: "2026-12-23.3",
+    date: "2026-12-23",
+    rulesVersion: "2026-12-23.3",
+    title: {
+      fr: "Un vrai choix entre A et B",
+      en: "A real choice between A and B",
+    },
+    summary: {
+      fr: "L’amélioration B ajoute maintenant un effet qui prolonge ce que la carte fait déjà.",
+      en: "Upgrade B now adds an effect that builds on what the card already does.",
+    },
+    sections: [
+      {
+        kind: "balance",
+        items: [
+          {
+            fr: "Cartes de héros : quatre mêmes bonus revenaient sur presque toutes les améliorations B. Il y en a maintenant une vingtaine, choisis selon la carte : poison, saignement, pioche, armure, Encre…",
+            en: "Hero cards: the same four bonuses came back on almost every B upgrade. There are now about twenty, picked to suit the card: poison, bleed, draw, block, Ink…",
+          },
+          {
+            fr: "Vos parties en cours sont concernées : une carte déjà améliorée en B reçoit son nouveau bonus.",
+            en: "This applies to runs in progress: a card already upgraded to B gets its new bonus.",
+          },
+          {
+            fr: "Ressources de la Bibliothèque : elles viennent maintenant des élites et des boss, plus des combats ordinaires. La difficulté 0 rapporte peu, et chaque difficulté rapporte plus que la précédente.",
+            en: "Library resources now come from elites and bosses, no longer from ordinary fights. Difficulty 0 pays little, and each difficulty pays more than the one before.",
+          },
+          {
+            fr: "La première victoire de chaque héros sur une difficulté rapporte 50 % de ressources en plus, à partir de la difficulté 1. Rejouer une difficulté n’est jamais pénalisé.",
+            en: "Each hero’s first win on a difficulty pays 50% more resources, from difficulty 1 up. Replaying a difficulty is never penalised.",
+          },
+        ],
+      },
+      {
+        kind: "interface",
+        items: [
+          {
+            fr: "Ce que rapporte un élite ou un boss s’affiche au choix de la difficulté et sur la carte.",
+            en: "What an elite or a boss pays is shown when you choose a difficulty and on the map.",
+          },
+        ],
+      },
+      {
+        kind: "fixes",
+        items: [
+          {
+            fr: "Plusieurs cartes liées aux cartes épuisées annonçaient « Épuisement » alors qu’elles restent dans votre deck pendant le combat. Leur texte est corrigé.",
+            en: "Several cards that count exhausted cards announced “Exhaust” although they stay in your deck during combat. Their text is fixed.",
+          },
+          {
+            fr: "Textes de cartes plus simples : fini les « carte(s) » et les « 1 dégâts ».",
+            en: "Simpler card texts: no more “card(s)”.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "2026-12-23.2",
     date: "2026-12-23",
     rulesVersion: "2026-12-23.2",

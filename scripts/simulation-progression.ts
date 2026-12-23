@@ -1,6 +1,9 @@
 import { histoireDefinitions } from "../src/game/data/histoires";
 import { computeMetaBonuses } from "../src/game/engine/meta";
-import { getEarnedResourceMultiplierForRun } from "../src/game/engine/difficulty";
+import {
+  getEarnedResourceMultiplierForRun,
+  recordCharacterDifficultyVictory,
+} from "../src/game/engine/difficulty";
 import { z } from "zod";
 import { RunStateSchema, type RunState } from "../src/game/schemas/run-state";
 
@@ -96,8 +99,11 @@ export function advanceHistory(
   if (level == null || (run.status !== "VICTORY" && run.status !== "DEFEAT")) {
     throw new Error("Cannot advance history with an unfinished run");
   }
+  const cleared =
+    (previous.characterWinsByDifficulty[run.characterId]?.[level] ?? 0) > 0;
   const multiplier = getEarnedResourceMultiplierForRun(
-    previous.winsByDifficulty,
+    cleared ? recordCharacterDifficultyVictory({}, run.characterId, level) : {},
+    run.characterId,
     level,
     run.status
   );

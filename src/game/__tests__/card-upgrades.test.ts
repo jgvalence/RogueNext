@@ -108,3 +108,52 @@ describe("useful upgrade bonuses", () => {
     expect(dead.map(({ name }) => name)).toEqual([]);
   });
 });
+
+describe("varied B upgrades", () => {
+  const bonusOf = (card: (typeof allCardDefinitions)[number]) =>
+    getCardUpgradeBranches(card)[1].effects.slice(card.effects.length);
+  const owned = (characterId: string) =>
+    allCardDefinitions.filter(
+      (card) =>
+        card.characterId === characterId &&
+        card.type !== "STATUS" &&
+        card.type !== "CURSE"
+    );
+
+  it.each(["scribe", "bibliothecaire", "griot", "fou"])(
+    "gives %s at least six bonuses, none on more than a third of the cards",
+    (characterId) => {
+      const cards = owned(characterId);
+      const counts = new Map<string, number>();
+      for (const card of cards)
+        for (const { type } of bonusOf(card))
+          counts.set(type, (counts.get(type) ?? 0) + 1);
+      expect(counts.size).toBeGreaterThanOrEqual(6);
+      expect(Math.max(...counts.values())).toBeLessThanOrEqual(
+        cards.length / 3
+      );
+    }
+  );
+
+  it("never adds a bonus that empties the Ink", () => {
+    const emptying = allCardDefinitions.filter(
+      (card) =>
+        card.type !== "STATUS" &&
+        card.type !== "CURSE" &&
+        bonusOf(card).some(({ type }) =>
+          ["DAMAGE_PER_CURRENT_INK", "BLOCK_PER_CURRENT_INK"].includes(type)
+        )
+    );
+    expect(emptying.map((card) => card.id)).toEqual([]);
+  });
+
+  it("follows what the card does", () => {
+    const type = (id: string) =>
+      bonusOf(allCardDefinitions.find((card) => card.id === id)!)[0]!.type;
+    expect(type("poison_quill")).toBe("PROPAGATE_DOT");
+    expect(type("rune_storm")).toBe("DAMAGE_PER_DOT_STACKS");
+    expect(type("iron_will")).toBe("RETAIN_CARDS");
+    expect(type("chuchotement")).toBe("BLOCK_PER_DEBUFF");
+    expect(type("double_ou_rien")).toBe("EXACT_ENERGY_REWARD");
+  });
+});

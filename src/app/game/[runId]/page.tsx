@@ -793,12 +793,12 @@ function GameContent({
               getResourceReward={
                 isInfiniteMode
                   ? undefined
-                  : (isElite) =>
+                  : (isElite, isBoss) =>
                       getCombatBiomeResources(
                         state.currentBiome,
                         isElite,
-                        false,
-                        state.floor,
+                        isBoss,
+                        state.selectedDifficultyLevel ?? 0,
                         state.relicIds,
                         getRunConditionById(state.selectedRunConditionId)
                           ?.effects.combatRewardMultiplier,

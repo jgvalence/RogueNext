@@ -1,10 +1,11 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import type { CardDefinition } from "@/game/schemas/cards";
-import { getCardDefinitionById } from "@/game/data";
+import { allCardDefinitions, getCardDefinitionById } from "@/game/data";
 import { buildUpgradedCardDefinition } from "@/game/engine/card-upgrades";
 import { i18n } from "@/lib/i18n";
 import { makeTestCombat } from "@/test/factories/game-state";
 import {
+  agreeInNumber,
   applyAttackBonusToCardDefinition,
   localizeCardDescription,
   localizeInkedDescription,
@@ -135,6 +136,42 @@ describe("localized card descriptions", () => {
     expect(upgradedInkedDescription).toContain("Draw 1");
     expect(upgradedInkedDescription).toContain(
       "Add 2 copies of this card to your draw pile"
+    );
+  });
+});
+
+describe("generated card texts", () => {
+  it("announce Exhaust only on cards that exhaust", async () => {
+    await i18n.changeLanguage("fr");
+    const t = i18n.t.bind(i18n);
+    for (const base of allCardDefinitions) {
+      for (const card of [
+        base,
+        buildUpgradedCardDefinition(base, "A"),
+        buildUpgradedCardDefinition(base, "B"),
+      ]) {
+        const exhausts = card.effects.some((e) => e.type === "EXHAUST");
+        const announced = /Épuisement(\.|$)/.test(
+          localizeCardDescription(card, t)
+        );
+        expect(announced, card.id).toBe(exhausts);
+      }
+    }
+    expect(
+      localizeCardDescription(getCardDefinitionById("dazed")!, t)
+    ).toContain("S'épuise en fin de tour");
+  });
+
+  it("agree in number", () => {
+    expect(agreeInNumber("Inflige 1 dégâts supplémentaires par Faible")).toBe(
+      "Inflige 1 dégât supplémentaire par Faible"
+    );
+    expect(agreeInNumber("Inflige 11 dégâts")).toBe("Inflige 11 dégâts");
+    expect(agreeInNumber("Défausse 1 carte(s) aléatoire(s)")).toBe(
+      "Défausse 1 carte aléatoire"
+    );
+    expect(agreeInNumber("Remonte 2 carte(s) aléatoire(s) non statut")).toBe(
+      "Remonte 2 cartes aléatoires non statut"
     );
   });
 });

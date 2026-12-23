@@ -263,7 +263,7 @@ export const fr = {
         "La Bibliothèque est le lieu de votre progression permanente. Les ressources gagnées pendant vos expéditions sont dépensées ici pour débloquer des histoires qui renforceront les suivantes.",
       resourcesTitle: "Ressources",
       resourcesDescription:
-        "Chaque biome donne sa propre ressource après les combats. Le bandeau en haut montre votre stock actuel pour savoir quelles histoires vous pouvez acheter.",
+        "Les élites et les boss donnent la ressource de leur biome, davantage à chaque difficulté. Le bandeau en haut montre votre stock actuel pour savoir quelles histoires vous pouvez acheter.",
       treeTitle: "Arbre de compétences",
       treeDescription:
         "Chaque livre est un nœud de l'arbre. Débloquer une histoire accorde un bonus permanent, mais certaines branches demandent d'abord des prérequis ou plus de ressources.",
@@ -670,6 +670,8 @@ export const fr = {
     unlockAtRuns: "Disponible après {{count}} parties",
     difficultyLocked: "Niveau verrouillé",
     difficultyLockedHint: "Terminez le niveau précédent pour débloquer",
+    difficultyResources: "Ressources : {{elite}} par élite, {{boss}} par boss",
+    difficultyFirstWin: "+{{percent}} % à la première victoire de ce héros",
   },
   runDifficulty: {
     select: {
@@ -1209,6 +1211,8 @@ export const fr = {
       revealAndReverseTop:
         "Révèle et inverse les {{value}} prochaines cartes de votre pioche",
       emptyDrawPileBlock: "Si votre pioche est vide, gagne {{value}} Armure",
+      propagateDotOne:
+        "Les autres ennemis ont au moins autant de Poison et de Saignement que la cible",
       propagateDot:
         "Porte le Poison et le Saignement des autres ennemis à au moins {{value}} fois ceux de la cible, sans additionner les charges existantes",
       exactEnergyReward:
@@ -1217,6 +1221,7 @@ export const fr = {
         "Si votre Encre est à 0 à la résolution de cet effet, gagne {{value}} Énergie",
       drainInk: "Retire {{value}} encre",
       exhaust: "Épuisement",
+      exhaustAtEndOfTurn: "S'épuise en fin de tour",
       unplayable: "Injouable",
       addToDraw: "Ajoute une carte à la pioche",
       addToDrawCount_one: "Ajoute {{count}} carte à la pioche",
@@ -1232,9 +1237,13 @@ export const fr = {
         "Ajoute {{count}} copie de cette carte à votre défausse",
       addThisCardToDiscard_other:
         "Ajoute {{count}} copies de cette carte à votre défausse",
+      moveRandomNonClogDiscardToHandOne:
+        "Remet en main une carte aléatoire de votre défausse, hors statuts et malédictions",
       moveRandomNonClogDiscardToHand:
         "Remonte {{value}} carte(s) aléatoire(s) non statut/malédiction de votre défausse vers votre main",
       freezeHandCards: "Gèle {{value}} carte(s)",
+      retainCardsOne:
+        "Conserve une autre carte aléatoire en main jusqu’au prochain tour",
       retainCards:
         "Conserve {{value}} autre(s) carte(s) aléatoire(s) en main jusqu’au prochain tour",
       nextDrawToDiscardThisTurn:
@@ -1492,9 +1501,7 @@ export const fr = {
     unlockCount_other: "{{count}} déblocages",
     resourcesGained: "Ressources gagnées pendant cette expédition",
     resourceModifierBonus:
-      "C'était votre première victoire sur la difficulté {{level}}. Les ressources sont créditées à {{percent}}%.",
-    resourceModifierReduced:
-      "La difficulté {{level}} a déjà été validée. Seuls {{percent}}% des ressources sont crédités sur les expéditions répétées.",
+      "Première victoire de ce héros en difficulté {{level}} : +{{percent}} % de ressources, déjà comptés ci-dessous.",
     cardsUnlocked: "Cartes débloquées pendant cette expédition",
     relicsUnlocked: "Reliques débloquées pendant cette expédition",
     newBestiaryEntryTitle: "Nouvelle entrée du Bestiaire",

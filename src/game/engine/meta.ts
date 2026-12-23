@@ -21,39 +21,27 @@ export const BIOME_RESOURCE: Record<BiomeType, BiomeResource> = {
 };
 
 /**
- * Calcule les ressources gagnées pour un combat donné.
- * - Normal : base faible
- * - Élite  : ×1.35
- * - Boss   : ×2.2
- * - LIBRARY (PAGES) : ×1.5 pour une progression rapide en onboarding
- * - Autres biomes : ×0.7 pour ralentir la progression méta
+ * Ressources permanentes par difficulté (index = D0 à D5). Seuls les élites et
+ * les boss paient : la D0 rapporte peu, chaque difficulté rapporte plus que la
+ * précédente. Un combat ordinaire donne de l'or et une carte, rien de permanent.
  */
+export const RESOURCES_PER_ELITE = [1, 2, 2, 3, 3, 4] as const;
+export const RESOURCES_PER_BOSS = [4, 6, 8, 9, 11, 13] as const;
+
+/** Ressources gagnées pour un combat, dans la monnaie de son biome. */
 export function getResourcesForCombat(
   biome: BiomeType,
   isElite: boolean,
   isBoss: boolean,
-  floor: number
+  difficultyLevel: number
 ): Partial<Record<BiomeResource, number>> {
-  const safeFloor = Math.max(1, Math.floor(floor));
-  const base = 1 + Math.floor((safeFloor - 1) * 0.5);
-  let amount = base;
-  if (isBoss) {
-    amount = Math.round(base * 2.2);
-  } else if (isElite) {
-    amount = Math.round(base * 1.35);
-  }
-
-  const primaryResource = BIOME_RESOURCE[biome];
-
-  // Bibliothèque rapporte plus (onboarding rapide), autres biomes rapportent moins
-  const biomeMultiplier = biome === "LIBRARY" ? 1.5 : 0.7;
-  const finalAmount = Math.max(1, Math.round(amount * biomeMultiplier));
-
-  const result: Partial<Record<BiomeResource, number>> = {
-    [primaryResource]: finalAmount,
-  };
-
-  return result;
+  if (!isElite && !isBoss) return {};
+  const amounts = isBoss ? RESOURCES_PER_BOSS : RESOURCES_PER_ELITE;
+  const level = Math.min(
+    amounts.length - 1,
+    Math.max(0, Math.floor(difficultyLevel))
+  );
+  return { [BIOME_RESOURCE[biome]]: amounts[level] };
 }
 
 /**

@@ -218,24 +218,12 @@ export function RunOutcomeScreen({
           <SectionTitle className={cinzel.className}>
             {t("run.resourcesGained")}
           </SectionTitle>
-          {earnedResourceMultiplier !== 1 ? (
-            <div
-              className={cn(
-                "mt-4 rounded-2xl border px-4 py-3 text-sm leading-relaxed",
-                earnedResourceMultiplier < 1
-                  ? "border-amber-400/20 bg-amber-500/10 text-amber-100"
-                  : "border-emerald-400/20 bg-emerald-500/10 text-emerald-100"
-              )}
-            >
-              {earnedResourceMultiplier < 1
-                ? t("run.resourceModifierReduced", {
-                    level: difficultyLevel ?? 0,
-                    percent: Math.round(earnedResourceMultiplier * 100),
-                  })
-                : t("run.resourceModifierBonus", {
-                    level: difficultyLevel ?? 0,
-                    percent: Math.round(earnedResourceMultiplier * 100),
-                  })}
+          {earnedResourceMultiplier > 1 ? (
+            <div className="mt-4 rounded-2xl border border-emerald-400/20 bg-emerald-500/10 px-4 py-3 text-sm leading-relaxed text-emerald-100">
+              {t("run.resourceModifierBonus", {
+                level: difficultyLevel ?? 0,
+                percent: Math.round((earnedResourceMultiplier - 1) * 100),
+              })}
             </div>
           ) : null}
           {earnedResourcesSummary.length === 0 ? (

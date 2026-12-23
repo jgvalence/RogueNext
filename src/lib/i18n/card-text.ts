@@ -188,13 +188,23 @@ function formatEffect(
         value: effect.value,
       });
     case "MOVE_RANDOM_NON_CLOG_DISCARD_TO_HAND":
-      return t("gameCard.effect.moveRandomNonClogDiscardToHand", {
-        value: effect.value,
-      });
+      return t(
+        effect.value === 1
+          ? "gameCard.effect.moveRandomNonClogDiscardToHandOne"
+          : "gameCard.effect.moveRandomNonClogDiscardToHand",
+        {
+          value: effect.value,
+        }
+      );
     case "FREEZE_HAND_CARDS":
       return t("gameCard.effect.freezeHandCards", { value: effect.value });
     case "RETAIN_CARDS":
-      return t("gameCard.effect.retainCards", { value: effect.value });
+      return t(
+        effect.value === 1
+          ? "gameCard.effect.retainCardsOne"
+          : "gameCard.effect.retainCards",
+        { value: effect.value }
+      );
     case "NEXT_DRAW_TO_DISCARD_THIS_TURN":
       return t("gameCard.effect.nextDrawToDiscardThisTurn");
     case "DISABLE_INK_POWER_THIS_TURN":
@@ -234,7 +244,12 @@ function formatEffect(
     case "EMPTY_DRAW_PILE_BLOCK":
       return t("gameCard.effect.emptyDrawPileBlock", { value: effect.value });
     case "PROPAGATE_DOT":
-      return t("gameCard.effect.propagateDot", { value: effect.value });
+      return t(
+        effect.value === 1
+          ? "gameCard.effect.propagateDotOne"
+          : "gameCard.effect.propagateDot",
+        { value: effect.value }
+      );
     case "EXACT_ENERGY_REWARD":
       return t("gameCard.effect.exactEnergyReward", { value: effect.value });
     case "EXACT_INK_REWARD":
@@ -242,6 +257,19 @@ function formatEffect(
     default:
       return `${effect.type as EffectType} ${effect.value}`;
   }
+}
+
+/** "1 dégâts" -> "1 dégât", "2 carte(s)" -> "2 cartes". Status names stay as is. */
+export function agreeInNumber(text: string): string {
+  return text
+    .replace(/(?<![\d.,])1 dégâts( supplémentaires)?/g, (_, extra) =>
+      extra ? "1 dégât supplémentaire" : "1 dégât"
+    )
+    .replace(
+      /(?<![\d.,])(\d+)( [^.\d]*\(s\))/g,
+      (_, count, words) =>
+        `${count}${words.replaceAll("(s)", count === "1" ? "" : "s")}`
+    );
 }
 
 function buildFromEffects(
@@ -253,18 +281,17 @@ function buildFromEffects(
   combat?: CombatState
 ): string {
   const parts = effects.map((effect) =>
-    formatEffect(effect, targeting, t, combat)
+    agreeInNumber(formatEffect(effect, targeting, t, combat))
   );
 
   // Keep gameplay flags present in legacy text when missing in effect array.
   if (/unplayable/i.test(baseDescription)) {
     parts.push(t("gameCard.effect.unplayable"));
   }
-  if (
-    /exhaust/i.test(baseDescription) &&
-    !parts.includes(t("gameCard.effect.exhaust"))
-  ) {
-    parts.push(t("gameCard.effect.exhaust"));
+  // Only cards that really leave the combat at end of turn: "Exhaust pile" or
+  // "per exhausted card" in a description does not mean the card exhausts.
+  if (/exhaust at end of turn/i.test(baseDescription)) {
+    parts.push(t("gameCard.effect.exhaustAtEndOfTurn"));
   }
 
   if (parts.length === 0) {
@@ -276,7 +303,7 @@ function buildFromEffects(
     return baseText;
   }
   const onRandomDiscardText = onRandomDiscardEffects
-    .map((effect) => formatEffect(effect, "SELF", t))
+    .map((effect) => agreeInNumber(formatEffect(effect, "SELF", t)))
     .join(". ");
   return `${baseText} ${t("gameCard.effect.whenRandomlyDiscarded", {
     effects: onRandomDiscardText,

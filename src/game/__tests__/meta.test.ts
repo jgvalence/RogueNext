@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { makeTestCombat, makeTestRunState } from "@/test/factories/game-state";
-import { computeMetaBonuses } from "@/game/engine/meta";
+import { computeMetaBonuses, getResourcesForCombat } from "@/game/engine/meta";
 import { createRNG } from "@/game/engine/rng";
 import { completeCombat } from "@/game/engine/run";
 import { ComputedMetaBonusesSchema } from "@/game/schemas/meta";
@@ -141,5 +141,24 @@ describe("meta progression bonuses", () => {
 
     expect(bonuses.healAfterCombatFlat).toBe(3);
     expect(bonuses.attackBonus).toBe(1);
+  });
+});
+
+describe("permanent resources", () => {
+  it("come only from elites and bosses, and grow with the difficulty", () => {
+    let previous = 0;
+    for (let level = 0; level <= 5; level++) {
+      expect(getResourcesForCombat("LIBRARY", false, false, level)).toEqual({});
+      const elite = getResourcesForCombat("VIKING", true, false, level).RUNES!;
+      const boss = getResourcesForCombat("VIKING", false, true, level).RUNES!;
+      expect(boss).toBeGreaterThan(2 * elite);
+      // A usual run: five elites and three bosses.
+      const run = 5 * elite + 3 * boss;
+      expect(run).toBeGreaterThan(previous);
+      previous = run;
+    }
+    expect(getResourcesForCombat("GREEK", false, true, 0)).toEqual({
+      LAURIERS: 4,
+    });
   });
 });

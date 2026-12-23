@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { buildAllyDefsMap, buildCardDefsMap } from "@/game/data";
+import { recordCharacterDifficultyVictory } from "@/game/engine/difficulty";
 import type { RunState } from "@/game/schemas/run-state";
 import { makeTestRunState } from "@/test/factories/game-state";
 import { RunSetupScreen } from "./RunSetupScreen";
@@ -43,6 +44,24 @@ function modifierCardNames(): string[] {
     .getAllByRole("button")
     .map((button) => button.querySelector("p")?.textContent ?? "");
 }
+
+describe("RunSetupScreen difficulty gains", () => {
+  it("shows the first-win bonus only where this hero has not won yet", () => {
+    renderSetup({
+      characterId: "scribe",
+      pendingDifficultyLevels: [0, 1, 2],
+      difficultyMaxByCharacter: { scribe: 2 },
+      startMerchantResourcePool: recordCharacterDifficultyVictory(
+        recordCharacterDifficultyVictory({}, "scribe", 0),
+        "scribe",
+        1
+      ),
+      firstRunScript: null,
+    });
+    expect(screen.getAllByText("runSetup.difficultyResources")).toHaveLength(3);
+    expect(screen.getAllByText("runSetup.difficultyFirstWin")).toHaveLength(1);
+  });
+});
 
 describe("RunSetupScreen modifiers", () => {
   it("offers no modifier during the first run", () => {

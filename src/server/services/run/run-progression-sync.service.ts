@@ -259,15 +259,14 @@ export async function syncRunEndProgression(
 
   const progression = await db.userProgression.findUnique({
     where: { userId: input.userId },
-    select: { resources: true, unlockedStoryIds: true, winsByDifficulty: true },
+    select: { resources: true, unlockedStoryIds: true },
   });
-  const currentWinsByDifficulty =
-    (progression?.winsByDifficulty as Record<string, number>) ?? {};
   const currentResourcesBase =
     (progression?.resources as Record<string, number>) ?? {};
   const difficultyLevel = runState.selectedDifficultyLevel ?? 0;
   const earnedResourceMultiplier = getEarnedResourceMultiplierForRun(
-    currentWinsByDifficulty,
+    currentResourcesBase,
+    runState.characterId ?? "scribe",
     difficultyLevel,
     input.status
   );

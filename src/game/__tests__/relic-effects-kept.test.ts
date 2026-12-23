@@ -136,12 +136,12 @@ describe("relic effects are not lost", () => {
   });
 
   it.each([
-    ["LIBRARY", false],
-    ["VIKING", false],
-    ["LIBRARY", true],
+    ["LIBRARY", 0],
+    ["VIKING", 3],
+    ["LIBRARY", 5],
   ] as const)(
-    "pays one Golden Canopic bonus per 5 resources in %s (elite: %s)",
-    (biome, elite) => {
+    "pays one Golden Canopic bonus per 5 resources in %s at D%i",
+    (biome, difficulty) => {
       const total = (relics: string[]) => {
         let run = makeTestRunState({
           relicIds: relics,
@@ -155,9 +155,9 @@ describe("relic effects are not lost", () => {
         for (let fight = 0; fight < 20; fight++) {
           const shown = getCombatBiomeResources(
             biome,
-            elite,
+            true,
             false,
-            1,
+            difficulty,
             relics,
             1,
             run.canopicProgress
@@ -183,6 +183,7 @@ describe("relic effects are not lost", () => {
         );
       };
       const plain = total([]);
+      expect(plain).toBeGreaterThanOrEqual(20);
       expect(total(["egypt_golden_canopic"])).toBe(
         plain + Math.floor(plain / 5)
       );

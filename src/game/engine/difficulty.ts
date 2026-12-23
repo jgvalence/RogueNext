@@ -9,8 +9,7 @@ import {
 } from "../data/enemy-mastery";
 
 export const MAX_RUN_DIFFICULTY_LEVEL = 5;
-export const FIRST_CLEAR_RESOURCE_MULTIPLIER = 1.25;
-export const REPEATED_DIFFICULTY_RESOURCE_MULTIPLIER = 1;
+export const FIRST_CLEAR_RESOURCE_MULTIPLIER = 1.5;
 const DIFFICULTY_UNLOCK_KEY = "__RUN_DIFFICULTY_UNLOCKED_MAX";
 const BEST_GOLD_SINGLE_RUN_KEY = "__RUN_BEST_GOLD_SINGLE";
 const BEST_INFINITE_FLOOR_KEY = "__RUN_INFINITE_BEST_FLOOR";
@@ -540,32 +539,31 @@ export function hasClearedDifficultyBefore(
   );
 }
 
-export function hasClearedDifficultyGloballyBefore(
-  winsByDifficulty: Record<string, number>,
+/**
+ * Each hero's first win on a difficulty pays a bonus. D0 is the discovery level:
+ * it stays low so that D1 is not started with several stories already bought.
+ */
+export function hasFirstClearBonus(
+  resources: Record<string, number>,
+  characterId: string,
   difficultyLevel: number
 ): boolean {
-  const normalizedDifficulty = clampDifficulty(difficultyLevel);
   return (
-    Math.max(
-      0,
-      Math.floor(winsByDifficulty[String(normalizedDifficulty)] ?? 0)
-    ) > 0
+    clampDifficulty(difficultyLevel) > 0 &&
+    !hasClearedDifficultyBefore(resources, characterId, difficultyLevel)
   );
 }
 
 export function getEarnedResourceMultiplierForRun(
-  winsByDifficulty: Record<string, number>,
+  resources: Record<string, number>,
+  characterId: string,
   difficultyLevel: number,
   status: "VICTORY" | "DEFEAT" | "ABANDONED"
 ): number {
-  if (hasClearedDifficultyGloballyBefore(winsByDifficulty, difficultyLevel)) {
-    return REPEATED_DIFFICULTY_RESOURCE_MULTIPLIER;
-  }
-  // D0 is the discovery level. Both of its floors are played in the Library,
-  // which already pays Pages at x1.5: a first win there would otherwise buy
-  // about four stories at once.
-  if (clampDifficulty(difficultyLevel) === 0) return 1;
-  return status === "VICTORY" ? FIRST_CLEAR_RESOURCE_MULTIPLIER : 1;
+  return status === "VICTORY" &&
+    hasFirstClearBonus(resources, characterId, difficultyLevel)
+    ? FIRST_CLEAR_RESOURCE_MULTIPLIER
+    : 1;
 }
 
 export function isRelicUnlockedForDifficulty(

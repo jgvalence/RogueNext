@@ -30,7 +30,7 @@ interface FloorMapProps {
   playerMaxHp?: number;
   hpAfterRest?: number;
   /** Biome resource paid by a fight. Without it, the map shows no amount. */
-  getResourceReward?: (isElite: boolean) => number;
+  getResourceReward?: (isElite: boolean, isBoss: boolean) => number;
   showFirstMapTutorial?: boolean;
   forcedChoiceIndex?: number | null;
 }
@@ -1051,9 +1051,9 @@ export function FloorMap({
             const roomTitle = getRoomTitle(room, isBossRoom, enemyDefs, t);
             const enemyCount = room.enemyIds?.length ?? 0;
             const resourceAmount =
-              room.type === "COMBAT" && !isBossRoom
-                ? getResourceReward?.(room.isElite ?? false)
-                : undefined;
+              room.type === "COMBAT"
+                ? (getResourceReward?.(room.isElite ?? false, isBossRoom) ?? 0)
+                : 0;
             const primaryResource = BIOME_RESOURCE[currentBiome];
             const enemyGoldBonus =
               Math.max(0, enemyCount - 1) * GAME_CONSTANTS.GOLD_PER_EXTRA_ENEMY;
@@ -1182,7 +1182,7 @@ export function FloorMap({
 
                 {room.type === "COMBAT" || room.type === "PRE_BOSS" ? (
                   <div className="flex flex-wrap gap-2">
-                    {resourceAmount !== undefined && (
+                    {resourceAmount > 0 && (
                       <RogueTag
                         bordered
                         className="rounded border-emerald-400/20 bg-emerald-950/40 px-2 py-0.5 text-[0.62rem] font-semibold uppercase tracking-[0.16em] text-emerald-300/80"

@@ -4,6 +4,7 @@ import type {
   CardUpgradeBranch,
 } from "../schemas/cards";
 import type { Effect } from "../schemas/effects";
+import { getUpgradeDirections } from "./upgrade-directions";
 
 export function boostEffectsForUpgrade(effects: Effect[]): Effect[] {
   return effects.map((effect) => {
@@ -318,7 +319,11 @@ function buildAlternativeUpgrade(def: CardDefinition): CardUpgrade {
   const gainsInk = def.effects.some(
     ({ type }) => type === "GAIN_INK" || type === "RHYTHM_REWARD"
   );
-  const candidates = [...identityCandidates, ...genericCandidates].filter(
+  const candidates = [
+    ...getUpgradeDirections(def),
+    ...identityCandidates,
+    ...genericCandidates,
+  ].filter(
     (effect) =>
       isCompatibleUpgradeEffect(effect, def.targeting) &&
       // A Power is neither an Attack nor a Skill: it always breaks the Refrain.
@@ -334,6 +339,11 @@ function buildAlternativeUpgrade(def: CardDefinition): CardUpgrade {
   const bonusEffect =
     candidates.find((candidate) => !existingTypes.has(candidate.type)) ??
     candidates[0]!;
+  const debuffNames: Partial<Record<NonNullable<Effect["buff"]>, string>> = {
+    WEAK: "Weak",
+    VULNERABLE: "Vulnerable",
+    POISON: "Poison",
+  };
   const bonusDescriptions: Partial<Record<Effect["type"], string>> = {
     UPGRADE_RANDOM_CARD_IN_HAND:
       " Upgrade a random card in your hand for this combat.",
@@ -353,6 +363,9 @@ function buildAlternativeUpgrade(def: CardDefinition): CardUpgrade {
     APPLY_BUFF_PER_EXHAUSTED_CARD: ` Gain ${bonusEffect.value} Strength per exhausted card.`,
     DAMAGE_PER_CLOG_IN_DISCARD: ` Deal ${bonusEffect.value} additional damage per Clog in your discard pile.`,
     DAMAGE_PER_DOT_STACKS: ` Deal ${bonusEffect.value} additional damage per Poison or Bleed on the target.`,
+    DAMAGE_PER_DEBUFF: ` Deal ${bonusEffect.value} additional damage per ${debuffNames[bonusEffect.buff ?? "WEAK"]} on the target.`,
+    BLOCK_PER_DEBUFF: ` Gain ${bonusEffect.value} Block per ${debuffNames[bonusEffect.buff ?? "WEAK"]} on enemies.`,
+    DAMAGE_PER_DRAWN_THIS_TURN: ` Deal ${bonusEffect.value} additional damage per card drawn this turn.`,
     BLOCK_PER_EXHAUSTED_CARD: ` Gain ${bonusEffect.value} Block per exhausted card.`,
     APPLY_BUFF: ` Gain ${bonusEffect.value} Thorns.`,
     MOVE_RANDOM_NON_CLOG_DISCARD_TO_HAND:
