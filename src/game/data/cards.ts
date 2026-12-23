@@ -7795,7 +7795,7 @@ const BESTIARY_ELITE_CARD_OVERRIDES: Record<string, BestiaryCardTemplate> = {
     description:
       "Double Poison on target. Apply 1 Weak. Gain 6 block. Exhaust.",
     effects: [
-      { type: "DOUBLE_POISON", value: 0 },
+      { type: "DOUBLE_POISON", value: 2 },
       { type: "APPLY_DEBUFF", value: 1, buff: "WEAK", duration: 2 },
       { type: "BLOCK", value: 6 },
       { type: "EXHAUST", value: 0 },
@@ -7804,7 +7804,7 @@ const BESTIARY_ELITE_CARD_OVERRIDES: Record<string, BestiaryCardTemplate> = {
       description:
         "Double Poison on target. Apply 2 Weak. Gain 8 block. Exhaust.",
       effects: [
-        { type: "DOUBLE_POISON", value: 0 },
+        { type: "DOUBLE_POISON", value: 2 },
         { type: "APPLY_DEBUFF", value: 2, buff: "WEAK", duration: 2 },
         { type: "BLOCK", value: 8 },
         { type: "EXHAUST", value: 0 },
@@ -8717,7 +8717,7 @@ const TRANSFORMATIVE_INK_EFFECTS: Record<string, Effect> = {
   olympian_guard: { type: "GAIN_STRENGTH", value: 1 },
   labyrinth: { type: "RETAIN_CARDS", value: 1 },
   eye_of_ra: { type: "EXACT_INK_REWARD", value: 1 },
-  forbidden_whisper: { type: "ADD_CARD_TO_DISCARD", value: 1, cardId: "clog" },
+  forbidden_whisper: { type: "DAMAGE_PER_CLOG_IN_DISCARD", value: 3 },
   void_shield: { type: "BLOCK_PER_EXHAUSTED_CARD", value: 2 },
   quick_recovery: { type: "MOVE_RANDOM_NON_CLOG_DISCARD_TO_HAND", value: 1 },
   jaguars_blood: { type: "DAMAGE_PER_DOT_STACKS", value: 1 },
@@ -8739,18 +8739,26 @@ const TRANSFORMATIVE_INK_TARGETING: Record<
   fortify: "ALL_ALLIES",
 };
 
+// Resolved before the card's own effects: the hit would remove the target's
+// Block, and the Ink gained would fill the reserve this bonus needs empty.
+const TRANSFORMATIVE_INK_FIRST = new Set(["mythic_blow", "eye_of_ra"]);
+
 function applyTransformativeInk(card: CardDefinition): CardDefinition {
   const extra = TRANSFORMATIVE_INK_EFFECTS[card.id];
   if (!extra || !card.inkedVariant) return card;
+  const withExtra = (effects: Effect[]) =>
+    TRANSFORMATIVE_INK_FIRST.has(card.id)
+      ? [extra, ...effects]
+      : [...effects, extra];
   return {
     ...card,
     inkedVariant: {
       ...card.inkedVariant,
       targeting: TRANSFORMATIVE_INK_TARGETING[card.id],
       description: `${card.inkedVariant.description} Ink transformation: ${extra.type}.`,
-      effects: [...card.inkedVariant.effects, extra],
+      effects: withExtra(card.inkedVariant.effects),
       upgradedEffects: card.inkedVariant.upgradedEffects
-        ? [...card.inkedVariant.upgradedEffects, extra]
+        ? withExtra(card.inkedVariant.upgradedEffects)
         : undefined,
     },
   };

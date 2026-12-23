@@ -335,3 +335,43 @@ describe("NAR-02d · deux suites de même attitude totale", () => {
     );
   });
 });
+
+describe("une rencontre du Scribe par partie (NAR-02c)", () => {
+  const draws = (run: RunState) =>
+    Array.from({ length: 40 }, (_, i) =>
+      pickEvent(createRNG(`nar02c-${i}`), 0, run)
+    );
+  const library = { floor: 1, currentBiome: "LIBRARY" as const };
+  const elsewhere = { floor: 1, currentBiome: "GREEK" as const };
+
+  it("réserve la première salle d'événement possible", () => {
+    const run = { ...startRun({}), ...library };
+    expect(draws(run).every((event) => event.id === SCENE_1)).toBe(true);
+  });
+
+  it("rend les salles suivantes au tirage ordinaire", () => {
+    const met = applyEventChoice({ ...startRun({}), ...library }, scene1, 1);
+    const ids = draws(met).map((event) => event.id);
+    expect(ids).not.toContain(SCENE_1);
+    expect(ids.filter((id) => id === SCENE_2).length).toBeLessThan(10);
+  });
+
+  it("n'impose rien quand aucune scène n'est possible", () => {
+    const run = { ...startRun({}), ...elsewhere };
+    expect(draws(run).some((event) => event.id.startsWith("scribe_"))).toBe(
+      false
+    );
+  });
+
+  it("laisse la scène 2 hors de la Bibliothèque seulement aux parties suivantes", () => {
+    const first = applyEventChoice({ ...startRun({}), ...library }, scene1, 1);
+    expect(scene2.condition!({ ...first, ...elsewhere })).toBe(false);
+
+    const next = { ...startRun(closeRun({}, first)), ...elsewhere };
+    const events = draws(next);
+    expect(events.every((event) => event.id === SCENE_2)).toBe(true);
+    expect(events[0]!.description).toBe(
+      `events.${SCENE_2}.recall.compassionate`
+    );
+  });
+});

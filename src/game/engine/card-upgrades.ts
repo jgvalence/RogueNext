@@ -206,16 +206,36 @@ function isCompatibleUpgradeEffect(
 function buildAlternativeUpgrade(def: CardDefinition): CardUpgrade {
   // These cards offer a deliberate second build direction instead of the
   // class-wide default. Keep their base signatures in both branches.
-  const authoredAlternatives: Record<string, { effect: Effect; text: string }> = {
-    heavy_strike: { effect: { type: "DAMAGE_PER_EXHAUSTED_CARD", value: 2 }, text: " Deal 2 additional damage per exhausted card." },
-    curse_word: { effect: { type: "GAIN_INK", value: 2 }, text: " Gain 2 Ink." },
-    venin_du_serpent: { effect: { type: "PROPAGATE_DOT", value: 1 }, text: " Spread the target's Poison and Bleed concentration to other enemies." },
-    plague_of_words: { effect: { type: "PROPAGATE_DOT", value: 1 }, text: " Spread the target's Poison and Bleed concentration to other enemies." },
-    healing_script: { effect: { type: "ARCHIVE_AND_DRAW", value: 1 }, text: " Archive a card; it returns upgraded next turn. Draw a card." },
-  };
+  const authoredAlternatives: Record<string, { effect: Effect; text: string }> =
+    {
+      heavy_strike: {
+        effect: { type: "DAMAGE_PER_EXHAUSTED_CARD", value: 2 },
+        text: " Deal 2 additional damage per exhausted card.",
+      },
+      curse_word: {
+        effect: { type: "GAIN_INK", value: 2 },
+        text: " Gain 2 Ink.",
+      },
+      venin_du_serpent: {
+        effect: { type: "PROPAGATE_DOT", value: 1 },
+        text: " Spread the target's Poison and Bleed concentration to other enemies.",
+      },
+      plague_of_words: {
+        effect: { type: "PROPAGATE_DOT", value: 1 },
+        text: " Spread the target's Poison and Bleed concentration to other enemies.",
+      },
+      healing_script: {
+        effect: { type: "ARCHIVE_AND_DRAW", value: 1 },
+        text: " Archive a card; it returns upgraded next turn. Draw a card.",
+      },
+    };
   const authored = authoredAlternatives[def.id];
   if (authored && isCompatibleUpgradeEffect(authored.effect, def.targeting)) {
-    return { description: `${def.description}${authored.text}`, effects: [...def.effects, authored.effect], onRandomDiscardEffects: def.onRandomDiscardEffects };
+    return {
+      description: `${def.description}${authored.text}`,
+      effects: [...def.effects, authored.effect],
+      onRandomDiscardEffects: def.onRandomDiscardEffects,
+    };
   }
   const identityCandidates: Effect[] =
     def.characterId === "griot"
@@ -257,10 +277,7 @@ function buildAlternativeUpgrade(def: CardDefinition): CardUpgrade {
       { type: "ARCHIVE_AND_DRAW", value: 1 },
       { type: "TOPDECK_FROM_DISCARD", value: 1 },
     ],
-    LOVECRAFTIAN: [
-      { type: "DAMAGE_PER_CLOG_IN_DISCARD", value: 3 },
-      { type: "ADD_CARD_TO_DISCARD", value: 1, cardId: "clog" },
-    ],
+    LOVECRAFTIAN: [{ type: "DAMAGE_PER_CLOG_IN_DISCARD", value: 3 }],
     AZTEC: [
       { type: "DAMAGE_PER_DOT_STACKS", value: 1 },
       { type: "EXACT_INK_REWARD", value: 1 },
@@ -298,11 +315,19 @@ function buildAlternativeUpgrade(def: CardDefinition): CardUpgrade {
           { type: "RETAIN_CARDS", value: 1 } as Effect,
         ]),
   ];
+  const gainsInk = def.effects.some(
+    ({ type }) => type === "GAIN_INK" || type === "RHYTHM_REWARD"
+  );
   const candidates = [...identityCandidates, ...genericCandidates].filter(
-    (effect) => isCompatibleUpgradeEffect(effect, def.targeting)
+    (effect) =>
+      isCompatibleUpgradeEffect(effect, def.targeting) &&
+      // A Power is neither an Attack nor a Skill: it always breaks the Refrain.
+      !(effect.type === "RHYTHM_REWARD" && def.type === "POWER") &&
+      // The card fills the Ink first, so "if your Ink is empty" never happens.
+      !(effect.type === "EXACT_INK_REWARD" && gainsInk)
   );
   const existingTypes = new Set(
-    [...def.effects, ...(def.upgrade?.effects ?? [])].map(
+    [...def.effects, ...getCardUpgrade(def, "A").effects].map(
       (effect) => effect.type
     )
   );
@@ -327,7 +352,6 @@ function buildAlternativeUpgrade(def: CardDefinition): CardUpgrade {
     DAMAGE_PER_EXHAUSTED_CARD: ` Deal ${bonusEffect.value} additional damage per exhausted card.`,
     APPLY_BUFF_PER_EXHAUSTED_CARD: ` Gain ${bonusEffect.value} Strength per exhausted card.`,
     DAMAGE_PER_CLOG_IN_DISCARD: ` Deal ${bonusEffect.value} additional damage per Clog in your discard pile.`,
-    ADD_CARD_TO_DISCARD: " Add a Clog to your discard pile.",
     DAMAGE_PER_DOT_STACKS: ` Deal ${bonusEffect.value} additional damage per Poison or Bleed on the target.`,
     BLOCK_PER_EXHAUSTED_CARD: ` Gain ${bonusEffect.value} Block per exhausted card.`,
     APPLY_BUFF: ` Gain ${bonusEffect.value} Thorns.`,

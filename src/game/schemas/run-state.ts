@@ -112,6 +112,8 @@ export const RunStateSchema = z.object({
   selectedRunConditionId: z.string().nullable().default(null),
   // Resources accumulated during this run (flushed at endRun)
   earnedResources: z.record(z.string(), z.number().int()).default({}),
+  // Golden Canopic: resources counting towards its next bonus
+  canopicProgress: z.number().int().nonnegative().optional(),
   // Optional start-of-run merchant flow state
   startMerchantResourcePool: z.record(z.string(), z.number().int()).optional(),
   startMerchantSpentResources: z

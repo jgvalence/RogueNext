@@ -208,10 +208,11 @@ export function ShopView({
       setPendingPurgeItemId(item.id);
     } else {
       if (autoRestockChargesLeft > 0) {
+        // The props still describe the state before this purchase.
         const nextInventory = generateShopInventory(
           floor,
           [...cardDefs.values()],
-          relicIds,
+          item.relicId ? [...relicIds, item.relicId] : relicIds,
           rng,
           unlockedCardIds,
           unlockedDifficultyLevelSnapshot,
@@ -220,7 +221,7 @@ export function ShopView({
           usableItems,
           usableItemCapacity,
           unlockedRelicIds,
-          allyIds,
+          item.allyId ? [...(allyIds ?? []), item.allyId] : allyIds,
           allySlots,
           characterId
         );

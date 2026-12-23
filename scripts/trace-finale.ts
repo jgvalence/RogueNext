@@ -77,6 +77,7 @@ import {
 } from "../src/game/engine/rewards";
 import {
   addRelicToRunState,
+  adjustOpeningHandForRelics,
   applyRelicsOnCombatStart,
 } from "../src/game/engine/relics";
 import {
@@ -1150,7 +1151,9 @@ function startCombat(
     cardDefs,
     rng
   );
+  const drawCountBeforeRelics = combat.player.drawCount;
   combat = applyRelicsOnCombatStart(combat, runState.relicIds, rng);
+  combat = adjustOpeningHandForRelics(combat, drawCountBeforeRelics, rng);
   return createCtx(
     runState,
     combat,

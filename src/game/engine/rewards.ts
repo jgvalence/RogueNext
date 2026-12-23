@@ -108,6 +108,12 @@ function drawMixedCardChoices(
   return picks;
 }
 
+/**
+ * The contrasting slot picks among at least this many cards. Keeping only the
+ * best score made one card come back in most rewards of a small collection.
+ */
+const CONTRAST_MIN_CANDIDATES = 5;
+
 function drawBiomeFocusedCardChoices(
   cards: CardDefinition[],
   biome: BiomeType,
@@ -157,12 +163,14 @@ function drawBiomeFocusedCardChoices(
     const alternatives = pool.filter((card) => (copies.get(card.id) ?? 0) < 2);
     const contrastPool = alternatives.length > 0 ? alternatives : pool;
     if (contrastPool.length > 0) {
-      const bestScore = Math.max(
-        ...contrastPool.map((card) => getCardOfferContrastScore(anchor, card))
-      );
+      const scores = contrastPool
+        .map((card) => getCardOfferContrastScore(anchor, card))
+        .sort((a, b) => b - a);
+      const threshold =
+        scores[Math.min(CONTRAST_MIN_CANDIDATES, scores.length) - 1]!;
       addPicks(
         contrastPool.filter(
-          (card) => getCardOfferContrastScore(anchor, card) === bestScore
+          (card) => getCardOfferContrastScore(anchor, card) >= threshold
         ),
         1
       );
@@ -200,6 +208,24 @@ export function getCardOfferContrastScore(
   return score;
 }
 
+const GOLDEN_CANOPIC_RELIC_ID = "egypt_golden_canopic";
+const GOLDEN_CANOPIC_STEP = 5;
+
+/**
+ * Resources still counting towards the next Golden Canopic bonus, after a fight
+ * that paid `paid` (bonus included). A fight pays 1 to 5 resources: a rounded
+ * +20% would almost always give nothing, so the relic counts across fights.
+ */
+export function getNextCanopicProgress(
+  relicIds: string[],
+  progress: number,
+  paid: number
+): number {
+  if (!relicIds.includes(GOLDEN_CANOPIC_RELIC_ID)) return progress;
+  // Every step of 5 pays 6, so the remainder is read back from what was paid.
+  return (progress + paid) % (GOLDEN_CANOPIC_STEP + 1);
+}
+
 /** Biome resources of one fight, shown on the map and paid after the victory. */
 export function getCombatBiomeResources(
   biome: BiomeType,
@@ -207,13 +233,20 @@ export function getCombatBiomeResources(
   isBoss: boolean,
   floor: number,
   relicIds: string[] = [],
-  combatRewardMultiplier = 1
+  combatRewardMultiplier = 1,
+  canopicProgress = 0
 ): Partial<Record<BiomeResource, number>> {
-  const relicMultiplier = relicIds.includes("egypt_golden_canopic") ? 1.2 : 1;
-  const multiplier = Math.max(1, combatRewardMultiplier) * relicMultiplier;
+  const multiplier = Math.max(1, combatRewardMultiplier);
+  const hasCanopic = relicIds.includes(GOLDEN_CANOPIC_RELIC_ID);
   return Object.fromEntries(
     Object.entries(getResourcesForCombat(biome, isElite, isBoss, floor)).map(
-      ([resource, amount]) => [resource, Math.round(amount * multiplier)]
+      ([resource, amount]) => {
+        const base = Math.round(amount * multiplier);
+        const bonus = hasCanopic
+          ? Math.floor((canopicProgress + base) / GOLDEN_CANOPIC_STEP)
+          : 0;
+        return [resource, base + bonus];
+      }
     )
   );
 }
@@ -259,7 +292,8 @@ export function generateCombatRewards(
   characterId?: string,
   currentDeck: CardInstance[] = [],
   playerCurrentHp?: number,
-  playerMaxHp?: number
+  playerMaxHp?: number,
+  canopicProgress = 0
 ): CombatRewards {
   const lootLuck = getTotalLootLuck(currentRelicIds, metaLootLuckBonus);
   const hasOmensCompass = currentRelicIds.includes("omens_compass");
@@ -380,7 +414,8 @@ export function generateCombatRewards(
         isBoss,
         floor,
         currentRelicIds,
-        combatRewardMultiplier
+        combatRewardMultiplier,
+        canopicProgress
       );
 
   // Relic choices

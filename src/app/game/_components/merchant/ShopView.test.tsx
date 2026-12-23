@@ -67,29 +67,129 @@ function buildInventory(cardItem: ShopItem): ShopItem[] {
 
 describe("ShopView", () => {
   it("restores a paid purge without charging again or regenerating inventory", () => {
-    const onBuy = vi.fn(), onRemoveCard = vi.fn(), onCheckpointChange = vi.fn();
-    render(<ShopView floor={1} gold={40} playerCurrentHp={60} relicIds={[]}
-      unlockedCardIds={[]} unlockedRelicIds={[]} unlockedDifficultyLevelSnapshot={0}
-      selectedDifficultyLevel={0} relicDiscount={0} characterId="scribe" cardDefs={cardDefs}
-      rng={createRNG("resume-shop")} deck={[{instanceId:"strike-1",definitionId:"strike",upgraded:false},{instanceId:"defend-1",definitionId:"defend",upgraded:false}]}
-      usableItems={[]} usableItemCapacity={3} rerollCount={1} allyIds={[]} allySlots={0}
-      onBuy={onBuy} onReroll={vi.fn()} onRemoveCard={onRemoveCard} onLeave={vi.fn()}
-      onCheckpointChange={onCheckpointChange}
-      initialCheckpoint={{inventory:buildInventory({id:"card-a",type:"card",cardDef:strike!,price:20}),soldIds:["card-a"],autoRestockChargesLeft:0,pendingPurgeItemId:"purge-gold-1"}}
-    />);
+    const onBuy = vi.fn(),
+      onRemoveCard = vi.fn(),
+      onCheckpointChange = vi.fn();
+    render(
+      <ShopView
+        floor={1}
+        gold={40}
+        playerCurrentHp={60}
+        relicIds={[]}
+        unlockedCardIds={[]}
+        unlockedRelicIds={[]}
+        unlockedDifficultyLevelSnapshot={0}
+        selectedDifficultyLevel={0}
+        relicDiscount={0}
+        characterId="scribe"
+        cardDefs={cardDefs}
+        rng={createRNG("resume-shop")}
+        deck={[
+          { instanceId: "strike-1", definitionId: "strike", upgraded: false },
+          { instanceId: "defend-1", definitionId: "defend", upgraded: false },
+        ]}
+        usableItems={[]}
+        usableItemCapacity={3}
+        rerollCount={1}
+        allyIds={[]}
+        allySlots={0}
+        onBuy={onBuy}
+        onReroll={vi.fn()}
+        onRemoveCard={onRemoveCard}
+        onLeave={vi.fn()}
+        onCheckpointChange={onCheckpointChange}
+        initialCheckpoint={{
+          inventory: buildInventory({
+            id: "card-a",
+            type: "card",
+            cardDef: strike!,
+            price: 20,
+          }),
+          soldIds: ["card-a"],
+          autoRestockChargesLeft: 0,
+          pendingPurgeItemId: "purge-gold-1",
+        }}
+      />
+    );
     expect(generateShopInventory).not.toHaveBeenCalled();
     expect(screen.getByTestId("card-picker-modal")).toBeInTheDocument();
     fireEvent.click(screen.getByText("strike"));
     expect(onRemoveCard).toHaveBeenCalledWith("strike-1");
     expect(onRemoveCard).toHaveBeenCalledTimes(1);
     expect(onBuy).not.toHaveBeenCalled();
-    expect(onCheckpointChange).toHaveBeenLastCalledWith(expect.objectContaining({soldIds:["card-a","purge-gold-1"],pendingPurgeItemId:null,autoRestockChargesLeft:0}));
+    expect(onCheckpointChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        soldIds: ["card-a", "purge-gold-1"],
+        pendingPurgeItemId: null,
+        autoRestockChargesLeft: 0,
+      })
+    );
   });
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(getMerchantAutoRestockCharges).mockReturnValue(0);
     vi.mocked(getShopRerollPrice).mockReturnValue(10);
   });
+
+  it.each([
+    [
+      { type: "relic", relicId: "bookmark", relicName: "Bookmark" },
+      2,
+      "bookmark",
+    ],
+    [
+      { type: "ally", allyId: "scribe_apprentice", allyName: "Ally" },
+      11,
+      "scribe_apprentice",
+    ],
+  ] as const)(
+    "does not restock what was just bought (%o)",
+    (offer, argument, id) => {
+      vi.mocked(getMerchantAutoRestockCharges).mockReturnValue(1);
+      vi.mocked(generateShopInventory).mockReturnValue(
+        buildInventory({ id: "just-bought", price: 20, ...offer })
+      );
+      render(
+        <ShopView
+          floor={1}
+          gold={999}
+          playerCurrentHp={60}
+          relicIds={["haggler_satchel"]}
+          unlockedCardIds={[]}
+          unlockedRelicIds={[]}
+          unlockedDifficultyLevelSnapshot={0}
+          selectedDifficultyLevel={0}
+          relicDiscount={0}
+          characterId="scribe"
+          cardDefs={cardDefs}
+          rng={createRNG("restock")}
+          deck={[]}
+          usableItems={[]}
+          usableItemCapacity={3}
+          rerollCount={0}
+          allyIds={[]}
+          allySlots={1}
+          onBuy={vi.fn()}
+          onReroll={vi.fn()}
+          onRemoveCard={vi.fn()}
+          onLeave={vi.fn()}
+        />
+      );
+      vi.mocked(generateShopInventory).mockClear();
+      const [button] = screen
+        .getAllByRole("button")
+        .filter(
+          (element) =>
+            !element.textContent?.includes("shop.itemName.purge") &&
+            !/reroll|leave/.test(element.textContent ?? "")
+        );
+      fireEvent.click(button!);
+      expect(generateShopInventory).toHaveBeenCalledTimes(1);
+      expect(
+        vi.mocked(generateShopInventory).mock.calls[0]![argument]
+      ).toContain(id);
+    }
+  );
 
   it("keeps purge offers sold after using the reroll button", () => {
     if (!strike || !defend) {

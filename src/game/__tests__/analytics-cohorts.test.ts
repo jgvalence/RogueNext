@@ -1,7 +1,10 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { parseRunAnalyticsLenient } from "../schemas/analytics";
-import { summarizeAnalyticsCohorts } from "../engine/analytics-cohorts";
+import {
+  summarizeAnalyticsCohorts,
+  summarizeTelemetry,
+} from "../engine/analytics-cohorts";
 
 it("separates versions and unknown experience, excluding abandonments from completed-run win rates", () => {
   const base = {
@@ -195,5 +198,47 @@ describe("lecture tolérante des statistiques (DATA-01)", () => {
         "v2 · scribe · D0 · 0–9 histoires · 1re partie · sans condition",
       ])
     );
+  });
+});
+
+describe("totaux de la page d'administration (DATA-01)", () => {
+  const offer = {
+    key: "f1-r1",
+    floor: 1,
+    room: 1,
+    cards: ["a", "b"],
+    relics: ["r"],
+    chosen: [] as string[],
+    skipped: false,
+  };
+
+  it("garde la partie lisible d'un résumé abîmé", () => {
+    const totals = summarizeTelemetry([
+      { analytics: { inkGenerated: 5, cardPlays: { a: 2 } } },
+      { analytics: { inkGenerated: 3, cardPlays: "illisible" } },
+      { analytics: null },
+    ]);
+    expect(totals.telemetryTotals.inkGenerated).toBe(8);
+    expect(totals.topCardPlays).toEqual([["a", 2]]);
+    expect(totals.incompleteRuns).toBe(2);
+  });
+
+  it("compte les offres prises et refusées, pas celles restées sans réponse", () => {
+    const { offerStats } = summarizeTelemetry([
+      {
+        analytics: {
+          rewardOffers: [
+            { ...offer, chosen: ["a", "r"] },
+            { ...offer, key: "f1-r2", skipped: true },
+            { ...offer, key: "f1-r3" },
+          ],
+        },
+      },
+    ]);
+    expect(offerStats.cards).toEqual([
+      { id: "a", offered: 2, chosen: 1 },
+      { id: "b", offered: 2, chosen: 0 },
+    ]);
+    expect(offerStats.relics).toEqual([{ id: "r", offered: 2, chosen: 1 }]);
   });
 });

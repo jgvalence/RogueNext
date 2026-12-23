@@ -3056,8 +3056,8 @@ describe("Ink system", () => {
     });
     const result = applyInkPower(state, "SEAL", null, cardDefs, rng);
     expect(result.player.block).toBe(6);
-    expect(result.player.inkCurrent).toBe(3); // 5 - 2
-    expect(result.analyticsInkSpent).toBe(2);
+    expect(result.player.inkCurrent).toBe(1); // 5 - 4
+    expect(result.analyticsInkSpent).toBe(4);
     expect(result.analyticsInkPowerUses).toEqual({ SEAL: 1 });
   });
 
@@ -3329,8 +3329,9 @@ describe("Ink system", () => {
 
   it("allows using different ink powers in the same turn, but not the same power twice", () => {
     const rng = createRNG("multi-ink-power-turn");
+    // Enough left after one Seal for a second one: only the per-turn lock stops it.
     const state = makeMinimalCombat({
-      player: { ...makeMinimalCombat().player, inkCurrent: 5 },
+      player: { ...makeMinimalCombat().player, inkCurrent: 8 },
       drawPile: [{ instanceId: "d1", definitionId: "strike", upgraded: false }],
     });
 
@@ -3349,7 +3350,7 @@ describe("Ink system", () => {
       createRNG("multi-ink-power-turn-vision")
     );
 
-    expect(afterVision.player.inkCurrent).toBe(1);
+    expect(afterVision.player.inkCurrent).toBe(2); // 8 - 4 - 2
     expect(afterVision.hand).toHaveLength(1);
     expect(afterVision.usedInkPowersThisTurn).toEqual(["SEAL", "VISION"]);
     expect(canUseInkPower(afterVision, "VISION")).toBe(false);
@@ -6041,7 +6042,7 @@ describe("Rewards", () => {
     const apollo = "apollos_archive";
     const alternative = "nordic_treatise";
     const pool = ["brace", apollo, alternative].map((id) => cardDefs.get(id)!);
-    const draw = (ids: string[]) =>
+    const draw = (ids: string[], seed = "pair") =>
       generateCombatRewards(
         1,
         0,
@@ -6049,7 +6050,7 @@ describe("Rewards", () => {
         false,
         1,
         pool,
-        createRNG("pair"),
+        createRNG(seed),
         "LIBRARY",
         [],
         undefined,
@@ -6071,13 +6072,22 @@ describe("Rewards", () => {
         }))
       ).cardChoices.map((card) => card.id);
 
-    expect(draw([apollo])).toEqual(["brace", apollo, alternative]);
-    expect(draw([apollo, apollo])).toEqual(["brace", alternative, apollo]);
-    expect(draw([apollo, apollo, alternative, alternative])).toEqual([
-      "brace",
-      apollo,
-      alternative,
-    ]);
+    const seeds = Array.from({ length: 30 }, (_, i) => `pair-${i}`);
+    const seconds = (ids: string[]) =>
+      new Set(
+        seeds.map((seed) => {
+          const offer = draw(ids, seed);
+          // Every card stays available somewhere in the offer.
+          expect([...offer].sort()).toEqual([apollo, "brace", alternative]);
+          return offer[1];
+        })
+      );
+
+    expect(seconds([apollo])).toEqual(new Set([apollo, alternative]));
+    expect(seconds([apollo, apollo])).toEqual(new Set([alternative]));
+    expect(seconds([apollo, apollo, alternative, alternative])).toEqual(
+      new Set([apollo, alternative])
+    );
   });
 
   it("scores mechanically distinct reward choices above redundant ones", () => {

@@ -47,6 +47,8 @@ function enqueue<T>(
   return result;
 }
 export class SaveConflictError extends Error {}
+// Browsers refuse a keepalive request above 64 KiB, shared by all of them.
+const KEEPALIVE_MAX_BYTES = 60_000;
 async function writeSnapshot(
   session: SaveSession,
   snapshot: RunState,
@@ -55,12 +57,15 @@ async function writeSnapshot(
   session.unacknowledged = snapshot;
   let saved: boolean;
   if (keepalive) {
+    const body = JSON.stringify({ runId: snapshot.runId, state: snapshot });
     const response = await fetch("/api/run/save", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       credentials: "same-origin",
-      keepalive: true,
-      body: JSON.stringify({ runId: snapshot.runId, state: snapshot }),
+      // A long run is sent as a normal request: it usually completes when the
+      // page only goes to the background, while keepalive would always fail.
+      keepalive: new Blob([body]).size <= KEEPALIVE_MAX_BYTES,
+      body,
     });
     if (!response.ok) throw new Error("SAVE_FAILED");
     saved = (await response.json()).saved === true;

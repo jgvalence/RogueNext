@@ -4,6 +4,10 @@ import type { RunState } from "@/game/schemas/run-state";
 import { buildRelicDefsMap } from "@/game/data";
 import type { RelicDefinitionData } from "@/game/data/relics";
 import { getEarnedResourceMultiplierForRun } from "@/game/engine/difficulty";
+import {
+  getAffordableStories,
+  getDefeatCause,
+} from "@/game/engine/run-outcome-advice";
 import { isRunConditionCardLootUnlockResourceKey } from "@/game/engine/run-conditions";
 
 interface UseRunOutcomeSummaryParams {
@@ -77,7 +81,16 @@ export function useRunOutcomeSummary({
       .sort((a, b) => a.name.localeCompare(b.name));
   }, [relicDefs, state.initialUnlockedRelicIds, state.unlockedRelicIds]);
 
+  const affordableStories = useMemo(
+    () =>
+      getAffordableStories(state, Object.fromEntries(earnedResourcesSummary)),
+    [state, earnedResourcesSummary]
+  );
+  const defeatCause = useMemo(() => getDefeatCause(state), [state]);
+
   return {
+    affordableStories,
+    defeatCause,
     earnedResourcesSummary,
     earnedResourceMultiplier,
     newlyUnlockedCards,

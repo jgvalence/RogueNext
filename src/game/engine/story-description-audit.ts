@@ -38,13 +38,13 @@ const DESCRIPTION_RULES: Record<MetaBonus["type"], DescriptionRule> = {
     en: [/ink when proc triggers/],
   },
   STARTING_INK: {
-    fr: [/commence chaque combat avec .*ink/],
+    fr: [/commencez chaque combat avec .*encre/],
     en: [/start each combat with .*ink/],
   },
   STARTING_BLOCK: {
     fr: [
       /block.*debut de chaque combat/,
-      /commence chaque combat avec .*block/,
+      /commencez chaque combat avec .*block/,
       /\+.*block/,
     ],
     en: [
@@ -55,11 +55,11 @@ const DESCRIPTION_RULES: Record<MetaBonus["type"], DescriptionRule> = {
     ],
   },
   STARTING_STRENGTH: {
-    fr: [/force de depart|force au debut de chaque combat|strength de depart/],
+    fr: [/force de depart|force au debut de chaque combat/],
     en: [/starting strength|strength at the start of each combat/],
   },
   STARTING_FOCUS: {
-    fr: [/focus/],
+    fr: [/concentration/],
     en: [/focus/],
   },
   STARTING_REGEN: {
@@ -71,7 +71,7 @@ const DESCRIPTION_RULES: Record<MetaBonus["type"], DescriptionRule> = {
     en: [/first hit taken.*less damage/],
   },
   EXTRA_HP: {
-    fr: [/hp max/],
+    fr: [/pv max/],
     en: [/max hp/],
   },
   EXTRA_HAND_AT_START: {
@@ -107,7 +107,7 @@ const DESCRIPTION_RULES: Record<MetaBonus["type"], DescriptionRule> = {
     en: [/chance.*not to be exhausted|chance to not exhaust a card/],
   },
   SURVIVAL_ONCE: {
-    fr: [/survit a 1 hp une fois par run/],
+    fr: [/survivez a 1 pv une fois par expedition/],
     en: [/survive at 1 hp once per run/],
   },
   FREE_UPGRADE_PER_RUN: {

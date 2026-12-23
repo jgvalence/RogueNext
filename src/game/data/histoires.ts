@@ -30,7 +30,7 @@ export const histoireDefinitions: Histoire[] = [
     prerequis: [],
     bonus: { type: "STARTING_INK", value: 2 },
     description:
-      "Un manuel sur la canalisation vitale. Commence chaque combat avec 2 Ink.",
+      "Un manuel sur la canalisation vitale. Commencez chaque combat avec 2 Encre.",
     visuel: "grimoire",
   },
   {
@@ -42,7 +42,7 @@ export const histoireDefinitions: Histoire[] = [
     prerequis: ["encyclopedie_du_savoir"],
     bonus: { type: "EXTRA_HAND_AT_START", value: 1 },
     description:
-      "Un système d'indexation occulte qui accélère la préparation au combat. Commence chaque combat avec 1 carte supplémentaire en main.",
+      "Un système d'indexation occulte qui accélère la préparation au combat. Commencez chaque combat avec 1 carte supplémentaire en main.",
     visuel: "grimoire",
   },
   {
@@ -54,7 +54,7 @@ export const histoireDefinitions: Histoire[] = [
     prerequis: ["traite_de_lenergie"],
     bonus: { type: "FREE_UPGRADE_PER_RUN" },
     description:
-      "Des annotations marginales qui permettent d'améliorer une carte gratuitement avant chaque run.",
+      "Des annotations marginales qui permettent d'améliorer une carte gratuitement avant chaque expédition.",
     visuel: "livre",
   },
   {
@@ -94,7 +94,7 @@ export const histoireDefinitions: Histoire[] = [
     cout: { RUNES: 14 },
     prerequis: [],
     bonus: { type: "EXTRA_HP", value: 15 },
-    description: "Les chants sacrés des guerriers frénétiques. +15 HP max.",
+    description: "Les chants sacrés des guerriers frénétiques. +15 PV max.",
     visuel: "parchemin",
   },
   {
@@ -118,7 +118,7 @@ export const histoireDefinitions: Histoire[] = [
     prerequis: ["edda_des_berserkers"],
     bonus: { type: "SURVIVAL_ONCE" },
     description:
-      "Des runes gravées par Odin lui-même. Survit à 1 HP une fois par run.",
+      "Des runes gravées par Odin lui-même. Survivez à 1 PV une fois par expédition.",
     visuel: "tablette",
   },
   {
@@ -146,7 +146,7 @@ export const histoireDefinitions: Histoire[] = [
     prerequis: [],
     bonus: { type: "STARTING_GOLD", value: 25 },
     description:
-      "Le récit du retour d'Ulysse, plein de ruses et de richesses. +25 or de départ à chaque run.",
+      "Le récit du retour d'Ulysse, plein de ruses et de richesses. +25 or de départ à chaque expédition.",
     visuel: "parchemin",
   },
   {
@@ -171,7 +171,7 @@ export const histoireDefinitions: Histoire[] = [
     prerequis: ["l_odyssee"],
     bonus: { type: "RELIC_DISCOUNT", value: 20 },
     description:
-      "Douze épreuves qui enseignent l'art de négocier avec les dieux. Les reliques coûtent 20% moins cher chez le marchand.",
+      "Douze épreuves qui enseignent l'art de négocier avec les dieux. Les reliques coûtent 20 % moins cher chez le marchand.",
     visuel: "parchemin",
   },
   {
@@ -213,7 +213,7 @@ export const histoireDefinitions: Histoire[] = [
     prerequis: [],
     bonus: { type: "EXTRA_HP", value: 10 },
     description:
-      "Le guide égyptien de l'au-delà, riche en formules de protection. +10 HP max.",
+      "Le guide égyptien de l'au-delà, riche en formules de protection. +10 PV max.",
     visuel: "parchemin",
   },
   {
@@ -225,7 +225,7 @@ export const histoireDefinitions: Histoire[] = [
     prerequis: [],
     bonus: { type: "HEAL_AFTER_COMBAT_FLAT", value: 3 },
     description:
-      "Un hymne au dieu soleil qui régénère l'énergie vitale. Récupère 3 PV après chaque combat.",
+      "Un hymne au dieu soleil qui régénère l'énergie vitale. Récupérez 3 PV après chaque combat.",
     visuel: "tablette",
   },
   {
@@ -257,8 +257,8 @@ export const histoireDefinitions: Histoire[] = [
     titre: "Le Rituel du Soleil",
     biome: "EGYPTIAN",
     tier: 3,
-    cout: { GLYPHES: 86, PAGES: 14 },
-    prerequis: ["textes_des_pyramides", "papyrus_d_ani"],
+    cout: { GLYPHES: 40, PAGES: 14 },
+    prerequis: ["textes_des_pyramides"],
     bonus: { type: "UNLOCK_POWER_SLOT", slot: 3 },
     description:
       "Le rituel secret qui permet de sceller la réalité elle-même. Débloque le troisième pouvoir de votre personnage.",
@@ -277,7 +277,7 @@ export const histoireDefinitions: Histoire[] = [
     prerequis: [],
     bonus: { type: "EXTRA_HP", value: 10 },
     description:
-      "Le codex divinatoire aztèque, source de résistance corporelle. +10 HP max.",
+      "Le codex divinatoire aztèque, source de résistance corporelle. +10 PV max.",
     visuel: "tablette",
   },
   {
@@ -289,7 +289,7 @@ export const histoireDefinitions: Histoire[] = [
     prerequis: [],
     bonus: { type: "HEAL_AFTER_COMBAT_FLAT", value: 3 },
     description:
-      "La Piedra del Sol révèle les cycles de régénération. Récupère 3 PV après chaque combat.",
+      "La Piedra del Sol révèle les cycles de régénération. Récupérez 3 PV après chaque combat.",
     visuel: "tablette",
   },
   {
@@ -301,7 +301,7 @@ export const histoireDefinitions: Histoire[] = [
     prerequis: ["codex_fejerváry"],
     bonus: { type: "EXTRA_HP", value: 10 },
     description:
-      "L'hymne au Serpent à Plumes, symbole de renaissance. +10 HP max supplémentaires.",
+      "L'hymne au Serpent à Plumes, symbole de renaissance. +10 PV max supplémentaires.",
     visuel: "parchemin",
   },
   {
@@ -342,7 +342,7 @@ export const histoireDefinitions: Histoire[] = [
     prerequis: [],
     bonus: { type: "EXTRA_HP", value: 10 },
     description:
-      "Un fragment du livre maudit, source de résistance surnaturelle. +10 HP max.",
+      "Un fragment du livre maudit, source de résistance surnaturelle. +10 PV max.",
     visuel: "grimoire",
   },
   {
@@ -354,7 +354,7 @@ export const histoireDefinitions: Histoire[] = [
     prerequis: [],
     bonus: { type: "STARTING_UNCOMMON_CARD_CHOICE" },
     description:
-      "Les notes d'un chercheur de l'université de Miskatonic. Commence chaque run avec un choix parmi 3 cartes inhabituelles.",
+      "Les notes d'un chercheur de l'université de Miskatonic. Commencez chaque expédition avec un choix parmi 3 cartes inhabituelles.",
     visuel: "livre",
   },
   {
@@ -367,7 +367,7 @@ export const histoireDefinitions: Histoire[] = [
     prerequis: ["necronomicon_fragment"],
     bonus: { type: "STARTING_FOCUS", value: 1 },
     description:
-      "Le traité secret sur les cultes anciens. Commence chaque combat avec +1 Focus.",
+      "Le traité secret sur les cultes anciens. Commencez chaque combat avec 1 Concentration.",
     visuel: "grimoire",
   },
   {
@@ -407,7 +407,7 @@ export const histoireDefinitions: Histoire[] = [
     prerequis: [],
     bonus: { type: "HEAL_AFTER_COMBAT_FLAT", value: 3 },
     description:
-      "Les contes gallois de la Première Branche, symboles de renaissance. Récupère 3 PV après chaque combat.",
+      "Les contes gallois de la Première Branche, symboles de renaissance. Récupérez 3 PV après chaque combat.",
     visuel: "parchemin",
   },
   {
@@ -419,7 +419,7 @@ export const histoireDefinitions: Histoire[] = [
     prerequis: [],
     bonus: { type: "STARTING_REGEN", value: 1 },
     description:
-      "Les épopées du héros Cú Chulainn, champion de l'Ulster. Récupère 1 HP au début de chaque tour.",
+      "Les épopées du héros Cú Chulainn, champion de l'Ulster. Récupérez 1 PV au début de chaque tour.",
     visuel: "parchemin",
   },
   {
@@ -431,7 +431,7 @@ export const histoireDefinitions: Histoire[] = [
     prerequis: ["mabinogion"],
     bonus: { type: "STARTING_REGEN", value: 1 },
     description:
-      "Les poèmes du barde légendaire Taliesin. Récupère 1 HP supplémentaire au début de chaque tour.",
+      "Les poèmes du barde légendaire Taliesin. Récupérez 1 PV supplémentaire au début de chaque tour.",
     visuel: "livre",
   },
   {
@@ -471,7 +471,7 @@ export const histoireDefinitions: Histoire[] = [
     prerequis: [],
     bonus: { type: "EXTRA_HP", value: 12 },
     description:
-      "Les chants héroïques d'Ilya Mouromets, héros du peuple russe. +12 HP max.",
+      "Les chants héroïques d'Ilya Mouromets, héros du peuple russe. +12 PV max.",
     visuel: "parchemin",
   },
   {
@@ -483,7 +483,7 @@ export const histoireDefinitions: Histoire[] = [
     prerequis: [],
     bonus: { type: "STARTING_REGEN", value: 1 },
     description:
-      "Les contes de la sorcière de la forêt russe, gardienne des secrets de guérison. Récupère 1 HP au début de chaque tour.",
+      "Les contes de la sorcière de la forêt russe, gardienne des secrets de guérison. Récupérez 1 PV au début de chaque tour.",
     visuel: "livre",
   },
   {
@@ -495,7 +495,7 @@ export const histoireDefinitions: Histoire[] = [
     prerequis: ["byliny_de_ilya"],
     bonus: { type: "STARTING_GOLD", value: 30 },
     description:
-      "Le conte de la capture de l'oiseau mythique, porteur de richesses. +30 or de départ à chaque run.",
+      "Le conte de la capture de l'oiseau mythique, porteur de richesses. +30 or de départ à chaque expédition.",
     visuel: "parchemin",
   },
   {
@@ -507,7 +507,7 @@ export const histoireDefinitions: Histoire[] = [
     prerequis: ["contes_de_baba_yaga"],
     bonus: { type: "HEAL_AFTER_COMBAT_FLAT", value: 4 },
     description:
-      "Les rituels pour s'attirer les faveurs de l'esprit protecteur du foyer. Récupère 4 PV après chaque combat.",
+      "Les rituels pour s'attirer les faveurs de l'esprit protecteur du foyer. Récupérez 4 PV après chaque combat.",
     visuel: "livre",
   },
   {
@@ -559,7 +559,7 @@ export const histoireDefinitions: Histoire[] = [
     prerequis: ["epopee_de_soundiata"],
     bonus: { type: "STARTING_REGEN", value: 1 },
     description:
-      "Les rituels initiatiques de nombreuses cultures africaines. Récupère 1 HP au début de chaque tour.",
+      "Les rituels initiatiques de nombreuses cultures africaines. Récupérez 1 PV au début de chaque tour.",
     visuel: "tablette",
   },
   {
@@ -571,7 +571,7 @@ export const histoireDefinitions: Histoire[] = [
     prerequis: ["contes_d_anansi"],
     bonus: { type: "STARTING_STRENGTH", value: 1 },
     description:
-      "Le masque du dieu carrefour Légba, maître des chemins. +1 Strength de départ.",
+      "Le masque du dieu carrefour Légba, maître des chemins. +1 Force de départ.",
     visuel: "tablette",
   },
   {
@@ -583,7 +583,7 @@ export const histoireDefinitions: Histoire[] = [
     prerequis: ["rites_de_passage", "masque_de_legba"],
     bonus: { type: "ALLY_SLOTS", value: 1 },
     description:
-      "La mémoire vivante de toutes les traditions africaines. +1 emplacement allié (max 3) et les alliés ont 25% de HP supplémentaires.",
+      "La mémoire vivante de toutes les traditions africaines. +1 emplacement allié (max 3) et les alliés ont 25 % de PV supplémentaires.",
     visuel: "grimoire",
   },
 ];

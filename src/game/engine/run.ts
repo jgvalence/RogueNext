@@ -49,6 +49,7 @@ import {
   type EncounteredEnemyType,
 } from "./bestiary";
 import { addRelicToRunState, POTION_REWARD_RELIC_ID } from "./relics";
+import { getNextCanopicProgress } from "./rewards";
 import {
   createFirstRunScriptedMap,
   getFirstRunScriptedEndResources,
@@ -2315,10 +2316,16 @@ export function completeCombat(
 
   // Accumulate biome resources earned this combat
   const updatedEarnedResources = { ...runState.earnedResources };
+  let canopicProgress = runState.canopicProgress ?? 0;
   if (!isInfiniteMode && biomeResources) {
     for (const [key, amount] of Object.entries(biomeResources)) {
       updatedEarnedResources[key] =
         (updatedEarnedResources[key] ?? 0) + (amount as number);
+      canopicProgress = getNextCanopicProgress(
+        runState.relicIds,
+        canopicProgress,
+        amount as number
+      );
     }
   }
 
@@ -2465,6 +2472,9 @@ export function completeCombat(
     status: isBossRoom && isFinalFloor ? "VICTORY" : runState.status,
     pendingBiomeChoices,
     earnedResources: updatedEarnedResources,
+    ...(canopicProgress > 0 || runState.canopicProgress !== undefined
+      ? { canopicProgress }
+      : {}),
     unlockedCardIds:
       unlockedCardIds.length > 0 ? unlockedCardIds : runState.unlockedCardIds,
     unlockedRelicIds,

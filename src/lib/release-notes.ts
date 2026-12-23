@@ -41,6 +41,113 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    id: "2026-12-23.1",
+    date: "2026-12-23",
+    rulesVersion: "2026-12-23.1",
+    title: {
+      fr: "Des cartes et des reliques qui tiennent leurs promesses",
+      en: "Cards and relics that keep their promises",
+    },
+    summary: {
+      fr: "Plusieurs reliques et cartes perdaient tout ou partie de leur effet. Elles font maintenant ce qu’elles annoncent. Le Scribe Effacé, lui, vous attend à chaque expédition.",
+      en: "Several relics and cards were losing some or all of their effect. They now do what they say. And the Erased Scribe awaits you on every expedition.",
+    },
+    sections: [
+      {
+        kind: "gameplay",
+        items: [
+          {
+            fr: "Le Scribe Effacé : chaque expédition vous réserve une rencontre avec lui dès que la suite de son histoire est accessible. Ses dix scènes peuvent enfin se suivre d’une partie à l’autre.",
+            en: "The Erased Scribe: each expedition keeps a meeting with him for you as soon as the next part of his story is available. His ten scenes can at last follow one another from run to run.",
+          },
+          {
+            fr: "Scribe, Bibliothécaire et Griot : les premières récompenses sont plus variées, une même carte y revient bien moins souvent.",
+            en: "Scribe, Librarian and Griot: early rewards are more varied, and the same card comes back far less often.",
+          },
+          {
+            fr: "Le Rituel du Soleil, l’histoire égyptienne qui débloque le troisième pouvoir de chaque personnage, coûte 40 Glyphes au lieu de 86 et ne demande plus que les Textes des Pyramides.",
+            en: "The Sun Ritual, the Egyptian story that unlocks each character’s third power, costs 40 Glyphs instead of 86 and now only requires the Pyramid Texts.",
+          },
+        ],
+      },
+      {
+        kind: "balance",
+        items: [
+          {
+            fr: "Épines, Poison et autres effets donnés par plusieurs reliques s’additionnent. Avant, seule la première relique comptait.",
+            en: "Thorns, Poison and other effects from several relics now add up. Before, only the first relic counted.",
+          },
+          {
+            fr: "Reliure de fer : chaque carte jouée a 25 % de chances de donner 2 Encre. Elle ne servait à rien sans certaines options de départ.",
+            en: "Iron Binding: each card you play has a 25% chance to give 2 Ink. It did nothing without certain starting options.",
+          },
+          {
+            fr: "Mortier de Yaga : il donne bien 1 Énergie supplémentaire au premier tour du combat.",
+            en: "Yaga Mortar: it now gives its 1 extra Energy on the first turn of the fight.",
+          },
+          {
+            fr: "Canopique Doré : toutes les 5 ressources de biome gagnées en combat, vous en recevez 1 de plus. L’arrondi annulait presque toujours le bonus.",
+            en: "Golden Canopic: for every 5 biome resources gained in combat, you receive 1 more. Rounding used to cancel the bonus almost every time.",
+          },
+          {
+            fr: "Sceau, le troisième pouvoir du Scribe, coûte 4 Encre au lieu de 2.",
+            en: "Seal, the Scribe’s third power, costs 4 Ink instead of 2.",
+          },
+        ],
+      },
+      {
+        kind: "fixes",
+        items: [
+          {
+            fr: "Sceau d’Archive encré : il vous donne bien les 14 Armure annoncées, ainsi qu’à vos alliés. Vous n’en receviez aucune.",
+            en: "Inked Archive Seal: you do gain the 14 Block it promises, and so do your allies. You used to get none.",
+          },
+          {
+            fr: "Autres effets de cartes qui ne servaient à rien : le Poison doublé du trophée Rejeton de Jormungandr, les bonus encrés d’Œil de Râ et de Chapitre Légendaire, une amélioration de Présage astral, de Carte des Étoiles, d’Héritage du griot et du trophée Champion d’Anubis.",
+            en: "Other card effects that did nothing: the doubled Poison of the Jormungandr Spawn Trophy, the inked bonuses of Eye of Ra and Legendary Chapter, one upgrade each of Starborn Omen, Star Chart, Griot Legacy and the Anubis Champion Trophy.",
+          },
+          {
+            fr: "Murmure interdit encré n’ajoute plus une carte fantôme à votre défausse : il inflige 3 dégâts par carte indésirable qui s’y trouve.",
+            en: "Inked Forbidden Whisper no longer adds a phantom card to your discard pile: it deals 3 damage per unwanted card in it.",
+          },
+          {
+            fr: "Une carte qui défausse au hasard ne peut plus se choisir elle-même.",
+            en: "A card that discards at random can no longer pick itself.",
+          },
+          {
+            fr: "Une victoire dont l’enregistrement a échoué n’est plus comptée comme un abandon quand vous relancez une partie.",
+            en: "A victory that failed to save is no longer counted as abandoned when you start another run.",
+          },
+          {
+            fr: "Premier tour : les reliques de pioche donnent toutes leurs cartes, même avec une main de départ agrandie. À l’inverse, le Cristal d’énergie retire bien 1 carte dès ce tour.",
+            en: "First turn: draw relics give all their cards, even with a larger opening hand. Conversely, Energy Crystal does remove 1 card from that turn on.",
+          },
+          {
+            fr: "Besace du négociant : le nouveau stock ne propose plus la relique ou l’allié que vous venez d’acheter.",
+            en: "Haggler’s Satchel: the new stock no longer offers the relic or ally you have just bought.",
+          },
+        ],
+      },
+      {
+        kind: "interface",
+        items: [
+          {
+            fr: "Fin de partie : l’écran dit ce qui vous a fait perdre et quelles histoires vous pouvez débloquer à la Bibliothèque.",
+            en: "End of a run: the screen says what defeated you and which stories you can unlock in the Library.",
+          },
+          {
+            fr: "Le jeu vous vouvoie partout. Seuls les personnages qui vous parlent gardent leur ton.",
+            en: "French texts now address the player the same way everywhere.",
+          },
+          {
+            fr: "Bibliothèque : le Grand Livre des Sorts annonce son vrai bonus, +1 en qualité du butin.",
+            en: "Library: two stories now state their real bonus (+1 loot quality, +30 starting gold).",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "2026-12-22.6",
     date: "2026-12-22",
     title: {

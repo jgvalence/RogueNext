@@ -651,6 +651,8 @@ function GameContent({
   });
 
   const {
+    affordableStories,
+    defeatCause,
     earnedResourcesSummary,
     earnedResourceMultiplier,
     newlyUnlockedCards,
@@ -799,7 +801,8 @@ function GameContent({
                         state.floor,
                         state.relicIds,
                         getRunConditionById(state.selectedRunConditionId)
-                          ?.effects.combatRewardMultiplier
+                          ?.effects.combatRewardMultiplier,
+                        state.canopicProgress
                       )[BIOME_RESOURCE[state.currentBiome]] ?? 0
               }
               showFirstMapTutorial={showGuidedFirstRunMapTutorial}
@@ -1042,6 +1045,7 @@ function GameContent({
             earnedResourceMultiplier={earnedResourceMultiplier}
             newlyUnlockedCards={newlyUnlockedCards}
             newlyUnlockedRelics={newlyUnlockedRelics}
+            affordableStories={affordableStories}
             onBackToLibrary={() => handleEndRun("VICTORY")}
           />
         )}
@@ -1060,6 +1064,8 @@ function GameContent({
             earnedResourceMultiplier={earnedResourceMultiplier}
             newlyUnlockedCards={newlyUnlockedCards}
             newlyUnlockedRelics={newlyUnlockedRelics}
+            affordableStories={affordableStories}
+            defeatCause={defeatCause}
             defeatEncounterType={
               state.currentRoom === state.map.length - 1
                 ? "BOSS"
@@ -1087,6 +1093,7 @@ function GameContent({
             earnedResourceMultiplier={earnedResourceMultiplier}
             newlyUnlockedCards={newlyUnlockedCards}
             newlyUnlockedRelics={newlyUnlockedRelics}
+            affordableStories={affordableStories}
             onBackToLibrary={() => handleEndRun("ABANDONED", "/library")}
           />
         )}

@@ -9,6 +9,7 @@ import { addRelicToRunState } from "./relics";
 import { markCardAcquiredForRunConditionUnlock } from "./rewards";
 import {
   canOfferScribeScene,
+  getRememberedScribeResponse,
   isScribeSceneId,
   withScribeRecall,
 } from "./scribe-memory";
@@ -1532,10 +1533,14 @@ export const EVENTS: GameEvent[] = [
     title: "events.scribe_2_lost_words.title",
     flavorText: "events.scribe_2_lost_words.flavorText",
     description: "events.scribe_2_lost_words.description",
-    biome: "LIBRARY",
     once: true,
+    // In the run of the first meeting he stays in the Library. Afterwards he
+    // may be met in any world, so the story never waits for the Library.
     condition: (s) =>
-      canOfferScribeScene(s, "scribe_2_lost_words") && s.floor <= 2,
+      canOfferScribeScene(s, "scribe_2_lost_words") &&
+      s.floor <= 2 &&
+      (s.currentBiome === "LIBRARY" ||
+        getRememberedScribeResponse(s, "scribe_1_first_meeting") !== null),
     choices: [
       {
         label: "events.scribe_2_lost_words.choices.0.label",
@@ -1946,6 +1951,12 @@ export function pickEvent(
       (!e.biome || !currentBiome || e.biome === currentBiome) &&
       (!e.once || !safeState || !safeState.seenEventIds.includes(e.id))
   );
+  // One meeting with the Scribe is kept for each run: drawn at random among
+  // some forty events, the ten scenes were almost never seen past the second.
+  const scribeScene = safeState?.seenEventIds.some(isScribeSceneId)
+    ? undefined
+    : safeState && eligible.find((event) => isScribeSceneId(event.id));
+  if (scribeScene) return withScribeRecall(scribeScene, safeState);
   // Fallback when nothing is eligible: never a Scribe scene outside its
   // conditions, or a remembered scene could be offered again.
   const pool =

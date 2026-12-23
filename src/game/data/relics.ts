@@ -570,7 +570,7 @@ export const relicDefinitions: RelicDefinitionData[] = [
   {
     id: "iron_binding",
     name: "Iron Binding",
-    description: "Gain +1 ink when ink-per-card triggers.",
+    description: "Playing a card has a 25% chance to give 2 Ink.",
     rarity: "BOSS",
     archetypeTags: ["INK"],
   },
@@ -906,7 +906,7 @@ export const relicDefinitions: RelicDefinitionData[] = [
   {
     id: "egypt_golden_canopic",
     name: "Canopique Dore",
-    description: "Ressources de biome de combat +20%.",
+    description: "Every 5 biome resources gained in combat give 1 more.",
     rarity: "RARE",
   },
   {

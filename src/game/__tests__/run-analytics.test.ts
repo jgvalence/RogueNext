@@ -35,11 +35,7 @@ describe("archétype de fin de partie (DATA-01)", () => {
     expect(deriveRunBuildArchetype(deck, cardDefs)).toBe("poison");
   });
 
-  // Biais documenté dans docs/passe-nuit-2026-12-22/TECH-03_DATA-01.md :
-  // les cartes de départ comptent, donc une défaite précoce sans carte ajoutée
-  // est rangée « pioche » (Bibliothécaire) ou « armure » (Griot). Le jour où le
-  // classement exclut les cartes de départ, retirer `.fails`.
-  it.fails.each(["bibliothecaire", "griot"])(
+  it.each(["scribe", "bibliothecaire", "griot", "fou"])(
     "classe le deck de départ seul de %s en mixte",
     (hero) => {
       expect(deriveRunBuildArchetype(deckOf(starterIds(hero)), cardDefs)).toBe(

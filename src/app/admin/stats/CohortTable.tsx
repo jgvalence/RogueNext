@@ -10,10 +10,11 @@ export function CohortTable({ cohorts }: { cohorts: Cohort[] }) {
       size="small"
       dataSource={cohorts}
       pagination={{ pageSize: 20 }}
-      scroll={{ x: 1000 }}
+      scroll={{ x: 1100 }}
       columns={[
         {
-          title: "Version / personnage / difficulté / méta / expérience",
+          title:
+            "Version / personnage / difficulté / méta / expérience / source",
           dataIndex: "label",
           width: 420,
         },
@@ -25,6 +26,7 @@ export function CohortTable({ cohorts }: { cohorts: Cohort[] }) {
             value == null ? "n/a" : `${(value * 100).toFixed(1)}%`,
         },
         { title: "Abandons", dataIndex: "abandoned" },
+        { title: "Incomplètes", dataIndex: "incompleteAnalytics" },
         {
           title: "Offres / passes",
           render: (_value: unknown, group: Cohort) =>

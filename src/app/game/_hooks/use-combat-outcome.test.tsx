@@ -262,6 +262,7 @@ describe("useCombatOutcome", () => {
       expect.any(String),
       expect.any(Array),
       expect.any(Number),
+      expect.any(Number),
       expect.any(Number)
     );
     expect(params.setIsBossRewards).toHaveBeenCalledWith(true);

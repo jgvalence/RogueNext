@@ -92,7 +92,12 @@ function formatEffect(
         value: effect.value,
       });
     case "BLOCK":
-      return t("gameCard.effect.block", { value: effect.value });
+      return t(
+        targeting === "ALL_ALLIES"
+          ? "gameCard.effect.blockAll"
+          : "gameCard.effect.block",
+        { value: effect.value }
+      );
     case "BLOCK_PER_CURRENT_INK":
       return t("gameCard.effect.blockPerCurrentInk", {
         value: effect.value,

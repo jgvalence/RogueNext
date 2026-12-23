@@ -3,13 +3,17 @@
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
 import type { CardDefinition } from "@/game/schemas/cards";
+import type { Histoire } from "@/game/schemas/meta";
+import type { DefeatCause } from "@/game/engine/run-outcome-advice";
 import type { RelicDefinitionData } from "@/game/data/relics";
 import { cn } from "@/lib/utils/cn";
 import { localizeCardName, localizeCardType } from "@/lib/i18n/card-text";
 import {
+  localizeEnemyName,
   localizeRelicDescription,
   localizeRelicName,
 } from "@/lib/i18n/entity-text";
+import { localizeStoryTitle } from "@/lib/i18n/stories";
 import { GameCard } from "../combat/GameCard";
 import { Tooltip } from "../shared/Tooltip";
 
@@ -32,6 +36,8 @@ interface RunOutcomeScreenProps {
   newlyUnlockedCards: CardDefinition[];
   newlyUnlockedRelics: RelicDefinitionData[];
   defeatEncounterType?: DefeatEncounterType;
+  defeatCause?: DefeatCause | null;
+  affordableStories?: Histoire[];
   onBackToLibrary: () => Promise<void> | void;
 }
 
@@ -49,6 +55,8 @@ export function RunOutcomeScreen({
   newlyUnlockedCards,
   newlyUnlockedRelics,
   defeatEncounterType = "NORMAL",
+  defeatCause = null,
+  affordableStories = [],
   onBackToLibrary,
 }: RunOutcomeScreenProps) {
   const { t } = useTranslation();
@@ -148,36 +156,20 @@ export function RunOutcomeScreen({
               </p>
             </div>
             <div className="flex flex-wrap gap-3 text-xs uppercase tracking-[0.26em] text-amber-100/40">
-              <span>{t("map.floorLabel", { floor })}</span>
-              <span>
-                {t("run.reachedRoom", {
-                  room: currentRoom,
-                  total: totalRooms,
-                })}
-              </span>
               <span>{t("run.unlockCount", { count: totalNewUnlocks })}</span>
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:min-w-[32rem]">
             <OutcomeStatCard label={t("layout.gold")} value={`${gold}`} />
-            <OutcomeStatCard
-              label={t("layout.deck")}
-              value={`${deckSize}`}
-              detail={t("run.deckSize", { count: deckSize })}
-            />
+            <OutcomeStatCard label={t("layout.deck")} value={`${deckSize}`} />
             <OutcomeStatCard
               label={t("layout.relics")}
               value={`${relicCount}`}
-              detail={t("run.relicCount", { count: relicCount })}
             />
             <OutcomeStatCard
-              label={t("map.floorLabel", { floor })}
+              label={t("run.floorRoom", { floor })}
               value={`${currentRoom}/${totalRooms}`}
-              detail={t("run.reachedRoom", {
-                room: currentRoom,
-                total: totalRooms,
-              })}
             />
           </div>
         </div>
@@ -214,6 +206,7 @@ export function RunOutcomeScreen({
           <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-300 sm:text-base">
             {t(`${defeatNarrativeKey}.text`)}
           </p>
+          {defeatCause && <DefeatCausePanel cause={defeatCause} />}
           <p className="mt-4 border-l-2 border-amber-300/30 pl-4 text-sm italic leading-relaxed text-amber-100/65">
             {t("run.defeatNarrative.returnPromise")}
           </p>
@@ -305,7 +298,25 @@ export function RunOutcomeScreen({
         </section>
       </div>
 
-      <div className="mt-6 flex justify-center">
+      {affordableStories.length > 0 && (
+        <p className="mt-6 text-center text-sm leading-relaxed text-amber-100">
+          {affordableStories.length === 1
+            ? t("run.affordableStory", {
+                story: localizeStoryTitle(affordableStories[0]!, t),
+              })
+            : t("run.affordableStories", {
+                count: affordableStories.length - 1,
+                story: localizeStoryTitle(affordableStories[0]!, t),
+              })}
+        </p>
+      )}
+
+      <div
+        className={cn(
+          "flex justify-center",
+          affordableStories.length > 0 ? "mt-3" : "mt-6"
+        )}
+      >
         <Link
           href="/library"
           className={cn(
@@ -324,24 +335,43 @@ export function RunOutcomeScreen({
   );
 }
 
-function OutcomeStatCard({
-  label,
-  value,
-  detail,
-}: {
-  label: string;
-  value: string;
-  detail?: string;
-}) {
+function DefeatCausePanel({ cause }: { cause: DefeatCause }) {
+  const { t, i18n } = useTranslation();
+  const names = [...new Set(cause.enemyIds)].map((id) => {
+    const count = cause.enemyIds.filter((enemyId) => enemyId === id).length;
+    const name = localizeEnemyName(id, id);
+    return count > 1 ? `${name} (×${count})` : name;
+  });
+  const enemies = new Intl.ListFormat(i18n.language, {
+    type: "conjunction",
+  }).format(names);
+
+  return (
+    <div className="mt-4 max-w-3xl rounded-2xl border border-rose-300/20 bg-black/25 px-4 py-3 text-sm leading-relaxed text-rose-50">
+      <p>
+        {enemies
+          ? t("run.defeatCause.enemies", { enemies, turn: cause.turn })
+          : t("run.defeatCause.turn", { turn: cause.turn })}{" "}
+        {t("run.defeatCause.entryHp", { hp: cause.entryHp, max: cause.maxHp })}
+      </p>
+      {cause.hints.map((hint) => (
+        <p key={hint.kind} className="mt-2 text-amber-100">
+          {hint.kind === "LOW_ENTRY_HP"
+            ? t("run.defeatCause.lowEntryHp", { percent: hint.percent })
+            : t("run.defeatCause.unusedItems", { count: hint.count })}
+        </p>
+      ))}
+    </div>
+  );
+}
+
+function OutcomeStatCard({ label, value }: { label: string; value: string }) {
   return (
     <div className="border-white/8 rounded-2xl border bg-black/20 p-4 backdrop-blur-sm">
       <p className="text-[10px] uppercase tracking-[0.3em] text-slate-400">
         {label}
       </p>
       <p className="mt-2 text-2xl font-semibold text-amber-50">{value}</p>
-      {detail ? (
-        <p className="mt-1 text-xs leading-relaxed text-slate-400">{detail}</p>
-      ) : null}
     </div>
   );
 }

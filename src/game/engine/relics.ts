@@ -1,14 +1,19 @@
 import type { CombatState } from "../schemas/combat-state";
 import type { RunState } from "../schemas/run-state";
 import type { Effect } from "../schemas/effects";
+import type { BuffInstance } from "../schemas/entities";
+import type { BuffType } from "../schemas/enums";
 import { GAME_CONSTANTS } from "../constants";
 import { nanoid } from "nanoid";
 import { applyDamage } from "./damage";
-import { getBuffStacks } from "./buffs";
+import { applyBuff, getBuffStacks } from "./buffs";
 import { drawCards } from "./deck";
 import { getScribeOpeningBlock } from "./opening-traits";
 import type { RNG } from "./rng";
-import { pickRandomStatusCardDefinitionId } from "./status-cards";
+import {
+  isClogCardDefinitionId,
+  pickRandomStatusCardDefinitionId,
+} from "./status-cards";
 
 export const ATLAS_OF_REALMS_RELIC_ID = "atlas_of_realms";
 export const MARGIN_TABS_ID = "bibliothecaire_margin_tabs";
@@ -26,6 +31,7 @@ export const POTION_DOUBLE_RELIC_ID = "distillers_prism";
 const MENDERS_INKWELL_FLAG = "menders_inkwell_owned";
 const ECHOING_INKSTONE_FLAG = "echoing_inkstone_owned";
 const INK_RELIC_MULTIPLIER = 2;
+const IRON_BINDING_INK_CHANCE = 25;
 const POTION_CAPACITY_BONUS = 2;
 
 const FULL_INK_AMPLIFY_EFFECT_TYPES = new Set<Effect["type"]>([
@@ -231,6 +237,76 @@ function setFlag(state: CombatState, key: string, value = true): CombatState {
 }
 
 /**
+ * Add relic stacks to the entry already there: only the first entry of a type
+ * counts, so a second one would be lost. A relic never shortens a longer debuff.
+ */
+function stackBuff(
+  buffs: BuffInstance[],
+  type: BuffType,
+  stacks: number,
+  duration?: number
+): BuffInstance[] {
+  const existing = buffs.find((buff) => buff.type === type);
+  const mergedDuration =
+    existing && duration !== undefined && existing.duration !== undefined
+      ? Math.max(existing.duration, duration)
+      : existing
+        ? existing.duration
+        : duration;
+  return applyBuff(buffs, type, stacks, mergedDuration);
+}
+
+/**
+ * Give the opening hand the card count promised by the relics. The hand is drawn
+ * before relics are applied, so only the difference is drawn or put back.
+ */
+export function adjustOpeningHandForRelics(
+  state: CombatState,
+  drawCountBeforeRelics: number,
+  rng: RNG
+): CombatState {
+  const difference = state.player.drawCount - drawCountBeforeRelics;
+  if (difference > 0) {
+    const room = Math.max(0, GAME_CONSTANTS.MAX_HAND_SIZE - state.hand.length);
+    if (room === 0) return state;
+    return drawCards(
+      state,
+      Math.min(difference, room),
+      rng,
+      "SYSTEM",
+      "COMBAT_START_RELIC_DRAW_TOPUP"
+    );
+  }
+
+  const returned = Math.min(-difference, state.hand.length);
+  if (returned === 0) return state;
+  // Status and curse cards have already acted when drawn: putting one back would
+  // make it act twice. They stay in hand unless nothing else can go back.
+  const byPreference = [
+    ...state.hand.filter((card) => isClogCardDefinitionId(card.definitionId)),
+    ...state.hand.filter((card) => !isClogCardDefinitionId(card.definitionId)),
+  ];
+  const putBack = new Set(
+    byPreference.slice(-returned).map((card) => card.instanceId)
+  );
+  return {
+    ...state,
+    hand: state.hand.filter((card) => !putBack.has(card.instanceId)),
+    drawPile: [
+      ...state.hand.filter((card) => putBack.has(card.instanceId)),
+      ...state.drawPile,
+    ],
+    relicCounters: {
+      ...(state.relicCounters ?? {}),
+      turn_drawn_count: Math.max(
+        0,
+        getCounter(state, "turn_drawn_count") - returned
+      ),
+    },
+  };
+}
+
+/**
  * Apply relic effects at combat start.
  * Called after initCombat to modify the initial combat state.
  */
@@ -289,11 +365,15 @@ export function applyRelicsOnCombatStart(
         break;
 
       case "iron_binding":
-        // +1 extra ink value when ink-per-card proc happens
+        // Works on its own, and stacks with run modifiers of the same kind.
         current = {
           ...current,
           player: {
             ...current.player,
+            inkPerCardChance: Math.min(
+              100,
+              current.player.inkPerCardChance + IRON_BINDING_INK_CHANCE
+            ),
             inkPerCardValue: current.player.inkPerCardValue + 1,
           },
         };
@@ -306,10 +386,7 @@ export function applyRelicsOnCombatStart(
           player: {
             ...current.player,
             drawCount: current.player.drawCount + 2,
-            buffs: [
-              ...current.player.buffs,
-              { type: "WEAK", stacks: 2, duration: 2 },
-            ],
+            buffs: stackBuff(current.player.buffs, "WEAK", 2, 2),
           },
         };
         break;
@@ -340,7 +417,7 @@ export function applyRelicsOnCombatStart(
           ...current,
           player: {
             ...current.player,
-            buffs: [...current.player.buffs, { type: "THORNS", stacks: 2 }],
+            buffs: stackBuff(current.player.buffs, "THORNS", 2),
           },
         };
         break;
@@ -352,7 +429,7 @@ export function applyRelicsOnCombatStart(
           player: {
             ...current.player,
             block: current.player.block + 4,
-            buffs: [...current.player.buffs, { type: "THORNS", stacks: 1 }],
+            buffs: stackBuff(current.player.buffs, "THORNS", 1),
           },
         };
         break;
@@ -465,10 +542,7 @@ export function applyRelicsOnCombatStart(
           ...current,
           player: {
             ...current.player,
-            buffs: [
-              ...current.player.buffs,
-              { type: "THORNS" as const, stacks: 3 },
-            ],
+            buffs: stackBuff(current.player.buffs, "THORNS", 3),
           },
         };
         break;
@@ -491,10 +565,7 @@ export function applyRelicsOnCombatStart(
               ? enemy
               : {
                   ...enemy,
-                  buffs: [
-                    ...enemy.buffs,
-                    { type: "WEAK", stacks: 1, duration: 2 },
-                  ],
+                  buffs: stackBuff(enemy.buffs, "WEAK", 1, 2),
                 }
           ),
         };
@@ -527,10 +598,7 @@ export function applyRelicsOnCombatStart(
           player: {
             ...current.player,
             block: current.player.block + 6,
-            buffs: [
-              ...current.player.buffs,
-              { type: "THORNS" as const, stacks: 1 },
-            ],
+            buffs: stackBuff(current.player.buffs, "THORNS", 1),
           },
         };
         break;
@@ -556,10 +624,7 @@ export function applyRelicsOnCombatStart(
               ? enemy
               : {
                   ...enemy,
-                  buffs: [
-                    ...enemy.buffs,
-                    { type: "VULNERABLE", stacks: 1, duration: 2 },
-                  ],
+                  buffs: stackBuff(enemy.buffs, "VULNERABLE", 1, 2),
                 }
           ),
         };
@@ -598,7 +663,7 @@ export function applyRelicsOnCombatStart(
               ? enemy
               : {
                   ...enemy,
-                  buffs: [...enemy.buffs, { type: "POISON", stacks: 3 }],
+                  buffs: stackBuff(enemy.buffs, "POISON", 3),
                 }
           ),
         };
@@ -621,10 +686,7 @@ export function applyRelicsOnCombatStart(
           player: {
             ...current.player,
             focus: current.player.focus + 1,
-            buffs: [
-              ...current.player.buffs,
-              { type: "THORNS" as const, stacks: 2 },
-            ],
+            buffs: stackBuff(current.player.buffs, "THORNS", 2),
           },
         };
         break;
@@ -695,10 +757,7 @@ export function applyRelicsOnCombatStart(
           ...current,
           player: {
             ...current.player,
-            buffs: [
-              ...current.player.buffs,
-              { type: "THORNS" as const, stacks: 2 },
-            ],
+            buffs: stackBuff(current.player.buffs, "THORNS", 2),
           },
         };
         break;
@@ -763,10 +822,7 @@ export function applyRelicsOnCombatStart(
           ...current,
           player: {
             ...current.player,
-            buffs: [
-              ...current.player.buffs,
-              { type: "THORNS" as const, stacks: 2 },
-            ],
+            buffs: stackBuff(current.player.buffs, "THORNS", 2),
           },
         };
         break;
@@ -776,10 +832,7 @@ export function applyRelicsOnCombatStart(
           ...current,
           player: {
             ...current.player,
-            buffs: [
-              ...current.player.buffs,
-              { type: "THORNS" as const, stacks: 3 },
-            ],
+            buffs: stackBuff(current.player.buffs, "THORNS", 3),
           },
         };
         break;
@@ -940,10 +993,7 @@ export function applyRelicsOnCombatStart(
               ? enemy
               : {
                   ...enemy,
-                  buffs: [
-                    ...enemy.buffs,
-                    { type: "VULNERABLE", stacks: 1, duration: 2 },
-                  ],
+                  buffs: stackBuff(enemy.buffs, "VULNERABLE", 1, 2),
                 }
           ),
         };
@@ -961,6 +1011,7 @@ export function applyRelicsOnCombatStart(
         };
         break;
       case "egypt_ra_brazier":
+      case "russian_yaga_mortar":
         current = {
           ...current,
           player: {
@@ -1008,10 +1059,7 @@ export function applyRelicsOnCombatStart(
           player: {
             ...current.player,
             focus: current.player.focus + 1,
-            buffs: [
-              ...current.player.buffs,
-              { type: "WEAK", stacks: 1, duration: 2 },
-            ],
+            buffs: stackBuff(current.player.buffs, "WEAK", 1, 2),
           },
         };
         break;
@@ -1049,10 +1097,7 @@ export function applyRelicsOnCombatStart(
           ...current,
           player: {
             ...current.player,
-            buffs: [
-              ...current.player.buffs,
-              { type: "THORNS" as const, stacks: 3 },
-            ],
+            buffs: stackBuff(current.player.buffs, "THORNS", 3),
           },
         };
         break;
@@ -1071,10 +1116,7 @@ export function applyRelicsOnCombatStart(
                 ? enemy
                 : {
                     ...enemy,
-                    buffs: [
-                      ...enemy.buffs,
-                      { type: "VULNERABLE", stacks: 1, duration: 2 },
-                    ],
+                    buffs: stackBuff(enemy.buffs, "VULNERABLE", 1, 2),
                   }
             ),
           };
@@ -1147,10 +1189,7 @@ export function applyRelicsOnCombatStart(
               ? enemy
               : {
                   ...enemy,
-                  buffs: [
-                    ...enemy.buffs,
-                    { type: "POISON" as const, stacks: 6 },
-                  ],
+                  buffs: stackBuff(enemy.buffs, "POISON", 6),
                 }
           ),
         };
@@ -1177,10 +1216,7 @@ export function applyRelicsOnCombatStart(
               ? enemy
               : {
                   ...enemy,
-                  buffs: [
-                    ...enemy.buffs,
-                    { type: "BLEED" as const, stacks: 5 },
-                  ],
+                  buffs: stackBuff(enemy.buffs, "BLEED", 5),
                 }
           ),
         };
@@ -1314,10 +1350,7 @@ export function applyRelicsOnTurnStart(
             ...current,
             player: {
               ...current.player,
-              buffs: [
-                ...current.player.buffs,
-                { type: "THORNS" as const, stacks: 1 },
-              ],
+              buffs: stackBuff(current.player.buffs, "THORNS", 1),
             },
           };
         }
@@ -1943,7 +1976,7 @@ export function applyRelicsOnCardPlayed(
           ? enemy
           : {
               ...enemy,
-              buffs: [...enemy.buffs, { type, stacks: 1, duration: 2 }],
+              buffs: stackBuff(enemy.buffs, type, 1, 2),
             }
       ),
     };
@@ -2460,14 +2493,7 @@ export function applyRelicsOnCardPlayed(
               enemy.instanceId === targetId && enemy.currentHp > 0
                 ? {
                     ...enemy,
-                    buffs: [
-                      ...enemy.buffs,
-                      {
-                        type: "VULNERABLE" as const,
-                        stacks: 1,
-                        duration: 2,
-                      },
-                    ],
+                    buffs: stackBuff(enemy.buffs, "VULNERABLE", 1, 2),
                   }
                 : enemy
             ),
@@ -2678,7 +2704,7 @@ export function applyRelicsOnCardPlayed(
             ...current,
             player: {
               ...current.player,
-              buffs: [...current.player.buffs, { type: "THORNS", stacks: 1 }],
+              buffs: stackBuff(current.player.buffs, "THORNS", 1),
             },
           };
         }
@@ -2792,7 +2818,7 @@ export function applyRelicsOnCardPlayed(
             player: {
               ...current.player,
               block: current.player.block + 6,
-              buffs: [...current.player.buffs, { type: "THORNS", stacks: 1 }],
+              buffs: stackBuff(current.player.buffs, "THORNS", 1),
             },
           };
         }
@@ -2837,10 +2863,7 @@ export function applyRelicsOnCardPlayed(
                 ...enemy,
                 currentHp: bonus.currentHp,
                 block: bonus.block,
-                buffs: [
-                  ...enemy.buffs,
-                  { type: "VULNERABLE", stacks: 1, duration: 2 },
-                ],
+                buffs: stackBuff(enemy.buffs, "VULNERABLE", 1, 2),
               }
         ),
       };
@@ -2964,7 +2987,7 @@ export function applyRelicsOnCardPlayed(
         ...current,
         player: {
           ...current.player,
-          buffs: [...current.player.buffs, { type: "THORNS", stacks: toGain }],
+          buffs: stackBuff(current.player.buffs, "THORNS", toGain),
         },
       };
       current = incrementCounter(current, "morrigan_thorns_gained", toGain);

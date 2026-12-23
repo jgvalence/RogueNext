@@ -56,11 +56,18 @@ export async function createRunForUser(
     async (tx) => {
       const previousRuns = await tx.run.findMany({
         where: { userId, status: "IN_PROGRESS" },
-        select: { id: true },
+        select: { id: true, state: true },
       });
       for (const previous of previousRuns) {
+        // A final victory whose confirmation was lost is still a victory.
+        const reachedVictory =
+          (previous.state as unknown as RunState | null)?.status === "VICTORY";
         await endRunInTransaction(
-          { userId, runId: previous.id, status: "ABANDONED" },
+          {
+            userId,
+            runId: previous.id,
+            status: reachedVictory ? "VICTORY" : "ABANDONED",
+          },
           tx
         );
       }

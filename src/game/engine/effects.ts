@@ -1645,10 +1645,14 @@ function forceDiscardRandom(
     discardPile: [...state.discardPile],
   };
   let remaining = Math.min(count, current.hand.length);
-  while (remaining > 0 && current.hand.length > 0) {
-    const idx = rng.nextInt(0, current.hand.length - 1);
-    const [card] = current.hand.splice(idx, 1);
-    if (!card) break;
+  while (remaining > 0) {
+    // The card being played is still in hand: it is not a card to discard.
+    const candidates = current.hand.filter(
+      (card) => card.instanceId !== ctx?.sourceCardInstanceId
+    );
+    if (candidates.length === 0) break;
+    const card = rng.pick(candidates);
+    current.hand.splice(current.hand.indexOf(card), 1);
     current.discardPile.push(card);
     const frozen = new Set(current.playerDisruption?.frozenHandCardIds ?? []);
     frozen.delete(card.instanceId);
@@ -1731,9 +1735,21 @@ function resolveEffectInternal(
     case "BLOCK":
       // Player-origin block uses the chosen target (player or ally).
       if (ctx.source === "player") {
+        const supportTarget = getFriendlySupportTarget(ctx.source, ctx.target);
+        // A card that protects the whole side also protects the hero.
+        const protectedState =
+          supportTarget === "all_allies"
+            ? applyBlockToTarget(
+                state,
+                "player",
+                effect.value,
+                sourceStats.focus,
+                ctx.source
+              )
+            : state;
         return applyBlockToTarget(
-          state,
-          getFriendlySupportTarget(ctx.source, ctx.target),
+          protectedState,
+          supportTarget,
           effect.value,
           sourceStats.focus,
           ctx.source

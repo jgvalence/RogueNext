@@ -64,7 +64,7 @@ describe("localized card descriptions", () => {
   });
 
   it.each([
-    ["fr", "+2 par carte", "3 cartes", "+6 si tu as archivé", "défausse"],
+    ["fr", "+2 par carte", "3 cartes", "+6 si vous avez archivé", "défausse"],
     ["en", "+2 per card", "3 cards", "+6 if you archived", "discard pile"],
   ])(
     "explains conditional attack bonuses in %s",

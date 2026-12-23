@@ -31,7 +31,8 @@ export function deriveRunBuildArchetype(
 
   for (const card of deck) {
     const def = cardDefs.get(card.definitionId);
-    if (!def) continue;
+    // Starter cards say which hero was played, not which build was chosen.
+    if (!def || def.isStarterCard) continue;
     for (const tag of getCardArchetypeTags(def)) {
       const archetype = TAG_TO_ARCHETYPE[tag];
       if (archetype) {

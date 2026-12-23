@@ -7,7 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Panlibrarium",
     short_name: "Panlibrarium",
     description:
-      "Deckbuilder roguelike — forge ton deck, affronte les biomes, bats les boss.",
+      "Deckbuilder roguelike — forgez votre deck, affrontez les biomes, battez les boss.",
     start_url: "/",
     display: "standalone",
     orientation: "any",

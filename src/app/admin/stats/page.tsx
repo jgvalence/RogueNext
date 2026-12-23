@@ -2,8 +2,10 @@ import { CohortTable } from "./CohortTable";
 import { requireAdmin } from "@/lib/auth/helpers";
 import { prisma } from "@/lib/db/prisma";
 import { buildEnemyDefsMap } from "@/game/data";
-import { summarizeAnalyticsCohorts } from "@/game/engine/analytics-cohorts";
-import { RunAnalyticsSchema } from "@/game/schemas/analytics";
+import {
+  summarizeAnalyticsCohorts,
+  summarizeTelemetry,
+} from "@/game/engine/analytics-cohorts";
 
 export const dynamic = "force-dynamic";
 
@@ -81,62 +83,14 @@ async function getStats() {
         difficultyLevel: true,
         status: true,
         unlockedStoryCount: true,
+        runConditionId: true,
       },
       orderBy: { createdAt: "desc" },
       take: 2000,
     }),
   ]);
 
-  const telemetry = telemetryRows.flatMap((row) => {
-    const parsed = RunAnalyticsSchema.safeParse(row.analytics);
-    return parsed.success ? [parsed.data] : [];
-  });
   const cohorts = summarizeAnalyticsCohorts(telemetryRows);
-  const telemetryTotals = telemetry.reduce(
-    (totals, run) => ({
-      inkGenerated: totals.inkGenerated + run.inkGenerated,
-      inkSpent: totals.inkSpent + run.inkSpent,
-      inkedCardsPlayed: totals.inkedCardsPlayed + run.inkedCardsPlayed,
-      combats: totals.combats + run.combatsStarted,
-      turns: totals.turns + run.totalTurns,
-      damageTaken: totals.damageTaken + run.damageTaken,
-    }),
-    {
-      inkGenerated: 0,
-      inkSpent: 0,
-      inkedCardsPlayed: 0,
-      combats: 0,
-      turns: 0,
-      damageTaken: 0,
-    }
-  );
-  const inkPowerUses: Record<string, number> = {};
-  const cardPlays: Record<string, number> = {};
-  const cardModePlays: Record<string, number> = {};
-  const upgradeBranchChoices: Record<string, number> = {};
-  const cardsAdded: Record<string, number> = {};
-  const cardsRemovedById: Record<string, number> = {};
-  for (const run of telemetry) {
-    for (const [power, count] of Object.entries(run.inkPowerUses)) {
-      inkPowerUses[power] = (inkPowerUses[power] ?? 0) + count;
-    }
-    for (const [cardId, count] of Object.entries(run.cardPlays)) {
-      cardPlays[cardId] = (cardPlays[cardId] ?? 0) + count;
-    }
-    for (const [mode, count] of Object.entries(run.cardModePlays)) {
-      cardModePlays[mode] = (cardModePlays[mode] ?? 0) + count;
-    }
-    for (const [branch, count] of Object.entries(run.upgradeBranchChoices)) {
-      upgradeBranchChoices[branch] =
-        (upgradeBranchChoices[branch] ?? 0) + count;
-    }
-    for (const [cardId, count] of Object.entries(run.cardsAdded)) {
-      cardsAdded[cardId] = (cardsAdded[cardId] ?? 0) + count;
-    }
-    for (const [cardId, count] of Object.entries(run.cardsRemovedById)) {
-      cardsRemovedById[cardId] = (cardsRemovedById[cardId] ?? 0) + count;
-    }
-  }
 
   return {
     total,
@@ -148,26 +102,8 @@ async function getStats() {
     byCondition,
     defeatEnemies,
     defeatFloors,
-    telemetryTotals,
     cohorts,
-    inkPowerUses: Object.entries(inkPowerUses).sort((a, b) => b[1] - a[1]),
-    topCardPlays: Object.entries(cardPlays)
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 15),
-    cardModePlays: Object.entries(cardModePlays).sort((a, b) => b[1] - a[1]),
-    upgradeBranchChoices: Object.entries(upgradeBranchChoices).sort(
-      (a, b) => b[1] - a[1]
-    ),
-    cardAcquisitionStats: Array.from(
-      new Set([...Object.keys(cardsAdded), ...Object.keys(cardsRemovedById)])
-    )
-      .map((cardId) => ({
-        cardId,
-        added: cardsAdded[cardId] ?? 0,
-        removed: cardsRemovedById[cardId] ?? 0,
-        played: cardPlays[cardId] ?? 0,
-      }))
-      .sort((left, right) => right.added - left.added),
+    ...summarizeTelemetry(telemetryRows),
   };
 }
 
@@ -191,6 +127,8 @@ export default async function AdminStatsPage() {
     cardModePlays,
     upgradeBranchChoices,
     cardAcquisitionStats,
+    offerStats,
+    incompleteRuns,
   } = await getStats();
 
   const enemyDefs = buildEnemyDefsMap();
@@ -221,7 +159,9 @@ export default async function AdminStatsPage() {
         <p className="mb-3 text-sm text-gray-400">
           Derniers 2 000 historiques. Victoires / (victoires + défaites),
           abandons séparés. Les anciennes versions restent isolées. Les tours
-          sans carte jouable peuvent encore permettre un pouvoir ou un objet.
+          sans carte jouable peuvent encore permettre un pouvoir ou un objet. «
+          Incomplètes » : parties comptées, mais dont une partie des
+          statistiques manque ou est illisible ({incompleteRuns} au total).
         </p>
         <CohortTable cohorts={cohorts} />
       </section>
@@ -241,6 +181,45 @@ export default async function AdminStatsPage() {
             <div key={label} className="rounded bg-gray-800 p-4">
               <div className="mb-1 text-xs text-gray-400">{label}</div>
               <div className="text-xl font-bold">{value}</div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="mb-10">
+        <h2 className="mb-3 text-lg font-semibold text-amber-400">
+          Cartes et reliques proposées, puis prises
+        </h2>
+        <p className="mb-3 text-sm text-gray-400">
+          Récompenses terminées uniquement. Les 20 plus proposées de chaque
+          famille.
+        </p>
+        <div className="grid gap-4 md:grid-cols-2">
+          {[
+            { label: "Cartes", rows: offerStats.cards },
+            { label: "Reliques", rows: offerStats.relics },
+          ].map(({ label, rows }) => (
+            <div key={label}>
+              <h3 className="mb-2 text-sm font-semibold">{label}</h3>
+              <div className="grid gap-1">
+                {rows.slice(0, 20).map((row) => (
+                  <div
+                    key={row.id}
+                    className="flex justify-between rounded bg-gray-800 px-3 py-2 text-sm"
+                  >
+                    <span className="font-mono">{row.id}</span>
+                    <span className="text-gray-300">
+                      {row.chosen} / {row.offered} (
+                      {Math.round((100 * row.chosen) / row.offered)} %)
+                    </span>
+                  </div>
+                ))}
+                {rows.length === 0 && (
+                  <span className="text-sm text-gray-500">
+                    Pas encore de données
+                  </span>
+                )}
+              </div>
             </div>
           ))}
         </div>

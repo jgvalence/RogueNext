@@ -54,14 +54,14 @@ describe("simulation progression", () => {
   });
 
   it("removes dependent stories recursively, only for this simulation", () => {
-    const reduced = simulationProgression("max", "hymne_a_re");
+    const reduced = simulationProgression("max", "livre_des_morts");
     const full = simulationProgression("max");
     expect(
       full.storyIds.filter((id) => !reduced.storyIds.includes(id))
     ).toEqual(
       expect.arrayContaining([
-        "hymne_a_re",
-        "papyrus_d_ani",
+        "livre_des_morts",
+        "textes_des_pyramides",
         "le_rituel_du_soleil",
       ])
     );

@@ -82,6 +82,21 @@ describe("atomic run lifecycle", () => {
       tx
     );
   });
+  it("keeps a final victory whose confirmation was lost", async () => {
+    tx.run.findMany.mockResolvedValueOnce([
+      { id: "previous", state: makeTestRunState({ status: "VICTORY" }) },
+    ]);
+    await createRunForUser("u");
+    expect(mocks.mark).toHaveBeenCalledWith(
+      { userId: "u", runId: "previous", status: "VICTORY" },
+      tx
+    );
+    expect(mocks.sync).toHaveBeenCalledTimes(1);
+    expect(mocks.sync).toHaveBeenCalledWith(
+      expect.objectContaining({ status: "VICTORY" }),
+      tx
+    );
+  });
   it("uses one serializable transaction for status, progression and both summaries", async () => {
     expect(
       await endRunForUser({

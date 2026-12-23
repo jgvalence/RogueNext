@@ -23,8 +23,12 @@ beforeEach(() => {
 describe("serialized save and finalization", () => {
   it("stops queued writes after a conflict until a newer server revision is loaded", async () => {
     save.mockResolvedValueOnce({ success: true, data: { saved: false } });
-    await expect(persistRunState(state())).rejects.toBeInstanceOf(SaveConflictError);
-    await expect(persistRunState({ ...state(), gold: 999 })).rejects.toBeInstanceOf(SaveConflictError);
+    await expect(persistRunState(state())).rejects.toBeInstanceOf(
+      SaveConflictError
+    );
+    await expect(
+      persistRunState({ ...state(), gold: 999 })
+    ).rejects.toBeInstanceOf(SaveConflictError);
     expect(save).toHaveBeenCalledTimes(1);
     await persistRunState({ ...state(), saveRevision: 5 });
     expect(save.mock.calls[1]![0].state.saveRevision).toBe(5);
@@ -33,10 +37,43 @@ describe("serialized save and finalization", () => {
     const fetchMock = vi.fn().mockRejectedValueOnce(new Error("offline"));
     vi.stubGlobal("fetch", fetchMock);
     try {
-      await expect(persistRunState({ ...state(), gold: 10 }, true)).rejects.toThrow("offline");
+      await expect(
+        persistRunState({ ...state(), gold: 10 }, true)
+      ).rejects.toThrow("offline");
       expect(fetchMock.mock.calls[0]![1].keepalive).toBe(true);
       await persistRunState({ ...state(), gold: 20 });
-      expect(save.mock.calls.map(([input]) => [input.state.saveRevision, input.state.gold])).toEqual([[0, 10], [1, 20]]);
+      expect(
+        save.mock.calls.map(([input]) => [
+          input.state.saveRevision,
+          input.state.gold,
+        ])
+      ).toEqual([
+        [0, 10],
+        [1, 20],
+      ]);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+  it("still sends a run too large for a keepalive request", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue({ ok: true, json: async () => ({ saved: true }) });
+    vi.stubGlobal("fetch", fetchMock);
+    try {
+      await persistRunState(state(), true);
+      const large = {
+        ...state(),
+        unlockedCardIds: Array.from({ length: 9000 }, (_, i) => `card-é${i}`),
+      };
+      await persistRunState(large, true);
+      expect(fetchMock.mock.calls.map(([, init]) => init.keepalive)).toEqual([
+        true,
+        false,
+      ]);
+      expect(
+        JSON.parse(fetchMock.mock.calls[1]![1].body).state.unlockedCardIds
+      ).toHaveLength(9000);
     } finally {
       vi.unstubAllGlobals();
     }

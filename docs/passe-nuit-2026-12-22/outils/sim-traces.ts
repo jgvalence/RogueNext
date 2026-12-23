@@ -103,6 +103,7 @@ import {
 } from "../../../src/game/engine/rewards";
 import {
   addRelicToRunState,
+  adjustOpeningHandForRelics,
   applyRelicsOnCombatStart,
 } from "../../../src/game/engine/relics";
 import {
@@ -684,7 +685,9 @@ function simulateCombat(
     rng
   );
   // initCombat already draws the opening hand; apply relic on-start effects
+  const drawCountBeforeRelics = combat.player.drawCount;
   combat = applyRelicsOnCombatStart(combat, runState.relicIds, rng);
+  combat = adjustOpeningHandForRelics(combat, drawCountBeforeRelics, rng);
   const openingPowers = getCharacterById(
     runState.characterId ?? "scribe"
   ).powers.filter((_, index) =>

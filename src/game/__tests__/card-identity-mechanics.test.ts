@@ -270,7 +270,7 @@ describe("character identity mechanics", () => {
     );
     const result = applyInkPower(
       makeCombat({
-        player: { ...makeCombat().player, inkCurrent: 2 },
+        player: { ...makeCombat().player, inkCurrent: 4 },
         hand: [
           { instanceId: "one", definitionId: "strike", upgraded: true },
           { instanceId: "two", definitionId: "defend", upgraded: true },

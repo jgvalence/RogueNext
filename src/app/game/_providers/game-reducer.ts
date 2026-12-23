@@ -38,12 +38,13 @@ import { synchronizeSoundiataCombatState } from "@/game/engine/soundiata-spirit"
 import { synchronizeTezcatlipocaCombatState } from "@/game/engine/tezcatlipoca";
 import {
   addRelicToRunState,
+  adjustOpeningHandForRelics,
   applyRelicsOnCombatStart,
   applyRelicsOnCardPlayed,
   getRelicExhaustKeepChance,
   setRunRelicFlag,
 } from "@/game/engine/relics";
-import { drawCards, exhaustCardFromHandForOverflow } from "@/game/engine/deck";
+import { exhaustCardFromHandForOverflow } from "@/game/engine/deck";
 import {
   addInitialCharacterCardUnlocks,
   computeUnlockedCardIds,
@@ -286,20 +287,10 @@ export function createGameReducer(deps: ReducerDeps) {
           cardDefs,
           rng
         );
+        const drawCountBeforeRelics = combat.player.drawCount;
         combat = applyRelicsOnCombatStart(combat, state.relicIds, rng);
         combat = synchronizeBossStates(combat);
-
-        // initCombat already drew the initial hand before relics are applied.
-        // If relics increased drawCount (e.g. Bookmark), top up opening hand.
-        if (combat.hand.length < combat.player.drawCount) {
-          combat = drawCards(
-            combat,
-            combat.player.drawCount - combat.hand.length,
-            rng,
-            "SYSTEM",
-            "COMBAT_START_RELIC_DRAW_TOPUP"
-          );
-        }
+        combat = adjustOpeningHandForRelics(combat, drawCountBeforeRelics, rng);
 
         if (
           state.firstRunScript?.enabled &&

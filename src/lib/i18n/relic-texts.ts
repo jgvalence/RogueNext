@@ -676,11 +676,11 @@ export const RELIC_TEXTS: Record<
   iron_binding: {
     fr: [
       "Reliure de fer",
-      "Si un modificateur d'expédition vous donne une chance de gagner de l'Encre en jouant une carte, gagnez 1 Encre de plus à chaque fois.",
+      "Chaque carte jouée a 25 % de chances de vous donner 2 Encre. Ces valeurs s'ajoutent aux modificateurs d'expédition du même type.",
     ],
     en: [
       "Iron Binding",
-      "If a run modifier gives you a chance to gain Ink when playing a card, gain 1 extra Ink each time.",
+      "Each card you play has a 25% chance to give you 2 Ink. This stacks with run modifiers of the same kind.",
     ],
   },
   obsidian_mirror: {
@@ -1105,9 +1105,12 @@ export const RELIC_TEXTS: Record<
   egypt_golden_canopic: {
     fr: [
       "Canopique Doré",
-      "Les ressources de biome gagnées en combat augmentent de 20 %.",
+      "Toutes les 5 ressources de biome gagnées en combat, gagnez-en 1 de plus. Le compte continue d'un combat à l'autre.",
     ],
-    en: ["Golden Canopic", "Biome resources gained in combat increase by 20%."],
+    en: [
+      "Golden Canopic",
+      "For every 5 biome resources gained in combat, gain 1 more. The count carries over between fights.",
+    ],
   },
   love_deep_one_idol: {
     fr: [
@@ -1405,11 +1408,11 @@ export const RELIC_TEXTS: Record<
   russian_yaga_mortar: {
     fr: [
       "Mortier de Yaga",
-      "À la fin du tour 3, gagnez 2 Concentration, mais ajoutez le Statut « Lentille maculée » à votre défausse.",
+      "Commencez chaque combat avec 1 Énergie supplémentaire. À la fin du tour 3, gagnez 2 Concentration, mais ajoutez le Statut « Lentille maculée » à votre défausse.",
     ],
     en: [
       "Yaga Mortar",
-      "At the end of turn 3, gain 2 Focus, but add the Smudged Lens Status to your discard pile.",
+      "Start each combat with 1 extra Energy. At the end of turn 3, gain 2 Focus, but add the Smudged Lens Status to your discard pile.",
     ],
   },
   russian_deathless_locket: {

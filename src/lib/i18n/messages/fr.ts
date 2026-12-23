@@ -111,7 +111,7 @@ export const fr = {
     kicker: "Classement global",
     title: "Hall des Archivistes",
     subtitle:
-      "Compare la progression infinie ou les meilleurs temps de victoire par difficulté.",
+      "Comparez la progression infinie ou les meilleurs temps de victoire par difficulté.",
     backHome: "Accueil",
     loadError: "Impossible de charger le classement: {{message}}",
     empty: "Aucune statistique d'expédition disponible pour le moment.",
@@ -152,11 +152,11 @@ export const fr = {
   runs: {
     kicker: "Journal des expéditions",
     title: "Historique",
-    subtitle: "Tes 50 dernières parties terminées.",
+    subtitle: "Vos 50 dernières parties terminées.",
     backHome: "Accueil",
     loadError: "Impossible de charger l'historique : {{message}}",
     empty:
-      "Aucune partie terminée pour le moment. Lance ta première expédition !",
+      "Aucune partie terminée pour le moment. Lancez votre première expédition !",
     columns: {
       floor: "Étage",
       difficulty: "Diff.",
@@ -258,22 +258,22 @@ export const fr = {
     collectionLoadErrorTitle: "Impossible de charger la collection",
     firstVisitTutorial: {
       kicker: "Tutoriel bibliothèque",
-      title: "Ici, tu transformes tes expéditions en progression permanente",
+      title: "Ici, vous transformez vos expéditions en progression permanente",
       description:
-        "La Bibliothèque est le lieu de ta progression permanente. Les ressources gagnées pendant tes expéditions sont dépensées ici pour débloquer des histoires qui renforceront les suivantes.",
+        "La Bibliothèque est le lieu de votre progression permanente. Les ressources gagnées pendant vos expéditions sont dépensées ici pour débloquer des histoires qui renforceront les suivantes.",
       resourcesTitle: "Ressources",
       resourcesDescription:
-        "Chaque biome donne sa propre ressource après les combats. Le bandeau en haut montre ton stock actuel pour savoir quelles histoires tu peux acheter.",
+        "Chaque biome donne sa propre ressource après les combats. Le bandeau en haut montre votre stock actuel pour savoir quelles histoires vous pouvez acheter.",
       treeTitle: "Arbre de compétences",
       treeDescription:
-        "Chaque livre est un noeud de l'arbre. Débloquer une histoire accorde un bonus permanent, mais certaines branches demandent d'abord des prérequis ou plus de ressources.",
-      tip: "Commence par les noeuds accessibles du biome Bibliothèque, puis ouvre les autres branches au fil de tes expéditions.",
+        "Chaque livre est un nœud de l'arbre. Débloquer une histoire accorde un bonus permanent, mais certaines branches demandent d'abord des prérequis ou plus de ressources.",
+      tip: "Commencez par les nœuds accessibles du biome Bibliothèque, puis ouvrez les autres branches au fil de vos expéditions.",
       gotIt: "Explorer la bibliothèque",
     },
     guidedStoryTutorial: {
       kicker: "Premier achat",
       description:
-        "Tu as récupéré juste assez de Pages pour débloquer l'Encyclopédie du Savoir. Cette histoire te donnera +1 pioche sur toutes tes prochaines expéditions.",
+        "Vous avez récupéré juste assez de Pages pour débloquer l'Encyclopédie du Savoir. Cette histoire vous donnera +1 pioche sur toutes vos prochaines expéditions.",
     },
     bonus: {
       extraDraw: "+{{value}} pioche par tour",
@@ -282,11 +282,11 @@ export const fr = {
       inkPerCardChance:
         "+{{value}}% de chance de gagner de l'encre en jouant une carte",
       inkPerCardValue: "+{{value}} encre quand l'effet se déclenche",
-      startingInk: "Commence le combat avec +{{value}} encre",
+      startingInk: "Commencez chaque combat avec +{{value}} Encre",
       startingBlock: "+{{value}} armure au début du combat",
       startingStrength: "+{{value}} force au début du combat",
       startingFocus: "+{{value}} Concentration au début du combat",
-      startingRegen: "Récupère +{{value}} PV au début du tour",
+      startingRegen: "Récupérez {{value}} PV au début du tour",
       firstHitDamageReduction: "Premier coup subi : -{{value}}% dégâts",
       extraHp: "+{{value}} PV max",
       extraHandAtStart: "+{{value}} carte en main de départ",
@@ -300,18 +300,18 @@ export const fr = {
       rewardRerolls_other: "+{{count}} relances de récompenses par combat",
       unlockInkPower: "Débloque le pouvoir d'encre {{power}}",
       unlockPowerSlot: "Débloque le pouvoir de rang {{slot}}",
-      healAfterCombat: "Récupère {{value}}% des PV max après combat",
+      healAfterCombat: "Récupérez {{value}} % de vos PV max après un combat",
       healAfterEliteOrBoss:
         "Récupérez {{value}} % de vos PV max après une victoire contre une élite ou un boss",
-      healAfterCombatFlat: "Récupère {{value}} PV après combat",
+      healAfterCombatFlat: "Récupérez {{value}} PV après chaque combat",
       exhaustKeepChance:
         "{{value}}% de chance qu'une carte avec Épuisement ne soit pas épuisée (hors pouvoirs)",
-      survivalOnce: "Survit à 1 PV une fois par expédition",
-      freeUpgradePerRun: "Améliore une carte gratuitement à chaque expédition",
+      survivalOnce: "Survivez à 1 PV une fois par expédition",
+      freeUpgradePerRun: "Améliorez une carte gratuitement à chaque expédition",
       startingUncommonCardChoice:
-        "Commence chaque expédition avec un choix parmi 3 cartes inhabituelles",
+        "Commencez chaque expédition avec un choix parmi 3 cartes inhabituelles",
       startingRareCard:
-        "Commence chaque expédition avec une carte rare aléatoire",
+        "Commencez chaque expédition avec une carte rare aléatoire",
     },
   },
   gameHub: {
@@ -410,13 +410,13 @@ export const fr = {
   runCondition: {
     select: {
       kicker: "Nouvelle expédition",
-      title: "Choisis une option de départ",
-      subtitle: "Choisis 1 option parmi 3.",
+      title: "Choisissez une option de départ",
+      subtitle: "Choisissez 1 option parmi 3.",
       pickAction: "Choisir cette option",
     },
     bossStart: {
       name: "Bénédiction de {{boss}}",
-      description: "Commence l'expédition avec : {{bonus}}.",
+      description: "Commencez l'expédition avec : {{bonus}}.",
       bonusFallback: "Bonus de départ du boss",
     },
     category: {
@@ -434,44 +434,44 @@ export const fr = {
       },
       quiet_pockets: {
         name: "Poches bien remplies",
-        description: "Commence avec +20 or.",
+        description: "Commencez avec +20 or.",
       },
       tempered_flesh: {
         name: "Chair tempérée",
-        description: "Commence avec +10 PV max.",
+        description: "Commencez avec +10 PV max.",
       },
       open_grimoire: {
         name: "Grimoire ouvert",
-        description: "Ajoute Sceau d'Archive au deck de départ.",
+        description: "Ajoutez Sceau d'Archive au deck de départ.",
       },
       inked_beginning: {
         name: "Encre initiale",
         description:
-          "Commence chaque combat avec +2 encre et gagnez 10 or de départ.",
+          "Commencez chaque combat avec +2 encre et gagnez 10 or de départ.",
       },
       battle_manual: {
         name: "Manuel de bataille",
-        description: "Améliore 2 cartes aléatoires de votre deck de départ.",
+        description: "Améliorez 2 cartes aléatoires de votre deck de départ.",
       },
       packed_supplies: {
         name: "Ravitaillement",
         description:
-          "Retire 1 carte de départ aléatoire et ajoute 1 carte aléatoire.",
+          "Retirez 1 carte de départ aléatoire et ajoutez 1 carte aléatoire.",
       },
       curators_patronage: {
         name: "Patronage du conservateur",
         description:
-          "Commence avec la relique Sacoche de Préparation, mais perdez 12 PV max.",
+          "Commencez avec la relique Sacoche de Préparation, mais perdez 12 PV max.",
       },
       fractured_archive: {
         name: "Archive fracturée",
         description:
-          "Améliore 3 cartes aléatoires, mais ajoute 2 cartes Regret hantant à votre deck.",
+          "Améliorez 3 cartes aléatoires, mais ajoutez 2 cartes Regret hantant à votre deck.",
       },
       severed_index: {
         name: "Index tronqué",
         description:
-          "Retire 2 cartes de départ aléatoires, puis ajoute 1 carte rare aléatoire et améliore 1 carte aléatoire.",
+          "Retirez 2 cartes de départ aléatoires, puis ajoutez 1 carte rare aléatoire et améliorez 1 carte aléatoire.",
       },
       merciless_routes: {
         name: "Routes impitoyables",
@@ -481,12 +481,12 @@ export const fr = {
       forbidden_contract: {
         name: "Contrat interdit",
         description:
-          "Ajoute Chapitre légendaire et 1 carte Regret hantant, mais perdez 6 PV max.",
+          "Ajoutez Chapitre légendaire et 1 carte Regret hantant, mais perdez 6 PV max.",
       },
       single_path: {
         name: "Chemin unique",
         description:
-          "Une seule option de salle à chaque étape. Améliore 1 carte et gagnez 10 or de départ.",
+          "Une seule option de salle à chaque étape. Améliorez 1 carte et gagnez 10 or de départ.",
       },
       eventful_routes: {
         name: "Routes agitées",
@@ -494,7 +494,7 @@ export const fr = {
       },
       battle_rite: {
         name: "Rite de guerre",
-        description: "Commence avec +1 Force, mais perdez 8 PV max.",
+        description: "Commencez avec +1 Force, mais perdez 8 PV max.",
       },
       chaos_draft: {
         name: "Draft chaotique",
@@ -513,55 +513,55 @@ export const fr = {
       ink_lender: {
         name: "Prêt d'encre",
         description:
-          "Commence chaque combat avec +2 encre et +1 encre par carte jouée, mais perdez 8 PV max.",
+          "Commencez chaque combat avec +2 encre et +1 encre par carte jouée, mais perdez 8 PV max.",
       },
       prepared_wards: {
         name: "Protections préparées",
-        description: "Commence avec la relique Ruban de garde.",
+        description: "Commencez avec la relique Ruban de garde.",
       },
       archivist_cache: {
         name: "Réserve d'archiviste",
         description:
-          "Ajoute 2 cartes aléatoires communes ou peu communes au deck de départ.",
+          "Ajoutez 2 cartes aléatoires communes ou inhabituelles au deck de départ.",
       },
       rare_tithe: {
         name: "Offrande rare",
-        description: "Ajoute 1 carte rare aléatoire, mais perdez 14 PV max.",
+        description: "Ajoutez 1 carte rare aléatoire, mais perdez 14 PV max.",
       },
       surgical_cut: {
         name: "Coupe chirurgicale",
         description:
-          "Retire 2 cartes de départ aléatoires et améliore 2 cartes aléatoires.",
+          "Retirez 2 cartes de départ aléatoires et améliorez 2 cartes aléatoires.",
       },
       quick_studies: {
         name: "Études éclair",
         description:
-          "Améliore 1 carte aléatoire et ajoute 1 carte peu commune ou rare aléatoire.",
+          "Améliorez 1 carte aléatoire et ajoutez 1 carte inhabituelle ou rare aléatoire.",
       },
       cursed_compendium: {
         name: "Compendium maudit",
         description:
-          "Ajoute 3 cartes communes ou peu communes aléatoires, mais aussi 1 carte Regret hantant à votre deck.",
+          "Ajoutez 3 cartes communes ou inhabituelles aléatoires, mais aussi 1 carte Regret hantant à votre deck.",
       },
       crystal_loan: {
         name: "Prêt de cristal",
         description:
-          "Commence avec la relique Cristal d'énergie, améliore 1 carte aléatoire, mais ajoute 1 carte Regret hantant à votre deck.",
+          "Commencez avec la relique Cristal d'énergie, améliorez 1 carte aléatoire, mais ajoutez 1 carte Regret hantant à votre deck.",
       },
       inkwell_bargain: {
-        name: "Marche de l'encrier",
+        name: "Marché de l'encrier",
         description:
-          "Commence avec la relique Réservoir d'encrier, mais perdez 10 PV max.",
+          "Commencez avec la relique Réservoir d'encrier, mais perdez 10 PV max.",
       },
       forged_lexicon: {
         name: "Lexique forgé",
         description:
-          "Commence avec la relique Lexique de bataille, mais ajoute 1 carte Regret hantant à votre deck.",
+          "Commencez avec la relique Lexique de bataille, mais ajoutez 1 carte Regret hantant à votre deck.",
       },
       isolated_trials: {
         name: "Épreuves isolées",
         description:
-          "Un seul chemin à chaque salle, retire 1 carte de départ, améliore 1 carte et ajoute 1 carte peu commune ou rare aléatoire.",
+          "Un seul chemin à chaque salle, retirez 1 carte de départ, améliorez 1 carte et ajoutez 1 carte inhabituelle ou rare aléatoire.",
       },
       grim_shortcuts: {
         name: "Raccourcis funestes",
@@ -571,7 +571,7 @@ export const fr = {
       fateful_manuscript: {
         name: "Manuscrit fatal",
         description:
-          "Commence avec +1 énergie max et +1 pioche par tour, mais ajoute 2 cartes Regret hantant et perdez 12 PV max.",
+          "Commencez avec +1 énergie max et +1 pioche par tour, mais ajoutez 2 cartes Regret hantant et perdez 12 PV max.",
       },
       infinite_mode: {
         name: "Mode infini",
@@ -582,9 +582,9 @@ export const fr = {
   },
   runSetup: {
     kicker: "Préparation de l'expédition",
-    title: "Configure ton expédition",
+    title: "Configurez votre expédition",
     subtitle:
-      "Choisis la difficulté, le type d'expédition, puis prépare tes options de départ avant d'entrer dans la première salle.",
+      "Choisissez la difficulté, le type d'expédition, puis préparez vos options de départ avant d'entrer dans la première salle.",
     intro: {
       kicker: "Les archives brisées",
       previous: "Précédent",
@@ -600,45 +600,45 @@ export const fr = {
         mission: {
           symbol: "⌁",
           title: "Retrouver les histoires perdues",
-          text: "Tu es l'un de ses derniers gardiens. Chaque expédition t'envoie dans un fragment de récit. Affronte ce qui le retient prisonnier, récupère ses pages, puis rapporte-les à la Bibliothèque pour reconstruire la mémoire du Panlibrarium.",
+          text: "Vous êtes l'un de ses derniers gardiens. Chaque expédition vous envoie dans un fragment de récit. Affrontez ce qui le retient prisonnier, récupérez ses pages, puis rapportez-les à la Bibliothèque pour reconstruire la mémoire du Panlibrarium.",
         },
         journey: {
           symbol: "→",
           title: "Chaque tentative compte",
-          text: "Traverse les salles, choisis tes combats et construis un deck capable d'atteindre le gardien du biome. Une défaite met fin à l'expédition, mais les histoires retrouvées, les connaissances et certains déblocages te préparent à revenir plus loin.",
+          text: "Traversez les salles, choisissez vos combats et construisez un deck capable d'atteindre le gardien du biome. Une défaite met fin à l'expédition, mais les histoires retrouvées, les connaissances et certains déblocages vous préparent à revenir plus loin.",
         },
       },
       goals: {
         explore: {
           label: "Explorer",
-          text: "Choisis une route et survis salle après salle.",
+          text: "Choisissez une route et survivez salle après salle.",
         },
         recover: {
           label: "Récupérer",
-          text: "Gagne cartes, reliques et fragments d'histoires.",
+          text: "Gagnez cartes, reliques et fragments d'histoires.",
         },
         return: {
           label: "Rapporter",
-          text: "Reviens à la Bibliothèque pour restaurer le Panlibrarium.",
+          text: "Revenez à la Bibliothèque pour restaurer le Panlibrarium.",
         },
       },
     },
     firstRunTutorial: {
       kicker: "Première expédition",
-      title: "Ta première partie",
+      title: "Votre première partie",
       subtitle:
-        "Un guide t’accompagne dans le premier combat. Tu peux garder les options de départ proposées.",
+        "Un guide vous accompagne dans le premier combat. Vous pouvez garder les options de départ proposées.",
       steps: {
         chooseDifficulty:
-          "Choisis « Archiviste » : c’est le premier niveau de difficulté.",
+          "Choisissez « Archiviste » : c’est le premier niveau de difficulté.",
         pickMode:
-          "Sélectionne Normal pour une expédition classique en 3 étages.",
+          "Sélectionnez Normal pour une expédition classique en 3 étages.",
         planRoute:
-          "Touche « Lancer l’expédition », puis « Affrontement » sur la carte pour entrer en combat.",
+          "Touchez « Lancer l’expédition », puis « Affrontement » sur la carte pour entrer en combat.",
         combatFlow:
-          "Le guide te montre tes cartes, les attaques ennemies et les boutons à utiliser.",
+          "Le guide vous montre vos cartes, les attaques ennemies et les boutons à utiliser.",
         endOfRun:
-          "Après une victoire, choisis une carte à ajouter à ton deck, ou passe si tu n’en veux aucune.",
+          "Après une victoire, choisissez une carte à ajouter à votre deck, ou passez si vous n’en voulez aucune.",
       },
     },
     sections: {
@@ -650,11 +650,11 @@ export const fr = {
       preGameOptions: "Options d'avant-partie",
     },
     startingStoryCardHint:
-      "Ce bonus de chronique te laisse choisir 1 carte inhabituelle avant le départ.",
+      "Ce bonus de chronique vous laisse choisir 1 carte inhabituelle avant le départ.",
     selected: "Sélectionné",
     modeType: "Mode",
     modeHint:
-      "Choisis d'abord entre Normal et Infini, puis configure tes options d'avant-partie.",
+      "Choisissez d'abord entre Normal et Infini, puis configurez vos options d'avant-partie.",
     modeLockedHint:
       "Le type d'expédition est verrouillé après la sélection d'une option de départ.",
     modeNormal: "Normal",
@@ -664,18 +664,18 @@ export const fr = {
     modeInfiniteDescription:
       "Pas de limite d'étages. Conçu pour grimper dans le classement. Aucune ressource de biome n'est accordée.",
     continue: "Lancer l'expédition",
-    readyHint: "Préparation complète. Tu peux lancer l'expédition.",
-    missingHint: "Finalise les choix obligatoires pour continuer.",
+    readyHint: "Préparation complète. Vous pouvez lancer l'expédition.",
+    missingHint: "Finalisez les choix obligatoires pour continuer.",
     characterLocked: "Personnage verrouillé",
     unlockAtRuns: "Disponible après {{count}} parties",
     difficultyLocked: "Niveau verrouillé",
-    difficultyLockedHint: "Complète le niveau précédent pour débloquer",
+    difficultyLockedHint: "Terminez le niveau précédent pour débloquer",
   },
   runDifficulty: {
     select: {
       kicker: "Difficulté",
-      title: "Choisis un niveau",
-      subtitle: "Termine un niveau pour débloquer le suivant.",
+      title: "Choisissez un niveau",
+      subtitle: "Terminez un niveau pour débloquer le suivant.",
       pickAction: "Choisir cette difficulté",
     },
     levelLabel: "Niveau {{level}}",
@@ -724,7 +724,7 @@ export const fr = {
   },
   map: {
     floorLabel: "Étage {{floor}}",
-    choosePath: "Choisis ton chemin",
+    choosePath: "Choisissez votre chemin",
     roomOf: "Salle {{current}} sur {{total}}",
     bossSuffix: "BOSS",
     devBossSelector: {
@@ -743,13 +743,13 @@ export const fr = {
     relicBossSelector: {
       kicker: "Choix de Boss",
       subtitle:
-        "Dépense la charge de la relique pour choisir quel boss de ce biome tu affrontes.",
+        "Dépensez la charge de la relique pour choisir quel boss de ce biome vous affrontez.",
       biomeLabel: "Biome",
       bossLabel: "Boss",
       plannedBoss: "Boss prévu dans la salle : {{boss}} du biome {{biome}}",
       readyKicker: "Relique prête",
       readySubtitle:
-        "Le Sceau du Chasseur n'a pas encore été utilisé. Tu peux le dépenser ici pour choisir le boss du biome.",
+        "Le Sceau du Chasseur n'a pas encore été utilisé. Vous pouvez le dépenser ici pour choisir le boss du biome.",
       useAction: "Utiliser le Sceau du Chasseur",
       cancelAction: "Le garder pour plus tard",
     },
@@ -794,7 +794,7 @@ export const fr = {
     state: {
       visited: "Visitée",
       open: "À portée",
-      later: "Plus loin sur ta route",
+      later: "Plus loin sur votre route",
       closed: "Hors d’atteinte",
     },
     bossRoom: "Antre du Boss",
@@ -806,11 +806,11 @@ export const fr = {
     },
     firstMapTutorial: {
       kicker: "Tutoriel carte",
-      title: "Choisis ton chemin",
+      title: "Choisissez votre chemin",
       description:
-        "Explore un événement, rends visite au marchand ou affronte une élite pour tenter de gagner une relique.",
-      tip: "Tu commenceras le prochain combat avec au moins {{ink}} points d’Encre. À toi de choisir entre un pouvoir et une carte encrée.",
-      forcedChoice: "Choisis librement la prochaine salle.",
+        "Explorez un événement, rendez visite au marchand ou affrontez une élite pour tenter de gagner une relique.",
+      tip: "Vous commencerez le prochain combat avec au moins {{ink}} points d’Encre. À vous de choisir entre un pouvoir et une carte encrée.",
+      forcedChoice: "Choisissez librement la prochaine salle.",
       gotIt: "Compris",
     },
   },
@@ -818,17 +818,17 @@ export const fr = {
     encyclopedie_du_savoir: {
       title: "Encyclopédie du Savoir",
       description:
-        "Un traite exhaustif consignant les techniques de mémorisation rapide. +1 carte piochée par tour.",
+        "Un traité exhaustif consignant les techniques de mémorisation rapide. +1 carte piochée par tour.",
     },
     traite_de_lenergie: {
-      title: "Traite de l'Énergie",
+      title: "Traité de l'Énergie",
       description:
-        "Un manuel sur la canalisation vitale. Commence chaque combat avec 2 Ink.",
+        "Un manuel sur la canalisation vitale. Commencez chaque combat avec 2 Encre.",
     },
     le_grand_livre_des_sorts: {
       title: "Le Grand Livre des Sorts",
       description:
-        "Le grimoire interdit de la tradition russe. Ses marges cachent des chemins vers les récompenses les plus rares. +2 qualité du butin.",
+        "Le grimoire interdit de la tradition russe. Ses marges cachent des chemins vers les récompenses les plus rares. +1 qualité du butin.",
     },
     saga_de_ragnar: {
       title: "Saga de Ragnar",
@@ -1162,16 +1162,17 @@ export const fr = {
       damagePerExhaustedCard:
         "Inflige {{value}} dégâts par carte dans votre pile d'épuisement",
       playerDrawBonus:
-        "+{{value}} par carte piochée via tes cartes ou pouvoirs ce tour, jusqu’à {{limit}} cartes",
+        "+{{value}} par carte piochée via vos cartes ou pouvoirs ce tour, jusqu’à {{limit}} cartes",
       archiveBonus:
-        "+{{value}} si tu as archivé une carte ou récupéré une carte des archives ou de la défausse ce tour",
+        "+{{value}} si vous avez archivé une carte ou récupéré une carte des archives ou de la défausse ce tour",
       damagePerDrawnThisTurn:
         "Inflige {{value}} dégâts par carte piochée ce tour",
       damagePerDotStacks:
         "Inflige {{value}} dégâts par cumul de Poison et Saignement sur la cible",
       damageBonusIfUpgradedInHand:
-        "Si cette carte est améliorée en main : +{{value}} dégâts",
+        "Si vous avez une carte améliorée en main : +{{value}} dégâts",
       block: "Gagne {{value}} armure",
+      blockAll: "Vous et vos alliés gagnez {{value}} armure",
       blockPerCurrentInk:
         "Gagne {{value}} armure par encre actuelle, puis retire toute votre encre",
       blockPerDebuff: "Gagne {{value}} armure par {{buff}} sur les ennemis",
@@ -1206,8 +1207,8 @@ export const fr = {
       archiveAndDraw:
         "Archive et améliore une autre carte jusqu'au prochain tour, puis pioche {{value}}",
       revealAndReverseTop:
-        "Révèle et inverse les {{value}} prochaines cartes de ta pioche",
-      emptyDrawPileBlock: "Si ta pioche est vide, gagne {{value}} Armure",
+        "Révèle et inverse les {{value}} prochaines cartes de votre pioche",
+      emptyDrawPileBlock: "Si votre pioche est vide, gagne {{value}} Armure",
       propagateDot:
         "Porte le Poison et le Saignement des autres ennemis à au moins {{value}} fois ceux de la cible, sans additionner les charges existantes",
       exactEnergyReward:
@@ -1342,10 +1343,10 @@ export const fr = {
     ally: "Allié",
     firstRewardTutorial: {
       kicker: "Tutoriel récompense",
-      title: "Renforcer ton deck",
+      title: "Renforcer votre deck",
       description:
-        "Après un combat, choisis une récompense qui sert ton plan: carte, relique ou allié selon les options.",
-      tip: "Au début, privilégie les cartes simples et efficaces plutôt que les effets trop situationnels.",
+        "Après un combat, choisissez une récompense qui sert votre plan : carte, relique ou allié selon les options.",
+      tip: "Au début, privilégiez les cartes simples et efficaces plutôt que les effets trop situationnels.",
       gotIt: "Compris",
     },
     target: {
@@ -1368,7 +1369,7 @@ export const fr = {
       damagePerExhaustedCard: "dégâts {{value}} par carte épuisée",
       damagePerDrawnThisTurn: "dégâts {{value}} par carte piochée ce tour",
       damageBonusIfUpgradedInHand:
-        "si cette carte est améliorée en main : +{{value}} dégâts",
+        "si vous avez une carte améliorée en main : +{{value}} dégâts",
       heal: "soin {{value}}",
       block: "armure {{value}}",
       blockPerCurrentInk: "armure {{value}} par encre actuelle, retire tout",
@@ -1422,9 +1423,9 @@ export const fr = {
     ending: {
       kicker: "Le dernier feuillet",
       title: "Une histoire sauvée de l’effacement",
-      text: "Dans le silence du dernier tome, tu trouves une page intacte. Elle ne porte ni ton nom, ni celui d’un roi : seulement les voix de ceux que tu as rencontrés. Tu la replaces dans sa reliure. Pour la première fois depuis ton départ, l’encre cesse de fuir. Un rayon de la Bibliothèque se rallume.",
+      text: "Dans le silence du dernier tome, vous trouvez une page intacte. Elle ne porte ni votre nom, ni celui d’un roi : seulement les voix de ceux que vous avez rencontrés. Vous la replacez dans sa reliure. Pour la première fois depuis votre départ, l’encre cesse de fuir. Un rayon de la Bibliothèque se rallume.",
       consequence:
-        "Ce voyage est terminé. Ses pages et ses souvenirs rentrent avec toi ; les histoires débloquées et le prochain niveau de difficulté ouvrent une nouvelle expédition, avec un autre deck ou un autre personnage.",
+        "Ce voyage est terminé. Ses pages et ses souvenirs rentrent avec vous ; les histoires débloquées et le prochain niveau de difficulté ouvrent une nouvelle expédition, avec un autre deck ou un autre personnage.",
     },
     saveErrors: {
       offline:
@@ -1442,7 +1443,7 @@ export const fr = {
     notFound: "Expédition introuvable",
     freeUpgradeTitle: "Amélioration gratuite (Manuel de révision)",
     freeUpgradeSubtitle:
-      "Choisis une carte non améliorée. Survole pour voir l'amélioration.",
+      "Choisissez une carte non améliorée. Survolez-la pour voir l'amélioration.",
     victoryTitle: "Victoire !",
     victorySubtitle:
       "Vous avez conquis les {{floor}} étages de la Bibliothèque Interdite !",
@@ -1452,26 +1453,41 @@ export const fr = {
       kicker: "L'expédition s'achève",
       normal: {
         title: "La page se referme",
-        text: "Tes forces t'abandonnent et le passage se dissout autour de toi. Ce fragment d'histoire reste incomplet, mais ce que tu en as arraché ne sera pas totalement perdu.",
+        text: "Vos forces vous abandonnent et le passage se dissout autour de vous. Ce fragment d'histoire reste incomplet, mais ce que vous en avez arraché ne sera pas totalement perdu.",
       },
       elite: {
         title: "L'élite gardait encore ce chapitre",
-        text: "Tu as atteint un gardien plus dangereux que les créatures ordinaires, mais il a brisé ton expédition. Les élites exigent un deck préparé, de la défense et le bon moment pour dépenser ton encre.",
+        text: "Vous avez atteint un gardien plus dangereux que les créatures ordinaires, mais il a brisé votre expédition. Les élites exigent un deck préparé, de la défense et le bon moment pour dépenser votre Encre.",
       },
       boss: {
         title: "Le gardien refuse de céder l'histoire",
-        text: "Le coeur du récit était devant toi. Son gardien a refermé le chapitre avant que tu puisses le libérer. Tu connais maintenant une partie de ses mécanismes ; la prochaine expédition pourra être construite pour les contrer.",
+        text: "Le cœur du récit était devant vous. Son gardien a refermé le chapitre avant que vous puissiez le libérer. Vous connaissez maintenant une partie de ses mécanismes ; la prochaine expédition pourra être construite pour les contrer.",
       },
       returnPromise:
-        "Le Panlibrarium se souviendra de cette tentative. Retourne à la Bibliothèque, apprends, puis ouvre de nouveau le livre.",
+        "Le Panlibrarium se souviendra de cette tentative. Retournez à la Bibliothèque, apprenez, puis ouvrez de nouveau le livre.",
     },
+    defeatCause: {
+      enemies: "Combat perdu au tour {{turn}} face à : {{enemies}}.",
+      turn: "Combat perdu au tour {{turn}}.",
+      entryHp: "Vous aviez {{hp}}/{{max}} PV au début du combat.",
+      lowEntryHp:
+        "Avec {{percent}} % de vos PV au départ, ce combat était déjà risqué. Une halte de repos ou une route sans élite peut changer la suite.",
+      unusedItems_one:
+        "Il vous restait {{count}} objet à utiliser : les objets non utilisés sont perdus.",
+      unusedItems_other:
+        "Il vous restait {{count}} objets à utiliser : les objets non utilisés sont perdus.",
+    },
+    affordableStory:
+      "À la Bibliothèque, vous avez de quoi débloquer « {{story}} ».",
+    affordableStories_one:
+      "À la Bibliothèque, vous avez de quoi débloquer « {{story}} » ou {{count}} autre histoire.",
+    affordableStories_other:
+      "À la Bibliothèque, vous avez de quoi débloquer « {{story}} » ou l’une des {{count}} autres histoires à votre portée.",
     abandonedTitle: "Expédition abandonnée",
     abandonedSubtitle: "Vous avez quitté cette aventure.",
     goldEarned: "Or gagné : {{gold}}",
     goldSimple: "Or : {{gold}}",
-    deckSize: "Taille du deck : {{count}} cartes",
-    relicCount: "Reliques : {{count}}",
-    reachedRoom: "Atteint : Salle {{room}}/{{total}}",
+    floorRoom: "Étage {{floor}}, salle",
     unlockCount_one: "{{count}} déblocage",
     unlockCount_other: "{{count}} déblocages",
     resourcesGained: "Ressources gagnées pendant cette expédition",
@@ -1482,7 +1498,7 @@ export const fr = {
     cardsUnlocked: "Cartes débloquées pendant cette expédition",
     relicsUnlocked: "Reliques débloquées pendant cette expédition",
     newBestiaryEntryTitle: "Nouvelle entrée du Bestiaire",
-    newBestiaryEntrySingle: "{{name}} ajoute au Bestiaire",
+    newBestiaryEntrySingle: "{{name}} ajouté au Bestiaire",
     newBestiaryEntryMultiple:
       "{{count}} nouvelles entrées ajoutées au Bestiaire",
     none: "Aucune",
@@ -1491,21 +1507,21 @@ export const fr = {
   layout: {
     audio: { music: "Musique", effects: "Effets sonores" },
     largeText: "Texte agrandi (cartes et indicateurs)",
-    iosInstallTitle: "Installe l'app pour jouer sans les barres du navigateur",
+    iosInstallTitle: "Installez l'app pour jouer sans les barres du navigateur",
     iosInstallHint: "Partager → Sur l'écran d'accueil",
     iosInstallDismiss: "Plus tard",
     iosFullscreen: {
       title: "Plein écran sur iPhone",
       reason:
         "L’iPhone ne permet pas à un site de passer en plein écran. Le jeu le peut depuis l’écran d’accueil :",
-      share: "Touche Partager (parfois dans le menu « … »).",
-      add: "Choisis « Sur l’écran d’accueil ».",
-      open: "Lance Panlibrarium depuis sa nouvelle icône.",
+      share: "Touchez Partager (parfois dans le menu « … »).",
+      add: "Choisissez « Sur l’écran d’accueil ».",
+      open: "Lancez Panlibrarium depuis sa nouvelle icône.",
       signIn:
-        "Il faudra peut-être te reconnecter la première fois. Ta progression reste sur ton compte.",
+        "Il faudra peut-être vous reconnecter la première fois. Votre progression reste sur votre compte.",
     },
-    rotate: "TOURNE",
-    rotateDevice: "Tourne ton appareil",
+    rotate: "TOURNEZ",
+    rotateDevice: "Tournez votre appareil",
     rotateHint: "Panlibrarium nécessite le mode paysage",
     floor: "Étage {{floor}}",
     room: "Salle",
@@ -1531,8 +1547,8 @@ export const fr = {
   },
   biomeSelect: {
     floorCleared: "Étage {{floor}} terminé",
-    title: "Choisis ton destin",
-    subtitle: "Sélectionne le royaume à explorer ensuite",
+    title: "Choisissez votre destin",
+    subtitle: "Sélectionnez le royaume à explorer ensuite",
     enemies: "Ennemis",
     enterRealm: "Entrer dans ce royaume",
     floorProgress: "Étage {{floor}} sur {{total}}",
@@ -1663,7 +1679,7 @@ export const fr = {
       },
       ENCRE_NOIRE: {
         label: "Encre Noire",
-        desc: "Consomme 4 Encre et inflige à tous les ennemis deux fois ton Encre avant la dépense",
+        desc: "Consomme 4 Encre et inflige à tous les ennemis deux fois votre Encre avant la dépense",
       },
       SEAL: {
         label: "Sceau",
@@ -1837,7 +1853,7 @@ export const fr = {
     ally: "Allié",
     firstCombatTutorial: {
       kicker: "Premier combat",
-      actionRequired: "À toi de jouer",
+      actionRequired: "À vous de jouer",
       stepCounter: "Étape {{current}} / {{total}}",
       previous: "Étape précédente",
       next: "Compris",
@@ -1847,44 +1863,45 @@ export const fr = {
       findCard: "Montrer la carte",
       steps: {
         cards: {
-          title: "Ton but : battre les ennemis",
+          title: "Votre but : battre les ennemis",
           description:
-            "Tes PV sont près de ton héros. Tes cartes sont en bas : touche « Lire » pour voir leurs effets sans les jouer. Fais glisser la main pour voir les autres cartes.",
+            "Vos PV sont près de votre héros. Vos cartes sont en bas : touchez « Lire » pour voir leurs effets sans les jouer. Faites glisser la main pour voir les autres cartes.",
         },
         energy: {
           title: "Comment jouer une carte",
           description:
-            "Le chiffre rond est son coût en énergie. Touche la carte, puis l’ennemi à viser. Pour une carte sans cible, touche-la une seconde fois pour la jouer. Les actions se débloquent au fil de ce guide.",
+            "Le chiffre rond est son coût en énergie. Touchez la carte, puis l’ennemi à viser. Pour une carte sans cible, touchez-la une seconde fois pour la jouer. Les actions se débloquent au fil de ce guide.",
         },
         incomingDamage: {
-          title: "Prépare la prochaine attaque",
+          title: "Préparez la prochaine attaque",
           description:
-            "« DEG 5 » sous un ennemi annonce 5 dégâts à son tour. Ton Armure les absorbe avant tes PV : avec 3 Armure, tu perds 2 PV. Une carte Défense donne de l’Armure.",
+            "« DEG 5 » sous un ennemi annonce 5 dégâts à son tour. Votre Armure les absorbe avant vos PV : avec 3 Armure, vous perdez 2 PV. Une carte Défense donne de l’Armure.",
         },
         ink: {
           title: "L’Encre : une deuxième ressource",
           description:
-            "L’énergie paie les cartes. L’Encre sert aux pouvoirs de ton héros et au bouton « Encre » de certaines cartes. Ces deux usages dépensent la même réserve bleue.",
+            "L’énergie paie les cartes. L’Encre sert aux pouvoirs de votre héros et au bouton « Encre » de certaines cartes. Ces deux usages dépensent la même réserve bleue.",
         },
         inkPowers: {
-          title: "Essaie ton pouvoir",
+          title: "Essayez votre pouvoir",
           description:
-            "Pour cet essai, le guide te fournit de l’Encre. Ouvre les pouvoirs, lis « {{power}} », puis touche son bouton.",
-          action: "Utilise « {{power}} ». Le guide continuera automatiquement.",
+            "Pour cet essai, le guide vous fournit de l’Encre. Ouvrez les pouvoirs, lisez « {{power}} », puis touchez son bouton.",
+          action:
+            "Utilisez « {{power}} ». Le guide continuera automatiquement.",
         },
         inkedCard: {
-          title: "Essaie une carte avec Encre",
+          title: "Essayez une carte avec Encre",
           description:
             "« {{card}} » est entourée en bleu. Son bouton « Encre » joue sa variante, avec un coût en énergie et en encre.",
           action:
-            "Touche « Encre » sur cette carte, puis la cible demandée ou une seconde fois « Encre » si elle n’a pas de cible.",
+            "Touchez « Encre » sur cette carte, puis la cible demandée ou une seconde fois « Encre » si elle n’a pas de cible.",
         },
         endTurn: {
-          title: "Puis laisse jouer les ennemis",
+          title: "Puis laissez jouer les ennemis",
           description:
-            "« Fin du tour » fait agir les ennemis. Au tour suivant, ton énergie revient et tu pioches de nouvelles cartes. Après ce guide, tu pourras jouer plusieurs cartes avant de finir ton tour.",
+            "« Fin du tour » fait agir les ennemis. Au tour suivant, votre énergie revient et vous piochez de nouvelles cartes. Après ce guide, vous pourrez jouer plusieurs cartes avant de finir votre tour.",
           action:
-            "Touche « Fin du tour » pour terminer cet essai et jouer librement.",
+            "Touchez « Fin du tour » pour terminer cet essai et jouer librement.",
         },
       },
     },
@@ -2284,7 +2301,7 @@ export const fr = {
     title: "L'Antichambre",
     flavorText:
       "Les torches vacillent sans raison. La salle suivante pèse déjà sur l'air — dense, patiente, immobile.",
-    subtitle: "Une seule voie. Choisis-la avec soin.",
+    subtitle: "Une seule voie. Choisissez-la avec soin.",
     hp: "PV : {{current}}/{{max}}",
     healTitle: "Vasque de restauration",
     healDesc:
@@ -2292,7 +2309,7 @@ export const fr = {
     upgradeTitle: "Table du copiste",
     upgradeDesc:
       "Un établi chargé d'outils d'enlumineur. Parfaire une carte avant l'épreuve finale.",
-    upgradeHint: "Survole une carte pour voir l'amélioration",
+    upgradeHint: "Survolez une carte pour voir l'amélioration",
     upgradeNone: "Aucune carte à améliorer",
     healFull: "PV déjà au maximum : passer sans gain",
     upgradeAction: "Parfaire",
@@ -2325,8 +2342,8 @@ export const fr = {
       "Choisissez entre vous soigner gratuitement ou purifier une carte contre un lourd sacrifice de PV.",
     healPurgeAction: "Purifier une carte",
     upgradeTitle: "Enclume enchantée",
-    upgradeHint: "Survole une carte pour voir l'amélioration",
-    upgradeHintTouch: "Appuie sur une carte pour voir l'amélioration",
+    upgradeHint: "Survolez une carte pour voir l'amélioration",
+    upgradeHintTouch: "Touchez une carte pour voir l'amélioration",
     upgradeAction: "Améliorer",
     eventLabel: "Événement",
     relicLabel: "Relique révélée",
@@ -2364,10 +2381,10 @@ export const fr = {
     kicker: "Avant-partie",
     title: "Marchand des origines",
     subtitle:
-      "Échange tes ressources de la Bibliothèque contre des bonus pour l'expédition.",
+      "Échangez vos ressources de la Bibliothèque contre des bonus pour l'expédition.",
     noResources: "Aucune ressource disponible",
     cost: "Coût",
-    bought: "Achète",
+    bought: "Acheté",
     trade: "Échanger",
     insufficient: "Ressources insuffisantes",
     bonusGoldName: "Bourse d'éclaireur",
@@ -2978,13 +2995,13 @@ export const fr = {
       description: "La page est vierge. Que faites-vous de ce vide ?",
       choices: [
         {
-          label: "Écrire ta force",
+          label: "Écrire votre force",
           description: "Gagnez 8 PV max.",
           outcomeText:
-            "Vous saisissez une plume qui n'était pas la un instant plus tôt. Les mots sortent d'eux-mêmes. La page les absorbe. Quand vous relevez les yeux, vous vous sentez plus solide — comme si vous veniez de vous réécrire un peu mieux.",
+            "Vous saisissez une plume qui n'était pas là un instant plus tôt. Les mots sortent d'eux-mêmes. La page les absorbe. Quand vous relevez les yeux, vous vous sentez plus solide — comme si vous veniez de vous réécrire un peu mieux.",
         },
         {
-          label: "Effacer ta faiblesse",
+          label: "Effacer votre faiblesse",
           description: "Perdez 10 PV. Retirez 1 carte de votre deck.",
           outcomeText:
             "La page se déchire avec un son presque humain. Les morceaux se consument dans l'air. Quelque chose dans votre deck s'allège — une voix qui parlait trop fort, réduite au silence.",
@@ -3345,7 +3362,7 @@ export const fr = {
     quetzalcoatl_blessing: {
       title: "La Bénédiction de Quetzalcoatl",
       flavorText:
-        "Un serpent couvert de plumes vertes et d'or serpente entre les étagères, trop grand pour cette salle, et pourtant là. Il s'arrête devant vous, sa tête à hauteur de votre poitrine. Sur sa langue fourchue, des glyphes naissent et disparaissent. « Scribe, dit-il. Tu meritertes une marque. »",
+        "Un serpent couvert de plumes vertes et d'or serpente entre les étagères, trop grand pour cette salle, et pourtant là. Il s'arrête devant vous, sa tête à hauteur de votre poitrine. Sur sa langue fourchue, des glyphes naissent et disparaissent. « Scribe, dit-il. Tu mérites une marque. »",
       description:
         "Le Serpent Plumeux offre un glyphe de puissance. Le sang amplifie toujours le don.",
       choices: [
@@ -3881,7 +3898,7 @@ export const fr = {
     nyame_trial: {
       title: "L'Épreuve de Nyame",
       flavorText:
-        "Le plafond de la salle est une fenêtre sur quelque chose qui ressemble à un ciel — et dans ce ciel, un oeil immense vous regarde. Nyame, le dieu du ciel, a lu tous les livres de la Bibliothèque depuis son plafond depuis le premier jour. Il vous a vus arriver. « Une épreuve, dit la voix d'en haut. Pour mesurer si tu meritertes de continuer. »",
+        "Le plafond de la salle est une fenêtre sur quelque chose qui ressemble à un ciel — et dans ce ciel, un oeil immense vous regarde. Nyame, le dieu du ciel, a lu tous les livres de la Bibliothèque depuis son plafond depuis le premier jour. Il vous a vu arriver. « Une épreuve, dit la voix d'en haut. Pour mesurer si tu mérites de continuer. »",
       description:
         "Nyame juge depuis son ciel. Son épreuve est difficile mais juste.",
       choices: [

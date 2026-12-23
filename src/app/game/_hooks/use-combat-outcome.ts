@@ -75,7 +75,10 @@ export function useCombatOutcome({
   onCombatLost,
   onScriptedFirstRunDefeat,
 }: UseCombatOutcomeParams) {
-  const feedbackSettled = useCombatFeedbackSettled(state.combat, `${state.runId}:${state.floor}:${state.currentRoom}`);
+  const feedbackSettled = useCombatFeedbackSettled(
+    state.combat,
+    `${state.runId}:${state.floor}:${state.currentRoom}`
+  );
   useEffect(() => {
     const combat = state.combat;
     if (!combat || !feedbackSettled) return;
@@ -149,7 +152,8 @@ export function useCombatOutcome({
         state.characterId ?? "scribe",
         state.deck,
         combat.player.currentHp,
-        combat.player.maxHp
+        combat.player.maxHp,
+        state.canopicProgress ?? 0
       );
       setRewards(combatRewards);
       setIsBossRewards(isBoss);

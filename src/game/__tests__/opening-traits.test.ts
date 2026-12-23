@@ -164,6 +164,7 @@ describe("character openings", () => {
     state.player.inkCurrent = 1;
     expect(playCard(state, "a", null, true, cards, rng())).toBe(state);
     const plain = playCard(state, "a", null, false, cards, rng());
+    plain.player.inkCurrent = 5;
     const power = applyInkPower(plain, "SEAL", null, cards, rng());
     expect(power.usedInkPowersThisTurn).toContain("SEAL");
     expect(power.openingTrait).toBe("SCRIBE_INK");

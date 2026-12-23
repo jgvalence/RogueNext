@@ -104,3 +104,84 @@ export function summarizeAnalyticsCohorts(rows: AnalyticsCohortRow[]) {
           : null,
     }));
 }
+
+type Counts = Record<string, number>;
+
+function addCounts(target: Counts, source: Counts) {
+  for (const [key, count] of Object.entries(source))
+    target[key] = (target[key] ?? 0) + count;
+}
+
+const byCount = (counts: Counts) =>
+  Object.entries(counts).sort((a, b) => b[1] - a[1]);
+
+// Usage totals over every run, keeping the readable part of damaged summaries.
+export function summarizeTelemetry(rows: { analytics: unknown }[]) {
+  const telemetryTotals = {
+    inkGenerated: 0,
+    inkSpent: 0,
+    inkedCardsPlayed: 0,
+  };
+  const inkPowerUses: Counts = {};
+  const cardPlays: Counts = {};
+  const cardModePlays: Counts = {};
+  const upgradeBranchChoices: Counts = {};
+  const cardsAdded: Counts = {};
+  const cardsRemoved: Counts = {};
+  const offers = {
+    cards: new Map<string, { offered: number; chosen: number }>(),
+    relics: new Map<string, { offered: number; chosen: number }>(),
+  };
+  let incompleteRuns = 0;
+
+  for (const row of rows) {
+    const { analytics, complete } = parseRunAnalyticsLenient(row.analytics);
+    if (!complete) incompleteRuns++;
+    telemetryTotals.inkGenerated += analytics.inkGenerated;
+    telemetryTotals.inkSpent += analytics.inkSpent;
+    telemetryTotals.inkedCardsPlayed += analytics.inkedCardsPlayed;
+    addCounts(inkPowerUses, analytics.inkPowerUses);
+    addCounts(cardPlays, analytics.cardPlays);
+    addCounts(cardModePlays, analytics.cardModePlays);
+    addCounts(upgradeBranchChoices, analytics.upgradeBranchChoices);
+    addCounts(cardsAdded, analytics.cardsAdded);
+    addCounts(cardsRemoved, analytics.cardsRemovedById);
+    for (const offer of analytics.rewardOffers ?? []) {
+      // The run stopped on this reward: nobody chose or refused anything.
+      if (!offer.skipped && offer.chosen.length === 0) continue;
+      for (const kind of ["cards", "relics"] as const) {
+        for (const id of new Set(offer[kind])) {
+          const entry = offers[kind].get(id) ?? { offered: 0, chosen: 0 };
+          entry.offered++;
+          if (offer.chosen.includes(id)) entry.chosen++;
+          offers[kind].set(id, entry);
+        }
+      }
+    }
+  }
+
+  const offerRows = (kind: keyof typeof offers) =>
+    [...offers[kind]]
+      .map(([id, entry]) => ({ id, ...entry }))
+      .sort((a, b) => b.offered - a.offered || a.id.localeCompare(b.id));
+
+  return {
+    incompleteRuns,
+    telemetryTotals,
+    inkPowerUses: byCount(inkPowerUses),
+    topCardPlays: byCount(cardPlays).slice(0, 15),
+    cardModePlays: byCount(cardModePlays),
+    upgradeBranchChoices: byCount(upgradeBranchChoices),
+    cardAcquisitionStats: [
+      ...new Set([...Object.keys(cardsAdded), ...Object.keys(cardsRemoved)]),
+    ]
+      .map((cardId) => ({
+        cardId,
+        added: cardsAdded[cardId] ?? 0,
+        removed: cardsRemoved[cardId] ?? 0,
+        played: cardPlays[cardId] ?? 0,
+      }))
+      .sort((left, right) => right.added - left.added),
+    offerStats: { cards: offerRows("cards"), relics: offerRows("relics") },
+  };
+}

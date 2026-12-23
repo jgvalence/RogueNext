@@ -48,7 +48,7 @@ export const GAME_CONSTANTS = {
     // Scribe
     CALLIGRAPHIE: 3,
     ENCRE_NOIRE: 4,
-    SEAL: 2,
+    SEAL: 4,
     // Bibliothécaire
     VISION: 2,
     INDEX: 2,

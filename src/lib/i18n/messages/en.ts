@@ -996,7 +996,7 @@ export const en = {
     l_oiseau_de_feu: {
       title: "The Firebird",
       description:
-        "The tale of capturing the mythical bird. +20 starting gold each run.",
+        "The tale of capturing the mythical bird. +30 starting gold each run.",
     },
     domovoi: {
       title: "Domovoi",
@@ -1006,7 +1006,7 @@ export const en = {
     le_grand_livre_des_sorts: {
       title: "The Great Book of Spells",
       description:
-        "The forbidden grimoire of Russian tradition. Its margins hide paths to the rarest rewards. +2 loot quality.",
+        "The forbidden grimoire of Russian tradition. Its margins hide paths to the rarest rewards. +1 loot quality.",
     },
     epopee_de_soundiata: {
       title: "Epic of Sundiata",
@@ -1339,8 +1339,9 @@ export const en = {
       damagePerDotStacks:
         "Deal {{value}} damage per Poison and Bleed stack on the target",
       damageBonusIfUpgradedInHand:
-        "If this card is upgraded in hand: +{{value}} damage",
+        "If you hold an upgraded card: +{{value}} damage",
       block: "Gain {{value}} block",
+      blockAll: "You and your allies gain {{value}} block",
       blockPerCurrentInk:
         "Gain {{value}} block per current Ink, then drain all Ink",
       blockPerDebuff: "Gain {{value}} block per {{buff}} on enemies",
@@ -1532,7 +1533,7 @@ export const en = {
       damagePerExhaustedCard: "damage {{value}} per exhausted card",
       damagePerDrawnThisTurn: "damage {{value}} per card drawn this turn",
       damageBonusIfUpgradedInHand:
-        "if this card is upgraded in hand: +{{value}} damage",
+        "if you hold an upgraded card: +{{value}} damage",
       heal: "heal {{value}}",
       block: "block {{value}}",
       blockPerCurrentInk: "block {{value}} per current ink, drain all",
@@ -1624,13 +1625,27 @@ export const en = {
       returnPromise:
         "The Panlibrarium will remember this attempt. Return to the Library, learn, then open the book again.",
     },
+    defeatCause: {
+      enemies: "Fight lost on turn {{turn}} against: {{enemies}}.",
+      turn: "Fight lost on turn {{turn}}.",
+      entryHp: "You had {{hp}}/{{max}} HP when the fight started.",
+      lowEntryHp:
+        "Starting at {{percent}}% of your HP, this fight was already risky. A rest or a route without elites can change what comes next.",
+      unusedItems_one:
+        "You still had {{count}} item to use: unused items are lost.",
+      unusedItems_other:
+        "You still had {{count}} items to use: unused items are lost.",
+    },
+    affordableStory: "In the Library, you can afford “{{story}}”.",
+    affordableStories_one:
+      "In the Library, you can afford “{{story}}” or {{count}} other story.",
+    affordableStories_other:
+      "In the Library, you can afford “{{story}}” or one of {{count}} other stories within reach.",
     abandonedTitle: "Run abandoned",
     abandonedSubtitle: "You left this adventure.",
     goldEarned: "Gold earned: {{gold}}",
     goldSimple: "Gold: {{gold}}",
-    deckSize: "Deck size: {{count}} cards",
-    relicCount: "Relics: {{count}}",
-    reachedRoom: "Reached: Room {{room}}/{{total}}",
+    floorRoom: "Floor {{floor}}, room",
     unlockCount_one: "{{count}} unlock",
     unlockCount_other: "{{count}} unlocks",
     resourcesGained: "Resources gained during this expedition",
