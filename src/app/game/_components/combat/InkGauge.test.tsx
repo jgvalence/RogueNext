@@ -71,7 +71,7 @@ describe("character opening hints", () => {
     combat.player.inkCurrent = 2;
     rerender(view(combat));
     expect(screen.getByRole("status")).toHaveTextContent(
-      "Première carte encrée"
+      "Pouvoir du Scribe · Votre première carte encrée"
     );
     expect(screen.getByRole("status")).not.toHaveTextContent("Armure");
     combat.enemies = ["a", "b", "c"].map((instanceId) => ({

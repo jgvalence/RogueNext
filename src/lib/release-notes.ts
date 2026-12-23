@@ -41,6 +41,29 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    id: "2026-12-23.4",
+    date: "2026-12-23",
+    title: {
+      fr: "Le pouvoir de votre héros, enfin visible",
+      en: "Your hero’s power, now visible",
+    },
+    sections: [
+      {
+        kind: "interface",
+        items: [
+          {
+            fr: "Le Scribe et le Griot ont un pouvoir propre, utilisable une fois par combat. Il a maintenant un nom et une icône à côté des reliques, qui dit s’il est prêt ou déjà utilisé. Sur téléphone, il s’affiche en haut de l’Inventaire.",
+            en: "The Scribe and the Griot each have their own power, once per fight. It now has a name and an icon next to the relics, showing whether it is ready or already used. On phones, it is at the top of the Inventory.",
+          },
+          {
+            fr: "En combat, les messages de ces pouvoirs disent d’où vient l’effet.",
+            en: "In combat, the messages of these powers say where the effect comes from.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "2026-12-23.3",
     date: "2026-12-23",
     rulesVersion: "2026-12-23.3",

@@ -1797,8 +1797,28 @@ export const en = {
       "Counter · +{{counterDamage}} base damage. Reduce the boss’s Block to weaken the hit.",
     broken: "Counter neutralized. The attack is still scheduled.",
   },
+  heroTrait: {
+    status: {
+      READY: "Ready",
+      ACTIVE: "Active this turn",
+      USED: "Used this fight",
+    },
+    SCRIBE_INK: {
+      title: "Scribe’s power",
+      name: "First Ink",
+      description:
+        "Once per fight, your first inked card makes all enemies Weak this turn. It also grants 8 Block per living enemy beyond the second.",
+    },
+    GRIOT_REFRAIN: {
+      title: "Griot’s power",
+      name: "First Beat",
+      description:
+        "Once per fight, on the first beat of the Refrain, enemies hit softer this turn: −1 base damage per hit for each stack of Poison (2 at most) or Bleed, 3 in total.",
+    },
+  },
   inkGauge: {
-    firstInkedCard: "First inked card · All enemies become Weak this turn.",
+    firstInkedCard:
+      "Scribe’s power · Your first inked card will make all enemies Weak this turn.",
     groupBlock: "+{{block}} Block.",
     marginTabsBlock: "Margin Tabs · {{block}} Block at turn end.",
     marginTabsInactive: "Margin Tabs inactive.",
@@ -1808,7 +1828,7 @@ export const en = {
       "To reach {{min}}: play a card that draws or archives without granting Block.",
     marginTabsReady: "Minimum of {{min}} active.",
     firstBeat:
-      "First beat · Poison alone reduces hits by up to {{poison}}, Bleed raises the limit to {{max}}.",
+      "Griot’s power · On the first beat, enemies hit softer this turn: Poison alone up to −{{poison}} per hit, with Bleed up to −{{max}}.",
     beatActive:
       "This turn · −1 damage per stack of Poison (up to {{poison}}) or Bleed (max. {{max}} per hit).",
     refrain: "Refrain {{beat}}/{{total}}",

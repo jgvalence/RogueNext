@@ -11,6 +11,7 @@ import {
   hasFirstClearBonus,
 } from "@/game/engine/difficulty";
 import { RESOURCES_PER_BOSS, RESOURCES_PER_ELITE } from "@/game/engine/meta";
+import { getHeroTrait } from "@/game/engine/opening-traits";
 import { createRNG } from "@/game/engine/rng";
 import {
   addInitialCharacterCardUnlocks,
@@ -662,6 +663,15 @@ export function RunSetupScreen({
                       <p className="mt-1 text-xs italic text-amber-100/60">
                         {t(`characters.${charId}.description`, "")}
                       </p>
+                      {getHeroTrait(charId) && (
+                        <RogueTag
+                          bordered={false}
+                          className="!m-0 !mr-1.5 !mt-3 rounded bg-cyan-300/15 px-2 py-0.5 text-[0.62rem] font-semibold text-cyan-100"
+                        >
+                          {t(`heroTrait.${getHeroTrait(charId)}.title`)} ·{" "}
+                          {t(`heroTrait.${getHeroTrait(charId)}.name`)}
+                        </RogueTag>
+                      )}
                       {(() => {
                         const starterRelic = relicDefinitions.find(
                           (relic) => relic.id === charDef.starterRelicId

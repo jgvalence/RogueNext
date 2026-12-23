@@ -21,6 +21,7 @@ import {
   staggerOpeningAttacks,
 } from "./enemies";
 import { applyMetaBonusesToCombat } from "./meta";
+import { getHeroTrait } from "./opening-traits";
 import { applyRelicsOnTurnStart, applyRelicsOnTurnEnd } from "./relics";
 import {
   getDifficultyFloorRamp,
@@ -333,12 +334,7 @@ export function initCombat(
   const combat: CombatState = {
     floor: runState.floor,
     difficultyLevel,
-    openingTrait:
-      runState.characterId === "scribe"
-        ? "SCRIBE_INK"
-        : runState.characterId === "griot"
-          ? "GRIOT_REFRAIN"
-          : undefined,
+    openingTrait: getHeroTrait(runState.characterId),
     enemyDamageScale,
     feedback: { sequence: 0, events: [] },
     turnNumber: 1,

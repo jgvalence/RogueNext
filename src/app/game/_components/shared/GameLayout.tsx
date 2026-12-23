@@ -24,6 +24,7 @@ import { LogoutButton } from "@/components/auth/LogoutButton";
 import { relicDefinitions } from "@/game/data/relics";
 import { isRunConditionCardLootUnlockResourceKey } from "@/game/engine/run-conditions";
 import { DeckViewerModal } from "./DeckViewerModal";
+import { HeroTraitBadge } from "./HeroTrait";
 import { BagIcon, InventoryModal } from "./InventoryModal";
 import { RulesModal } from "./RulesModal";
 import {
@@ -213,7 +214,7 @@ export function GameLayout({
           </span>
         </div>
 
-        <div className="hidden flex-col items-center sm:flex [@media(max-height:540px)]:hidden">
+        <div className="hidden flex-col items-center sm:flex lg:hidden xl:flex [@media(max-height:540px)]:hidden">
           <span className="text-sm font-bold uppercase tracking-[0.2em] text-slate-500">
             Panlibrarium
           </span>
@@ -303,6 +304,13 @@ export function GameLayout({
             <BagIcon />
             <span className="hidden sm:inline">{t("combat.inventory")}</span>
           </RogueButton>
+          <div className="hidden lg:block">
+            <HeroTraitBadge
+              characterId={state.characterId}
+              combat={state.combat}
+              onOpen={() => setShowRelics(true)}
+            />
+          </div>
           {ownedRelics.length > 0 && (
             <div
               className="hidden items-center gap-1 lg:flex"
@@ -629,6 +637,8 @@ export function GameLayout({
           items={state.usableItems ?? []}
           itemCapacity={state.usableItemCapacity}
           relics={ownedRelics}
+          characterId={state.characterId}
+          combat={state.combat}
           deckSize={state.deck.length}
           onUseItems={
             state.combat

@@ -8,6 +8,26 @@ export const MAX_REFRAIN_REDUCTION = 3;
 export const MAX_POISON_REDUCTION = 2;
 export const SCRIBE_BLOCK_PER_EXTRA_ENEMY = 8;
 
+/** Heroes with a passive power, spent once per fight. The others have none. */
+const HERO_TRAITS = {
+  scribe: "SCRIBE_INK",
+  griot: "GRIOT_REFRAIN",
+} as const;
+export type HeroTraitId = (typeof HERO_TRAITS)[keyof typeof HERO_TRAITS];
+
+export function getHeroTrait(characterId: string): HeroTraitId | undefined {
+  return Object.hasOwn(HERO_TRAITS, characterId)
+    ? HERO_TRAITS[characterId as keyof typeof HERO_TRAITS]
+    : undefined;
+}
+
+export function getHeroTraitStatus(
+  combat: Pick<CombatState, "openingTrait">
+): "READY" | "ACTIVE" | "USED" {
+  if (!combat.openingTrait) return "USED";
+  return combat.openingTrait === "GRIOT_REFRAIN_ACTIVE" ? "ACTIVE" : "READY";
+}
+
 export function getScribeOpeningBlock(state: CombatState): number {
   if (
     state.openingTrait !== "SCRIBE_INK" ||

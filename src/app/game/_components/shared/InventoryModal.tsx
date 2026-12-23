@@ -3,7 +3,9 @@
 import { useTranslation } from "react-i18next";
 import { RogueButton, RogueModal, RogueTag } from "@/components/ui/rogue";
 import type { RelicDefinitionData } from "@/game/data/relics";
+import { getHeroTrait } from "@/game/engine/opening-traits";
 import { usableItemDefinitions } from "@/game/engine/items";
+import type { CombatState } from "@/game/schemas/combat-state";
 import type { UsableItemInstance } from "@/game/schemas/items";
 import { cn } from "@/lib/utils/cn";
 import {
@@ -12,6 +14,7 @@ import {
   localizeUsableItemDescription,
   localizeUsableItemName,
 } from "@/lib/i18n/entity-text";
+import { HeroTraitDetails } from "./HeroTrait";
 
 const ARCHETYPE_TAG_STYLES: Record<string, string> = {
   BLEED: "border-rose-500/50 bg-rose-500/15 text-rose-200",
@@ -29,6 +32,8 @@ interface InventoryModalProps {
   itemCapacity: number;
   relics: RelicDefinitionData[];
   deckSize: number;
+  characterId: string;
+  combat?: CombatState | null;
   /** Only in combat: opens the panel where the items can be used. */
   onUseItems?: () => void;
   onOpenDeck: () => void;
@@ -41,11 +46,14 @@ export function InventoryModal({
   itemCapacity,
   relics,
   deckSize,
+  characterId,
+  combat,
   onUseItems,
   onOpenDeck,
   onClose,
 }: InventoryModalProps) {
   const { t } = useTranslation();
+  const trait = getHeroTrait(characterId);
   const headingClass = "text-sm font-semibold text-amber-200";
 
   return (
@@ -60,6 +68,14 @@ export function InventoryModal({
       className="[&_.ant-modal-content]:!rounded-xl [&_.ant-modal-content]:!border [&_.ant-modal-content]:!border-slate-700 [&_.ant-modal-content]:!bg-slate-900 [&_.ant-modal-header]:!bg-transparent"
     >
       <div className="max-h-[70dvh] space-y-4 overflow-y-auto pr-1">
+        {trait && (
+          <section className="space-y-2">
+            <h4 className={headingClass}>{t(`heroTrait.${trait}.title`)}</h4>
+            <div className="rounded border border-cyan-700/60 bg-slate-950/60 p-3">
+              <HeroTraitDetails characterId={characterId} combat={combat} />
+            </div>
+          </section>
+        )}
         <section className="space-y-2">
           <h4 className={headingClass}>
             {t("layout.items")} ({items.length}/{itemCapacity})

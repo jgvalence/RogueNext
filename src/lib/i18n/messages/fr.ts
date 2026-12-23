@@ -1649,9 +1649,28 @@ export const fr = {
       "Riposte · +{{counterDamage}} dégâts de base. Réduisez l’Armure du boss pour affaiblir son coup.",
     broken: "Riposte neutralisée. Le coup reste prévu.",
   },
+  heroTrait: {
+    status: {
+      READY: "Prêt",
+      ACTIVE: "Actif ce tour",
+      USED: "Utilisé ce combat",
+    },
+    SCRIBE_INK: {
+      title: "Pouvoir du Scribe",
+      name: "Première encre",
+      description:
+        "Une fois par combat, votre première carte encrée rend tous les ennemis Faibles ce tour. Elle donne aussi 8 Armure par ennemi vivant au-delà du deuxième.",
+    },
+    GRIOT_REFRAIN: {
+      title: "Pouvoir du Griot",
+      name: "Premier temps",
+      description:
+        "Une fois par combat, au premier temps du Refrain, les ennemis frappent moins fort ce tour : −1 dégât de base par coup pour chaque charge de Poison (2 au maximum) ou de Saignement, 3 en tout.",
+    },
+  },
   inkGauge: {
     firstInkedCard:
-      "Première carte encrée · Tous les ennemis deviennent Faibles ce tour.",
+      "Pouvoir du Scribe · Votre première carte encrée rendra tous les ennemis Faibles ce tour.",
     groupBlock: "+{{block}} Armure.",
     marginTabsBlock: "Onglets de Marge · {{block}} Armure en fin de tour.",
     marginTabsInactive: "Onglets de Marge inactifs.",
@@ -1661,7 +1680,7 @@ export const fr = {
       "Pour passer à {{min}} : jouez une carte qui pioche ou archive sans donner d’Armure.",
     marginTabsReady: "Minimum de {{min}} activé.",
     firstBeat:
-      "1er temps · Poison seul jusqu’à −{{poison}} dégâts par coup, avec Saignement jusqu’à −{{max}}.",
+      "Pouvoir du Griot · Au 1er temps, les ennemis frappent moins fort ce tour : Poison seul jusqu’à −{{poison}} par coup, avec Saignement jusqu’à −{{max}}.",
     beatActive:
       "Ce tour · −1 dégât par charge de Poison ({{poison}} max.) ou de Saignement (max. {{max}} par coup).",
     refrain: "Refrain {{beat}}/{{total}}",
