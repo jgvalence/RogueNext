@@ -1,3 +1,4 @@
+export { ModalAutoFocus } from "./ModalAutoFocus";
 export { RogueAlert } from "./RogueAlert";
 export { RogueButton } from "./RogueButton";
 export { RogueCard, RogueCardMeta } from "./RogueCard";

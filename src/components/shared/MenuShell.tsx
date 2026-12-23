@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslation } from "react-i18next";
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 
 export function isMenuRoute(path: string) {
@@ -21,6 +21,15 @@ export function isMenuRoute(path: string) {
 export function MenuShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { t } = useTranslation();
+  const navigation = useRef<HTMLElement>(null);
+  // On a phone the links scroll sideways: bring the current one into view.
+  useEffect(() => {
+    const nav = navigation.current;
+    const current = nav?.querySelector<HTMLElement>("[aria-current]");
+    if (!nav || !current) return;
+    nav.scrollLeft =
+      current.offsetLeft - (nav.clientWidth - current.offsetWidth) / 2;
+  }, [pathname]);
   if (!isMenuRoute(pathname)) return children;
   const links = [
     ["/library", "library"],
@@ -52,7 +61,11 @@ export function MenuShell({ children }: { children: ReactNode }) {
           </Link>
         </div>
       </header>
-      <nav className="menu-navigation" aria-label={t("menu.navigation")}>
+      <nav
+        ref={navigation}
+        className="menu-navigation"
+        aria-label={t("menu.navigation")}
+      >
         <Link href="/">{t("menu.home")}</Link>
         {links.map(([href, label]) => (
           <Link

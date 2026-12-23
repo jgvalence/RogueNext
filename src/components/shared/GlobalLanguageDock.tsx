@@ -12,8 +12,10 @@ export function GlobalLanguageDock() {
 
   return (
     <div
-      className={`pointer-events-none fixed right-3 z-[10000] sm:right-4 ${routeVisibilityClass} ${
-        isGameRoute ? "bottom-3 sm:bottom-4" : "top-3 sm:top-4"
+      className={`pointer-events-none fixed right-[max(0.75rem,env(safe-area-inset-right))] z-[10000] ${routeVisibilityClass} ${
+        isGameRoute
+          ? "bottom-3 sm:bottom-4"
+          : "top-[max(0.75rem,env(safe-area-inset-top))]"
       }`}
     >
       <div className="pointer-events-auto">

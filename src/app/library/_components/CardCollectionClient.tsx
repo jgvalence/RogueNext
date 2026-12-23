@@ -1,11 +1,15 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useBatchedList } from "@/components/shared/use-batched-list";
+import { matchesSearch } from "@/lib/utils/search";
+import { ListStatus, ShowMore } from "./ListControls";
 import { useMenuPreference } from "@/components/shared/use-menu-preference";
 import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import {
+  ModalAutoFocus,
   RogueButton,
   RogueEmpty,
   RogueInput,
@@ -239,8 +243,7 @@ export function CardCollectionClient({
       )
       .filter((c) => {
         if (query.trim().length === 0) return true;
-        const localizedName = localizeCardName(c.definition, t).toLowerCase();
-        return localizedName.includes(query.trim().toLowerCase());
+        return matchesSearch(localizeCardName(c.definition, t), query);
       });
   }, [cards, biome, type, ownership, rarity, lock, query, t]);
 
@@ -256,11 +259,41 @@ export function CardCollectionClient({
       )
       .filter((r) => {
         if (relicQuery.trim().length === 0) return true;
-        const normalizedQuery = relicQuery.trim().toLowerCase();
-        const localizedName = localizeRelicName(r.id, r.name).toLowerCase();
-        return localizedName.includes(normalizedQuery);
+        return matchesSearch(localizeRelicName(r.id, r.name), relicQuery);
       });
   }, [relics, relicRarity, relicLock, relicQuery]);
+
+  const cardFilters = [biome, type, ownership, rarity, lock];
+  const relicFilters = [relicRarity, relicLock];
+  const cardList = useBatchedList(filtered, [...cardFilters, query].join("|"));
+  const relicList = useBatchedList(
+    filteredRelics,
+    [...relicFilters, relicQuery].join("|")
+  );
+  const areCardsFiltered =
+    query.trim() !== "" || cardFilters.some((filter) => filter !== "ALL");
+  const areRelicsFiltered =
+    relicQuery.trim() !== "" || relicFilters.some((filter) => filter !== "ALL");
+  function resetCardFilters() {
+    setQuery("");
+    setBiome("ALL");
+    setType("ALL");
+    setOwnership("ALL");
+    setRarity("ALL");
+    setLock("ALL");
+  }
+  function resetRelicFilters() {
+    setRelicQuery("");
+    setRelicRarity("ALL");
+    setRelicLock("ALL");
+  }
+  function closeInspectedCard() {
+    const id = inspectedCard?.id;
+    setInspectedCard(null);
+    requestAnimationFrame(() =>
+      document.getElementById("inspect-" + id)?.focus()
+    );
+  }
 
   const unlockedCardCount = cards.filter((c) => c.unlocked).length;
   const lockedCardCount = cards.length - unlockedCardCount;
@@ -314,7 +347,7 @@ export function CardCollectionClient({
             <h1 className="text-2xl font-black">{t("collection.title")}</h1>
             <p className="text-sm text-gray-400">{summaryText}</p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="menu-heading-actions flex items-center gap-2">
             <RogueButton
               onClick={() => router.push("/library")}
               className="!rounded !border !border-gray-700 !bg-transparent !text-sm !text-gray-300 hover:!border-gray-500 hover:!text-white"
@@ -409,7 +442,16 @@ export function CardCollectionClient({
 
         {tab === "CARDS" && (
           <>
-            <div className="grid grid-cols-1 gap-2 rounded-lg border border-gray-800 bg-gray-900/60 p-3 md:grid-cols-7">
+            <div className="grid grid-cols-2 gap-2 rounded-lg border border-gray-800 bg-gray-900/60 p-3 md:grid-cols-7">
+              <RogueInput
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={t("collection.searchPlaceholder")}
+                aria-label={t("collection.searchPlaceholder")}
+                allowClear
+                className="col-span-2"
+              />
+
               <RogueSelect
                 value={biome}
                 aria-label={t("collection.allBiomes")}
@@ -449,15 +491,13 @@ export function CardCollectionClient({
                 options={lockOptions}
                 className="w-full"
               />
-
-              <RogueInput
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder={t("collection.searchPlaceholder")}
-                allowClear
-                className="md:col-span-2"
-              />
             </div>
+
+            <ListStatus
+              count={filtered.length}
+              isFiltered={areCardsFiltered}
+              onReset={resetCardFilters}
+            />
 
             {filtered.length === 0 && (
               <div className="rounded-lg border border-gray-800 bg-gray-900/60 p-4">
@@ -469,7 +509,7 @@ export function CardCollectionClient({
             )}
 
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
-              {filtered.map((card) => {
+              {cardList.visible.map((card) => {
                 const localizedName = localizeCardName(card.definition, t);
                 const localizedDescription = localizeCardDescription(
                   card.definition,
@@ -526,6 +566,7 @@ export function CardCollectionClient({
                       {localizedDescription}
                     </p>
                     <RogueButton
+                      id={"inspect-" + card.id}
                       className="mt-3"
                       onClick={() => setInspectedCard(card.definition)}
                     >
@@ -555,6 +596,10 @@ export function CardCollectionClient({
                 );
               })}
             </div>
+            <ShowMore
+              remaining={cardList.remaining}
+              onClick={cardList.showMore}
+            />
             {inspectedCard && (
               <RogueModal
                 open
@@ -563,8 +608,9 @@ export function CardCollectionClient({
                 width={820}
                 title={localizeCardName(inspectedCard, t)}
                 footer={null}
-                onCancel={() => setInspectedCard(null)}
+                onCancel={closeInspectedCard}
               >
+                <ModalAutoFocus />
                 <CardUpgradePreview definition={inspectedCard} size="lg" />
               </RogueModal>
             )}
@@ -573,7 +619,16 @@ export function CardCollectionClient({
 
         {tab === "RELICS" && (
           <>
-            <div className="grid grid-cols-1 gap-2 rounded-lg border border-gray-800 bg-gray-900/60 p-3 md:grid-cols-4">
+            <div className="grid grid-cols-2 gap-2 rounded-lg border border-gray-800 bg-gray-900/60 p-3 md:grid-cols-4">
+              <RogueInput
+                value={relicQuery}
+                onChange={(e) => setRelicQuery(e.target.value)}
+                placeholder={t("collection.searchRelicPlaceholder")}
+                aria-label={t("collection.searchRelicPlaceholder")}
+                allowClear
+                className="col-span-2"
+              />
+
               <RogueSelect
                 value={relicRarity}
                 aria-label={t("collection.allRarities")}
@@ -589,15 +644,13 @@ export function CardCollectionClient({
                 options={lockOptions}
                 className="w-full"
               />
-
-              <RogueInput
-                value={relicQuery}
-                onChange={(e) => setRelicQuery(e.target.value)}
-                placeholder={t("collection.searchRelicPlaceholder")}
-                allowClear
-                className="md:col-span-2"
-              />
             </div>
+
+            <ListStatus
+              count={filteredRelics.length}
+              isFiltered={areRelicsFiltered}
+              onReset={resetRelicFilters}
+            />
 
             {filteredRelics.length === 0 && (
               <div className="rounded-lg border border-gray-800 bg-gray-900/60 p-4">
@@ -609,7 +662,7 @@ export function CardCollectionClient({
             )}
 
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
-              {filteredRelics.map((relic) => {
+              {relicList.visible.map((relic) => {
                 const sourceText = relic.sourceBossId
                   ? t("collection.relicSourceBoss", {
                       boss: localizeEnemyName(
@@ -686,6 +739,10 @@ export function CardCollectionClient({
                 );
               })}
             </div>
+            <ShowMore
+              remaining={relicList.remaining}
+              onClick={relicList.showMore}
+            />
           </>
         )}
       </div>

@@ -84,7 +84,7 @@ export function HomeContent({
       {/* ── MENU ── */}
       <div className="home-menu relative z-10 flex min-h-dvh flex-col justify-center px-6 py-16 sm:pl-16 lg:pl-24 xl:pl-32">
         {/* Kicker */}
-        <p className="mb-3 text-[0.6rem] font-semibold uppercase tracking-[0.55em] text-amber-400/50">
+        <p className="mb-3 text-[0.7rem] font-semibold uppercase tracking-[0.45em] text-amber-300/90">
           {t("home.kicker")}
         </p>
 
@@ -179,7 +179,7 @@ export function HomeContent({
         </nav>
 
         {/* Version */}
-        <p className="absolute bottom-6 left-10 font-mono text-[0.52rem] uppercase tracking-[0.4em] text-amber-100/20 sm:left-16 lg:left-24 xl:left-32">
+        <p className="absolute bottom-6 left-10 font-mono text-[0.7rem] uppercase tracking-[0.2em] text-amber-100/70 sm:left-16 lg:left-24 xl:left-32">
           Panlibrarium — Alpha v0.1
         </p>
       </div>
@@ -224,7 +224,7 @@ function MenuItem({
       />
       {label}
       {badge ? (
-        <span className="ml-3 rounded-full border border-amber-300/45 bg-amber-300/15 px-2 py-0.5 font-sans text-[0.6rem] font-semibold tracking-[0.18em] text-amber-200 shadow-[0_0_12px_rgba(252,211,77,0.25)]">
+        <span className="ml-3 rounded-full border border-amber-300/45 bg-amber-300/15 px-2 py-0.5 font-sans text-[0.7rem] font-semibold tracking-[0.18em] text-amber-200 shadow-[0_0_12px_rgba(252,211,77,0.25)]">
           {badge}
         </span>
       ) : null}

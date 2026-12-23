@@ -41,6 +41,50 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    id: "2026-12-23.6",
+    date: "2026-12-23",
+    title: {
+      fr: "Des menus plus clairs",
+      en: "Clearer menus",
+    },
+    sections: [
+      {
+        kind: "interface",
+        items: [
+          {
+            fr: "Bibliothèque : une histoire encore fermée dit combien il vous manque. Depuis un prérequis, un bouton vous ramène à l’histoire de départ.",
+            en: "Library: a story you cannot unlock yet says how much you are missing. From a prerequisite, a button takes you back to the story you came from.",
+          },
+          {
+            fr: "Le compteur « à restaurer » ne retient plus les histoires qui ne vous apporteraient rien, et leur bouton le dit avant l’achat.",
+            en: "The “to restore” count no longer includes stories that would bring you nothing, and their button says so before you buy.",
+          },
+          {
+            fr: "Collection et Bestiaire : les listes s’affichent par 24, avec le nombre de résultats et un bouton pour effacer les filtres. La recherche ignore les accents.",
+            en: "Collection and Bestiary: lists show 24 entries at a time, with the number of results and a button to clear the filters. Search ignores accents.",
+          },
+        ],
+      },
+      {
+        kind: "fixes",
+        items: [
+          {
+            fr: "Les menus n’apparaissent plus un instant sans mise en forme à l’ouverture.",
+            en: "Menus no longer flash unstyled when they open.",
+          },
+          {
+            fr: "iPhone : l’en-tête des menus laisse la place à l’encoche et à la barre d’état.",
+            en: "iPhone: the menu header leaves room for the notch and the status bar.",
+          },
+          {
+            fr: "Bestiaire : chercher le nom d’une créature jamais rencontrée ne la révèle plus.",
+            en: "Bestiary: searching for a creature you have never met no longer reveals it.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "2026-12-23.5",
     date: "2026-12-23",
     rulesVersion: "2026-12-23.5",

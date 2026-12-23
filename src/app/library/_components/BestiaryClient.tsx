@@ -16,6 +16,9 @@ import {
 import type { BiomeType } from "@/game/schemas/enums";
 import type { EncounteredEnemyType } from "@/game/engine/bestiary";
 import { BIOME_ORDER } from "./constants";
+import { ListStatus, ShowMore } from "./ListControls";
+import { useBatchedList } from "@/components/shared/use-batched-list";
+import { matchesSearch } from "@/lib/utils/search";
 import {
   localizeEnemyLoreEntry,
   localizeEnemyName,
@@ -92,9 +95,9 @@ export function BestiaryClient({ enemies }: BestiaryClientProps) {
         .filter(
           (enemy) =>
             !query.trim() ||
-            localizeEnemyName(enemy.id, enemy.name)
-              .toLocaleLowerCase(locale)
-              .includes(query.trim().toLocaleLowerCase(locale))
+            // A creature never met stays « ??? »: its name must not find it.
+            (enemy.discovered &&
+              matchesSearch(localizeEnemyName(enemy.id, enemy.name), query))
         )
         .filter((enemy) =>
           biomeFilter === "ALL" ? true : enemy.biome === biomeFilter
@@ -119,6 +122,18 @@ export function BestiaryClient({ enemies }: BestiaryClientProps) {
     [enemies, biomeFilter, typeFilter, locale, query]
   );
 
+  const { visible, remaining, showMore } = useBatchedList(
+    filteredEnemies,
+    [query, biomeFilter, typeFilter].join("|")
+  );
+  const isFiltered =
+    query.trim() !== "" || biomeFilter !== "ALL" || typeFilter !== "ALL";
+  function resetFilters() {
+    setQuery("");
+    setBiomeFilter("ALL");
+    setTypeFilter("ALL");
+  }
+
   const discoveredCount = useMemo(
     () => enemies.filter((enemy) => enemy.discovered).length,
     [enemies]
@@ -137,7 +152,7 @@ export function BestiaryClient({ enemies }: BestiaryClientProps) {
               })}
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="menu-heading-actions flex items-center gap-2">
             <RogueButton
               onClick={() => router.push("/library")}
               className="!rounded !border !border-gray-700 !bg-transparent !text-sm !text-gray-300 hover:!border-gray-500 hover:!text-white"
@@ -154,14 +169,14 @@ export function BestiaryClient({ enemies }: BestiaryClientProps) {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-2 rounded-lg border border-gray-800 bg-gray-900/60 p-3 md:grid-cols-2">
+        <div className="grid grid-cols-2 gap-2 rounded-lg border border-gray-800 bg-gray-900/60 p-3">
           <RogueInput
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder={t("menu.searchEnemy")}
             aria-label={t("menu.searchEnemy")}
             allowClear
-            className="md:col-span-2"
+            className="col-span-2"
           />
           <RogueSelect
             value={biomeFilter}
@@ -180,6 +195,12 @@ export function BestiaryClient({ enemies }: BestiaryClientProps) {
           />
         </div>
 
+        <ListStatus
+          count={filteredEnemies.length}
+          isFiltered={isFiltered}
+          onReset={resetFilters}
+        />
+
         {filteredEnemies.length === 0 ? (
           <div className="rounded-lg border border-gray-800 bg-gray-900/60 p-4">
             <RogueEmpty
@@ -189,7 +210,7 @@ export function BestiaryClient({ enemies }: BestiaryClientProps) {
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
-            {filteredEnemies.map((enemy) => {
+            {visible.map((enemy) => {
               const localizedName = localizeEnemyName(enemy.id, enemy.name);
               const isLocked = !enemy.discovered;
               const effectiveKillCount = isLocked
@@ -303,6 +324,7 @@ export function BestiaryClient({ enemies }: BestiaryClientProps) {
             })}
           </div>
         )}
+        <ShowMore remaining={remaining} onClick={showMore} />
       </div>
     </div>
   );

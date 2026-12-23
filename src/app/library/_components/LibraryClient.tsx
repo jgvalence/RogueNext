@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { BIOME_ORDER } from "./constants";
-import type { SlotState } from "./constants";
+import { getSlotState, isWorthRestoring } from "./story-state";
 import { ResourceBar } from "./ResourceBar";
 import { BiomeSection } from "./BiomeSection";
 import { HistoireModal } from "./HistoireModal";
@@ -16,6 +16,7 @@ import {
 } from "@/game/engine/library-tutorial";
 import { dismissLibraryIntroTutorialAction } from "@/server/actions/progression";
 import type { BiomeType } from "@/game/schemas/enums";
+import { useMenuPreference } from "@/components/shared/use-menu-preference";
 import { localizeStoryTitle } from "@/lib/i18n/stories";
 import { FIRST_RUN_GUIDED_STORY_ID } from "@/game/engine/first-run-script";
 
@@ -24,28 +25,16 @@ interface LibraryClientProps {
   histoires: Histoire[];
 }
 
-function getSlotState(
-  histoire: Histoire,
-  progression: MetaProgress
-): SlotState {
-  if (progression.unlockedStoryIds.includes(histoire.id)) return "UNLOCKED";
-  const prereqsMet = histoire.prerequis.every((id) =>
-    progression.unlockedStoryIds.includes(id)
-  );
-  if (!prereqsMet) return "LOCKED_PREREQS";
-  const canAfford = Object.entries(histoire.cout).every(
-    ([resource, cost]) =>
-      (progression.resources[resource] ?? 0) >= (cost as number)
-  );
-  return canAfford ? "AVAILABLE" : "LOCKED_RESOURCES";
-}
-
 export function LibraryClient({
   initialProgression,
   histoires,
 }: LibraryClientProps) {
   const { t } = useTranslation();
-  const [activeBiome, setActiveBiome] = useState<BiomeType>("LIBRARY");
+  const [savedBiome, setActiveBiome] = useMenuPreference<BiomeType>(
+    "library-chapter",
+    "LIBRARY"
+  );
+  const activeBiome = BIOME_ORDER.includes(savedBiome) ? savedBiome : "LIBRARY";
   const [restoredTitle, setRestoredTitle] = useState("");
   const [libraryIntroError, setLibraryIntroError] = useState<string | null>(
     null
@@ -53,6 +42,8 @@ export function LibraryClient({
   const [progression, setProgression] =
     useState<MetaProgress>(initialProgression);
   const [selected, setSelected] = useState<Histoire | null>(null);
+  // Stories left open to read one of their prerequisites, oldest first.
+  const [trail, setTrail] = useState<Histoire[]>([]);
   const [isLibraryIntroVisible, setIsLibraryIntroVisible] = useState(
     () =>
       initialProgression.totalRuns > 0 &&
@@ -119,11 +110,24 @@ export function LibraryClient({
     }
   }
 
-  const availableCount = histoires.filter(
-    (h) => getSlotState(h, progression) === "AVAILABLE"
-  ).length;
+  const worthRestoring = histoires.filter((h) =>
+    isWorthRestoring(h, progression, histoires)
+  );
+  function showStory(story: Histoire) {
+    setActiveBiome(story.biome);
+    setSelected(story);
+  }
+  function goBackToStory() {
+    const previous = trail[trail.length - 1];
+    if (!previous) return;
+    setTrail(trail.slice(0, -1));
+    showStory(previous);
+  }
   function closeStory() {
-    const id = selected?.id;
+    const origin = trail[0] ?? selected;
+    const id = origin?.id;
+    if (origin) setActiveBiome(origin.biome);
+    setTrail([]);
     setSelected(null);
     requestAnimationFrame(() =>
       document.getElementById("story-" + id)?.focus()
@@ -144,7 +148,7 @@ export function LibraryClient({
               {t("menu.restored")}
             </span>
             <span>
-              <strong>{availableCount}</strong>
+              <strong>{worthRestoring.length}</strong>
               {t("menu.available")}
             </span>
             <span>
@@ -171,8 +175,8 @@ export function LibraryClient({
         <h2 className="library-eyebrow">{t("menu.chooseChapter")}</h2>
         <nav className="library-index" aria-label={t("menu.chooseChapter")}>
           {BIOME_ORDER.map((biome) => {
-            const available = (histoiresByBiome[biome] ?? []).filter(
-              (h) => getSlotState(h, progression) === "AVAILABLE"
+            const available = worthRestoring.filter(
+              (h) => h.biome === biome
             ).length;
             return (
               <button
@@ -211,14 +215,17 @@ export function LibraryClient({
             selected.id === FIRST_RUN_GUIDED_STORY_ID
           }
           onClose={closeStory}
+          previousStory={trail[trail.length - 1]}
+          onBack={goBackToStory}
           onSelectStory={(story) => {
-            setActiveBiome(story.biome);
-            setSelected(story);
+            setTrail([...trail, selected]);
+            showStory(story);
           }}
           onUnlocked={(updated) => {
             setRestoredTitle(localizeStoryTitle(selected, t));
             setProgression(updated);
-            closeStory();
+            if (trail.length > 0) goBackToStory();
+            else closeStory();
           }}
         />
       )}

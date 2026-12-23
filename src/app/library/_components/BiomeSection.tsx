@@ -3,7 +3,7 @@
 import { useTranslation } from "react-i18next";
 import { COMBAT_BACKGROUNDS } from "@/lib/assets";
 import { BIOME_THEMES } from "./constants";
-import type { SlotState } from "./constants";
+import { getSlotState } from "./story-state";
 import { HistoireSlot } from "./HistoireSlot";
 import { getStoryBonusGain } from "@/game/engine/meta";
 import type { Histoire, MetaProgress } from "@/game/schemas/meta";
@@ -14,24 +14,6 @@ interface BiomeSectionProps {
   histoires: Histoire[];
   progression: MetaProgress;
   onSelect: (histoire: Histoire) => void;
-}
-
-function getSlotState(
-  histoire: Histoire,
-  progression: MetaProgress
-): SlotState {
-  if (progression.unlockedStoryIds.includes(histoire.id)) return "UNLOCKED";
-
-  const prereqsMet = histoire.prerequis.every((id) =>
-    progression.unlockedStoryIds.includes(id)
-  );
-  if (!prereqsMet) return "LOCKED_PREREQS";
-
-  const canAfford = Object.entries(histoire.cout).every(
-    ([resource, cost]) =>
-      (progression.resources[resource] ?? 0) >= (cost as number)
-  );
-  return canAfford ? "AVAILABLE" : "LOCKED_RESOURCES";
 }
 
 export function BiomeSection({

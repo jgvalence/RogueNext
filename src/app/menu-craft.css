@@ -46,7 +46,7 @@
   display: block;
   margin-top: 5px;
   font:
-    10px/1.4 system-ui,
+    11px/1.4 system-ui,
     sans-serif;
   letter-spacing: 0.2em;
   color: #b8ae9c;
@@ -83,9 +83,12 @@
   filter: brightness(1.1);
 }
 .menu-navigation {
+  position: relative;
   display: flex;
   gap: 4px;
-  padding: 0 max(20px, calc((100vw - 1392px) / 2));
+  padding: 0
+    max(20px, env(safe-area-inset-right), calc((100vw - 1392px) / 2)) 0
+    max(20px, env(safe-area-inset-left), calc((100vw - 1392px) / 2));
   overflow-x: auto;
   border-block: 1px solid #b4935640;
   background: #070e17df;
@@ -106,7 +109,7 @@
 }
 .menu-content {
   min-height: 70vh;
-  padding-bottom: 100px;
+  padding: 0 env(safe-area-inset-right) 100px env(safe-area-inset-left);
 }
 .menu-footer {
   padding: 22px max(24px, env(safe-area-inset-left))
@@ -244,7 +247,7 @@
 }
 .library-eyebrow {
   color: #d7b77c;
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.22em;
   text-transform: uppercase;
 }
@@ -322,6 +325,7 @@
 }
 .library-index small {
   margin-left: 8px;
+  font-size: 12px;
   color: #8cd2bb;
   font-variant-numeric: tabular-nums;
 }
@@ -491,6 +495,23 @@
   height: auto;
   white-space: normal;
 }
+.story-back {
+  min-height: 44px;
+  text-align: left;
+  color: #e0c896;
+}
+/* The frame of a search field shows its focus; its inner box must not. */
+.menu-shell .ant-input-affix-wrapper input:focus-visible {
+  outline: none !important;
+}
+.menu-shell .ant-input-affix-wrapper:focus-within {
+  outline: 2px solid #f3d69c;
+  outline-offset: 2px;
+}
+/* Backgrounds stay full screen: only the menu avoids a side notch. */
+.panlibrarium-home {
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+}
 .story-prerequisite {
   width: 100%;
   display: flex;
@@ -580,7 +601,7 @@
   }
   .menu-masthead {
     flex-wrap: wrap;
-    padding: 16px;
+    padding: max(16px, env(safe-area-inset-top)) 16px 16px;
     gap: 16px;
   }
   .menu-brand {
@@ -603,6 +624,13 @@
   }
   .menu-page-heading {
     padding: 20px 16px;
+  }
+  /* The header and the navigation just above already offer both. */
+  .menu-page .menu-heading-actions {
+    display: none;
+  }
+  .menu-page .ant-tabs-tab + .ant-tabs-tab {
+    margin-left: 14px;
   }
   .library-atrium {
     padding: 0;

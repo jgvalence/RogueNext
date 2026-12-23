@@ -4,6 +4,7 @@ import { getStoryBonusGain } from "@/game/engine/meta";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  ModalAutoFocus,
   RogueAlert,
   RogueButton,
   RogueModal,
@@ -12,6 +13,7 @@ import {
 import { BIOME_THEMES, VISUEL_ICONS, TIER_LABELS } from "./constants";
 import { formatBonus } from "./format-bonus";
 import type { SlotState } from "./constants";
+import { getMissingResources, leadsToBonus } from "./story-state";
 import type { Histoire, MetaProgress } from "@/game/schemas/meta";
 import { unlockStoryAction } from "@/server/actions/progression";
 import {
@@ -26,6 +28,9 @@ interface HistoireModalProps {
   progression: MetaProgress;
   slotState: SlotState;
   showFirstRunGuidedStoryTutorial?: boolean;
+  /** Story this one was opened from, as one of its prerequisites. */
+  previousStory?: Histoire;
+  onBack?: () => void;
   onClose: () => void;
   onSelectStory: (story: Histoire) => void;
   onUnlocked: (updatedProgression: MetaProgress) => void;
@@ -37,6 +42,8 @@ export function HistoireModal({
   progression,
   slotState,
   showFirstRunGuidedStoryTutorial = false,
+  previousStory,
+  onBack,
   onClose,
   onSelectStory,
   onUnlocked,
@@ -54,11 +61,17 @@ export function HistoireModal({
   const gain = alreadyOwned
     ? histoire.bonus
     : getStoryBonusGain(progression.unlockedStoryIds, histoire);
-  const opensAnotherStory = histoires.some(
-    (story) =>
-      story.prerequis.includes(histoire.id) &&
-      !progression.unlockedStoryIds.includes(story.id)
+  const opensUsefulStory = leadsToBonus(
+    histoire,
+    progression.unlockedStoryIds,
+    histoires
   );
+  const missingResources = getMissingResources(histoire, progression)
+    .map(
+      ({ resource, amount }) =>
+        `${amount} ${t(`reward.resources.${resource}`, resource)}`
+    )
+    .join(", ");
 
   async function handleUnlock() {
     if (unlocking.current || slotState !== "AVAILABLE") return;
@@ -103,7 +116,7 @@ export function HistoireModal({
             <span className="text-2xl">{VISUEL_ICONS[histoire.visuel]}</span>
             <RogueTag
               bordered
-              className={`rounded-sm border px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${theme.accent} ${theme.border}`}
+              className={`rounded-sm border px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wide ${theme.accent} ${theme.border}`}
             >
               {t(`biome.${histoire.biome}`)} - {t("library.tier")}{" "}
               {TIER_LABELS[histoire.tier]}
@@ -121,7 +134,16 @@ export function HistoireModal({
       }
       className="story-modal"
     >
+      <ModalAutoFocus />
       <div className="space-y-4">
+        {previousStory && onBack && (
+          <button className="story-back" onClick={onBack} disabled={isPending}>
+            <span aria-hidden="true">←</span>{" "}
+            {t("menu.backToStory", {
+              title: localizeStoryTitle(previousStory, t),
+            })}
+          </button>
+        )}
         {showFirstRunGuidedStoryTutorial && (
           <div className="rounded-lg border border-cyan-500/45 bg-cyan-950/35 p-3">
             <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-cyan-200/90">
@@ -138,10 +160,10 @@ export function HistoireModal({
         </p>
 
         <div className={`rounded-lg border p-3 ${theme.border} ${theme.bg}`}>
-          <p className="mb-1 text-[10px] font-semibold uppercase tracking-widest text-slate-500">
+          <p className="mb-1 text-[11px] font-semibold uppercase tracking-widest text-slate-300">
             {t("menu.effectiveBonus")}
           </p>
-          <p className={`text-sm font-semibold ${theme.accent}`}>
+          <p className={`!mb-0 text-sm font-semibold ${theme.accent}`}>
             {gain ? formatBonus(gain, t) : t("library.noBonusGain")}
           </p>
         </div>
@@ -149,12 +171,12 @@ export function HistoireModal({
         {!gain && (
           <p className="text-sm text-amber-200">
             {t("library.bonusCapReached")}
-            {opensAnotherStory && ` ${t("library.stillOpensNext")}`}
+            {opensUsefulStory && ` ${t("library.stillOpensNext")}`}
           </p>
         )}
 
         <div>
-          <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-widest text-slate-500">
+          <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-widest text-slate-300">
             {t("library.cost")}
           </p>
           <div className="flex flex-wrap gap-2">
@@ -171,7 +193,7 @@ export function HistoireModal({
                   className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-sm font-semibold ${
                     canAfford
                       ? "border-slate-600 text-white"
-                      : "border-red-800 text-red-400"
+                      : "border-red-800 text-red-300"
                   }`}
                 >
                   <span>
@@ -181,7 +203,7 @@ export function HistoireModal({
                   <span>
                     {cost as number}{" "}
                     <span
-                      className={`text-xs font-normal ${canAfford ? "text-slate-400" : "text-red-500"}`}
+                      className={`text-xs font-normal ${canAfford ? "text-slate-300" : "text-red-300"}`}
                     >
                       ({available} {t("library.availableAmount")})
                     </span>
@@ -194,7 +216,7 @@ export function HistoireModal({
 
         {histoire.prerequis.length > 0 && (
           <div>
-            <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-widest text-slate-500">
+            <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-widest text-slate-300">
               {t("library.prerequisites")}
             </p>
             <div className="flex flex-col gap-1">
@@ -243,22 +265,27 @@ export function HistoireModal({
           />
         ) : slotState === "AVAILABLE" ? (
           <RogueButton
-            type="primary"
+            type={gain ? "primary" : "default"}
             block
             onClick={handleUnlock}
             loading={isPending}
             className={`!h-auto !rounded-lg !border !py-3 !text-sm !font-bold ${theme.border} ${theme.bg} ${theme.accent} hover:!brightness-125`}
           >
-            {isPending ? t("library.unlocking") : t("library.unlock")}
+            {isPending
+              ? t("library.unlocking")
+              : t(gain ? "library.unlock" : "library.unlockWithoutBonus")}
           </RogueButton>
         ) : (
           <RogueAlert
             type="warning"
             showIcon
             message={
-              slotState === "LOCKED_PREREQS"
-                ? t("library.missingPrereqs")
-                : t("library.insufficientResources")
+              <>
+                {slotState === "LOCKED_PREREQS" &&
+                  `${t("library.missingPrereqs")}. `}
+                {missingResources &&
+                  t("library.missingAmount", { list: missingResources })}
+              </>
             }
             className="!rounded-lg !border !border-slate-700 !bg-slate-900 !text-slate-300"
           />
