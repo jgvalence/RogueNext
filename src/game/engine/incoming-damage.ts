@@ -2,6 +2,7 @@ import type { CombatState } from "../schemas/combat-state";
 import type { EnemyDefinition } from "../schemas/entities";
 import { calculateDamage, computeDamageFromTargetBlock } from "./damage";
 import { resolveEnemyAbilityTarget } from "./enemies";
+import { getAnnouncedAbility } from "./intent-rewrite";
 import { getEnemyIntentStrength } from "./enemy-intent-preview";
 
 export interface IncomingDamageEntry {
@@ -98,7 +99,7 @@ export function computeIncomingDamage(
     const def = enemyDefs.get(enemy.definitionId);
     if (!def) continue;
 
-    const ability = def.abilities[enemy.intentIndex];
+    const ability = getAnnouncedAbility(enemy, def);
     if (!ability) continue;
 
     const damageEffects = ability.effects.filter(

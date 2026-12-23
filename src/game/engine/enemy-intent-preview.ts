@@ -21,6 +21,7 @@ import {
 } from "./hel-queen";
 import { getCernunnosUiState } from "./cernunnos-shade";
 import { DAGDA_CAULDRON_ID, getDagdaAbilityPreviewState } from "./dagda-shadow";
+import { halveIfRewritten } from "./halved-damage";
 import { getHydraPendingHeadDefinitionIds } from "./hydra";
 import { KOSCHEI_IMMORTAL_WARD_HEAL, getKoscheiUiState } from "./koschei";
 import { getNyarlathotepUiState } from "./nyarlathotep";
@@ -478,6 +479,18 @@ export function getEnemyIntentDamageBonuses(
   enemy: EnemyState,
   ability: EnemyAbility
 ): EnemyIntentDamageBonus[] {
+  return listDamageBonuses(state, enemy, ability).map((bonus) =>
+    "totalBonus" in bonus
+      ? { ...bonus, totalBonus: halveIfRewritten(enemy, bonus.totalBonus) }
+      : { ...bonus, value: halveIfRewritten(enemy, bonus.value) }
+  );
+}
+
+function listDamageBonuses(
+  state: CombatState,
+  enemy: EnemyState,
+  ability: EnemyAbility
+): EnemyIntentDamageBonus[] {
   const key = `${enemy.definitionId}:${ability.name}`;
   const bonuses: EnemyIntentDamageBonus[] = [];
 
@@ -597,7 +610,8 @@ export function getEnemyIntentDamageBonuses(
 export function getEnemyIntentActiveDamageBonusTotal(
   state: CombatState,
   enemy: EnemyState,
-  ability: EnemyAbility
+  ability: EnemyAbility,
+  strikesAlly = false
 ): number {
   return getEnemyIntentDamageBonuses(state, enemy, ability).reduce(
     (total, bonus) => {
@@ -608,9 +622,11 @@ export function getEnemyIntentActiveDamageBonusTotal(
           return total + (bonus.active ? bonus.value : 0);
         case "PER_CURSE_CARD":
         case "PER_REMAINING_HUNT":
-        case "PER_PLAYER_BLEED":
         case "PER_ANTLER_LAYER":
           return total + bonus.totalBonus;
+        case "PER_PLAYER_BLEED":
+          // Hel cashes in the player's Bleed on the player, whoever she hits.
+          return strikesAlly ? total : total + bonus.totalBonus;
         default:
           return total;
       }
@@ -793,7 +809,10 @@ function getTezcatlipocaAbilityPreviewExtras(
     source: "ability" as const,
     type: "TEZCATLIPOCA_MIRROR_ECHO" as const,
     family: slot.family,
-    value: slot.value,
+    value:
+      slot.family === "ATTACK"
+        ? halveIfRewritten(enemy, slot.value)
+        : slot.value,
   }));
 }
 

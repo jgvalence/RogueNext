@@ -5,7 +5,7 @@ import { characterDefinitions } from "../src/game/data/characters";
 import fs from "node:fs";
 import path from "node:path";
 
-const EXPECTED_RELIC_TOTAL = 194;
+const EXPECTED_RELIC_TOTAL = 196;
 const EXPECTED_MASTERY_RELICS_PER_CHARACTER = 5;
 
 function readTypeScriptTree(directory: string): string {
@@ -86,24 +86,34 @@ function buildMechanicalSignature(source: string, relicId: string): string {
   const values = [...body.matchAll(/(?:\+|>=?|===?)\s*(\d+)/g)].map(
     (match) => match[1]
   );
-  return [...new Set([...effects, ...mechanics]), ...values].join("+") || "marker";
+  return (
+    [...new Set([...effects, ...mechanics]), ...values].join("+") || "marker"
+  );
 }
 
 function findDominanceCandidates(): DominanceCandidate[] {
   const result: DominanceCandidate[] = [];
   for (let leftIndex = 0; leftIndex < relicDefinitions.length; leftIndex += 1) {
     const left = relicDefinitions[leftIndex]!;
-    for (let rightIndex = leftIndex + 1; rightIndex < relicDefinitions.length; rightIndex += 1) {
+    for (
+      let rightIndex = leftIndex + 1;
+      rightIndex < relicDefinitions.length;
+      rightIndex += 1
+    ) {
       const right = relicDefinitions[rightIndex]!;
       if (left.rarity !== right.rarity) continue;
       const pattern = buildPatternDescriptionSignature(left.description);
-      if (pattern !== buildPatternDescriptionSignature(right.description)) continue;
+      if (pattern !== buildPatternDescriptionSignature(right.description))
+        continue;
       const leftValues = [...left.description.matchAll(/\d+/g)].map(Number);
       const rightValues = [...right.description.matchAll(/\d+/g)].map(Number);
-      if (leftValues.length === 0 || leftValues.length !== rightValues.length) continue;
-      const leftDominates = leftValues.every((value, index) => value >= rightValues[index]!) &&
+      if (leftValues.length === 0 || leftValues.length !== rightValues.length)
+        continue;
+      const leftDominates =
+        leftValues.every((value, index) => value >= rightValues[index]!) &&
         leftValues.some((value, index) => value > rightValues[index]!);
-      const rightDominates = rightValues.every((value, index) => value >= leftValues[index]!) &&
+      const rightDominates =
+        rightValues.every((value, index) => value >= leftValues[index]!) &&
         rightValues.some((value, index) => value > leftValues[index]!);
       if (leftDominates || rightDominates) {
         result.push({
@@ -119,7 +129,9 @@ function findDominanceCandidates(): DominanceCandidate[] {
 }
 
 function formatRelicLabel(relic: (typeof relicDefinitions)[number]): string {
-  const source = relic.sourceBossId ? ` boss:${relic.sourceBossId}` : " general";
+  const source = relic.sourceBossId
+    ? ` boss:${relic.sourceBossId}`
+    : " general";
   return `${relic.id} (${relic.rarity},${source})`;
 }
 
@@ -171,7 +183,9 @@ function pushSection(
 
 function main() {
   const exactDuplicateGroups = groupDuplicates(buildExactDescriptionSignature);
-  const patternDuplicateGroups = groupDuplicates(buildPatternDescriptionSignature);
+  const patternDuplicateGroups = groupDuplicates(
+    buildPatternDescriptionSignature
+  );
   const byRarity = Object.fromEntries(
     ["COMMON", "UNCOMMON", "RARE", "BOSS"].map((rarity) => [
       rarity,
@@ -184,7 +198,9 @@ function main() {
         tag,
         relicDefinitions.filter((relic) =>
           relic.archetypeTags?.includes(
-            tag as NonNullable<(typeof relicDefinitions)[number]["archetypeTags"]>[number]
+            tag as NonNullable<
+              (typeof relicDefinitions)[number]["archetypeTags"]
+            >[number]
           )
         ).length,
       ]
@@ -253,7 +269,9 @@ function main() {
       )
     ).length,
     explicitDrawback: descriptions.filter((description) =>
-      /\bbut\b|\bmais\b|perdez|perd |lose |dazed|weak|vulnerable/.test(description)
+      /\bbut\b|\bmais\b|perdez|perd |lose |dazed|weak|vulnerable/.test(
+        description
+      )
     ).length,
   };
   const engineSource = readTypeScriptTree(
@@ -268,7 +286,9 @@ function main() {
       buildMechanicalSignature(engineSource, relic.id),
     ])
   );
-  const mechanicalDuplicateGroups = [...new Set(Object.values(mechanicalSignatures))]
+  const mechanicalDuplicateGroups = [
+    ...new Set(Object.values(mechanicalSignatures)),
+  ]
     .map((signature) => ({
       signature,
       relics: relicDefinitions
@@ -280,10 +300,15 @@ function main() {
     .sort((left, right) => right.count - left.count);
   const dominanceCandidates = findDominanceCandidates();
   const enemyUnlockGroups = new Map<string, string[]>();
-  for (const [relicId, requirement] of Object.entries(RELIC_UNLOCK_REQUIREMENTS_FROM_DOC)) {
+  for (const [relicId, requirement] of Object.entries(
+    RELIC_UNLOCK_REQUIREMENTS_FROM_DOC
+  )) {
     if (!requirement.enemyKills) continue;
     const key = `${requirement.enemyKills.enemyId}:${requirement.enemyKills.count}`;
-    enemyUnlockGroups.set(key, [...(enemyUnlockGroups.get(key) ?? []), relicId]);
+    enemyUnlockGroups.set(key, [
+      ...(enemyUnlockGroups.get(key) ?? []),
+      relicId,
+    ]);
   }
   const simultaneousEnemyUnlocks = [...enemyUnlockGroups.entries()]
     .filter(([, relicIds]) => relicIds.length > 1)
@@ -343,8 +368,9 @@ function main() {
       const description = normalizeWhitespace(relic.description);
       const signature = mechanicalSignatures[relic.id] ?? "marker";
       const decisionChanging =
-        /\bif\b|\bwhen\b|\bwhenever\b|\bbut\b|first|every|each|once|instead|choose|cannot|only|odd|third|convert|killed|fatal|curse|temporary|chaque|toutes|une fois|perdez|temporaire|tue|mortel/.test(description) ||
-        /conditional|counter|cadence|random/.test(signature);
+        /\bif\b|\bwhen\b|\bwhenever\b|\bbut\b|first|every|each|once|instead|choose|cannot|only|odd|third|convert|killed|fatal|curse|temporary|chaque|toutes|une fois|perdez|temporaire|tue|mortel/.test(
+          description
+        ) || /conditional|counter|cadence|random/.test(signature);
       return { id: relic.id, decisionChanging, signature };
     });
   const payload = {
@@ -429,15 +455,23 @@ function main() {
     dominanceCandidates.length === 0
       ? "- No numeric strict-dominance candidate detected."
       : dominanceCandidates
-          .map((candidate) => `- ${candidate.stronger} > ${candidate.weaker} (${candidate.rarity}): \`${candidate.pattern}\``)
+          .map(
+            (candidate) =>
+              `- ${candidate.stronger} > ${candidate.weaker} (${candidate.rarity}): \`${candidate.pattern}\``
+          )
           .join("\n")
   );
   lines.push("");
   lines.push("## Unlock Cadence Diagnostics");
   lines.push("");
-  lines.push(`- Run-only baseline: ${runOnlyUnlockCurve.map((point) => `${point.totalRuns} runs = ${point.unlocked}`).join(", ")}.`);
-  lines.push(`- Simultaneous enemy mastery gates: **${simultaneousEnemyUnlocks.length}**.`);
-  for (const group of simultaneousEnemyUnlocks) lines.push(`  - ${group.gate}: ${group.relicIds.join(", ")}`);
+  lines.push(
+    `- Run-only baseline: ${runOnlyUnlockCurve.map((point) => `${point.totalRuns} runs = ${point.unlocked}`).join(", ")}.`
+  );
+  lines.push(
+    `- Simultaneous enemy mastery gates: **${simultaneousEnemyUnlocks.length}**.`
+  );
+  for (const group of simultaneousEnemyUnlocks)
+    lines.push(`  - ${group.gate}: ${group.relicIds.join(", ")}`);
   lines.push("");
   lines.push(`- Character starter relics: ${starterRelicIds.join(", ")}.`);
   lines.push("");
@@ -447,14 +481,21 @@ function main() {
     lines.push("| Relic | Rarity | Gate | Verdict |");
     lines.push("| --- | --- | --- | --- |");
     for (const review of unlockReviews) {
-      lines.push(`| ${review.id} | ${review.rarity} | ${review.gate} | ${review.verdict} |`);
+      lines.push(
+        `| ${review.id} | ${review.rarity} | ${review.gate} | ${review.verdict} |`
+      );
     }
     lines.push("");
   }
   lines.push("## Boss Relic Decision Audit");
   lines.push("");
-  lines.push(`- Decision-changing: **${bossDecisionAudit.filter((entry) => entry.decisionChanging).length}/${bossDecisionAudit.length}**.`);
-  for (const entry of bossDecisionAudit) lines.push(`  - ${entry.decisionChanging ? "interactive" : "passive"}: ${entry.id} (${entry.signature})`);
+  lines.push(
+    `- Decision-changing: **${bossDecisionAudit.filter((entry) => entry.decisionChanging).length}/${bossDecisionAudit.length}**.`
+  );
+  for (const entry of bossDecisionAudit)
+    lines.push(
+      `  - ${entry.decisionChanging ? "interactive" : "passive"}: ${entry.id} (${entry.signature})`
+    );
   lines.push("");
 
   if (relicDefinitions.length !== EXPECTED_RELIC_TOTAL) {
@@ -468,7 +509,9 @@ function main() {
       (count) => count !== EXPECTED_MASTERY_RELICS_PER_CHARACTER
     )
   ) {
-    console.error("Character mastery relic tracks must contain five relics each.");
+    console.error(
+      "Character mastery relic tracks must contain five relics each."
+    );
     process.exitCode = 1;
   }
   if (missingEngineReferences.length > 0) {

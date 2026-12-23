@@ -23,6 +23,8 @@ import {
   finalizeEnemyRound,
 } from "@/game/engine/enemies";
 import { applyInkPower } from "@/game/engine/ink";
+import { rewriteIntent } from "@/game/engine/rewrite-action";
+import type { RewriteWord } from "@/game/schemas/entities";
 import { synchronizeHydraCombatState } from "@/game/engine/hydra";
 import { synchronizeKoscheiCombatState } from "@/game/engine/koschei";
 import { synchronizeMedusaCombatState } from "@/game/engine/medusa";
@@ -42,6 +44,7 @@ import {
   applyRelicsOnCombatStart,
   applyRelicsOnCardPlayed,
   getRelicExhaustKeepChance,
+  SECOND_REWRITE_FLAG,
   setRunRelicFlag,
 } from "@/game/engine/relics";
 import { exhaustCardFromHandForOverflow } from "@/game/engine/deck";
@@ -153,6 +156,14 @@ export type GameAction =
       type: "USE_INK_POWER";
       payload: { power: InkPowerType; targetId: string | null };
     }
+  | {
+      type: "REWRITE_INTENT";
+      payload: {
+        enemyInstanceId: string;
+        word: RewriteWord;
+        targetId?: string;
+      };
+    }
   | { type: "SELECT_ROOM"; payload: { choiceIndex: number } }
   | { type: "APPLY_DIFFICULTY"; payload: { difficultyLevel: number } }
   | { type: "APPLY_RUN_CONDITION"; payload: { conditionId: string } }
@@ -199,7 +210,13 @@ export type GameAction =
         upgradeBranch?: import("@/game/schemas/cards").CardUpgradeBranch;
       };
     }
-  | { type: "APPLY_FREE_UPGRADE"; payload: { cardInstanceId: string } }
+  | {
+      type: "APPLY_FREE_UPGRADE";
+      payload: {
+        cardInstanceId: string;
+        branch: import("@/game/schemas/cards").CardUpgradeBranch;
+      };
+    }
   | { type: "MARK_FREE_UPGRADE_USED" }
   | { type: "SET_RELIC_RUN_FLAG"; payload: { flag: string; value?: boolean } }
   | { type: "REMOVE_CARD_FROM_DECK"; payload: { cardInstanceId: string } }
@@ -325,9 +342,17 @@ export function createGameReducer(deps: ReducerDeps) {
           };
         }
 
+        if (state.rewriting) combat = { ...combat, rewritingEnabled: true };
+
         return applySurvivalOnceIfNeeded(
           {
             ...state,
+            ...(state.rewriting && {
+              rewriting: {
+                ...state.rewriting,
+                fights: state.rewriting.fights + 1,
+              },
+            }),
             analytics: {
               ...state.analytics,
               combatsStarted: state.analytics.combatsStarted + 1,
@@ -525,6 +550,32 @@ export function createGameReducer(deps: ReducerDeps) {
           rng
         );
         return applySurvivalOnceIfNeeded({ ...state, combat }, rng);
+      }
+
+      case "REWRITE_INTENT": {
+        if (!state.combat || !state.rewriting) return state;
+        const { enemyInstanceId, word, targetId } = action.payload;
+        const combat = rewriteIntent(
+          state.combat,
+          enemyDefs,
+          enemyInstanceId,
+          word,
+          targetId
+        );
+        if (combat === state.combat) return state;
+        const { fights, fightsWithRewrite, words } = state.rewriting;
+        // Blank Margin allows a second one: the fight still counts once.
+        const isFirst =
+          state.combat.relicFlags?.[SECOND_REWRITE_FLAG] !== false;
+        return {
+          ...state,
+          combat,
+          rewriting: {
+            fights,
+            fightsWithRewrite: fightsWithRewrite + (isFirst ? 1 : 0),
+            words: { ...words, [word]: (words[word] ?? 0) + 1 },
+          },
+        };
       }
 
       case "SELECT_ROOM": {
@@ -967,7 +1018,11 @@ export function createGameReducer(deps: ReducerDeps) {
       }
 
       case "APPLY_FREE_UPGRADE":
-        return applyFreeUpgradeInDeck(state, action.payload.cardInstanceId);
+        return applyFreeUpgradeInDeck(
+          state,
+          action.payload.cardInstanceId,
+          action.payload.branch
+        );
 
       case "MARK_FREE_UPGRADE_USED":
         return { ...state, freeUpgradeUsed: true };

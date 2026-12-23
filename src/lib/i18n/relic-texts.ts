@@ -1647,11 +1647,11 @@ export const RELIC_TEXTS: Record<
   bleeding_thistle: {
     fr: [
       "Chardon Sanglant",
-      "La première Attaque de chaque tour donne 3 Armure, plus 1 par ennemi vivant supplémentaire (compté avant la frappe). Toutes les 3 Attaques jouées dans un tour, appliquez 2 Saignement à tous les ennemis.",
+      "La première Attaque de chaque tour donne 3 Armure, plus 1 par ennemi vivant supplémentaire (compté avant la frappe). Toutes les 3 Attaques jouées dans un tour, appliquez 2 Saignement (4 tours) à tous les ennemis.",
     ],
     en: [
       "Bleeding Thistle",
-      "Your first Attack each turn grants 3 Block plus 1 per additional living enemy before the hit. Every third Attack each turn applies 2 Bleed to all enemies.",
+      "Your first Attack each turn grants 3 Block plus 1 per additional living enemy before the hit. Every third Attack each turn applies 2 Bleed (4 turns) to all enemies.",
     ],
   },
   venom_pouch: {
@@ -1697,11 +1697,11 @@ export const RELIC_TEXTS: Record<
   crimson_covenant: {
     fr: [
       "Pacte Cramoisi",
-      "Au début du combat, appliquez 5 Saignement à tous les ennemis. À partir du tour 2, appliquez-leur 1 Saignement par tour.",
+      "Au début du combat, appliquez 5 Saignement (4 tours) à tous les ennemis. À partir du tour 2, appliquez-leur 1 Saignement par tour, ce qui relance la durée.",
     ],
     en: [
       "Crimson Covenant",
-      "Apply 5 Bleed to all enemies at combat start. From turn 2, apply 1 Bleed to all enemies each turn.",
+      "Apply 5 Bleed (4 turns) to all enemies at combat start. From turn 2, apply 1 Bleed to all enemies each turn, which restarts the duration.",
     ],
   },
   philosophers_tome: {
@@ -1742,6 +1742,26 @@ export const RELIC_TEXTS: Record<
     en: [
       "Hemorrhage Codex",
       "Bleed deals 1 more damage per stack to enemies (adds to other Bleed relics).",
+    ],
+  },
+  blank_margin: {
+    fr: [
+      "Marge blanche",
+      "Vous pouvez réécrire deux attaques par combat au lieu d'une.",
+    ],
+    en: [
+      "Blank Margin",
+      "You can rewrite two attacks per combat instead of one.",
+    ],
+  },
+  correctors_blotter: {
+    fr: [
+      "Buvard du correcteur",
+      "Chaque fois que vous réécrivez une attaque, gagnez 8 Armure.",
+    ],
+    en: [
+      "Corrector's Blotter",
+      "Whenever you rewrite an attack, gain 8 Block.",
     ],
   },
 };

@@ -16,6 +16,9 @@ import { FirstCombatTutorialOverlay } from "./first-combat-tutorial";
 import { localizeCardName } from "@/lib/i18n/card-text";
 import { CombatBattlefield } from "./combat-battlefield";
 import { CombatTargetPrompts } from "./combat-target-prompts";
+import { RewriteGuide } from "./RewriteGuide";
+import { RewritePanel } from "./RewritePanel";
+import { useRewriteGuide } from "./use-rewrite-guide";
 import { useCombatVisualEffects } from "./use-combat-visual-effects";
 import { useFirstCombatTutorial } from "./use-first-combat-tutorial";
 import { useCombatInteractions } from "./use-combat-interactions";
@@ -43,6 +46,7 @@ import {
   getFirstInkedCardInHand,
   getInkedCardTotalInkCost,
 } from "@/game/engine/first-combat-tutorial";
+import { canRewriteAnAttack } from "@/game/engine/intent-rewrite";
 import { scaleCombatDelay } from "@/lib/combat-speed";
 
 function getAoeHitColor(def: CardDefinition): string {
@@ -254,6 +258,14 @@ export function CombatView({
       isInkedCardTutorialStep ||
       isEndTurnTutorialStep) &&
     !hasAlreadyAdvancedPastCurrentTutorialStep;
+
+  const canPlayFreely = canAct && !isFirstCombatTutorialVisible;
+  const rewriteGuide = useRewriteGuide(
+    canPlayFreely && canRewriteAnAttack(combat, enemyDefs)
+  );
+  const [rewritePage, setRewritePage] = useState<"closed" | "open" | "guided">(
+    "closed"
+  );
 
   const handleTutorialPlayCard = useCallback(
     (instanceId: string, targetId: string | null, useInked: boolean) => {
@@ -634,6 +646,15 @@ export function CombatView({
         onPrevious={handleFirstCombatTutorialPrevious}
         onNext={handleFirstCombatTutorialNext}
       />
+      {rewriteGuide.isVisible && (
+        <RewriteGuide
+          onLater={rewriteGuide.markSeen}
+          onTry={() => {
+            rewriteGuide.markSeen();
+            setRewritePage("guided");
+          }}
+        />
+      )}
       <CombatFeedbackLayer combat={combat} />
       <CombatBattlefield
         characterId={runState.characterId}
@@ -679,6 +700,26 @@ export function CombatView({
         isIncomingDamageTutorialStep={isIncomingDamageTutorialStep}
         aoeFlashMap={aoeFlashMap}
       >
+        <RewritePanel
+          open={rewritePage !== "closed"}
+          guided={rewritePage === "guided"}
+          onOpenChange={(open) => {
+            if (open) rewriteGuide.markSeen();
+            setRewritePage(open ? "open" : "closed");
+          }}
+          combat={combat}
+          enemyDefs={enemyDefs}
+          canAct={canPlayFreely}
+          getEnemyDisplayName={getEnemyDisplayName}
+          onRewrite={(enemyInstanceId, word, targetId) => {
+            dispatch({
+              type: "REWRITE_INTENT",
+              payload: { enemyInstanceId, word, targetId },
+            });
+            // The first change is made: the help has nothing left to say.
+            setRewritePage("open");
+          }}
+        />
         <CombatTargetPrompts
           needsTarget={needsTarget}
           selectedCardId={selectedCardId}

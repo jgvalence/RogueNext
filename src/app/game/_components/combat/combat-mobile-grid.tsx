@@ -23,6 +23,7 @@ import {
   buildMobileEnemyIntentChips,
 } from "./combat-view-helpers";
 import { resolveEnemyAbilityTarget } from "@/game/engine/enemies";
+import { getAnnouncedAbility } from "@/game/engine/intent-rewrite";
 import { shouldHideEnemyIntent } from "@/game/engine/difficulty";
 import type { IncomingDamagePreview } from "@/game/engine/incoming-damage";
 import { MobileIncomingDamage } from "./combat-badges";
@@ -675,7 +676,7 @@ export function CombatMobileGrid({
               const def = enemyDefs.get(enemy.definitionId);
               if (!def) return null;
 
-              const ability = def.abilities[enemy.intentIndex];
+              const ability = getAnnouncedAbility(enemy, def);
               const resolvedTarget = ability
                 ? resolveEnemyAbilityTarget(combat, enemy, ability)
                 : "player";

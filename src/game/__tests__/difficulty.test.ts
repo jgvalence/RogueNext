@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { GAME_CONSTANTS } from "../constants";
+import { allCardDefinitions, enemyDefinitions } from "../data";
+import { relicDefinitions } from "../data/relics";
 import {
   computeEnemyKillUnlockedRelicIds,
   eliteCanDropRelic,
@@ -12,6 +14,7 @@ import {
   getDifficultyFloorRamp,
   getEarnedResourceMultiplierForRun,
   getEliteAndBossMultipliers,
+  getEnemyKillRequirementForRelic,
   getEnemyStartingBlock,
   getPostFloorCapEscalation,
   getRelicUnlockDetails,
@@ -427,6 +430,44 @@ describe("Run difficulty progression", () => {
         enemyKillCounts: { chapter_guardian: 2 },
       })
     ).toBe(true);
+  });
+
+  it("opens 70 to 90 relics to a new account and leaves every enemy a reward", () => {
+    const relicIds = relicDefinitions.map((relic) => relic.id);
+    const open = computeUnlockedRelicIds(relicIds, {
+      totalRuns: 0,
+      wonRuns: 0,
+      unlockedDifficultyMax: 0,
+    });
+    expect(open.length).toBeGreaterThanOrEqual(70);
+    expect(open.length).toBeLessThanOrEqual(90);
+
+    const cardIds = new Set(allCardDefinitions.map((card) => card.id));
+    const relicEnemies = new Set(
+      relicIds.map((id) => getEnemyKillRequirementForRelic(id)?.enemyId)
+    );
+    const withoutReward = enemyDefinitions
+      .filter((enemy) => !enemy.isBoss)
+      .map((enemy) => enemy.id)
+      .filter(
+        (id) =>
+          !relicEnemies.has(id) &&
+          !cardIds.has(`bestiary_normal_${id}`) &&
+          !cardIds.has(`bestiary_elite_${id}`)
+      );
+    // Only the pieces summoned by bosses have nothing of their own.
+    expect(withoutReward.sort()).toEqual([
+      "archivist_black_inkwell",
+      "archivist_pale_inkwell",
+      "dagda_cauldron",
+      "hydra_head_center",
+      "hydra_head_left",
+      "hydra_head_right",
+      "koschei_black_egg",
+      "koschei_bone_chest",
+      "koschei_hidden_needle",
+      "shub_brood_nest",
+    ]);
   });
 
   it("unlocks enemy mastery relics from non-boss enemy kill thresholds", () => {

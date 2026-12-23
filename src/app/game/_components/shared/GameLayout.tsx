@@ -141,7 +141,9 @@ export function GameLayout({
     currentHp: state.playerCurrentHp,
     maxHp: state.playerMaxHp,
   };
-  const hpRatio = hpSource.maxHp > 0 ? hpSource.currentHp / hpSource.maxHp : 0;
+  // A last blow can go below zero: never shown.
+  const currentHp = Math.max(0, hpSource.currentHp);
+  const hpRatio = hpSource.maxHp > 0 ? currentHp / hpSource.maxHp : 0;
   const totalRooms = Math.max(1, state.map.length);
   const displayedRoom = Math.max(
     1,
@@ -250,7 +252,7 @@ export function GameLayout({
                     : "text-green-400"
               }`}
             >
-              {hpSource.currentHp}
+              {currentHp}
               <span className="text-slate-500">/{hpSource.maxHp}</span>
             </span>
           </div>

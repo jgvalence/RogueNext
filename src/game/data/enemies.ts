@@ -706,7 +706,7 @@ const baseEnemyDefinitions: RawEnemyDefinition[] = [
         weight: 1,
         effects: [
           { type: "DAMAGE", value: 5 },
-          { type: "APPLY_DEBUFF", value: 3, buff: "POISON", duration: 0 },
+          { type: "APPLY_DEBUFF", value: 3, buff: "POISON" },
         ],
       },
     ],
@@ -794,7 +794,7 @@ const baseEnemyDefinitions: RawEnemyDefinition[] = [
         weight: 1,
         effects: [
           { type: "DAMAGE", value: 11 },
-          { type: "APPLY_DEBUFF", value: 6, buff: "POISON", duration: 0 },
+          { type: "APPLY_DEBUFF", value: 6, buff: "POISON" },
         ],
       },
       {
@@ -816,7 +816,7 @@ const baseEnemyDefinitions: RawEnemyDefinition[] = [
         effects: [
           { type: "DAMAGE", value: 13 },
           { type: "APPLY_DEBUFF", value: 2, buff: "VULNERABLE", duration: 2 },
-          { type: "APPLY_DEBUFF", value: 3, buff: "POISON", duration: 0 },
+          { type: "APPLY_DEBUFF", value: 3, buff: "POISON" },
         ],
       },
     ],
@@ -929,7 +929,7 @@ const baseEnemyDefinitions: RawEnemyDefinition[] = [
         weight: 1,
         effects: [
           { type: "DAMAGE", value: 6 },
-          { type: "APPLY_DEBUFF", value: 5, buff: "POISON", duration: 0 },
+          { type: "APPLY_DEBUFF", value: 5, buff: "POISON" },
         ],
       },
       {

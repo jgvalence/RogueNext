@@ -19,6 +19,7 @@ import {
   computeDamageFromTargetBlock,
 } from "./damage";
 import { applyBuff, getBuffStacks, removeBuff } from "./buffs";
+import { takesCardBack } from "./card-upgrades";
 import {
   drawCards,
   isClogCardDefinitionId,
@@ -1572,7 +1573,8 @@ function applyBuffPerExhaustedCardToFriendlyTarget(
 function moveRandomNonClogDiscardToHand(
   state: CombatState,
   count: number,
-  rng: RNG
+  rng: RNG,
+  cardDefs?: Map<string, CardDefinition>
 ): CombatState {
   if (count <= 0 || state.discardPile.length === 0) return state;
 
@@ -1580,8 +1582,11 @@ function moveRandomNonClogDiscardToHand(
   let remaining = Math.max(0, Math.floor(count));
 
   while (remaining > 0) {
+    // Two cards taking each other back could be played forever.
     const eligible = current.discardPile.filter(
-      (card) => !isClogCardDefinitionId(card.definitionId)
+      (card) =>
+        !isClogCardDefinitionId(card.definitionId) &&
+        !takesCardBack(card, cardDefs?.get(card.definitionId))
     );
     if (eligible.length === 0) break;
     const picked = rng.pick(eligible);
@@ -2085,6 +2090,7 @@ function resolveEffectInternal(
       // Handled at card-play level, not here
       return state;
 
+    // A copy is never upgraded: an upgraded one could feed itself forever.
     case "ADD_CARD_TO_DRAW": {
       const copies = Math.max(0, Math.floor(effect.value));
       if (copies <= 0) return state;
@@ -2105,7 +2111,7 @@ function resolveEffectInternal(
           ...Array.from({ length: copies }, () => ({
             instanceId: nanoid(),
             definitionId,
-            upgraded: sourceCard?.upgraded ?? false,
+            upgraded: false,
           })),
         ],
       };
@@ -2131,14 +2137,19 @@ function resolveEffectInternal(
           ...Array.from({ length: copies }, () => ({
             instanceId: nanoid(),
             definitionId,
-            upgraded: sourceCard?.upgraded ?? false,
+            upgraded: false,
           })),
         ],
       };
     }
 
     case "MOVE_RANDOM_NON_CLOG_DISCARD_TO_HAND":
-      return moveRandomNonClogDiscardToHand(state, effect.value, rng);
+      return moveRandomNonClogDiscardToHand(
+        state,
+        effect.value,
+        rng,
+        ctx.cardDefs
+      );
 
     case "FREEZE_HAND_CARDS":
       return freezeCardsInHand(state, Math.max(0, Math.floor(effect.value)));
@@ -2437,7 +2448,9 @@ function resolveEffectInternal(
                     0,
                     Math.ceil(bleed * effect.value) -
                       getBuffStacks(enemy.buffs, "BLEED")
-                  )
+                  ),
+                  sourceEnemy.buffs.find((buff) => buff.type === "BLEED")
+                    ?.duration
                 ),
               }
         ),
@@ -2536,10 +2549,21 @@ export function resolveEffects(
   let effectsToResolve = effects;
   if (ctx.source === "player" && current.nextCardDoubleDamage === true) {
     effectsToResolve = effects.map((e) =>
-      e.type === "DAMAGE" ? { ...e, value: e.value * 2 } : e
+      e.type === "DAMAGE" || e.type === "DAMAGE_BONUS_IF_UPGRADED_IN_HAND"
+        ? { ...e, value: e.value * 2 }
+        : e
     );
     current = { ...current, nextCardDoubleDamage: undefined };
   }
+
+  // "+4 damage" belongs to the card's hit: Strength must not count twice.
+  let bonusForNextHit = effectsToResolve.some((e) => e.type === "DAMAGE")
+    ? effectsToResolve.find(
+        (e) => e.type === "DAMAGE_BONUS_IF_UPGRADED_IN_HAND"
+      )
+    : undefined;
+  if (bonusForNextHit)
+    effectsToResolve = effectsToResolve.filter((e) => e !== bonusForNextHit);
 
   let damageFullyBlocked = false;
   const sourceEnemyId =
@@ -2554,7 +2578,14 @@ export function resolveEffects(
     sourceEnemy != null &&
     enemyDebuffsBypassBlock(state.difficultyLevel ?? 0, sourceEnemy);
 
-  for (const effect of effectsToResolve) {
+  for (const listedEffect of effectsToResolve) {
+    let effect = listedEffect;
+    if (bonusForNextHit && effect.type === "DAMAGE") {
+      if (current.hand.some((card) => card.upgraded))
+        effect = { ...effect, value: effect.value + bonusForNextHit.value };
+      bonusForNextHit = undefined;
+    }
+
     // When an enemy attacks the player and damage was fully blocked,
     // skip debuffs and ink drain — they only apply if damage gets through
     if (

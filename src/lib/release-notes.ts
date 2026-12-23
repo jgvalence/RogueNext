@@ -30,7 +30,10 @@ export interface ReleaseNoteSection {
 export interface ReleaseNote {
   /** Stable identifier, also stored on the device once the note is read. */
   id: string;
-  /** Deploy date, `YYYY-MM-DD`. */
+  /**
+   * Date shown to players, `YYYY-MM-DD`: the deploy date, except for the
+   * deploys of 22 and 23 December 2026, gathered under the 24th.
+   */
   date: string;
   /** Rules version of the runs started after this deploy, when it changed. */
   rulesVersion?: string;
@@ -41,8 +44,99 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    id: "2026-12-24.1",
+    date: "2026-12-24",
+    rulesVersion: "2026-12-24.1",
+    title: {
+      fr: "Réécrivez l’attaque de vos ennemis",
+      en: "Rewrite your enemies’ attacks",
+    },
+    summary: {
+      fr: "Une expédition déjà commencée continue sans la réécriture. Elle arrive avec la prochaine.",
+      en: "An expedition already under way goes on without rewriting. It comes with the next one.",
+    },
+    sections: [
+      {
+        kind: "gameplay",
+        items: [
+          {
+            fr: "Nouveau : en combat, le bouton « Réécrire » montre l’attaque de chaque ennemi écrite en toutes lettres. Une fois par combat, votre Encre peut y changer un mot.",
+            en: "New: in combat, the “Rewrite” button shows each enemy’s attack spelled out. Once per fight, your Ink can change one word of it.",
+          },
+          {
+            fr: "Le nombre (3 Encre) : l’attaque perd la moitié de sa force. Le verbe (3 Encre) : l’ennemi trébuche, il frappe Faible et devient Vulnérable ce tour et le suivant. La cible (4 Encre) : il frappe un autre ennemi, sauf si c’est un boss.",
+            en: "The number (3 Ink): the attack loses half its strength. The verb (3 Ink): the enemy stumbles, strikes while Weak and becomes Vulnerable this turn and the next. The target (4 Ink): it strikes another enemy, unless it is a boss.",
+          },
+          {
+            fr: "Deux nouvelles reliques : Marge blanche (deux attaques réécrites par combat) et Buvard du correcteur (8 Armure à chaque réécriture).",
+            en: "Two new relics: Blank Margin (two rewritten attacks per fight) and Corrector’s Blotter (8 Block for each rewriting).",
+          },
+          {
+            fr: "Bien plus de choix dès le premier jour : 42 à 51 cartes par héros et une vingtaine de cartes neutres peuvent apparaître, ainsi que près de 80 reliques. Plus besoin d’entrer dans un univers pour débloquer ses premières cartes, et ses élites donnent les suivantes plus vite.",
+            en: "Far more choice from day one: 42 to 51 cards per hero and about twenty neutral cards can appear, along with nearly 80 relics. You no longer need to enter a universe to unlock its first cards, and its elites give the next ones sooner.",
+          },
+          {
+            fr: "Manuel de révision : l’amélioration gratuite du départ vous laisse choisir entre A et B.",
+            en: "Revision Manual: the free upgrade at the start lets you choose between A and B.",
+          },
+        ],
+      },
+      {
+        kind: "balance",
+        items: [
+          {
+            fr: "À partir de la difficulté 2, les ennemis infligent 8 % de dégâts en plus et ont 4 % de PV en plus, pour compenser la réécriture.",
+            en: "From difficulty 2, enemies deal 8% more damage and have 4% more HP, to make up for rewriting.",
+          },
+          {
+            fr: "Les copies de cartes ne sont plus améliorées, et une carte qui en reprend une dans la défausse ne peut plus reprendre une carte du même genre. Plusieurs combinaisons se jouaient sans fin.",
+            en: "Copies of cards are no longer upgraded, and a card that takes one back from the discard can no longer take a card of the same kind. Several combinations never ended.",
+          },
+          {
+            fr: "Le bonus « si une carte améliorée est en main » s’ajoute au coup. Il comptait comme un second coup, et votre Force y était ajoutée deux fois.",
+            en: "The bonus “if an upgraded card is in hand” is added to the hit. It used to count as a second hit, adding your Strength twice.",
+          },
+          {
+            fr: "Un Saignement dure 4 tours quand sa carte ou sa relique ne dit rien, et un nouveau Saignement ne raccourcit plus l’ancien. Le Poison de trois créatures baisse de 1 par tour au lieu de disparaître.",
+            en: "Bleed lasts 4 turns when its card or relic says nothing, and a new Bleed no longer shortens the old one. The Poison of three creatures drops by 1 each turn instead of vanishing.",
+          },
+        ],
+      },
+      {
+        kind: "interface",
+        items: [
+          {
+            fr: "En combat, une carte affiche entre parenthèses son vrai chiffre, avec votre Force et vos autres effets : « Inflige 9 (13) dégâts ».",
+            en: "In combat, a card shows its real number in brackets, with your Strength and other effects: “Deal 9 (13) damage”.",
+          },
+          {
+            fr: "Les cartes présentées côte à côte ont la même hauteur. Les cartes Statut et Malédiction disent ce qu’elles font.",
+            en: "Cards shown side by side have the same height. Status and Curse cards say what they do.",
+          },
+          {
+            fr: "Fin d’expédition : les cartes débloquées affichent leur effet.",
+            en: "End of an expedition: unlocked cards show what they do.",
+          },
+        ],
+      },
+      {
+        kind: "fixes",
+        items: [
+          {
+            fr: "Le son de défaite ne se répète plus en boucle, l’horloge s’arrête et les PV ne passent plus sous zéro.",
+            en: "The defeat sound no longer loops, the clock stops and HP no longer drops below zero.",
+          },
+          {
+            fr: "Les dégâts annoncés contre un allié comptent le bonus des boss.",
+            en: "The damage announced against an ally counts the bosses’ bonus.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "2026-12-23.6",
-    date: "2026-12-23",
+    date: "2026-12-24",
     title: {
       fr: "Des menus plus clairs",
       en: "Clearer menus",
@@ -86,7 +180,7 @@ export const RELEASE_NOTES: readonly ReleaseNote[] = [
   },
   {
     id: "2026-12-23.5",
-    date: "2026-12-23",
+    date: "2026-12-24",
     rulesVersion: "2026-12-23.5",
     title: {
       fr: "La difficulté 1 vous prépare à la suite",
@@ -106,7 +200,7 @@ export const RELEASE_NOTES: readonly ReleaseNote[] = [
   },
   {
     id: "2026-12-23.4",
-    date: "2026-12-23",
+    date: "2026-12-24",
     title: {
       fr: "Le pouvoir de votre héros, enfin visible",
       en: "Your hero’s power, now visible",
@@ -129,7 +223,7 @@ export const RELEASE_NOTES: readonly ReleaseNote[] = [
   },
   {
     id: "2026-12-23.3",
-    date: "2026-12-23",
+    date: "2026-12-24",
     rulesVersion: "2026-12-23.3",
     title: {
       fr: "Un vrai choix entre A et B",
@@ -187,7 +281,7 @@ export const RELEASE_NOTES: readonly ReleaseNote[] = [
   },
   {
     id: "2026-12-23.2",
-    date: "2026-12-23",
+    date: "2026-12-24",
     rulesVersion: "2026-12-23.2",
     title: {
       fr: "Plus lisible sur téléphone",
@@ -253,7 +347,7 @@ export const RELEASE_NOTES: readonly ReleaseNote[] = [
   },
   {
     id: "2026-12-23.1",
-    date: "2026-12-23",
+    date: "2026-12-24",
     rulesVersion: "2026-12-23.1",
     title: {
       fr: "Des cartes et des reliques qui tiennent leurs promesses",
@@ -360,7 +454,7 @@ export const RELEASE_NOTES: readonly ReleaseNote[] = [
   },
   {
     id: "2026-12-22.6",
-    date: "2026-12-22",
+    date: "2026-12-24",
     title: {
       fr: "Choisir sa route en connaissance de cause",
       en: "Pick your route knowing what it costs",
@@ -420,7 +514,7 @@ export const RELEASE_NOTES: readonly ReleaseNote[] = [
   },
   {
     id: "2026-12-22.5",
-    date: "2026-12-22",
+    date: "2026-12-24",
     title: {
       fr: "Lire sans jouer, savoir ce qui vous attend",
       en: "Read without playing, know what is coming",
@@ -464,7 +558,7 @@ export const RELEASE_NOTES: readonly ReleaseNote[] = [
   },
   {
     id: "2026-12-22.4",
-    date: "2026-12-22",
+    date: "2026-12-24",
     title: {
       fr: "Des textes soignés, des dégâts mieux annoncés",
       en: "Polished texts, clearer damage previews",
@@ -512,7 +606,7 @@ export const RELEASE_NOTES: readonly ReleaseNote[] = [
   },
   {
     id: "2026-12-22.3",
-    date: "2026-12-22",
+    date: "2026-12-24",
     rulesVersion: "2026-12-22.1",
     title: {
       fr: "Des boss qui disent ce qu’ils font",
@@ -590,7 +684,7 @@ export const RELEASE_NOTES: readonly ReleaseNote[] = [
   },
   {
     id: "2026-12-22.2",
-    date: "2026-12-22",
+    date: "2026-12-24",
     title: {
       fr: "Premiers pas plus clairs",
       en: "Clearer first steps",
@@ -635,7 +729,7 @@ export const RELEASE_NOTES: readonly ReleaseNote[] = [
   },
   {
     id: "2026-12-22",
-    date: "2026-12-22",
+    date: "2026-12-24",
     rulesVersion: "2026-12-21.3",
     title: {
       fr: "Nouvelles ouvertures, finale repensée et mémoire du Scribe",

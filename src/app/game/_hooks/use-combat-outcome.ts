@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useRef,
   type Dispatch,
   type MutableRefObject,
   type SetStateAction,
@@ -80,8 +81,11 @@ export function useCombatOutcome({
     state.combat,
     `${state.runId}:${state.floor}:${state.currentRoom}`
   );
+  // The page renders every second (run clock): the defeat sound plays once.
+  const defeatSoundPlayedRef = useRef(false);
   useEffect(() => {
     const combat = state.combat;
+    if (combat?.phase !== "COMBAT_LOST") defeatSoundPlayedRef.current = false;
     if (!combat || !feedbackSettled) return;
 
     if (combat.phase === "COMBAT_WON") {
@@ -255,7 +259,10 @@ export function useCombatOutcome({
 
     if (combat.phase === "COMBAT_LOST") {
       onCombatLost();
-      playSound("DEFEAT", 0.8);
+      if (!defeatSoundPlayedRef.current) {
+        defeatSoundPlayedRef.current = true;
+        playSound("DEFEAT", 0.8);
+      }
       const isScriptedFirstRunDefeat = isFirstRunScriptedEliteRoom(state);
 
       if (!runEndedRef.current) {

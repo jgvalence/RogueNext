@@ -4,6 +4,7 @@ import type {
   CardUpgradeBranch,
 } from "../schemas/cards";
 import type { Effect } from "../schemas/effects";
+import type { CardInstance } from "../schemas/cards";
 import { getUpgradeDirections } from "./upgrade-directions";
 
 export function boostEffectsForUpgrade(effects: Effect[]): Effect[] {
@@ -381,6 +382,20 @@ function buildAlternativeUpgrade(def: CardDefinition): CardUpgrade {
     effects: [...def.effects, bonusEffect],
     onRandomDiscardEffects: def.onRandomDiscardEffects,
   };
+}
+
+/** Whether playing this card, inked or not, takes a card back from the discard. */
+export function takesCardBack(
+  card: CardInstance,
+  def: CardDefinition | undefined
+): boolean {
+  if (!def) return false;
+  const effects = card.upgraded
+    ? getCardUpgrade(def, card.upgradeBranch ?? "A").effects
+    : def.effects;
+  return [...effects, ...(def.inkedVariant?.effects ?? [])].some(
+    (effect) => effect.type === "MOVE_RANDOM_NON_CLOG_DISCARD_TO_HAND"
+  );
 }
 
 export function getCardUpgrade(

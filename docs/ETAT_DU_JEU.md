@@ -118,7 +118,7 @@ L'audit automatisé du 3 août 2026 remonte :
 ## Passe d'équilibrage du 3 août 2026
 
 - Deck initial : 11 cartes pour chacun des quatre personnages, avec des compositions rééquilibrées.
-- Pool initial de récompenses : exactement 20 cartes par personnage (anciennement Scribe 8, Bibliothécaire 6, Griot 9 et Fou 8).
+- Pool initial de récompenses : Scribe 44, Bibliothécaire 43, Griot 51 et Fou 42 cartes (20 chacun avant le 23/12/2026), et 79 reliques.
 - Départ : 68 PV, 5 cartes piochées par tour et 30 or.
 - Difficulté 0 : montée en puissance plus douce sur les trois étages, surtout pendant l'acte I.
 - Récompenses normales : 2 choix plus lisibles ; le second maximise désormais le contraste d'archétype, de type, de cible et de coût avec le premier.

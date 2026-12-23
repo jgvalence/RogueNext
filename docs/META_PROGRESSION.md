@@ -116,7 +116,7 @@ Conditions supportees:
 
 Cadence de design actuelle:
 
-- les commons d'ouverture restent en `BIOME_FIRST_ENTRY`
+- depuis le 23/12/2026, les cartes d'entree dans un biome et du premier elite sont ouvertes des la premiere partie ; les autres paliers d'elite baissent d'un cran (2 -> 1, 3 -> 2)
 - les uncommons de build importants doivent plutot arriver a `elite 1-2`, pas `elite 3` par defaut
 - les rares signatures de build doivent plutot etre visibles au `premier boss clear` du biome que tres tard dans le metagame
 - seules quelques cartes Library / meta restent volontairement plus composees via `ALL_OF`
@@ -128,8 +128,7 @@ Audit de cadence du `2026-08-04`:
 - le Scribe et la Bibliothecaire sont disponibles des la premiere run, avec deux styles d'apprentissage differents;
 - le Griot se debloque apres `3 runs` terminees;
 - le Fou se debloque apres `6 runs` terminees;
-- chaque personnage commence avec `11 cartes` dans son deck et `20 cartes` dans son pool de recompenses;
-- les premiers passages dans les biomes ouvrent les cartes d'introduction;
+- chaque personnage commence avec `11 cartes` dans son deck et `42 a 51 cartes` dans son pool de recompenses (20 avant le 23/12/2026);
 - les victoires contre les elites ouvrent progressivement les cartes de liaison et de moteur;
 - le premier boss ouvre l'essentiel des cartes signatures;
 - les seconds boss, histoires et maitrises d'ennemis entretiennent la progression de long terme;
@@ -139,6 +138,7 @@ Audit de cadence du `2026-08-04`:
 
 Cadence actuelle:
 
+- un compte neuf dispose de `79 reliques` (40 avant le 23/12/2026) ; un ennemi ordinaire ou une elite donne soit sa carte, soit sa relique, jamais les deux
 - reliques de mastery ennemi: `5 kills` sur normal, `3 kills` sur elite, `2 kills` sur boss
 - reliques purement "progression de compte": cadence resserree sur `5-8 runs` ou `3-5 wins` selon l'impact
 - reliques vraiment endgame conservees:

@@ -63,11 +63,11 @@ export function PlayerStats({ player, disruption }: PlayerStatsProps) {
         <div className="flex items-center justify-between text-[10px] font-semibold text-slate-300 lg:text-xs">
           <span>{t("combat.hp")}</span>
           <span className="tabular-nums text-slate-100">
-            {player.currentHp}/{player.maxHp}
+            {Math.max(0, player.currentHp)}/{player.maxHp}
           </span>
         </div>
         <HpBar
-          current={player.currentHp}
+          current={Math.max(0, player.currentHp)}
           max={player.maxHp}
           showText={false}
           className="h-3 bg-slate-700 lg:h-3.5"

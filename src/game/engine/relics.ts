@@ -30,6 +30,10 @@ export const POTION_REWARD_RELIC_ID = "quartermaster_cork";
 export const POTION_DOUBLE_RELIC_ID = "distillers_prism";
 const MENDERS_INKWELL_FLAG = "menders_inkwell_owned";
 const ECHOING_INKSTONE_FLAG = "echoing_inkstone_owned";
+/** Blank Margin: true while the extra rewriting of this fight is unspent. */
+export const SECOND_REWRITE_FLAG = "second_rewrite_ready";
+const CORRECTORS_BLOTTER_FLAG = "correctors_blotter_owned";
+const CORRECTORS_BLOTTER_BLOCK = 8;
 const INK_RELIC_MULTIPLIER = 2;
 const IRON_BINDING_INK_CHANCE = 25;
 const POTION_CAPACITY_BONUS = 2;
@@ -112,6 +116,18 @@ export function applyRelicsOnInkSpent(
     current = setFlag(current, "guardians_seal_ready", false);
   }
   return current;
+}
+
+/** An attack was just rewritten with Ink. */
+export function applyRelicsOnRewrite(state: CombatState): CombatState {
+  if (!state.relicFlags?.[CORRECTORS_BLOTTER_FLAG]) return state;
+  return {
+    ...state,
+    player: {
+      ...state.player,
+      block: state.player.block + CORRECTORS_BLOTTER_BLOCK,
+    },
+  };
 }
 
 export function amplifyEffectsForInkRelic(
@@ -246,6 +262,7 @@ function stackBuff(
   stacks: number,
   duration?: number
 ): BuffInstance[] {
+  if (type === "BLEED") return applyBuff(buffs, type, stacks, duration);
   const existing = buffs.find((buff) => buff.type === type);
   const mergedDuration =
     existing && duration !== undefined && existing.duration !== undefined
@@ -451,6 +468,14 @@ export function applyRelicsOnCombatStart(
 
       case "menders_inkwell":
         current = setFlag(current, MENDERS_INKWELL_FLAG, true);
+        break;
+
+      case "blank_margin":
+        current = setFlag(current, SECOND_REWRITE_FLAG, true);
+        break;
+
+      case "correctors_blotter":
+        current = setFlag(current, CORRECTORS_BLOTTER_FLAG, true);
         break;
 
       case "echoing_inkstone":
@@ -900,8 +925,7 @@ export function applyRelicsOnCombatStart(
           relicModifiers: {
             ...(current.relicModifiers ?? {}),
             enemyPoisonDamageMultiplier:
-              (current.relicModifiers?.enemyPoisonDamageMultiplier ?? 1.5) +
-              1.0,
+              (current.relicModifiers?.enemyPoisonDamageMultiplier ?? 1) + 1.0,
           },
         };
         break;
@@ -920,7 +944,7 @@ export function applyRelicsOnCombatStart(
           relicModifiers: {
             ...(current.relicModifiers ?? {}),
             enemyBleedDamageMultiplier:
-              (current.relicModifiers?.enemyBleedDamageMultiplier ?? 1.5) + 1.0,
+              (current.relicModifiers?.enemyBleedDamageMultiplier ?? 1) + 1.0,
           },
         };
         break;
@@ -1166,8 +1190,7 @@ export function applyRelicsOnCombatStart(
           relicModifiers: {
             ...(current.relicModifiers ?? {}),
             enemyPoisonDamageMultiplier:
-              (current.relicModifiers?.enemyPoisonDamageMultiplier ?? 1.5) +
-              1.0,
+              (current.relicModifiers?.enemyPoisonDamageMultiplier ?? 1) + 1.0,
           },
         };
         break;
@@ -1177,7 +1200,7 @@ export function applyRelicsOnCombatStart(
           relicModifiers: {
             ...(current.relicModifiers ?? {}),
             enemyBleedDamageMultiplier:
-              (current.relicModifiers?.enemyBleedDamageMultiplier ?? 1.5) + 1.0,
+              (current.relicModifiers?.enemyBleedDamageMultiplier ?? 1) + 1.0,
           },
         };
         break;
@@ -1610,18 +1633,11 @@ export function applyRelicsOnTurnStart(
       case "crimson_covenant":
         current = {
           ...current,
-          enemies: current.enemies.map((enemy) => {
-            if (enemy.currentHp <= 0) return enemy;
-            const existing = enemy.buffs.find((b) => b.type === "BLEED");
-            return {
-              ...enemy,
-              buffs: existing
-                ? enemy.buffs.map((b) =>
-                    b.type === "BLEED" ? { ...b, stacks: b.stacks + 1 } : b
-                  )
-                : [...enemy.buffs, { type: "BLEED" as const, stacks: 1 }],
-            };
-          }),
+          enemies: current.enemies.map((enemy) =>
+            enemy.currentHp <= 0
+              ? enemy
+              : { ...enemy, buffs: applyBuff(enemy.buffs, "BLEED", 1) }
+          ),
         };
         break;
       case "venom_pouch":
@@ -1987,17 +2003,7 @@ export function applyRelicsOnCardPlayed(
       ...current,
       enemies: current.enemies.map((enemy) => {
         if (enemy.currentHp <= 0) return enemy;
-        const existing = enemy.buffs.find((buff) => buff.type === type);
-        return {
-          ...enemy,
-          buffs: existing
-            ? enemy.buffs.map((buff) =>
-                buff.type === type
-                  ? { ...buff, stacks: buff.stacks + stacks }
-                  : buff
-              )
-            : [...enemy.buffs, { type, stacks }],
-        };
+        return { ...enemy, buffs: applyBuff(enemy.buffs, type, stacks) };
       }),
     };
   };

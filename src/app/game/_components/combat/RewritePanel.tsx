@@ -1,0 +1,320 @@
+"use client";
+
+import { useRef, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
+import type { CombatState } from "@/game/schemas/combat-state";
+import type {
+  EnemyDefinition,
+  EnemyState,
+  RewriteWord,
+} from "@/game/schemas/entities";
+import { resolveEnemyAbilityTarget } from "@/game/engine/enemies";
+import {
+  getAnnouncedAbility,
+  canRewriteAnAttack,
+  getRewriteOptions,
+  getRewritesLeft,
+  hasLegibleAttack,
+  stumbles,
+  withoutRewrite,
+  markRewrite,
+} from "@/game/engine/intent-rewrite";
+import { SECOND_REWRITE_FLAG } from "@/game/engine/relics";
+import { RogueButton, RogueModal } from "@/components/ui/rogue";
+import { cn } from "@/lib/utils/cn";
+import {
+  computeEnemyEffectDamagePreview,
+  renderEnemyIntentEffects,
+  resolveEnemyIntentTargetLabel,
+} from "./combat-view-helpers";
+
+interface RewritePanelProps {
+  combat: CombatState;
+  enemyDefs: Map<string, EnemyDefinition>;
+  canAct: boolean;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  /** Opened from the first-time help: circles the simplest change. */
+  guided?: boolean;
+  getEnemyDisplayName: (enemy: EnemyState) => string;
+  onRewrite: (
+    enemyInstanceId: string,
+    word: RewriteWord,
+    targetId?: string
+  ) => void;
+}
+
+/** What the announced attack says, once every modifier is counted. */
+function readSentence(
+  combat: CombatState,
+  enemy: EnemyState,
+  def: EnemyDefinition,
+  t: (key: string, options?: Record<string, unknown>) => string
+) {
+  const ability = getAnnouncedAbility(enemy, def);
+  if (!ability) return null;
+  const target = resolveEnemyAbilityTarget(combat, enemy, ability);
+  const damage = ability.effects.reduce(
+    (sum, effect) =>
+      sum +
+      computeEnemyEffectDamagePreview(combat, enemy, target, effect, ability),
+    0
+  );
+  return {
+    ability,
+    target,
+    damage,
+    targetLabel:
+      target === "player"
+        ? t("rewrite.hero")
+        : (resolveEnemyIntentTargetLabel(combat, target, t) ?? ""),
+  };
+}
+
+function getHelpKey(combat: CombatState): string {
+  const left = getRewritesLeft(combat);
+  if (left === 0) return "rewrite.done";
+  if (left > 1) return "rewrite.helpTwo";
+  return combat.relicFlags?.[SECOND_REWRITE_FLAG] === false
+    ? "rewrite.helpLast"
+    : "rewrite.help";
+}
+
+function Word({ children, tone }: { children: ReactNode; tone: string }) {
+  return <strong className={cn("font-black", tone)}>{children}</strong>;
+}
+
+/** The page where announced attacks are read and corrected. */
+export function RewritePanel({
+  combat,
+  enemyDefs,
+  canAct,
+  open,
+  onOpenChange,
+  guided = false,
+  getEnemyDisplayName,
+  onRewrite,
+}: RewritePanelProps) {
+  const { t } = useTranslation();
+  const pageRef = useRef<HTMLDivElement>(null);
+  if (!combat.rewritingEnabled) return null;
+
+  const living = combat.enemies.filter((enemy) => enemy.currentHp > 0);
+  const canRewriteSomething = canAct && canRewriteAnAttack(combat, enemyDefs);
+  const isGuiding = guided && canRewriteSomething;
+
+  // Twins share a name: number them so that each sentence has one author.
+  const nameOf = (enemy: EnemyState) => {
+    const name = getEnemyDisplayName(enemy);
+    const twins = combat.enemies.filter(
+      (other) => getEnemyDisplayName(other) === name
+    );
+    return twins.length > 1
+      ? `${name} ${twins.findIndex((e) => e.instanceId === enemy.instanceId) + 1}`
+      : name;
+  };
+
+  const sentence = (enemy: EnemyState, state: CombatState) => {
+    const def = enemyDefs.get(enemy.definitionId);
+    const read = def && readSentence(state, enemy, def, t);
+    if (!read) return null;
+    const { target } = read;
+    const victim =
+      typeof target === "object" && target.type === "enemy"
+        ? state.enemies.find((e) => e.instanceId === target.instanceId)
+        : undefined;
+    return (
+      <>
+        {t(stumbles(enemy) ? "rewrite.stumbles" : "rewrite.deals")}{" "}
+        <Word tone="text-red-800">
+          {t("rewrite.damage", { value: read.damage })}
+        </Word>{" "}
+        {t("rewrite.to")}{" "}
+        <Word tone="text-stone-950">
+          {victim ? nameOf(victim) : read.targetLabel}
+        </Word>
+        {stumbles(enemy) && (
+          <>
+            {" "}
+            {t("rewrite.andBecomes")}{" "}
+            <Word tone="text-emerald-800">{t("rewrite.vulnerable")}</Word>{" "}
+            {t("rewrite.moreDamage")}
+          </>
+        )}
+      </>
+    );
+  };
+
+  return (
+    <>
+      <button
+        type="button"
+        data-keep-selection="true"
+        data-rewrite-open
+        onClick={(event) => {
+          event.stopPropagation();
+          onOpenChange(true);
+        }}
+        className={cn(
+          "absolute right-2 top-0.5 z-20 flex min-h-8 items-center gap-1.5 rounded-lg border px-3 text-xs font-bold transition before:absolute before:-inset-1.5 lg:right-6 lg:top-4 lg:min-h-10 lg:text-sm",
+          canRewriteSomething
+            ? "border-amber-300/80 bg-amber-100 text-stone-900 shadow-[0_0_14px_rgba(252,211,77,0.35)] hover:bg-amber-50"
+            : "border-slate-600 bg-slate-900/90 text-slate-300"
+        )}
+      >
+        <span aria-hidden="true">✒</span>
+        {t("rewrite.open")}
+      </button>
+      <RogueModal
+        open={open}
+        onCancel={() => onOpenChange(false)}
+        footer={null}
+        centered
+        destroyOnClose
+        width={620}
+        title={t("rewrite.title")}
+        className="[&_.ant-modal-content]:!rounded-xl [&_.ant-modal-content]:!border [&_.ant-modal-content]:!border-slate-700 [&_.ant-modal-content]:!bg-slate-900 [&_.ant-modal-header]:!bg-transparent"
+      >
+        <div
+          ref={pageRef}
+          tabIndex={-1}
+          data-keep-selection="true"
+          className="max-h-[70dvh] space-y-3 overflow-y-auto pr-1 outline-none"
+          onClick={(event) => event.stopPropagation()}
+        >
+          <p className="text-sm text-slate-300">
+            {t(getHelpKey(combat))}{" "}
+            <strong className="text-cyan-200">
+              {t("rewrite.ink", {
+                current: combat.player.inkCurrent,
+                max: combat.player.inkMax,
+              })}
+            </strong>
+          </p>
+          {isGuiding && (
+            <p className="rounded-lg border border-cyan-400/60 bg-cyan-950/60 px-3 py-2 text-sm text-cyan-50">
+              {t("rewrite.guide.inPanel")}
+            </p>
+          )}
+          {living.map((enemy) => {
+            const def = enemyDefs.get(enemy.definitionId);
+            const options = getRewriteOptions(combat, enemy, def);
+            const ability = getAnnouncedAbility(enemy, def);
+            const isRewritten =
+              enemy.rewrite?.intentIndex === enemy.intentIndex;
+            const isLegible = hasLegibleAttack(combat, enemy, def);
+            const others =
+              ability?.effects.filter(
+                (effect) =>
+                  effect.type !== "DAMAGE" &&
+                  effect.type !== "DAMAGE_PER_TARGET_BLOCK"
+              ) ?? [];
+            return (
+              <section
+                key={enemy.instanceId}
+                data-rewrite-enemy={enemy.instanceId}
+                className="rounded-lg border border-amber-900/40 bg-[#efe2c4] p-3 text-stone-800 shadow-inner"
+              >
+                <p className="font-serif text-base leading-snug lg:text-lg">
+                  <span className="font-bold">{nameOf(enemy)}</span>{" "}
+                  {isLegible ? (
+                    <>
+                      {isRewritten && (
+                        <s className="mr-1 text-stone-500">
+                          {sentence(withoutRewrite(enemy), combat)}
+                        </s>
+                      )}
+                      {sentence(enemy, combat)}
+                    </>
+                  ) : (
+                    <span className="text-stone-600">
+                      {t("rewrite.nothing")}
+                    </span>
+                  )}
+                </p>
+                {isLegible && ability && others.length > 0 && (
+                  <div className="mt-1.5 flex flex-wrap items-center gap-1 text-xs">
+                    {t("rewrite.also")}
+                    {renderEnemyIntentEffects(
+                      others,
+                      t,
+                      combat,
+                      enemy,
+                      { ...ability, effects: others },
+                      resolveEnemyAbilityTarget(combat, enemy, ability)
+                    )}
+                  </div>
+                )}
+                {options.length > 0 && (
+                  <div className="mt-2.5 grid gap-1.5">
+                    {options.flatMap((option) =>
+                      (option.targetIds.length > 0
+                        ? option.targetIds
+                        : [undefined]
+                      ).map((targetId) => {
+                        const after = markRewrite(
+                          combat,
+                          enemy.instanceId,
+                          option.word,
+                          targetId
+                        );
+                        const changed = after.enemies.find(
+                          (e) => e.instanceId === enemy.instanceId
+                        )!;
+                        const blocked = option.obstacle !== null;
+                        return (
+                          <RogueButton
+                            key={`${option.word}-${targetId ?? ""}`}
+                            type="text"
+                            data-rewrite-word={option.word}
+                            disabled={blocked || !canAct}
+                            onClick={() => {
+                              onRewrite(
+                                enemy.instanceId,
+                                option.word,
+                                targetId
+                              );
+                              // The pressed button disappears: keep the focus
+                              // in the page so that Escape still closes it.
+                              pageRef.current?.focus();
+                            }}
+                            className={cn(
+                              "!flex !h-auto !min-h-11 !w-full !items-center !justify-between !gap-3 !whitespace-normal !rounded-md !border !px-3 !py-2 !text-left !text-sm",
+                              blocked
+                                ? "!border-stone-500/50 !bg-transparent !bg-none !text-stone-600"
+                                : "!border-stone-700/60 !bg-[#fffaf0] !bg-none !text-stone-900 hover:!bg-white",
+                              isGuiding &&
+                                !blocked &&
+                                option.word === "NUMBER" &&
+                                "!ring-2 !ring-cyan-600"
+                            )}
+                          >
+                            <span>
+                              {blocked && option.obstacle !== "INK" ? (
+                                <>
+                                  {t(`rewrite.word.${option.word}`)} ·{" "}
+                                  {t(`rewrite.obstacle.${option.obstacle}`)}
+                                </>
+                              ) : (
+                                <>→ {sentence(changed, after)}</>
+                              )}
+                            </span>
+                            {(!blocked || option.obstacle === "INK") && (
+                              <span className="shrink-0 rounded bg-cyan-900 px-2 py-0.5 text-xs font-bold text-cyan-50">
+                                {t("rewrite.cost", { count: option.cost })}
+                              </span>
+                            )}
+                          </RogueButton>
+                        );
+                      })
+                    )}
+                  </div>
+                )}
+              </section>
+            );
+          })}
+        </div>
+      </RogueModal>
+    </>
+  );
+}

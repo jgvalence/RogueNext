@@ -12,6 +12,7 @@ import {
 import {
   getDifficultyFloorRamp,
   getDifficultyModifiers,
+  getRewriteCompensation,
 } from "../engine/difficulty";
 import { executeOneEnemyTurn } from "../engine/enemies";
 import { getEnemyIntentActiveDamageBonusTotal } from "../engine/enemy-intent-preview";
@@ -66,6 +67,7 @@ describe("final boss opening", () => {
       const floorScale =
         1.3 *
         getDifficultyModifiers(level).enemyHpMultiplier *
+        getRewriteCompensation(level).enemyHpMultiplier *
         getDifficultyFloorRamp(level, 3).enemyHpMultiplier;
       expect(boss.maxHp).toBe(Math.round(base * floorScale * multiplier));
       expect(boss.currentHp).toBe(boss.maxHp);

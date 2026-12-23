@@ -8,6 +8,8 @@ export interface RelicDefinitionData {
   archetypeTags?: CardArchetypeTag[];
   /** If set, this relic is guaranteed as a choice when this boss is defeated. */
   sourceBossId?: string;
+  /** Useless in a run where attacks cannot be rewritten with Ink. */
+  needsRewriting?: boolean;
 }
 
 export const relicDefinitions: RelicDefinitionData[] = [
@@ -851,7 +853,7 @@ export const relicDefinitions: RelicDefinitionData[] = [
   {
     id: "egypt_scarab_idol",
     name: "Idole Scarabee",
-    description: "POISON deals 2.5 damage per stack instead of 1.5.",
+    description: "POISON deals 1 more damage per stack.",
     rarity: "RARE",
     archetypeTags: ["POISON"],
   },
@@ -1051,7 +1053,7 @@ export const relicDefinitions: RelicDefinitionData[] = [
   {
     id: "celtic_briar_seed",
     name: "Graine de Ronce",
-    description: "BLEED deals 2.5 damage per stack instead of 1.5.",
+    description: "BLEED deals 1 more damage per stack.",
     rarity: "RARE",
     archetypeTags: ["BLEED"],
   },
@@ -1403,4 +1405,37 @@ export const relicDefinitions: RelicDefinitionData[] = [
     rarity: "RARE",
     archetypeTags: ["BLEED"],
   },
+  {
+    id: "blank_margin",
+    name: "Blank Margin",
+    description: "You can rewrite two attacks per combat instead of one.",
+    rarity: "RARE",
+    archetypeTags: ["INK"],
+    needsRewriting: true,
+  },
+  {
+    id: "correctors_blotter",
+    name: "Corrector's Blotter",
+    description: "Whenever you rewrite an attack, gain 8 Block.",
+    rarity: "UNCOMMON",
+    archetypeTags: ["INK", "BLOCK"],
+    needsRewriting: true,
+  },
 ];
+
+const REWRITE_RELIC_IDS: ReadonlySet<string> = new Set(
+  relicDefinitions.flatMap((relic) => (relic.needsRewriting ? [relic.id] : []))
+);
+
+/**
+ * Relics a run can offer. The guided first run and the runs started before
+ * rewriting existed cannot rewrite: its relics would do nothing there.
+ */
+export function getOfferableRelicIds(
+  unlockedRelicIds: string[],
+  canRewrite: boolean
+): string[] {
+  return canRewrite
+    ? unlockedRelicIds
+    : unlockedRelicIds.filter((id) => !REWRITE_RELIC_IDS.has(id));
+}

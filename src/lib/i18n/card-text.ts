@@ -1,7 +1,13 @@
 import type { TFunction } from "i18next";
 import type { CardDefinition } from "@/game/schemas/cards";
 import type { CombatState } from "@/game/schemas/combat-state";
-import { getConditionalDamageBonus } from "@/game/engine/damage";
+import { DEFAULT_BLEED_DURATION } from "@/game/engine/buffs";
+import { getCardDefinitionById } from "@/game/data";
+import {
+  calculateDamage,
+  getConditionalDamageBonus,
+} from "@/game/engine/damage";
+import { amplifyEffectsForInkRelic } from "@/game/engine/relics";
 import type { BuffType, EffectType, Targeting } from "@/game/schemas/enums";
 import type { Effect } from "@/game/schemas/effects";
 import { getCurrentLocale, i18n } from "@/lib/i18n";
@@ -23,11 +29,55 @@ export function localizeBuffName(
   return t(`buff.${buff}.label`, buff);
 }
 
+/** The card an effect creates is always the same one: say which. */
+function describeAddedCard(effect: Effect, t: TFunction): string | null {
+  const definition = effect.cardId && getCardDefinitionById(effect.cardId);
+  if (!definition) return null;
+  const name = `« ${localizeCardName(definition, t)} »`;
+  return definition.type === "STATUS" || definition.type === "CURSE"
+    ? t("gameCard.effect.unplayableCard", { card: name })
+    : name;
+}
+
+/**
+ * The number the player will really get, in parentheses when it differs from
+ * the printed one: "9 (13)". It counts what depends on the player (Strength,
+ * Focus, Weak, doubled damage, ink relic), never the enemy being aimed at.
+ */
+function withRealValue(
+  effect: Effect,
+  combat: CombatState | undefined,
+  hasInkCost: boolean
+): string | number {
+  if (!combat) return effect.value;
+  const extra =
+    effect.type === "DAMAGE"
+      ? getConditionalDamageBonus(combat, effect.damageBonus)
+      : 0;
+  const printed = extra ? `${effect.value} + ${extra}` : effect.value;
+  const { player } = combat;
+  const { value } = amplifyEffectsForInkRelic(
+    combat,
+    [{ ...effect, value: effect.value + extra }],
+    { amplifyAll: hasInkCost }
+  )[0]!;
+  const hit = (damage: number) =>
+    calculateDamage(damage, player, { buffs: [] });
+  const doubled = combat.nextCardDoubleDamage ? value * 2 : value;
+  let real = value;
+  if (effect.type === "DAMAGE") real = hit(doubled);
+  else if (effect.type === "DAMAGE_BONUS_IF_UPGRADED_IN_HAND") real = doubled;
+  else if (effect.type === "DAMAGE_IF_TARGET_HAS_DEBUFF") real = hit(value);
+  else if (effect.type === "BLOCK") real = value + player.focus;
+  return real === effect.value + extra ? printed : `${printed} (${real})`;
+}
+
 function formatEffect(
   effect: Effect,
   targeting: Targeting,
   t: TFunction,
-  combat?: CombatState
+  combat?: CombatState,
+  hasInkCost = false
 ): string {
   const allEnemies = effectHasAllEnemyTarget(targeting);
   const buffLabel = localizeBuffName(effect.buff, t);
@@ -36,8 +86,7 @@ function formatEffect(
   switch (effect.type) {
     case "DAMAGE": {
       const bonus = effect.damageBonus;
-      const extra = combat && getConditionalDamageBonus(combat, bonus);
-      const value = extra ? `${effect.value} + ${extra}` : effect.value;
+      const value = withRealValue(effect, combat, hasInkCost);
       const base = allEnemies
         ? t("gameCard.effect.damageAll", { value })
         : t("gameCard.effect.damage", { value });
@@ -62,7 +111,7 @@ function formatEffect(
       });
     case "DAMAGE_IF_TARGET_HAS_DEBUFF":
       return t("gameCard.effect.damageIfTargetHasDebuff", {
-        value: effect.value,
+        value: withRealValue(effect, combat, hasInkCost),
         buff: buffLabel,
       });
     case "DAMAGE_PER_THIS_CARD_PLAYED":
@@ -89,14 +138,14 @@ function formatEffect(
       return t("gameCard.effect.damagePerDotStacks", { value: effect.value });
     case "DAMAGE_BONUS_IF_UPGRADED_IN_HAND":
       return t("gameCard.effect.damageBonusIfUpgradedInHand", {
-        value: effect.value,
+        value: withRealValue(effect, combat, hasInkCost),
       });
     case "BLOCK":
       return t(
         targeting === "ALL_ALLIES"
           ? "gameCard.effect.blockAll"
           : "gameCard.effect.block",
-        { value: effect.value }
+        { value: withRealValue(effect, combat, hasInkCost) }
       );
     case "BLOCK_PER_CURRENT_INK":
       return t("gameCard.effect.blockPerCurrentInk", {
@@ -146,16 +195,20 @@ function formatEffect(
       return t("gameCard.effect.gainStrength", { value: effect.value });
     case "GAIN_FOCUS":
       return t("gameCard.effect.gainFocus", { value: effect.value });
-    case "APPLY_DEBUFF":
-      return allEnemies
-        ? t("gameCard.effect.applyDebuffAll", {
-            value: effect.value,
-            buff: buffLabel,
+    case "APPLY_DEBUFF": {
+      const text = t(
+        allEnemies
+          ? "gameCard.effect.applyDebuffAll"
+          : "gameCard.effect.applyDebuff",
+        { value: effect.value, buff: buffLabel }
+      );
+      return effect.buff === "BLEED"
+        ? t("gameCard.effect.forTurns", {
+            text,
+            count: effect.duration ?? DEFAULT_BLEED_DURATION,
           })
-        : t("gameCard.effect.applyDebuff", {
-            value: effect.value,
-            buff: buffLabel,
-          });
+        : text;
+    }
     case "APPLY_BUFF":
       return t("gameCard.effect.applyBuff", {
         value: effect.value,
@@ -172,10 +225,15 @@ function formatEffect(
           value: effect.value,
         });
       }
-      return t("gameCard.effect.addToDrawCount", {
-        count: effect.value,
-        value: effect.value,
-      });
+      return describeAddedCard(effect, t)
+        ? t("gameCard.effect.addNamedToDraw", {
+            value: effect.value,
+            card: describeAddedCard(effect, t),
+          })
+        : t("gameCard.effect.addToDrawCount", {
+            count: effect.value,
+            value: effect.value,
+          });
     case "ADD_CARD_TO_DISCARD":
       if (effect.copySourceCard) {
         return t("gameCard.effect.addThisCardToDiscard", {
@@ -183,10 +241,15 @@ function formatEffect(
           value: effect.value,
         });
       }
-      return t("gameCard.effect.addToDiscardCount", {
-        count: effect.value,
-        value: effect.value,
-      });
+      return describeAddedCard(effect, t)
+        ? t("gameCard.effect.addNamedToDiscard", {
+            value: effect.value,
+            card: describeAddedCard(effect, t),
+          })
+        : t("gameCard.effect.addToDiscardCount", {
+            count: effect.value,
+            value: effect.value,
+          });
     case "MOVE_RANDOM_NON_CLOG_DISCARD_TO_HAND":
       return t(
         effect.value === 1
@@ -272,17 +335,37 @@ export function agreeInNumber(text: string): string {
     );
 }
 
+/** Strength or Focus given by a card already counts for its next effects. */
+function withGainedStats(combat: CombatState, effect: Effect): CombatState {
+  const gained =
+    effect.type === "GAIN_STRENGTH"
+      ? "strength"
+      : effect.type === "GAIN_FOCUS"
+        ? "focus"
+        : null;
+  if (!gained) return combat;
+  const { player } = combat;
+  return {
+    ...combat,
+    player: { ...player, [gained]: player[gained] + effect.value },
+  };
+}
+
 function buildFromEffects(
   effects: Effect[],
   targeting: Targeting,
   baseDescription: string,
   onRandomDiscardEffects: Effect[],
   t: TFunction,
-  combat?: CombatState
+  combat?: CombatState,
+  hasInkCost = false
 ): string {
-  const parts = effects.map((effect) =>
-    agreeInNumber(formatEffect(effect, targeting, t, combat))
-  );
+  let current = combat;
+  const parts = effects.map((effect) => {
+    const text = formatEffect(effect, targeting, t, current, hasInkCost);
+    current = current && withGainedStats(current, effect);
+    return agreeInNumber(text);
+  });
 
   // Keep gameplay flags present in legacy text when missing in effect array.
   if (/unplayable/i.test(baseDescription)) {
@@ -408,14 +491,22 @@ export function localizeCardDescription(
   t: TFunction,
   combat?: CombatState
 ): string {
-  return buildFromEffects(
+  const text = buildFromEffects(
     definition.effects,
     definition.targeting,
     definition.description,
     definition.onRandomDiscardEffects ?? [],
     t,
-    combat
+    combat,
+    definition.inkCost > 0
   );
+  // Statuses and curses act from the draw engine: they have no listed effect.
+  const rule = i18n.getResource(
+    getCurrentLocale(),
+    "translation",
+    `cards.${definition.id}.rule`
+  );
+  return typeof rule === "string" ? `${text} ${rule}` : text;
 }
 
 export function localizeInkedDescription(
@@ -432,6 +523,7 @@ export function localizeInkedDescription(
     definition.inkedVariant.description,
     definition.onRandomDiscardEffects ?? [],
     t,
-    combat
+    combat,
+    definition.inkCost + definition.inkedVariant.inkMarkCost > 0
   );
 }

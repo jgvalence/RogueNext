@@ -344,7 +344,12 @@ export function playCard(
   ) {
     current = {
       ...current,
-      lastPlayedCardDefinitionId: effectiveDefinition.id,
+      // A card that copies cannot be copied: two of them would never stop.
+      lastPlayedCardDefinitionId: effects.some(
+        (effect) => effect.type === "COPY_LAST_CARD_TO_HAND"
+      )
+        ? undefined
+        : effectiveDefinition.id,
       lastPlayedCardType: effectiveDefinition.type,
     };
   }

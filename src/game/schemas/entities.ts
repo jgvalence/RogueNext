@@ -83,12 +83,24 @@ export type EnemyDefinition = Omit<
   isScriptedOnly?: boolean;
 };
 
+// Words of an announced attack that Ink can change.
+export const RewriteWordSchema = z.enum(["NUMBER", "VERB", "TARGET"]);
+export type RewriteWord = z.infer<typeof RewriteWordSchema>;
+
 export const EnemyStateSchema = z.object({
   instanceId: z.string(),
   definitionId: z.string(),
   name: z.string(),
   isBoss: z.boolean().optional(),
   isElite: z.boolean().optional(),
+  // The player's change to the announced attack, until the enemy acts.
+  rewrite: z
+    .object({
+      word: RewriteWordSchema,
+      intentIndex: z.number().int(),
+      targetId: z.string().optional(),
+    })
+    .optional(),
   currentHp: z.number().int(),
   maxHp: z.number().int(),
   block: z.number().int().default(0),

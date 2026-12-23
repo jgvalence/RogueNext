@@ -27,7 +27,7 @@ import { useRunRoomActions } from "../_hooks/use-run-room-actions";
 import { useRunPhaseViewHandlers } from "../_hooks/use-run-phase-view-handlers";
 import { useStableSpecialRoomType } from "../_hooks/use-stable-special-room-type";
 import { GameLayout } from "../_components/shared/GameLayout";
-import { CardPickerModal } from "../_components/shared/CardPickerModal";
+import { FreeUpgradeModal } from "../_components/shared/FreeUpgradeModal";
 import { CombatView } from "../_components/combat/CombatView";
 import { BossRoomSelector } from "../_components/map/BossRoomSelector";
 import { FloorMap } from "../_components/map/FloorMap";
@@ -243,7 +243,10 @@ function GameContent({
   const showGuidedFirstRunMapTutorial = shouldShowFirstRunMapTutorial(state);
   const forcedFirstRunMapChoiceIndex = getFirstRunForcedMapChoiceIndex(state);
   const { elapsedMs, getCurrentDurationMs, buildStateSnapshot } =
-    useActiveRunDuration(state.activePlayMs);
+    useActiveRunDuration(
+      state.activePlayMs,
+      phase === "VICTORY" || phase === "DEFEAT" || phase === "ABANDONED"
+    );
   const buildEndRunPayload = useCallback(
     () => ({
       finalState: buildStateSnapshot({
@@ -823,20 +826,17 @@ function GameContent({
         )}
 
         {phase === "RUN_FREE_UPGRADE" && (
-          <CardPickerModal
-            title={t("run.freeUpgradeTitle")}
-            subtitle={t("run.freeUpgradeSubtitle")}
-            cards={state.deck.filter((card) => !card.upgraded)}
+          <FreeUpgradeModal
+            deck={state.deck}
             cardDefs={cardDefs}
-            showUpgradePreview
-            onPick={(cardInstanceId) => {
+            onUpgrade={(cardInstanceId, branch) => {
               dispatch({
                 type: "APPLY_FREE_UPGRADE",
-                payload: { cardInstanceId },
+                payload: { cardInstanceId, branch },
               });
               setPhase(hasOpeningBiomeChoice ? "BIOME_SELECT" : "MAP");
             }}
-            onCancel={() => {
+            onSkip={() => {
               setPhase(hasOpeningBiomeChoice ? "BIOME_SELECT" : "MAP");
             }}
           />

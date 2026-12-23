@@ -434,6 +434,21 @@ export function getOpeningDamageMultiplier(
   return 0.875 + 0.075 * progress;
 }
 
+/**
+ * What rewriting an attack gives the player, handed back to the
+ * enemies. The first two difficulties stay as they are.
+ */
+export function getRewriteCompensation(level: number): {
+  enemyHpMultiplier: number;
+  enemyDamageMultiplier: number;
+} {
+  const damageBonus = clampDifficulty(level) < 2 ? 0 : 0.08;
+  return {
+    enemyHpMultiplier: 1 + damageBonus / 2,
+    enemyDamageMultiplier: 1 + damageBonus,
+  };
+}
+
 export function getDifficultyModifiers(level: number): {
   enemyHpMultiplier: number;
   enemyDamageMultiplier: number;

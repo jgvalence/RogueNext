@@ -21,7 +21,6 @@ export interface CardUnlockProgress extends BiomeUnlockProgress {
 
 export type CardUnlockRule =
   | { type: "ALWAYS" }
-  | { type: "BIOME_FIRST_ENTRY"; biome: BiomeType }
   | { type: "BIOME_ELITE_KILLS"; biome: BiomeType; count: number }
   | { type: "BIOME_BOSS_KILLS"; biome: BiomeType; count: number }
   | { type: "BIOME_RUNS_COMPLETED"; biome: BiomeType; count: number }
@@ -37,41 +36,30 @@ export interface CardUnlockDetail {
 }
 
 /**
- * Curated cards available from the first run for each character. These lists
- * are intentionally character-scoped: neutral cards can teach Griot/Fou
- * mechanics without inflating every other character's opening pool.
+ * Cards a character has from the first run although their rule below still has
+ * to be met by the others. The Griot needs none: its opening cards are ALWAYS.
  */
 export const INITIAL_REWARD_POOL_CARD_IDS: Record<string, readonly string[]> = {
   scribe: [
     "rune_storm",
     "battle_inscription",
-    "hermes_dash",
     "written_prophecy",
     "ares_verse",
-    "spell_inscription",
     "sacred_ink_burst",
     "necrotic_words",
   ],
   bibliothecaire: [
-    "nordic_treatise",
     "apollos_archive",
     "necronomicon_page",
     "obsidian_ward",
-    "morrigan_curse",
     "oral_history",
     "annotated_thesis",
     "forbidden_appendix",
     "index_of_echoes",
     "curator_pact",
-    "baobab_shield",
     "trickster_lore",
-    "fur_binding",
-    "herb_lore",
     "temple_archive",
   ],
-  // Rhythm can now be built from both attacks and skills before upgrading.
-  // Poison/block is already available through Sacred Papyrus in the base pool.
-  griot: ["scald_cry", "drum_strike", "star_chart"],
   fou: [
     "odin_script",
     "epic_saga",
@@ -80,7 +68,6 @@ export const INITIAL_REWARD_POOL_CARD_IDS: Record<string, readonly string[]> = {
     "book_of_ra",
     "scribes_judgment",
     "void_scripture",
-    "sacrificial_word",
     "hummingbird_strike",
     "blood_codex",
     "green_man_verse",
@@ -133,15 +120,17 @@ type BiomeProgressField =
 // Explicit unlock rules by card id.
 // Any non-LIBRARY collectible card must appear here.
 // LIBRARY cards may also appear here to create meta progression inside the base biome.
+// A new account starts with 40 to 51 reward cards per hero. Entering a universe
+// unlocks nothing by itself: its elites, its boss and its creatures do.
 // LIBRARY progression curve:
-// - Early: fast unlocks (first elite / first stories)
+// - Early: fast unlocks (first stories)
 // - Mid: first boss and tier-2 stories
 // - Late: combined goals (boss + story / runs + story)
 const EXPLICIT_CARD_UNLOCK_RULES: Record<string, CardUnlockRule> = {
   // LIBRARY (early)
-  mythic_blow: { type: "BIOME_ELITE_KILLS", biome: "LIBRARY", count: 1 },
+  mythic_blow: { type: "ALWAYS" },
   annotated_thesis: { type: "STORY_UNLOCK", storyId: "encyclopedie_du_savoir" },
-  quick_feint: { type: "BIOME_ELITE_KILLS", biome: "LIBRARY", count: 1 },
+  quick_feint: { type: "ALWAYS" },
   bastion_crash: { type: "BIOME_BOSS_KILLS", biome: "LIBRARY", count: 1 },
   venom_echo: {
     type: "ALL_OF",
@@ -199,122 +188,122 @@ const EXPLICIT_CARD_UNLOCK_RULES: Record<string, CardUnlockRule> = {
   },
 
   // VIKING
-  berserker_charge: { type: "BIOME_FIRST_ENTRY", biome: "VIKING" },
-  shield_wall: { type: "BIOME_FIRST_ENTRY", biome: "VIKING" },
-  rune_strike: { type: "BIOME_ELITE_KILLS", biome: "VIKING", count: 1 },
+  berserker_charge: { type: "ALWAYS" },
+  shield_wall: { type: "ALWAYS" },
+  rune_strike: { type: "ALWAYS" },
   mjolnir_echo: { type: "BIOME_BOSS_KILLS", biome: "VIKING", count: 1 },
   valkyries_dive: { type: "BIOME_BOSS_KILLS", biome: "VIKING", count: 2 },
   saga_of_blood: { type: "STORY_UNLOCK", storyId: "saga_de_ragnar" },
   // VIKING — Scribe (new)
   iron_verse: { type: "ALWAYS" },
   frost_rune_shield: { type: "ALWAYS" },
-  scald_cry: { type: "BIOME_ELITE_KILLS", biome: "VIKING", count: 1 },
-  rune_storm: { type: "BIOME_ELITE_KILLS", biome: "VIKING", count: 2 },
-  battle_inscription: { type: "BIOME_ELITE_KILLS", biome: "VIKING", count: 2 },
+  scald_cry: { type: "ALWAYS" },
+  rune_storm: { type: "BIOME_ELITE_KILLS", biome: "VIKING", count: 1 },
+  battle_inscription: { type: "BIOME_ELITE_KILLS", biome: "VIKING", count: 1 },
   odin_script: { type: "BIOME_BOSS_KILLS", biome: "VIKING", count: 1 },
   epic_saga: { type: "BIOME_BOSS_KILLS", biome: "VIKING", count: 2 },
   // VIKING — Bibliothécaire (new)
-  nordic_treatise: { type: "BIOME_FIRST_ENTRY", biome: "VIKING" },
-  rune_curse: { type: "BIOME_FIRST_ENTRY", biome: "VIKING" },
-  saga_archive: { type: "BIOME_ELITE_KILLS", biome: "VIKING", count: 2 },
-  norn_prophecy: { type: "BIOME_ELITE_KILLS", biome: "VIKING", count: 3 },
+  nordic_treatise: { type: "ALWAYS" },
+  rune_curse: { type: "ALWAYS" },
+  saga_archive: { type: "BIOME_ELITE_KILLS", biome: "VIKING", count: 1 },
+  norn_prophecy: { type: "BIOME_ELITE_KILLS", biome: "VIKING", count: 2 },
   ancient_ward: { type: "BIOME_BOSS_KILLS", biome: "VIKING", count: 1 },
   saga_keeper: { type: "BIOME_BOSS_KILLS", biome: "VIKING", count: 1 },
   valhalla_codex: { type: "BIOME_BOSS_KILLS", biome: "VIKING", count: 2 },
 
   // GREEK
-  olympian_guard: { type: "BIOME_FIRST_ENTRY", biome: "GREEK" },
-  gorgons_gaze: { type: "BIOME_ELITE_KILLS", biome: "GREEK", count: 1 },
-  heros_challenge: { type: "BIOME_ELITE_KILLS", biome: "GREEK", count: 2 },
+  olympian_guard: { type: "ALWAYS" },
+  gorgons_gaze: { type: "ALWAYS" },
+  heros_challenge: { type: "BIOME_ELITE_KILLS", biome: "GREEK", count: 1 },
   olympian_cleave: { type: "BIOME_BOSS_KILLS", biome: "GREEK", count: 1 },
   labyrinth: { type: "STORY_UNLOCK", storyId: "l_odyssee" },
   // GREEK — Scribe (new)
   logos_strike: { type: "ALWAYS" },
   philosophers_quill: { type: "ALWAYS" },
-  epic_simile: { type: "BIOME_ELITE_KILLS", biome: "GREEK", count: 1 },
-  hermes_dash: { type: "BIOME_ELITE_KILLS", biome: "GREEK", count: 1 },
-  written_prophecy: { type: "BIOME_ELITE_KILLS", biome: "GREEK", count: 2 },
-  titans_wrath: { type: "BIOME_ELITE_KILLS", biome: "GREEK", count: 3 },
-  ares_verse: { type: "BIOME_ELITE_KILLS", biome: "GREEK", count: 2 },
+  epic_simile: { type: "ALWAYS" },
+  hermes_dash: { type: "ALWAYS" },
+  written_prophecy: { type: "BIOME_ELITE_KILLS", biome: "GREEK", count: 1 },
+  titans_wrath: { type: "BIOME_ELITE_KILLS", biome: "GREEK", count: 2 },
+  ares_verse: { type: "BIOME_ELITE_KILLS", biome: "GREEK", count: 1 },
   olympian_scripture: { type: "BIOME_BOSS_KILLS", biome: "GREEK", count: 1 },
   // GREEK — Bibliothécaire (new)
-  oracle_scroll: { type: "BIOME_FIRST_ENTRY", biome: "GREEK" },
-  shield_of_athena: { type: "BIOME_FIRST_ENTRY", biome: "GREEK" },
-  sphinx_riddle: { type: "BIOME_ELITE_KILLS", biome: "GREEK", count: 2 },
-  apollos_archive: { type: "BIOME_ELITE_KILLS", biome: "GREEK", count: 3 },
-  labyrinth_trap: { type: "BIOME_ELITE_KILLS", biome: "GREEK", count: 3 },
+  oracle_scroll: { type: "ALWAYS" },
+  shield_of_athena: { type: "ALWAYS" },
+  sphinx_riddle: { type: "BIOME_ELITE_KILLS", biome: "GREEK", count: 1 },
+  apollos_archive: { type: "BIOME_ELITE_KILLS", biome: "GREEK", count: 2 },
+  labyrinth_trap: { type: "BIOME_ELITE_KILLS", biome: "GREEK", count: 2 },
   pythian_codex: { type: "BIOME_BOSS_KILLS", biome: "GREEK", count: 1 },
   fates_decree: { type: "BIOME_BOSS_KILLS", biome: "GREEK", count: 1 },
 
   // EGYPTIAN
-  anubis_strike: { type: "BIOME_FIRST_ENTRY", biome: "EGYPTIAN" },
-  canopic_ward: { type: "BIOME_FIRST_ENTRY", biome: "EGYPTIAN" },
-  pharaohs_curse: { type: "BIOME_ELITE_KILLS", biome: "EGYPTIAN", count: 1 },
-  sand_whip: { type: "BIOME_ELITE_KILLS", biome: "EGYPTIAN", count: 2 },
+  anubis_strike: { type: "ALWAYS" },
+  canopic_ward: { type: "ALWAYS" },
+  pharaohs_curse: { type: "ALWAYS" },
+  sand_whip: { type: "BIOME_ELITE_KILLS", biome: "EGYPTIAN", count: 1 },
   eye_of_ra: { type: "BIOME_BOSS_KILLS", biome: "EGYPTIAN", count: 1 },
   solar_hymn: { type: "BIOME_BOSS_KILLS", biome: "EGYPTIAN", count: 2 },
   // EGYPTIAN — Scribe (new)
   hieroglyph_strike: { type: "ALWAYS" },
   sacred_papyrus: { type: "ALWAYS" },
-  spell_inscription: { type: "BIOME_ELITE_KILLS", biome: "EGYPTIAN", count: 1 },
-  book_of_ra: { type: "BIOME_ELITE_KILLS", biome: "EGYPTIAN", count: 2 },
-  sacred_ink_burst: { type: "BIOME_ELITE_KILLS", biome: "EGYPTIAN", count: 2 },
+  spell_inscription: { type: "ALWAYS" },
+  book_of_ra: { type: "BIOME_ELITE_KILLS", biome: "EGYPTIAN", count: 1 },
+  sacred_ink_burst: { type: "BIOME_ELITE_KILLS", biome: "EGYPTIAN", count: 1 },
   scribes_judgment: { type: "BIOME_BOSS_KILLS", biome: "EGYPTIAN", count: 1 },
   // EGYPTIAN — Bibliothécaire (new)
-  death_scroll: { type: "BIOME_FIRST_ENTRY", biome: "EGYPTIAN" },
-  mummy_ward: { type: "BIOME_FIRST_ENTRY", biome: "EGYPTIAN" },
-  plague_of_words: { type: "BIOME_ELITE_KILLS", biome: "EGYPTIAN", count: 1 },
-  osiris_archive: { type: "BIOME_ELITE_KILLS", biome: "EGYPTIAN", count: 2 },
-  funerary_rite: { type: "BIOME_ELITE_KILLS", biome: "EGYPTIAN", count: 3 },
+  death_scroll: { type: "ALWAYS" },
+  mummy_ward: { type: "ALWAYS" },
+  plague_of_words: { type: "ALWAYS" },
+  osiris_archive: { type: "BIOME_ELITE_KILLS", biome: "EGYPTIAN", count: 1 },
+  funerary_rite: { type: "BIOME_ELITE_KILLS", biome: "EGYPTIAN", count: 2 },
   desert_wisdom: { type: "BIOME_BOSS_KILLS", biome: "EGYPTIAN", count: 1 },
   embalmed_tome: { type: "BIOME_BOSS_KILLS", biome: "EGYPTIAN", count: 1 },
   book_of_the_dead: { type: "BIOME_BOSS_KILLS", biome: "EGYPTIAN", count: 1 },
 
   // LOVECRAFTIAN
-  forbidden_whisper: { type: "BIOME_FIRST_ENTRY", biome: "LOVECRAFTIAN" },
+  forbidden_whisper: { type: "ALWAYS" },
   recursive_scratch: {
     type: "BIOME_BOSS_KILLS",
     biome: "LOVECRAFTIAN",
     count: 1,
   },
-  madness_spike: { type: "BIOME_ELITE_KILLS", biome: "LOVECRAFTIAN", count: 1 },
-  void_touch: { type: "BIOME_ELITE_KILLS", biome: "LOVECRAFTIAN", count: 2 },
+  madness_spike: { type: "ALWAYS" },
+  void_touch: { type: "BIOME_ELITE_KILLS", biome: "LOVECRAFTIAN", count: 1 },
   void_shield: { type: "BIOME_BOSS_KILLS", biome: "LOVECRAFTIAN", count: 1 },
   eldritch_pact: { type: "BIOME_BOSS_KILLS", biome: "LOVECRAFTIAN", count: 2 },
   starborn_omen: { type: "STORY_UNLOCK", storyId: "necronomicon_fragment" },
   // LOVECRAFTIAN — Scribe (new)
   void_quill: { type: "ALWAYS" },
   cursed_inscription: { type: "ALWAYS" },
-  black_page: { type: "BIOME_ELITE_KILLS", biome: "LOVECRAFTIAN", count: 1 },
+  black_page: { type: "ALWAYS" },
   forbidden_verse: {
     type: "BIOME_ELITE_KILLS",
     biome: "LOVECRAFTIAN",
-    count: 2,
+    count: 1,
   },
   eldritch_script: {
     type: "BIOME_ELITE_KILLS",
     biome: "LOVECRAFTIAN",
-    count: 3,
+    count: 2,
   },
   necrotic_words: {
     type: "BIOME_ELITE_KILLS",
     biome: "LOVECRAFTIAN",
-    count: 3,
+    count: 2,
   },
   void_scripture: { type: "BIOME_BOSS_KILLS", biome: "LOVECRAFTIAN", count: 1 },
   // LOVECRAFTIAN — Bibliothécaire (new)
-  sealed_tome: { type: "BIOME_FIRST_ENTRY", biome: "LOVECRAFTIAN" },
-  library_horror: { type: "BIOME_FIRST_ENTRY", biome: "LOVECRAFTIAN" },
-  readers_pact: { type: "BIOME_ELITE_KILLS", biome: "LOVECRAFTIAN", count: 2 },
+  sealed_tome: { type: "ALWAYS" },
+  library_horror: { type: "ALWAYS" },
+  readers_pact: { type: "BIOME_ELITE_KILLS", biome: "LOVECRAFTIAN", count: 1 },
   forbidden_index: {
     type: "BIOME_ELITE_KILLS",
     biome: "LOVECRAFTIAN",
-    count: 2,
+    count: 1,
   },
   void_librarian: {
     type: "BIOME_ELITE_KILLS",
     biome: "LOVECRAFTIAN",
-    count: 3,
+    count: 2,
   },
   necronomicon_page: {
     type: "BIOME_BOSS_KILLS",
@@ -324,98 +313,98 @@ const EXPLICIT_CARD_UNLOCK_RULES: Record<string, CardUnlockRule> = {
   cosmic_archive: { type: "BIOME_BOSS_KILLS", biome: "LOVECRAFTIAN", count: 1 },
 
   // AZTEC
-  obsidian_jab: { type: "BIOME_FIRST_ENTRY", biome: "AZTEC" },
-  sun_ritual: { type: "BIOME_FIRST_ENTRY", biome: "AZTEC" },
-  blood_offering: { type: "BIOME_ELITE_KILLS", biome: "AZTEC", count: 1 },
+  obsidian_jab: { type: "ALWAYS" },
+  sun_ritual: { type: "ALWAYS" },
+  blood_offering: { type: "ALWAYS" },
   jaguar_pounce: { type: "BIOME_BOSS_KILLS", biome: "AZTEC", count: 1 },
   jaguars_blood: { type: "BIOME_BOSS_KILLS", biome: "AZTEC", count: 2 },
   eclipse_vow: { type: "BIOME_RUNS_COMPLETED", biome: "AZTEC", count: 2 },
   // AZTEC — Scribe (new)
   obsidian_quill: { type: "ALWAYS" },
   codex_strike: { type: "ALWAYS" },
-  sacrificial_word: { type: "BIOME_ELITE_KILLS", biome: "AZTEC", count: 1 },
-  xipe_shield: { type: "BIOME_ELITE_KILLS", biome: "AZTEC", count: 2 },
-  sun_codex: { type: "BIOME_ELITE_KILLS", biome: "AZTEC", count: 3 },
+  sacrificial_word: { type: "ALWAYS" },
+  xipe_shield: { type: "BIOME_ELITE_KILLS", biome: "AZTEC", count: 1 },
+  sun_codex: { type: "BIOME_ELITE_KILLS", biome: "AZTEC", count: 2 },
   hummingbird_strike: { type: "BIOME_BOSS_KILLS", biome: "AZTEC", count: 1 },
   blood_codex: { type: "BIOME_BOSS_KILLS", biome: "AZTEC", count: 2 },
   // AZTEC — Bibliothécaire (new)
-  calendric_ward: { type: "BIOME_FIRST_ENTRY", biome: "AZTEC" },
-  poison_herb: { type: "BIOME_FIRST_ENTRY", biome: "AZTEC" },
-  star_chart: { type: "BIOME_ELITE_KILLS", biome: "AZTEC", count: 1 },
-  quetzal_shield: { type: "BIOME_ELITE_KILLS", biome: "AZTEC", count: 2 },
-  temple_archive: { type: "BIOME_ELITE_KILLS", biome: "AZTEC", count: 3 },
+  calendric_ward: { type: "ALWAYS" },
+  poison_herb: { type: "ALWAYS" },
+  star_chart: { type: "ALWAYS" },
+  quetzal_shield: { type: "BIOME_ELITE_KILLS", biome: "AZTEC", count: 1 },
+  temple_archive: { type: "BIOME_ELITE_KILLS", biome: "AZTEC", count: 2 },
   obsidian_ward: { type: "BIOME_BOSS_KILLS", biome: "AZTEC", count: 1 },
   feathered_serpent: { type: "BIOME_BOSS_KILLS", biome: "AZTEC", count: 2 },
 
   // CELTIC
-  thorn_slash: { type: "BIOME_FIRST_ENTRY", biome: "CELTIC" },
-  druids_breath: { type: "BIOME_ELITE_KILLS", biome: "CELTIC", count: 1 },
-  faerie_fire: { type: "BIOME_ELITE_KILLS", biome: "CELTIC", count: 2 },
+  thorn_slash: { type: "ALWAYS" },
+  druids_breath: { type: "ALWAYS" },
+  faerie_fire: { type: "BIOME_ELITE_KILLS", biome: "CELTIC", count: 1 },
   wild_gale: { type: "BIOME_BOSS_KILLS", biome: "CELTIC", count: 1 },
   ancient_grove: { type: "STORY_UNLOCK", storyId: "mabinogion" },
   // CELTIC — Scribe (new)
   kells_strike: { type: "ALWAYS" },
   bardic_verse: { type: "ALWAYS" },
-  illuminated_shield: { type: "BIOME_ELITE_KILLS", biome: "CELTIC", count: 1 },
-  iron_bard: { type: "BIOME_ELITE_KILLS", biome: "CELTIC", count: 1 },
-  triquetra_mark: { type: "BIOME_ELITE_KILLS", biome: "CELTIC", count: 2 },
-  ogham_inscription: { type: "BIOME_ELITE_KILLS", biome: "CELTIC", count: 3 },
+  illuminated_shield: { type: "ALWAYS" },
+  iron_bard: { type: "ALWAYS" },
+  triquetra_mark: { type: "BIOME_ELITE_KILLS", biome: "CELTIC", count: 1 },
+  ogham_inscription: { type: "BIOME_ELITE_KILLS", biome: "CELTIC", count: 2 },
   celtic_illumination: { type: "BIOME_BOSS_KILLS", biome: "CELTIC", count: 1 },
   green_man_verse: { type: "BIOME_BOSS_KILLS", biome: "CELTIC", count: 2 },
   // CELTIC — Bibliothécaire (new)
-  herb_lore: { type: "BIOME_FIRST_ENTRY", biome: "CELTIC" },
-  fairy_veil: { type: "BIOME_FIRST_ENTRY", biome: "CELTIC" },
-  morrigan_curse: { type: "BIOME_ELITE_KILLS", biome: "CELTIC", count: 1 },
-  cauldron_lore: { type: "BIOME_ELITE_KILLS", biome: "CELTIC", count: 2 },
-  selkie_song: { type: "BIOME_ELITE_KILLS", biome: "CELTIC", count: 3 },
+  herb_lore: { type: "ALWAYS" },
+  fairy_veil: { type: "ALWAYS" },
+  morrigan_curse: { type: "ALWAYS" },
+  cauldron_lore: { type: "BIOME_ELITE_KILLS", biome: "CELTIC", count: 1 },
+  selkie_song: { type: "BIOME_ELITE_KILLS", biome: "CELTIC", count: 2 },
   ancient_manuscript: { type: "BIOME_BOSS_KILLS", biome: "CELTIC", count: 1 },
   world_tree: { type: "BIOME_BOSS_KILLS", biome: "CELTIC", count: 2 },
 
   // RUSSIAN
-  frost_nail: { type: "BIOME_FIRST_ENTRY", biome: "RUSSIAN" },
-  iron_samovar: { type: "BIOME_FIRST_ENTRY", biome: "RUSSIAN" },
-  bear_claw: { type: "BIOME_ELITE_KILLS", biome: "RUSSIAN", count: 2 },
+  frost_nail: { type: "ALWAYS" },
+  iron_samovar: { type: "ALWAYS" },
+  bear_claw: { type: "BIOME_ELITE_KILLS", biome: "RUSSIAN", count: 1 },
   permafrost_ward: { type: "BIOME_BOSS_KILLS", biome: "RUSSIAN", count: 1 },
   // RUSSIAN — Scribe (new)
-  byliny_verse: { type: "BIOME_FIRST_ENTRY", biome: "RUSSIAN" },
-  bogatyr_strike: { type: "BIOME_FIRST_ENTRY", biome: "RUSSIAN" },
-  winter_inscription: { type: "BIOME_ELITE_KILLS", biome: "RUSSIAN", count: 1 },
-  blizzard_verse: { type: "BIOME_ELITE_KILLS", biome: "RUSSIAN", count: 1 },
-  firebird_script: { type: "BIOME_ELITE_KILLS", biome: "RUSSIAN", count: 2 },
-  baba_yaga_deal: { type: "BIOME_ELITE_KILLS", biome: "RUSSIAN", count: 3 },
+  byliny_verse: { type: "ALWAYS" },
+  bogatyr_strike: { type: "ALWAYS" },
+  winter_inscription: { type: "ALWAYS" },
+  blizzard_verse: { type: "ALWAYS" },
+  firebird_script: { type: "BIOME_ELITE_KILLS", biome: "RUSSIAN", count: 1 },
+  baba_yaga_deal: { type: "BIOME_ELITE_KILLS", biome: "RUSSIAN", count: 2 },
   koschei_strike: { type: "BIOME_BOSS_KILLS", biome: "RUSSIAN", count: 1 },
   folk_epic: { type: "BIOME_BOSS_KILLS", biome: "RUSSIAN", count: 1 },
   // RUSSIAN — Bibliothécaire (new)
-  fur_binding: { type: "BIOME_FIRST_ENTRY", biome: "RUSSIAN" },
-  folk_curse: { type: "BIOME_FIRST_ENTRY", biome: "RUSSIAN" },
-  matryoshka_lore: { type: "BIOME_ELITE_KILLS", biome: "RUSSIAN", count: 1 },
-  snowstorm_trap: { type: "BIOME_ELITE_KILLS", biome: "RUSSIAN", count: 2 },
-  leshy_ward: { type: "BIOME_ELITE_KILLS", biome: "RUSSIAN", count: 3 },
-  zhar_ptitsa: { type: "BIOME_ELITE_KILLS", biome: "RUSSIAN", count: 3 },
+  fur_binding: { type: "ALWAYS" },
+  folk_curse: { type: "ALWAYS" },
+  matryoshka_lore: { type: "ALWAYS" },
+  snowstorm_trap: { type: "BIOME_ELITE_KILLS", biome: "RUSSIAN", count: 1 },
+  leshy_ward: { type: "BIOME_ELITE_KILLS", biome: "RUSSIAN", count: 2 },
+  zhar_ptitsa: { type: "BIOME_ELITE_KILLS", biome: "RUSSIAN", count: 2 },
   folklore_archive: { type: "BIOME_BOSS_KILLS", biome: "RUSSIAN", count: 1 },
   frost_witch: { type: "BIOME_BOSS_KILLS", biome: "RUSSIAN", count: 2 },
 
   // AFRICAN
-  ancestral_drum: { type: "BIOME_FIRST_ENTRY", biome: "AFRICAN" },
-  spirit_drum: { type: "BIOME_ELITE_KILLS", biome: "AFRICAN", count: 2 },
+  ancestral_drum: { type: "ALWAYS" },
+  spirit_drum: { type: "BIOME_ELITE_KILLS", biome: "AFRICAN", count: 1 },
   trickster_snare: { type: "BIOME_BOSS_KILLS", biome: "AFRICAN", count: 1 },
   anansis_web: { type: "BIOME_BOSS_KILLS", biome: "AFRICAN", count: 2 },
   griot_legacy: { type: "BIOME_RUNS_COMPLETED", biome: "AFRICAN", count: 2 },
   // AFRICAN — Scribe (new)
-  drum_strike: { type: "BIOME_FIRST_ENTRY", biome: "AFRICAN" },
-  war_dance: { type: "BIOME_FIRST_ENTRY", biome: "AFRICAN" },
-  ink_of_ancestors: { type: "BIOME_ELITE_KILLS", biome: "AFRICAN", count: 1 },
-  griot_strike: { type: "BIOME_ELITE_KILLS", biome: "AFRICAN", count: 1 },
-  anansi_tale: { type: "BIOME_ELITE_KILLS", biome: "AFRICAN", count: 2 },
-  buffalo_charge: { type: "BIOME_ELITE_KILLS", biome: "AFRICAN", count: 3 },
+  drum_strike: { type: "ALWAYS" },
+  war_dance: { type: "ALWAYS" },
+  ink_of_ancestors: { type: "ALWAYS" },
+  griot_strike: { type: "ALWAYS" },
+  anansi_tale: { type: "BIOME_ELITE_KILLS", biome: "AFRICAN", count: 1 },
+  buffalo_charge: { type: "BIOME_ELITE_KILLS", biome: "AFRICAN", count: 2 },
   ancestral_verse: { type: "BIOME_BOSS_KILLS", biome: "AFRICAN", count: 1 },
   sunbird_power: { type: "BIOME_BOSS_KILLS", biome: "AFRICAN", count: 2 },
   // AFRICAN — Bibliothécaire (new)
-  spider_web: { type: "BIOME_FIRST_ENTRY", biome: "AFRICAN" },
-  baobab_shield: { type: "BIOME_FIRST_ENTRY", biome: "AFRICAN" },
-  healing_rhythm: { type: "BIOME_ELITE_KILLS", biome: "AFRICAN", count: 1 },
-  oral_history: { type: "BIOME_ELITE_KILLS", biome: "AFRICAN", count: 2 },
-  trickster_lore: { type: "BIOME_ELITE_KILLS", biome: "AFRICAN", count: 3 },
+  spider_web: { type: "ALWAYS" },
+  baobab_shield: { type: "ALWAYS" },
+  healing_rhythm: { type: "ALWAYS" },
+  oral_history: { type: "BIOME_ELITE_KILLS", biome: "AFRICAN", count: 1 },
+  trickster_lore: { type: "BIOME_ELITE_KILLS", biome: "AFRICAN", count: 2 },
   ancestor_archive: { type: "BIOME_BOSS_KILLS", biome: "AFRICAN", count: 1 },
   cosmic_spider: { type: "BIOME_BOSS_KILLS", biome: "AFRICAN", count: 2 },
 };
@@ -519,7 +508,6 @@ function formatCharacterLabel(characterId: string): string {
 
 function isBiomeRule(rule: CardUnlockRule): boolean {
   return (
-    rule.type === "BIOME_FIRST_ENTRY" ||
     rule.type === "BIOME_ELITE_KILLS" ||
     rule.type === "BIOME_BOSS_KILLS" ||
     rule.type === "BIOME_RUNS_COMPLETED"
@@ -682,11 +670,6 @@ function isRuleUnlocked(
   switch (rule.type) {
     case "ALWAYS":
       return true;
-    case "BIOME_FIRST_ENTRY":
-      return (
-        (getBiomeProgressForCard(card, progress).enteredBiomes[rule.biome] ??
-          0) >= 1
-      );
     case "BIOME_ELITE_KILLS":
       return (
         (getBiomeProgressForCard(card, progress).eliteKillsByBiome[
@@ -741,12 +724,6 @@ function formatRuleCondition(
   switch (rule.type) {
     case "ALWAYS":
       return "Toujours debloquee";
-    case "BIOME_FIRST_ENTRY":
-      return formatRuleConditionWithCharacter(
-        `Entrer dans le biome ${formatBiome(rule.biome)} (1 fois)`,
-        rule,
-        card
-      );
     case "BIOME_ELITE_KILLS":
       return formatRuleConditionWithCharacter(
         `Tuer ${rule.count} elite dans ${formatBiome(rule.biome)}`,
@@ -808,13 +785,6 @@ function formatRuleProgress(
   switch (rule.type) {
     case "ALWAYS":
       return null;
-    case "BIOME_FIRST_ENTRY": {
-      const current = Math.min(
-        1,
-        getBiomeProgressForCard(card, progress).enteredBiomes[rule.biome] ?? 0
-      );
-      return `${current}/1`;
-    }
     case "BIOME_ELITE_KILLS": {
       const current = Math.min(
         rule.count,

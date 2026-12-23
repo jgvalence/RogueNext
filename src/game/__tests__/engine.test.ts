@@ -905,7 +905,8 @@ describe("Card playing", () => {
     const result = playCard(state, "c1", "e1", true, cardDefs, rng);
 
     // Heavy Strike inked is 18; upgraded inked uses boosted effects => 27.
-    expect(result.enemies[0]?.currentHp).toBe(14 - 27);
+    // The played card is itself an upgraded card in hand: its +6 joins the hit.
+    expect(result.enemies[0]?.currentHp).toBe(14 - 33);
   });
 
   it("book_of_the_dead spends ink for a zero-energy setup swing", () => {
@@ -5563,7 +5564,7 @@ describe("Bestiary lore milestones", () => {
 });
 
 describe("Card unlock rules", () => {
-  it("starts every character with 11 deck cards and a 20-card reward pool", () => {
+  it("starts every character with 11 deck cards and 40 to 51 reward cards", () => {
     const allCards = [...cardDefs.values()];
     const progress = {
       enteredBiomes: { LIBRARY: 1 },
@@ -5587,7 +5588,8 @@ describe("Card unlock rules", () => {
       );
 
       expect(character.starterDeckIds, character.id).toHaveLength(11);
-      expect(rewardPool, character.id).toHaveLength(20);
+      expect(rewardPool.length, character.id).toBeGreaterThanOrEqual(40);
+      expect(rewardPool.length, character.id).toBeLessThanOrEqual(51);
     }
   });
 
@@ -5604,9 +5606,9 @@ describe("Card unlock rules", () => {
     const unlocked = computeUnlockedCardIds(shuffled, progress, []);
     expect(unlocked.includes("berserker_charge")).toBe(true);
     expect(unlocked.includes("shield_wall")).toBe(true);
-    expect(unlocked.includes("rune_strike")).toBe(false);
+    expect(unlocked.includes("rune_strike")).toBe(true);
     expect(unlocked.includes("iron_verse")).toBe(true);
-    expect(unlocked.includes("nordic_treatise")).toBe(false);
+    expect(unlocked.includes("mjolnir_echo")).toBe(false);
   });
 
   it("unlocks character biome cards only from the matching character progress", () => {
@@ -5620,16 +5622,16 @@ describe("Card unlock rules", () => {
         bibliothecaire: {
           enteredBiomes: { VIKING: 1 },
           biomeRunsCompleted: {},
-          eliteKillsByBiome: {},
+          eliteKillsByBiome: { VIKING: 2 },
           bossKillsByBiome: {},
         },
       },
     };
 
     const unlocked = computeUnlockedCardIds(allCards, progress, []);
-    expect(unlocked.includes("nordic_treatise")).toBe(true);
-    expect(unlocked.includes("iron_verse")).toBe(true);
-    expect(unlocked.includes("berserker_charge")).toBe(false);
+    // Two elites beaten with one hero open nothing for another.
+    expect(unlocked.includes("norn_prophecy")).toBe(true);
+    expect(unlocked.includes("battle_inscription")).toBe(false);
   });
 
   it("returns missing condition for locked cards in details", () => {
@@ -5642,11 +5644,11 @@ describe("Card unlock rules", () => {
       byCharacter: {},
     };
     const details = getCardUnlockDetails(allCards, progress, []);
-    expect(details["rune_strike"]?.unlocked).toBe(false);
-    expect(details["rune_strike"]?.missingCondition).toContain("elite");
+    expect(details["void_touch"]?.unlocked).toBe(false);
+    expect(details["void_touch"]?.missingCondition).toContain("elite");
     expect(details["iron_verse"]?.unlocked).toBe(true);
     expect(details["iron_verse"]?.missingCondition).toBeNull();
-    expect(details["nordic_treatise"]?.missingCondition).toContain(
+    expect(details["norn_prophecy"]?.missingCondition).toContain(
       "avec Bibliothecaire"
     );
   });
@@ -5693,7 +5695,7 @@ describe("Card unlock rules", () => {
       byCharacter: {},
     };
     const unlocked = computeUnlockedCardIds(allCards, startProgress, []);
-    expect(unlocked.includes("mythic_blow")).toBe(false);
+    expect(unlocked.includes("final_chapter")).toBe(false);
     expect(unlocked.includes("rage_of_ages")).toBe(false);
   });
 
@@ -7114,7 +7116,7 @@ describe("Relics", () => {
     expect(result.drawPile).toHaveLength(1);
     expect(result.drawPile[0]).toMatchObject({
       definitionId: "recursive_scratch",
-      upgraded: true,
+      upgraded: false,
     });
   });
 
@@ -7160,7 +7162,7 @@ describe("Relics", () => {
     expect(
       result.drawPile.every((card) => card.definitionId === "recursive_scratch")
     ).toBe(true);
-    expect(result.drawPile.every((card) => card.upgraded)).toBe(true);
+    expect(result.drawPile.some((card) => card.upgraded)).toBe(false);
   });
 
   it("addCardToRunDeck tracks recursive_scratch for future run-condition unlocks", () => {

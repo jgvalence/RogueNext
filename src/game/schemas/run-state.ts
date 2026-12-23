@@ -64,6 +64,15 @@ export const RunStateSchema = z.object({
   pendingRewards: PendingRewardsSchema.optional(),
   merchantCheckpoint: MerchantCheckpointSchema.optional(),
   pendingEventPurge: z.boolean().optional(),
+  // Turns rewriting on and counts how often it is used. Absent from the guided
+  // first run and from runs started before 2026-12-24.
+  rewriting: z
+    .object({
+      fights: z.number().int(),
+      fightsWithRewrite: z.number().int(),
+      words: z.record(z.string(), z.number().int()),
+    })
+    .optional(),
   seed: z.string(),
   status: RunStatus,
   runStartedAtMs: z.number().int().nonnegative().default(0),

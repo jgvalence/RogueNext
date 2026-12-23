@@ -14,6 +14,11 @@ export interface RelicUnlockRequirementData {
   };
 }
 
+/**
+ * A relic missing from this list, and without a source boss, is available from
+ * the first run. An ordinary enemy or an elite has one reward to earn: a relic
+ * here, or its own card, in which case its relic is available from the start.
+ */
 export const RELIC_UNLOCK_REQUIREMENTS_FROM_DOC: Record<
   string,
   RelicUnlockRequirementData
@@ -88,21 +93,10 @@ export const RELIC_UNLOCK_REQUIREMENTS_FROM_DOC: Record<
   library_archivist_eye: { winsByDifficulty: { "5": 1 } },
   library_catalog_discount: { wonRuns: 2 },
   library_midnight_press: { wonRuns: 3 },
-  viking_raider_horn: { enemyKills: { count: 15, enemyId: "draugr" } },
-  viking_frost_torc: { enemyKills: { count: 15, enemyId: "frost_troll" } },
-  viking_maiden_rune: { enemyKills: { count: 15, enemyId: "shield_maiden" } },
-  viking_valkyrie_feather: { enemyKills: { count: 5, enemyId: "valkyrie" } },
-  viking_serpent_scale: {
-    enemyKills: { count: 5, enemyId: "jormungandr_spawn" },
-  },
   viking_fenrir_fang: { enemyKills: { count: 3, enemyId: "fenrir" } },
   viking_hel_signet: { enemyKills: { count: 3, enemyId: "hel_queen" } },
   viking_skald_ledger: { totalRuns: 6 },
   viking_longship_standard: { winsByDifficulty: { "2": 1 } },
-  greek_satyr_flute: { enemyKills: { count: 15, enemyId: "satyr" } },
-  greek_harpy_pinion: { enemyKills: { count: 15, enemyId: "harpy" } },
-  greek_cyclops_iris: { enemyKills: { count: 15, enemyId: "cyclops" } },
-  greek_minotaur_labrys: { enemyKills: { count: 5, enemyId: "minotaur" } },
   greek_hydra_ichor: {
     enemyKills: { count: 5, enemyId: "lernaean_broodling" },
   },
@@ -110,35 +104,17 @@ export const RELIC_UNLOCK_REQUIREMENTS_FROM_DOC: Record<
   greek_hydra_heart: { enemyKills: { count: 3, enemyId: "hydra_aspect" } },
   greek_oracle_drachma: { winsByDifficulty: { "1": 1 } },
   greek_stoa_treatise: { wonRuns: 4 },
-  egypt_scarab_idol: { enemyKills: { count: 15, enemyId: "scarab_swarm" } },
-  egypt_tomb_censer: { enemyKills: { count: 15, enemyId: "tomb_priest" } },
-  egypt_ushabti_ward: { enemyKills: { count: 15, enemyId: "ushabti_servant" } },
-  egypt_anubis_scale: { enemyKills: { count: 5, enemyId: "anubis_champion" } },
-  egypt_sekhmet_blade: { enemyKills: { count: 5, enemyId: "sekhmet_chosen" } },
   egypt_ra_brazier: { enemyKills: { count: 3, enemyId: "ra_avatar" } },
   egypt_osiris_feather: {
     enemyKills: { count: 3, enemyId: "osiris_judgment" },
   },
   egypt_tomb_ledger: { totalRuns: 6 },
   egypt_golden_canopic: { bestGoldInSingleRun: 240 },
-  love_deep_one_idol: { enemyKills: { count: 15, enemyId: "deep_one" } },
-  love_star_chart: { enemyKills: { count: 15, enemyId: "star_spawn" } },
-  love_byakhee_wing: { enemyKills: { count: 15, enemyId: "byakhee" } },
-  love_elder_shard: { enemyKills: { count: 5, enemyId: "elder_hybrid" } },
   love_migo_lantern: { enemyKills: { count: 5, enemyId: "mi_go_surgeon" } },
   love_nyar_mask: { enemyKills: { count: 3, enemyId: "nyarlathotep_shard" } },
   love_shub_brood_core: { enemyKills: { count: 3, enemyId: "shub_spawn" } },
   love_forbidden_contract: { wonRuns: 5 },
   love_void_compass: { winsByDifficulty: { "3": 1 } },
-  aztec_jaguar_fang: { enemyKills: { count: 15, enemyId: "jaguar_warrior" } },
-  aztec_eagle_standard: { enemyKills: { count: 15, enemyId: "eagle_knight" } },
-  aztec_tzitzimitl_star: { enemyKills: { count: 15, enemyId: "tzitzimitl" } },
-  aztec_quetzal_coil: {
-    enemyKills: { count: 5, enemyId: "quetzal_harbinger" },
-  },
-  aztec_huitzil_fire: {
-    enemyKills: { count: 5, enemyId: "huitzilopochtli_enforcer" },
-  },
   aztec_tezca_mirror: {
     enemyKills: { count: 3, enemyId: "tezcatlipoca_echo" },
   },
@@ -147,44 +123,18 @@ export const RELIC_UNLOCK_REQUIREMENTS_FROM_DOC: Record<
   },
   aztec_codex_market: { totalRuns: 8 },
   aztec_blood_calendar: { wonRuns: 4 },
-  celtic_sidhe_cloak: { enemyKills: { count: 15, enemyId: "sidhe_raider" } },
-  celtic_morrigan_feather: {
-    enemyKills: { count: 15, enemyId: "morrigan_wisp" },
-  },
-  celtic_briar_seed: { enemyKills: { count: 15, enemyId: "briar_beast" } },
-  celtic_morrigan_cauldron: {
-    enemyKills: { count: 5, enemyId: "morrigan_chosen" },
-  },
-  celtic_wild_hunt_horn: {
-    enemyKills: { count: 5, enemyId: "wild_hunt_hound" },
-  },
   celtic_dagda_cauldron: { enemyKills: { count: 3, enemyId: "dagda_shadow" } },
   celtic_cernunnos_antler: {
     enemyKills: { count: 3, enemyId: "cernunnos_shade" },
   },
   celtic_grove_compass: { totalRuns: 7 },
   celtic_oak_geas: { winsByDifficulty: { "2": 1 } },
-  russian_wolf_pelt: { enemyKills: { count: 15, enemyId: "winter_wolf" } },
-  russian_snow_charm: { enemyKills: { count: 15, enemyId: "snow_maiden" } },
-  russian_rusalka_teardrop: { enemyKills: { count: 15, enemyId: "rusalka" } },
-  russian_koschei_needle: {
-    enemyKills: { count: 5, enemyId: "koschei_herald" },
-  },
-  russian_domovoi_hearth: {
-    enemyKills: { count: 5, enemyId: "domovoi_titan" },
-  },
   russian_yaga_mortar: { enemyKills: { count: 3, enemyId: "baba_yaga_hut" } },
   russian_deathless_locket: {
     enemyKills: { count: 3, enemyId: "koschei_deathless" },
   },
   russian_frost_ledger: { totalRuns: 6 },
   russian_midwinter_star: { winsByDifficulty: { "3": 1 } },
-  african_hyena_talisman: { enemyKills: { count: 15, enemyId: "hyena_pack" } },
-  african_mask_drum: { enemyKills: { count: 15, enemyId: "mask_hunter" } },
-  african_oracle_shell: {
-    enemyKills: { count: 15, enemyId: "serpent_oracle" },
-  },
-  african_legba_key: { enemyKills: { count: 5, enemyId: "legba_emissary" } },
   african_oya_anklet: { enemyKills: { count: 5, enemyId: "oya_harbinger" } },
   african_soundiata_standard: {
     enemyKills: { count: 3, enemyId: "soundiata_spirit" },

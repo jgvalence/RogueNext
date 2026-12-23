@@ -35,6 +35,44 @@ const makeAttackCard = (): CardDefinition => ({
   biome: "LIBRARY",
 });
 
+describe("bleed", () => {
+  it("says how many turns it lasts on every card that applies it", () => {
+    for (const card of allCardDefinitions)
+      for (const effect of card.effects)
+        if (effect.type === "APPLY_DEBUFF" && effect.buff === "BLEED")
+          expect(localizeCardDescription(card, i18n.t), card.id).toMatch(
+            new RegExp(`Saignement[^.]*\\(${effect.duration ?? 4} tours\\)`)
+          );
+  });
+});
+
+describe("cards that clutter the deck", () => {
+  const nuisances = allCardDefinitions.filter(
+    (card) => card.type === "STATUS" || card.type === "CURSE"
+  );
+
+  it.each(["fr", "en"])("says what each of them does (%s)", async (locale) => {
+    await i18n.changeLanguage(locale);
+    for (const card of nuisances)
+      expect(
+        localizeCardDescription(card, i18n.t).split(". ").length,
+        card.id
+      ).toBeGreaterThan(1);
+    await i18n.changeLanguage("fr");
+  });
+
+  it("names the card an effect creates", () => {
+    const shield = getCardDefinitionById("void_shield")!;
+    expect(localizeCardDescription(shield, i18n.t)).toContain(
+      "Ajoute 1 « Hébété » (injouable) à la défausse"
+    );
+    for (const card of allCardDefinitions)
+      for (const effect of card.effects)
+        if (effect.cardId)
+          expect(getCardDefinitionById(effect.cardId), card.id).toBeDefined();
+  });
+});
+
 describe("applyAttackBonusToCardDefinition", () => {
   it("updates normal and inked damage values for attack cards", () => {
     const boosted = applyAttackBonusToCardDefinition(makeAttackCard(), 2);
@@ -124,18 +162,18 @@ describe("localized card descriptions", () => {
     );
 
     expect(baseDescription).toBe(
-      "Deal 3 damage. Add 1 copy of this card to your draw pile. Exhaust."
+      "Deal 3 damage. Add 1 unupgraded copy of this card to your draw pile. Exhaust."
     );
     expect(upgradedDescription).toContain("Draw 1");
     expect(upgradedDescription).toContain(
-      "Add 1 copy of this card to your draw pile"
+      "Add 1 unupgraded copy of this card to your draw pile"
     );
     expect(inkedDescription).toBe(
-      "Deal 3 damage. Add 2 copies of this card to your draw pile. Exhaust. Upgrade a random card in hand."
+      "Deal 3 damage. Add 2 unupgraded copies of this card to your draw pile. Exhaust. Upgrade a random card in hand."
     );
     expect(upgradedInkedDescription).toContain("Draw 1");
     expect(upgradedInkedDescription).toContain(
-      "Add 2 copies of this card to your draw pile"
+      "Add 2 unupgraded copies of this card to your draw pile"
     );
   });
 });

@@ -32,6 +32,11 @@ import {
   performChapterGuardianRebind,
 } from "./chapter-guardian";
 import { synchronizeHydraCombatState } from "./hydra";
+import {
+  applyRewriteToAbility,
+  getRedirectedTarget,
+  isRedirectedEffect,
+} from "./intent-rewrite";
 import { synchronizeKoscheiCombatState } from "./koschei";
 import { synchronizeMedusaCombatState } from "./medusa";
 import { synchronizeAnansiCombatState } from "./anansi-weaver";
@@ -244,28 +249,39 @@ export function executeOneEnemyTurn(
     };
   }
 
-  const { ability, usedIntentIndex } = forcedChapterGuardianRebind
-    ? {
-        ability: forcedChapterGuardianRebind,
-        usedIntentIndex: CHAPTER_GUARDIAN_REBIND_INTENT_INDEX,
-      }
-    : pickAbilityForEnemyTurn(state, enemy, enemyDef);
-  if (!ability) return state;
+  const { ability: definedAbility, usedIntentIndex } =
+    forcedChapterGuardianRebind
+      ? {
+          ability: forcedChapterGuardianRebind,
+          usedIntentIndex: CHAPTER_GUARDIAN_REBIND_INTENT_INDEX,
+        }
+      : pickAbilityForEnemyTurn(state, enemy, enemyDef);
+  if (!definedAbility) return state;
+  const ability = applyRewriteToAbility(enemy, definedAbility);
 
   // Resolve ability effects — enemy attacks target player by default
   let current = maybeTriggerBossPhase(state, enemy, enemyDefs);
   const freshEnemy =
     current.enemies.find((e) => e.instanceId === enemy.instanceId) ?? enemy;
   const target = resolveEnemyAbilityTarget(current, freshEnemy, ability);
-  current = resolveEffects(
-    current,
-    ability.effects,
-    {
-      source: { type: "enemy", instanceId: freshEnemy.instanceId },
-      target,
-    },
-    rng
-  );
+  const source = { type: "enemy", instanceId: freshEnemy.instanceId } as const;
+  if (getRedirectedTarget(current, freshEnemy)) {
+    // The blow goes to the other enemy, the attacker keeps its own effects.
+    current = resolveEffects(
+      current,
+      ability.effects.filter(isRedirectedEffect),
+      { source, target },
+      rng
+    );
+    current = resolveEffects(
+      current,
+      ability.effects.filter((effect) => !isRedirectedEffect(effect)),
+      { source, target: source },
+      rng
+    );
+  } else {
+    current = resolveEffects(current, ability.effects, { source, target }, rng);
+  }
 
   current = applyCounterplayAbilityMechanics(current, freshEnemy, ability, rng);
 
@@ -297,6 +313,7 @@ export function executeOneEnemyTurn(
     enemies: current.enemies.map((e) => {
       if (e.instanceId !== freshEnemy.instanceId) return e;
       const next = { ...e, intentIndex: nextIntent };
+      delete next.rewrite;
       if (deferredStrike != null) {
         next.mechanicFlags = { ...e.mechanicFlags };
         delete next.mechanicFlags.deferredStrike;
@@ -435,9 +452,9 @@ export function finalizeEnemyRound(state: CombatState): CombatState {
     enemies: current.enemies.map((e) => {
       if (e.currentHp <= 0) return e;
       const enemyPoisonMultiplier =
-        current.relicModifiers?.enemyPoisonDamageMultiplier ?? 1.5;
+        current.relicModifiers?.enemyPoisonDamageMultiplier ?? 1;
       const enemyBleedMultiplier =
-        current.relicModifiers?.enemyBleedDamageMultiplier ?? 1.5;
+        current.relicModifiers?.enemyBleedDamageMultiplier ?? 1;
       const afterPoison = applyPoison(e, enemyPoisonMultiplier);
       const afterBleed = applyBleed(afterPoison, enemyBleedMultiplier);
       feedback.push(
@@ -586,6 +603,8 @@ export function resolveEnemyAbilityTarget(
   enemy: EnemyState,
   ability: EnemyAbility
 ): EffectTarget {
+  const redirected = getRedirectedTarget(state, enemy);
+  if (redirected) return redirected;
   switch (ability.target) {
     case "SELF":
       return { type: "enemy", instanceId: enemy.instanceId };

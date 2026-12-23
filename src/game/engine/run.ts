@@ -10,7 +10,7 @@ import type { ComputedMetaBonuses } from "../schemas/meta";
 import { DEFAULT_RUN_ANALYTICS } from "../schemas/analytics";
 import { GAME_CONSTANTS } from "../constants";
 import { enemyDefinitions } from "../data/enemies";
-import { relicDefinitions } from "../data/relics";
+import { getOfferableRelicIds, relicDefinitions } from "../data/relics";
 import { getCharacterById } from "../data/characters";
 import type { CardUnlockProgress } from "./card-unlocks";
 import { matchesCardCharacter } from "./card-filters";
@@ -392,6 +392,12 @@ export function createNewRun(
   scribeMemoryResources: Record<string, number> = startMerchantResourcePool
 ): RunState {
   const runCharacterId = inferRunCharacterId(starterCards);
+  // The guided first run already teaches enough.
+  const canRewrite = !firstRunScript?.enabled;
+  const offerableRelicIds = getOfferableRelicIds(
+    unlockedRelicIdsSnapshot,
+    canRewrite
+  );
   // Build starter deck instances
   const deck: CardInstance[] = starterCards.map((card) => ({
     instanceId: nanoid(),
@@ -477,6 +483,9 @@ export function createNewRun(
     startingBonusCardApplied: false,
     survivalOnceUsed: false,
     firstRunScript,
+    ...(canRewrite && {
+      rewriting: { fights: 0, fightsWithRewrite: 0, words: {} },
+    }),
     map,
     combat: null,
     currentBiome: "LIBRARY",
@@ -498,10 +507,10 @@ export function createNewRun(
     startMerchantCompleted: false,
     metaBonuses,
     unlockedStoryIdsSnapshot,
-    unlockedRelicIds: unlockedRelicIdsSnapshot,
+    unlockedRelicIds: offerableRelicIds,
     unlockedCardIds,
     initialUnlockedCardIds: unlockedCardIds,
-    initialUnlockedRelicIds: unlockedRelicIdsSnapshot,
+    initialUnlockedRelicIds: offerableRelicIds,
     cardUnlockProgress: unlockProgress,
     seenEventIds: [],
     scribeAttitude: 0,
@@ -2666,7 +2675,8 @@ export function upgradeCardInDeck(
 
 export function applyFreeUpgradeInDeck(
   runState: RunState,
-  cardInstanceId: string
+  cardInstanceId: string,
+  upgradeBranch: import("../schemas/cards").CardUpgradeBranch = "A"
 ): RunState {
   if (runState.freeUpgradeUsed) return runState;
   const cardIndex = runState.deck.findIndex(
@@ -2680,8 +2690,7 @@ export function applyFreeUpgradeInDeck(
   }
 
   const newDeck = [...runState.deck];
-  // Free/random upgrades remain deterministic for backwards-compatible flows.
-  newDeck[cardIndex] = { ...card, upgraded: true, upgradeBranch: "A" };
+  newDeck[cardIndex] = { ...card, upgraded: true, upgradeBranch };
 
   return {
     ...runState,

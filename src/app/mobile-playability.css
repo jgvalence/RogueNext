@@ -425,3 +425,23 @@
   .combat-view .combat-action-bar > * { padding-inline: 5px !important; }
   .combat-view .combat-action-bar > div:nth-child(2) { padding-inline: 0 !important; }
 }
+
+/* Cards shown side by side share one height: the art lines up at the top, the
+   ink panel at the bottom, and the parchment takes up the difference. */
+.reward-card-choices { align-items: stretch; }
+.reward-card-choices > .animate-reward-enter { display: flex; }
+.card-picker-grid { align-items: stretch; }
+.card-picker-grid [data-card-reading] { height: 100%; }
+:is(.reward-card-choices, .card-picker-grid, .shop-card) [data-card-reading] > .relative { flex: 1; }
+:is(.reward-card-choices, .card-picker-grid, .shop-card) [data-card-reading] .card-body { display: flex; flex: 1; flex-direction: column; }
+:is(.reward-card-choices, .card-picker-grid, .shop-card) [data-card-reading] .card-content { flex: 1; }
+:is(.reward-card-choices, .card-picker-grid, .shop-card) [data-card-reading] .card-content > :has(> .card-rules) { display: flex; flex: 1 0 auto; flex-direction: column; }
+:is(.reward-card-choices, .card-picker-grid, .shop-card) [data-card-reading] .card-rules { flex: 1 0 auto; }
+/* Room for a title on two lines, so that every picture starts level. */
+.card-picker-grid [data-card-reading] .card-header,
+.shop-card [data-card-reading] .card-header { min-height: 69px; }
+.reward-card-choices [data-card-reading] .card-header { min-height: 97px; }
+@media (max-width: 639px) {
+  .card-picker-grid [data-card-reading] .card-header,
+  .shop-card [data-card-reading] .card-header { min-height: 54px; }
+}

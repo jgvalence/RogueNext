@@ -56,24 +56,24 @@ Mise a jour schema reel au 12 mars 2026:
 
 ### Effets disponibles (EffectType)
 
-| Effet                         | Usage                                 |
-| ----------------------------- | ------------------------------------- |
-| `DAMAGE`                      | DÃ©gÃ¢ts selon targeting                |
-| `BLOCK`                       | Bloque les dÃ©gÃ¢ts du tour             |
-| `HEAL`                        | Restaure des PV                       |
-| `DRAW_CARDS`                  | Pioche X cartes                       |
-| `GAIN_ENERGY`                 | +X Ã©nergie ce tour                    |
-| `GAIN_INK`                    | +X encre                              |
-| `GAIN_STRENGTH`               | +X Force permanente                   |
-| `APPLY_DEBUFF`                | Applique buff/debuff (voir liste)     |
-| `EXHAUST`                     | Exhauste la carte                     |
-| `ADD_CARD_TO_DISCARD`         | Ajoute une carte statut Ã  la dÃ©fausse |
-| `UPGRADE_RANDOM_CARD_IN_HAND` | AmÃ©liore une carte alÃ©atoire en main  |
-| `DAMAGE_EQUAL_BLOCK`          | DÃ©gÃ¢ts = block actuel                 |
-| `DAMAGE_PER_CURRENT_INK`      | DÃ©gÃ¢ts selon l'encre actuelle, puis vide l'encre |
+| Effet                         | Usage                                                 |
+| ----------------------------- | ----------------------------------------------------- |
+| `DAMAGE`                      | DÃ©gÃ¢ts selon targeting                              |
+| `BLOCK`                       | Bloque les dÃ©gÃ¢ts du tour                           |
+| `HEAL`                        | Restaure des PV                                       |
+| `DRAW_CARDS`                  | Pioche X cartes                                       |
+| `GAIN_ENERGY`                 | +X Ã©nergie ce tour                                   |
+| `GAIN_INK`                    | +X encre                                              |
+| `GAIN_STRENGTH`               | +X Force permanente                                   |
+| `APPLY_DEBUFF`                | Applique buff/debuff (voir liste)                     |
+| `EXHAUST`                     | Exhauste la carte                                     |
+| `ADD_CARD_TO_DISCARD`         | Ajoute une carte statut Ã  la dÃ©fausse               |
+| `UPGRADE_RANDOM_CARD_IN_HAND` | AmÃ©liore une carte alÃ©atoire en main                |
+| `DAMAGE_EQUAL_BLOCK`          | DÃ©gÃ¢ts = block actuel                               |
+| `DAMAGE_PER_CURRENT_INK`      | DÃ©gÃ¢ts selon l'encre actuelle, puis vide l'encre    |
 | `DAMAGE_PER_CLOG_IN_DISCARD`  | DÃ©gÃ¢ts selon les statuts/malÃ©dictions en dÃ©fausse |
-| `DAMAGE_PER_EXHAUSTED_CARD`   | DÃ©gÃ¢ts selon les cartes dÃ©jÃ  Ã©puisÃ©es |
-| `DAMAGE_PER_DRAWN_THIS_TURN`  | DÃ©gÃ¢ts selon le nombre de cartes piochÃ©es ce tour |
+| `DAMAGE_PER_EXHAUSTED_CARD`   | DÃ©gÃ¢ts selon les cartes dÃ©jÃ  Ã©puisÃ©es           |
+| `DAMAGE_PER_DRAWN_THIS_TURN`  | DÃ©gÃ¢ts selon le nombre de cartes piochÃ©es ce tour  |
 
 | `RETRIGGER_THORNS_ON_WEAK_ATTACK` | Les Epines se redeclenchent contre un attaquant Affaibli |
 | `BLOCK_PER_CURRENT_INK` | Armure selon l'encre actuelle, puis vide l'encre |
@@ -85,12 +85,12 @@ Mise a jour schema reel au 12 mars 2026:
 
 Etat reel engine au 12 mars 2026 pour les effets:
 
-| Famille | Effets |
-| ------- | ------ |
-| Core combat | `DAMAGE`, `BLOCK`, `HEAL`, `DRAW_CARDS`, `GAIN_ENERGY`, `GAIN_INK`, `GAIN_STRENGTH`, `GAIN_FOCUS`, `APPLY_BUFF`, `APPLY_DEBUFF`, `EXHAUST` |
+| Famille             | Effets                                                                                                                                                                                                                                                                                                                                                           |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Core combat         | `DAMAGE`, `BLOCK`, `HEAL`, `DRAW_CARDS`, `GAIN_ENERGY`, `GAIN_INK`, `GAIN_STRENGTH`, `GAIN_FOCUS`, `APPLY_BUFF`, `APPLY_DEBUFF`, `EXHAUST`                                                                                                                                                                                                                       |
 | Payoff / conversion | `DAMAGE_EQUAL_BLOCK`, `DOUBLE_POISON`, `DAMAGE_PER_DEBUFF`, `DAMAGE_PER_CURRENT_INK`, `DAMAGE_PER_CLOG_IN_DISCARD`, `DAMAGE_PER_EXHAUSTED_CARD`, `DAMAGE_PER_DRAWN_THIS_TURN`, `BLOCK_PER_CURRENT_INK`, `BLOCK_PER_DEBUFF`, `BLOCK_PER_EXHAUSTED_CARD`, `APPLY_BUFF_PER_DEBUFF`, `APPLY_BUFF_PER_EXHAUSTED_CARD`, `RETRIGGER_THORNS_ON_WEAK_ATTACK`, `DRAIN_INK` |
-| Clog / disruption | `ADD_CARD_TO_DRAW`, `ADD_CARD_TO_DISCARD`, `MOVE_RANDOM_NON_CLOG_DISCARD_TO_HAND`, `FREEZE_HAND_CARDS`, `NEXT_DRAW_TO_DISCARD_THIS_TURN`, `DISABLE_INK_POWER_THIS_TURN`, `INCREASE_CARD_COST_THIS_TURN`, `INCREASE_CARD_COST_NEXT_TURN`, `REDUCE_DRAW_THIS_TURN`, `REDUCE_DRAW_NEXT_TURN`, `FORCE_DISCARD_RANDOM` |
-| Utility / setup | `DAMAGE_BONUS_IF_UPGRADED_IN_HAND`, `UPGRADE_RANDOM_CARD_IN_HAND` |
+| Clog / disruption   | `ADD_CARD_TO_DRAW`, `ADD_CARD_TO_DISCARD`, `MOVE_RANDOM_NON_CLOG_DISCARD_TO_HAND`, `FREEZE_HAND_CARDS`, `NEXT_DRAW_TO_DISCARD_THIS_TURN`, `DISABLE_INK_POWER_THIS_TURN`, `INCREASE_CARD_COST_THIS_TURN`, `INCREASE_CARD_COST_NEXT_TURN`, `REDUCE_DRAW_THIS_TURN`, `REDUCE_DRAW_NEXT_TURN`, `FORCE_DISCARD_RANDOM`                                                |
+| Utility / setup     | `DAMAGE_BONUS_IF_UPGRADED_IN_HAND`, `UPGRADE_RANDOM_CARD_IN_HAND`                                                                                                                                                                                                                                                                                                |
 
 Liste reelle des buffs:
 
@@ -106,10 +106,10 @@ Liste reelle des buffs:
 
 ### Distribution par pool de 10 cartes
 
-| CritÃ¨re | Objectif                                |
-| ------- | --------------------------------------- |
-| RaretÃ©s | 3â€“4 COMMON Â· 4â€“5 UNCOMMON Â· 2â€“3 RARE    |
-| Types   | 3â€“4 ATTACK Â· 4â€“5 SKILL Â· 1â€“2 POWER      |
+| CritÃ¨re | Objectif                                         |
+| -------- | ------------------------------------------------ |
+| RaretÃ©s | 3â€“4 COMMON Â· 4â€“5 UNCOMMON Â· 2â€“3 RARE     |
+| Types    | 3â€“4 ATTACK Â· 4â€“5 SKILL Â· 1â€“2 POWER       |
 | CoÃ»ts   | ~60% Ã  1e Â· 1â€“2 Ã  0e/2e Â· 0â€“1 Ã  2e RARE |
 
 ### Variante EncrÃ©e
@@ -131,8 +131,8 @@ La variante encree ne remplace pas les deux evolutions permanentes. Elle constit
 
 ### Unlock par raretÃ© (rÃ¨gle gÃ©nÃ©rale)
 
-- **COMMON** â†’ `BIOME_FIRST_ENTRY`
-- **UNCOMMON** â†’ `BIOME_ELITE_KILLS count:1â€“3`
+- **COMMON** â†’ `ALWAYS`
+- **UNCOMMON** â†’ `BIOME_ELITE_KILLS count:1â€“2`
 - **RARE** â†’ `BIOME_BOSS_KILLS count:1â€“2`
 
 ### Ce qu'on veut obtenir
@@ -153,17 +153,17 @@ Rappel de cadrage actuel:
 
 ### Liste de builds cibles
 
-| Build | Ce qu'on cherche | Reference / direction |
-| ----- | ---------------- | --------------------- |
-| `block / armure` | survivre puis convertir la defense en payoff | `bastion_crash`, `shield_of_athena` |
-| `poison` | stack, acceleration, propagation, maintien | `venom_echo`, AOE poison |
-| `bleed` | attrition offensive puis cash-out | `scribes_judgment`, `final_chapter` |
-| `vulnerable` | marquer puis exploiter une cible deja ouverte | `titans_wrath`, `fates_decree` |
-| `weak` | casser le tempo adverse et le convertir en defense et riposte | `winter_inscription`, `wild_gale`, `frost_witch` |
-| `ink` | produire puis depenser l'encre comme ressource | cartes a `inkCost`, `DRAIN_INK`, `DAMAGE_PER_CURRENT_INK` |
-| `draw` | ouvrir une fenetre combo plutot que juste cycler | `written_prophecy`, `DAMAGE_PER_DRAWN_THIS_TURN` |
-| `discard / clog` | risque-recompense, pollution, disruption | `curator_pact`, `xipe_shield`, `ogham_inscription` |
-| `exhaust` | gros swing court terme contre tempo futur | `odin_script`, `curator_pact` |
+| Build            | Ce qu'on cherche                                              | Reference / direction                                     |
+| ---------------- | ------------------------------------------------------------- | --------------------------------------------------------- |
+| `block / armure` | survivre puis convertir la defense en payoff                  | `bastion_crash`, `shield_of_athena`                       |
+| `poison`         | stack, acceleration, propagation, maintien                    | `venom_echo`, AOE poison                                  |
+| `bleed`          | attrition offensive puis cash-out                             | `scribes_judgment`, `final_chapter`                       |
+| `vulnerable`     | marquer puis exploiter une cible deja ouverte                 | `titans_wrath`, `fates_decree`                            |
+| `weak`           | casser le tempo adverse et le convertir en defense et riposte | `winter_inscription`, `wild_gale`, `frost_witch`          |
+| `ink`            | produire puis depenser l'encre comme ressource                | cartes a `inkCost`, `DRAIN_INK`, `DAMAGE_PER_CURRENT_INK` |
+| `draw`           | ouvrir une fenetre combo plutot que juste cycler              | `written_prophecy`, `DAMAGE_PER_DRAWN_THIS_TURN`          |
+| `discard / clog` | risque-recompense, pollution, disruption                      | `curator_pact`, `xipe_shield`, `ogham_inscription`        |
+| `exhaust`        | gros swing court terme contre tempo futur                     | `odin_script`, `curator_pact`                             |
 
 - Chaque biome garde **2 a 3 builds signatures** plus denses que le reste.
 - En plus de cette signature, chaque biome doit offrir **au moins 1 carte active non-bestiary** pour chacun des tags suivants :
@@ -245,16 +245,16 @@ Rappel de cadrage actuel:
 
 ## 3. Profils des Biomes
 
-| Biome        | Vibe                                | MÃ©caniques dominantes                   |
+| Biome        | Vibe                                | MÃ©caniques dominantes                  |
 | ------------ | ----------------------------------- | --------------------------------------- |
 | LIBRARY      | Atelier, parchemins, encre          | Ink generation, versatile               |
 | VIKING       | Saga, combat brutal, runes          | Force scaling, BLEED, WEAK              |
 | GREEK        | Philosophie, mythologie, labyrinthe | Debuffs multiples, AOE, VULNERABLE      |
-| EGYPTIAN     | HiÃ©roglyphes, dieux, momies         | POISON+BLEED combo, ink sacred          |
+| EGYPTIAN     | HiÃ©roglyphes, dieux, momies        | POISON+BLEED combo, ink sacred          |
 | LOVECRAFTIAN | Folie cosmique, pactes interdits    | VULNERABLE (= "Folie"), BLEED, HP-trade |
 | AZTEC        | Sacrifice, soleil, sang             | Lose HP for power, POISON, BLEED        |
 | CELTIC       | Nature, druides, enluminures        | Heal, POISON, Draw, regen               |
-| RUSSIAN      | Contes, froid, rÃ©sistance           | WEAK, Block massif, traps               |
+| RUSSIAN      | Contes, froid, rÃ©sistance          | WEAK, Block massif, traps               |
 | AFRICAN      | Griots, esprits, rythme             | VULNERABLE combos, Force, storytelling  |
 
 ### Signature mecanique par biome (cartes)
@@ -285,18 +285,18 @@ Rappel de cadrage actuel:
 - Inclut aussi les cartes marquees `isCollectible: false`
 - Total affiche: **236** cartes
 
-| Biome        | Neutres |  Scribe | Bibliothecaire | Total Collection |
-| ------------ | ------: | ------: | -------------: | ---------------: |
-| LIBRARY      |       1 |      16 |             15 |               32 |
-| VIKING       |       5 |      10 |             10 |               25 |
-| GREEK        |       5 |      10 |             10 |               25 |
-| EGYPTIAN     |       5 |      10 |             10 |               25 |
-| LOVECRAFTIAN |       6 |      10 |             10 |               26 |
-| AZTEC        |       8 |      11 |              9 |               28 |
-| CELTIC       |       5 |      10 |             10 |               25 |
-| RUSSIAN      |       5 |      10 |             10 |               25 |
-| AFRICAN      |       5 |      10 |             10 |               25 |
-| **TOTAL**    |  **45** |  **97** |         **94** |          **236** |
+| Biome        | Neutres | Scribe | Bibliothecaire | Total Collection |
+| ------------ | ------: | -----: | -------------: | ---------------: |
+| LIBRARY      |       1 |     16 |             15 |               32 |
+| VIKING       |       5 |     10 |             10 |               25 |
+| GREEK        |       5 |     10 |             10 |               25 |
+| EGYPTIAN     |       5 |     10 |             10 |               25 |
+| LOVECRAFTIAN |       6 |     10 |             10 |               26 |
+| AZTEC        |       8 |     11 |              9 |               28 |
+| CELTIC       |       5 |     10 |             10 |               25 |
+| RUSSIAN      |       5 |     10 |             10 |               25 |
+| AFRICAN      |       5 |     10 |             10 |               25 |
+| **TOTAL**    |  **45** | **97** |         **94** |          **236** |
 
 ### Pool actif (recompenses / marchand)
 
@@ -315,39 +315,39 @@ Rappel de cadrage actuel:
 | CELTIC       |       5 |     10 |             10 |          25 |
 | RUSSIAN      |       5 |     10 |             10 |          25 |
 | AFRICAN      |       5 |     10 |             10 |          25 |
-| **TOTAL**    |  **42** |  **91** |         **89** |         **222** |
+| **TOTAL**    |  **42** | **91** |         **89** |     **222** |
 
 ### Pool actif manuel (hors bestiary)
 
 - Regle de lecture design: ce pool sert de reference pour la couverture des builds
 - Total actif manuel: **182** cartes
 
-| Biome | Neutres | Scribe | Bibliothecaire | Total Actif Manuel |
-| --- | ---: | ---: | ---: | ---: |
-| LIBRARY | 1 | 10 | 10 | 21 |
-| VIKING | 5 | 8 | 7 | 20 |
-| GREEK | 5 | 8 | 7 | 20 |
-| EGYPTIAN | 5 | 6 | 9 | 20 |
-| LOVECRAFTIAN | 6 | 8 | 7 | 21 |
-| AZTEC | 5 | 8 | 7 | 20 |
-| CELTIC | 5 | 8 | 7 | 20 |
-| RUSSIAN | 4 | 8 | 8 | 20 |
-| AFRICAN | 5 | 8 | 7 | 20 |
-| **TOTAL** | **41** | **72** | **69** | **182** |
+| Biome        | Neutres | Scribe | Bibliothecaire | Total Actif Manuel |
+| ------------ | ------: | -----: | -------------: | -----------------: |
+| LIBRARY      |       1 |     10 |             10 |                 21 |
+| VIKING       |       5 |      8 |              7 |                 20 |
+| GREEK        |       5 |      8 |              7 |                 20 |
+| EGYPTIAN     |       5 |      6 |              9 |                 20 |
+| LOVECRAFTIAN |       6 |      8 |              7 |                 21 |
+| AZTEC        |       5 |      8 |              7 |                 20 |
+| CELTIC       |       5 |      8 |              7 |                 20 |
+| RUSSIAN      |       4 |      8 |              8 |                 20 |
+| AFRICAN      |       5 |      8 |              7 |                 20 |
+| **TOTAL**    |  **41** | **72** |         **69** |            **182** |
 
 ### Couverture actuelle des builds (pool actif hors bestiary)
 
-| Biome | Vulnerable | Weak | Poison | Bleed | Ink | Draw | Discard | Exhaust | Manques |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| LIBRARY | 2 | 1 | 1 | 1 | 3 | 6 | 1 | 6 | aucun |
-| VIKING | 1 | 4 | 1 | 6 | 2 | 7 | 1 | 6 | aucun |
-| GREEK | 5 | 4 | 1 | 1 | 5 | 9 | 1 | 5 | aucun |
-| EGYPTIAN | 6 | 2 | 5 | 1 | 11 | 7 | 1 | 4 | aucun |
-| LOVECRAFTIAN | 6 | 3 | 2 | 2 | 7 | 4 | 10 | 7 | aucun |
-| AZTEC | 2 | 3 | 2 | 4 | 8 | 3 | 1 | 2 | aucun |
-| CELTIC | 3 | 2 | 6 | 1 | 8 | 11 | 1 | 3 | aucun |
-| RUSSIAN | 2 | 7 | 1 | 1 | 5 | 5 | 3 | 4 | aucun |
-| AFRICAN | 8 | 2 | 1 | 2 | 7 | 12 | 1 | 5 | aucun |
+| Biome        | Vulnerable | Weak | Poison | Bleed | Ink | Draw | Discard | Exhaust | Manques |
+| ------------ | ---------- | ---- | ------ | ----- | --- | ---- | ------- | ------- | ------- |
+| LIBRARY      | 2          | 1    | 1      | 1     | 3   | 6    | 1       | 6       | aucun   |
+| VIKING       | 1          | 4    | 1      | 6     | 2   | 7    | 1       | 6       | aucun   |
+| GREEK        | 5          | 4    | 1      | 1     | 5   | 9    | 1       | 5       | aucun   |
+| EGYPTIAN     | 6          | 2    | 5      | 1     | 11  | 7    | 1       | 4       | aucun   |
+| LOVECRAFTIAN | 6          | 3    | 2      | 2     | 7   | 4    | 10      | 7       | aucun   |
+| AZTEC        | 2          | 3    | 2      | 4     | 8   | 3    | 1       | 2       | aucun   |
+| CELTIC       | 3          | 2    | 6      | 1     | 8   | 11   | 1       | 3       | aucun   |
+| RUSSIAN      | 2          | 7    | 1      | 1     | 5   | 5    | 3       | 4       | aucun   |
+| AFRICAN      | 8          | 2    | 1      | 2     | 7   | 12   | 1       | 5       | aucun   |
 
 ### Etat design au 15 mars 2026
 
@@ -362,21 +362,21 @@ Rappel de cadrage actuel:
 
 ### TODO / Priorites de travail
 
-| Priorite | Statut | Chantier | Cible concrete |
-| -------- | ------ | -------- | -------------- |
-| `P0` | `DONE` | couverture minimale des 8 builds dans tous les biomes | termine |
-| `P0` | `DONE` | premiere branche `weak/thorns` | `wild_gale`, `spider_web`, `frost_witch` |
-| `P1` | `DONE` | casser le noyau rare `GAIN_STRENGTH+GAIN_INK+EXHAUST` | `epic_saga`, `olympian_scripture`, `void_scripture`, `folk_epic` |
-| `P2` | `DONE` | casser le noyau `DRAW+GAIN_INK` puis `DRAW+GAIN_INK+GAIN_STRENGTH` | `ink_surge`, `eye_of_ra`, `book_of_ra`, `scald_cry`, `bardic_verse`, `byliny_verse`, `matryoshka_lore` |
-| `P3` | `DONE` | casser les attaques `DAMAGE+DEBUFF` trop plates | `gorgons_gaze`, `madness_spike`, `jaguars_blood`, `frost_nail`, `iron_verse`, `logos_strike`, `kells_strike`, `drum_strike`, `death_scroll` |
-| `P4` | `DONE` | finir les familles defensives derivees de `BLOCK` | `annotated_thesis`, `firebird_script`, `calendric_ward`, `sacred_ink_burst`, `illuminated_shield`, `quetzal_shield`, `baobab_shield`, `desert_wisdom`, `leshy_ward` |
-| `P5` | `DONE` | casser les supports trop plats `DRAW+GAIN_INK+HEAL` puis `DRAW+HEAL` | `healing_rhythm`, `cauldron_lore`, `druids_breath`, `herb_lore`, `selkie_song`, `temple_archive`, `osiris_archive`, `funerary_rite` |
-| `P6` | `DONE` | casser le paquet `DRAW+GAIN_INK+VULNERABLE` puis `AOE VULNERABLE+DRAW` | `eye_of_ra`, `book_of_ra`, `void_librarian`, `norn_prophecy`, `anansis_web`, `forbidden_index`, `sphinx_riddle` |
-| `P7` | `DONE` | casser les attaques `AOE VULNERABLE+DAMAGE` puis `2-cost BLEED+DAMAGE` | `sacrificial_word`, `snowstorm_trap`, `morrigan_curse`, `iron_bard`, `koschei_strike`, `buffalo_charge` |
-| `P8` | `DONE` | casser les noyaux `DRAW+EXHAUST+GAIN_INK` et `DRAW+EXHAUST+GAIN_ENERGY` | `celtic_illumination`, `embalmed_tome`, `pythian_codex`, `ancestor_archive`, `folklore_archive`, `saga_archive` |
-| `P9` | `DONE` | audit build par build des cartes signature | matrice `enabler / scaler / payoff / bridge / filler` pour `vulnerable`, `weak/thorns`, `poison`, `bleed`, `ink`, `draw`, `discard`, `exhaust` |
-| `P10` | `DONE` | poser les cartes signature encore trop faibles | phase 1 `weak/thorns`, phase 2 `ink`, phase 3 `discard/clog`, phase 4 `exhaust`, phase 5 `vulnerable`, phase 6 `draw`, phase 7 `weak/thorns` suivi, phase 8 `discard/clog` suivi, phase 9 `ink` suivi, phase 10 `exhaust` suivi, phase 11 `draw` suivi, phase 12 `inkCost`, phase 13 `discard/clog` replay, phase 14 `exhaust` durable |
-| `P11` | `IN PROGRESS` | playtests et tuning build par build | phase 1 audit de cadence, phase 2 biais d'offre cible, phase 3 playtests manuels sur `curator_pact`, `saga_keeper`, `book_of_the_dead`, `written_prophecy`, `fates_decree` |
+| Priorite | Statut        | Chantier                                                                | Cible concrete                                                                                                                                                                                                                                                                                                                         |
+| -------- | ------------- | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `P0`     | `DONE`        | couverture minimale des 8 builds dans tous les biomes                   | termine                                                                                                                                                                                                                                                                                                                                |
+| `P0`     | `DONE`        | premiere branche `weak/thorns`                                          | `wild_gale`, `spider_web`, `frost_witch`                                                                                                                                                                                                                                                                                               |
+| `P1`     | `DONE`        | casser le noyau rare `GAIN_STRENGTH+GAIN_INK+EXHAUST`                   | `epic_saga`, `olympian_scripture`, `void_scripture`, `folk_epic`                                                                                                                                                                                                                                                                       |
+| `P2`     | `DONE`        | casser le noyau `DRAW+GAIN_INK` puis `DRAW+GAIN_INK+GAIN_STRENGTH`      | `ink_surge`, `eye_of_ra`, `book_of_ra`, `scald_cry`, `bardic_verse`, `byliny_verse`, `matryoshka_lore`                                                                                                                                                                                                                                 |
+| `P3`     | `DONE`        | casser les attaques `DAMAGE+DEBUFF` trop plates                         | `gorgons_gaze`, `madness_spike`, `jaguars_blood`, `frost_nail`, `iron_verse`, `logos_strike`, `kells_strike`, `drum_strike`, `death_scroll`                                                                                                                                                                                            |
+| `P4`     | `DONE`        | finir les familles defensives derivees de `BLOCK`                       | `annotated_thesis`, `firebird_script`, `calendric_ward`, `sacred_ink_burst`, `illuminated_shield`, `quetzal_shield`, `baobab_shield`, `desert_wisdom`, `leshy_ward`                                                                                                                                                                    |
+| `P5`     | `DONE`        | casser les supports trop plats `DRAW+GAIN_INK+HEAL` puis `DRAW+HEAL`    | `healing_rhythm`, `cauldron_lore`, `druids_breath`, `herb_lore`, `selkie_song`, `temple_archive`, `osiris_archive`, `funerary_rite`                                                                                                                                                                                                    |
+| `P6`     | `DONE`        | casser le paquet `DRAW+GAIN_INK+VULNERABLE` puis `AOE VULNERABLE+DRAW`  | `eye_of_ra`, `book_of_ra`, `void_librarian`, `norn_prophecy`, `anansis_web`, `forbidden_index`, `sphinx_riddle`                                                                                                                                                                                                                        |
+| `P7`     | `DONE`        | casser les attaques `AOE VULNERABLE+DAMAGE` puis `2-cost BLEED+DAMAGE`  | `sacrificial_word`, `snowstorm_trap`, `morrigan_curse`, `iron_bard`, `koschei_strike`, `buffalo_charge`                                                                                                                                                                                                                                |
+| `P8`     | `DONE`        | casser les noyaux `DRAW+EXHAUST+GAIN_INK` et `DRAW+EXHAUST+GAIN_ENERGY` | `celtic_illumination`, `embalmed_tome`, `pythian_codex`, `ancestor_archive`, `folklore_archive`, `saga_archive`                                                                                                                                                                                                                        |
+| `P9`     | `DONE`        | audit build par build des cartes signature                              | matrice `enabler / scaler / payoff / bridge / filler` pour `vulnerable`, `weak/thorns`, `poison`, `bleed`, `ink`, `draw`, `discard`, `exhaust`                                                                                                                                                                                         |
+| `P10`    | `DONE`        | poser les cartes signature encore trop faibles                          | phase 1 `weak/thorns`, phase 2 `ink`, phase 3 `discard/clog`, phase 4 `exhaust`, phase 5 `vulnerable`, phase 6 `draw`, phase 7 `weak/thorns` suivi, phase 8 `discard/clog` suivi, phase 9 `ink` suivi, phase 10 `exhaust` suivi, phase 11 `draw` suivi, phase 12 `inkCost`, phase 13 `discard/clog` replay, phase 14 `exhaust` durable |
+| `P11`    | `IN PROGRESS` | playtests et tuning build par build                                     | phase 1 audit de cadence, phase 2 biais d'offre cible, phase 3 playtests manuels sur `curator_pact`, `saga_keeper`, `book_of_the_dead`, `written_prophecy`, `fates_decree`                                                                                                                                                             |
 
 - Resultat de `P2`:
   les noyaux bruts `DRAW+GAIN_INK` et `DRAW+GAIN_INK+GAIN_STRENGTH` ont disparu de l'audit
@@ -533,30 +533,30 @@ Rappel de cadrage actuel:
 
 ### Wishlist par build
 
-| Build | Carte signature payoff voulue | Carte signature bridge voulue |
-| ----- | ----------------------------- | ----------------------------- |
-| `block / armure` | convertir le block en burst, multi-hit ou AOE | garder/transporter une partie du block ou convertir block -> tempo |
-| `poison` | tick immediat, acceleration, propagation sur kill | relier poison a draw, AOE, ou control |
-| `bleed` | execution / cash-out / finisher | relier bleed a defense, contre-attaque ou vitesse de tour |
-| `vulnerable` | gros burst sur cible deja ouverte | rebond, spread, ou conversion vers un autre build |
-| `weak` | punir un ennemi Weak quand il agit | relier Weak a block, thorns, ou card advantage |
-| `ink` | depenser toute l'encre ou franchir un seuil d'encre pour scaler | relier ink a exhaust, draw, ou debuff |
-| `draw` | grosse combo window / gratuite / duplication de tour | relier draw a upgrade, ink, ou payoff de sequence |
-| `discard / clog` | transformer les cartes mortes / curses en avantage reel | relier discard a draw, strength, ou pollution adverse |
-| `exhaust` | grosse puissance immediate indexee sur l'exhaust | relier exhaust a ink, discard, ou scaling long terme |
+| Build            | Carte signature payoff voulue                                   | Carte signature bridge voulue                                      |
+| ---------------- | --------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `block / armure` | convertir le block en burst, multi-hit ou AOE                   | garder/transporter une partie du block ou convertir block -> tempo |
+| `poison`         | tick immediat, acceleration, propagation sur kill               | relier poison a draw, AOE, ou control                              |
+| `bleed`          | execution / cash-out / finisher                                 | relier bleed a defense, contre-attaque ou vitesse de tour          |
+| `vulnerable`     | gros burst sur cible deja ouverte                               | rebond, spread, ou conversion vers un autre build                  |
+| `weak`           | punir un ennemi Weak quand il agit                              | relier Weak a block, thorns, ou card advantage                     |
+| `ink`            | depenser toute l'encre ou franchir un seuil d'encre pour scaler | relier ink a exhaust, draw, ou debuff                              |
+| `draw`           | grosse combo window / gratuite / duplication de tour            | relier draw a upgrade, ink, ou payoff de sequence                  |
+| `discard / clog` | transformer les cartes mortes / curses en avantage reel         | relier discard a draw, strength, ou pollution adverse              |
+| `exhaust`        | grosse puissance immediate indexee sur l'exhaust                | relier exhaust a ink, discard, ou scaling long terme               |
 
 ### P9 - Audit build par build
 
-| Build | Enabler(s) actuels | Scaler(s) actuels | Payoff actuel | Bridge actuel | Filler / trou principal | Verdict | Priorite |
-| ----- | ------------------ | ----------------- | ------------- | ------------- | ----------------------- | ------- | -------- |
-| `vulnerable` | `book_of_ra`, `ancestor_archive`, `snowstorm_trap` | `titans_wrath`, `calendric_ward`, `desert_wisdom`, `fates_decree` | `fates_decree`, `titans_wrath` | `book_of_ra` | il peut encore gagner un payoff plus mobile ou un spread/rebond plus malin, mais le finisher iconique existe maintenant | build maintenant lisible entre setup et fermeture | `MEDIUM` |
-| `weak/thorns` | `spider_web`, `quetzal_shield` | `wild_gale`, `leshy_ward`, `frost_witch` | `folk_epic`, `frost_witch`, `winter_inscription` | `wild_gale` | le package a maintenant son payoff rare et son payoff simple; il pourrait encore gagner plus tard un troisieme angle plus tempo, mais ce n'est plus un trou prioritaire | build maintenant lisible entre setup, payoff simple et payoff reactif | `MEDIUM` |
-| `poison` | `rune_curse`, `celtic_illumination`, cartes `damage + poison` | `venom_echo` | `venom_echo` | `sacred_ink_burst` | peu de propagation / execution vraiment marquee | build deja coherent et jouable | `MEDIUM` |
-| `bleed` | `iron_bard`, `buffalo_charge`, cartes `damage + bleed` | `frost_rune_shield` | `final_chapter`, `scribes_judgment` | `frost_rune_shield` | pourrait encore gagner un payoff non-attaque tres fort | build le plus sain apres `poison` | `LOW` |
-| `ink` | `ink_surge`, `book_of_ra` | `pythian_codex`, `battle_inscription`, `book_of_the_dead` | `pythian_codex`, `book_of_the_dead` | `ink_surge` | le build a maintenant un spender offensif, un spender defensif et une vraie carte `inkCost`; il pourrait plus tard gagner un deuxieme angle `inkCost` si besoin, mais ce n'est plus un trou prioritaire | build maintenant lisible entre generation, depense fixe et depense scalable | `LOW` |
-| `draw` | `ink_surge`, `annotated_thesis`, `written_prophecy` | `written_prophecy`, `olympian_scripture`, `saga_archive` | `written_prophecy`, `olympian_scripture` | `ink_surge`, `annotated_thesis` | le build a maintenant un burst volumique et une carte `sequence/combo`; il pourrait plus tard gagner une carte vraiment gratuite ou de duplication de tour, mais ce n'est plus un trou prioritaire | build maintenant lisible entre combo upgrade et burst de main | `LOW` |
-| `discard / clog` | `matryoshka_lore`, `ink_of_ancestors`, `xipe_shield`, `fur_binding` | `void_scripture`, `matryoshka_lore` | `void_scripture` | `matryoshka_lore`, `curator_pact` | le build a maintenant un cash-out, une carte qu'on veut jeter, et une recursion marquee; la prochaine amelioration viendra plutot d'un angle plus durable ou d'une pollution adverse si besoin | build maintenant lisible entre cash-out, carte jetable et replay depuis la discard | `LOW` |
-| `exhaust` | `curator_pact`, `ancestor_archive`, `saga_archive` | `odin_script`, `cosmic_archive`, `saga_keeper` | `odin_script`, `cosmic_archive`, `saga_keeper` | `ancestor_archive`, `saga_archive` | le build a maintenant burst, defense et scaling durable; la prochaine amelioration viendra plutot d'un bridge plus transverse si besoin | build maintenant lisible entre burst, tenue defensive et scaling long terme | `LOW` |
+| Build            | Enabler(s) actuels                                                  | Scaler(s) actuels                                                 | Payoff actuel                                    | Bridge actuel                      | Filler / trou principal                                                                                                                                                                                 | Verdict                                                                            | Priorite |
+| ---------------- | ------------------------------------------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------ | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | -------- |
+| `vulnerable`     | `book_of_ra`, `ancestor_archive`, `snowstorm_trap`                  | `titans_wrath`, `calendric_ward`, `desert_wisdom`, `fates_decree` | `fates_decree`, `titans_wrath`                   | `book_of_ra`                       | il peut encore gagner un payoff plus mobile ou un spread/rebond plus malin, mais le finisher iconique existe maintenant                                                                                 | build maintenant lisible entre setup et fermeture                                  | `MEDIUM` |
+| `weak/thorns`    | `spider_web`, `quetzal_shield`                                      | `wild_gale`, `leshy_ward`, `frost_witch`                          | `folk_epic`, `frost_witch`, `winter_inscription` | `wild_gale`                        | le package a maintenant son payoff rare et son payoff simple; il pourrait encore gagner plus tard un troisieme angle plus tempo, mais ce n'est plus un trou prioritaire                                 | build maintenant lisible entre setup, payoff simple et payoff reactif              | `MEDIUM` |
+| `poison`         | `rune_curse`, `celtic_illumination`, cartes `damage + poison`       | `venom_echo`                                                      | `venom_echo`                                     | `sacred_ink_burst`                 | peu de propagation / execution vraiment marquee                                                                                                                                                         | build deja coherent et jouable                                                     | `MEDIUM` |
+| `bleed`          | `iron_bard`, `buffalo_charge`, cartes `damage + bleed`              | `frost_rune_shield`                                               | `final_chapter`, `scribes_judgment`              | `frost_rune_shield`                | pourrait encore gagner un payoff non-attaque tres fort                                                                                                                                                  | build le plus sain apres `poison`                                                  | `LOW`    |
+| `ink`            | `ink_surge`, `book_of_ra`                                           | `pythian_codex`, `battle_inscription`, `book_of_the_dead`         | `pythian_codex`, `book_of_the_dead`              | `ink_surge`                        | le build a maintenant un spender offensif, un spender defensif et une vraie carte `inkCost`; il pourrait plus tard gagner un deuxieme angle `inkCost` si besoin, mais ce n'est plus un trou prioritaire | build maintenant lisible entre generation, depense fixe et depense scalable        | `LOW`    |
+| `draw`           | `ink_surge`, `annotated_thesis`, `written_prophecy`                 | `written_prophecy`, `olympian_scripture`, `saga_archive`          | `written_prophecy`, `olympian_scripture`         | `ink_surge`, `annotated_thesis`    | le build a maintenant un burst volumique et une carte `sequence/combo`; il pourrait plus tard gagner une carte vraiment gratuite ou de duplication de tour, mais ce n'est plus un trou prioritaire      | build maintenant lisible entre combo upgrade et burst de main                      | `LOW`    |
+| `discard / clog` | `matryoshka_lore`, `ink_of_ancestors`, `xipe_shield`, `fur_binding` | `void_scripture`, `matryoshka_lore`                               | `void_scripture`                                 | `matryoshka_lore`, `curator_pact`  | le build a maintenant un cash-out, une carte qu'on veut jeter, et une recursion marquee; la prochaine amelioration viendra plutot d'un angle plus durable ou d'une pollution adverse si besoin          | build maintenant lisible entre cash-out, carte jetable et replay depuis la discard | `LOW`    |
+| `exhaust`        | `curator_pact`, `ancestor_archive`, `saga_archive`                  | `odin_script`, `cosmic_archive`, `saga_keeper`                    | `odin_script`, `cosmic_archive`, `saga_keeper`   | `ancestor_archive`, `saga_archive` | le build a maintenant burst, defense et scaling durable; la prochaine amelioration viendra plutot d'un bridge plus transverse si besoin                                                                 | build maintenant lisible entre burst, tenue defensive et scaling long terme        | `LOW`    |
 
 ### Lecture P10
 
@@ -570,29 +570,29 @@ Rappel de cadrage actuel:
 
 ### Cartes signature actuelles retenues
 
-| Build | Role | Carte | Biome | Effet cle actuel |
-| ----- | ---- | ----- | ----- | ---------------- |
-| `vulnerable` | `payoff` | `fates_decree` | `GREEK` | `Deal 3 damage to ALL enemies. Deal 3 damage per Vulnerable on enemies. Exhaust.` |
-| `vulnerable` | `bridge` | `book_of_ra` | `EGYPTIAN` | `Gain 2 ink. Draw 1 card. Apply 2 Vulnerable. Gain 1 Strength.` |
-| `weak/thorns` | `payoff` | `folk_epic` | `RUSSIAN` | `Gain 6 block. Gain 2 Thorns. Weak attackers trigger your Thorns 1 extra time this combat. Exhaust.` |
-| `weak/thorns` | `bridge` | `wild_gale` | `CELTIC` | `Draw 1 card. Gain 1 Thorns per Weak on enemies.` |
-| `poison` | `payoff` | `venom_echo` | `LIBRARY` | `Double Poison on target. Exhaust.` |
-| `poison` | `bridge` | `sacred_ink_burst` | `EGYPTIAN` | `Gain 3 ink. Gain 6 block. Deal 2 damage per Poison on target.` |
-| `bleed` | `payoff` | `final_chapter` | `LIBRARY` | `Deal 10 damage. Deal 4 damage per Bleed on target. Exhaust.` |
-| `bleed` | `bridge` | `frost_rune_shield` | `VIKING` | `Gain 5 block. Gain 2 block per Bleed on enemies.` |
-| `ink` | `payoff` | `pythian_codex` | `GREEK` | `Deal 4 damage per current Ink to target. Upgrade 1 random card in hand. Drain all Ink. Exhaust.` |
-| `ink` | `payoff / inkCost` | `book_of_the_dead` | `EGYPTIAN` | `Draw 1 card. Gain 2 Strength. Apply 2 Vulnerable to ALL enemies. Exhaust. (0 energy, 2 ink)` |
-| `ink` | `bridge` | `ink_surge` | `LIBRARY` | `Gain 2 Ink. Upgrade 1 random card in hand. Draw 1 card.` |
-| `draw` | `payoff` | `written_prophecy` | `GREEK` | `Draw 2 cards. Deal 2 damage. Deal 2 damage per card drawn this turn. Your next draw goes to discard this turn. Exhaust.` |
-| `draw` | `payoff / sequence` | `olympian_scripture` | `GREEK` | `Draw 3 cards. Upgrade 1 random card in hand. Gain 1 energy. Deal 4 damage. If you have an upgraded card in hand, deal 8 more damage. Exhaust.` |
-| `draw` | `bridge` | `annotated_thesis` | `LIBRARY` | `Gain 6 block. Draw 1 card. Upgrade 1 random card in hand.` |
-| `discard / clog` | `payoff` | `void_scripture` | `LOVECRAFTIAN` | `Add 1 Haunting Regret to your discard. Draw 2 cards. Deal 5 damage. Deal 5 damage per Status/Curse in your discard. Exhaust.` |
-| `discard / clog` | `bridge / replay` | `curator_pact` | `LIBRARY` | `Gain 1 energy. Return 1 random non-Status/Curse card from your discard to your hand. Add 1 Hexed Parchment to your discard. Exhaust.` |
-| `discard / clog` | `bridge / random discard` | `matryoshka_lore` | `RUSSIAN` | `Draw 2 cards. Gain 1 ink. Discard 1 random card. If randomly discarded: gain 1 energy and draw 1 card.` |
-| `exhaust` | `payoff` | `odin_script` | `VIKING` | `Deal 8 damage. Deal 3 damage per card in your Exhaust pile. Add 1 Dazed to your discard. Exhaust.` |
-| `exhaust` | `payoff / defense` | `cosmic_archive` | `LOVECRAFTIAN` | `Gain 6 block. Gain 3 block per card in your Exhaust pile. Gain 1 Focus. Add 1 Dazed to your discard. Exhaust.` |
-| `exhaust` | `payoff / durable` | `saga_keeper` | `VIKING` | `Gain 1 Focus. Gain 1 Strength per card in your Exhaust pile. Draw 1 card. Exhaust.` |
-| `exhaust` | `bridge` | `ancestor_archive` | `AFRICAN` | `Draw 2 cards. Gain 1 energy. Apply 1 Vulnerable to ALL enemies. Exhaust.` |
+| Build            | Role                      | Carte                | Biome          | Effet cle actuel                                                                                                                                |
+| ---------------- | ------------------------- | -------------------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `vulnerable`     | `payoff`                  | `fates_decree`       | `GREEK`        | `Deal 3 damage to ALL enemies. Deal 3 damage per Vulnerable on enemies. Exhaust.`                                                               |
+| `vulnerable`     | `bridge`                  | `book_of_ra`         | `EGYPTIAN`     | `Gain 2 ink. Draw 1 card. Apply 2 Vulnerable. Gain 1 Strength.`                                                                                 |
+| `weak/thorns`    | `payoff`                  | `folk_epic`          | `RUSSIAN`      | `Gain 6 block. Gain 2 Thorns. Weak attackers trigger your Thorns 1 extra time this combat. Exhaust.`                                            |
+| `weak/thorns`    | `bridge`                  | `wild_gale`          | `CELTIC`       | `Draw 1 card. Gain 1 Thorns per Weak on enemies.`                                                                                               |
+| `poison`         | `payoff`                  | `venom_echo`         | `LIBRARY`      | `Double Poison on target. Exhaust.`                                                                                                             |
+| `poison`         | `bridge`                  | `sacred_ink_burst`   | `EGYPTIAN`     | `Gain 3 ink. Gain 6 block. Deal 2 damage per Poison on target.`                                                                                 |
+| `bleed`          | `payoff`                  | `final_chapter`      | `LIBRARY`      | `Deal 10 damage. Deal 4 damage per Bleed on target. Exhaust.`                                                                                   |
+| `bleed`          | `bridge`                  | `frost_rune_shield`  | `VIKING`       | `Gain 5 block. Gain 2 block per Bleed on enemies.`                                                                                              |
+| `ink`            | `payoff`                  | `pythian_codex`      | `GREEK`        | `Deal 4 damage per current Ink to target. Upgrade 1 random card in hand. Drain all Ink. Exhaust.`                                               |
+| `ink`            | `payoff / inkCost`        | `book_of_the_dead`   | `EGYPTIAN`     | `Draw 1 card. Gain 2 Strength. Apply 2 Vulnerable to ALL enemies. Exhaust. (0 energy, 2 ink)`                                                   |
+| `ink`            | `bridge`                  | `ink_surge`          | `LIBRARY`      | `Gain 2 Ink. Upgrade 1 random card in hand. Draw 1 card.`                                                                                       |
+| `draw`           | `payoff`                  | `written_prophecy`   | `GREEK`        | `Draw 2 cards. Deal 2 damage. Deal 2 damage per card drawn this turn. Your next draw goes to discard this turn. Exhaust.`                       |
+| `draw`           | `payoff / sequence`       | `olympian_scripture` | `GREEK`        | `Draw 3 cards. Upgrade 1 random card in hand. Gain 1 energy. Deal 4 damage. If you have an upgraded card in hand, deal 8 more damage. Exhaust.` |
+| `draw`           | `bridge`                  | `annotated_thesis`   | `LIBRARY`      | `Gain 6 block. Draw 1 card. Upgrade 1 random card in hand.`                                                                                     |
+| `discard / clog` | `payoff`                  | `void_scripture`     | `LOVECRAFTIAN` | `Add 1 Haunting Regret to your discard. Draw 2 cards. Deal 5 damage. Deal 5 damage per Status/Curse in your discard. Exhaust.`                  |
+| `discard / clog` | `bridge / replay`         | `curator_pact`       | `LIBRARY`      | `Gain 1 energy. Return 1 random non-Status/Curse card from your discard to your hand. Add 1 Hexed Parchment to your discard. Exhaust.`          |
+| `discard / clog` | `bridge / random discard` | `matryoshka_lore`    | `RUSSIAN`      | `Draw 2 cards. Gain 1 ink. Discard 1 random card. If randomly discarded: gain 1 energy and draw 1 card.`                                        |
+| `exhaust`        | `payoff`                  | `odin_script`        | `VIKING`       | `Deal 8 damage. Deal 3 damage per card in your Exhaust pile. Add 1 Dazed to your discard. Exhaust.`                                             |
+| `exhaust`        | `payoff / defense`        | `cosmic_archive`     | `LOVECRAFTIAN` | `Gain 6 block. Gain 3 block per card in your Exhaust pile. Gain 1 Focus. Add 1 Dazed to your discard. Exhaust.`                                 |
+| `exhaust`        | `payoff / durable`        | `saga_keeper`        | `VIKING`       | `Gain 1 Focus. Gain 1 Strength per card in your Exhaust pile. Draw 1 card. Exhaust.`                                                            |
+| `exhaust`        | `bridge`                  | `ancestor_archive`   | `AFRICAN`      | `Draw 2 cards. Gain 1 energy. Apply 1 Vulnerable to ALL enemies. Exhaust.`                                                                      |
 
 ### Piste specifique: `weak -> thorns`
 
@@ -641,33 +641,33 @@ Rappel de cadrage actuel:
 
 ### VIKING â€” Scribe (3 existantes + 7 nouvelles)
 
-| #   | ID                   | Name (EN)          | Nom (FR)                | Type   | CoÃ»t | RaretÃ©   | Description                                              | Inked                             | Upgrade                   |
-| --- | -------------------- | ------------------ | ----------------------- | ------ | ---- | -------- | -------------------------------------------------------- | --------------------------------- | ------------------------- |
-| 1   | `berserker_charge`   | _(existante)_      | Charge du Berserker     | ATTACK | 2e   | UNCOMMON | 14 dmg + STR 1                                           | â€”                                 | â€”                         |
-| 2   | `rune_strike`        | _(existante)_      | Frappe Runique          | ATTACK | 1e   | COMMON   | 7 dmg + WEAK 1                                           | â€”                                 | â€”                         |
-| 3   | `saga_of_blood`      | _(existante)_      | Saga de Sang            | POWER  | 2e   | RARE     | +1 STR/kill                                              | â€”                                 | â€”                         |
-| 4   | `iron_verse`         | Iron Verse         | Vers de Fer             | ATTACK | 1e   | COMMON   | Deal 8 dmg. Apply 2 BLEED.                               | 11 dmg + 3 BLEED (cost 2)         | 11 dmg + 2 BLEED          |
-| 5   | `frost_rune_shield`  | Frost Rune         | Rune de Givre           | SKILL  | 1e   | COMMON   | Gain 8 block. Apply 1 WEAK.                              | 11 block + 2 WEAK (cost 2)        | 11 block + 1 WEAK         |
-| 6   | `scald_cry`          | Scald Cry          | Cri du Scalde           | SKILL  | 1e   | UNCOMMON | Gain 2 ink. Draw 1 card. Gain 1 strength.                | â€”                                 | 3 ink + draw 1 + STR 1    |
-| 7   | `rune_storm`         | Rune Storm         | TempÃªte Runique         | ATTACK | 2e   | UNCOMMON | Deal 10 dmg to ALL. Apply 2 BLEED to ALL.                | 14 dmg + 3 BLEED ALL (cost 3)     | 14 dmg + 2 BLEED ALL      |
-| 8   | `battle_inscription` | Battle Inscription | Inscription de Bataille | SKILL  | 1e   | UNCOMMON | Gain 5 block. Gain 3 block per current Ink. Upgrade 1 random card in hand. Drain all Ink. | â€” | Gain 7 block. Gain 3 block per current Ink. Upgrade 1 random card in hand. Drain all Ink. |
-| 9   | `odin_script`        | Odin's Script      | Runes d'Odin            | SKILL  | 1e   | RARE     | Deal 8 damage. Deal 3 damage per card in your Exhaust pile. Add 1 Dazed to your discard. Exhaust. | â€” | Deal 10 damage. Deal 4 damage per card in your Exhaust pile. Add 1 Dazed to your discard. Exhaust. |
-| 10  | `epic_saga`          | Epic Saga          | Ã‰popÃ©e                  | POWER  | 2e   | RARE     | Gain 3 strength. Gain 2 ink. Exhaust.                    | â€”                                 | 3 STR + 3 ink + exhaust   |
+| #   | ID                   | Name (EN)          | Nom (FR)                | Type   | CoÃ»t | RaretÃ©  | Description                                                                                       | Inked                         | Upgrade                                                                                            |
+| --- | -------------------- | ------------------ | ----------------------- | ------ | ----- | -------- | ------------------------------------------------------------------------------------------------- | ----------------------------- | -------------------------------------------------------------------------------------------------- |
+| 1   | `berserker_charge`   | _(existante)_      | Charge du Berserker     | ATTACK | 2e    | UNCOMMON | 14 dmg + STR 1                                                                                    | â€”                           | â€”                                                                                                |
+| 2   | `rune_strike`        | _(existante)_      | Frappe Runique          | ATTACK | 1e    | COMMON   | 7 dmg + WEAK 1                                                                                    | â€”                           | â€”                                                                                                |
+| 3   | `saga_of_blood`      | _(existante)_      | Saga de Sang            | POWER  | 2e    | RARE     | +1 STR/kill                                                                                       | â€”                           | â€”                                                                                                |
+| 4   | `iron_verse`         | Iron Verse         | Vers de Fer             | ATTACK | 1e    | COMMON   | Deal 8 dmg. Apply 2 BLEED.                                                                        | 11 dmg + 3 BLEED (cost 2)     | 11 dmg + 2 BLEED                                                                                   |
+| 5   | `frost_rune_shield`  | Frost Rune         | Rune de Givre           | SKILL  | 1e    | COMMON   | Gain 8 block. Apply 1 WEAK.                                                                       | 11 block + 2 WEAK (cost 2)    | 11 block + 1 WEAK                                                                                  |
+| 6   | `scald_cry`          | Scald Cry          | Cri du Scalde           | SKILL  | 1e    | UNCOMMON | Gain 2 ink. Draw 1 card. Gain 1 strength.                                                         | â€”                           | 3 ink + draw 1 + STR 1                                                                             |
+| 7   | `rune_storm`         | Rune Storm         | TempÃªte Runique        | ATTACK | 2e    | UNCOMMON | Deal 10 dmg to ALL. Apply 2 BLEED to ALL.                                                         | 14 dmg + 3 BLEED ALL (cost 3) | 14 dmg + 2 BLEED ALL                                                                               |
+| 8   | `battle_inscription` | Battle Inscription | Inscription de Bataille | SKILL  | 1e    | UNCOMMON | Gain 5 block. Gain 3 block per current Ink. Upgrade 1 random card in hand. Drain all Ink.         | â€”                           | Gain 7 block. Gain 3 block per current Ink. Upgrade 1 random card in hand. Drain all Ink.          |
+| 9   | `odin_script`        | Odin's Script      | Runes d'Odin            | SKILL  | 1e    | RARE     | Deal 8 damage. Deal 3 damage per card in your Exhaust pile. Add 1 Dazed to your discard. Exhaust. | â€”                           | Deal 10 damage. Deal 4 damage per card in your Exhaust pile. Add 1 Dazed to your discard. Exhaust. |
+| 10  | `epic_saga`          | Epic Saga          | Ã‰popÃ©e                | POWER  | 2e    | RARE     | Gain 3 strength. Gain 2 ink. Exhaust.                                                             | â€”                           | 3 STR + 3 ink + exhaust                                                                            |
 
 ### VIKING â€” BibliothÃ©caire (3 existantes + 7 nouvelles)
 
-| #   | ID                | Name (EN)       | Nom (FR)               | Type   | CoÃ»t | RaretÃ©   | Description                                                | Inked                                | Upgrade                              |
-| --- | ----------------- | --------------- | ---------------------- | ------ | ---- | -------- | ---------------------------------------------------------- | ------------------------------------ | ------------------------------------ |
-| 1   | `shield_wall`     | _(existante)_   | Mur de Boucliers       | SKILL  | 1e   | COMMON   | 10 block                                                   | â€”                                    | â€”                                    |
-| 2   | `mjolnir_echo`    | _(existante)_   | Ã‰cho de Mjolnir        | ATTACK | 2e   | UNCOMMON | 8 AOE + WEAK 1 ALL                                         | â€”                                    | â€”                                    |
-| 3   | `valkyries_dive`  | _(existante)_   | Plongeon des Walkyries | ATTACK | 1e   | UNCOMMON | 8 dmg. Exhaust.                                            | â€”                                    | â€”                                    |
-| 4   | `nordic_treatise` | Nordic Treatise | TraitÃ© Nordique        | SKILL  | 1e   | COMMON   | Gain 6 block. Draw 1 card.                                 | 8 block + draw 2 (cost 2)            | 9 block + draw 1                     |
-| 5   | `rune_curse`      | Rune Curse      | MalÃ©diction Runique    | SKILL  | 1e   | UNCOMMON | Apply 2 WEAK to ALL. Apply 1 VULNERABLE to ALL.            | â€”                                    | 2 WEAK ALL + 2 VULN ALL              |
-| 6   | `saga_archive`    | Saga Archive    | Archive des Sagas      | SKILL  | 1e   | UNCOMMON | Draw 2 cards. Gain 1 energy. Exhaust.                      | Draw 3 + 2 energy + exhaust (cost 2) | Draw 3 + 1 energy + exhaust          |
-| 7   | `norn_prophecy`   | Norn Prophecy   | ProphÃ©tie des Nornes   | SKILL  | 1e   | UNCOMMON | Gain 2 ink. Apply 3 VULNERABLE to target. Draw 1 card.     | â€”                                    | 2 ink + 4 VULN + draw 1              |
-| 8   | `ancient_ward`    | Ancient Ward    | Ward Ancestral         | SKILL  | 2e   | UNCOMMON | Gain 14 block. Draw 1 card.                                | 18 block + draw 2 (cost 3)           | 18 block + draw 1                    |
-| 9   | `saga_keeper`     | Saga Keeper     | Gardienne des Sagas    | POWER  | 2e   | RARE     | Gain 1 focus. Gain 1 strength per card in your Exhaust pile. Draw 1 card. Exhaust. | -- | Gain 1 focus. Gain 1 strength per card in your Exhaust pile. Draw 2 cards. Exhaust. |
-| 10  | `valhalla_codex`  | Valhalla Codex  | Codex du Valhalla      | POWER  | 2e   | RARE     | Gain 2 strength. Apply 2 WEAK to ALL. Gain 2 ink. Exhaust. | â€”                                    | 2 STR + 3 WEAK ALL + 2 ink + exhaust |
+| #   | ID                | Name (EN)       | Nom (FR)               | Type   | CoÃ»t | RaretÃ©  | Description                                                                        | Inked                                | Upgrade                                                                             |
+| --- | ----------------- | --------------- | ---------------------- | ------ | ----- | -------- | ---------------------------------------------------------------------------------- | ------------------------------------ | ----------------------------------------------------------------------------------- |
+| 1   | `shield_wall`     | _(existante)_   | Mur de Boucliers       | SKILL  | 1e    | COMMON   | 10 block                                                                           | â€”                                  | â€”                                                                                 |
+| 2   | `mjolnir_echo`    | _(existante)_   | Ã‰cho de Mjolnir       | ATTACK | 2e    | UNCOMMON | 8 AOE + WEAK 1 ALL                                                                 | â€”                                  | â€”                                                                                 |
+| 3   | `valkyries_dive`  | _(existante)_   | Plongeon des Walkyries | ATTACK | 1e    | UNCOMMON | 8 dmg. Exhaust.                                                                    | â€”                                  | â€”                                                                                 |
+| 4   | `nordic_treatise` | Nordic Treatise | TraitÃ© Nordique       | SKILL  | 1e    | COMMON   | Gain 6 block. Draw 1 card.                                                         | 8 block + draw 2 (cost 2)            | 9 block + draw 1                                                                    |
+| 5   | `rune_curse`      | Rune Curse      | MalÃ©diction Runique   | SKILL  | 1e    | UNCOMMON | Apply 2 WEAK to ALL. Apply 1 VULNERABLE to ALL.                                    | â€”                                  | 2 WEAK ALL + 2 VULN ALL                                                             |
+| 6   | `saga_archive`    | Saga Archive    | Archive des Sagas      | SKILL  | 1e    | UNCOMMON | Draw 2 cards. Gain 1 energy. Exhaust.                                              | Draw 3 + 2 energy + exhaust (cost 2) | Draw 3 + 1 energy + exhaust                                                         |
+| 7   | `norn_prophecy`   | Norn Prophecy   | ProphÃ©tie des Nornes  | SKILL  | 1e    | UNCOMMON | Gain 2 ink. Apply 3 VULNERABLE to target. Draw 1 card.                             | â€”                                  | 2 ink + 4 VULN + draw 1                                                             |
+| 8   | `ancient_ward`    | Ancient Ward    | Ward Ancestral         | SKILL  | 2e    | UNCOMMON | Gain 14 block. Draw 1 card.                                                        | 18 block + draw 2 (cost 3)           | 18 block + draw 1                                                                   |
+| 9   | `saga_keeper`     | Saga Keeper     | Gardienne des Sagas    | POWER  | 2e    | RARE     | Gain 1 focus. Gain 1 strength per card in your Exhaust pile. Draw 1 card. Exhaust. | --                                   | Gain 1 focus. Gain 1 strength per card in your Exhaust pile. Draw 2 cards. Exhaust. |
+| 10  | `valhalla_codex`  | Valhalla Codex  | Codex du Valhalla      | POWER  | 2e    | RARE     | Gain 2 strength. Apply 2 WEAK to ALL. Gain 2 ink. Exhaust.                         | â€”                                  | 2 STR + 3 WEAK ALL + 2 ink + exhaust                                                |
 
 ---
 
@@ -678,33 +678,33 @@ Rappel de cadrage actuel:
 
 ### GREEK â€” Scribe (2 existantes + 8 nouvelles)
 
-| #   | ID                   | Name (EN)           | Nom (FR)            | Type   | CoÃ»t | RaretÃ©   | Description                             | Inked                             | Upgrade                  |
-| --- | -------------------- | ------------------- | ------------------- | ------ | ---- | -------- | --------------------------------------- | --------------------------------- | ------------------------ |
-| 1   | `heros_challenge`    | _(existante)_       | DÃ©fi du HÃ©ros       | ATTACK | 1e   | UNCOMMON | â€”                                       | â€”                                 | â€”                        |
-| 2   | `olympian_cleave`    | _(existante)_       | Couperet Olympien   | ATTACK | 1e   | UNCOMMON | 6 AOE + VULN 1 ALL                      | â€”                                 | â€”                        |
-| 3   | `logos_strike`       | Logos Strike        | Frappe Logos        | ATTACK | 1e   | COMMON   | Deal 8 dmg. Apply 1 VULNERABLE.         | 12 dmg + 2 VULN (cost 2)          | 11 dmg + 1 VULN          |
-| 4   | `philosophers_quill` | Philosopher's Quill | Plume du Philosophe | SKILL  | 1e   | COMMON   | Gain 2 ink. Draw 1 card.                | 3 ink + draw 2 (cost 2)           | 3 ink + draw 1           |
-| 5   | `epic_simile`        | Epic Simile         | Comparaison Ã‰pique  | ATTACK | 1e   | COMMON   | Deal 5 dmg to ALL. Apply 1 WEAK to ALL. | 7 dmg ALL + 2 WEAK ALL (cost 2)   | 7 dmg ALL + 1 WEAK ALL   |
-| 6   | `hermes_dash`        | Hermes Dash         | Ã‰lan d'HermÃ¨s       | ATTACK | 0e   | UNCOMMON | Deal 5 dmg. Gain 1 ink. Exhaust.        | 8 dmg + 2 ink + exhaust (cost 2)  | 7 dmg + 1 ink + exhaust  |
-| 7   | `written_prophecy`   | Written Prophecy    | ProphÃ©tie Ã‰crite    | SKILL  | 1e   | UNCOMMON | Draw 2. Deal 2. Deal 2 per card drawn this turn. Next draw to discard. Exhaust. | Draw 3 + 3 dmg + 3 per draw + next draw to discard + exhaust (cost 2) | Draw 3 + 2 dmg + 2 per draw + next draw to discard + exhaust |
-| 8   | `titans_wrath`       | Titan's Wrath       | ColÃ¨re des Titans   | ATTACK | 2e   | UNCOMMON | Deal 14 dmg. Apply 2 VULNERABLE.        | 20 dmg + 3 VULN (cost 3)          | 18 dmg + 2 VULN          |
-| 9   | `ares_verse`         | Ares Verse          | Vers d'ArÃ¨s         | SKILL  | 1e   | UNCOMMON | Gain 6 block. Gain 2 strength.          | â€”                                 | 8 block + 2 STR          |
-| 10  | `olympian_scripture` | Olympian Scripture  | Ã‰criture Olympienne | SKILL  | 2e   | RARE     | Draw 3 cards. Upgrade 1 random card in hand. Gain 1 energy. Deal 4 damage. If you have an upgraded card in hand, deal 8 more damage. Exhaust. | â€” | Draw 4 cards. Upgrade 1 random card in hand. Gain 1 energy. Deal 5 damage. If you have an upgraded card in hand, deal 10 more damage. Exhaust. |
+| #   | ID                   | Name (EN)           | Nom (FR)             | Type   | CoÃ»t | RaretÃ©  | Description                                                                                                                                   | Inked                                                                 | Upgrade                                                                                                                                        |
+| --- | -------------------- | ------------------- | -------------------- | ------ | ----- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | `heros_challenge`    | _(existante)_       | DÃ©fi du HÃ©ros      | ATTACK | 1e    | UNCOMMON | â€”                                                                                                                                           | â€”                                                                   | â€”                                                                                                                                            |
+| 2   | `olympian_cleave`    | _(existante)_       | Couperet Olympien    | ATTACK | 1e    | UNCOMMON | 6 AOE + VULN 1 ALL                                                                                                                            | â€”                                                                   | â€”                                                                                                                                            |
+| 3   | `logos_strike`       | Logos Strike        | Frappe Logos         | ATTACK | 1e    | COMMON   | Deal 8 dmg. Apply 1 VULNERABLE.                                                                                                               | 12 dmg + 2 VULN (cost 2)                                              | 11 dmg + 1 VULN                                                                                                                                |
+| 4   | `philosophers_quill` | Philosopher's Quill | Plume du Philosophe  | SKILL  | 1e    | COMMON   | Gain 2 ink. Draw 1 card.                                                                                                                      | 3 ink + draw 2 (cost 2)                                               | 3 ink + draw 1                                                                                                                                 |
+| 5   | `epic_simile`        | Epic Simile         | Comparaison Ã‰pique  | ATTACK | 1e    | COMMON   | Deal 5 dmg to ALL. Apply 1 WEAK to ALL.                                                                                                       | 7 dmg ALL + 2 WEAK ALL (cost 2)                                       | 7 dmg ALL + 1 WEAK ALL                                                                                                                         |
+| 6   | `hermes_dash`        | Hermes Dash         | Ã‰lan d'HermÃ¨s      | ATTACK | 0e    | UNCOMMON | Deal 5 dmg. Gain 1 ink. Exhaust.                                                                                                              | 8 dmg + 2 ink + exhaust (cost 2)                                      | 7 dmg + 1 ink + exhaust                                                                                                                        |
+| 7   | `written_prophecy`   | Written Prophecy    | ProphÃ©tie Ã‰crite   | SKILL  | 1e    | UNCOMMON | Draw 2. Deal 2. Deal 2 per card drawn this turn. Next draw to discard. Exhaust.                                                               | Draw 3 + 3 dmg + 3 per draw + next draw to discard + exhaust (cost 2) | Draw 3 + 2 dmg + 2 per draw + next draw to discard + exhaust                                                                                   |
+| 8   | `titans_wrath`       | Titan's Wrath       | ColÃ¨re des Titans   | ATTACK | 2e    | UNCOMMON | Deal 14 dmg. Apply 2 VULNERABLE.                                                                                                              | 20 dmg + 3 VULN (cost 3)                                              | 18 dmg + 2 VULN                                                                                                                                |
+| 9   | `ares_verse`         | Ares Verse          | Vers d'ArÃ¨s         | SKILL  | 1e    | UNCOMMON | Gain 6 block. Gain 2 strength.                                                                                                                | â€”                                                                   | 8 block + 2 STR                                                                                                                                |
+| 10  | `olympian_scripture` | Olympian Scripture  | Ã‰criture Olympienne | SKILL  | 2e    | RARE     | Draw 3 cards. Upgrade 1 random card in hand. Gain 1 energy. Deal 4 damage. If you have an upgraded card in hand, deal 8 more damage. Exhaust. | â€”                                                                   | Draw 4 cards. Upgrade 1 random card in hand. Gain 1 energy. Deal 5 damage. If you have an upgraded card in hand, deal 10 more damage. Exhaust. |
 
 ### GREEK â€” BibliothÃ©caire (3 existantes + 7 nouvelles)
 
-| #   | ID                 | Name (EN)        | Nom (FR)              | Type  | CoÃ»t | RaretÃ©   | Description                                     | Inked                             | Upgrade                  |
-| --- | ------------------ | ---------------- | --------------------- | ----- | ---- | -------- | ----------------------------------------------- | --------------------------------- | ------------------------ |
-| 1   | `labyrinth`        | _(existante)_    | Labyrinthe            | SKILL | 2e   | RARE     | â€”                                               | â€”                                 | â€”                        |
-| 2   | `olympian_guard`   | _(existante)_    | Garde Olympienne      | SKILL | 1e   | UNCOMMON | â€”                                               | â€”                                 | â€”                        |
-| 3   | `gorgons_gaze`     | _(existante)_    | Regard de la Gorgone  | SKILL | 1e   | UNCOMMON | WEAK 2 + VULN 1 target                          | â€”                                 | â€”                        |
-| 4   | `oracle_scroll`    | Oracle Scroll    | Parchemin de l'Oracle | SKILL | 1e   | COMMON   | Draw 2 cards. Apply 1 WEAK to target.           | Draw 3 + 2 WEAK (cost 2)          | Draw 2 + 2 WEAK          |
-| 5   | `shield_of_athena` | Shield of Athena | Bouclier d'AthÃ©na     | SKILL | 1e   | COMMON   | Gain 10 block.                                  | 14 block (cost 2)                 | 14 block                 |
-| 6   | `sphinx_riddle`    | Sphinx Riddle    | Ã‰nigme du Sphinx      | SKILL | 1e   | UNCOMMON | Apply 3 VULNERABLE to ALL. Draw 1 card.         | â€”                                 | 4 VULN ALL + draw 1      |
-| 7   | `apollos_archive`  | Apollo's Archive | Archives d'Apollon    | SKILL | 1e   | UNCOMMON | Gain 1 energy. Gain 2 ink.                      | â€”                                 | 1 energy + 3 ink         |
-| 8   | `labyrinth_trap`   | Labyrinth Trap   | PiÃ¨ge du Labyrinthe   | SKILL | 1e   | UNCOMMON | Apply 2 WEAK to ALL. Apply 2 VULNERABLE to ALL. | â€”                                 | 3 WEAK ALL + 2 VULN ALL  |
-| 9   | `pythian_codex`    | Pythian Codex    | Codex de Pythie       | SKILL | 1e   | RARE     | Deal 4 damage per current Ink. Upgrade 1 random card in hand. Drain all Ink. Exhaust. | â€” | Deal 5 damage per current Ink. Upgrade 1 random card in hand. Drain all Ink. Exhaust. |
-| 10  | `fates_decree`     | Fate's Decree    | DÃ©cret des Moires     | ATTACK | 2e   | RARE     | Deal 3 to ALL. Deal 3 per Vulnerable on enemies. Exhaust. | â€” | Deal 5 to ALL. Deal 3 per Vulnerable on enemies. Exhaust. |
+| #   | ID                 | Name (EN)        | Nom (FR)              | Type   | CoÃ»t | RaretÃ©  | Description                                                                           | Inked                    | Upgrade                                                                               |
+| --- | ------------------ | ---------------- | --------------------- | ------ | ----- | -------- | ------------------------------------------------------------------------------------- | ------------------------ | ------------------------------------------------------------------------------------- |
+| 1   | `labyrinth`        | _(existante)_    | Labyrinthe            | SKILL  | 2e    | RARE     | â€”                                                                                   | â€”                      | â€”                                                                                   |
+| 2   | `olympian_guard`   | _(existante)_    | Garde Olympienne      | SKILL  | 1e    | UNCOMMON | â€”                                                                                   | â€”                      | â€”                                                                                   |
+| 3   | `gorgons_gaze`     | _(existante)_    | Regard de la Gorgone  | SKILL  | 1e    | UNCOMMON | WEAK 2 + VULN 1 target                                                                | â€”                      | â€”                                                                                   |
+| 4   | `oracle_scroll`    | Oracle Scroll    | Parchemin de l'Oracle | SKILL  | 1e    | COMMON   | Draw 2 cards. Apply 1 WEAK to target.                                                 | Draw 3 + 2 WEAK (cost 2) | Draw 2 + 2 WEAK                                                                       |
+| 5   | `shield_of_athena` | Shield of Athena | Bouclier d'AthÃ©na    | SKILL  | 1e    | COMMON   | Gain 10 block.                                                                        | 14 block (cost 2)        | 14 block                                                                              |
+| 6   | `sphinx_riddle`    | Sphinx Riddle    | Ã‰nigme du Sphinx     | SKILL  | 1e    | UNCOMMON | Apply 3 VULNERABLE to ALL. Draw 1 card.                                               | â€”                      | 4 VULN ALL + draw 1                                                                   |
+| 7   | `apollos_archive`  | Apollo's Archive | Archives d'Apollon    | SKILL  | 1e    | UNCOMMON | Gain 1 energy. Gain 2 ink.                                                            | â€”                      | 1 energy + 3 ink                                                                      |
+| 8   | `labyrinth_trap`   | Labyrinth Trap   | PiÃ¨ge du Labyrinthe  | SKILL  | 1e    | UNCOMMON | Apply 2 WEAK to ALL. Apply 2 VULNERABLE to ALL.                                       | â€”                      | 3 WEAK ALL + 2 VULN ALL                                                               |
+| 9   | `pythian_codex`    | Pythian Codex    | Codex de Pythie       | SKILL  | 1e    | RARE     | Deal 4 damage per current Ink. Upgrade 1 random card in hand. Drain all Ink. Exhaust. | â€”                      | Deal 5 damage per current Ink. Upgrade 1 random card in hand. Drain all Ink. Exhaust. |
+| 10  | `fates_decree`     | Fate's Decree    | DÃ©cret des Moires    | ATTACK | 2e    | RARE     | Deal 3 to ALL. Deal 3 per Vulnerable on enemies. Exhaust.                             | â€”                      | Deal 5 to ALL. Deal 3 per Vulnerable on enemies. Exhaust.                             |
 
 ---
 
@@ -715,33 +715,33 @@ Rappel de cadrage actuel:
 
 ### EGYPTIAN â€” Scribe (4 existantes + 6 nouvelles)
 
-| #   | ID                  | Name (EN)         | Nom (FR)                     | Type   | CoÃ»t | RaretÃ©   | Description                                     | Inked                              | Upgrade                   |
-| --- | ------------------- | ----------------- | ---------------------------- | ------ | ---- | -------- | ----------------------------------------------- | ---------------------------------- | ------------------------- |
-| 1   | `anubis_strike`     | _(existante)_     | Frappe d'Anubis              | ATTACK | 1e   | UNCOMMON | 8 dmg + BLEED 2                                 | â€”                                  | â€”                         |
-| 2   | `canopic_ward`      | _(existante)_     | Garde Canope                 | SKILL  | 1e   | UNCOMMON | 7 block + 1 ink                                 | â€”                                  | â€”                         |
-| 3   | `eye_of_ra`         | _(existante)_     | Å’il de RÃ¢                    | SKILL  | 1e   | RARE     | Draw 3 + 2 ink                                  | â€”                                  | â€”                         |
-| 4   | `sand_whip`         | _(existante)_     | Fouet de Sable               | ATTACK | 1e   | COMMON   | 5 dmg ALL                                       | â€”                                  | â€”                         |
-| 5   | `hieroglyph_strike` | Hieroglyph Strike | Frappe HiÃ©roglyphe           | ATTACK | 1e   | COMMON   | Deal 8 dmg. Gain 1 ink.                         | 12 dmg + 2 ink (cost 2)            | 11 dmg + 1 ink            |
-| 6   | `sacred_papyrus`    | Sacred Papyrus    | Papyrus SacrÃ©                | SKILL  | 1e   | COMMON   | Gain 9 block.                                   | 13 block (cost 2)                  | 13 block                  |
-| 7   | `spell_inscription` | Spell Inscription | Inscription de Sort          | ATTACK | 2e   | UNCOMMON | Deal 12 dmg. Apply 3 POISON.                    | 16 dmg + 4 POISON (cost 3)         | 16 dmg + 3 POISON         |
-| 8   | `book_of_ra`        | Book of Ra        | Livre de RÃ¢                  | SKILL  | 1e   | UNCOMMON | Gain 3 ink. Draw 2 cards.                       | â€”                                  | 3 ink + draw 3            |
-| 9   | `sacred_ink_burst`  | Sacred Ink Burst  | Jaillissement d'Encre SacrÃ©e | SKILL  | 1e   | UNCOMMON | Gain 3 ink. Gain 6 block.                       | 4 ink + 9 block (cost 2)           | 3 ink + 8 block           |
-| 10  | `scribes_judgment`  | Scribe's Judgment | Jugement du Scribe           | ATTACK | 2e   | RARE     | Deal 15 dmg. Apply 2 BLEED. Apply 2 VULNERABLE. | 20 dmg + 3 BLEED + 3 VULN (cost 3) | 20 dmg + 2 BLEED + 2 VULN |
+| #   | ID                  | Name (EN)         | Nom (FR)                      | Type   | CoÃ»t | RaretÃ©  | Description                                     | Inked                              | Upgrade                   |
+| --- | ------------------- | ----------------- | ----------------------------- | ------ | ----- | -------- | ----------------------------------------------- | ---------------------------------- | ------------------------- |
+| 1   | `anubis_strike`     | _(existante)_     | Frappe d'Anubis               | ATTACK | 1e    | UNCOMMON | 8 dmg + BLEED 2                                 | â€”                                | â€”                       |
+| 2   | `canopic_ward`      | _(existante)_     | Garde Canope                  | SKILL  | 1e    | UNCOMMON | 7 block + 1 ink                                 | â€”                                | â€”                       |
+| 3   | `eye_of_ra`         | _(existante)_     | Å’il de RÃ¢                   | SKILL  | 1e    | RARE     | Draw 3 + 2 ink                                  | â€”                                | â€”                       |
+| 4   | `sand_whip`         | _(existante)_     | Fouet de Sable                | ATTACK | 1e    | COMMON   | 5 dmg ALL                                       | â€”                                | â€”                       |
+| 5   | `hieroglyph_strike` | Hieroglyph Strike | Frappe HiÃ©roglyphe           | ATTACK | 1e    | COMMON   | Deal 8 dmg. Gain 1 ink.                         | 12 dmg + 2 ink (cost 2)            | 11 dmg + 1 ink            |
+| 6   | `sacred_papyrus`    | Sacred Papyrus    | Papyrus SacrÃ©                | SKILL  | 1e    | COMMON   | Gain 9 block.                                   | 13 block (cost 2)                  | 13 block                  |
+| 7   | `spell_inscription` | Spell Inscription | Inscription de Sort           | ATTACK | 2e    | UNCOMMON | Deal 12 dmg. Apply 3 POISON.                    | 16 dmg + 4 POISON (cost 3)         | 16 dmg + 3 POISON         |
+| 8   | `book_of_ra`        | Book of Ra        | Livre de RÃ¢                  | SKILL  | 1e    | UNCOMMON | Gain 3 ink. Draw 2 cards.                       | â€”                                | 3 ink + draw 3            |
+| 9   | `sacred_ink_burst`  | Sacred Ink Burst  | Jaillissement d'Encre SacrÃ©e | SKILL  | 1e    | UNCOMMON | Gain 3 ink. Gain 6 block.                       | 4 ink + 9 block (cost 2)           | 3 ink + 8 block           |
+| 10  | `scribes_judgment`  | Scribe's Judgment | Jugement du Scribe            | ATTACK | 2e    | RARE     | Deal 15 dmg. Apply 2 BLEED. Apply 2 VULNERABLE. | 20 dmg + 3 BLEED + 3 VULN (cost 3) | 20 dmg + 2 BLEED + 2 VULN |
 
 ### EGYPTIAN â€” BibliothÃ©caire (2 existantes + 8 nouvelles)
 
-| #   | ID                 | Name (EN)        | Nom (FR)               | Type   | CoÃ»t | RaretÃ©   | Description                                                      | Inked                             | Upgrade                              |
-| --- | ------------------ | ---------------- | ---------------------- | ------ | ---- | -------- | ---------------------------------------------------------------- | --------------------------------- | ------------------------------------ |
-| 1   | `pharaohs_curse`   | _(existante)_    | MalÃ©diction du Pharaon | ATTACK | 2e   | UNCOMMON | 12 dmg + POISON 2 + BLEED 1                                      | â€”                                 | â€”                                    |
-| 2   | `solar_hymn`       | _(existante)_    | Hymne Solaire          | POWER  | 1e   | RARE     | â€”                                                                | â€”                                 | â€”                                    |
-| 3   | `death_scroll`     | Death Scroll     | Parchemin de Mort      | ATTACK | 1e   | COMMON   | Deal 7 dmg. Apply 3 POISON.                                      | 10 dmg + 4 POISON (cost 2)        | 10 dmg + 3 POISON                    |
-| 4   | `mummy_ward`       | Mummy Ward       | Garde de Momie         | SKILL  | 1e   | COMMON   | Gain 8 block. Apply 1 WEAK to ALL.                               | 11 block + 2 WEAK ALL (cost 2)    | 11 block + 1 WEAK ALL                |
-| 5   | `plague_of_words`  | Plague of Words  | Plaie de Mots          | ATTACK | 1e   | UNCOMMON | Deal 4 dmg to ALL. Apply 3 POISON to ALL.                        | 6 dmg ALL + 4 POISON ALL (cost 2) | 6 dmg ALL + 3 POISON ALL             |
-| 6   | `osiris_archive`   | Osiris Archive   | Archives d'Osiris      | SKILL  | 1e   | UNCOMMON | Draw 2 cards. Heal 3. Gain 1 ink.                                | â€”                                 | Draw 2 + heal 5 + 1 ink              |
-| 7   | `funerary_rite`    | Funerary Rite    | Rite FunÃ©raire         | SKILL  | 1e   | UNCOMMON | Heal 6. Apply 1 VULNERABLE to target. Draw 1 card.               | â€”                                 | Heal 8 + 2 VULN + draw 1             |
-| 8   | `desert_wisdom`    | Desert Wisdom    | Sagesse du DÃ©sert      | SKILL  | 1e   | UNCOMMON | Gain 9 block. Heal 3.                                            | 12 block + heal 5 (cost 2)        | 12 block + heal 3                    |
-| 9   | `embalmed_tome`    | Embalmed Tome    | Tome EmbaumÃ©           | SKILL  | 1e   | RARE     | Gain 4 ink. Draw 2 cards. Exhaust.                               | 5 ink + draw 3 + exhaust (cost 2) | 4 ink + draw 3 + exhaust             |
-| 10  | `book_of_the_dead` | Book of the Dead | Livre des Morts        | SKILL  | 0e+2i | RARE   | Draw 1 card. Gain 2 Strength. Apply 2 VULNERABLE to ALL enemies. Exhaust. | â€” | Draw 2 cards. Gain 2 Strength. Apply 3 VULNERABLE to ALL enemies. Exhaust. |
+| #   | ID                 | Name (EN)        | Nom (FR)                | Type   | CoÃ»t | RaretÃ©  | Description                                                               | Inked                             | Upgrade                                                                    |
+| --- | ------------------ | ---------------- | ----------------------- | ------ | ----- | -------- | ------------------------------------------------------------------------- | --------------------------------- | -------------------------------------------------------------------------- |
+| 1   | `pharaohs_curse`   | _(existante)_    | MalÃ©diction du Pharaon | ATTACK | 2e    | UNCOMMON | 12 dmg + POISON 2 + BLEED 1                                               | â€”                               | â€”                                                                        |
+| 2   | `solar_hymn`       | _(existante)_    | Hymne Solaire           | POWER  | 1e    | RARE     | â€”                                                                       | â€”                               | â€”                                                                        |
+| 3   | `death_scroll`     | Death Scroll     | Parchemin de Mort       | ATTACK | 1e    | COMMON   | Deal 7 dmg. Apply 3 POISON.                                               | 10 dmg + 4 POISON (cost 2)        | 10 dmg + 3 POISON                                                          |
+| 4   | `mummy_ward`       | Mummy Ward       | Garde de Momie          | SKILL  | 1e    | COMMON   | Gain 8 block. Apply 1 WEAK to ALL.                                        | 11 block + 2 WEAK ALL (cost 2)    | 11 block + 1 WEAK ALL                                                      |
+| 5   | `plague_of_words`  | Plague of Words  | Plaie de Mots           | ATTACK | 1e    | UNCOMMON | Deal 4 dmg to ALL. Apply 3 POISON to ALL.                                 | 6 dmg ALL + 4 POISON ALL (cost 2) | 6 dmg ALL + 3 POISON ALL                                                   |
+| 6   | `osiris_archive`   | Osiris Archive   | Archives d'Osiris       | SKILL  | 1e    | UNCOMMON | Draw 2 cards. Heal 3. Gain 1 ink.                                         | â€”                               | Draw 2 + heal 5 + 1 ink                                                    |
+| 7   | `funerary_rite`    | Funerary Rite    | Rite FunÃ©raire         | SKILL  | 1e    | UNCOMMON | Heal 6. Apply 1 VULNERABLE to target. Draw 1 card.                        | â€”                               | Heal 8 + 2 VULN + draw 1                                                   |
+| 8   | `desert_wisdom`    | Desert Wisdom    | Sagesse du DÃ©sert      | SKILL  | 1e    | UNCOMMON | Gain 9 block. Heal 3.                                                     | 12 block + heal 5 (cost 2)        | 12 block + heal 3                                                          |
+| 9   | `embalmed_tome`    | Embalmed Tome    | Tome EmbaumÃ©           | SKILL  | 1e    | RARE     | Gain 4 ink. Draw 2 cards. Exhaust.                                        | 5 ink + draw 3 + exhaust (cost 2) | 4 ink + draw 3 + exhaust                                                   |
+| 10  | `book_of_the_dead` | Book of the Dead | Livre des Morts         | SKILL  | 0e+2i | RARE     | Draw 1 card. Gain 2 Strength. Apply 2 VULNERABLE to ALL enemies. Exhaust. | â€”                               | Draw 2 cards. Gain 2 Strength. Apply 3 VULNERABLE to ALL enemies. Exhaust. |
 
 ---
 
@@ -752,33 +752,33 @@ Rappel de cadrage actuel:
 
 ### LOVECRAFTIAN â€” Scribe (3 existantes + 7 nouvelles)
 
-| #   | ID                   | Name (EN)          | Nom (FR)            | Type   | CoÃ»t | RaretÃ©   | Description                                         | Inked                              | Upgrade                              |
-| --- | -------------------- | ------------------ | ------------------- | ------ | ---- | -------- | --------------------------------------------------- | ---------------------------------- | ------------------------------------ |
-| 1   | `madness_spike`      | _(existante)_      | Pic de DÃ©mence      | ATTACK | 1e   | UNCOMMON | 5 dmg + VULN 2 (flavor: Madness)                    | â€”                                  | â€”                                    |
-| 2   | `void_touch`         | _(existante)_      | Toucher du NÃ©ant    | ATTACK | 1e   | UNCOMMON | 10 dmg + BLEED 2                                    | â€”                                  | â€”                                    |
-| 3   | `starborn_omen`      | _(existante)_      | PrÃ©sage Stellaire   | ATTACK | 2e   | UNCOMMON | 12 dmg + WEAK 3 ALL                                 | â€”                                  | â€”                                    |
-| 4   | `void_quill`         | Void Quill         | Plume du NÃ©ant      | ATTACK | 1e   | COMMON   | Deal 10 dmg. Add 1 Dazed to discard.                | â€”                                  | Deal 13 dmg. Add 1 Dazed to discard. |
-| 5   | `cursed_inscription` | Cursed Inscription | Inscription Maudite | ATTACK | 1e   | COMMON   | Deal 6 dmg. Apply 3 POISON.                         | 9 dmg + 4 POISON (cost 2)          | 9 dmg + 3 POISON                     |
-| 6   | `black_page`         | Black Page         | Page Noire          | SKILL  | 1e   | COMMON   | Gain 2 ink. Apply 1 WEAK to ALL.                    | 3 ink + 2 WEAK ALL (cost 2)        | 3 ink + 1 WEAK ALL                   |
-| 7   | `forbidden_verse`    | Forbidden Verse    | Vers Interdit       | ATTACK | 2e   | UNCOMMON | Deal 12 dmg. Apply 2 BLEED. Apply 1 WEAK.           | 16 dmg + 3 BLEED + 2 WEAK (cost 3) | 16 dmg + 2 BLEED + 1 WEAK            |
-| 8   | `eldritch_script`    | Eldritch Script    | Ã‰criture Abyssale   | SKILL  | 1e   | UNCOMMON | Gain 3 ink. Apply 1 VULNERABLE to ALL. Draw 1 card. | â€”                                  | 3 ink + 2 VULN ALL + draw 1          |
-| 9   | `necrotic_words`     | Necrotic Words     | Mots NÃ©crotiques    | ATTACK | 1e   | UNCOMMON | Deal 5 dmg to ALL. Apply 2 BLEED to ALL.            | 7 dmg ALL + 3 BLEED ALL (cost 2)   | 7 dmg ALL + 2 BLEED ALL              |
-| 10  | `void_scripture`     | Void Scripture     | Ã‰criture du NÃ©ant   | SKILL  | 2e   | RARE     | Add 1 Haunting Regret to your discard. Draw 2 cards. Deal 5 damage. Deal 5 damage per Status/Curse in your discard. Exhaust. | â€” | Add 1 Haunting Regret to your discard. Draw 3 cards. Deal 5 damage. Deal 6 damage per Status/Curse in your discard. Exhaust. |
+| #   | ID                   | Name (EN)          | Nom (FR)            | Type   | CoÃ»t | RaretÃ©  | Description                                                                                                                  | Inked                              | Upgrade                                                                                                                      |
+| --- | -------------------- | ------------------ | ------------------- | ------ | ----- | -------- | ---------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| 1   | `madness_spike`      | _(existante)_      | Pic de DÃ©mence     | ATTACK | 1e    | UNCOMMON | 5 dmg + VULN 2 (flavor: Madness)                                                                                             | â€”                                | â€”                                                                                                                          |
+| 2   | `void_touch`         | _(existante)_      | Toucher du NÃ©ant   | ATTACK | 1e    | UNCOMMON | 10 dmg + BLEED 2                                                                                                             | â€”                                | â€”                                                                                                                          |
+| 3   | `starborn_omen`      | _(existante)_      | PrÃ©sage Stellaire  | ATTACK | 2e    | UNCOMMON | 12 dmg + WEAK 3 ALL                                                                                                          | â€”                                | â€”                                                                                                                          |
+| 4   | `void_quill`         | Void Quill         | Plume du NÃ©ant     | ATTACK | 1e    | COMMON   | Deal 10 dmg. Add 1 Dazed to discard.                                                                                         | â€”                                | Deal 13 dmg. Add 1 Dazed to discard.                                                                                         |
+| 5   | `cursed_inscription` | Cursed Inscription | Inscription Maudite | ATTACK | 1e    | COMMON   | Deal 6 dmg. Apply 3 POISON.                                                                                                  | 9 dmg + 4 POISON (cost 2)          | 9 dmg + 3 POISON                                                                                                             |
+| 6   | `black_page`         | Black Page         | Page Noire          | SKILL  | 1e    | COMMON   | Gain 2 ink. Apply 1 WEAK to ALL.                                                                                             | 3 ink + 2 WEAK ALL (cost 2)        | 3 ink + 1 WEAK ALL                                                                                                           |
+| 7   | `forbidden_verse`    | Forbidden Verse    | Vers Interdit       | ATTACK | 2e    | UNCOMMON | Deal 12 dmg. Apply 2 BLEED. Apply 1 WEAK.                                                                                    | 16 dmg + 3 BLEED + 2 WEAK (cost 3) | 16 dmg + 2 BLEED + 1 WEAK                                                                                                    |
+| 8   | `eldritch_script`    | Eldritch Script    | Ã‰criture Abyssale  | SKILL  | 1e    | UNCOMMON | Gain 3 ink. Apply 1 VULNERABLE to ALL. Draw 1 card.                                                                          | â€”                                | 3 ink + 2 VULN ALL + draw 1                                                                                                  |
+| 9   | `necrotic_words`     | Necrotic Words     | Mots NÃ©crotiques   | ATTACK | 1e    | UNCOMMON | Deal 5 dmg to ALL. Apply 2 BLEED to ALL.                                                                                     | 7 dmg ALL + 3 BLEED ALL (cost 2)   | 7 dmg ALL + 2 BLEED ALL                                                                                                      |
+| 10  | `void_scripture`     | Void Scripture     | Ã‰criture du NÃ©ant | SKILL  | 2e    | RARE     | Add 1 Haunting Regret to your discard. Draw 2 cards. Deal 5 damage. Deal 5 damage per Status/Curse in your discard. Exhaust. | â€”                                | Add 1 Haunting Regret to your discard. Draw 3 cards. Deal 5 damage. Deal 6 damage per Status/Curse in your discard. Exhaust. |
 
 ### LOVECRAFTIAN â€” BibliothÃ©caire (3 existantes + 7 nouvelles)
 
-| #   | ID                  | Name (EN)         | Nom (FR)                | Type   | CoÃ»t | RaretÃ©   | Description                                            | Inked                               | Upgrade                    |
-| --- | ------------------- | ----------------- | ----------------------- | ------ | ---- | -------- | ------------------------------------------------------ | ----------------------------------- | -------------------------- |
-| 1   | `forbidden_whisper` | _(existante)_     | Murmure Interdit        | SKILL  | 1e   | UNCOMMON | VULN 3 ALL (flavor: Madness)                           | â€”                                   | â€”                          |
-| 2   | `void_shield`       | _(existante)_     | Bouclier du NÃ©ant       | SKILL  | 1e   | UNCOMMON | 9 block / upgrade: 13 block + draw 1                   | â€”                                   | â€”                          |
-| 3   | `eldritch_pact`     | _(existante)_     | Pacte Abyssal           | POWER  | 2e   | RARE     | STR/HP trade                                           | â€”                                   | â€”                          |
-| 4   | `sealed_tome`       | Sealed Tome       | Tome ScellÃ©             | SKILL  | 1e   | COMMON   | Gain 9 block.                                          | 13 block (cost 2)                   | 13 block                   |
-| 5   | `library_horror`    | Library Horror    | Horreur BibliothÃ©caire  | SKILL  | 1e   | COMMON   | Apply 2 WEAK to ALL. Apply 1 VULNERABLE to ALL.        | â€”                                   | 2 WEAK ALL + 2 VULN ALL    |
-| 6   | `readers_pact`      | Reader's Pact     | Pacte du Lecteur        | SKILL  | 1e   | UNCOMMON | Gain 3 ink. Gain 1 energy. Exhaust.                    | 4 ink + 2 energy + exhaust (cost 2) | 4 ink + 1 energy + exhaust |
-| 7   | `forbidden_index`   | Forbidden Index   | Index Interdit          | SKILL  | 1e   | UNCOMMON | Draw 3 cards. Apply 1 VULNERABLE to ALL.               | â€”                                   | Draw 3 + 2 VULN ALL        |
-| 8   | `void_librarian`    | Void Librarian    | BibliothÃ©caire du NÃ©ant | SKILL  | 1e   | UNCOMMON | Gain 2 ink. Apply 3 VULNERABLE to target. Draw 1 card. | â€”                                   | 2 ink + 4 VULN + draw 1    |
-| 9   | `necronomicon_page` | Necronomicon Page | Page du NÃ©cronomicon    | ATTACK | 2e   | RARE     | Deal 12 dmg to ALL. Apply 3 VULNERABLE.                | 16 dmg ALL + 4 VULN (cost 3)        | 16 dmg ALL + 3 VULN        |
-| 10  | `cosmic_archive`    | Cosmic Archive    | Archives Cosmiques      | POWER  | 2e   | RARE     | Gain 6 block. Gain 3 block per card in your Exhaust pile. Gain 1 Focus. Add 1 Dazed to your discard. Exhaust. | â€” | Gain 8 block. Gain 4 block per card in your Exhaust pile. Gain 1 Focus. Add 1 Dazed to your discard. Exhaust. |
+| #   | ID                  | Name (EN)         | Nom (FR)                  | Type   | CoÃ»t | RaretÃ©  | Description                                                                                                   | Inked                               | Upgrade                                                                                                       |
+| --- | ------------------- | ----------------- | ------------------------- | ------ | ----- | -------- | ------------------------------------------------------------------------------------------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| 1   | `forbidden_whisper` | _(existante)_     | Murmure Interdit          | SKILL  | 1e    | UNCOMMON | VULN 3 ALL (flavor: Madness)                                                                                  | â€”                                 | â€”                                                                                                           |
+| 2   | `void_shield`       | _(existante)_     | Bouclier du NÃ©ant        | SKILL  | 1e    | UNCOMMON | 9 block / upgrade: 13 block + draw 1                                                                          | â€”                                 | â€”                                                                                                           |
+| 3   | `eldritch_pact`     | _(existante)_     | Pacte Abyssal             | POWER  | 2e    | RARE     | STR/HP trade                                                                                                  | â€”                                 | â€”                                                                                                           |
+| 4   | `sealed_tome`       | Sealed Tome       | Tome ScellÃ©              | SKILL  | 1e    | COMMON   | Gain 9 block.                                                                                                 | 13 block (cost 2)                   | 13 block                                                                                                      |
+| 5   | `library_horror`    | Library Horror    | Horreur BibliothÃ©caire   | SKILL  | 1e    | COMMON   | Apply 2 WEAK to ALL. Apply 1 VULNERABLE to ALL.                                                               | â€”                                 | 2 WEAK ALL + 2 VULN ALL                                                                                       |
+| 6   | `readers_pact`      | Reader's Pact     | Pacte du Lecteur          | SKILL  | 1e    | UNCOMMON | Gain 3 ink. Gain 1 energy. Exhaust.                                                                           | 4 ink + 2 energy + exhaust (cost 2) | 4 ink + 1 energy + exhaust                                                                                    |
+| 7   | `forbidden_index`   | Forbidden Index   | Index Interdit            | SKILL  | 1e    | UNCOMMON | Draw 3 cards. Apply 1 VULNERABLE to ALL.                                                                      | â€”                                 | Draw 3 + 2 VULN ALL                                                                                           |
+| 8   | `void_librarian`    | Void Librarian    | BibliothÃ©caire du NÃ©ant | SKILL  | 1e    | UNCOMMON | Gain 2 ink. Apply 3 VULNERABLE to target. Draw 1 card.                                                        | â€”                                 | 2 ink + 4 VULN + draw 1                                                                                       |
+| 9   | `necronomicon_page` | Necronomicon Page | Page du NÃ©cronomicon     | ATTACK | 2e    | RARE     | Deal 12 dmg to ALL. Apply 3 VULNERABLE.                                                                       | 16 dmg ALL + 4 VULN (cost 3)        | 16 dmg ALL + 3 VULN                                                                                           |
+| 10  | `cosmic_archive`    | Cosmic Archive    | Archives Cosmiques        | POWER  | 2e    | RARE     | Gain 6 block. Gain 3 block per card in your Exhaust pile. Gain 1 Focus. Add 1 Dazed to your discard. Exhaust. | â€”                                 | Gain 8 block. Gain 4 block per card in your Exhaust pile. Gain 1 Focus. Add 1 Dazed to your discard. Exhaust. |
 
 ---
 
@@ -791,33 +791,33 @@ Rappel de cadrage actuel:
 
 > âš ï¸ Cartes avec "Lose HP" â€” rÃ©utiliser le mÃ©canisme de `blood_offering`/`jaguars_blood`
 
-| #   | ID                   | Name (EN)          | Nom (FR)           | Type   | CoÃ»t | RaretÃ©   | Description                                      | Inked                              | Upgrade                            |
-| --- | -------------------- | ------------------ | ------------------ | ------ | ---- | -------- | ------------------------------------------------ | ---------------------------------- | ---------------------------------- |
-| 1   | `jaguars_blood`      | _(existante)_      | Sang du Jaguar     | ATTACK | 2e   | RARE     | 14 dmg, lose 4 HP                                | â€”                                  | â€”                                  |
-| 2   | `obsidian_jab`       | _(existante)_      | Coup d'Obsidienne  | ATTACK | 1e   | COMMON   | 9 dmg                                            | â€”                                  | â€”                                  |
-| 3   | `blood_offering`     | _(existante)_      | Offrande de Sang   | SKILL  | 1e   | UNCOMMON | lose 6 HP + 2 STR                                | â€”                                  | â€”                                  |
-| 4   | `obsidian_quill`     | Obsidian Quill     | Plume d'Obsidienne | SKILL  | 1e   | COMMON   | Gain 2 ink. Deal 4 dmg to target.                | 3 ink + 7 dmg (cost 2)             | 3 ink + 4 dmg                      |
-| 5   | `codex_strike`       | Codex Strike       | Frappe du Codex    | ATTACK | 1e   | COMMON   | Deal 8 dmg. Apply 2 BLEED.                       | 11 dmg + 3 BLEED (cost 2)          | 11 dmg + 2 BLEED                   |
-| 6   | `sacrificial_word`   | Sacrificial Word   | Mot Sacrificiel    | ATTACK | 1e   | UNCOMMON | Deal 5 dmg to ALL. Lose 3 HP.                    | â€”                                  | 7 dmg ALL, lose 3 HP               |
-| 7   | `xipe_shield`        | Xipe Shield        | Bouclier de Xipe   | SKILL  | 1e   | UNCOMMON | Gain 8 block. Apply 2 VULNERABLE to ALL.         | â€”                                  | 8 block + 3 VULN ALL               |
-| 8   | `sun_codex`          | Sun Codex          | Codex Solaire      | SKILL  | 1e   | UNCOMMON | Gain 3 ink. Draw 1 card. Gain 1 strength.        | â€”                                  | 3 ink + draw 2 + 1 STR             |
-| 9   | `hummingbird_strike` | Hummingbird Strike | Frappe du Colibri  | ATTACK | 2e   | RARE     | Deal 15 dmg. Gain 2 strength. Lose 6 HP.         | 20 dmg + 3 STR, lose 6 HP (cost 3) | 20 dmg + 2 STR, lose 6 HP          |
-| 10  | `blood_codex`        | Blood Codex        | Codex de Sang      | POWER  | 2e   | RARE     | Gain 3 strength. Gain 3 ink. Lose 8 HP. Exhaust. | â€”                                  | 3 STR + 4 ink, lose 8 HP + exhaust |
+| #   | ID                   | Name (EN)          | Nom (FR)           | Type   | CoÃ»t | RaretÃ©  | Description                                      | Inked                              | Upgrade                            |
+| --- | -------------------- | ------------------ | ------------------ | ------ | ----- | -------- | ------------------------------------------------ | ---------------------------------- | ---------------------------------- |
+| 1   | `jaguars_blood`      | _(existante)_      | Sang du Jaguar     | ATTACK | 2e    | RARE     | 14 dmg, lose 4 HP                                | â€”                                | â€”                                |
+| 2   | `obsidian_jab`       | _(existante)_      | Coup d'Obsidienne  | ATTACK | 1e    | COMMON   | 9 dmg                                            | â€”                                | â€”                                |
+| 3   | `blood_offering`     | _(existante)_      | Offrande de Sang   | SKILL  | 1e    | UNCOMMON | lose 6 HP + 2 STR                                | â€”                                | â€”                                |
+| 4   | `obsidian_quill`     | Obsidian Quill     | Plume d'Obsidienne | SKILL  | 1e    | COMMON   | Gain 2 ink. Deal 4 dmg to target.                | 3 ink + 7 dmg (cost 2)             | 3 ink + 4 dmg                      |
+| 5   | `codex_strike`       | Codex Strike       | Frappe du Codex    | ATTACK | 1e    | COMMON   | Deal 8 dmg. Apply 2 BLEED.                       | 11 dmg + 3 BLEED (cost 2)          | 11 dmg + 2 BLEED                   |
+| 6   | `sacrificial_word`   | Sacrificial Word   | Mot Sacrificiel    | ATTACK | 1e    | UNCOMMON | Deal 5 dmg to ALL. Lose 3 HP.                    | â€”                                | 7 dmg ALL, lose 3 HP               |
+| 7   | `xipe_shield`        | Xipe Shield        | Bouclier de Xipe   | SKILL  | 1e    | UNCOMMON | Gain 8 block. Apply 2 VULNERABLE to ALL.         | â€”                                | 8 block + 3 VULN ALL               |
+| 8   | `sun_codex`          | Sun Codex          | Codex Solaire      | SKILL  | 1e    | UNCOMMON | Gain 3 ink. Draw 1 card. Gain 1 strength.        | â€”                                | 3 ink + draw 2 + 1 STR             |
+| 9   | `hummingbird_strike` | Hummingbird Strike | Frappe du Colibri  | ATTACK | 2e    | RARE     | Deal 15 dmg. Gain 2 strength. Lose 6 HP.         | 20 dmg + 3 STR, lose 6 HP (cost 3) | 20 dmg + 2 STR, lose 6 HP          |
+| 10  | `blood_codex`        | Blood Codex        | Codex de Sang      | POWER  | 2e    | RARE     | Gain 3 strength. Gain 3 ink. Lose 8 HP. Exhaust. | â€”                                | 3 STR + 4 ink, lose 8 HP + exhaust |
 
 ### AZTEC â€” BibliothÃ©caire (3 existantes + 7 nouvelles)
 
-| #   | ID                  | Name (EN)         | Nom (FR)            | Type   | CoÃ»t | RaretÃ©   | Description                                     | Inked                              | Upgrade                      |
-| --- | ------------------- | ----------------- | ------------------- | ------ | ---- | -------- | ----------------------------------------------- | ---------------------------------- | ---------------------------- |
-| 1   | `eclipse_vow`       | _(existante)_     | VÅ“u d'Ã‰clipse       | SKILL  | 1e   | UNCOMMON | 5 block + 3 POISON                              | â€”                                  | â€”                            |
-| 2   | `sun_ritual`        | _(existante)_     | Rituel Solaire      | POWER  | 2e   | RARE     | soin Ã  chaque attaque                           | â€”                                  | â€”                            |
-| 3   | `jaguar_pounce`     | _(existante)_     | Bond du Jaguar      | ATTACK | 1e   | UNCOMMON | 5 dmg + 3 BLEED                                 | â€”                                  | â€”                            |
-| 4   | `calendric_ward`    | Calendric Ward    | Garde du Calendrier | SKILL  | 1e   | COMMON   | Gain 8 block. Draw 1 card.                      | 11 block + draw 2 (cost 2)         | 11 block + draw 1            |
-| 5   | `poison_herb`       | Poison Herb       | Herbe EmpoisonnÃ©e   | SKILL  | 1e   | COMMON   | Apply 3 POISON to target.                       | 5 POISON (cost 2)                  | 4 POISON                     |
-| 6   | `star_chart`        | Star Chart        | Carte des Ã‰toiles   | SKILL  | 1e   | UNCOMMON | Gain 2 ink. Apply 2 WEAK to ALL.                | â€”                                  | 2 ink + 3 WEAK ALL           |
-| 7   | `quetzal_shield`    | Quetzal Shield    | Bouclier de Quetzal | SKILL  | 1e   | UNCOMMON | Gain 7 block. Gain 2 ink.                       | 10 block + 3 ink (cost 2)          | 10 block + 2 ink             |
-| 8   | `temple_archive`    | Temple Archive    | Archives du Temple  | SKILL  | 1e   | UNCOMMON | Draw 2 cards. Heal 4.                           | â€”                                  | Draw 3 + heal 4              |
-| 9   | `obsidian_ward`     | Obsidian Ward     | Garde d'Obsidienne  | ATTACK | 2e   | RARE     | Deal 10 dmg to ALL. Apply 2 POISON to ALL.      | 14 dmg ALL + 3 POISON ALL (cost 3) | 14 dmg ALL + 2 POISON ALL    |
-| 10  | `feathered_serpent` | Feathered Serpent | Serpent Ã  Plumes    | POWER  | 2e   | RARE     | Apply 2 VULNERABLE to ALL. Gain 3 ink. Exhaust. | â€”                                  | 3 VULN ALL + 3 ink + exhaust |
+| #   | ID                  | Name (EN)         | Nom (FR)            | Type   | CoÃ»t | RaretÃ©  | Description                                     | Inked                              | Upgrade                      |
+| --- | ------------------- | ----------------- | ------------------- | ------ | ----- | -------- | ----------------------------------------------- | ---------------------------------- | ---------------------------- |
+| 1   | `eclipse_vow`       | _(existante)_     | VÅ“u d'Ã‰clipse     | SKILL  | 1e    | UNCOMMON | 5 block + 3 POISON                              | â€”                                | â€”                          |
+| 2   | `sun_ritual`        | _(existante)_     | Rituel Solaire      | POWER  | 2e    | RARE     | soin Ã  chaque attaque                          | â€”                                | â€”                          |
+| 3   | `jaguar_pounce`     | _(existante)_     | Bond du Jaguar      | ATTACK | 1e    | UNCOMMON | 5 dmg + 3 BLEED                                 | â€”                                | â€”                          |
+| 4   | `calendric_ward`    | Calendric Ward    | Garde du Calendrier | SKILL  | 1e    | COMMON   | Gain 8 block. Draw 1 card.                      | 11 block + draw 2 (cost 2)         | 11 block + draw 1            |
+| 5   | `poison_herb`       | Poison Herb       | Herbe EmpoisonnÃ©e  | SKILL  | 1e    | COMMON   | Apply 3 POISON to target.                       | 5 POISON (cost 2)                  | 4 POISON                     |
+| 6   | `star_chart`        | Star Chart        | Carte des Ã‰toiles  | SKILL  | 1e    | UNCOMMON | Gain 2 ink. Apply 2 WEAK to ALL.                | â€”                                | 2 ink + 3 WEAK ALL           |
+| 7   | `quetzal_shield`    | Quetzal Shield    | Bouclier de Quetzal | SKILL  | 1e    | UNCOMMON | Gain 7 block. Gain 2 ink.                       | 10 block + 3 ink (cost 2)          | 10 block + 2 ink             |
+| 8   | `temple_archive`    | Temple Archive    | Archives du Temple  | SKILL  | 1e    | UNCOMMON | Draw 2 cards. Heal 4.                           | â€”                                | Draw 3 + heal 4              |
+| 9   | `obsidian_ward`     | Obsidian Ward     | Garde d'Obsidienne  | ATTACK | 2e    | RARE     | Deal 10 dmg to ALL. Apply 2 POISON to ALL.      | 14 dmg ALL + 3 POISON ALL (cost 3) | 14 dmg ALL + 2 POISON ALL    |
+| 10  | `feathered_serpent` | Feathered Serpent | Serpent Ã  Plumes   | POWER  | 2e    | RARE     | Apply 2 VULNERABLE to ALL. Gain 3 ink. Exhaust. | â€”                                | 3 VULN ALL + 3 ink + exhaust |
 
 ---
 
@@ -828,33 +828,33 @@ Rappel de cadrage actuel:
 
 ### CELTIC â€” Scribe (2 existantes + 8 nouvelles)
 
-| #   | ID                    | Name (EN)           | Nom (FR)               | Type   | CoÃ»t | RaretÃ©   | Description                                                        | Inked                             | Upgrade                          |
-| --- | --------------------- | ------------------- | ---------------------- | ------ | ---- | -------- | ------------------------------------------------------------------ | --------------------------------- | -------------------------------- |
-| 1   | `thorn_slash`         | _(existante)_       | Taillade d'Ã‰pines      | ATTACK | 1e   | UNCOMMON | 5 dmg + 2 POISON                                                   | â€”                                 | â€”                                |
-| 2   | `wild_gale`           | _(existante)_       | Vent Sauvage           | ATTACK | 2e   | UNCOMMON | 12 dmg + 3 WEAK ALL                                                | â€”                                 | â€”                                |
-| 3   | `kells_strike`        | Kells Strike        | Frappe de Kells        | ATTACK | 1e   | COMMON   | Deal 8 dmg. Apply 2 POISON.                                        | 11 dmg + 3 POISON (cost 2)        | 11 dmg + 2 POISON                |
-| 4   | `bardic_verse`        | Bardic Verse        | Vers du Barde          | SKILL  | 1e   | COMMON   | Gain 2 ink. Draw 1 card. Gain 1 strength.                          | â€”                                 | 3 ink + draw 1 + 1 STR           |
-| 5   | `illuminated_shield`  | Illuminated Shield  | Bouclier EnluminÃ©      | SKILL  | 1e   | COMMON   | Gain 8 block. Gain 1 ink.                                          | 11 block + 2 ink (cost 2)         | 11 block + 1 ink                 |
-| 6   | `iron_bard`           | Iron Bard           | Barde de Fer           | ATTACK | 2e   | UNCOMMON | Deal 12 dmg. Apply 3 BLEED.                                        | 16 dmg + 4 BLEED (cost 3)         | 16 dmg + 3 BLEED                 |
-| 7   | `triquetra_mark`      | Triquetra Mark      | Marque de la TriquÃ¨tre | SKILL  | 1e   | UNCOMMON | Apply 2 VULNERABLE to target. Apply 2 WEAK to target. Draw 1 card. | â€”                                 | 3 VULN + 2 WEAK + draw 1         |
-| 8   | `ogham_inscription`   | Ogham Inscription   | Inscription Oghamique  | SKILL  | 1e   | UNCOMMON | Gain 3 ink. Gain 6 block.                                          | 4 ink + 9 block (cost 2)          | 3 ink + 9 block                  |
-| 9   | `celtic_illumination` | Celtic Illumination | Enluminure Celtique    | SKILL  | 1e   | RARE     | Gain 4 ink. Draw 2 cards. Exhaust.                                 | 5 ink + draw 3 + exhaust (cost 2) | 4 ink + draw 3 + exhaust         |
-| 10  | `green_man_verse`     | Green Man Verse     | Vers de l'Homme Vert   | POWER  | 2e   | RARE     | Gain 2 strength. Gain 2 ink. Heal 4. Exhaust.                      | â€”                                 | 3 STR + 2 ink + heal 4 + exhaust |
+| #   | ID                    | Name (EN)           | Nom (FR)                | Type   | CoÃ»t | RaretÃ©  | Description                                                        | Inked                             | Upgrade                          |
+| --- | --------------------- | ------------------- | ----------------------- | ------ | ----- | -------- | ------------------------------------------------------------------ | --------------------------------- | -------------------------------- |
+| 1   | `thorn_slash`         | _(existante)_       | Taillade d'Ã‰pines      | ATTACK | 1e    | UNCOMMON | 5 dmg + 2 POISON                                                   | â€”                               | â€”                              |
+| 2   | `wild_gale`           | _(existante)_       | Vent Sauvage            | ATTACK | 2e    | UNCOMMON | 12 dmg + 3 WEAK ALL                                                | â€”                               | â€”                              |
+| 3   | `kells_strike`        | Kells Strike        | Frappe de Kells         | ATTACK | 1e    | COMMON   | Deal 8 dmg. Apply 2 POISON.                                        | 11 dmg + 3 POISON (cost 2)        | 11 dmg + 2 POISON                |
+| 4   | `bardic_verse`        | Bardic Verse        | Vers du Barde           | SKILL  | 1e    | COMMON   | Gain 2 ink. Draw 1 card. Gain 1 strength.                          | â€”                               | 3 ink + draw 1 + 1 STR           |
+| 5   | `illuminated_shield`  | Illuminated Shield  | Bouclier EnluminÃ©      | SKILL  | 1e    | COMMON   | Gain 8 block. Gain 1 ink.                                          | 11 block + 2 ink (cost 2)         | 11 block + 1 ink                 |
+| 6   | `iron_bard`           | Iron Bard           | Barde de Fer            | ATTACK | 2e    | UNCOMMON | Deal 12 dmg. Apply 3 BLEED.                                        | 16 dmg + 4 BLEED (cost 3)         | 16 dmg + 3 BLEED                 |
+| 7   | `triquetra_mark`      | Triquetra Mark      | Marque de la TriquÃ¨tre | SKILL  | 1e    | UNCOMMON | Apply 2 VULNERABLE to target. Apply 2 WEAK to target. Draw 1 card. | â€”                               | 3 VULN + 2 WEAK + draw 1         |
+| 8   | `ogham_inscription`   | Ogham Inscription   | Inscription Oghamique   | SKILL  | 1e    | UNCOMMON | Gain 3 ink. Gain 6 block.                                          | 4 ink + 9 block (cost 2)          | 3 ink + 9 block                  |
+| 9   | `celtic_illumination` | Celtic Illumination | Enluminure Celtique     | SKILL  | 1e    | RARE     | Gain 4 ink. Draw 2 cards. Exhaust.                                 | 5 ink + draw 3 + exhaust (cost 2) | 4 ink + draw 3 + exhaust         |
+| 10  | `green_man_verse`     | Green Man Verse     | Vers de l'Homme Vert    | POWER  | 2e    | RARE     | Gain 2 strength. Gain 2 ink. Heal 4. Exhaust.                      | â€”                               | 3 STR + 2 ink + heal 4 + exhaust |
 
 ### CELTIC â€” BibliothÃ©caire (3 existantes + 7 nouvelles)
 
-| #   | ID                   | Name (EN)          | Nom (FR)                    | Type   | CoÃ»t | RaretÃ©   | Description                                   | Inked                     | Upgrade                          |
-| --- | -------------------- | ------------------ | --------------------------- | ------ | ---- | -------- | --------------------------------------------- | ------------------------- | -------------------------------- |
-| 1   | `druids_breath`      | _(existante)_      | Souffle du Druide           | SKILL  | 1e   | COMMON   | Heal 6 + draw 1                               | â€”                         | â€”                                |
-| 2   | `ancient_grove`      | _(existante)_      | Bosquet Ancien              | POWER  | 2e   | RARE     | regen + draw par tour                         | â€”                         | â€”                                |
-| 3   | `faerie_fire`        | _(existante)_      | Feu FÃ©erique                | ATTACK | 1e   | UNCOMMON | 4 AOE + 2 WEAK ALL                            | â€”                         | â€”                                |
-| 4   | `herb_lore`          | Herb Lore          | Connaissance des Herbes     | SKILL  | 1e   | COMMON   | Heal 8. Apply 1 WEAK to target.               | Heal 12 + 2 WEAK (cost 2) | Heal 11 + 1 WEAK                 |
-| 5   | `fairy_veil`         | Fairy Veil         | Voile des FÃ©es              | SKILL  | 1e   | COMMON   | Gain 10 block.                                | 14 block (cost 2)         | 14 block                         |
-| 6   | `morrigan_curse`     | Morrigan Curse     | MalÃ©diction de la Morrigane | SKILL  | 1e   | UNCOMMON | Apply 3 VULNERABLE to ALL. Draw 1 card.       | â€”                         | 4 VULN ALL + draw 1              |
-| 7   | `cauldron_lore`      | Cauldron Lore      | Savoir du Chaudron          | SKILL  | 1e   | UNCOMMON | Draw 2 cards. Heal 3. Gain 1 ink.             | â€”                         | Draw 2 + heal 5 + 1 ink          |
-| 8   | `selkie_song`        | Selkie Song        | Chant des Selkies           | SKILL  | 1e   | UNCOMMON | Heal 5. Draw 2 cards.                         | Heal 7 + draw 3 (cost 2)  | Heal 7 + draw 2                  |
-| 9   | `ancient_manuscript` | Ancient Manuscript | Manuscrit Ancien            | SKILL  | 1e   | UNCOMMON | Gain 3 ink. Apply 2 VULNERABLE to ALL.        | â€”                         | 3 ink + 3 VULN ALL               |
-| 10  | `world_tree`         | World Tree         | L'Arbre Monde               | POWER  | 2e   | RARE     | Gain 2 strength. Heal 6. Gain 2 ink. Exhaust. | â€”                         | 3 STR + heal 6 + 2 ink + exhaust |
+| #   | ID                   | Name (EN)          | Nom (FR)                     | Type   | CoÃ»t | RaretÃ©  | Description                                   | Inked                     | Upgrade                          |
+| --- | -------------------- | ------------------ | ---------------------------- | ------ | ----- | -------- | --------------------------------------------- | ------------------------- | -------------------------------- |
+| 1   | `druids_breath`      | _(existante)_      | Souffle du Druide            | SKILL  | 1e    | COMMON   | Heal 6 + draw 1                               | â€”                       | â€”                              |
+| 2   | `ancient_grove`      | _(existante)_      | Bosquet Ancien               | POWER  | 2e    | RARE     | regen + draw par tour                         | â€”                       | â€”                              |
+| 3   | `faerie_fire`        | _(existante)_      | Feu FÃ©erique                | ATTACK | 1e    | UNCOMMON | 4 AOE + 2 WEAK ALL                            | â€”                       | â€”                              |
+| 4   | `herb_lore`          | Herb Lore          | Connaissance des Herbes      | SKILL  | 1e    | COMMON   | Heal 8. Apply 1 WEAK to target.               | Heal 12 + 2 WEAK (cost 2) | Heal 11 + 1 WEAK                 |
+| 5   | `fairy_veil`         | Fairy Veil         | Voile des FÃ©es              | SKILL  | 1e    | COMMON   | Gain 10 block.                                | 14 block (cost 2)         | 14 block                         |
+| 6   | `morrigan_curse`     | Morrigan Curse     | MalÃ©diction de la Morrigane | SKILL  | 1e    | UNCOMMON | Apply 3 VULNERABLE to ALL. Draw 1 card.       | â€”                       | 4 VULN ALL + draw 1              |
+| 7   | `cauldron_lore`      | Cauldron Lore      | Savoir du Chaudron           | SKILL  | 1e    | UNCOMMON | Draw 2 cards. Heal 3. Gain 1 ink.             | â€”                       | Draw 2 + heal 5 + 1 ink          |
+| 8   | `selkie_song`        | Selkie Song        | Chant des Selkies            | SKILL  | 1e    | UNCOMMON | Heal 5. Draw 2 cards.                         | Heal 7 + draw 3 (cost 2)  | Heal 7 + draw 2                  |
+| 9   | `ancient_manuscript` | Ancient Manuscript | Manuscrit Ancien             | SKILL  | 1e    | UNCOMMON | Gain 3 ink. Apply 2 VULNERABLE to ALL.        | â€”                       | 3 ink + 3 VULN ALL               |
+| 10  | `world_tree`         | World Tree         | L'Arbre Monde                | POWER  | 2e    | RARE     | Gain 2 strength. Heal 6. Gain 2 ink. Exhaust. | â€”                       | 3 STR + heal 6 + 2 ink + exhaust |
 
 ---
 
@@ -865,33 +865,33 @@ Rappel de cadrage actuel:
 
 ### RUSSIAN â€” Scribe (2 existantes + 8 nouvelles)
 
-| #   | ID                   | Name (EN)          | Nom (FR)                    | Type   | CoÃ»t | RaretÃ©   | Description                                                | Inked                           | Upgrade                    |
-| --- | -------------------- | ------------------ | --------------------------- | ------ | ---- | -------- | ---------------------------------------------------------- | ------------------------------- | -------------------------- |
-| 1   | `bear_claw`          | _(existante)_      | Griffe d'Ours               | ATTACK | 2e   | UNCOMMON | 18 dmg + BLEED 2                                           | â€”                               | â€”                          |
-| 2   | `frost_nail`         | _(existante)_      | Clou de Givre               | ATTACK | 1e   | COMMON   | 8 dmg + WEAK 1                                             | â€”                               | â€”                          |
-| 3   | `byliny_verse`       | Byliny Verse       | Vers de Bylina              | SKILL  | 1e   | COMMON   | Gain 2 ink. Draw 1 card. Gain 1 strength.                  | â€”                               | 3 ink + draw 1 + 1 STR     |
-| 4   | `bogatyr_strike`     | Bogatyr Strike     | Frappe du Bogatyr           | ATTACK | 1e   | COMMON   | Deal 9 dmg. Apply 1 WEAK.                                  | 13 dmg + 2 WEAK (cost 2)        | 12 dmg + 1 WEAK            |
-| 5   | `winter_inscription` | Winter Inscription | Inscription d'Hiver         | SKILL  | 1e   | COMMON   | Gain 5 block. Gain 1 Thorns per Weak on enemies.          | 7 block + 2 Thorns per Weak (cost 2)  | 7 block + 1 Thorns per Weak      |
-| 6   | `blizzard_verse`     | Blizzard Verse     | Vers du Blizzard            | ATTACK | 1e   | UNCOMMON | Deal 5 dmg to ALL. Apply 2 WEAK to ALL.                    | 7 dmg ALL + 3 WEAK ALL (cost 2) | 7 dmg ALL + 2 WEAK ALL     |
-| 7   | `firebird_script`    | Firebird Script    | Ã‰criture de l'Oiseau de Feu | SKILL  | 1e   | UNCOMMON | Gain 3 ink. Gain 6 block. Draw 1 card.                     | â€”                               | 3 ink + 8 block + draw 1   |
-| 8   | `baba_yaga_deal`     | Baba Yaga's Deal   | MarchÃ© de Baba Yaga         | SKILL  | 1e   | UNCOMMON | Lose 4 HP. Gain 3 ink. Draw 2 cards. _(LOSE_HP mÃ©canique)_ | â€”                               | Lose 4 HP + 4 ink + draw 2 |
-| 9   | `koschei_strike`     | Koschei Strike     | Frappe de KochtcheÃ¯         | ATTACK | 2e   | RARE     | Deal 16 dmg. Apply 3 BLEED.                                | 22 dmg + 4 BLEED (cost 3)       | 22 dmg + 3 BLEED           |
-| 10  | `folk_epic`          | Folk Epic          | Ã‰popÃ©e Populaire            | POWER  | 2e   | RARE     | Gain 3 strength. Gain 2 ink. Exhaust.                      | â€”                               | 4 STR + 2 ink + exhaust    |
+| #   | ID                   | Name (EN)          | Nom (FR)                     | Type   | CoÃ»t | RaretÃ©  | Description                                                 | Inked                                | Upgrade                     |
+| --- | -------------------- | ------------------ | ---------------------------- | ------ | ----- | -------- | ----------------------------------------------------------- | ------------------------------------ | --------------------------- |
+| 1   | `bear_claw`          | _(existante)_      | Griffe d'Ours                | ATTACK | 2e    | UNCOMMON | 18 dmg + BLEED 2                                            | â€”                                  | â€”                         |
+| 2   | `frost_nail`         | _(existante)_      | Clou de Givre                | ATTACK | 1e    | COMMON   | 8 dmg + WEAK 1                                              | â€”                                  | â€”                         |
+| 3   | `byliny_verse`       | Byliny Verse       | Vers de Bylina               | SKILL  | 1e    | COMMON   | Gain 2 ink. Draw 1 card. Gain 1 strength.                   | â€”                                  | 3 ink + draw 1 + 1 STR      |
+| 4   | `bogatyr_strike`     | Bogatyr Strike     | Frappe du Bogatyr            | ATTACK | 1e    | COMMON   | Deal 9 dmg. Apply 1 WEAK.                                   | 13 dmg + 2 WEAK (cost 2)             | 12 dmg + 1 WEAK             |
+| 5   | `winter_inscription` | Winter Inscription | Inscription d'Hiver          | SKILL  | 1e    | COMMON   | Gain 5 block. Gain 1 Thorns per Weak on enemies.            | 7 block + 2 Thorns per Weak (cost 2) | 7 block + 1 Thorns per Weak |
+| 6   | `blizzard_verse`     | Blizzard Verse     | Vers du Blizzard             | ATTACK | 1e    | UNCOMMON | Deal 5 dmg to ALL. Apply 2 WEAK to ALL.                     | 7 dmg ALL + 3 WEAK ALL (cost 2)      | 7 dmg ALL + 2 WEAK ALL      |
+| 7   | `firebird_script`    | Firebird Script    | Ã‰criture de l'Oiseau de Feu | SKILL  | 1e    | UNCOMMON | Gain 3 ink. Gain 6 block. Draw 1 card.                      | â€”                                  | 3 ink + 8 block + draw 1    |
+| 8   | `baba_yaga_deal`     | Baba Yaga's Deal   | MarchÃ© de Baba Yaga         | SKILL  | 1e    | UNCOMMON | Lose 4 HP. Gain 3 ink. Draw 2 cards. _(LOSE_HP mÃ©canique)_ | â€”                                  | Lose 4 HP + 4 ink + draw 2  |
+| 9   | `koschei_strike`     | Koschei Strike     | Frappe de KochtcheÃ¯         | ATTACK | 2e    | RARE     | Deal 16 dmg. Apply 3 BLEED.                                 | 22 dmg + 4 BLEED (cost 3)            | 22 dmg + 3 BLEED            |
+| 10  | `folk_epic`          | Folk Epic          | Ã‰popÃ©e Populaire           | POWER  | 2e    | RARE     | Gain 3 strength. Gain 2 ink. Exhaust.                       | â€”                                  | 4 STR + 2 ink + exhaust     |
 
 ### RUSSIAN â€” BibliothÃ©caire (2 existantes + 8 nouvelles)
 
-| #   | ID                 | Name (EN)        | Nom (FR)                | Type  | CoÃ»t | RaretÃ©   | Description                                                | Inked                                | Upgrade                              |
-| --- | ------------------ | ---------------- | ----------------------- | ----- | ---- | -------- | ---------------------------------------------------------- | ------------------------------------ | ------------------------------------ |
-| 1   | `iron_samovar`     | _(existante)_    | Samovar de Fer          | SKILL | 1e   | UNCOMMON | 9 block + 1 ink                                            | â€”                                    | â€”                                    |
-| 2   | `permafrost_ward`  | _(existante)_    | Garde du Permafrost     | SKILL | 2e   | RARE     | 15 block + WEAK ALL                                        | â€”                                    | â€”                                    |
-| 3   | `fur_binding`      | Fur Binding      | Reliure de Fourrure     | SKILL | 1e   | COMMON   | Gain 9 block.                                              | 13 block (cost 2)                    | 13 block                             |
-| 4   | `folk_curse`       | Folk Curse       | MalÃ©diction Folklorique | SKILL | 1e   | COMMON   | Apply 2 WEAK to ALL. Draw 1 card.                          | â€”                                    | 3 WEAK ALL + draw 1                  |
-| 5   | `matryoshka_lore`  | Matryoshka Lore  | Savoir Matriochka       | SKILL | 1e   | UNCOMMON | Draw 2 cards. Gain 1 ink. Discard 1 random card. If randomly discarded: gain 1 energy and draw 1 card. | â€” | Draw 3 cards. Gain 1 ink. Discard 1 random card. If randomly discarded: gain 1 energy and draw 2 cards. |
-| 6   | `snowstorm_trap`   | Snowstorm Trap   | PiÃ¨ge de Blizzard       | SKILL | 1e   | UNCOMMON | Gain 2 ink. Apply 3 VULNERABLE to target. Draw 1 card.     | â€”                                    | 2 ink + 4 VULN + draw 1              |
-| 7   | `leshy_ward`       | Leshy Ward       | Garde du Leshiy         | SKILL | 1e   | UNCOMMON | Gain 10 block. Heal 3.                                     | 14 block + heal 5 (cost 2)           | 14 block + heal 3                    |
-| 8   | `zhar_ptitsa`      | Zhar-Ptitsa      | Joar-Ptitsa             | SKILL | 1e   | UNCOMMON | Gain 3 ink. Apply 2 VULNERABLE to ALL.                     | â€”                                    | 3 ink + 3 VULN ALL                   |
-| 9   | `folklore_archive` | Folklore Archive | Archives du Folklore    | SKILL | 1e   | RARE     | Draw 3 cards. Gain 1 energy. Exhaust.                      | Draw 4 + 1 energy + exhaust (cost 2) | Draw 4 + 1 energy + exhaust          |
-| 10  | `frost_witch`      | Frost Witch      | SorciÃ¨re de Givre       | POWER | 2e   | RARE     | Apply 2 WEAK to ALL. Gain 3 ink. Gain 1 strength. Exhaust. | â€”                                    | 3 WEAK ALL + 3 ink + 2 STR + exhaust |
+| #   | ID                 | Name (EN)        | Nom (FR)                 | Type  | CoÃ»t | RaretÃ©  | Description                                                                                            | Inked                                | Upgrade                                                                                                 |
+| --- | ------------------ | ---------------- | ------------------------ | ----- | ----- | -------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| 1   | `iron_samovar`     | _(existante)_    | Samovar de Fer           | SKILL | 1e    | UNCOMMON | 9 block + 1 ink                                                                                        | â€”                                  | â€”                                                                                                     |
+| 2   | `permafrost_ward`  | _(existante)_    | Garde du Permafrost      | SKILL | 2e    | RARE     | 15 block + WEAK ALL                                                                                    | â€”                                  | â€”                                                                                                     |
+| 3   | `fur_binding`      | Fur Binding      | Reliure de Fourrure      | SKILL | 1e    | COMMON   | Gain 9 block.                                                                                          | 13 block (cost 2)                    | 13 block                                                                                                |
+| 4   | `folk_curse`       | Folk Curse       | MalÃ©diction Folklorique | SKILL | 1e    | COMMON   | Apply 2 WEAK to ALL. Draw 1 card.                                                                      | â€”                                  | 3 WEAK ALL + draw 1                                                                                     |
+| 5   | `matryoshka_lore`  | Matryoshka Lore  | Savoir Matriochka        | SKILL | 1e    | UNCOMMON | Draw 2 cards. Gain 1 ink. Discard 1 random card. If randomly discarded: gain 1 energy and draw 1 card. | â€”                                  | Draw 3 cards. Gain 1 ink. Discard 1 random card. If randomly discarded: gain 1 energy and draw 2 cards. |
+| 6   | `snowstorm_trap`   | Snowstorm Trap   | PiÃ¨ge de Blizzard       | SKILL | 1e    | UNCOMMON | Gain 2 ink. Apply 3 VULNERABLE to target. Draw 1 card.                                                 | â€”                                  | 2 ink + 4 VULN + draw 1                                                                                 |
+| 7   | `leshy_ward`       | Leshy Ward       | Garde du Leshiy          | SKILL | 1e    | UNCOMMON | Gain 10 block. Heal 3.                                                                                 | 14 block + heal 5 (cost 2)           | 14 block + heal 3                                                                                       |
+| 8   | `zhar_ptitsa`      | Zhar-Ptitsa      | Joar-Ptitsa              | SKILL | 1e    | UNCOMMON | Gain 3 ink. Apply 2 VULNERABLE to ALL.                                                                 | â€”                                  | 3 ink + 3 VULN ALL                                                                                      |
+| 9   | `folklore_archive` | Folklore Archive | Archives du Folklore     | SKILL | 1e    | RARE     | Draw 3 cards. Gain 1 energy. Exhaust.                                                                  | Draw 4 + 1 energy + exhaust (cost 2) | Draw 4 + 1 energy + exhaust                                                                             |
+| 10  | `frost_witch`      | Frost Witch      | SorciÃ¨re de Givre       | POWER | 2e    | RARE     | Apply 2 WEAK to ALL. Gain 3 ink. Gain 1 strength. Exhaust.                                             | â€”                                  | 3 WEAK ALL + 3 ink + 2 STR + exhaust                                                                    |
 
 ---
 
@@ -902,33 +902,33 @@ Rappel de cadrage actuel:
 
 ### AFRICAN â€” Scribe (2 existantes + 8 nouvelles)
 
-| #   | ID                 | Name (EN)        | Nom (FR)                    | Type   | CoÃ»t | RaretÃ©   | Description                                                   | Inked                                          | Upgrade                               |
-| --- | ------------------ | ---------------- | --------------------------- | ------ | ---- | -------- | ------------------------------------------------------------- | ---------------------------------------------- | ------------------------------------- |
-| 1   | `ancestral_drum`   | _(existante)_    | Tambour Ancestral           | POWER  | 2e   | RARE     | +1 STR/tour                                                   | â€”                                              | â€”                                     |
-| 2   | `trickster_snare`  | _(existante)_    | PiÃ¨ge du Filou              | ATTACK | 1e   | UNCOMMON | 6 AOE + VULN 2 ALL                                            | â€”                                              | â€”                                     |
-| 3   | `drum_strike`      | Drum Strike      | Coup de Tambour             | ATTACK | 1e   | COMMON   | Deal 7 dmg. Apply 1 BLEED.                                    | 10 dmg + 2 BLEED (cost 2)                      | 10 dmg + 1 BLEED                      |
-| 4   | `war_dance`        | War Dance        | Danse de Guerre             | ATTACK | 1e   | COMMON   | Deal 5 dmg to ALL. Gain 1 strength.                           | 7 dmg ALL + 2 STR (cost 2)                     | 7 dmg ALL + 1 STR                     |
-| 5   | `ink_of_ancestors` | Ink of Ancestors | Encre des AncÃªtres          | SKILL  | 1e   | COMMON   | Gain 3 ink. Gain 6 block.                                     | 4 ink + 9 block (cost 2)                       | 3 ink + 9 block                       |
-| 6   | `griot_strike`     | Griot Strike     | Frappe du Griot             | ATTACK | 1e   | UNCOMMON | Deal 8 dmg. Apply 2 VULNERABLE. Draw 1 card.                  | â€”                                              | 11 dmg + 2 VULN + draw 1              |
-| 7   | `anansi_tale`      | Anansi's Tale    | Conte d'Anansi              | SKILL  | 1e   | UNCOMMON | Gain 2 ink. Apply 2 WEAK to ALL. Draw 1 card.                 | â€”                                              | 2 ink + 3 WEAK ALL + draw 1           |
-| 8   | `buffalo_charge`   | Buffalo Charge   | Charge du Buffle            | ATTACK | 2e   | UNCOMMON | Deal 14 dmg. Apply 2 BLEED.                                   | 19 dmg + 3 BLEED (cost 3)                      | 19 dmg + 2 BLEED                      |
-| 9   | `ancestral_verse`  | Ancestral Verse  | Vers Ancestral              | SKILL  | 1e   | RARE     | Draw 2 cards. Gain 3 ink. Apply 1 VULNERABLE to ALL. Exhaust. | Draw 3 + 4 ink + 2 VULN ALL + exhaust (cost 3) | Draw 3 + 3 ink + 1 VULN ALL + exhaust |
-| 10  | `sunbird_power`    | Sunbird Power    | Pouvoir de l'Oiseau Solaire | POWER  | 2e   | RARE     | Gain 2 strength. Gain 2 ink. Draw 1 card. Exhaust.            | â€”                                              | 3 STR + 2 ink + draw 1 + exhaust      |
+| #   | ID                 | Name (EN)        | Nom (FR)                    | Type   | CoÃ»t | RaretÃ©  | Description                                                   | Inked                                          | Upgrade                               |
+| --- | ------------------ | ---------------- | --------------------------- | ------ | ----- | -------- | ------------------------------------------------------------- | ---------------------------------------------- | ------------------------------------- |
+| 1   | `ancestral_drum`   | _(existante)_    | Tambour Ancestral           | POWER  | 2e    | RARE     | +1 STR/tour                                                   | â€”                                            | â€”                                   |
+| 2   | `trickster_snare`  | _(existante)_    | PiÃ¨ge du Filou             | ATTACK | 1e    | UNCOMMON | 6 AOE + VULN 2 ALL                                            | â€”                                            | â€”                                   |
+| 3   | `drum_strike`      | Drum Strike      | Coup de Tambour             | ATTACK | 1e    | COMMON   | Deal 7 dmg. Apply 1 BLEED.                                    | 10 dmg + 2 BLEED (cost 2)                      | 10 dmg + 1 BLEED                      |
+| 4   | `war_dance`        | War Dance        | Danse de Guerre             | ATTACK | 1e    | COMMON   | Deal 5 dmg to ALL. Gain 1 strength.                           | 7 dmg ALL + 2 STR (cost 2)                     | 7 dmg ALL + 1 STR                     |
+| 5   | `ink_of_ancestors` | Ink of Ancestors | Encre des AncÃªtres         | SKILL  | 1e    | COMMON   | Gain 3 ink. Gain 6 block.                                     | 4 ink + 9 block (cost 2)                       | 3 ink + 9 block                       |
+| 6   | `griot_strike`     | Griot Strike     | Frappe du Griot             | ATTACK | 1e    | UNCOMMON | Deal 8 dmg. Apply 2 VULNERABLE. Draw 1 card.                  | â€”                                            | 11 dmg + 2 VULN + draw 1              |
+| 7   | `anansi_tale`      | Anansi's Tale    | Conte d'Anansi              | SKILL  | 1e    | UNCOMMON | Gain 2 ink. Apply 2 WEAK to ALL. Draw 1 card.                 | â€”                                            | 2 ink + 3 WEAK ALL + draw 1           |
+| 8   | `buffalo_charge`   | Buffalo Charge   | Charge du Buffle            | ATTACK | 2e    | UNCOMMON | Deal 14 dmg. Apply 2 BLEED.                                   | 19 dmg + 3 BLEED (cost 3)                      | 19 dmg + 2 BLEED                      |
+| 9   | `ancestral_verse`  | Ancestral Verse  | Vers Ancestral              | SKILL  | 1e    | RARE     | Draw 2 cards. Gain 3 ink. Apply 1 VULNERABLE to ALL. Exhaust. | Draw 3 + 4 ink + 2 VULN ALL + exhaust (cost 3) | Draw 3 + 3 ink + 1 VULN ALL + exhaust |
+| 10  | `sunbird_power`    | Sunbird Power    | Pouvoir de l'Oiseau Solaire | POWER  | 2e    | RARE     | Gain 2 strength. Gain 2 ink. Draw 1 card. Exhaust.            | â€”                                            | 3 STR + 2 ink + draw 1 + exhaust      |
 
 ### AFRICAN â€” BibliothÃ©caire (3 existantes + 7 nouvelles)
 
-| #   | ID                 | Name (EN)        | Nom (FR)             | Type  | CoÃ»t | RaretÃ©   | Description                                                      | Inked                                | Upgrade                              |
-| --- | ------------------ | ---------------- | -------------------- | ----- | ---- | -------- | ---------------------------------------------------------------- | ------------------------------------ | ------------------------------------ |
-| 1   | `griot_legacy`     | _(existante)_    | HÃ©ritage du Griot    | POWER | 2e   | RARE     | +1 STR + draw 1                                                  | â€”                                    | â€”                                    |
-| 2   | `anansis_web`      | _(existante)_    | Toile d'Anansi       | SKILL | 1e   | UNCOMMON | VULN 2 ALL + draw 1                                              | â€”                                    | â€”                                    |
-| 3   | `spirit_drum`      | _(existante)_    | Tambour des Esprits  | SKILL | 1e   | COMMON   | Draw 2 + 2 block                                                 | â€”                                    | â€”                                    |
-| 4   | `spider_web`       | Spider Web       | Toile d'AraignÃ©e     | SKILL | 1e   | COMMON   | Apply 2 WEAK to ALL. Gain 4 block.                               | â€”                                    | 3 WEAK ALL + 4 block                 |
-| 5   | `baobab_shield`    | Baobab Shield    | Bouclier du Baobab   | SKILL | 1e   | COMMON   | Gain 10 block.                                                   | 14 block (cost 2)                    | 14 block                             |
-| 6   | `healing_rhythm`   | Healing Rhythm   | Rythme GuÃ©risseur    | SKILL | 1e   | UNCOMMON | Heal 6. Draw 1 card. Gain 1 ink.                                 | â€”                                    | Heal 8 + draw 1 + 1 ink              |
-| 7   | `oral_history`     | Oral History     | Histoire Orale       | SKILL | 1e   | UNCOMMON | Draw 2 cards. Apply 2 VULNERABLE to ALL.                         | â€”                                    | Draw 2 + 3 VULN ALL                  |
-| 8   | `trickster_lore`   | Trickster Lore   | Sagesse du Filou     | SKILL | 1e   | UNCOMMON | Gain 3 ink. Apply 3 VULNERABLE to target.                        | 4 ink + 4 VULN (cost 2)              | 3 ink + 4 VULN                       |
-| 9   | `ancestor_archive` | Ancestor Archive | Archives Ancestrales | SKILL | 1e   | UNCOMMON | Draw 3 cards. Gain 1 energy. Exhaust.                            | Draw 4 + 1 energy + exhaust (cost 2) | Draw 4 + 1 energy + exhaust          |
-| 10  | `cosmic_spider`    | Cosmic Spider    | AraignÃ©e Cosmique    | POWER | 2e   | RARE     | Gain 2 strength. Apply 3 VULNERABLE to ALL. Gain 2 ink. Exhaust. | â€”                                    | 2 STR + 4 VULN ALL + 2 ink + exhaust |
+| #   | ID                 | Name (EN)        | Nom (FR)             | Type  | CoÃ»t | RaretÃ©  | Description                                                      | Inked                                | Upgrade                              |
+| --- | ------------------ | ---------------- | -------------------- | ----- | ----- | -------- | ---------------------------------------------------------------- | ------------------------------------ | ------------------------------------ |
+| 1   | `griot_legacy`     | _(existante)_    | HÃ©ritage du Griot   | POWER | 2e    | RARE     | +1 STR + draw 1                                                  | â€”                                  | â€”                                  |
+| 2   | `anansis_web`      | _(existante)_    | Toile d'Anansi       | SKILL | 1e    | UNCOMMON | VULN 2 ALL + draw 1                                              | â€”                                  | â€”                                  |
+| 3   | `spirit_drum`      | _(existante)_    | Tambour des Esprits  | SKILL | 1e    | COMMON   | Draw 2 + 2 block                                                 | â€”                                  | â€”                                  |
+| 4   | `spider_web`       | Spider Web       | Toile d'AraignÃ©e    | SKILL | 1e    | COMMON   | Apply 2 WEAK to ALL. Gain 4 block.                               | â€”                                  | 3 WEAK ALL + 4 block                 |
+| 5   | `baobab_shield`    | Baobab Shield    | Bouclier du Baobab   | SKILL | 1e    | COMMON   | Gain 10 block.                                                   | 14 block (cost 2)                    | 14 block                             |
+| 6   | `healing_rhythm`   | Healing Rhythm   | Rythme GuÃ©risseur   | SKILL | 1e    | UNCOMMON | Heal 6. Draw 1 card. Gain 1 ink.                                 | â€”                                  | Heal 8 + draw 1 + 1 ink              |
+| 7   | `oral_history`     | Oral History     | Histoire Orale       | SKILL | 1e    | UNCOMMON | Draw 2 cards. Apply 2 VULNERABLE to ALL.                         | â€”                                  | Draw 2 + 3 VULN ALL                  |
+| 8   | `trickster_lore`   | Trickster Lore   | Sagesse du Filou     | SKILL | 1e    | UNCOMMON | Gain 3 ink. Apply 3 VULNERABLE to target.                        | 4 ink + 4 VULN (cost 2)              | 3 ink + 4 VULN                       |
+| 9   | `ancestor_archive` | Ancestor Archive | Archives Ancestrales | SKILL | 1e    | UNCOMMON | Draw 3 cards. Gain 1 energy. Exhaust.                            | Draw 4 + 1 energy + exhaust (cost 2) | Draw 4 + 1 energy + exhaust          |
+| 10  | `cosmic_spider`    | Cosmic Spider    | AraignÃ©e Cosmique   | POWER | 2e    | RARE     | Gain 2 strength. Apply 3 VULNERABLE to ALL. Gain 2 ink. Exhaust. | â€”                                  | 2 STR + 4 VULN ALL + 2 ink + exhaust |
 
 ---
 

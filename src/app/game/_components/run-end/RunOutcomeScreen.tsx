@@ -7,7 +7,11 @@ import type { Histoire } from "@/game/schemas/meta";
 import type { DefeatCause } from "@/game/engine/run-outcome-advice";
 import type { RelicDefinitionData } from "@/game/data/relics";
 import { cn } from "@/lib/utils/cn";
-import { localizeCardName, localizeCardType } from "@/lib/i18n/card-text";
+import {
+  localizeCardDescription,
+  localizeCardName,
+  localizeCardType,
+} from "@/lib/i18n/card-text";
 import {
   localizeEnemyName,
   localizeRelicDescription,
@@ -405,7 +409,7 @@ function UnlockedCardTile({ definition }: { definition: CardDefinition }) {
       }
       className="block"
     >
-      <div className="border-amber-500/14 hover:border-amber-300/28 group rounded-2xl border bg-gradient-to-br from-slate-900/95 to-slate-950 px-4 py-3 transition duration-150 hover:-translate-y-1 hover:shadow-[0_18px_30px_rgba(251,191,36,0.08)]">
+      <div className="group rounded-2xl border border-amber-500/20 bg-gradient-to-br from-slate-900/95 to-slate-950 px-4 py-3 transition duration-150 hover:-translate-y-1 hover:border-amber-300/30 hover:shadow-[0_18px_30px_rgba(251,191,36,0.08)]">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="text-[10px] uppercase tracking-[0.28em] text-amber-300/55">
@@ -422,6 +426,9 @@ function UnlockedCardTile({ definition }: { definition: CardDefinition }) {
           </span>
         </div>
         <p className="mt-2 text-xs text-slate-400">{localizedType}</p>
+        <p className="mt-1 text-xs leading-relaxed text-slate-300">
+          {localizeCardDescription(definition, t)}
+        </p>
       </div>
     </Tooltip>
   );
@@ -437,7 +444,7 @@ function UnlockedRelicTile({ relic }: { relic: RelicDefinitionData }) {
 
   return (
     <Tooltip content={<RelicPreview relic={relic} />} className="block">
-      <div className="border-sky-500/14 hover:border-sky-300/28 group rounded-2xl border bg-gradient-to-br from-slate-900/95 to-slate-950 px-4 py-3 transition duration-150 hover:-translate-y-1 hover:shadow-[0_18px_30px_rgba(56,189,248,0.08)]">
+      <div className="group rounded-2xl border border-sky-500/20 bg-gradient-to-br from-slate-900/95 to-slate-950 px-4 py-3 transition duration-150 hover:-translate-y-1 hover:border-sky-300/30 hover:shadow-[0_18px_30px_rgba(56,189,248,0.08)]">
         <p className="text-[10px] uppercase tracking-[0.28em] text-sky-300/55">
           {t(`gameCard.rarity.${relic.rarity}`, { defaultValue: relic.rarity })}
         </p>

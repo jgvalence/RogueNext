@@ -312,6 +312,7 @@ describe("useCombatOutcome", () => {
     expect(params.setPhase).toHaveBeenCalledWith("DEFEAT");
     expect(params.onCombatLost).toHaveBeenCalled();
     expect(playSoundMock).toHaveBeenCalledWith("DEFEAT", 0.8);
+    expect(playSoundMock).toHaveBeenCalledTimes(1);
   });
 
   it("routes scripted first-run defeat through the special completion path", async () => {

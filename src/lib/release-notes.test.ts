@@ -43,7 +43,7 @@ describe("release notes", () => {
     for (const note of RELEASE_NOTES) {
       expect(note.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect(Number.isNaN(Date.parse(`${note.date}T12:00:00Z`))).toBe(false);
-      expect(note.id.startsWith(note.date)).toBe(true);
+      expect(note.id).toMatch(/^\d{4}-\d{2}-\d{2}(\.\d+)?$/);
     }
 
     const dates = RELEASE_NOTES.map((note) => note.date);

@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { I18nextProvider } from "react-i18next";
 import { describe, expect, it, vi } from "vitest";
+import { buildCardDefsMap } from "@/game/data";
 import { histoireDefinitions } from "@/game/data/histoires";
 import { i18n } from "@/lib/i18n";
 import { RunOutcomeScreen } from "./RunOutcomeScreen";
@@ -72,5 +73,12 @@ describe("run outcome screen", () => {
     await show("fr", { defeatCause: null });
     expect(screen.queryByText(/Combat perdu/)).toBeNull();
     expect(screen.queryByText(/de quoi débloquer/)).toBeNull();
+  });
+
+  it("says what an unlocked card does", async () => {
+    await show("fr", {
+      newlyUnlockedCards: [buildCardDefsMap().get("strike")!],
+    });
+    expect(screen.getByText(/^Inflige \d+ dégâts/)).toBeInTheDocument();
   });
 });

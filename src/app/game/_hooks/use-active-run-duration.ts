@@ -9,10 +9,11 @@ function isDocumentVisible(): boolean {
   );
 }
 
-export function useActiveRunDuration(baseDurationMs: number) {
+/** Time really played. The clock stops for good once the run is `finished`. */
+export function useActiveRunDuration(baseDurationMs: number, finished = false) {
   const baseDurationRef = useRef(Math.max(0, Math.floor(baseDurationMs ?? 0)));
   const activeSinceRef = useRef<number | null>(
-    isDocumentVisible() ? Date.now() : null
+    isDocumentVisible() && !finished ? Date.now() : null
   );
   const [elapsedMs, setElapsedMs] = useState(baseDurationRef.current);
 
@@ -30,16 +31,23 @@ export function useActiveRunDuration(baseDurationMs: number) {
   }, [getCurrentDurationMs]);
 
   const resume = useCallback(() => {
-    if (activeSinceRef.current != null || !isDocumentVisible()) return;
+    if (finished || activeSinceRef.current != null || !isDocumentVisible())
+      return;
     activeSinceRef.current = Date.now();
     setElapsedMs(getCurrentDurationMs());
-  }, [getCurrentDurationMs]);
+  }, [finished, getCurrentDurationMs]);
 
   useEffect(() => {
     baseDurationRef.current = Math.max(0, Math.floor(baseDurationMs ?? 0));
     activeSinceRef.current = isDocumentVisible() ? Date.now() : null;
     setElapsedMs(getCurrentDurationMs());
   }, [baseDurationMs, getCurrentDurationMs]);
+
+  // Declared after the effect above, which restarts the clock.
+  useEffect(() => {
+    if (finished) pause();
+    else resume();
+  }, [baseDurationMs, finished, pause, resume]);
 
   useEffect(() => {
     const updateElapsed = () => {

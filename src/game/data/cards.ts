@@ -8595,6 +8595,14 @@ function applyCharacterPoolRebalance(card: CardDefinition): CardDefinition {
   return card;
 }
 
+/** A bonus to the hit reads right after it; anything else closes the card. */
+function withSignature(effects: Effect[], signature: Effect): Effect[] {
+  const hit = effects.findIndex((entry) => entry.type === "DAMAGE");
+  return signature.type === "DAMAGE_BONUS_IF_UPGRADED_IN_HAND" && hit >= 0
+    ? [...effects.slice(0, hit + 1), signature, ...effects.slice(hit + 1)]
+    : [...effects, signature];
+}
+
 const DISTINCTIVE_EFFECTS: Record<string, Effect> = {
   heavy_strike: { type: "DAMAGE_BONUS_IF_UPGRADED_IN_HAND", value: 6 },
   hieroglyph_strike: { type: "DAMAGE_PER_CURRENT_INK", value: 1 },
@@ -8677,7 +8685,7 @@ function applyDistinctiveMechanics(card: CardDefinition): CardDefinition {
         entry.scalingBuff === effect.scalingBuff
     )
       ? effects
-      : [...effects, effect];
+      : withSignature(effects, effect);
   return {
     ...card,
     description: `${card.description} Signature: ${effect.type}.`,

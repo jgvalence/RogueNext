@@ -25,6 +25,7 @@ import {
   summarizeEnemyIntentLabels,
 } from "./combat-view-helpers";
 import { resolveEnemyAbilityTarget } from "@/game/engine/enemies";
+import { getAnnouncedAbility } from "@/game/engine/intent-rewrite";
 import { shouldHideEnemyIntent } from "@/game/engine/difficulty";
 import { getEnemyImageSrc } from "@/lib/assets";
 import { EnemyArtwork } from "../shared/EnemyArtwork";
@@ -231,7 +232,8 @@ export function CombatDesktopGrid({
           <div className="space-y-1.5">
             <p className="font-semibold text-slate-100">{t("combat.player")}</p>
             <p>
-              {t("combat.hp")} {combat.player.currentHp}/{combat.player.maxHp}
+              {t("combat.hp")} {Math.max(0, combat.player.currentHp)}/
+              {combat.player.maxHp}
             </p>
             <p>
               {t("combat.block")} {combat.player.block}
@@ -325,7 +327,7 @@ export function CombatDesktopGrid({
         const def = enemyDefs.get(enemy.definitionId);
         if (!def) return null;
         const isDead = enemy.currentHp <= 0;
-        const ability = def.abilities[enemy.intentIndex];
+        const ability = getAnnouncedAbility(enemy, def);
         const resolvedTarget = ability
           ? resolveEnemyAbilityTarget(combat, enemy, ability)
           : "player";

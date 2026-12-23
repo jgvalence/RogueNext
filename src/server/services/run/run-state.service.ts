@@ -7,7 +7,7 @@ import {
   getAvailableCharacters,
   getCharacterById,
 } from "@/game/data/characters";
-import { relicDefinitions } from "@/game/data/relics";
+import { getOfferableRelicIds, relicDefinitions } from "@/game/data/relics";
 import {
   mergeEnemyKillCounts,
   mergeEncounteredEnemies,
@@ -283,7 +283,10 @@ export async function getActiveRunSnapshotForUser(
         state.combat === null
       ),
     firstRunScript: state.firstRunScript ?? null,
-    unlockedRelicIds: freshUnlockedRelicIds,
+    unlockedRelicIds: getOfferableRelicIds(
+      freshUnlockedRelicIds,
+      Boolean(state.rewriting)
+    ),
     encounteredEnemies: mergedEncounteredEnemies,
     enemyKillCounts: mergedEnemyKillCounts,
   };

@@ -14,6 +14,9 @@ import { shouldHideEnemyIntent } from "../src/game/engine/difficulty";
 import { createRNG } from "../src/game/engine/rng";
 import { buildUpgradedCardDefinition } from "../src/game/engine/card-upgrades";
 import { getBuildProfile } from "../src/game/engine/build-profile";
+import { getRewriteOptions } from "../src/game/engine/intent-rewrite";
+import { rewriteIntent } from "../src/game/engine/rewrite-action";
+import type { RewriteWord } from "../src/game/schemas/entities";
 
 export function hasArmorPayoff(card: CardDefinition): boolean {
   return getBuildProfile(card).armor?.includes("payoff") ?? false;
@@ -146,6 +149,69 @@ export function chooseInkPower(
       if (after.nextCardDoubleDamage && !observed.nextCardDoubleDamage)
         score += 10;
       if (!best || score > best.score) best = { power, targetId, score };
+    }
+  }
+  return best && best.score > 0 ? best : null;
+}
+
+/** Same yardstick as the hero powers: HP saved against Ink spent. */
+export function chooseRewrite(
+  state: CombatState,
+  enemies: Map<string, EnemyDefinition>,
+  beforeCards = false
+) {
+  const hpWeight = state.player.currentHp < state.player.maxHp * 0.4 ? 3 : 1.8;
+  const incoming = computeIncomingDamage(state, enemies).player.hpLoss;
+  let best: {
+    enemyInstanceId: string;
+    word: RewriteWord;
+    targetId?: string;
+    score: number;
+  } | null = null;
+  for (const enemy of state.enemies) {
+    const def = enemies.get(enemy.definitionId);
+    for (const option of getRewriteOptions(state, enemy, def)) {
+      if (option.obstacle) continue;
+      // The verb opens the enemy to this turn's cards, the others wait.
+      if ((option.word === "VERB") !== beforeCards) continue;
+      if (option.word === "VERB") {
+        const isWorthIt =
+          enemy.currentHp + enemy.block > 100 &&
+          !enemy.buffs.some((buff) => buff.type === "VULNERABLE");
+        if (isWorthIt && (!best || enemy.currentHp > best.score))
+          best = {
+            enemyInstanceId: enemy.instanceId,
+            word: option.word,
+            score: enemy.currentHp,
+          };
+        continue;
+      }
+      const targets = option.targetIds.length ? option.targetIds : [undefined];
+      for (const targetId of targets) {
+        const after = rewriteIntent(
+          structuredClone(state),
+          enemies,
+          enemy.instanceId,
+          option.word,
+          targetId
+        );
+        const saved =
+          incoming - computeIncomingDamage(after, enemies).player.hpLoss;
+        if (saved <= 0) continue;
+        let score = saved * hpWeight - option.cost * 1.7;
+        const victim = state.enemies.find((e) => e.instanceId === targetId);
+        if (victim)
+          score +=
+            Math.min(saved, victim.currentHp) +
+            (victim.currentHp <= saved ? 10 : 0);
+        if (!best || score > best.score)
+          best = {
+            enemyInstanceId: enemy.instanceId,
+            word: option.word,
+            targetId,
+            score,
+          };
+      }
     }
   }
   return best && best.score > 0 ? best : null;

@@ -1071,15 +1071,36 @@ export const en = {
     ink_surge: { name: "Ink Surge" },
     exploit_weakness: { name: "Exposed Margin" },
     iron_will: { name: "Scribal Resolve" },
-    hexed_parchment: { name: "Hexed Parchment" },
+    hexed_parchment: {
+      name: "Hexed Parchment",
+      rule: "When drawn, your cards cost 1 more this turn.",
+    },
     dazed: { name: "Dazed" },
-    ink_burn: { name: "Ink Burn" },
-    torn_index: { name: "Torn Index" },
-    smudged_lens: { name: "Smudged Lens" },
-    haunting_regret: { name: "Haunting Regret" },
-    binding_curse: { name: "Binding Curse" },
-    echo_curse: { name: "Echo Curse" },
-    shrouded_omen: { name: "Shrouded Omen" },
+    ink_burn: { name: "Ink Burn", rule: "When drawn, lose 1 Ink." },
+    torn_index: {
+      name: "Torn Index",
+      rule: "When drawn, the next card you draw this turn is frozen.",
+    },
+    smudged_lens: {
+      name: "Smudged Lens",
+      rule: "When drawn, draw 1 fewer card next turn.",
+    },
+    haunting_regret: {
+      name: "Haunting Regret",
+      rule: "When drawn, the next card you draw this turn goes to discard.",
+    },
+    binding_curse: {
+      name: "Binding Curse",
+      rule: "When drawn, freeze 1 random card in your hand.",
+    },
+    echo_curse: {
+      name: "Echo Curse",
+      rule: "When drawn, add 1 « Dazed » (unplayable) to your discard pile.",
+    },
+    shrouded_omen: {
+      name: "Shrouded Omen",
+      rule: "While in your hand, enemy intents are hidden.",
+    },
     // VIKING — Scribe
     iron_verse: { name: "Iron Verse" },
     frost_rune_shield: { name: "Frost Rune Shield" },
@@ -1277,7 +1298,7 @@ export const en = {
     },
     potion_bleed: {
       name: "Scarlet Ampoule",
-      description: "Apply 8 Bleed to one enemy.",
+      description: "Apply 8 Bleed to one enemy (4 turns).",
     },
     potion_weakness: {
       name: "Pale Mist",
@@ -1372,6 +1393,7 @@ export const en = {
       gainStrength: "Gain {{value}} Strength",
       gainFocus: "Gain {{value}} Focus",
       applyDebuff: "Apply {{value}} {{buff}}",
+      forTurns: "{{text}} ({{count}} turns)",
       applyDebuffAll: "Apply {{value}} {{buff}} to all enemies",
       applyBuff: "Gain {{value}} {{buff}}",
       nextCardDoubleDamage: "Your next attack deals double damage",
@@ -1379,7 +1401,8 @@ export const en = {
         "Alternate Attack and Skill to gain {{value}} Ink and advance the Refrain, otherwise it resets. On the third beat, draw 1 card and gain 1 Energy",
       takeEnergyDebt:
         "Borrow {{value}} Energy now; repay it at the start of upcoming turns",
-      copyLastCardToHand: "Add a copy of the last card played to your hand",
+      copyLastCardToHand:
+        "Add an unupgraded copy of the last card played to your hand, unless it was a copying card",
       topdeckFromDiscard:
         "Put a random card from your discard pile on top of your draw pile",
       archiveAndDraw:
@@ -1400,23 +1423,26 @@ export const en = {
       exhaustAtEndOfTurn: "Exhausts at end of turn",
       unplayable: "Unplayable",
       addToDraw: "Add a card to draw pile",
+      addNamedToDraw: "Add {{value}} {{card}} to draw pile",
+      addNamedToDiscard: "Add {{value}} {{card}} to discard pile",
+      unplayableCard: "{{card}} (unplayable)",
       addToDrawCount_one: "Add {{count}} card to draw pile",
       addToDrawCount_other: "Add {{count}} cards to draw pile",
       addThisCardToDraw_one:
-        "Add {{count}} copy of this card to your draw pile",
+        "Add {{count}} unupgraded copy of this card to your draw pile",
       addThisCardToDraw_other:
-        "Add {{count}} copies of this card to your draw pile",
+        "Add {{count}} unupgraded copies of this card to your draw pile",
       addToDiscard: "Add a card to discard pile",
       addToDiscardCount_one: "Add {{count}} card to discard pile",
       addToDiscardCount_other: "Add {{count}} cards to discard pile",
       addThisCardToDiscard_one:
-        "Add {{count}} copy of this card to your discard pile",
+        "Add {{count}} unupgraded copy of this card to your discard pile",
       addThisCardToDiscard_other:
-        "Add {{count}} copies of this card to your discard pile",
+        "Add {{count}} unupgraded copies of this card to your discard pile",
       moveRandomNonClogDiscardToHandOne:
-        "Return a random card from your discard to your hand, except Statuses and Curses",
+        "Return a random card from your discard to your hand (except Statuses, Curses and cards with this same effect)",
       moveRandomNonClogDiscardToHand:
-        "Return {{value}} random non-Status/Curse card(s) from your discard to your hand",
+        "Return {{value}} random cards from your discard to your hand (except Statuses, Curses and cards with this same effect)",
       freezeHandCards: "Freeze {{value}} card(s)",
       retainCardsOne: "Retain another random card in hand until next turn",
       retainCards:
@@ -1438,7 +1464,7 @@ export const en = {
     POISON: {
       label: "Poison",
       description:
-        "Deals 1.5 × {{stacks}} damage at end of turn, then decreases by 1.",
+        "At end of turn, deals 1 damage per stack, ignoring Block, then loses 1 stack.",
     },
     WEAK: {
       label: "Weak",
@@ -1471,7 +1497,7 @@ export const en = {
     BLEED: {
       label: "Bleed",
       description:
-        "Deals 1.5 × {{stacks}} damage at end of round (does not decrease, expires by duration).",
+        "At end of turn, deals 1 damage per stack, ignoring Block. Does not decrease. Applying more adds the stacks and restarts the duration.",
     },
     WARD: {
       label: "Ward",
@@ -1616,8 +1642,7 @@ export const en = {
     loading: "Loading game...",
     notFound: "Run not found",
     freeUpgradeTitle: "Free upgrade (Revision Manual)",
-    freeUpgradeSubtitle:
-      "Choose a non-upgraded card. Hover to preview the upgrade.",
+    freeUpgradeSubtitle: "Choose a card, then compare its upgrades A and B.",
     victoryTitle: "Victory!",
     victorySubtitle:
       "You conquered all {{floor}} floors of the Forbidden Library!",
@@ -1887,7 +1912,7 @@ export const en = {
       },
       SAIGNEMENT: {
         label: "Bleed",
-        desc: "Apply 3 Bleed to a target and advance the Refrain.",
+        desc: "Apply 3 Bleed (3 turns) to a target and advance the Refrain.",
       },
       GRISGRIS: {
         label: "Gris-Gris",
@@ -1937,6 +1962,42 @@ export const en = {
       name: "The Fool",
       description:
         "Fragile and unpredictable. Sacrifices HP for resources and strikes with devastating power.",
+    },
+  },
+  rewrite: {
+    open: "Rewrite",
+    title: "What the enemies are about to do",
+    help: "Once per fight, change one word of an attack.",
+    done: "You have already rewritten an attack this fight.",
+    helpTwo: "Blank Margin: change one word in two attacks this fight.",
+    helpLast: "Blank Margin: you have one rewriting left this fight.",
+    guide: {
+      kicker: "New",
+      title: "Rewrite an enemy’s attack",
+      description:
+        "With Ink, change one word of what an enemy is about to do. The simplest: lower its number, the attack loses half its strength. Only once per fight.",
+      try: "Try it",
+      later: "Later",
+      inPanel:
+        "To start, tap a circled sentence: the attack loses half its strength.",
+    },
+    ink: "Ink: {{current}}/{{max}}",
+    hero: "your hero",
+    deals: "deals",
+    damage: "{{value}} damage",
+    to: "to",
+    stumbles: "stumbles, deals",
+    andBecomes: "and becomes",
+    vulnerable: "Vulnerable",
+    moreDamage: "(+50% damage taken, this turn and the next)",
+    also: "And also:",
+    nothing: "has no attack to read.",
+    cost_one: "{{count}} Ink",
+    cost_other: "{{count}} Ink",
+    word: { NUMBER: "The number", VERB: "The verb", TARGET: "The target" },
+    obstacle: {
+      ENGRAVED: "engraved word, cannot be changed",
+      NO_TARGET: "no other enemy to aim at",
     },
   },
   combat: {
@@ -2690,27 +2751,46 @@ export const en = {
           "This maximum can be increased through some relics.",
           "Marking a card with ink (variable cost) amplifies its effect.",
           "You can use 1 ink power per turn.",
+          "Each hero has their own ink powers. The Scribe's are below.",
+          "Once per fight, “Rewrite” changes one word of an enemy's announced attack: its number, its verb or its target.",
         ],
         tableHeaders: {
-          power: "Power",
+          power: "Use",
           cost: "Cost",
           effect: "Effect",
         },
         rows: [
           {
-            power: "Rewrite",
+            power: "Calligraphy",
             cost: "3 ink",
-            effect: "Return one card from discard to hand.",
+            effect: "Upgrade a random card in hand (this combat).",
           },
           {
-            power: "Lost Chapter",
-            cost: "2 ink",
-            effect: "Draw 2 additional cards.",
+            power: "Black Ink",
+            cost: "4 ink",
+            effect: "Deal twice the ink you had before paying to all enemies.",
           },
           {
             power: "Seal",
-            cost: "2 ink",
-            effect: "Gain 8 block immediately.",
+            cost: "4 ink",
+            effect:
+              "Gain 6 block, plus 2 per upgraded card in hand (maximum +6).",
+          },
+          {
+            power: "Rewrite the number",
+            cost: "3 ink",
+            effect: "The attack loses half its strength.",
+          },
+          {
+            power: "Rewrite the verb",
+            cost: "3 ink",
+            effect:
+              "The enemy strikes while Weak and becomes Vulnerable this turn and the next.",
+          },
+          {
+            power: "Rewrite the target",
+            cost: "4 ink",
+            effect: "The enemy strikes another enemy. Not possible on a boss.",
           },
         ],
       },

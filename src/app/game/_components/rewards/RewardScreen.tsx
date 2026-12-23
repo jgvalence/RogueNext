@@ -16,6 +16,7 @@ import {
   localizeRelicDescription,
   localizeRelicName,
 } from "@/lib/i18n/entity-text";
+import { localizeBuffName } from "@/lib/i18n/card-text";
 import { GameCard } from "../combat/GameCard";
 import { CardActionModal } from "../shared/CardActionModal";
 import { RewardCardOption } from "./RewardCardOption";
@@ -526,12 +527,12 @@ function formatEffect(effect: Effect, t: TFunction): string {
       return t("reward.effect.gainStrength", { value: effect.value });
     case "APPLY_BUFF":
       return t("reward.effect.applyBuff", {
-        buff: effect.buff ?? "status",
+        buff: localizeBuffName(effect.buff, t),
         value: effect.value,
       });
     case "APPLY_DEBUFF":
       return t("reward.effect.applyDebuff", {
-        buff: effect.buff ?? "status",
+        buff: localizeBuffName(effect.buff, t),
         value: effect.value,
       });
     case "DRAIN_INK":

@@ -5,6 +5,7 @@ import type { EnemyDefinition } from "../../schemas/entities";
 import { applyBuff } from "../buffs";
 import { freezeCardsInHand, resolveEffects } from "../effects";
 import type { EffectTarget } from "../effects";
+import { halveIfRewritten } from "../halved-damage";
 import type { RNG } from "../rng";
 import { isCurseCardDefinitionId } from "../status-cards";
 
@@ -180,10 +181,11 @@ export function applyFlatBonusDamage(
   bonusDamage: number
 ): CombatState {
   if (bonusDamage <= 0) return state;
+  const attacker = state.enemies.find((e) => e.instanceId === enemyInstanceId);
 
   return resolveEffects(
     state,
-    [{ type: "DAMAGE", value: bonusDamage }],
+    [{ type: "DAMAGE", value: halveIfRewritten(attacker, bonusDamage) }],
     // The main hit already applied the attacker's Strength.
     {
       source: { type: "enemy", instanceId: enemyInstanceId, flatBonus: true },

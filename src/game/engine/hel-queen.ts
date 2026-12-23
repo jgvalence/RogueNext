@@ -1,3 +1,4 @@
+import { halveIfRewritten } from "./halved-damage";
 import type { CombatState } from "../schemas/combat-state";
 import type { EnemyState } from "../schemas/entities";
 import { applyBuff, getBuffStacks, removeBuff } from "./buffs";
@@ -272,7 +273,7 @@ export function applyHelQueenAbilityMechanics(
   if (cashoutDamage > 0) {
     current = resolveEffects(
       current,
-      [{ type: "DAMAGE", value: cashoutDamage }],
+      [{ type: "DAMAGE", value: halveIfRewritten(hel, cashoutDamage) }],
       {
         // The cash-out converts Bleed already on the player; Hel's Strength
         // must not inflate it beyond the previewed Bleed x per-stack total.

@@ -2417,13 +2417,21 @@ export function buildMobileEnemyIntentChips(
   const translate = typeof t === "function" ? t : (key: string) => key;
   if (!ability || hideIntent) return [translate("enemyCard.intentHidden")];
 
-  return buildEnemyIntentEntries(
+  const labels = buildEnemyIntentEntries(
     combat,
     enemy,
     resolvedTarget,
     ability,
     translate
   ).map((entry) => entry.label);
+  // Show that the player changed this attack, and whom it now hits.
+  if (enemy.rewrite?.intentIndex === enemy.intentIndex && labels.length > 0) {
+    labels[0] =
+      enemy.rewrite.word === "TARGET"
+        ? `✒ ${labels[0]} → ${resolveEnemyIntentTargetLabel(combat, resolvedTarget, translate)}`
+        : `✒ ${labels[0]}`;
+  }
+  return labels;
 }
 
 export function summarizeEnemyIntentLabels(
@@ -2454,11 +2462,14 @@ export function computeEnemyDamagePreview(
   ability?: EnemyAbility
 ): number {
   let effectiveBaseDamage = baseDamage;
-  if (ability && resolvedTarget === "player") {
+  const strikesAlly =
+    typeof resolvedTarget === "object" && resolvedTarget.type === "ally";
+  if (ability && (resolvedTarget === "player" || strikesAlly)) {
     effectiveBaseDamage += getEnemyIntentActiveDamageBonusTotal(
       combat,
       enemy,
-      ability
+      ability,
+      strikesAlly
     );
   }
 

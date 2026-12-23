@@ -875,14 +875,38 @@ export const fr = {
     exploit_weakness: { name: "Marge Exposée" },
     iron_will: { name: "Résolution du Scribe" },
     dazed: { name: "Hébété" },
-    ink_burn: { name: "Brûlure d'encre" },
-    torn_index: { name: "Index déchiré" },
-    smudged_lens: { name: "Lentille maculée" },
-    hexed_parchment: { name: "Parchemin maudit" },
-    haunting_regret: { name: "Regret hantant" },
-    binding_curse: { name: "Malédiction de lien" },
-    echo_curse: { name: "Malédiction d'écho" },
-    shrouded_omen: { name: "Présage voilé" },
+    ink_burn: {
+      name: "Brûlure d'encre",
+      rule: "Quand vous la piochez, perdez 1 Encre.",
+    },
+    torn_index: {
+      name: "Index déchiré",
+      rule: "Quand vous la piochez, la prochaine carte piochée ce tour est gelée.",
+    },
+    smudged_lens: {
+      name: "Lentille maculée",
+      rule: "Quand vous la piochez, piochez 1 carte de moins au prochain tour.",
+    },
+    hexed_parchment: {
+      name: "Parchemin maudit",
+      rule: "Quand vous la piochez, vos cartes coûtent 1 de plus ce tour.",
+    },
+    haunting_regret: {
+      name: "Regret hantant",
+      rule: "Quand vous la piochez, la prochaine carte piochée ce tour va à la défausse.",
+    },
+    binding_curse: {
+      name: "Malédiction de lien",
+      rule: "Quand vous la piochez, une carte au hasard de votre main est gelée.",
+    },
+    echo_curse: {
+      name: "Malédiction d'écho",
+      rule: "Quand vous la piochez, ajoute 1 « Hébété » (injouable) à la défausse.",
+    },
+    shrouded_omen: {
+      name: "Présage voilé",
+      rule: "Tant qu’elle est en main, les intentions des ennemis sont cachées.",
+    },
     berserker_charge: { name: "Charge berserker" },
     shield_wall: { name: "Mur de boucliers" },
     rune_strike: { name: "Frappe runique" },
@@ -1106,7 +1130,7 @@ export const fr = {
     },
     potion_bleed: {
       name: "Ampoule écarlate",
-      description: "Applique 8 Saignement à un ennemi.",
+      description: "Applique 8 Saignement à un ennemi (4 tours).",
     },
     potion_weakness: {
       name: "Brume pâle",
@@ -1203,6 +1227,7 @@ export const fr = {
       gainStrength: "Gagne {{value}} Force",
       gainFocus: "Gagne {{value}} Concentration",
       applyDebuff: "Applique {{value}} {{buff}}",
+      forTurns: "{{text}} ({{count}} tours)",
       applyDebuffAll: "Applique {{value}} {{buff}} à tous les ennemis",
       applyBuff: "Gagne {{value}} {{buff}}",
       nextCardDoubleDamage: "La prochaine attaque inflige le double de dégâts",
@@ -1210,7 +1235,8 @@ export const fr = {
         "Alterne Attaque et Compétence pour gagner {{value}} Encre et avancer le Refrain, sinon il repart à zéro. Au 3e temps, pioche 1 carte et gagne 1 Énergie",
       takeEnergyDebt:
         "Emprunte {{value}} Énergie maintenant ; rembourse-la au début des prochains tours",
-      copyLastCardToHand: "Ajoute en main une copie de la dernière carte jouée",
+      copyLastCardToHand:
+        "Ajoute en main une copie non améliorée de la dernière carte jouée, sauf si elle copiait aussi",
       topdeckFromDiscard:
         "Place une carte aléatoire de la défausse au sommet de la pioche",
       archiveAndDraw:
@@ -1231,23 +1257,26 @@ export const fr = {
       exhaustAtEndOfTurn: "S'épuise en fin de tour",
       unplayable: "Injouable",
       addToDraw: "Ajoute une carte à la pioche",
+      addNamedToDraw: "Ajoute {{value}} {{card}} à la pioche",
+      addNamedToDiscard: "Ajoute {{value}} {{card}} à la défausse",
+      unplayableCard: "{{card}} (injouable)",
       addToDrawCount_one: "Ajoute {{count}} carte à la pioche",
       addToDrawCount_other: "Ajoute {{count}} cartes à la pioche",
       addThisCardToDraw_one:
-        "Ajoute {{count}} copie de cette carte à votre pioche",
+        "Ajoute {{count}} copie non améliorée de cette carte à votre pioche",
       addThisCardToDraw_other:
-        "Ajoute {{count}} copies de cette carte à votre pioche",
+        "Ajoute {{count}} copies non améliorées de cette carte à votre pioche",
       addToDiscard: "Ajoute une carte à la défausse",
       addToDiscardCount_one: "Ajoute {{count}} carte à la défausse",
       addToDiscardCount_other: "Ajoute {{count}} cartes à la défausse",
       addThisCardToDiscard_one:
-        "Ajoute {{count}} copie de cette carte à votre défausse",
+        "Ajoute {{count}} copie non améliorée de cette carte à votre défausse",
       addThisCardToDiscard_other:
-        "Ajoute {{count}} copies de cette carte à votre défausse",
+        "Ajoute {{count}} copies non améliorées de cette carte à votre défausse",
       moveRandomNonClogDiscardToHandOne:
-        "Remet en main une carte aléatoire de votre défausse, hors statuts et malédictions",
+        "Remet en main une carte aléatoire de votre défausse (sauf Statuts, Malédictions et cartes ayant ce même effet)",
       moveRandomNonClogDiscardToHand:
-        "Remonte {{value}} carte(s) aléatoire(s) non statut/malédiction de votre défausse vers votre main",
+        "Remet en main {{value}} cartes aléatoires de votre défausse (sauf Statuts, Malédictions et cartes ayant ce même effet)",
       freezeHandCards: "Gèle {{value}} carte(s)",
       retainCardsOne:
         "Conserve une autre carte aléatoire en main jusqu’au prochain tour",
@@ -1274,7 +1303,7 @@ export const fr = {
     POISON: {
       label: "Poison",
       description:
-        "Inflige 1,5 x {{stacks}} dégâts en fin de tour, puis diminue de 1.",
+        "En fin de tour, inflige 1 dégât par cumul sans tenir compte de l'armure, puis perd 1 cumul.",
     },
     WEAK: {
       label: "Faible",
@@ -1307,7 +1336,7 @@ export const fr = {
     BLEED: {
       label: "Saignement",
       description:
-        "Inflige 1,5 x {{stacks}} dégâts en fin de tour (ne diminue pas, expire par durée).",
+        "En fin de tour, inflige 1 dégât par cumul sans tenir compte de l'armure. Ne diminue pas. En remettre ajoute les cumuls et relance la durée.",
     },
     WARD: {
       label: "Garde",
@@ -1459,7 +1488,7 @@ export const fr = {
     notFound: "Expédition introuvable",
     freeUpgradeTitle: "Amélioration gratuite (Manuel de révision)",
     freeUpgradeSubtitle:
-      "Choisissez une carte non améliorée. Survolez-la pour voir l'amélioration.",
+      "Choisissez une carte, puis comparez ses améliorations A et B.",
     victoryTitle: "Victoire !",
     victorySubtitle:
       "Vous avez conquis les {{floor}} étages de la Bibliothèque Interdite !",
@@ -1740,7 +1769,7 @@ export const fr = {
       },
       SAIGNEMENT: {
         label: "Saignement",
-        desc: "Applique 3 Saignement à une cible et avance le Refrain.",
+        desc: "Applique 3 Saignement (3 tours) à une cible et avance le Refrain.",
       },
       GRISGRIS: {
         label: "Gris-Gris",
@@ -1790,6 +1819,43 @@ export const fr = {
       name: "Le Fou",
       description:
         "Fragile et imprévisible. Sacrifie ses PV pour des ressources et frappe avec une puissance dévastatrice.",
+    },
+  },
+  rewrite: {
+    open: "Réécrire",
+    title: "Ce que les ennemis vont faire",
+    help: "Une fois par combat, changez un mot d’une attaque.",
+    done: "Vous avez déjà réécrit une attaque dans ce combat.",
+    helpTwo:
+      "Marge blanche : changez un mot dans deux attaques pendant ce combat.",
+    helpLast: "Marge blanche : il vous reste une réécriture dans ce combat.",
+    guide: {
+      kicker: "Nouveau",
+      title: "Réécrivez l’attaque d’un ennemi",
+      description:
+        "Avec de l’Encre, changez un mot de ce qu’un ennemi va faire. Le plus simple : réduisez son nombre, l’attaque perd la moitié de sa force. Une seule fois par combat.",
+      try: "Essayer",
+      later: "Plus tard",
+      inPanel:
+        "Pour commencer, touchez une phrase entourée : l’attaque perd la moitié de sa force.",
+    },
+    ink: "Encre : {{current}}/{{max}}",
+    hero: "votre héros",
+    deals: "inflige",
+    damage: "{{value}} dégâts",
+    to: "à",
+    stumbles: "trébuche, inflige",
+    andBecomes: "et devient",
+    vulnerable: "Vulnérable",
+    moreDamage: "(+50 % de dégâts reçus, ce tour et le suivant)",
+    also: "Et aussi :",
+    nothing: "n’a aucune attaque à lire.",
+    cost_one: "{{count}} Encre",
+    cost_other: "{{count}} Encre",
+    word: { NUMBER: "Le nombre", VERB: "Le verbe", TARGET: "La cible" },
+    obstacle: {
+      ENGRAVED: "mot gravé, impossible à changer",
+      NO_TARGET: "aucun autre ennemi à viser",
     },
   },
   combat: {
@@ -2557,27 +2623,47 @@ export const fr = {
           "Ce maximum peut être augmenté via certaines reliques.",
           "Marquer une carte avec de l'encre (coût variable) amplifie son effet.",
           "Vous pouvez utiliser 1 pouvoir d'encre par tour.",
+          "Chaque héros a ses propres pouvoirs d'encre. Ceux du Scribe sont ci-dessous.",
+          "Une fois par combat, « Réécrire » change un mot de l'attaque annoncée d'un ennemi : son nombre, son verbe ou sa cible.",
         ],
         tableHeaders: {
-          power: "Pouvoir",
+          power: "Usage",
           cost: "Coût",
           effect: "Effet",
         },
         rows: [
           {
-            power: "Réécriture",
+            power: "Calligraphie",
             cost: "3 encre",
-            effect: "Reprendre une carte de la défausse en main.",
+            effect: "Améliore une carte aléatoire en main (ce combat).",
           },
           {
-            power: "Chapitre Perdu",
-            cost: "2 encre",
-            effect: "Piocher 2 cartes supplémentaires.",
+            power: "Encre Noire",
+            cost: "4 encre",
+            effect:
+              "Inflige à tous les ennemis deux fois votre encre avant la dépense.",
           },
           {
             power: "Sceau",
-            cost: "2 encre",
-            effect: "Gagner 8 armure immédiatement.",
+            cost: "4 encre",
+            effect:
+              "Gagne 6 armure, plus 2 par carte améliorée en main (maximum +6).",
+          },
+          {
+            power: "Réécrire le nombre",
+            cost: "3 encre",
+            effect: "L'attaque perd la moitié de sa force.",
+          },
+          {
+            power: "Réécrire le verbe",
+            cost: "3 encre",
+            effect:
+              "L'ennemi frappe Faible, et devient Vulnérable ce tour et le suivant.",
+          },
+          {
+            power: "Réécrire la cible",
+            cost: "4 encre",
+            effect: "L'ennemi frappe un autre ennemi. Impossible sur un boss.",
           },
         ],
       },

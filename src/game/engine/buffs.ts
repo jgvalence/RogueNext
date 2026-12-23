@@ -1,6 +1,9 @@
 import type { BuffInstance } from "../schemas/entities";
 import type { BuffType } from "../schemas/enums";
 
+/** Turns a Bleed lasts when nothing says otherwise. */
+export const DEFAULT_BLEED_DURATION = 4;
+
 export function applyBuff(
   buffs: BuffInstance[],
   type: BuffType,
@@ -9,6 +12,18 @@ export function applyBuff(
 ): BuffInstance[] {
   if (type === "STUN" && getBuffStacks(buffs, "STUN_IMMUNITY") > 0) {
     return buffs;
+  }
+  if (type === "POISON" || type === "BLEED") {
+    if (stacks <= 0) return buffs;
+    // Poison wears off by losing a stack each turn, never by duration. Bleed
+    // always ends, and a new one never shortens what is already there.
+    duration =
+      type === "POISON"
+        ? undefined
+        : Math.max(
+            duration ?? DEFAULT_BLEED_DURATION,
+            buffs.find((b) => b.type === type)?.duration ?? 0
+          );
   }
 
   const existing = buffs.find((b) => b.type === type);
@@ -19,7 +34,7 @@ export function applyBuff(
         ? {
             ...b,
             stacks: b.stacks + stacks,
-            duration: duration ?? b.duration,
+            duration: type === "POISON" ? undefined : (duration ?? b.duration),
           }
         : b
     );

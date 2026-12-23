@@ -7,7 +7,8 @@ import { isMenuRoute } from "./MenuShell";
 export function GlobalLanguageDock() {
   const pathname = usePathname();
   if (isMenuRoute(pathname)) return null;
-  const isGameRoute = pathname?.startsWith("/game");
+  const isGameRoute =
+    pathname?.startsWith("/game") || pathname?.startsWith("/dev/");
   const routeVisibilityClass = isGameRoute ? "hidden" : "";
 
   return (

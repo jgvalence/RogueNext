@@ -77,6 +77,9 @@ export const CombatStateSchema = z.object({
       counterDamage: z.number().int().nonnegative().optional(),
     })
     .optional(),
+  // Attacks can be rewritten with Ink: copied from the run at combat start.
+  rewritingEnabled: z.boolean().optional(),
+  rewriteUsed: z.boolean().optional(),
   enemyDamageScale: z.number().default(1),
   turnNumber: z.number().int().default(1),
   analyticsStartHp: z.number().int().optional(),

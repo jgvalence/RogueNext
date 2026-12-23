@@ -17,6 +17,7 @@ import {
 } from "./combat-view-helpers";
 import type { MobileInfoPanelState } from "./combat-view-types";
 import { resolveEnemyAbilityTarget } from "@/game/engine/enemies";
+import { getAnnouncedAbility } from "@/game/engine/intent-rewrite";
 import { shouldHideEnemyIntent } from "@/game/engine/difficulty";
 import {
   localizeAllyAbilityName,
@@ -99,7 +100,7 @@ export function CombatMobileInfoPanel({
           (() => {
             const enemy = mobileInfoEnemy;
             const def = enemyDefs.get(enemy.definitionId);
-            const ability = def?.abilities[enemy.intentIndex];
+            const ability = getAnnouncedAbility(enemy, def);
             const resolvedTarget = ability
               ? resolveEnemyAbilityTarget(combat, enemy, ability)
               : "player";

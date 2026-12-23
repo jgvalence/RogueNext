@@ -45,6 +45,7 @@ import {
 import {
   chooseCombatCard,
   chooseInkPower,
+  chooseRewrite,
   estimateIncomingDamage,
   hasArmorPayoff,
 } from "./simulation-combat-policy";
@@ -60,7 +61,10 @@ import {
   computeUnlockedRelicIds,
   MAX_RUN_DIFFICULTY_LEVEL,
 } from "../src/game/engine/difficulty";
-import { relicDefinitions } from "../src/game/data/relics";
+import {
+  relicDefinitions,
+  getOfferableRelicIds,
+} from "../src/game/data/relics";
 import {
   advanceHistory,
   historySchema,
@@ -448,6 +452,16 @@ function simulateCombat(
 
   const reducer = createGameReducer({ cardDefs, enemyDefs, allyDefs, rng });
   let liveRun = runState;
+  if (runState.rewriting) {
+    combat = { ...combat, rewritingEnabled: true };
+    liveRun = {
+      ...runState,
+      rewriting: {
+        ...runState.rewriting,
+        fights: runState.rewriting.fights + 1,
+      },
+    };
+  }
   const act = (action: GameAction) => {
     liveRun = reducer({ ...liveRun, combat, usableItems }, action);
     combat = liveRun.combat!;
@@ -572,6 +586,18 @@ function simulateCombat(
         cardsThisTurn++;
         continue;
       }
+      // The verb goes before the cards it helps. The other words wait until
+      // the cards have said what they can block.
+      const rewritePick =
+        cardsThisTurn === 0 || !pick
+          ? chooseRewrite(combat, enemyDefs, Boolean(pick))
+          : null;
+      if (rewritePick) {
+        const { score: _score, ...payload } = rewritePick;
+        act({ type: "REWRITE_INTENT", payload });
+        cardsThisTurn++;
+        continue;
+      }
       if (!pick) break;
       act({
         type: "PLAY_CARD",
@@ -624,6 +650,7 @@ interface SimRunResult {
   combats: number;
   bossesDefeated: number;
   /** Meta resources paid by each fight won, before the end-of-run multiplier. */
+  rewrites?: RunState["rewriting"];
   resourceFights: {
     floor: number;
     kind: "normal" | "elite" | "boss";
@@ -728,6 +755,17 @@ function simulateRun(
       null,
       account?.winsByDifficulty
     );
+
+    // REWRITE=0 replays the rules from before 2026-12-24.
+    if (process.env.REWRITE === "0")
+      run = {
+        ...run,
+        rewriting: undefined,
+        unlockedRelicIds: getOfferableRelicIds(run.unlockedRelicIds, false),
+      };
+    // RELIC=id measures one relic, owned from the first fight.
+    if (process.env.RELIC)
+      run = { ...run, relicIds: [...run.relicIds, process.env.RELIC] };
 
     // Inject extra cards for build testing
     for (const cardId of config.extraStartCards) {
@@ -836,6 +874,7 @@ function simulateRun(
           counter,
           runState: runAfterCombat,
         } = simulateCombat(run, enemyIds, rng, isBoss, config.buildType);
+        result.rewrites = runAfterCombat.rewriting;
         // Propagate potion consumption back to run state
         run = runAfterCombat;
 
