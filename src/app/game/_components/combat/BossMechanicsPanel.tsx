@@ -16,11 +16,11 @@ export function BossMechanicsPanel({ combat }: { combat: CombatState }) {
   );
   if (!bosses.length) return null;
   return (
-    <div className="combat-boss-mechanics relative z-20 w-full shrink-0 space-y-1 text-xs">
+    <div className="combat-boss-mechanics relative z-20 w-full shrink-0 space-y-1 text-xs lg:absolute lg:right-4 lg:top-1.5 lg:z-30 lg:w-[min(440px,42%)]">
       {bosses.map((enemy) => (
         <details
           key={enemy.instanceId}
-          className="rounded-lg border border-amber-300/30 bg-slate-950/95 p-2 text-amber-50"
+          className="rounded-lg border border-amber-300/30 bg-slate-950/95 p-2 text-amber-50 lg:px-2 lg:py-1"
         >
           <summary className="cursor-pointer font-semibold focus-visible:outline focus-visible:outline-2">
             {localizeEnemyName(enemy.definitionId, enemy.definitionId)} —{" "}

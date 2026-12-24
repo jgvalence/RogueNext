@@ -1,7 +1,7 @@
 import type { TFunction } from "i18next";
 import type { CardDefinition } from "@/game/schemas/cards";
 import type { CombatState } from "@/game/schemas/combat-state";
-import { DEFAULT_BLEED_DURATION } from "@/game/engine/buffs";
+import { DEFAULT_BLEED_DURATION, getBuffStacks } from "@/game/engine/buffs";
 import { getCardDefinitionById } from "@/game/data";
 import {
   calculateDamage,
@@ -68,7 +68,9 @@ function withRealValue(
   if (effect.type === "DAMAGE") real = hit(doubled);
   else if (effect.type === "DAMAGE_BONUS_IF_UPGRADED_IN_HAND") real = doubled;
   else if (effect.type === "DAMAGE_IF_TARGET_HAS_DEBUFF") real = hit(value);
-  else if (effect.type === "BLOCK") real = value + player.focus;
+  else if (effect.type === "BLOCK")
+    real =
+      getBuffStacks(player.buffs, "STONEBOUND") > 0 ? 0 : value + player.focus;
   return real === effect.value + extra ? printed : `${printed} (${real})`;
 }
 

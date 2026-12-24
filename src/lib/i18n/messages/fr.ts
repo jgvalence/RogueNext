@@ -1407,10 +1407,10 @@ export const fr = {
       damagePerDebuff: "dégâts {{value}} par {{buff}}",
       damageIfTargetHasDebuff: "si la cible a déjà {{buff}}: dégâts {{value}}",
       damagePerThisCardPlayed:
-        "dégâts {{value}} par fois que cette carte à été jouée ce combat",
+        "dégâts {{value}} par fois où cette carte a été jouée ce combat",
       damagePerCurrentInk: "dégâts {{value}} par encre actuelle, retire tout",
       damagePerClogInDiscard:
-        "dégâts {{value}} par statut/malédiction défausse",
+        "dégâts {{value}} par statut ou malédiction en défausse",
       damagePerExhaustedCard: "dégâts {{value}} par carte épuisée",
       damagePerDrawnThisTurn: "dégâts {{value}} par carte piochée ce tour",
       damageBonusIfUpgradedInHand:
@@ -1421,19 +1421,20 @@ export const fr = {
       blockPerDebuff: "armure {{value}} par {{buff}}",
       blockPerExhaustedCard: "armure {{value}} par carte épuisée",
       applyBuffPerExhaustedCard: "gagne {{value}} {{buff}} par carte épuisée",
-      retriggerThornsOnWeakAttack: "épines retrigger contre faible +{{value}}",
+      retriggerThornsOnWeakAttack:
+        "un ennemi Faible qui attaque subit vos Épines {{value}} fois de plus",
       drawCards: "pioche {{value}}",
       doublePoison: "double le poison",
       gainInk: "gagne {{value}} encre",
       gainEnergy: "gagne {{value}} énergie",
       gainFocus: "gagne {{value}} concentration",
       gainStrength: "gagne {{value}} force",
-      applyBuff: "buff {{buff}} {{value}}",
-      applyDebuff: "debuff {{buff}} {{value}}",
+      applyBuff: "+{{value}} {{buff}}",
+      applyDebuff: "applique {{value}} {{buff}}",
       drainInk: "retire {{value}} encre",
       exhaust: "épuisement",
       moveRandomNonClogDiscardToHand:
-        "remonte {{value}} carte non clog de la défausse",
+        "reprend {{value}} carte de la défausse, hors statut et malédiction",
       freezeHandCards: "gèle {{value}} carte(s)",
       nextDrawToDiscardThisTurn:
         "votre prochaine pioche va en défausse ce tour",
@@ -2043,15 +2044,17 @@ export const fr = {
       "En vie : +1 coût à des cartes | Vaincu : annulé",
     restoreTextRedactionsOnDefeat:
       "En vie : prive des cartes d’amélioration et d’Encre | Vaincu : annulé",
-    bonusDamageFlat: "+{{bonus}} bonus",
+    bonusDamageFlat: "dont +{{bonus}} de bonus",
+    includedBonusVsDebuffed: "dont +{{bonus}} (Faible, Vulnérable ou Poison)",
+    includedBonusVsLowInk: "dont +{{bonus}} (Encre ≤ {{threshold}})",
     conditionalBonusVsDebuffed:
       "+{{bonus}} si vous avez Faible, Vulnérable ou Poison",
     conditionalBonusVsLowInk: "+{{bonus}} si Encre ≤ {{threshold}}",
-    conditionalBonusPerCurse: "+{{perCurse}}/malédiction (actuel +{{total}})",
+    conditionalBonusPerCurse: "+{{perCurse}}/malédiction (dont +{{total}})",
     conditionalBonusPerHunt:
-      "+{{perPip}}/marque de Chasse (reste {{remaining}}, actuel +{{total}})",
-    conditionalBonusPerBleed: "+{{perBleed}}/Saignement (actuel +{{total}})",
-    conditionalBonusPerAntler: "+{{perAntler}}/couche (actuel +{{total}})",
+      "+{{perPip}}/marque de Chasse (reste {{remaining}}, dont +{{total}})",
+    conditionalBonusPerBleed: "+{{perBleed}}/Saignement (dont +{{total}})",
+    conditionalBonusPerAntler: "+{{perAntler}}/couche (dont +{{total}})",
     cashOutPlayerBleed: "Convertit Saignement ×{{bleed}} ({{damage}} DÉG)",
     phase2Badge: "P2",
     phase2Summon: "Sous 50 % PV : invoque {{label}}",
@@ -2683,33 +2686,35 @@ export const fr = {
           },
           {
             room: "Élite",
-            content: "1 ennemi élite (des salle 3)",
+            content: "1 ennemi élite, dès la salle 3",
             reward: "Or bonus + relique",
           },
           {
             room: "Marchand",
-            content: "Boutique: cartes, reliques, soins, purge",
+            content: "Boutique : cartes, reliques, objets, soins, purge",
             reward: "-",
           },
           {
             room: "Spéciale",
-            content: "Soin 30% PV, amélioration carte, ou événement",
+            content:
+              "Soin de 30 % des PV max, amélioration de carte, événement ou bazar de reliques",
             reward: "-",
           },
           {
             room: "Antichambre",
-            content: "Combat élite",
-            reward: "Accès au boss",
+            content:
+              "Au choix : soin, amélioration d'une carte ou combat contre un gardien",
+            reward: "Relique si vous battez le gardien",
           },
           {
             room: "Boss",
             content: "Boss du biome",
-            reward: "3 reliques à choisir",
+            reward: "1 relique parmi 3 et des ressources du biome",
           },
         ],
       },
       buffs: {
-        title: "Buffs et Debuffs",
+        title: "Effets positifs et négatifs",
         emoji: "📊",
         tableHeaders: {
           effect: "Effet",
@@ -2717,24 +2722,41 @@ export const fr = {
         },
         rows: [
           {
+            effect: "Armure",
+            impact:
+              "Encaisse les dégâts avant les PV. Elle disparaît au début du tour suivant de celui qui la porte, sauf effet contraire.",
+          },
+          {
             effect: "Force",
-            impact: "Augmente les dégâts infligés.",
+            impact: "Ajoute 1 dégât par point à chaque attaque.",
           },
           {
             effect: "Concentration",
-            impact: "Renforce certains effets utilitaires et de cartes.",
+            impact:
+              "Ajoute 1 armure par point à chaque gain d'armure d'une carte.",
           },
           {
             effect: "Vulnérable",
-            impact: "Vous subissez plus de dégâts.",
+            impact: "La cible subit 50 % de dégâts en plus.",
           },
           {
             effect: "Faible",
-            impact: "Vos attaques infligent moins de dégâts.",
+            impact:
+              "La cible inflige 25 % de dégâts en moins avec ses attaques.",
           },
           {
             effect: "Poison",
-            impact: "Dégâts progressifs à chaque tour.",
+            impact:
+              "En fin de tour, 1 dégât par cumul malgré l'armure, puis perd 1 cumul.",
+          },
+          {
+            effect: "Saignement",
+            impact:
+              "En fin de tour, 1 dégât par cumul malgré l'armure. Ne diminue pas, mais s'arrête à la fin de sa durée.",
+          },
+          {
+            effect: "Épines",
+            impact: "Renvoie des dégâts à chaque attaquant.",
           },
         ],
       },

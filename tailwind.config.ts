@@ -8,6 +8,11 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      // Every whole percentage: Tailwind silently drops classes such as
+      // `border-white/8` when the value is missing from its scale.
+      opacity: Object.fromEntries(
+        Array.from({ length: 101 }, (_, value) => [value, String(value / 100)])
+      ),
       colors: {
         background: "var(--background)",
         foreground: "var(--foreground)",

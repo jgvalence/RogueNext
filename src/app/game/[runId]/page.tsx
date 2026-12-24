@@ -44,7 +44,11 @@ import { GAME_CONSTANTS } from "@/game/constants";
 import { getCharacterById } from "@/game/data/characters";
 import { RogueButton } from "@/components/ui/rogue";
 import { cn } from "@/lib/utils/cn";
-import { endRunAction } from "../_services/run-save-client";
+import {
+  canRetryEndRun,
+  END_RUN_RETRY_MS,
+  endRunAction,
+} from "../_services/run-save-client";
 import type { MerchantVisit } from "@/game/schemas/merchant-checkpoint";
 import type { CombatRewards } from "@/game/engine/rewards";
 import {
@@ -569,8 +573,10 @@ function GameContent({
     }).then((result) => {
       if (!result.success) runEndedRef.current = false;
       setVictoryEndPending(false);
+      if (canRetryEndRun(result))
+        window.setTimeout(queueVictoryRunEnd, END_RUN_RETRY_MS);
     });
-  }, [victoryEndPending, state, buildEndRunPayload]);
+  }, [victoryEndPending, state, buildEndRunPayload, queueVictoryRunEnd]);
 
   // After rewards, go back to map — or biome select — or victory
   const {

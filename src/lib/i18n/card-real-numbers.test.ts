@@ -118,6 +118,23 @@ describe("the real number in parentheses", () => {
     expect(text("trace_tranchant", weak)).toContain("Inflige 8 (6) dégâts");
   });
 
+  it("says 0 when a petrified hero cannot gain Block", () => {
+    const petrified = hold("defend", {
+      focus: 1,
+      buffs: [{ type: "STONEBOUND", stacks: 1, duration: 3 }],
+    });
+    expect(text("defend", petrified)).toContain("6 (0)");
+    const next = playCard(
+      petrified,
+      "played",
+      null,
+      false,
+      cardDefs,
+      createRNG("numbers")
+    );
+    expect(next.player.block).toBe(petrified.player.block);
+  });
+
   it("is what the engine deals, for every single-hit attack", () => {
     const situations: [Partial<CombatState["player"]>, Partial<CombatState>][] =
       [

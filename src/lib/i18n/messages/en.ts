@@ -1581,15 +1581,16 @@ export const en = {
       blockPerDebuff: "block {{value}} per {{buff}}",
       blockPerExhaustedCard: "block {{value}} per exhausted card",
       applyBuffPerExhaustedCard: "gain {{value}} {{buff}} per exhausted card",
-      retriggerThornsOnWeakAttack: "thorns retrigger vs weak +{{value}}",
+      retriggerThornsOnWeakAttack:
+        "a Weak enemy that attacks takes your Thorns {{value}} more time(s)",
       drawCards: "draw {{value}}",
       doublePoison: "double poison",
       gainInk: "gain {{value}} ink",
       gainEnergy: "gain {{value}} energy",
       gainFocus: "gain {{value}} focus",
       gainStrength: "gain {{value}} strength",
-      applyBuff: "buff {{buff}} {{value}}",
-      applyDebuff: "debuff {{buff}} {{value}}",
+      applyBuff: "+{{value}} {{buff}}",
+      applyDebuff: "apply {{value}} {{buff}}",
       drainInk: "drain {{value}} ink",
       exhaust: "exhaust",
       moveRandomNonClogDiscardToHand:
@@ -2181,15 +2182,17 @@ export const en = {
       "Alive: +1 cost on some cards | Defeated: undone",
     restoreTextRedactionsOnDefeat:
       "Alive: some cards lose upgrade and Ink | Defeated: undone",
-    bonusDamageFlat: "+{{bonus}} bonus",
+    bonusDamageFlat: "incl. +{{bonus}} bonus",
+    includedBonusVsDebuffed: "incl. +{{bonus}} (Weak, Vulnerable or Poison)",
+    includedBonusVsLowInk: "incl. +{{bonus}} (Ink ≤ {{threshold}})",
     conditionalBonusVsDebuffed:
       "+{{bonus}} if you have Weak, Vulnerable or Poison",
     conditionalBonusVsLowInk: "+{{bonus}} if Ink ≤ {{threshold}}",
-    conditionalBonusPerCurse: "+{{perCurse}}/curse (now +{{total}})",
+    conditionalBonusPerCurse: "+{{perCurse}}/curse (incl. +{{total}})",
     conditionalBonusPerHunt:
-      "+{{perPip}}/Hunt mark ({{remaining}} left, now +{{total}})",
-    conditionalBonusPerBleed: "+{{perBleed}}/Bleed (now +{{total}})",
-    conditionalBonusPerAntler: "+{{perAntler}}/layer (now +{{total}})",
+      "+{{perPip}}/Hunt mark ({{remaining}} left, incl. +{{total}})",
+    conditionalBonusPerBleed: "+{{perBleed}}/Bleed (incl. +{{total}})",
+    conditionalBonusPerAntler: "+{{perAntler}}/layer (incl. +{{total}})",
     cashOutPlayerBleed: "Cashes out Bleed ×{{bleed}} ({{damage}} DMG)",
     phase2Badge: "P2",
     phase2Summon: "Below 50% HP: summons {{label}}",
@@ -2815,28 +2818,28 @@ export const en = {
           },
           {
             room: "Merchant",
-            content: "Shop: cards, relics, heal, purge",
+            content: "Shop: cards, relics, items, heal, purge",
             reward: "-",
           },
           {
             room: "Special",
-            content: "Heal 30% HP, card upgrade, or event",
+            content: "Heal 30% of max HP, card upgrade, event, or relic bazaar",
             reward: "-",
           },
           {
             room: "Pre-boss",
-            content: "Elite combat",
-            reward: "Boss access",
+            content: "Your choice: heal, upgrade a card, or fight a guardian",
+            reward: "Relic if you beat the guardian",
           },
           {
             room: "Boss",
             content: "Biome boss",
-            reward: "3 relic choices",
+            reward: "1 relic out of 3 and biome resources",
           },
         ],
       },
       buffs: {
-        title: "Buffs and Debuffs",
+        title: "Positive and negative effects",
         emoji: "📊",
         tableHeaders: {
           effect: "Effect",
@@ -2844,24 +2847,39 @@ export const en = {
         },
         rows: [
           {
+            effect: "Block",
+            impact:
+              "Absorbs damage before HP. It is lost at the start of its owner's next turn, unless an effect says otherwise.",
+          },
+          {
             effect: "Strength",
-            impact: "Increases damage dealt.",
+            impact: "Adds 1 damage per point to every attack.",
           },
           {
             effect: "Focus",
-            impact: "Improves utility and some card effects.",
+            impact: "Adds 1 block per point whenever a card gives block.",
           },
           {
             effect: "Vulnerable",
-            impact: "You take increased damage.",
+            impact: "The target takes 50% more damage.",
           },
           {
             effect: "Weak",
-            impact: "Your attacks deal less damage.",
+            impact: "The target deals 25% less damage with its attacks.",
           },
           {
             effect: "Poison",
-            impact: "Damage over time each turn.",
+            impact:
+              "At the end of the turn, 1 damage per stack through block, then loses 1 stack.",
+          },
+          {
+            effect: "Bleed",
+            impact:
+              "At the end of the turn, 1 damage per stack through block. Never decreases, but stops when its duration ends.",
+          },
+          {
+            effect: "Thorns",
+            impact: "Deals damage back to every attacker.",
           },
         ],
       },

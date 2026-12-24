@@ -122,14 +122,14 @@ export function RunOutcomeScreen({
                 : "bg-amber-500/18"
           )}
         />
-        <div className="bg-sky-500/8 absolute bottom-0 right-0 h-64 w-64 rounded-full blur-[110px]" />
+        <div className="absolute bottom-0 right-0 h-64 w-64 rounded-full bg-sky-500/8 blur-[110px]" />
       </div>
 
-      <section className="bg-[#071019]/88 relative overflow-hidden rounded-[28px] border border-amber-500/20 shadow-[0_22px_90px_rgba(0,0,0,0.42)]">
+      <section className="relative overflow-hidden rounded-[28px] border border-amber-500/20 bg-[#071019]/88 shadow-[0_22px_90px_rgba(0,0,0,0.42)]">
         <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(135deg,rgba(250,204,21,0.08),transparent_34%,rgba(56,189,248,0.08))]" />
         <div
           className={cn(
-            "pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-r",
+            "pointer-events-none absolute inset-0 bg-gradient-to-r",
             accentGlow
           )}
         />
@@ -173,7 +173,7 @@ export function RunOutcomeScreen({
             />
             <OutcomeStatCard
               label={t("run.floorRoom", { floor })}
-              value={`${currentRoom}/${totalRooms}`}
+              value={`${Math.min(currentRoom + 1, totalRooms)}/${totalRooms}`}
             />
           </div>
         </div>
@@ -218,7 +218,7 @@ export function RunOutcomeScreen({
       )}
 
       <div className="mt-6 grid gap-6 xl:grid-cols-[0.9fr_1.1fr]">
-        <section className="bg-slate-950/78 rounded-[24px] border border-slate-800 p-5 shadow-[0_18px_60px_rgba(0,0,0,0.3)]">
+        <section className="rounded-[24px] border border-slate-800 bg-slate-950/78 p-5 shadow-[0_18px_60px_rgba(0,0,0,0.3)]">
           <SectionTitle className={cinzel.className}>
             {t("run.resourcesGained")}
           </SectionTitle>
@@ -237,7 +237,7 @@ export function RunOutcomeScreen({
               {earnedResourcesSummary.map(([resource, amount]) => (
                 <div
                   key={resource}
-                  className="border-amber-500/12 rounded-2xl border bg-gradient-to-br from-slate-900/90 to-slate-950 px-4 py-3"
+                  className="rounded-2xl border border-amber-500/12 bg-gradient-to-br from-slate-900/90 to-slate-950 px-4 py-3"
                 >
                   <p className="text-[11px] uppercase tracking-[0.3em] text-slate-400">
                     {t(`reward.resources.${resource}`, {
@@ -253,7 +253,7 @@ export function RunOutcomeScreen({
           )}
         </section>
 
-        <section className="bg-slate-950/78 rounded-[24px] border border-slate-800 p-5 shadow-[0_18px_60px_rgba(0,0,0,0.3)]">
+        <section className="rounded-[24px] border border-slate-800 bg-slate-950/78 p-5 shadow-[0_18px_60px_rgba(0,0,0,0.3)]">
           <div className="grid gap-5 lg:grid-cols-2">
             <div className="space-y-4">
               <SectionTitle className={cinzel.className}>
@@ -313,7 +313,7 @@ export function RunOutcomeScreen({
           href="/library"
           className={cn(
             cinzel.className,
-            "hover:bg-amber-500/16 inline-flex items-center rounded-full border border-amber-400/30 bg-amber-500/10 px-7 py-3 text-sm font-semibold uppercase tracking-[0.24em] text-amber-100 transition hover:-translate-y-0.5 hover:border-amber-300/60"
+            "inline-flex items-center rounded-full border border-amber-400/30 bg-amber-500/10 px-7 py-3 text-sm font-semibold uppercase tracking-[0.24em] text-amber-100 transition hover:-translate-y-0.5 hover:border-amber-300/60 hover:bg-amber-500/16"
           )}
           onClick={async (event) => {
             event.preventDefault();
@@ -359,7 +359,7 @@ function DefeatCausePanel({ cause }: { cause: DefeatCause }) {
 
 function OutcomeStatCard({ label, value }: { label: string; value: string }) {
   return (
-    <div className="border-white/8 rounded-2xl border bg-black/20 p-4 backdrop-blur-sm">
+    <div className="rounded-2xl border border-white/8 bg-black/20 p-4 backdrop-blur-sm">
       <p className="text-[10px] uppercase tracking-[0.3em] text-slate-400">
         {label}
       </p>

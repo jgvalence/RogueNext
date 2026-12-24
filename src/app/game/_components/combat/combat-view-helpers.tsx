@@ -1856,8 +1856,10 @@ function buildEffectIntentEntry(
 function buildDamageBonusIntentEntry(
   bonus: EnemyIntentDamageBonus,
   index: number,
-  t: (key: string, options?: Record<string, unknown>) => string
+  t: (key: string, options?: Record<string, unknown>) => string,
+  strikesAlly: boolean
 ): EnemyIntentEntry {
+  // The announced damage already contains every active bonus: say so.
   switch (bonus.type) {
     case "FLAT":
       return {
@@ -1868,9 +1870,12 @@ function buildDamageBonusIntentEntry(
     case "PLAYER_DEBUFFED":
       return {
         key: `bonus-debuff-${index}`,
-        label: t("enemyCard.conditionalBonusVsDebuffed", {
-          bonus: bonus.value,
-        }),
+        label: t(
+          bonus.active
+            ? "enemyCard.includedBonusVsDebuffed"
+            : "enemyCard.conditionalBonusVsDebuffed",
+          { bonus: bonus.value }
+        ),
         colorClass: bonus.active
           ? "bg-amber-800/70 text-amber-100 ring-1 ring-amber-300/50"
           : "bg-gray-700/80 text-gray-200",
@@ -1878,10 +1883,12 @@ function buildDamageBonusIntentEntry(
     case "PLAYER_INK_BELOW":
       return {
         key: `bonus-low-ink-${index}`,
-        label: t("enemyCard.conditionalBonusVsLowInk", {
-          bonus: bonus.value,
-          threshold: bonus.threshold,
-        }),
+        label: t(
+          bonus.active
+            ? "enemyCard.includedBonusVsLowInk"
+            : "enemyCard.conditionalBonusVsLowInk",
+          { bonus: bonus.value, threshold: bonus.threshold }
+        ),
         colorClass: bonus.active
           ? "bg-cyan-900/75 text-cyan-100 ring-1 ring-cyan-300/40"
           : "bg-slate-700/80 text-slate-200",
@@ -1915,7 +1922,7 @@ function buildDamageBonusIntentEntry(
         key: `bonus-bleed-${index}`,
         label: t("enemyCard.conditionalBonusPerBleed", {
           perBleed: bonus.valuePerBleed,
-          total: bonus.totalBonus,
+          total: strikesAlly ? 0 : bonus.totalBonus,
         }),
         colorClass: bonus.active
           ? "bg-rose-900/75 text-rose-100 ring-1 ring-rose-300/40"
@@ -2238,7 +2245,13 @@ function buildEnemyIntentEntries(
     )
   );
   const bonusEntries = getEnemyIntentDamageBonuses(combat, enemy, ability).map(
-    (bonus, index) => buildDamageBonusIntentEntry(bonus, index, t)
+    (bonus, index) =>
+      buildDamageBonusIntentEntry(
+        bonus,
+        index,
+        t,
+        typeof resolvedTarget === "object" && resolvedTarget.type === "ally"
+      )
   );
   const extraEntries = [
     ...getEnemyIntentAbilityExtraEffects(combat, enemy, ability),

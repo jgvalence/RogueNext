@@ -106,6 +106,12 @@ export function persistRunState(
     );
   });
 }
+/** Wait before a refused end of run is sent again, without the player asking. */
+export const END_RUN_RETRY_MS = 5000;
+export const canRetryEndRun = (result: {
+  success: boolean;
+  error?: { message: string };
+}) => !result.success && result.error?.message !== "SAVE_CONFLICT";
 export async function endRunAction(input: Parameters<typeof endAction>[0]) {
   if (!input.finalState) return endAction(input);
   const session = sessionFor(input.finalState as RunState);
@@ -120,14 +126,24 @@ export async function endRunAction(input: Parameters<typeof endAction>[0]) {
         ...input,
         finalState: { ...input.finalState!, saveRevision: session.revision },
       });
-      if (!result.success) toast.error(result.error.message);
+      if (!result.success)
+        toast.error(result.error.message, { id: "end-run-failed" });
       if (result.success && !result.data.ended)
         throw new Error("END_NOT_CONFIRMED");
       if (result.success) session.endedStatus = input.status;
       return result;
-    } catch {
-      toast.error(i18n.t("run.endSaveFailed"));
-      return { success: false as const, error: { message: "SAVE_FAILED" } };
+    } catch (error) {
+      // One message, refreshed: automatic retries must not pile them up.
+      toast.error(i18n.t("run.endSaveFailed"), { id: "end-run-failed" });
+      return {
+        success: false as const,
+        error: {
+          message:
+            error instanceof SaveConflictError
+              ? "SAVE_CONFLICT"
+              : "SAVE_FAILED",
+        },
+      };
     }
   });
 }

@@ -1,11 +1,16 @@
 import {
   useEffect,
   useRef,
+  useState,
   type Dispatch,
   type MutableRefObject,
   type SetStateAction,
 } from "react";
-import { endRunAction } from "../_services/run-save-client";
+import {
+  canRetryEndRun,
+  END_RUN_RETRY_MS,
+  endRunAction,
+} from "../_services/run-save-client";
 import { useCombatFeedbackSettled } from "./use-combat-feedback-settled";
 import {
   generateCombatRewards,
@@ -83,6 +88,16 @@ export function useCombatOutcome({
   );
   // The page renders every second (run clock): the defeat sound plays once.
   const defeatSoundPlayedRef = useRef(false);
+  // Nothing renders any more once the run is over: a defeat the server did not
+  // confirm needs its own timer to be sent again.
+  const [defeatRetry, setDefeatRetry] = useState(0);
+  const retryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
+    },
+    []
+  );
   useEffect(() => {
     const combat = state.combat;
     if (combat?.phase !== "COMBAT_LOST") defeatSoundPlayedRef.current = false;
@@ -293,12 +308,19 @@ export function useCombatOutcome({
           status: "DEFEAT",
           ...buildEndRunPayload(),
         }).then((result) => {
-          if (!result.success) runEndedRef.current = false;
+          if (result.success) return;
+          runEndedRef.current = false;
+          if (canRetryEndRun(result))
+            retryTimerRef.current = setTimeout(
+              () => setDefeatRetry((count) => count + 1),
+              END_RUN_RETRY_MS
+            );
         });
       }
       setPhase("DEFEAT");
     }
   }, [
+    defeatRetry,
     feedbackSettled,
     state,
     dispatch,

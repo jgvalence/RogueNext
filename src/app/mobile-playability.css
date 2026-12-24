@@ -17,6 +17,12 @@
   .combat-view .first-combat-guide { position: relative; inset: auto; width: auto; max-height: 240px; flex-shrink: 0; margin: 6px; padding: 10px; gap: 6px; }
   .combat-view[data-tutorial-step] [data-battlefield] { min-height: 180px; flex-shrink: 0; }
   .combat-view[data-tutorial-step] [data-player-zone] { position: relative; }
+  /* Rewriting help: enemies keep their name and intent; the page scrolls instead. */
+  .combat-view:not([data-tutorial-step]):has(> .first-combat-guide) { overflow-y: auto; }
+  .combat-view:not([data-tutorial-step]):has(> .first-combat-guide) [data-battlefield] { min-height: 400px; flex-shrink: 0; }
+}
+@media (max-width: 1023px) and (orientation: landscape) {
+  .combat-view:not([data-tutorial-step]):has(> .first-combat-guide) [data-battlefield] { min-height: 160px; }
 }
 @media (max-width: 1023px) and (orientation: landscape) {
   .combat-view[data-tutorial-step] { display: grid; grid-template-columns: minmax(210px, 29%) minmax(0, 1fr); grid-template-rows: minmax(124px, 1fr) auto; align-content: start; }

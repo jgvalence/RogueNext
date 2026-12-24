@@ -174,7 +174,7 @@ export function CombatDesktopGrid({
                 canTarget ? () => onAllyClick(ally.instanceId) : undefined
               }
               className={cn(
-                "to-slate-950/92 relative h-72 min-w-0 max-w-[220px] flex-1 rounded-[2rem_2rem_1rem_1rem] border bg-gradient-to-b from-cyan-950/5 via-cyan-950/20 p-2 text-left shadow-[0_22px_45px_rgba(2,6,23,0.34)] transition-all before:pointer-events-none before:absolute before:-bottom-4 before:left-[8%] before:h-5 before:w-[84%] before:rounded-[50%] before:opacity-80 before:blur-md xl:h-80",
+                "relative h-72 min-w-0 max-w-[220px] flex-1 rounded-[2rem_2rem_1rem_1rem] border bg-gradient-to-b from-cyan-950/5 via-cyan-950/20 to-slate-950/92 p-2 text-left shadow-[0_22px_45px_rgba(2,6,23,0.34)] transition-all before:pointer-events-none before:absolute before:-bottom-4 before:left-[8%] before:h-5 before:w-[84%] before:rounded-[50%] before:opacity-80 before:blur-md xl:h-80",
                 contactShadowClass,
                 isDead
                   ? "border-slate-800 opacity-45 grayscale"
@@ -239,7 +239,8 @@ export function CombatDesktopGrid({
               {t("combat.block")} {combat.player.block}
             </p>
             <p>
-              Energy {combat.player.energyCurrent}/{combat.player.energyMax}
+              {t("combat.energy")} {combat.player.energyCurrent}/
+              {combat.player.energyMax}
             </p>
             <div className="space-y-1">
               <p className="font-semibold text-slate-100">
@@ -267,7 +268,7 @@ export function CombatDesktopGrid({
               }
             : {})}
           className={cn(
-            "to-slate-950/92 relative h-72 min-w-0 max-w-[230px] flex-1 rounded-[2rem_2rem_1rem_1rem] border bg-gradient-to-b from-indigo-950/5 via-indigo-950/20 p-2 shadow-[0_22px_48px_rgba(30,27,75,0.28)] before:pointer-events-none before:absolute before:-bottom-4 before:left-[8%] before:h-5 before:w-[84%] before:rounded-[50%] before:opacity-80 before:blur-md xl:h-80",
+            "relative h-72 min-w-0 max-w-[230px] flex-1 rounded-[2rem_2rem_1rem_1rem] border bg-gradient-to-b from-indigo-950/5 via-indigo-950/20 to-slate-950/92 p-2 shadow-[0_22px_48px_rgba(30,27,75,0.28)] before:pointer-events-none before:absolute before:-bottom-4 before:left-[8%] before:h-5 before:w-[84%] before:rounded-[50%] before:opacity-80 before:blur-md xl:h-80",
             contactShadowClass,
             isArmorTutorialStep &&
               "ring-2 ring-cyan-300/80 ring-offset-2 ring-offset-slate-950",
@@ -417,7 +418,7 @@ export function CombatDesktopGrid({
                 if (!isDead) onEnemyClick(enemy.instanceId);
               }}
               className={cn(
-                "via-rose-950/18 to-slate-950/94 relative h-72 min-w-0 max-w-[230px] flex-1 rounded-[2rem_2rem_1rem_1rem] border bg-gradient-to-b from-rose-950/5 p-2 text-left shadow-[0_22px_48px_rgba(76,5,25,0.25)] transition-all before:pointer-events-none before:absolute before:-bottom-4 before:left-[8%] before:h-5 before:w-[84%] before:rounded-[50%] before:opacity-80 before:blur-md xl:h-80",
+                "relative flex h-72 min-w-0 max-w-[230px] flex-1 flex-col items-stretch rounded-[2rem_2rem_1rem_1rem] border bg-gradient-to-b from-rose-950/5 via-rose-950/18 to-slate-950/94 p-2 text-left shadow-[0_22px_48px_rgba(76,5,25,0.25)] transition-all before:pointer-events-none before:absolute before:-bottom-4 before:left-[8%] before:h-5 before:w-[84%] before:rounded-[50%] before:opacity-80 before:blur-md xl:h-80",
                 contactShadowClass,
                 isIncomingDamageTutorialStep &&
                   "ring-2 ring-rose-300/80 ring-offset-2 ring-offset-slate-950",
@@ -441,14 +442,14 @@ export function CombatDesktopGrid({
               <div className="absolute -top-2 left-2 flex max-w-[90%] items-center gap-1 overflow-hidden">
                 {renderCompactEnemyStatusMarkers(enemyStatusMarkers)}
               </div>
-              <div className="relative mb-2 flex h-40 items-end justify-center overflow-hidden rounded-[1.75rem_1.75rem_0.65rem_0.65rem] border border-rose-700/20 bg-[radial-gradient(ellipse_at_bottom,rgba(190,24,93,0.25),transparent_70%)] xl:h-44">
+              <div className="relative mb-2 flex min-h-0 w-full flex-1 items-end justify-center overflow-hidden rounded-[1.75rem_1.75rem_0.65rem_0.65rem] border border-rose-700/20 bg-[radial-gradient(ellipse_at_bottom,rgba(190,24,93,0.25),transparent_70%)]">
                 {!enemyArtFailed ? (
                   <>
                     <EnemyArtwork
                       enemyId={enemy.definitionId}
                       src={enemyArtSrc}
                       alt={getEnemyDisplayName(enemy)}
-                      className="h-full w-full object-cover object-center"
+                      className="absolute inset-0 h-full w-full object-cover object-center"
                       onError={() => markEnemyArtFailure(enemy.definitionId)}
                     />
                     <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-900/15 to-transparent" />
@@ -466,6 +467,15 @@ export function CombatDesktopGrid({
                         )
                       : "-"}
                 </span>
+                {!isDead && incomingDamageByEnemyId.get(enemy.instanceId) ? (
+                  <span
+                    data-card-damage-preview
+                    className="absolute bottom-1 left-1 rounded bg-slate-950/90 px-1.5 py-0.5 text-[11px] font-semibold text-red-200"
+                  >
+                    {t("enemyCard.incoming")}{" "}
+                    {incomingDamageByEnemyId.get(enemy.instanceId)}
+                  </span>
+                ) : null}
               </div>
               <p className="truncate px-1 text-sm font-bold text-rose-100">
                 {getEnemyDisplayName(enemy)}
@@ -508,12 +518,6 @@ export function CombatDesktopGrid({
                   : ""}
               </p>
               <ArmorBadge block={enemy.block} highlight={isArmorTutorialStep} />
-              {!isDead && incomingDamageByEnemyId.get(enemy.instanceId) ? (
-                <p className="mt-1 text-[10px] font-semibold text-red-300">
-                  {t("enemyCard.incoming")}{" "}
-                  {incomingDamageByEnemyId.get(enemy.instanceId)}
-                </p>
-              ) : null}
               {aoeFlashMap.has(enemy.instanceId) && (
                 <div
                   aria-hidden="true"

@@ -595,7 +595,7 @@ export function GameCard({
             {upgraded && (
               <span
                 className={cn(
-                  "bg-amber-300/18 rounded-full border border-amber-200/60 px-1.5 py-0.5 font-black uppercase tracking-[0.18em] text-amber-50 shadow-[0_0_12px_rgba(245,158,11,0.18)]",
+                  "rounded-full border border-amber-200/60 bg-amber-300/18 px-1.5 py-0.5 font-black uppercase tracking-[0.18em] text-amber-50 shadow-[0_0_12px_rgba(245,158,11,0.18)]",
                   sizeStyle.badge
                 )}
               >
@@ -605,7 +605,7 @@ export function GameCard({
             {isFrozen && (
               <span
                 className={cn(
-                  "bg-cyan-400/14 rounded-full border border-cyan-300/45 px-1.5 py-0.5 font-black uppercase tracking-[0.16em] text-cyan-100",
+                  "rounded-full border border-cyan-300/45 bg-cyan-400/14 px-1.5 py-0.5 font-black uppercase tracking-[0.16em] text-cyan-100",
                   sizeStyle.badge
                 )}
               >
@@ -790,7 +790,7 @@ export function GameCard({
             >
               <div
                 className={cn(
-                  "card-rules border-white/8 relative rounded-[14px] border bg-black/20 px-2 py-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]",
+                  "card-rules relative rounded-[14px] border border-white/8 bg-black/20 px-2 py-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]",
                   isScrollablePreview
                     ? "flex-none overflow-visible"
                     : "min-h-0 flex-1 overflow-hidden",
@@ -848,7 +848,7 @@ export function GameCard({
                         isCondensed && "py-1",
                         isPendingInked && "ring-1 ring-cyan-200/55",
                         isPendingInked
-                          ? "bg-cyan-400/18 animate-pulse border-cyan-200/55 shadow-[0_0_18px_rgba(34,211,238,0.22)]"
+                          ? "animate-pulse border-cyan-200/55 bg-cyan-400/18 shadow-[0_0_18px_rgba(34,211,238,0.22)]"
                           : typeStyle.inkPanelActive
                       )}
                       onClick={(e) => {
@@ -900,7 +900,7 @@ export function GameCard({
                         <span className="font-black uppercase tracking-[0.18em] text-cyan-100/80">
                           + {t("gameCard.labels.ink")}
                         </span>
-                        <span className="bg-cyan-100/8 rounded-full border border-cyan-200/20 px-1.5 py-0.5 font-black text-cyan-50/80">
+                        <span className="rounded-full border border-cyan-200/20 bg-cyan-100/8 px-1.5 py-0.5 font-black text-cyan-50/80">
                           {displayDefinition.inkedVariant.inkMarkCost}
                         </span>
                       </div>
@@ -928,7 +928,7 @@ export function GameCard({
               ) : (
                 <div
                   className={cn(
-                    "border-white/6 mt-1.5 flex items-center justify-between gap-2 rounded-[14px] border bg-black/10 px-2 py-1.5 text-slate-300/70",
+                    "card-no-ink mt-1.5 flex items-center justify-between gap-2 rounded-[14px] border border-white/6 bg-black/10 px-2 py-1.5 text-slate-300/70",
                     sizeStyle.footer
                   )}
                 >

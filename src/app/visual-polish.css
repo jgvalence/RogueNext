@@ -262,6 +262,13 @@
   [data-player-zone] [data-game-card="md"] {
     height: 242px;
   }
+  /* Short screens: give up picture height, never the text of the card. */
+  [data-player-zone] [data-game-card="md"] .card-art-window {
+    height: 44px;
+  }
+  [data-player-zone] [data-game-card="md"] .card-no-ink {
+    display: none;
+  }
 }
 @media (min-width: 1024px) and (max-height: 650px) {
   .combat-view [data-battlefield] { padding: 8px 16px; }
@@ -275,8 +282,10 @@
   .combat-view .combat-desktop-grid > div > div { height: 180px; }
   .combat-view .combat-desktop-grid .mb-2 { height: 64px; margin-bottom: 4px; }
   .combat-view .combat-desktop-grid img { padding-top: 10px; }
+  .combat-view [data-card-damage-preview] { bottom: 0; padding: 0 4px; font-size: 9px; }
   .combat-view .combat-desktop-grid [class*="left-2"][class*="top-1"] { font-size: 8px; padding: 2px; }
   .combat-view [data-player-zone] [data-game-card="md"] { height: 226px; }
+  .combat-view [data-player-zone] [data-game-card="md"] .card-art-window { height: 40px; }
 }
 @media (max-width: 1023px) {
   .game-topbar button {

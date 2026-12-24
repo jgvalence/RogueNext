@@ -44,6 +44,62 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    id: "2026-12-24.2",
+    date: "2026-12-24",
+    title: {
+      fr: "Des combats plus lisibles",
+      en: "Clearer fights",
+    },
+    sections: [
+      {
+        kind: "interface",
+        items: [
+          {
+            fr: "Sur un écran d’ordinateur peu haut, le texte des cartes en main n’est plus coupé.",
+            en: "On a short computer screen, the text of the cards in hand is no longer cut off.",
+          },
+          {
+            fr: "Contre un boss, la barre « Objectif et progression » ne cache plus les ennemis.",
+            en: "Against a boss, the “Goal and progress” bar no longer hides the enemies.",
+          },
+          {
+            fr: "Les dégâts qu’une carte va infliger s’affichent sur l’image de l’ennemi.",
+            en: "The damage a card will deal appears on the enemy’s picture.",
+          },
+          {
+            fr: "Quand un bonus est déjà compté dans l’attaque annoncée d’un ennemi, il est écrit « dont +6 ».",
+            en: "When a bonus is already counted in an enemy’s announced attack, it reads “incl. +6”.",
+          },
+          {
+            fr: "Quand vous êtes Pétrifié, les cartes d’Armure affichent (0) : elles n’en donnent plus.",
+            en: "While you are Stonebound, Block cards show (0): they no longer give any.",
+          },
+          {
+            fr: "Sur téléphone, l’aide à la réécriture laisse voir le nom des ennemis.",
+            en: "On a phone, the rewriting help leaves enemy names visible.",
+          },
+          {
+            fr: "La page des règles explique l’Armure, le Saignement et les Épines.",
+            en: "The rules page explains Block, Bleed and Thorns.",
+          },
+        ],
+      },
+      {
+        kind: "fixes",
+        items: [
+          {
+            fr: "Une fin de partie sans réseau est renvoyée toute seule dès que la connexion revient.",
+            en: "If the network drops at the end of a run, the result is sent again once the connection is back.",
+          },
+          {
+            fr: "Des bordures et des fonds de couleur qui manquaient sont de retour, et des mots anglais ont été traduits.",
+            en: "Missing borders and background colors are back, and leftover English words in the French version are translated.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "2026-12-24.1",
     date: "2026-12-24",
     rulesVersion: "2026-12-24.1",

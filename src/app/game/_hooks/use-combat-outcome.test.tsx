@@ -315,6 +315,38 @@ describe("useCombatOutcome", () => {
     expect(playSoundMock).toHaveBeenCalledTimes(1);
   });
 
+  it("sends an unconfirmed defeat again by itself, then stops", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      endRunActionMock.mockRejectedValueOnce(new Error("offline"));
+      const params = makeParams({
+        state: {
+          ...makeTestRunState({ runId: "defeat-retry" }),
+          combat: makeTestCombat({ phase: "COMBAT_LOST" }),
+        },
+      });
+      endRunActionMock.mockResolvedValue({
+        success: true,
+        data: { ended: true },
+      });
+      params.buildEndRunPayload = () =>
+        ({ finalState: params.state }) as ReturnType<
+          typeof params.buildEndRunPayload
+        >;
+      renderHook(() => useCombatOutcome(params));
+      await waitFor(() => expect(params.runEndedRef.current).toBe(false));
+      expect(endRunActionMock).toHaveBeenCalledTimes(1);
+      await vi.advanceTimersByTimeAsync(5100);
+      await waitFor(() => expect(endRunActionMock).toHaveBeenCalledTimes(2));
+      await vi.advanceTimersByTimeAsync(20_000);
+      expect(endRunActionMock).toHaveBeenCalledTimes(2);
+      expect(params.runEndedRef.current).toBe(true);
+      expect(playSoundMock).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("routes scripted first-run defeat through the special completion path", async () => {
     vi.mocked(isFirstRunScriptedEliteRoom).mockReturnValue(true);
 

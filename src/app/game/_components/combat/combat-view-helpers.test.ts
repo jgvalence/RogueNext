@@ -367,7 +367,7 @@ describe("enemy intent previews", () => {
     ).toBe(29);
     expect(markers.map((marker) => marker.compactLabel)).toContain("Crown 2/3");
     expect(chips.some((chip) => chip.includes("+4/layer"))).toBe(true);
-    expect(chips.some((chip) => chip.includes("now +8"))).toBe(true);
+    expect(chips.some((chip) => chip.includes("incl. +8"))).toBe(true);
   });
 
   it("shows named hidden status injections in boss intent chips", async () => {
@@ -425,7 +425,7 @@ describe("enemy intent previews", () => {
     );
 
     expect(chips.some((chip) => chip.includes("+2/curse"))).toBe(true);
-    expect(chips.some((chip) => chip.includes("now +4"))).toBe(true);
+    expect(chips.some((chip) => chip.includes("incl. +4"))).toBe(true);
   });
 
   it("surfaces pending phase-two extras in boss intent chips", async () => {
@@ -478,7 +478,7 @@ describe("enemy intent previews", () => {
       markers.find((marker) => marker.detailLabel === "The Hunt")?.detailText
     ).toContain("+4 damage");
     expect(chips.some((chip) => chip.includes("+2/Hunt mark"))).toBe(true);
-    expect(chips.some((chip) => chip.includes("now +4"))).toBe(true);
+    expect(chips.some((chip) => chip.includes("incl. +4"))).toBe(true);
     expect(chips.some((chip) => chip.includes("Summon Draugr"))).toBe(true);
   });
 
