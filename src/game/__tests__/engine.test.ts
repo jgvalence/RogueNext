@@ -1,3 +1,4 @@
+import { RELIC_RARITY_ODDS, sampleRelicsByRarity } from "../engine/loot";
 import { describe, it, expect } from "vitest";
 import { createRNG } from "../engine/rng";
 import {
@@ -57,6 +58,7 @@ import {
   getShopRerollPrice,
 } from "../engine/merchant";
 import {
+  CARD_RARITY_ODDS,
   getCardOfferWeight,
   weightedSampleCardsForOffers,
 } from "../engine/card-offers";
@@ -90,7 +92,6 @@ import {
 import { characterDefinitions } from "../data/characters";
 import type { CardUnlockProgress } from "../engine/card-unlocks";
 import { getLoreEntryIndexForKillCount } from "../engine/bestiary";
-import { getLootRarityWeight } from "../engine/loot";
 import type { CombatState } from "../schemas/combat-state";
 import type { CardDefinition } from "../schemas/cards";
 import type { Effect } from "../schemas/effects";
@@ -905,8 +906,8 @@ describe("Card playing", () => {
     const result = playCard(state, "c1", "e1", true, cardDefs, rng);
 
     // Heavy Strike inked is 18; upgraded inked uses boosted effects => 27.
-    // The played card is itself an upgraded card in hand: its +6 joins the hit.
-    expect(result.enemies[0]?.currentHp).toBe(14 - 33);
+    // The played card does not count as the other upgraded card it asks for.
+    expect(result.enemies[0]?.currentHp).toBe(14 - 27);
   });
 
   it("book_of_the_dead spends ink for a zero-energy setup swing", () => {
@@ -1135,9 +1136,8 @@ describe("Card playing", () => {
     });
     const result = playCard(state, "c1", "e1", false, cardDefs, rng);
     expect(getBuffStacks(result.enemies[0]?.buffs ?? [], "POISON")).toBe(6);
-    expect(result.exhaustPile).toHaveLength(0);
-    expect(result.discardPile).toHaveLength(1);
-    expect(result.discardPile[0]?.definitionId).toBe("venom_echo");
+    expect(result.discardPile).toHaveLength(0);
+    expect(result.exhaustPile[0]?.definitionId).toBe("venom_echo");
   });
 
   it("venom_echo+ triples poison stacks on target", () => {
@@ -1153,9 +1153,8 @@ describe("Card playing", () => {
     });
     const result = playCard(state, "c1", "e1", false, cardDefs, rng);
     expect(getBuffStacks(result.enemies[0]?.buffs ?? [], "POISON")).toBe(9);
-    expect(result.exhaustPile).toHaveLength(0);
-    expect(result.discardPile).toHaveLength(1);
-    expect(result.discardPile[0]?.definitionId).toBe("venom_echo");
+    expect(result.discardPile).toHaveLength(0);
+    expect(result.exhaustPile[0]?.definitionId).toBe("venom_echo");
   });
 
   it("heros_challenge grants player block while targeting an enemy", () => {
@@ -1168,8 +1167,8 @@ describe("Card playing", () => {
 
     const result = playCard(state, "c1", "e1", false, cardDefs, rng);
 
-    expect(result.enemies[0]?.currentHp).toBe(8);
-    expect(result.player.block).toBe(4);
+    expect(result.enemies[0]?.currentHp).toBe(6);
+    expect(result.player.block).toBe(5);
   });
 
   it("titans_wrath cashes in existing vulnerable before applying more", () => {
@@ -2452,6 +2451,28 @@ describe("Card playing", () => {
     expect(getBuffStacks(result.enemies[0]?.buffs ?? [], "BLEED")).toBe(4);
   });
 
+  it.each([
+    ["without Bleed", [], 14],
+    ["with Bleed", [{ type: "BLEED" as const, stacks: 1, duration: 3 }], 8],
+  ])("obsidian_jab hits a target %s", (_label, buffs, hp) => {
+    const base = makeMinimalCombat();
+    const state = makeMinimalCombat({
+      hand: [
+        { instanceId: "c1", definitionId: "obsidian_jab", upgraded: false },
+      ],
+      enemies: [{ ...base.enemies[0]!, currentHp: 20, maxHp: 20, buffs }],
+    });
+    const result = playCard(
+      state,
+      "c1",
+      "e1",
+      false,
+      cardDefs,
+      createRNG("obsidian-jab")
+    );
+    expect(result.enemies[0]?.currentHp).toBe(hp);
+  });
+
   it("frost_nail cashes in existing weak on its target", () => {
     const rng = createRNG("frost-nail");
     const base = makeMinimalCombat();
@@ -2469,7 +2490,7 @@ describe("Card playing", () => {
 
     const result = playCard(state, "c1", "e1", false, cardDefs, rng);
 
-    expect(result.enemies[0]?.currentHp).toBe(10);
+    expect(result.enemies[0]?.currentHp).toBe(7);
   });
 
   it("iron_verse applies bleed first, then scales damage from total bleed", () => {
@@ -2976,7 +2997,8 @@ describe("Card playing", () => {
 
     const result = playCard(state, "c1", null, false, cardDefs, rng);
 
-    expect(result.player.block).toBe(8);
+    // 8, plus 1 per Poison just applied to the two enemies.
+    expect(result.player.block).toBe(14);
     expect(getBuffStacks(result.enemies[0]?.buffs ?? [], "POISON")).toBe(3);
     expect(getBuffStacks(result.enemies[1]?.buffs ?? [], "POISON")).toBe(3);
   });
@@ -6162,14 +6184,14 @@ describe("Rewards", () => {
     const alternative = rewards.cardChoices.find(
       (card) => card.id !== anchor.id
     )!;
-    const bestAvailableContrast = Math.max(
-      ...rewardPool
-        .filter((card) => card.biome !== "VIKING")
-        .map((card) => getCardOfferContrastScore(anchor, card))
-    );
-    expect(getCardOfferContrastScore(anchor, alternative)).toBe(
-      bestAvailableContrast
-    );
+    // The contrasting slot picks among the five best scores.
+    const fifthBestContrast = rewardPool
+      .filter((card) => card.biome !== "VIKING")
+      .map((card) => getCardOfferContrastScore(anchor, card))
+      .sort((a, b) => b - a)[4]!;
+    expect(
+      getCardOfferContrastScore(anchor, alternative)
+    ).toBeGreaterThanOrEqual(fifthBestContrast);
   });
 
   it("extra reward card choices still keep current-biome picks capped when off-biome options exist", () => {
@@ -6721,24 +6743,16 @@ describe("Merchant", () => {
     expect(controlRare).toBeDefined();
     if (!boostedRare || !controlRare) return;
 
-    const baseRareWeight = getLootRarityWeight("RARE", 0);
-
-    expect(
-      getCardOfferWeight(boostedRare, 0, "NORMAL_REWARD", "EGYPTIAN")
-    ).toBe(baseRareWeight * 3);
-    expect(getCardOfferWeight(boostedRare, 0, "NORMAL_REWARD", "GREEK")).toBe(
-      baseRareWeight
+    expect(getCardOfferWeight(boostedRare, "NORMAL_REWARD", "EGYPTIAN")).toBe(
+      3
     );
-    expect(getCardOfferWeight(boostedRare, 0, "ELITE_REWARD", "EGYPTIAN")).toBe(
-      baseRareWeight
+    expect(getCardOfferWeight(boostedRare, "NORMAL_REWARD", "GREEK")).toBe(1);
+    expect(getCardOfferWeight(boostedRare, "ELITE_REWARD", "EGYPTIAN")).toBe(1);
+    expect(getCardOfferWeight(boostedRare, "MERCHANT")).toBe(5);
+    expect(getCardOfferWeight(controlRare, "NORMAL_REWARD", "EGYPTIAN")).toBe(
+      1
     );
-    expect(getCardOfferWeight(boostedRare, 0, "MERCHANT")).toBe(
-      baseRareWeight * 5
-    );
-    expect(
-      getCardOfferWeight(controlRare, 0, "NORMAL_REWARD", "EGYPTIAN")
-    ).toBe(baseRareWeight);
-    expect(getCardOfferWeight(controlRare, 0, "MERCHANT")).toBe(baseRareWeight);
+    expect(getCardOfferWeight(controlRare, "MERCHANT")).toBe(1);
   });
 
   it("getCardOfferWeight gives only a modest boost to supported archetypes", () => {
@@ -6746,18 +6760,69 @@ describe("Merchant", () => {
     expect(blockCard).toBeDefined();
     if (!blockCard) return;
 
-    const baseWeight = getLootRarityWeight(blockCard.rarity, 0);
-
     expect(
-      getCardOfferWeight(blockCard, 0, "NORMAL_REWARD", undefined, {
+      getCardOfferWeight(blockCard, "NORMAL_REWARD", undefined, {
         archetypeCounts: { BLOCK: 2 },
       })
-    ).toBeCloseTo(baseWeight * 1.1);
+    ).toBeCloseTo(1.1);
     expect(
-      getCardOfferWeight(blockCard, 0, "NORMAL_REWARD", undefined, {
+      getCardOfferWeight(blockCard, "NORMAL_REWARD", undefined, {
         archetypeCounts: { BLOCK: 8 },
       })
-    ).toBeCloseTo(baseWeight * 1.25);
+    ).toBeCloseTo(1.25);
+  });
+
+  it.each(["NORMAL_REWARD", "ELITE_REWARD", "MERCHANT"] as const)(
+    "%s draws the rarity before the card, whatever the pool holds",
+    (source) => {
+      const pool = [...cardDefs.values()].filter(
+        (card) =>
+          !card.isStarterCard &&
+          card.isCollectible !== false &&
+          card.characterId === "fou"
+      );
+      const rng = createRNG(`rarity-${source}`);
+      const seen = { COMMON: 0, UNCOMMON: 0, RARE: 0 };
+      for (let i = 0; i < 6000; i += 1) {
+        const [card] = weightedSampleCardsForOffers(pool, 1, rng, 0, source);
+        seen[card!.rarity as keyof typeof seen] += 1;
+      }
+      for (const [rarity, odds] of Object.entries(CARD_RARITY_ODDS[source])) {
+        const percent = seen[rarity as keyof typeof seen] / 60;
+        expect(Math.abs(percent - odds), rarity).toBeLessThan(2.5);
+      }
+    }
+  );
+
+  it("draws relics by rarity too, and never a boss relic", () => {
+    const rng = createRNG("relic-rarity");
+    const seen: Record<string, number> = {};
+    for (let i = 0; i < 6000; i += 1) {
+      const [relic] = sampleRelicsByRarity(relicDefinitions, 1, rng, 0);
+      seen[relic!.rarity] = (seen[relic!.rarity] ?? 0) + 1;
+    }
+    expect(Object.keys(seen).sort()).toEqual(["COMMON", "RARE", "UNCOMMON"]);
+    for (const [rarity, odds] of Object.entries(RELIC_RARITY_ODDS)) {
+      expect(Math.abs(seen[rarity]! / 60 - odds), rarity).toBeLessThan(2.5);
+    }
+  });
+
+  it("falls back to a lower rarity rather than showing more rares", () => {
+    const uncommon = cardDefs.get("poison_quill")!;
+    const rare = cardDefs.get("mythic_blow")!;
+    const rng = createRNG("rarity-fallback");
+    let rares = 0;
+    for (let i = 0; i < 1000; i += 1) {
+      const [card] = weightedSampleCardsForOffers(
+        [uncommon, rare],
+        1,
+        rng,
+        0,
+        "NORMAL_REWARD"
+      );
+      if (card === rare) rares += 1;
+    }
+    expect(rares).toBeLessThan(60);
   });
 
   it("weighted normal rewards can bias toward a tuned home-biome signature", () => {

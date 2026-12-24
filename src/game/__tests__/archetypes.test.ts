@@ -117,7 +117,6 @@ describe("Card archetypes", () => {
 
     const lowHpHealingWeight = getCardOfferWeight(
       healingScript,
-      0,
       "NORMAL_REWARD",
       "LIBRARY",
       {
@@ -127,7 +126,6 @@ describe("Card archetypes", () => {
     );
     const lowHpInkWeight = getCardOfferWeight(
       inkSurge,
-      0,
       "NORMAL_REWARD",
       "LIBRARY",
       {
@@ -157,7 +155,6 @@ describe("Card archetypes", () => {
 
     const bleedWeight = getCardOfferWeight(
       finalChapter,
-      0,
       "NORMAL_REWARD",
       "LIBRARY",
       {
@@ -166,7 +163,6 @@ describe("Card archetypes", () => {
     );
     const controlWeight = getCardOfferWeight(
       mythicBlow,
-      0,
       "NORMAL_REWARD",
       "LIBRARY",
       {

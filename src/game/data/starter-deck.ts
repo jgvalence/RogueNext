@@ -260,7 +260,7 @@ export const starterCardDefinitions: CardDefinition[] = [
       effects: [
         { type: "DAMAGE", value: 5 },
         { type: "APPLY_DEBUFF", value: 4, buff: "BLEED", duration: 3 },
-      { type: "RHYTHM_REWARD", value: 1 },
+        { type: "RHYTHM_REWARD", value: 1 },
       ],
     },
     isStarterCard: true,

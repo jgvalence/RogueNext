@@ -1203,7 +1203,7 @@ export const fr = {
       damagePerDotStacks:
         "Inflige {{value}} dégâts par cumul de Poison et Saignement sur la cible",
       damageBonusIfUpgradedInHand:
-        "Si vous avez une carte améliorée en main : +{{value}} dégâts",
+        "Si vous avez une autre carte améliorée en main : +{{value}} dégâts",
       block: "Gagne {{value}} armure",
       blockAll: "Vous et vos alliés gagnez {{value}} armure",
       blockPerCurrentInk:
@@ -1414,7 +1414,7 @@ export const fr = {
       damagePerExhaustedCard: "dégâts {{value}} par carte épuisée",
       damagePerDrawnThisTurn: "dégâts {{value}} par carte piochée ce tour",
       damageBonusIfUpgradedInHand:
-        "si vous avez une carte améliorée en main : +{{value}} dégâts",
+        "si vous avez une autre carte améliorée en main : +{{value}} dégâts",
       heal: "soin {{value}}",
       block: "armure {{value}}",
       blockPerCurrentInk: "armure {{value}} par encre actuelle, retire tout",

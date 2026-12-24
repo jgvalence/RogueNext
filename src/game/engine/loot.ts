@@ -1,13 +1,21 @@
 import type { RNG } from "./rng";
 
-type LootRarity = "COMMON" | "UNCOMMON" | "RARE" | "BOSS" | "STARTER";
+const LOOT_RARITIES = ["COMMON", "UNCOMMON", "RARE"] as const;
+export type LootRarity = (typeof LOOT_RARITIES)[number];
+/** How often a source shows each rarity, in percent. */
+export type RarityOdds = Record<LootRarity, number>;
 
-const BASE_RARITY_WEIGHT: Record<LootRarity, number> = {
-  STARTER: 0,
-  COMMON: 60,
-  UNCOMMON: 37,
-  RARE: 3,
-  BOSS: 0,
+export const RELIC_RARITY_ODDS: RarityOdds = {
+  COMMON: 50,
+  UNCOMMON: 33,
+  RARE: 17,
+};
+
+/** Where to look when the pool holds nothing of the drawn rarity. */
+const RARITY_FALLBACK: Record<LootRarity, readonly LootRarity[]> = {
+  COMMON: ["UNCOMMON", "RARE"],
+  UNCOMMON: ["COMMON", "RARE"],
+  RARE: ["UNCOMMON", "COMMON"],
 };
 
 const RELIC_LOOT_LUCK_BONUS: Record<string, number> = {
@@ -20,11 +28,8 @@ function weightedPick<T>(
   rng: RNG
 ): T {
   const weights = items.map((item) => Math.max(0, getWeight(item)));
-  const total = weights.reduce((sum, w) => sum + w, 0);
-  if (total <= 0) return rng.pick(items);
-
-  let roll = rng.next() * total;
-  for (let i = 0; i < items.length; i++) {
+  let roll = rng.next() * weights.reduce((sum, weight) => sum + weight, 0);
+  for (let i = 0; i < items.length; i += 1) {
     roll -= weights[i]!;
     if (roll <= 0) return items[i]!;
   }
@@ -47,45 +52,59 @@ export function getTotalLootLuck(
   );
 }
 
-export function getLootRarityWeight(rarity: LootRarity, luck: number): number {
-  const base = BASE_RARITY_WEIGHT[rarity] ?? 1;
-  if (base <= 0) return 0;
-  if (luck <= 0) return base;
+const LUCK_EFFECT: RarityOdds = { COMMON: -0.1, UNCOMMON: 0.15, RARE: 0.3 };
 
-  if (rarity === "COMMON")
-    return Math.max(1, Math.round(base * (1 - 0.1 * luck)));
-  if (rarity === "UNCOMMON")
-    return Math.max(1, Math.round(base * (1 + 0.15 * luck)));
-  if (rarity === "RARE")
-    return Math.max(1, Math.round(base * (1 + 0.3 * luck)));
-  if (rarity === "BOSS")
-    return Math.max(1, Math.round(base * (1 + 0.1 * luck)));
-  return base;
+function withLuck(rarity: LootRarity, odds: number, luck: number): number {
+  if (luck <= 0) return odds;
+  return Math.max(1, Math.round(odds * (1 + LUCK_EFFECT[rarity] * luck)));
 }
 
-export function weightedSampleByRarity<T extends { rarity: LootRarity }>(
+/**
+ * Draws the rarity first, then an item of that rarity: weighing the items one
+ * by one would make the odds follow how many items of each rarity exist.
+ * Starter and boss items are never drawn here.
+ */
+export function sampleByRarityOdds<T extends { rarity: string }>(
   items: readonly T[],
   count: number,
   rng: RNG,
   luck: number,
-  synergyWeight?: (item: T) => number
+  odds: RarityOdds,
+  weightWithinRarity: (item: T) => number = () => 1
 ): T[] {
-  if (count <= 0 || items.length === 0) return [];
-  const pool = [...items].filter(
-    (item) => getLootRarityWeight(item.rarity, luck) > 0
+  const pool = items.filter((item) =>
+    (LOOT_RARITIES as readonly string[]).includes(item.rarity)
   );
-  if (pool.length === 0) return [];
   const picks: T[] = [];
   while (pool.length > 0 && picks.length < count) {
-    const picked = weightedPick(
-      pool,
-      (item) =>
-        getLootRarityWeight(item.rarity, luck) * (synergyWeight?.(item) ?? 1),
+    const drawn = weightedPick(
+      LOOT_RARITIES,
+      (rarity) => withLuck(rarity, odds[rarity], luck),
       rng
     );
+    const candidates = [drawn, ...RARITY_FALLBACK[drawn]]
+      .map((rarity) => pool.filter((item) => item.rarity === rarity))
+      .find((group) => group.length > 0)!;
+    const picked = weightedPick(candidates, weightWithinRarity, rng);
     picks.push(picked);
-    const idx = pool.indexOf(picked);
-    if (idx >= 0) pool.splice(idx, 1);
+    pool.splice(pool.indexOf(picked), 1);
   }
   return picks;
+}
+
+export function sampleRelicsByRarity<T extends { rarity: string }>(
+  relics: readonly T[],
+  count: number,
+  rng: RNG,
+  luck: number,
+  synergyWeight?: (relic: T) => number
+): T[] {
+  return sampleByRarityOdds(
+    relics,
+    count,
+    rng,
+    luck,
+    RELIC_RARITY_ODDS,
+    synergyWeight
+  );
 }

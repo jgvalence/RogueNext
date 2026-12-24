@@ -1,6 +1,6 @@
 import type { CardDefinition } from "../schemas/cards";
 import type { BiomeType, CardArchetypeTag } from "../schemas/enums";
-import { getLootRarityWeight } from "./loot";
+import { sampleByRarityOdds, type RarityOdds } from "./loot";
 import type { RNG } from "./rng";
 import { getCardArchetypeTags } from "./card-archetypes";
 
@@ -27,7 +27,8 @@ const MERCHANT_SIGNATURE_WEIGHT: Partial<Record<string, number>> = {
   fates_decree: 4,
 };
 
-function getCardOfferMultiplier(
+/** Weight of a card among the cards of the same rarity. */
+export function getCardOfferWeight(
   card: CardDefinition,
   source: CardOfferSource,
   currentBiome?: BiomeType,
@@ -72,45 +73,11 @@ function getCardOfferMultiplier(
   return multiplier;
 }
 
-export function getCardOfferWeight(
-  card: CardDefinition,
-  lootLuck: number,
-  source: CardOfferSource,
-  currentBiome?: BiomeType,
-  context?: CardOfferContext
-): number {
-  const baseWeight = getLootRarityWeight(card.rarity, lootLuck);
-  if (baseWeight <= 0) return 0;
-  return (
-    baseWeight * getCardOfferMultiplier(card, source, currentBiome, context)
-  );
-}
-
-function weightedPickByOfferWeight(
-  cards: readonly CardDefinition[],
-  lootLuck: number,
-  source: CardOfferSource,
-  rng: RNG,
-  currentBiome?: BiomeType,
-  context?: CardOfferContext
-): CardDefinition {
-  const weights = cards.map((card) =>
-    Math.max(
-      0,
-      getCardOfferWeight(card, lootLuck, source, currentBiome, context)
-    )
-  );
-  const total = weights.reduce((sum, weight) => sum + weight, 0);
-  if (total <= 0) return rng.pick(cards);
-
-  let roll = rng.next() * total;
-  for (let i = 0; i < cards.length; i += 1) {
-    roll -= weights[i]!;
-    if (roll <= 0) return cards[i]!;
-  }
-
-  return cards[cards.length - 1]!;
-}
+export const CARD_RARITY_ODDS: Record<CardOfferSource, RarityOdds> = {
+  NORMAL_REWARD: { COMMON: 60, UNCOMMON: 37, RARE: 3 },
+  ELITE_REWARD: { COMMON: 50, UNCOMMON: 40, RARE: 10 },
+  MERCHANT: { COMMON: 54, UNCOMMON: 37, RARE: 9 },
+};
 
 export function weightedSampleCardsForOffers(
   cards: readonly CardDefinition[],
@@ -121,28 +88,12 @@ export function weightedSampleCardsForOffers(
   currentBiome?: BiomeType,
   context?: CardOfferContext
 ): CardDefinition[] {
-  if (count <= 0 || cards.length === 0) return [];
-
-  const pool = [...cards].filter(
-    (card) =>
-      getCardOfferWeight(card, lootLuck, source, currentBiome, context) > 0
+  return sampleByRarityOdds(
+    cards,
+    count,
+    rng,
+    lootLuck,
+    CARD_RARITY_ODDS[source],
+    (card) => getCardOfferWeight(card, source, currentBiome, context)
   );
-  if (pool.length === 0) return [];
-
-  const picks: CardDefinition[] = [];
-  while (pool.length > 0 && picks.length < count) {
-    const picked = weightedPickByOfferWeight(
-      pool,
-      lootLuck,
-      source,
-      rng,
-      currentBiome,
-      context
-    );
-    picks.push(picked);
-    const index = pool.indexOf(picked);
-    if (index >= 0) pool.splice(index, 1);
-  }
-
-  return picks;
 }

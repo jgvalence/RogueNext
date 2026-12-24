@@ -129,6 +129,6 @@ export function parseRunAnalyticsLenient(value: unknown): LenientRunAnalytics {
 }
 
 export const DEFAULT_RUN_ANALYTICS: RunAnalytics = RunAnalyticsSchema.parse({
-  rulesVersion: "2026-12-24.1",
+  rulesVersion: "2026-12-24.2",
   damageMetric: "NET_HP_LOSS",
 });

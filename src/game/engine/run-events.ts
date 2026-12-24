@@ -4,7 +4,7 @@ import { GAME_CONSTANTS } from "../constants";
 import { relicDefinitions } from "../data/relics";
 import { createRNG, type RNG } from "./rng";
 import { nanoid } from "nanoid";
-import { getTotalLootLuck, weightedSampleByRarity } from "./loot";
+import { getTotalLootLuck, sampleRelicsByRarity } from "./loot";
 import { addRelicToRunState } from "./relics";
 import { markCardAcquiredForRunConditionUnlock } from "./rewards";
 import {
@@ -124,7 +124,7 @@ export function pickGuaranteedEventRelicId(state: RunState): string | null {
     state.relicIds,
     state.metaBonuses?.lootLuck ?? 0
   );
-  return weightedSampleByRarity(eligible, 1, rng, lootLuck)[0]?.id ?? null;
+  return sampleRelicsByRarity(eligible, 1, rng, lootLuck)[0]?.id ?? null;
 }
 
 export function createGuaranteedRelicEvent(): GameEvent {

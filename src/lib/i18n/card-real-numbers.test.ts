@@ -77,6 +77,15 @@ describe("a bonus for holding an upgraded card", () => {
     ).toBe(28);
   });
 
+  it("needs another card: an upgraded card does not count for itself", () => {
+    const alone = hold("trace_tranchant");
+    alone.hand = [{ ...alone.hand[0]!, upgraded: true }];
+    const both = hold("trace_tranchant", {}, {}, true);
+    both.hand = [{ ...both.hand[0]!, upgraded: true }, both.hand[1]!];
+    expect(hpLost(alone)).toBe(10);
+    expect(hpLost(both)).toBe(16);
+  });
+
   it("is written right after the hit on every card that has one", () => {
     const cards = allCardDefinitions.filter((card) =>
       card.effects.some((e) => e.type === "DAMAGE_BONUS_IF_UPGRADED_IN_HAND")
@@ -98,7 +107,9 @@ describe("the real number in parentheses", () => {
     );
     expect(
       text("trace_tranchant", hold("trace_tranchant", { strength: 4 }), 1)
-    ).toContain("Inflige 9 (13) dégâts. Si vous avez une carte améliorée");
+    ).toContain(
+      "Inflige 9 (13) dégâts. Si vous avez une autre carte améliorée"
+    );
     expect(text("defend", hold("defend", { focus: 1 }))).toContain("(");
   });
 

@@ -27,7 +27,7 @@ import {
 } from "@/game/engine/event-choice-preview";
 import { buildArchetypeEventCardChoices } from "@/game/engine/archetype-offers";
 import { relicDefinitions, type RelicDefinitionData } from "@/game/data/relics";
-import { weightedSampleByRarity } from "@/game/engine/loot";
+import { sampleRelicsByRarity } from "@/game/engine/loot";
 import { cn } from "@/lib/utils/cn";
 import { UpgradePicker } from "../shared/UpgradePicker";
 import { CardPickerModal } from "../shared/CardPickerModal";
@@ -499,7 +499,7 @@ function generateBazaarOffers(
       r.rarity !== "BOSS" &&
       (!runState?.unlockedRelicIds || runState.unlockedRelicIds.includes(r.id))
   );
-  return weightedSampleByRarity(pool, BAZAAR_OFFER_COUNT, rng, 0);
+  return sampleRelicsByRarity(pool, BAZAAR_OFFER_COUNT, rng, 0);
 }
 
 function RelicBazaarRoom({

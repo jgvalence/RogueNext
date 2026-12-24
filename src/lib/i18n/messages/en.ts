@@ -1369,7 +1369,7 @@ export const en = {
       damagePerDotStacks:
         "Deal {{value}} damage per Poison and Bleed stack on the target",
       damageBonusIfUpgradedInHand:
-        "If you hold an upgraded card: +{{value}} damage",
+        "If you hold another upgraded card: +{{value}} damage",
       block: "Gain {{value}} block",
       blockAll: "You and your allies gain {{value}} block",
       blockPerCurrentInk:
@@ -1574,7 +1574,7 @@ export const en = {
       damagePerExhaustedCard: "damage {{value}} per exhausted card",
       damagePerDrawnThisTurn: "damage {{value}} per card drawn this turn",
       damageBonusIfUpgradedInHand:
-        "if you hold an upgraded card: +{{value}} damage",
+        "if you hold another upgraded card: +{{value}} damage",
       heal: "heal {{value}}",
       block: "block {{value}}",
       blockPerCurrentInk: "block {{value}} per current ink, drain all",

@@ -16,7 +16,7 @@ import {
   type CardOfferContext,
 } from "./card-offers";
 import { pickRandomUsableItemDefinitionId } from "./items";
-import { getTotalLootLuck, weightedSampleByRarity } from "./loot";
+import { getTotalLootLuck, sampleRelicsByRarity } from "./loot";
 import { getRunConditionCardLootUnlockResourceKey } from "./run-conditions";
 import {
   getCardArchetypeTags,
@@ -473,7 +473,7 @@ export function generateCombatRewards(
     const pool = nonBossRelics.filter(
       (r) => r.rarity === "UNCOMMON" || r.rarity === "RARE"
     );
-    const nonBossChoices = weightedSampleByRarity(
+    const nonBossChoices = sampleRelicsByRarity(
       pool.length >= 3 ? pool : nonBossRelics,
       3,
       rng,
@@ -513,7 +513,7 @@ export function generateCombatRewards(
   } else if (isElite) {
     if (eliteCanDropRelic(selectedDifficultyLevel, rng.next())) {
       const pool = availableRelics.filter((r) => r.rarity !== "BOSS");
-      relicChoices = weightedSampleByRarity(
+      relicChoices = sampleRelicsByRarity(
         pool.length > 0 ? pool : availableRelics,
         1,
         rng,

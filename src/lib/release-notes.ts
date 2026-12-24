@@ -44,6 +44,59 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    id: "2026-12-24.3",
+    date: "2026-12-24",
+    rulesVersion: "2026-12-24.2",
+    title: {
+      fr: "Poison, Saignement et cartes revues",
+      en: "Poison, Bleed and reworked cards",
+    },
+    summary: {
+      fr: "Les cartes changent dès les prochains combats, même dans une expédition en cours.",
+      en: "Cards change from your next fights on, even in an expedition already under way.",
+    },
+    sections: [
+      {
+        kind: "gameplay",
+        items: [
+          {
+            fr: "« Écho venimeux » revient pour tous les héros. Elle double le Poison de la cible, puis s’épuise.",
+            en: "“Venom Echo” is back for every hero. It doubles the target’s Poison, then exhausts.",
+          },
+          {
+            fr: "« Samovar de fer » donne en plus 1 Armure par Poison sur les ennemis.",
+            en: "“Iron Samovar” also gives 1 Block per Poison on enemies.",
+          },
+          {
+            fr: "« Estoc d’obsidienne » inflige 6 dégâts, et 6 de plus si la cible a déjà du Saignement.",
+            en: "“Obsidian Jab” deals 6 damage, and 6 more if the target already has Bleed.",
+          },
+        ],
+      },
+      {
+        kind: "balance",
+        items: [
+          {
+            fr: "Les élites et la boutique proposent plus souvent des cartes rares : environ 1 carte sur 10. Les combats normaux donnent davantage de communes.",
+            en: "Elites and shops offer rare cards more often: about 1 card in 10. Normal fights give more commons.",
+          },
+          {
+            fr: "Les reliques rares sortent plus souvent : environ 1 relique sur 6.",
+            en: "Rare relics show up more often: about 1 relic in 6.",
+          },
+          {
+            fr: "Quatre cartes sont renforcées : Protection canopique, Tambour ancestral, Défi du héros et Griffe de givre.",
+            en: "Four cards are stronger: Canopic Ward, Ancestral Drum, Hero’s Challenge and Frost Nail.",
+          },
+          {
+            fr: "Un bonus « si vous avez une autre carte améliorée en main » demande bien une autre carte : la carte jouée ne compte plus pour elle-même.",
+            en: "A bonus “if you hold another upgraded card” now needs another card: the card you play no longer counts for itself.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "2026-12-24.2",
     date: "2026-12-24",
     title: {

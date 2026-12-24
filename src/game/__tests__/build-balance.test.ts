@@ -48,12 +48,12 @@ describe("build balance contracts", () => {
     const state = handCard("rythme_mortel");
     state.lastPlayedCardType = "ATTACK";
     state.rhythmStreak = 2;
-    const result = playCard(state,"card",null,false,defs,rng());
+    const result = playCard(state, "card", null, false, defs, rng());
     expect(result.rhythmStreak).toBe(3);
     expect(result.player.energyCurrent).toBe(state.player.energyCurrent);
     expect(result.hand.length).toBe(state.hand.length);
     state.lastPlayedCardType = "SKILL";
-    const broken = playCard(state,"card",null,false,defs,rng());
+    const broken = playCard(state, "card", null, false, defs, rng());
     expect(broken.rhythmStreak).toBe(0);
     expect(broken.player.energyCurrent).toBe(state.player.energyCurrent - 1);
   });
@@ -145,7 +145,7 @@ describe("build balance contracts", () => {
           (card) => !card.characterId || card.characterId === character
         ),
         character
-      ).toHaveLength(90);
+      ).toHaveLength(91);
     }
   });
   it("retains another playable card for one turn without freezing it", () => {

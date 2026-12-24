@@ -2477,8 +2477,7 @@ function resolveEffectInternal(
         : state;
 
     case "DAMAGE_BONUS_IF_UPGRADED_IN_HAND": {
-      const hasUpgraded = state.hand.some((c) => c.upgraded);
-      if (!hasUpgraded) return state;
+      if (!holdsAnotherUpgradedCard(state, ctx)) return state;
       return applyDamageToTarget(state, ctx.target, effect.value, ctx.source);
     }
 
@@ -2537,6 +2536,16 @@ function applyThornsRetaliationToPlayer(
   }));
 }
 
+/** The card being played is still in the hand, but does not count for itself. */
+function holdsAnotherUpgradedCard(
+  state: CombatState,
+  ctx: EffectContext
+): boolean {
+  return state.hand.some(
+    (card) => card.upgraded && card.instanceId !== ctx.sourceCardInstanceId
+  );
+}
+
 export function resolveEffects(
   state: CombatState,
   effects: Effect[],
@@ -2581,7 +2590,7 @@ export function resolveEffects(
   for (const listedEffect of effectsToResolve) {
     let effect = listedEffect;
     if (bonusForNextHit && effect.type === "DAMAGE") {
-      if (current.hand.some((card) => card.upgraded))
+      if (holdsAnotherUpgradedCard(current, ctx))
         effect = { ...effect, value: effect.value + bonusForNextHit.value };
       bonusForNextHit = undefined;
     }

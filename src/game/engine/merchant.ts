@@ -14,7 +14,7 @@ import { usableItemDefinitions, createUsableItemInstance } from "./items";
 import { GAME_CONSTANTS } from "../constants";
 import { matchesCardCharacter } from "./card-filters";
 import { weightedSampleCardsForOffers } from "./card-offers";
-import { getTotalLootLuck, weightedSampleByRarity } from "./loot";
+import { getTotalLootLuck, sampleRelicsByRarity } from "./loot";
 import { addRelicToRunState } from "./relics";
 import { markCardAcquiredForRunConditionUnlock } from "./rewards";
 
@@ -359,7 +359,7 @@ export function generateShopInventory(
       (!unlockedRelicIds || unlockedRelicIds.includes(r.id))
   );
   if (availableRelics.length > 0) {
-    const relicChoices = weightedSampleByRarity(
+    const relicChoices = sampleRelicsByRarity(
       availableRelics.map((relic) => ({
         ...relic,
         rarity: getShopRelicRarity(relic.id),
@@ -1010,7 +1010,7 @@ export function generateStartMerchantOffers(
   );
   const activeCharacterId = characterId ?? runState.characterId ?? "scribe";
 
-  const cardPool = weightedSampleByRarity(
+  const cardPool = weightedSampleCardsForOffers(
     allCards.filter(
       (card) =>
         !card.isStarterCard &&
@@ -1020,7 +1020,8 @@ export function generateStartMerchantOffers(
     ),
     8,
     rng,
-    lootLuck
+    lootLuck,
+    "MERCHANT"
   );
   for (let i = 0; i < 2 && i < cardPool.length; i++) {
     const cost = buildStartMerchantCostForProfile(
@@ -1047,7 +1048,7 @@ export function generateStartMerchantOffers(
         runState.unlockedRelicIds.includes(r.id))
   );
   if (relicPool.length > 0) {
-    const relic = weightedSampleByRarity(
+    const relic = sampleRelicsByRarity(
       relicPool.map((relic) => ({
         ...relic,
         rarity: getShopRelicRarity(relic.id),
