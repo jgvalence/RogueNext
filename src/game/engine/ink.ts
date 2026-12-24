@@ -3,6 +3,7 @@ import type { CombatState } from "../schemas/combat-state";
 import type { InkPowerType } from "../schemas/enums";
 import type { CardDefinition } from "../schemas/cards";
 import { GAME_CONSTANTS } from "../constants";
+import { addEnergyDebt } from "./opening-traits";
 import { advanceRefrain, REFRAIN_LENGTH } from "./rhythm";
 import {
   drawCards,
@@ -523,9 +524,8 @@ function applyInkPowerInternal(
     // Fou
     case "DOUBLE_MISE": {
       return synchronizeBossStates({
-        ...markedWithRussianState,
+        ...addEnergyDebt(markedWithRussianState, 1),
         nextCardDoubleDamage: true as const,
-        pendingEnergyDebt: (markedWithRussianState.pendingEnergyDebt ?? 0) + 1,
       });
     }
 

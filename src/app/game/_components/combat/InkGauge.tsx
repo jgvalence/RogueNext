@@ -4,14 +4,20 @@ import { cn } from "@/lib/utils/cn";
 import type { PlayerState } from "@/game/schemas/entities";
 import type { InkPowerType } from "@/game/schemas/enums";
 import { canUseInkPower } from "@/game/engine/ink";
-import { canPlayCardInked } from "@/game/engine/cards";
+import {
+  canPlayCard,
+  canPlayCardInked,
+  getCardPlayDetails,
+} from "@/game/engine/cards";
 import { canUseMarginTabs, MARGIN_TABS_MIN_BLOCK } from "@/game/engine/relics";
 import {
+  getArchiveOpeningBlock,
   getScribeOpeningBlock,
   MAX_POISON_REDUCTION,
   MAX_REFRAIN_REDUCTION,
 } from "@/game/engine/opening-traits";
 import type { CardDefinition } from "@/game/schemas/cards";
+import type { Effect } from "@/game/schemas/effects";
 import { nextRhythmCardType, REFRAIN_LENGTH } from "@/game/engine/rhythm";
 import type { CombatState } from "@/game/schemas/combat-state";
 import { GAME_CONSTANTS } from "@/game/constants";
@@ -154,6 +160,65 @@ export function ScribeOpeningStatus({
     <p role="status" className="mb-1 text-center text-xs text-cyan-200">
       {t("inkGauge.firstInkedCard")}
       {block > 0 && <strong> {t("inkGauge.groupBlock", { block })}</strong>}
+    </p>
+  );
+}
+
+/** Whether a card in hand can trigger the given effect right now. */
+function canPlayEffect(
+  combat: CombatState,
+  cardDefs: Map<string, CardDefinition>,
+  type: Effect["type"]
+): boolean {
+  return combat.hand.some((card) => {
+    const definition = cardDefs.get(card.definitionId);
+    if (!definition || !canPlayCard(combat, card.instanceId, cardDefs)) {
+      return false;
+    }
+    const triggers = (inked: boolean) =>
+      getCardPlayDetails(
+        combat,
+        definition,
+        card.upgraded,
+        inked,
+        0,
+        card.upgradeBranch ?? "A"
+      ).effects.some((effect) => effect.type === type);
+    return (
+      triggers(false) ||
+      (canPlayCardInked(combat, card.instanceId, cardDefs) && triggers(true))
+    );
+  });
+}
+
+/** Announces the Librarian's or the Fool's passive when it can trigger. */
+export function PassiveReadyStatus({
+  combat,
+  cardDefs,
+  unlockedPowers,
+}: {
+  combat: CombatState;
+  cardDefs: Map<string, CardDefinition>;
+  unlockedPowers?: InkPowerType[];
+}) {
+  const { t } = useTranslation();
+  if (combat.phase !== "PLAYER_TURN") return null;
+  const archiveBlock = getArchiveOpeningBlock(combat);
+  const archives =
+    archiveBlock > 0 && canPlayEffect(combat, cardDefs, "ARCHIVE_AND_DRAW");
+  const borrows =
+    combat.openingTrait === "FOU_DEBT" &&
+    ((unlockedPowers?.includes("DOUBLE_MISE") &&
+      canUseInkPower(combat, "DOUBLE_MISE")) ||
+      canPlayEffect(combat, cardDefs, "TAKE_ENERGY_DEBT"));
+  if (!archives && !borrows) return null;
+
+  return (
+    <p role="status" className="mb-1 text-center text-xs text-cyan-200">
+      {t(archives ? "inkGauge.firstArchive" : "inkGauge.firstDebt")}
+      {archives && (
+        <strong> {t("inkGauge.groupBlock", { block: archiveBlock })}</strong>
+      )}
     </p>
   );
 }

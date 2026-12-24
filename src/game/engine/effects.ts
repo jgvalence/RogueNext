@@ -4,7 +4,11 @@ import type { CardDefinition } from "../schemas/cards";
 import type { Effect } from "../schemas/effects";
 import { GAME_CONSTANTS } from "../constants";
 import { advanceRefrain, nextRhythmCardType, REFRAIN_LENGTH } from "./rhythm";
-import { getEnemyHitModifier } from "./opening-traits";
+import {
+  addEnergyDebt,
+  getArchiveOpeningBlock,
+  getEnemyHitModifier,
+} from "./opening-traits";
 import type {
   PlayerState,
   EnemyState,
@@ -2322,10 +2326,7 @@ function resolveEffectInternal(
 
     case "TAKE_ENERGY_DEBT":
       return {
-        ...state,
-        pendingEnergyDebt:
-          (state.pendingEnergyDebt ?? 0) +
-          Math.max(0, Math.floor(effect.value)),
+        ...addEnergyDebt(state, Math.max(0, Math.floor(effect.value))),
         player: {
           ...state.player,
           energyCurrent: state.player.energyCurrent + Math.max(0, effect.value),
@@ -2373,8 +2374,18 @@ function resolveEffectInternal(
         upgraded: true,
         upgradeBranch: picked.upgradeBranch ?? ("A" as const),
       };
-      const withoutCard = {
-        ...state,
+      // The Librarian's first archive of the fight also grants flat Block.
+      const openingBlock = getArchiveOpeningBlock(state);
+      const protectedState =
+        openingBlock > 0
+          ? applyBlockToTarget(state, "player", openingBlock, 0, ctx.source)
+          : state;
+      const withoutCard: CombatState = {
+        ...protectedState,
+        openingTrait:
+          state.openingTrait === "BIBLIOTHECAIRE_ARCHIVE"
+            ? undefined
+            : state.openingTrait,
         hand: state.hand.filter(
           (card) => card.instanceId !== picked.instanceId
         ),

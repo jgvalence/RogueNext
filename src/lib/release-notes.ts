@@ -44,6 +44,47 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    id: "2026-12-24.4",
+    date: "2026-12-24",
+    rulesVersion: "2026-12-24.3",
+    title: {
+      fr: "Un pouvoir passif pour chaque héros",
+      en: "A passive power for every hero",
+    },
+    summary: {
+      fr: "La Bibliothécaire et le Fou rejoignent le Scribe et le Griot. Ces pouvoirs s’activent dès votre prochain combat.",
+      en: "The Librarian and the Fool join the Scribe and the Griot. These powers start with your next fight.",
+    },
+    sections: [
+      {
+        kind: "gameplay",
+        items: [
+          {
+            fr: "Bibliothécaire, « Dépôt légal » : une fois par combat, la première carte que vous archivez vous donne 6 Armure.",
+            en: "Librarian, “Legal Deposit”: once per fight, the first card you archive grants you 6 Block.",
+          },
+          {
+            fr: "Fou, « Ardoise effacée » : une fois par combat, votre première dette d’Énergie est effacée. Double Mise compte aussi.",
+            en: "Fool, “Clean Slate”: once per fight, your first Energy debt is erased. Double Down counts too.",
+          },
+          {
+            fr: "« Marque-Page », carte de départ de la Bibliothécaire, archive maintenant une carte en plus d’en piocher une.",
+            en: "“Page Marker”, a starting card of the Librarian, now also archives a card besides drawing one.",
+          },
+        ],
+      },
+      {
+        kind: "interface",
+        items: [
+          {
+            fr: "Leur icône apparaît près des reliques, et une ligne vous prévient quand le pouvoir peut servir.",
+            en: "Their icon appears next to the relics, and a line tells you when the power can be used.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "2026-12-24.3",
     date: "2026-12-24",
     rulesVersion: "2026-12-24.2",

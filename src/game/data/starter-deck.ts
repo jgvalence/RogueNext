@@ -194,17 +194,19 @@ export const starterCardDefinitions: CardDefinition[] = [
     inkCost: 0,
     targeting: "SELF",
     rarity: "STARTER",
-    description: "Exhaust. Piochez 1 carte.",
+    description:
+      "Exhaust. Archivez une carte aléatoire de votre main ; elle revient améliorée au prochain tour. Piochez 1 carte.",
     effects: [
       { type: "EXHAUST", value: 0 },
-      { type: "DRAW_CARDS", value: 1 },
+      { type: "ARCHIVE_AND_DRAW", value: 1 },
     ],
     inkedVariant: null,
     upgrade: {
-      description: "Exhaust. Piochez 2 cartes.",
+      description:
+        "Exhaust. Archivez une carte aléatoire de votre main ; elle revient améliorée au prochain tour. Piochez 2 cartes.",
       effects: [
         { type: "EXHAUST", value: 0 },
-        { type: "DRAW_CARDS", value: 2 },
+        { type: "ARCHIVE_AND_DRAW", value: 2 },
       ],
     },
     isStarterCard: true,

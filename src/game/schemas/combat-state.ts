@@ -66,7 +66,13 @@ export const CombatStateSchema = z.object({
   floor: z.number().int().default(1),
   difficultyLevel: z.number().int().min(0).optional(),
   openingTrait: z
-    .enum(["SCRIBE_INK", "GRIOT_REFRAIN", "GRIOT_REFRAIN_ACTIVE"])
+    .enum([
+      "SCRIBE_INK",
+      "BIBLIOTHECAIRE_ARCHIVE",
+      "GRIOT_REFRAIN",
+      "GRIOT_REFRAIN_ACTIVE",
+      "FOU_DEBT",
+    ])
     .optional(),
   finalBossChallenge: z
     .object({

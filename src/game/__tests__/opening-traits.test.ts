@@ -138,9 +138,10 @@ describe("character openings", () => {
   });
 
   it.each(["bibliothecaire", "fou"])(
-    "keeps %s unchanged even with shared cards",
+    "keeps the power of %s ready through unrelated cards",
     (id) => {
       const state = fight(id);
+      const trait = state.openingTrait;
       state.hand = [card("parchemin_de_soin")];
       const next = playCard(
         state,
@@ -150,10 +151,106 @@ describe("character openings", () => {
         cards,
         rng()
       );
-      expect(next.openingTrait).toBeUndefined();
+      expect(trait).toBe(id === "fou" ? "FOU_DEBT" : "BIBLIOTHECAIRE_ARCHIVE");
+      expect(next.openingTrait).toBe(trait);
       expect(next.enemies).toEqual(state.enemies);
     }
   );
+
+  describe("the Librarian's first archive", () => {
+    const archiveFight = () => {
+      const state = fight("bibliothecaire");
+      state.player.energyCurrent = 9;
+      state.player.focus = 4;
+      state.hand = [
+        card("temple_archive", "a"),
+        card("temple_archive", "b"),
+        card("strike", "c"),
+        card("strike", "d"),
+      ];
+      return state;
+    };
+    // The card has Block of its own: compare with the same play, power spent.
+    const gain = (state: CombatState, id: string) => {
+      const target = state.enemies[0]!.instanceId;
+      const played = playCard(state, id, target, false, cards, rng());
+      const control = playCard(
+        { ...state, openingTrait: undefined },
+        id,
+        target,
+        false,
+        cards,
+        rng()
+      );
+      return {
+        played,
+        block: played.player.block - control.player.block,
+      };
+    };
+
+    it("grants 6 flat Block once per fight, even after a reload", () => {
+      const first = gain(archiveFight(), "a");
+      expect(first.played.archivedCards).toHaveLength(1);
+      expect(first.block).toBe(6);
+      expect(first.played.openingTrait).toBeUndefined();
+      const next = reload(first.played);
+      next.hand = [card("temple_archive", "b"), card("strike", "c")];
+      const second = gain(next, "b");
+      expect(second.played.archivedCards).toHaveLength(2);
+      expect(second.block).toBe(0);
+      const turn = startPlayerTurn(endPlayerTurn(second.played), rng());
+      expect(turn.openingTrait).toBeUndefined();
+    });
+
+    it("stays ready when there is nothing to archive", () => {
+      const state = archiveFight();
+      state.hand = [card("temple_archive", "a")];
+      state.drawPile = [];
+      const { played, block } = gain(state, "a");
+      expect(played.archivedCards).toHaveLength(0);
+      expect(block).toBe(0);
+      expect(played.openingTrait).toBe("BIBLIOTHECAIRE_ARCHIVE");
+    });
+
+    it("respects Stonebound", () => {
+      const state = archiveFight();
+      state.player.buffs = [{ type: "STONEBOUND", stacks: 1 }];
+      const { played, block } = gain(state, "a");
+      expect(played.archivedCards).toHaveLength(1);
+      expect(block).toBe(0);
+    });
+  });
+
+  it("erases the Fool's first debt only, from a power or from a card", () => {
+    const state = fight("fou");
+    state.player.energyCurrent = 3;
+    state.hand = [
+      card("frisson_du_risque", "a"),
+      card("frisson_du_risque", "b"),
+    ];
+    const doubled = applyInkPower(state, "DOUBLE_MISE", null, cards, rng());
+    expect(doubled.nextCardDoubleDamage).toBe(true);
+    expect(doubled.pendingEnergyDebt).toBe(0);
+    expect(doubled.openingTrait).toBeUndefined();
+
+    const target = state.enemies[0]!.instanceId;
+    const control = playCard(
+      { ...state, openingTrait: undefined },
+      "a",
+      target,
+      false,
+      cards,
+      rng()
+    );
+    const first = playCard(state, "a", target, false, cards, rng());
+    expect(control.pendingEnergyDebt).toBe(2);
+    expect(first.pendingEnergyDebt).toBe(0);
+    expect(first.player.energyCurrent).toBe(control.player.energyCurrent);
+    const second = playCard(reload(first), "b", target, false, cards, rng());
+    expect(second.pendingEnergyDebt).toBe(2);
+    const next = startPlayerTurn(endPlayerTurn(second), rng());
+    expect(next.player.energyCurrent).toBe(next.player.energyMax - 2);
+  });
 
   it("only spends the Scribe's opening on a paid inked variant", () => {
     const state = fight("scribe");

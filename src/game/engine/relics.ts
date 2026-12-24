@@ -8,7 +8,7 @@ import { nanoid } from "nanoid";
 import { applyDamage } from "./damage";
 import { applyBuff, getBuffStacks } from "./buffs";
 import { drawCards } from "./deck";
-import { getScribeOpeningBlock } from "./opening-traits";
+import { getOpeningBlockSpent } from "./opening-traits";
 import type { RNG } from "./rng";
 import {
   isClogCardDefinitionId,
@@ -2009,13 +2009,9 @@ export function applyRelicsOnCardPlayed(
   };
 
   // Compare the resolved play before other relics add their own draws or Block.
-  // The Scribe's opening Block lands during the first inked play, but it comes
-  // from the trait, not from the card, so it must not disqualify the play.
-  const openingBlock =
-    beforeState.openingTrait === "SCRIBE_INK" &&
-    state.openingTrait !== "SCRIBE_INK"
-      ? getScribeOpeningBlock(beforeState)
-      : 0;
+  // Block from the hero's passive power lands during the play, but it does not
+  // come from the card, so it must not disqualify the play.
+  const openingBlock = getOpeningBlockSpent(beforeState, state);
   if (
     relicIds.includes(MARGIN_TABS_ID) &&
     !state.relicFlags?.turn_margin_tabs_ready &&

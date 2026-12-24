@@ -7,6 +7,7 @@ import type { CombatState } from "@/game/schemas/combat-state";
 import { makeTestCombat } from "@/test/factories/game-state";
 import {
   MarginTabsStatus,
+  PassiveReadyStatus,
   RefrainStatus,
   ScribeOpeningStatus,
 } from "./InkGauge";
@@ -82,6 +83,56 @@ describe("character opening hints", () => {
     expect(screen.getByRole("status")).toHaveTextContent("+8 Armure");
     rerender(view({ ...combat, openingTrait: undefined }));
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
+  it("announces the Librarian's and the Fool's powers only when they can trigger", () => {
+    const cards = buildCardDefsMap();
+    const hand = (...ids: string[]) =>
+      ids.map((definitionId, i) => ({
+        definitionId,
+        instanceId: `${i}`,
+        upgraded: false,
+      }));
+    const view = (state: CombatState) => (
+      <I18nextProvider i18n={i18n}>
+        <PassiveReadyStatus
+          combat={state}
+          cardDefs={cards}
+          unlockedPowers={["DOUBLE_MISE"]}
+        />
+      </I18nextProvider>
+    );
+    const librarian = makeTestCombat({
+      openingTrait: "BIBLIOTHECAIRE_ARCHIVE",
+      hand: hand("temple_archive", "strike"),
+    });
+    const { rerender } = render(view(librarian));
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Votre première carte archivée : +6 Armure."
+    );
+    for (const state of [
+      { ...librarian, hand: hand("strike", "strike") },
+      { ...librarian, openingTrait: undefined },
+    ]) {
+      rerender(view(state));
+      expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    }
+
+    const fool = makeTestCombat({
+      openingTrait: "FOU_DEBT",
+      hand: hand("strike"),
+    });
+    fool.player.inkCurrent = 0;
+    rerender(view(fool));
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    rerender(view({ ...fool, hand: hand("frisson_du_risque") }));
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Votre première dette d’Énergie sera effacée."
+    );
+    rerender(
+      view({ ...fool, player: { ...fool.player, inkCurrent: 3, inkMax: 5 } })
+    );
+    expect(screen.getByRole("status")).toHaveTextContent("Pouvoir du Fou");
   });
 
   it("keeps the beat counter when the Griot's opening expires", () => {

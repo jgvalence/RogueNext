@@ -61,6 +61,11 @@ it("shows the hero's passive power and whether it was spent", () => {
     view("griot", makeTestCombat({ openingTrait: "GRIOT_REFRAIN_ACTIVE" }))
   );
   expect(screen.getByText("Actif ce tour")).toBeTruthy();
-  rerender(view("fou", makeTestCombat()));
+  rerender(view("fou", makeTestCombat({ openingTrait: "FOU_DEBT" })));
+  expect(screen.getByText("Ardoise effacée")).toBeTruthy();
+  expect(screen.getByText("Prêt")).toBeTruthy();
+  rerender(view("bibliothecaire", makeTestCombat()));
+  expect(screen.getByText("Dépôt légal")).toBeTruthy();
+  rerender(view("inconnu", makeTestCombat()));
   expect(screen.queryByText(/^Pouvoir d/)).toBeNull();
 });

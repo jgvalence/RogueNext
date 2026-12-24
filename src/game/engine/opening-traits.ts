@@ -7,11 +7,14 @@ import { getFinalBossCounterDamage } from "./final-boss";
 export const MAX_REFRAIN_REDUCTION = 3;
 export const MAX_POISON_REDUCTION = 2;
 export const SCRIBE_BLOCK_PER_EXTRA_ENEMY = 8;
+export const ARCHIVE_OPENING_BLOCK = 6;
 
-/** Heroes with a passive power, spent once per fight. The others have none. */
+/** Each hero's passive power, spent once per fight. */
 const HERO_TRAITS = {
   scribe: "SCRIBE_INK",
+  bibliothecaire: "BIBLIOTHECAIRE_ARCHIVE",
   griot: "GRIOT_REFRAIN",
+  fou: "FOU_DEBT",
 } as const;
 export type HeroTraitId = (typeof HERO_TRAITS)[keyof typeof HERO_TRAITS];
 
@@ -37,6 +40,36 @@ export function getScribeOpeningBlock(state: CombatState): number {
   }
   const living = state.enemies.filter((enemy) => enemy.currentHp > 0).length;
   return Math.max(0, living - 2) * SCRIBE_BLOCK_PER_EXTRA_ENEMY;
+}
+
+/** Block the first archived card of the fight is about to grant. */
+export function getArchiveOpeningBlock(state: CombatState): number {
+  return state.openingTrait === "BIBLIOTHECAIRE_ARCHIVE" &&
+    getBuffStacks(state.player.buffs, "STONEBOUND") <= 0
+    ? ARCHIVE_OPENING_BLOCK
+    : 0;
+}
+
+/** Block a play received from the hero's passive power, not from the card. */
+export function getOpeningBlockSpent(
+  before: CombatState,
+  after: CombatState
+): number {
+  return before.openingTrait === after.openingTrait
+    ? 0
+    : getScribeOpeningBlock(before) + getArchiveOpeningBlock(before);
+}
+
+/** Record Energy to repay later. The Fool's first debt of a fight is erased. */
+export function addEnergyDebt(state: CombatState, amount: number): CombatState {
+  if (amount <= 0) return state;
+  if (state.openingTrait === "FOU_DEBT") {
+    return { ...state, openingTrait: undefined };
+  }
+  return {
+    ...state,
+    pendingEnergyDebt: (state.pendingEnergyDebt ?? 0) + amount,
+  };
 }
 
 // Evaluate each hit from current stacks, including ailments added after the beat.

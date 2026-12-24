@@ -3,6 +3,7 @@ import { makeTestCombat } from "@/test/factories/game-state";
 import { buildCardDefsMap } from "../data";
 import { playCard } from "../engine/cards";
 import { endPlayerTurn, startPlayerTurn } from "../engine/combat";
+import { resolveEffects } from "../engine/effects";
 import {
   applyRelicsOnCardPlayed,
   applyRelicsOnTurnEnd,
@@ -116,6 +117,26 @@ describe("Margin Tabs", () => {
     );
   });
 
+  it("does not count the Librarian's first archive as Block granted by the card", () => {
+    const base = group(4);
+    const before: CombatState = {
+      ...base,
+      openingTrait: "BIBLIOTHECAIRE_ARCHIVE",
+      player: { ...base.player, energyCurrent: 9 },
+    };
+    const after = resolveEffects(
+      before,
+      [{ type: "ARCHIVE_AND_DRAW", value: 1 }],
+      { source: "player", target: "player", cardDefs: cards },
+      rng()
+    );
+    expect(after.player.block).toBe(6);
+    const ready = applyRelicsOnCardPlayed(after, tabs, "SKILL", {
+      beforeState: before,
+    });
+    expect(ready.relicFlags?.turn_margin_tabs_ready).toBe(true);
+  });
+
   it("excludes Block cards, earlier draws and draws diverted into the discard pile", () => {
     const defended = play(group(), "brace");
     expect(defended.player.block).toBeGreaterThan(0);
@@ -128,8 +149,10 @@ describe("Margin Tabs", () => {
       beforeState: before,
     });
     expect(endPlayerTurn(missed, tabs).player.block).toBe(5);
-    before.playerDisruption.drawsToDiscardRemaining = 1;
-    const diverted = play(before, "marque_page");
+    before.playerDisruption.drawsToDiscardRemaining = 3;
+    // Catalogue also discards a card: keep three in hand after it.
+    before.hand.push({ ...before.hand[0]!, instanceId: "spare" });
+    const diverted = play(before, "catalogue");
     expect(diverted.relicCounters?.turn_drawn_count).toBe(7);
     expect(endPlayerTurn(diverted, tabs).player.block).toBe(5);
   });

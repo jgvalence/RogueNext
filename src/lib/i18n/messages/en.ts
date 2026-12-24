@@ -1842,6 +1842,18 @@ export const en = {
       description:
         "Once per fight, your first inked card makes all enemies Weak this turn. It also grants 8 Block per living enemy beyond the second.",
     },
+    BIBLIOTHECAIRE_ARCHIVE: {
+      title: "Librarian’s power",
+      name: "Legal Deposit",
+      description:
+        "Once per fight, the first card you archive grants you 6 Block.",
+    },
+    FOU_DEBT: {
+      title: "Fool’s power",
+      name: "Clean Slate",
+      description:
+        "Once per fight, your first Energy debt is erased: you keep the effect and repay nothing.",
+    },
     GRIOT_REFRAIN: {
       title: "Griot’s power",
       name: "First Beat",
@@ -1852,6 +1864,8 @@ export const en = {
   inkGauge: {
     firstInkedCard:
       "Scribe’s power · Your first inked card will make all enemies Weak this turn.",
+    firstArchive: "Librarian’s power · Your first archived card:",
+    firstDebt: "Fool’s power · Your first Energy debt will be erased.",
     groupBlock: "+{{block}} Block.",
     marginTabsBlock: "Margin Tabs · {{block}} Block at turn end.",
     marginTabsInactive: "Margin Tabs inactive.",

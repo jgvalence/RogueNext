@@ -1698,6 +1698,18 @@ export const fr = {
       description:
         "Une fois par combat, votre première carte encrée rend tous les ennemis Faibles ce tour. Elle donne aussi 8 Armure par ennemi vivant au-delà du deuxième.",
     },
+    BIBLIOTHECAIRE_ARCHIVE: {
+      title: "Pouvoir de la Bibliothécaire",
+      name: "Dépôt légal",
+      description:
+        "Une fois par combat, la première carte que vous archivez vous donne 6 Armure.",
+    },
+    FOU_DEBT: {
+      title: "Pouvoir du Fou",
+      name: "Ardoise effacée",
+      description:
+        "Une fois par combat, votre première dette d’Énergie est effacée : vous gardez l’effet et ne remboursez rien.",
+    },
     GRIOT_REFRAIN: {
       title: "Pouvoir du Griot",
       name: "Premier temps",
@@ -1708,6 +1720,9 @@ export const fr = {
   inkGauge: {
     firstInkedCard:
       "Pouvoir du Scribe · Votre première carte encrée rendra tous les ennemis Faibles ce tour.",
+    firstArchive:
+      "Pouvoir de la Bibliothécaire · Votre première carte archivée :",
+    firstDebt: "Pouvoir du Fou · Votre première dette d’Énergie sera effacée.",
     groupBlock: "+{{block}} Armure.",
     marginTabsBlock: "Onglets de Marge · {{block}} Armure en fin de tour.",
     marginTabsInactive: "Onglets de Marge inactifs.",

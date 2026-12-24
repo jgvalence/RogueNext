@@ -98,6 +98,18 @@ export function HeroTraitBadge({
   );
 }
 
+const TRAIT_ICON_PATHS: Record<HeroTraitId, string> = {
+  // Quill
+  SCRIBE_INK: "M4 20 9 15M9 15C7 9 12 4 20 4c0 8-5 13-11 11ZM9 15l6-6",
+  // Archive box
+  BIBLIOTHECAIRE_ARCHIVE: "M3 4h18v5H3ZM5 9v11h14V9M10 13h4",
+  // Drum
+  GRIOT_REFRAIN:
+    "M5 7c0-4 14-4 14 0s-14 4-14 0Zm0 0 3 13c1 1.5 7 1.5 8 0l3-13M7 13l10 3M17 13 7 16",
+  // Struck-through coin
+  FOU_DEBT: "M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16ZM12 8v8M4 20 20 4",
+};
+
 function TraitIcon({ trait }: { trait: HeroTraitId }) {
   return (
     <svg
@@ -110,11 +122,7 @@ function TraitIcon({ trait }: { trait: HeroTraitId }) {
       strokeLinejoin="round"
       aria-hidden="true"
     >
-      {trait === "SCRIBE_INK" ? (
-        <path d="M4 20 9 15M9 15C7 9 12 4 20 4c0 8-5 13-11 11ZM9 15l6-6" />
-      ) : (
-        <path d="M5 7c0-4 14-4 14 0s-14 4-14 0Zm0 0 3 13c1 1.5 7 1.5 8 0l3-13M7 13l10 3M17 13 7 16" />
-      )}
+      <path d={TRAIT_ICON_PATHS[trait]} />
     </svg>
   );
 }

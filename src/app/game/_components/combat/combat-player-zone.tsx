@@ -18,6 +18,7 @@ import { HandArea } from "./HandArea";
 import {
   InkGauge,
   MarginTabsStatus,
+  PassiveReadyStatus,
   RefrainStatus,
   ScribeOpeningStatus,
 } from "./InkGauge";
@@ -139,6 +140,11 @@ export function CombatPlayerZone({
           <MarginTabsStatus combat={combat} block={marginTabsBlock} />
         )}
         <ScribeOpeningStatus combat={combat} cardDefs={cardDefs} />
+        <PassiveReadyStatus
+          combat={combat}
+          cardDefs={cardDefs}
+          unlockedPowers={unlockedInkPowers}
+        />
         <RefrainStatus
           combatState={combat}
           unlockedPowers={unlockedInkPowers}
