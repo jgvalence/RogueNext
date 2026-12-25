@@ -73,6 +73,15 @@ export const RELEASE_NOTES: readonly ReleaseNote[] = [
           },
         ],
       },
+      {
+        kind: "fixes",
+        items: [
+          {
+            fr: "Après la connexion, le jeu s’ouvre directement au lieu de rester sur la page de connexion.",
+            en: "After signing in, the game now opens instead of staying on the sign-in page.",
+          },
+        ],
+      },
     ],
   },
   {

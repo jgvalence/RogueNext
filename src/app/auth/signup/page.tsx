@@ -5,6 +5,7 @@ import { signIn } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { leaveSignInPage } from "@/lib/auth/after-sign-in";
 import {
   RogueAlert,
   RogueButton,
@@ -24,7 +25,7 @@ function SignUpForm() {
   const { t } = useTranslation();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const callbackUrl = searchParams.get("callbackUrl") ?? "/game";
+  const callbackUrl = searchParams.get("callbackUrl");
 
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -50,15 +51,13 @@ function SignUpForm() {
       redirect: false,
     });
 
-    setLoading(false);
-
     if (signInResult?.error) {
+      setLoading(false);
       setError(t("auth.signup.autoSigninError"));
       return;
     }
 
-    router.push(callbackUrl);
-    router.refresh();
+    leaveSignInPage(callbackUrl);
   }
 
   return (
