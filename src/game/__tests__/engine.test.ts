@@ -374,20 +374,21 @@ describe("Deck operations", () => {
       drawPile: [
         { instanceId: "s1", definitionId: "torn_index", upgraded: false },
         { instanceId: "c1", definitionId: "strike", upgraded: false },
+        { instanceId: "c3", definitionId: "defend", upgraded: false },
         { instanceId: "c2", definitionId: "binding_curse", upgraded: false },
       ],
       discardPile: [],
     });
 
-    const result = drawCards(state, 3, rng);
+    const result = drawCards(state, 4, rng);
 
     expect(result.hand.map((card) => card.definitionId)).toEqual([
       "torn_index",
       "strike",
+      "defend",
       "binding_curse",
     ]);
-    expect(result.playerDisruption.frozenHandCardIds).toContain("c1");
-    expect(result.playerDisruption.frozenHandCardIds.length).toBe(2);
+    expect(result.playerDisruption.frozenHandCardIds).toEqual(["c1", "c3"]);
   });
 
   it("smudged_lens and echo_curse add delayed disruption and extra clog", () => {
@@ -3001,6 +3002,32 @@ describe("Card playing", () => {
     expect(result.player.block).toBe(14);
     expect(getBuffStacks(result.enemies[0]?.buffs ?? [], "POISON")).toBe(3);
     expect(getBuffStacks(result.enemies[1]?.buffs ?? [], "POISON")).toBe(3);
+  });
+
+  it("iron_samovar gains at most 10 block from Poison, before Focus", () => {
+    const base = makeMinimalCombat();
+    const state = makeMinimalCombat({
+      hand: [
+        { instanceId: "c1", definitionId: "iron_samovar", upgraded: false },
+      ],
+      enemies: [
+        {
+          ...base.enemies[0]!,
+          currentHp: 99,
+          maxHp: 99,
+          buffs: [{ type: "POISON", stacks: 40 }],
+        },
+      ],
+    });
+    const result = playCard(
+      state,
+      "c1",
+      null,
+      false,
+      cardDefs,
+      createRNG("iron-samovar-cap")
+    );
+    expect(result.player.block).toBe(8 + 10);
   });
 
   it("xipe_shield marks the next draw to go to discard", () => {

@@ -44,6 +44,52 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    id: "2026-12-25.1",
+    date: "2026-12-25",
+    rulesVersion: "2026-12-25.1",
+    title: {
+      fr: "Les liens du Gardien de chapitre",
+      en: "The Chapter Guardian’s bindings",
+    },
+    sections: [
+      {
+        kind: "balance",
+        items: [
+          {
+            fr: "« Samovar de fer » : l’Armure gagnée grâce au Poison des ennemis est limitée à 10.",
+            en: "“Iron Samovar”: the Block gained from enemy Poison is capped at 10.",
+          },
+        ],
+      },
+      {
+        kind: "fixes",
+        items: [
+          {
+            fr: "Gardien de chapitre : toute l’Encre dépensée compte pour briser son lien, y compris celle des pouvoirs et de la réécriture. L’Armure du Sceau et des reliques déclenchées par vos cartes compte aussi.",
+            en: "Chapter Guardian: all the Ink you spend now counts toward breaking his binding, powers and rewriting included. Block from the Seal and from relics triggered by your cards counts too.",
+          },
+          {
+            fr: "Les cartes et les attaques qui gèlent votre main ne choisissent plus une malédiction ou une carte déjà injouable.",
+            en: "Cards and attacks that freeze your hand no longer pick a Curse or a card you could not play anyway.",
+          },
+        ],
+      },
+      {
+        kind: "interface",
+        items: [
+          {
+            fr: "L’état des trois liens du Gardien reste visible pendant le combat, sur téléphone aussi. Un lien brisé est coché au lieu de disparaître.",
+            en: "The state of the Guardian’s three bindings stays visible during the fight, on phones too. A broken binding is ticked instead of vanishing.",
+          },
+          {
+            fr: "Sur ordinateur, le bandeau du boss ne cache plus le bouton « Réécrire ».",
+            en: "On a computer, the boss banner no longer hides the “Rewrite” button.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "2026-12-24.4",
     date: "2026-12-24",
     rulesVersion: "2026-12-24.3",

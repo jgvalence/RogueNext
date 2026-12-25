@@ -1,3 +1,4 @@
+import { registerBossInkSpent } from "./boss-progress";
 import { appendCombatFeedback, collectCombatFeedback } from "./combat-feedback";
 import { applyScribeOpening, getScribeOpeningBlock } from "./opening-traits";
 import type { CombatState } from "../schemas/combat-state";
@@ -19,14 +20,8 @@ import {
   isArchivistCardTextRedacted,
   synchronizeArchivistCombatState,
 } from "./archivist";
-import {
-  registerChapterGuardianAttackCardPlayed,
-  registerChapterGuardianInkSpent,
-} from "./chapter-guardian";
-import {
-  registerBabaYagaAttackCardPlayed,
-  registerBabaYagaInkSpent,
-} from "./baba-yaga";
+import { registerChapterGuardianAttackCardPlayed } from "./chapter-guardian";
+import { registerBabaYagaAttackCardPlayed } from "./baba-yaga";
 import {
   isCardWebbed,
   registerAnansiCardPlayed,
@@ -304,8 +299,7 @@ export function playCard(
   }
   if (inkCost > 0) {
     current = applyRelicsOnInkSpent(current, inkCost);
-    current = registerChapterGuardianInkSpent(current, inkCost);
-    current = registerBabaYagaInkSpent(current, inkCost);
+    current = registerBossInkSpent(current, inkCost);
   }
 
   // Presentation cues are emitted only after a play is accepted and paid.

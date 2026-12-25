@@ -91,8 +91,13 @@ function applyDrawnCardSideEffects(
       nextDrawsToDiscard += 1;
       break;
     case "binding_curse": {
-      const frozenCard = rng.pick(hand);
-      frozen.add(frozenCard.instanceId);
+      // Freezing a Status or a Curse would do nothing: never pick one.
+      const candidates = hand.filter(
+        (entry) =>
+          !frozen.has(entry.instanceId) &&
+          !isClogCardDefinitionId(entry.definitionId)
+      );
+      if (candidates.length > 0) frozen.add(rng.pick(candidates).instanceId);
       break;
     }
     case "echo_curse":
@@ -196,7 +201,7 @@ export function drawCards(
           frozen.add(card.instanceId);
           current = releaseWebbedCard(current, card.instanceId);
         }
-        if (freezeRemaining > 0) {
+        if (freezeRemaining > 0 && !isClogCardDefinitionId(card.definitionId)) {
           frozen.add(card.instanceId);
           freezeRemaining--;
         }

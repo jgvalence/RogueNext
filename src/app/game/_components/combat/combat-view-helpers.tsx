@@ -272,18 +272,32 @@ function buildChapterGuardianStatusMarkers(
 
   const t = i18n.t.bind(i18n);
   const markers: StatusMarker[] = [];
+  const brokenBinding = (
+    binding: "martial" | "script" | "ink"
+  ): StatusMarker => ({
+    key: `chapter-guardian-${binding}-broken`,
+    colorClass: "bg-emerald-950/85 text-emerald-100",
+    compactLabel: t(`enemyCard.chapterGuardian.${binding}Broken`),
+    symbolLabel: "✓",
+    detailLabel: t(`enemyCard.chapterGuardian.${binding}Label`),
+    detailText: t("enemyCard.chapterGuardian.brokenDetail"),
+  });
 
   if (guardianState.open) {
     markers.push({
       key: "chapter-guardian-open",
       colorClass: "bg-emerald-950/85 text-emerald-100",
       compactLabel: t("enemyCard.chapterGuardian.openCompact", {
-        multiplier: guardianState.openChapterDamageMultiplier,
+        multiplier: guardianState.openChapterDamageMultiplier.toLocaleString(
+          i18n.language
+        ),
       }),
       symbolLabel: "OP",
       detailLabel: t("enemyCard.chapterGuardian.openLabel"),
       detailText: t("enemyCard.chapterGuardian.openDetail", {
-        multiplier: guardianState.openChapterDamageMultiplier,
+        multiplier: guardianState.openChapterDamageMultiplier.toLocaleString(
+          i18n.language
+        ),
       }),
     });
   }
@@ -315,6 +329,8 @@ function buildChapterGuardianStatusMarkers(
         cap: guardianState.damageCap ?? 0,
       }),
     });
+  } else if (!guardianState.open) {
+    markers.push(brokenBinding("martial"));
   }
 
   if (guardianState.scriptActive) {
@@ -333,6 +349,8 @@ function buildChapterGuardianStatusMarkers(
         punish: guardianState.scriptPunishBlock,
       }),
     });
+  } else if (!guardianState.open) {
+    markers.push(brokenBinding("script"));
   }
 
   if (guardianState.inkActive) {
@@ -356,6 +374,8 @@ function buildChapterGuardianStatusMarkers(
           : guardianState.inkPunishCardId,
       }),
     });
+  } else if (!guardianState.open) {
+    markers.push(brokenBinding("ink"));
   }
 
   return markers;

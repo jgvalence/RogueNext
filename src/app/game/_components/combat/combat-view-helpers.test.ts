@@ -1045,7 +1045,7 @@ describe("enemy intent previews", () => {
     expect(
       markers.find((marker) => marker.detailLabel === "Martial Binding")
         ?.detailText
-    ).toContain("capped at 8 damage");
+    ).toContain("deals 8 damage at most");
     expect(
       markers.find((marker) => marker.detailLabel === "Ink Binding")?.detailText
     ).toContain("Haunting Regret");
@@ -1080,7 +1080,7 @@ describe("enemy intent previews", () => {
     expect(
       phaseTwoMarkers.find((marker) => marker.detailLabel === "Martial Binding")
         ?.detailText
-    ).toContain("capped at 6 damage");
+    ).toContain("deals 6 damage at most");
     expect(
       phaseTwoMarkers.find((marker) => marker.detailLabel === "Script Binding")
         ?.detailText

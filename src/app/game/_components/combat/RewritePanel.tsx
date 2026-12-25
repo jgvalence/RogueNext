@@ -157,6 +157,8 @@ export function RewritePanel({
         }}
         className={cn(
           "absolute right-2 top-0.5 z-20 flex min-h-8 items-center gap-1.5 rounded-lg border px-3 text-xs font-bold transition before:absolute before:-inset-1.5 lg:right-6 lg:top-4 lg:min-h-10 lg:text-sm",
+          // The boss banner sits in the same corner on a computer.
+          "lg:[[data-battlefield]:has(.combat-boss-mechanics)_&]:top-11",
           canRewriteSomething
             ? "border-amber-300/80 bg-amber-100 text-stone-900 shadow-[0_0_14px_rgba(252,211,77,0.35)] hover:bg-amber-50"
             : "border-slate-600 bg-slate-900/90 text-slate-300"

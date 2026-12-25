@@ -29,16 +29,13 @@ import {
   isClogCardDefinitionId,
   moveFromDiscardToHand,
 } from "./deck";
-import {
-  applyChapterGuardianIncomingDamageModifier,
-  registerChapterGuardianBlockGain,
-} from "./chapter-guardian";
+import { applyChapterGuardianIncomingDamageModifier } from "./chapter-guardian";
 import {
   enemyDebuffsBypassBlock,
   getBossDebuffBonus,
   getDifficultyModifiers,
 } from "./difficulty";
-import { registerBabaYagaBlockGain } from "./baba-yaga";
+import { registerBossBlockGain, registerBossInkSpent } from "./boss-progress";
 import { registerFenrirHuntHit } from "./fenrir";
 import { registerHydraDamage, synchronizeHydraCombatState } from "./hydra";
 import { synchronizeMedusaCombatState } from "./medusa";
@@ -1053,13 +1050,7 @@ export function applyBlockToTarget(
         0,
         nextState.player.block - state.player.block
       );
-      return registerOsirisBlockGain(
-        registerBabaYagaBlockGain(
-          registerChapterGuardianBlockGain(nextState, gainedBlock),
-          gainedBlock
-        ),
-        gainedBlock
-      );
+      return registerBossBlockGain(nextState, gainedBlock);
     }
     return nextState;
   }
@@ -1307,6 +1298,11 @@ function applyDamagePerThisCardPlayedToTarget(
   return applyDamageToTarget(state, target, playCount * perPlayDamage, source);
 }
 
+/** Ink a card burns counts as spent, for relics and for bosses. */
+function registerInkLost(state: CombatState, amount: number): CombatState {
+  return registerBossInkSpent(applyRelicsOnInkSpent(state, amount), amount);
+}
+
 function applyDamagePerCurrentInkToTarget(
   state: CombatState,
   target: EffectTarget,
@@ -1325,7 +1321,7 @@ function applyDamagePerCurrentInkToTarget(
     );
   }
 
-  return applyRelicsOnInkSpent(
+  return registerInkLost(
     updatePlayer(nextState, (player) => ({
       ...player,
       inkCurrent: 0,
@@ -1397,7 +1393,7 @@ function applyBlockPerCurrentInkToTarget(
     );
   }
 
-  return applyRelicsOnInkSpent(
+  return registerInkLost(
     updatePlayer(nextState, (player) => ({
       ...player,
       inkCurrent: 0,
@@ -1602,7 +1598,7 @@ function moveRandomNonClogDiscardToHand(
 }
 
 /**
- * Freeze up to `count` unfrozen cards in hand. Any remainder (hand too small,
+ * Freeze up to `count` playable cards in hand (never a Status or a Curse). Any remainder (hand too small,
  * e.g. when applied during the enemy turn after the hand was discarded) carries
  * over to the next draws via `freezeNextDrawsRemaining`.
  */
@@ -1615,7 +1611,11 @@ export function freezeCardsInHand(
     state.playerDisruption?.frozenHandCardIds ?? []
   );
   const toFreeze = state.hand
-    .filter((c) => !alreadyFrozen.has(c.instanceId))
+    .filter(
+      (c) =>
+        !alreadyFrozen.has(c.instanceId) &&
+        !isClogCardDefinitionId(c.definitionId)
+    )
     .slice(0, count)
     .map((c) => c.instanceId);
   if (toFreeze.length === 0) {
@@ -2025,7 +2025,7 @@ function resolveEffectInternal(
       return applyBlockToTarget(
         state,
         getFriendlySupportTarget(ctx.source, ctx.target),
-        totalStacks * effect.value,
+        Math.min(totalStacks * effect.value, effect.limit ?? Infinity),
         ctx.source === "player" ? sourceStats.focus : 0,
         ctx.source
       );
@@ -2075,7 +2075,7 @@ function resolveEffectInternal(
 
     case "DRAIN_INK":
       return ctx.source === "player"
-        ? applyRelicsOnInkSpent(
+        ? registerInkLost(
             updatePlayer(state, (p) => ({
               ...p,
               inkCurrent: Math.max(0, p.inkCurrent - effect.value),

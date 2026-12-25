@@ -881,7 +881,7 @@ export const fr = {
     },
     torn_index: {
       name: "Index déchiré",
-      rule: "Quand vous la piochez, la prochaine carte piochée ce tour est gelée.",
+      rule: "Quand vous la piochez, la prochaine carte jouable piochée ce tour est gelée.",
     },
     smudged_lens: {
       name: "Lentille maculée",
@@ -897,7 +897,7 @@ export const fr = {
     },
     binding_curse: {
       name: "Malédiction de lien",
-      rule: "Quand vous la piochez, une carte au hasard de votre main est gelée.",
+      rule: "Quand vous la piochez, une carte jouable au hasard de votre main est gelée ce tour.",
     },
     echo_curse: {
       name: "Malédiction d'écho",
@@ -1209,6 +1209,8 @@ export const fr = {
       blockPerCurrentInk:
         "Gagne {{value}} armure par encre actuelle, puis retire toute votre encre",
       blockPerDebuff: "Gagne {{value}} armure par {{buff}} sur les ennemis",
+      blockPerDebuffLimited:
+        "Gagne {{value}} armure par {{buff}} sur les ennemis (max. {{limit}})",
       blockPerExhaustedCard:
         "Gagne {{value}} armure par carte dans votre pile d'épuisement",
       applyBuffPerExhaustedCard:
@@ -2360,6 +2362,14 @@ export const fr = {
       mortalDetail: "L'aiguille est brisée : Koschei peut enfin être achevé.",
     },
     chapterGuardian: {
+      summary: "Liens · {{progress}}",
+      summaryOpen: "Les 3 liens sont brisés : dégâts ×{{multiplier}} ce tour",
+      summaryRebind: "Il va refaire ses 3 liens",
+      martialBroken: "Attaques ✓",
+      scriptBroken: "Armure ✓",
+      inkBroken: "Encre ✓",
+      brokenDetail:
+        "Brisé : il n'a plus d'effet jusqu'à ce que le Gardien refasse ses liens.",
       martialLabel: "Lien martial",
       martialCompact: "Attaques {{progress}}/{{threshold}}",
       scriptCompact: "Armure {{progress}}/{{threshold}}",
@@ -2367,13 +2377,13 @@ export const fr = {
       openCompact: "Ouvert ×{{multiplier}}",
       rebindCompact: "Reliure !",
       martialDetail:
-        "Pour le briser : jouez {{threshold}} Attaques dans le même tour ({{progress}}/{{threshold}}). Tant qu'il tient, chacun de vos coups est limité à {{cap}} dégâts. Un lien brisé le reste jusqu'à la Reliure.",
+        "Tant qu'il tient, chacun de vos coups fait {{cap}} dégâts au maximum. Pour le briser : jouez {{threshold}} Attaques ce tour ({{progress}}/{{threshold}}).",
       scriptLabel: "Lien du script",
       scriptDetail:
-        "Pénalité : votre premier gain d'Armure de chaque tour donne +{{punish}} Armure au Gardien. Pour le briser : gagnez {{threshold}} Armure dans le même tour ({{progress}}/{{threshold}}). Un lien brisé le reste jusqu'à la Reliure.",
+        "Tant qu'il tient, votre premier gain d'Armure du tour donne +{{punish}} Armure au Gardien. Pour le briser : gagnez {{threshold}} Armure ce tour ({{progress}}/{{threshold}}) avec vos cartes, vos pouvoirs ou une potion. L'Armure reçue au début du tour ne compte pas.",
       inkLabel: "Lien d'encre",
       inkDetail:
-        "Pénalité : votre première dépense d'Encre de chaque tour ajoute {{card}}. Pour le briser : dépensez {{threshold}} Encre dans le même tour ({{progress}}/{{threshold}}). Un lien brisé le reste jusqu'à la Reliure.",
+        "Tant qu'il tient, votre première dépense d'Encre du tour ajoute « {{card}} » à votre défausse. Pour le briser : dépensez {{threshold}} Encre ce tour ({{progress}}/{{threshold}}) : cartes, pouvoirs et réécriture comptent.",
       openLabel: "Chapitre ouvert",
       openDetail:
         "Tous les liens sont brisés : le Gardien perd son Armure et subit ×{{multiplier}} dégâts jusqu'à la fin de votre tour. Frappez fort maintenant.",

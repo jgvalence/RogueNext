@@ -2031,20 +2031,20 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     targeting: "ALL_ENEMIES",
     rarity: "COMMON",
     description:
-      "Apply 3 Poison to ALL enemies. Gain 8 block. Gain 1 block per Poison on enemies.",
+      "Apply 3 Poison to ALL enemies. Gain 8 block. Gain 1 block per Poison on enemies, up to 10.",
     effects: [
       { type: "APPLY_DEBUFF", value: 3, buff: "POISON" },
       { type: "BLOCK", value: 8 },
-      { type: "BLOCK_PER_DEBUFF", value: 1, buff: "POISON" },
+      { type: "BLOCK_PER_DEBUFF", value: 1, buff: "POISON", limit: 10 },
     ],
     inkedVariant: null,
     upgrade: {
       description:
-        "Apply 4 Poison to ALL enemies. Gain 11 block. Gain 1 block per Poison on enemies.",
+        "Apply 4 Poison to ALL enemies. Gain 11 block. Gain 1 block per Poison on enemies, up to 10.",
       effects: [
         { type: "APPLY_DEBUFF", value: 4, buff: "POISON" },
         { type: "BLOCK", value: 11 },
-        { type: "BLOCK_PER_DEBUFF", value: 1, buff: "POISON" },
+        { type: "BLOCK_PER_DEBUFF", value: 1, buff: "POISON", limit: 10 },
       ],
     },
     isStarterCard: false,

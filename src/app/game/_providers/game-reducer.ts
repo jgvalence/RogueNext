@@ -9,6 +9,7 @@ import type {
 } from "@/game/schemas/enums";
 import { GAME_CONSTANTS } from "@/game/constants";
 import { createRNG, type RNG } from "@/game/engine/rng";
+import { registerBossBlockGain } from "@/game/engine/boss-progress";
 import { playCard, canPlayCard } from "@/game/engine/cards";
 import {
   initCombat,
@@ -395,6 +396,7 @@ export function createGameReducer(deps: ReducerDeps) {
         // A rejected play must not spend the first attack bonus or count as a card.
         if (combat === state.combat) return state;
         if (playedCardDef && state.relicIds.length > 0) {
+          const blockBeforeRelics = combat.player.block;
           combat = applyRelicsOnCardPlayed(
             combat,
             state.relicIds,
@@ -404,6 +406,10 @@ export function createGameReducer(deps: ReducerDeps) {
               targetId: action.payload.targetId,
               rng,
             }
+          );
+          combat = registerBossBlockGain(
+            combat,
+            combat.player.block - blockBeforeRelics
           );
         }
         combat = synchronizeBossStates(combat);

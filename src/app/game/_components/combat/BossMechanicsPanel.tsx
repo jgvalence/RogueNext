@@ -1,6 +1,9 @@
 "use client";
 import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
+import { getChapterGuardianUiState } from "@/game/engine/chapter-guardian";
 import type { CombatState } from "@/game/schemas/combat-state";
+import type { EnemyState } from "@/game/schemas/entities";
 import { bossGuides } from "@/game/data/boss-guides";
 import { localizeEnemyName } from "@/lib/i18n/entity-text";
 import {
@@ -8,8 +11,37 @@ import {
   renderEnemyStatusMarkerDetails,
 } from "./combat-view-helpers";
 
+/**
+ * The Chapter Guardian's bindings are the whole fight: keep their progress in
+ * sight, on a phone too, instead of behind a folded panel.
+ */
+function bindingsSummary(
+  enemy: EnemyState,
+  t: TFunction,
+  language: string
+): string | null {
+  const state = getChapterGuardianUiState(enemy);
+  if (!state) return null;
+  const key = "enemyCard.chapterGuardian";
+  if (state.open) {
+    return t(`${key}.summaryOpen`, {
+      multiplier: state.openChapterDamageMultiplier.toLocaleString(language),
+    });
+  }
+  if (state.rebindPending) return t(`${key}.summaryRebind`);
+  const progress = (["martial", "script", "ink"] as const).map((binding) =>
+    state[`${binding}Active`]
+      ? t(`${key}.${binding}Compact`, {
+          progress: state[`${binding}Progress`],
+          threshold: state[`${binding}Threshold`],
+        })
+      : t(`${key}.${binding}Broken`)
+  );
+  return t(`${key}.summary`, { progress: progress.join(" · ") });
+}
+
 export function BossMechanicsPanel({ combat }: { combat: CombatState }) {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const french = i18n.language.startsWith("fr");
   const bosses = combat.enemies.filter(
     (enemy) => enemy.currentHp > 0 && bossGuides[enemy.definitionId]
@@ -23,8 +55,12 @@ export function BossMechanicsPanel({ combat }: { combat: CombatState }) {
           className="rounded-lg border border-amber-300/30 bg-slate-950/95 p-2 text-amber-50 lg:px-2 lg:py-1"
         >
           <summary className="cursor-pointer font-semibold focus-visible:outline focus-visible:outline-2">
-            {localizeEnemyName(enemy.definitionId, enemy.definitionId)} —{" "}
-            {french ? "Objectif et progression" : "Goal and progress"}
+            {bindingsSummary(enemy, t, i18n.language) ?? (
+              <>
+                {localizeEnemyName(enemy.definitionId, enemy.definitionId)} —{" "}
+                {french ? "Objectif et progression" : "Goal and progress"}
+              </>
+            )}
           </summary>
           <div className="max-h-44 space-y-2 overflow-y-auto py-2 text-sm leading-relaxed">
             <p>{bossGuides[enemy.definitionId]![french ? "fr" : "en"]}</p>

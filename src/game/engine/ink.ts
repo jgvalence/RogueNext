@@ -13,7 +13,7 @@ import {
 import { applyDamage } from "./damage";
 import { getBuffStacks } from "./buffs";
 import { applyBuff } from "./buffs";
-import { registerBabaYagaInkSpent } from "./baba-yaga";
+import { registerBossBlockGain, registerBossInkSpent } from "./boss-progress";
 import { registerHydraDamage, synchronizeHydraCombatState } from "./hydra";
 import { synchronizeKoscheiCombatState } from "./koschei";
 import { synchronizeMedusaCombatState } from "./medusa";
@@ -29,7 +29,6 @@ import {
   synchronizeNyarlathotepCombatState,
 } from "./nyarlathotep";
 import {
-  registerOsirisBlockGain,
   registerOsirisDamageDealt,
   synchronizeOsirisCombatState,
 } from "./osiris-judgment";
@@ -260,10 +259,7 @@ function applyInkPowerInternal(
     },
   };
   let markedWithRussianState = applyRelicsOnInkSpent(marked, cost);
-  markedWithRussianState = registerBabaYagaInkSpent(
-    markedWithRussianState,
-    cost
-  );
+  markedWithRussianState = registerBossInkSpent(markedWithRussianState, cost);
   markedWithRussianState = registerNyarlathotepInkSpent(
     markedWithRussianState,
     cost
@@ -352,7 +348,7 @@ function applyInkPowerInternal(
       const block =
         GAME_CONSTANTS.SEAL_BLOCK_AMOUNT + Math.min(6, annotatedCards * 2);
       return synchronizeBossStates(
-        registerOsirisBlockGain(
+        registerBossBlockGain(
           {
             ...markedWithRussianState,
             player: {

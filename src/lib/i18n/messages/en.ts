@@ -1079,7 +1079,7 @@ export const en = {
     ink_burn: { name: "Ink Burn", rule: "When drawn, lose 1 Ink." },
     torn_index: {
       name: "Torn Index",
-      rule: "When drawn, the next card you draw this turn is frozen.",
+      rule: "When drawn, the next playable card you draw this turn is frozen.",
     },
     smudged_lens: {
       name: "Smudged Lens",
@@ -1091,7 +1091,7 @@ export const en = {
     },
     binding_curse: {
       name: "Binding Curse",
-      rule: "When drawn, freeze 1 random card in your hand.",
+      rule: "When drawn, freeze 1 random playable card in your hand this turn.",
     },
     echo_curse: {
       name: "Echo Curse",
@@ -1375,6 +1375,8 @@ export const en = {
       blockPerCurrentInk:
         "Gain {{value}} block per current Ink, then drain all Ink",
       blockPerDebuff: "Gain {{value}} block per {{buff}} on enemies",
+      blockPerDebuffLimited:
+        "Gain {{value}} block per {{buff}} on enemies (max {{limit}})",
       blockPerExhaustedCard:
         "Gain {{value}} block per card in your Exhaust pile",
       applyBuffPerExhaustedCard:
@@ -2492,6 +2494,13 @@ export const en = {
       mortalDetail: "The needle is broken: Koschei can finally be finished.",
     },
     chapterGuardian: {
+      summary: "Bindings · {{progress}}",
+      summaryOpen: "All 3 bindings broken: ×{{multiplier}} damage this turn",
+      summaryRebind: "He is about to restore his 3 bindings",
+      martialBroken: "Attacks ✓",
+      scriptBroken: "Block ✓",
+      inkBroken: "Ink ✓",
+      brokenDetail: "Broken: it has no effect until the Guardian rebinds.",
       martialLabel: "Martial Binding",
       martialCompact: "Attacks {{progress}}/{{threshold}}",
       scriptCompact: "Block {{progress}}/{{threshold}}",
@@ -2499,13 +2508,13 @@ export const en = {
       openCompact: "Open ×{{multiplier}}",
       rebindCompact: "Rebind!",
       martialDetail:
-        "To break it: play {{threshold}} Attacks in the same turn ({{progress}}/{{threshold}}). While it holds, each of your hits is capped at {{cap}} damage. A broken binding stays broken until the Rebind.",
+        "While it holds, each of your hits deals {{cap}} damage at most. To break it: play {{threshold}} Attacks this turn ({{progress}}/{{threshold}}).",
       scriptLabel: "Script Binding",
       scriptDetail:
-        "Penalty: your first Block gain each turn grants the Guardian +{{punish}} Block. To break it: gain {{threshold}} Block in the same turn ({{progress}}/{{threshold}}). A broken binding stays broken until the Rebind.",
+        "While it holds, your first Block gain each turn grants the Guardian +{{punish}} Block. To break it: gain {{threshold}} Block this turn ({{progress}}/{{threshold}}) with your cards, powers or a potion. Block received at the start of the turn does not count.",
       inkLabel: "Ink Binding",
       inkDetail:
-        "Penalty: your first Ink spend each turn adds {{card}}. To break it: spend {{threshold}} Ink in the same turn ({{progress}}/{{threshold}}). A broken binding stays broken until the Rebind.",
+        "While it holds, your first Ink spend each turn adds “{{card}}” to your discard pile. To break it: spend {{threshold}} Ink this turn ({{progress}}/{{threshold}}): cards, powers and rewriting all count.",
       openLabel: "Open Chapter",
       openDetail:
         "All bindings are broken: the Guardian loses his Block and takes ×{{multiplier}} damage until your turn ends. Hit hard now.",

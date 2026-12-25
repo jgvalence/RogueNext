@@ -1,6 +1,6 @@
 import type { CombatState } from "../schemas/combat-state";
 import type { EnemyDefinition, RewriteWord } from "../schemas/entities";
-import { registerBabaYagaInkSpent } from "./baba-yaga";
+import { registerBossBlockGain, registerBossInkSpent } from "./boss-progress";
 import { appendCombatFeedback } from "./combat-feedback";
 import { spendInk } from "./ink";
 import { getRewriteOptions, markRewrite } from "./intent-rewrite";
@@ -34,14 +34,17 @@ export function rewriteIntent(
   if (!paid) return state;
   // Ink spent here counts for relics and bosses, like any other Ink.
   const next = registerNyarlathotepInkSpent(
-    registerBabaYagaInkSpent(
-      applyRelicsOnInkSpent(paid, option.cost),
-      option.cost
-    ),
+    registerBossInkSpent(applyRelicsOnInkSpent(paid, option.cost), option.cost),
     option.cost
   );
+  const rewritten = applyRelicsOnRewrite(
+    markRewrite(next, enemyInstanceId, word, targetId)
+  );
   return appendCombatFeedback(
-    applyRelicsOnRewrite(markRewrite(next, enemyInstanceId, word, targetId)),
+    registerBossBlockGain(
+      rewritten,
+      rewritten.player.block - next.player.block
+    ),
     [{ kind: "ink", target: enemyInstanceId, source: "player" }]
   );
 }

@@ -154,10 +154,12 @@ function formatEffect(
         value: effect.value,
       });
     case "BLOCK_PER_DEBUFF":
-      return t("gameCard.effect.blockPerDebuff", {
-        value: effect.value,
-        buff: buffLabel,
-      });
+      return t(
+        effect.limit
+          ? "gameCard.effect.blockPerDebuffLimited"
+          : "gameCard.effect.blockPerDebuff",
+        { value: effect.value, buff: buffLabel, limit: effect.limit }
+      );
     case "BLOCK_PER_EXHAUSTED_CARD":
       return t("gameCard.effect.blockPerExhaustedCard", {
         value: effect.value,
