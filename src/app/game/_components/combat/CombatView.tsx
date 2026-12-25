@@ -48,6 +48,7 @@ import {
 } from "@/game/engine/first-combat-tutorial";
 import { canRewriteAnAttack } from "@/game/engine/intent-rewrite";
 import { scaleCombatDelay } from "@/lib/combat-speed";
+import { useForecastVisible } from "@/lib/forecast-preference";
 
 function getAoeHitColor(def: CardDefinition): string {
   const tags = def.archetypeTags ?? [];
@@ -509,9 +510,11 @@ export function CombatView({
         : combat,
     [combat, hasMarginTabs, isPlayerTurn, runState.relicIds]
   );
+  // The player may prefer to do the math; the tutorial still points at it.
+  const forecastVisible = useForecastVisible() || isIncomingDamageTutorialStep;
   const incomingDamage = useMemo(
     () =>
-      combat.phase === "PLAYER_TURN"
+      combat.phase === "PLAYER_TURN" && forecastVisible
         ? forecastEnemyTurn({
             combat,
             relicIds: runState.relicIds,
@@ -530,7 +533,7 @@ export function CombatView({
             allies: {},
             hasHiddenIntent: false,
           },
-    [combat, runState.relicIds, enemyDefs, allyDefs]
+    [combat, forecastVisible, runState.relicIds, enemyDefs, allyDefs]
   );
 
   const {

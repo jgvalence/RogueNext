@@ -36,6 +36,10 @@ import {
   writeCombatSpeed,
   type CombatSpeed,
 } from "@/lib/combat-speed";
+import {
+  useForecastVisible,
+  writeForecastVisible,
+} from "@/lib/forecast-preference";
 
 const RELIC_RARITY_STYLES: Record<string, string> = {
   COMMON: "border-slate-500/70 bg-slate-700/70 text-slate-100",
@@ -87,6 +91,7 @@ export function GameLayout({
   const [showRules, setShowRules] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
   const [combatSpeed, setCombatSpeed] = useState<CombatSpeed>(1);
+  const forecastVisible = useForecastVisible();
   const layoutRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -456,6 +461,13 @@ export function GameLayout({
               >
                 {t("layout.largeText")}
               </Checkbox>
+              <Checkbox
+                className="!ms-0 !text-slate-100"
+                checked={forecastVisible}
+                onChange={(event) => writeForecastVisible(event.target.checked)}
+              >
+                {t("layout.showForecast")}
+              </Checkbox>
             </div>
             <div className="space-y-2">
               <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
@@ -465,10 +477,12 @@ export function GameLayout({
                 {([1, 1.5, 2] as const).map((speed) => (
                   <RogueButton
                     key={speed}
+                    type={combatSpeed === speed ? "primary" : "default"}
+                    aria-pressed={combatSpeed === speed}
                     onClick={() => selectCombatSpeed(speed)}
                     className={`!h-auto !rounded !border !px-3 !py-2 !text-sm !font-semibold ${
                       combatSpeed === speed
-                        ? "!border-cyan-300 !bg-cyan-200 !text-slate-950"
+                        ? ""
                         : "!border-slate-600 !bg-transparent !text-slate-200 hover:!border-slate-400"
                     }`}
                   >
@@ -488,10 +502,12 @@ export function GameLayout({
                   return (
                     <RogueButton
                       key={locale}
+                      type={isActive ? "primary" : "default"}
+                      aria-pressed={isActive}
                       onClick={() => setLocale(locale as SupportedLocale)}
                       className={`!h-auto !rounded !border !px-3 !py-2 !text-sm !font-semibold ${
                         isActive
-                          ? "!border-slate-300 !bg-slate-200 !text-slate-900"
+                          ? ""
                           : "!border-slate-600 !bg-transparent !text-slate-200 hover:!border-slate-400"
                       }`}
                     >

@@ -1708,6 +1708,7 @@ export const en = {
   layout: {
     audio: { music: "Music", effects: "Sound effects" },
     largeText: "Larger text (cards and indicators)",
+    showForecast: "Show the HP you are about to lose in fights",
     iosInstallTitle: "Install the app to play without browser bars",
     iosInstallHint: "Share → Add to Home Screen",
     iosInstallDismiss: "Later",

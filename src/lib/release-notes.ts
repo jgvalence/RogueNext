@@ -44,6 +44,29 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    id: "2026-12-25.4",
+    date: "2026-12-25",
+    title: {
+      fr: "Calculez vous-même, si vous préférez",
+      en: "Do the math yourself, if you prefer",
+    },
+    sections: [
+      {
+        kind: "interface",
+        items: [
+          {
+            fr: "Pendant une expédition, le menu permet de masquer les PV perdus prévus. Les intentions des ennemis et votre Armure restent affichées.",
+            en: "During an expedition, the menu lets you hide the HP you are about to lose. Enemy intents and your Block stay visible.",
+          },
+          {
+            fr: "Dans ce menu, la vitesse des combats et la langue choisies sont de nouveau lisibles.",
+            en: "In this menu, the selected combat speed and language are readable again.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "2026-12-25.3",
     date: "2026-12-25",
     rulesVersion: "2026-12-25.3",

@@ -1556,6 +1556,7 @@ export const fr = {
   layout: {
     audio: { music: "Musique", effects: "Effets sonores" },
     largeText: "Texte agrandi (cartes et indicateurs)",
+    showForecast: "Afficher les PV perdus prévus en combat",
     iosInstallTitle: "Installez l'app pour jouer sans les barres du navigateur",
     iosInstallHint: "Partager → Sur l'écran d'accueil",
     iosInstallDismiss: "Plus tard",
