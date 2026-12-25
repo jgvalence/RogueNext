@@ -10,6 +10,7 @@ import { executeOneEnemyTurn, finalizeEnemyRound } from "./enemies";
 import { computeIncomingDamage } from "./incoming-damage";
 import { buildAllyDefsMap, buildCardDefsMap, buildEnemyDefsMap } from "../data";
 import { initCombat } from "./combat";
+import { getExpeditionStrength } from "./difficulty";
 import { makeTestRunState } from "@/test/factories/game-state";
 import { getEnemyIntentActiveDamageBonusTotal } from "./enemy-intent-preview";
 import {
@@ -281,7 +282,7 @@ describe("rewriting an announced attack", () => {
     expect(rewriteIntent(alone, defs(), "a", "TARGET", "a")).toBe(alone);
   });
 
-  it("makes enemies tougher from difficulty 2, only when it is on", () => {
+  it("makes enemies tougher on every difficulty, except in the guided first run", () => {
     const start = (level: number, on: boolean) => {
       const combat = initCombat(
         {
@@ -302,13 +303,16 @@ describe("rewriting an announced attack", () => {
         hp: combat.enemies[0]!.maxHp,
       };
     };
-    for (const level of [0, 1])
-      expect(start(level, true)).toEqual(start(level, false));
-    for (const level of [2, 3, 4, 5]) {
+    for (const level of [0, 1, 2, 3, 4, 5]) {
+      const strength = getExpeditionStrength(level);
       const usual = start(level, false);
       const tough = start(level, true);
-      expect(tough.damage / usual.damage).toBeCloseTo(1.08);
-      expect(tough.hp / usual.hp).toBeCloseTo(1.04, 1);
+      expect(tough.damage / usual.damage).toBeCloseTo(
+        strength.enemyDamageMultiplier
+      );
+      expect(
+        Math.abs(tough.hp - usual.hp * strength.enemyHpMultiplier)
+      ).toBeLessThan(1.2);
       expect(tough.hp).toBeGreaterThan(usual.hp);
     }
   });

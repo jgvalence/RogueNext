@@ -60,7 +60,12 @@ describe("D0 opening forgiveness", () => {
     const enemies = buildEnemyDefsMap();
     const cards = buildCardDefsMap();
     const allies = buildAllyDefsMap();
-    const run = makeTestRunState({ floor: 1, selectedDifficultyLevel: 0 });
+    // Without rewriting: the guided first run, which keeps the base values.
+    const run = makeTestRunState({
+      floor: 1,
+      selectedDifficultyLevel: 0,
+      rewriting: undefined,
+    });
     for (const length of [8, 16, 20]) {
       const map = Array.from({ length }, (_, index) => [
         { index, type: "COMBAT" as const, isElite: false, completed: false },
@@ -100,7 +105,11 @@ describe("D0 opening forgiveness", () => {
     };
     enemies.set(definition.id, definition);
     const combat = initCombat(
-      makeTestRunState({ floor: 1, selectedDifficultyLevel: 0 }),
+      makeTestRunState({
+        floor: 1,
+        selectedDifficultyLevel: 0,
+        rewriting: undefined,
+      }),
       [definition.id],
       enemies,
       buildAllyDefsMap(),

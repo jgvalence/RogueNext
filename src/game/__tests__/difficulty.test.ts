@@ -14,6 +14,7 @@ import {
   getDifficultyFloorRamp,
   getEarnedResourceMultiplierForRun,
   getEliteAndBossMultipliers,
+  getExpeditionStrength,
   getEnemyKillRequirementForRelic,
   getEnemyStartingBlock,
   getPostFloorCapEscalation,
@@ -121,6 +122,25 @@ describe("Run difficulty progression", () => {
     expect(modifiers.map((level) => level.enemyHpMultiplier)).toEqual([
       1, 1.14, 1.16, 1.19, 1.24, 1.33,
     ]);
+  });
+
+  it("makes every expedition difficulty stronger than the one before", () => {
+    for (const floor of [1, 2, 3])
+      for (const stat of [
+        "enemyHpMultiplier",
+        "enemyDamageMultiplier",
+      ] as const) {
+        const strength = (level: number) =>
+          getDifficultyModifiers(level)[stat] *
+          getDifficultyFloorRamp(level, floor)[stat] *
+          getExpeditionStrength(level)[stat];
+        for (const level of [1, 2, 3, 4, 5])
+          expect(strength(level)).toBeGreaterThan(strength(level - 1));
+        // D1 elites and bosses get an extra push, still below D2.
+        expect(strength(1) * getEliteAndBossMultipliers(1)[stat]).toBeLessThan(
+          strength(2)
+        );
+      }
   });
 
   it("preserves disruption, elite and healing rules at high difficulties", () => {

@@ -44,6 +44,38 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    id: "2026-12-25.2",
+    date: "2026-12-25",
+    rulesVersion: "2026-12-25.2",
+    title: {
+      fr: "Une vraie montée en difficulté",
+      en: "A real climb in difficulty",
+    },
+    summary: {
+      fr: "Les premiers niveaux se ressemblaient trop. Chacun est maintenant nettement plus dur que le précédent.",
+      en: "The first levels felt too much alike. Each one is now clearly harder than the one before.",
+    },
+    sections: [
+      {
+        kind: "balance",
+        items: [
+          {
+            fr: "Les ennemis frappent plus fort et ont plus de PV à tous les niveaux de difficulté.",
+            en: "Enemies hit harder and have more HP on every difficulty level.",
+          },
+          {
+            fr: "Le dernier niveau, « Mythique », devient un vrai défi : préparez-vous à y perdre souvent.",
+            en: "The last level, “Mythic”, is now a real challenge: expect to lose there often.",
+          },
+          {
+            fr: "La première expédition guidée ne change pas.",
+            en: "The guided first expedition is unchanged.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "2026-12-25.1",
     date: "2026-12-25",
     rulesVersion: "2026-12-25.1",

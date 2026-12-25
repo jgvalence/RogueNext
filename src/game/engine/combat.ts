@@ -26,7 +26,7 @@ import { applyRelicsOnTurnStart, applyRelicsOnTurnEnd } from "./relics";
 import {
   getDifficultyFloorRamp,
   getDifficultyModifiers,
-  getRewriteCompensation,
+  getExpeditionStrength,
   getEliteAndBossMultipliers,
   getEnemyStartingBlock,
   getOpeningDamageMultiplier,
@@ -208,9 +208,9 @@ export function initCombat(
   const bonuses = metaBonuses ?? runState.metaBonuses;
   const difficultyLevel = runState.selectedDifficultyLevel ?? 0;
   const difficultyMods = getDifficultyModifiers(difficultyLevel);
-  const rewriteCompensation = getRewriteCompensation(
-    runState.rewriting ? difficultyLevel : 0
-  );
+  const expeditionStrength = runState.rewriting
+    ? getExpeditionStrength(difficultyLevel)
+    : { enemyHpMultiplier: 1, enemyDamageMultiplier: 1 };
   const isInfinite = isInfiniteRunConditionId(runState.selectedRunConditionId);
   const isCampaignFinale =
     !isInfinite &&
@@ -236,14 +236,14 @@ export function initCombat(
   const floorEnemyHpMultiplier =
     (1 + (runState.floor - 1) * 0.15) *
     difficultyMods.enemyHpMultiplier *
-    rewriteCompensation.enemyHpMultiplier *
+    expeditionStrength.enemyHpMultiplier *
     postFloorEscalation.enemyHpMultiplier *
     diff0Ramp.enemyHpMultiplier;
   const enemyDamageScale =
     finaleMultiplier *
     (1 + (runState.floor - 1) * 0.18) *
     difficultyMods.enemyDamageMultiplier *
-    rewriteCompensation.enemyDamageMultiplier *
+    expeditionStrength.enemyDamageMultiplier *
     postFloorEscalation.enemyDamageMultiplier *
     diff0Ramp.enemyDamageMultiplier *
     (enemyIds.some(isChallenge) ? challenge.enemyDamageMultiplier : 1) *

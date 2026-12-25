@@ -435,17 +435,19 @@ export function getOpeningDamageMultiplier(
 }
 
 /**
- * What rewriting an attack gives the player, handed back to the
- * enemies. The first two difficulties stay as they are.
+ * Extra enemy strength in every expedition where attacks can be rewritten.
+ * The guided first expedition has no rewriting and keeps the base values.
+ * Tuned with the simulator so that each difficulty is a clear step up, down to
+ * about one win in five on D5.
  */
-export function getRewriteCompensation(level: number): {
+export function getExpeditionStrength(level: number): {
   enemyHpMultiplier: number;
   enemyDamageMultiplier: number;
 } {
-  const damageBonus = clampDifficulty(level) < 2 ? 0 : 0.08;
+  const l = clampDifficulty(level);
   return {
-    enemyHpMultiplier: 1 + damageBonus / 2,
-    enemyDamageMultiplier: 1 + damageBonus,
+    enemyHpMultiplier: [1.1, 1.13, 1.155, 1.16, 1.17, 1.17][l]!,
+    enemyDamageMultiplier: [1.2, 1.26, 1.33, 1.33, 1.335, 1.31][l]!,
   };
 }
 
