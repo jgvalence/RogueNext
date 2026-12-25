@@ -44,6 +44,57 @@ export function IncomingDamageBadge({
   );
 }
 
+/**
+ * Desktop forecast on the hero's card, spelled out: a bare number read as the
+ * hero's own Armor. Says where the missing Armor comes from.
+ */
+export function PlayerForecast({
+  incoming,
+  blockGain = 0,
+  uncertain = false,
+  highlight = false,
+}: {
+  incoming: { total: number; hpLoss: number };
+  blockGain?: number;
+  uncertain?: boolean;
+  highlight?: boolean;
+}) {
+  const { t } = useTranslation();
+  if (incoming.total <= 0 && !uncertain) return null;
+  const covered = incoming.hpLoss <= 0;
+  return (
+    <div
+      data-incoming-damage
+      data-level={covered ? (uncertain ? "unknown" : "covered") : "danger"}
+      title={uncertain ? t("combat.incomingHiddenHint") : undefined}
+      className={cn(
+        "mx-1 mt-1 rounded text-xs font-bold leading-4",
+        highlight &&
+          "ring-2 ring-rose-200/80 ring-offset-2 ring-offset-slate-950",
+        !covered
+          ? "text-red-300"
+          : uncertain
+            ? "text-amber-200"
+            : "text-green-300"
+      )}
+    >
+      <span className="block">
+        {incoming.total <= 0
+          ? t("combat.mobileIncomingUnknown")
+          : covered
+            ? t("combat.forecastCovered")
+            : t("combat.mobileIncoming", { hp: incoming.hpLoss })}
+        {incoming.total > 0 && uncertain && " + ?"}
+      </span>
+      {incoming.total > 0 && blockGain > 0 && (
+        <span className="block pr-9 text-[11px] font-semibold text-cyan-200">
+          {t("combat.forecastBlockGain", { block: blockGain })}
+        </span>
+      )}
+    </div>
+  );
+}
+
 /** Phone version, spelled out: enemy cards can be scrolled out of view. */
 export function MobileIncomingDamage({
   incoming,

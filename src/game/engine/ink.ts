@@ -14,6 +14,8 @@ import { applyDamage } from "./damage";
 import { getBuffStacks } from "./buffs";
 import { applyBuff } from "./buffs";
 import { registerBossBlockGain, registerBossInkSpent } from "./boss-progress";
+import { triggerInkRage } from "./ink-rage";
+import { triggerExhaustDamage } from "./lasting-power-triggers";
 import { registerHydraDamage, synchronizeHydraCombatState } from "./hydra";
 import { synchronizeKoscheiCombatState } from "./koschei";
 import { synchronizeMedusaCombatState } from "./medusa";
@@ -214,7 +216,7 @@ export function applyInkPower(
   const target = state.enemies.some((e) => e.instanceId === targetInstanceId)
     ? targetInstanceId!
     : "player";
-  const marked = appendCombatFeedback(next, [
+  const marked = appendCombatFeedback(triggerExhaustDamage(state, next), [
     { kind: "ink", target, source: "player" },
   ]);
   return collectCombatFeedback(state, marked, "player", "hit", true);
@@ -259,7 +261,9 @@ function applyInkPowerInternal(
     },
   };
   let markedWithRussianState = applyRelicsOnInkSpent(marked, cost);
-  markedWithRussianState = registerBossInkSpent(markedWithRussianState, cost);
+  markedWithRussianState = triggerInkRage(
+    registerBossInkSpent(markedWithRussianState, cost)
+  );
   markedWithRussianState = registerNyarlathotepInkSpent(
     markedWithRussianState,
     cost

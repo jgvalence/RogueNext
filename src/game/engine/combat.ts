@@ -22,6 +22,10 @@ import {
 } from "./enemies";
 import { applyMetaBonusesToCombat } from "./meta";
 import { getHeroTrait } from "./opening-traits";
+import {
+  applyTurnStartPowers,
+  triggerExhaustDamage,
+} from "./lasting-power-triggers";
 import { applyRelicsOnTurnStart, applyRelicsOnTurnEnd } from "./relics";
 import {
   getDifficultyFloorRamp,
@@ -208,9 +212,15 @@ export function initCombat(
   const bonuses = metaBonuses ?? runState.metaBonuses;
   const difficultyLevel = runState.selectedDifficultyLevel ?? 0;
   const difficultyMods = getDifficultyModifiers(difficultyLevel);
-  const expeditionStrength = runState.rewriting
-    ? getExpeditionStrength(difficultyLevel)
-    : { enemyHpMultiplier: 1, enemyDamageMultiplier: 1 };
+  // Difficulty 0 stays gentle until it is beaten once.
+  const isLearning =
+    runState.firstRunScript?.enabled ||
+    (difficultyLevel === 0 &&
+      (runState.winsByDifficultySnapshot?.["0"] ?? 0) <= 0);
+  const expeditionStrength =
+    runState.rewriting && !isLearning
+      ? getExpeditionStrength(difficultyLevel)
+      : { enemyHpMultiplier: 1, enemyDamageMultiplier: 1 };
   const isInfinite = isInfiniteRunConditionId(runState.selectedRunConditionId);
   const isCampaignFinale =
     !isInfinite &&
@@ -514,6 +524,7 @@ export function startPlayerTurn(
   current = resetHydraTurnState(current);
   current = resetBabaYagaTurnState(current);
   current = applyRelicsOnTurnStart(current, relicIds, rng);
+  current = applyTurnStartPowers(current);
   const returningArchive = current.archivedCards ?? [];
   const archiveRoom = Math.max(
     0,
@@ -551,6 +562,7 @@ export function startPlayerTurn(
   current = startQuetzalcoatlPlayerTurn(current);
   current = startMedusaPlayerTurn(current, rng);
   current = startAnansiPlayerTurn(current, rng);
+  const beforeDraw = current;
   current = drawCards(
     current,
     Math.max(
@@ -561,6 +573,14 @@ export function startPlayerTurn(
     "SYSTEM",
     "TURN_START_BASE_DRAW"
   );
+  const drawn = current;
+  current = triggerExhaustDamage(beforeDraw, drawn);
+  if (
+    current !== drawn &&
+    current.enemies.every((enemy) => enemy.currentHp <= 0)
+  ) {
+    return checkCombatEnd(current);
+  }
   return synchronizeKoscheiCombatState(
     synchronizeHydraCombatState(
       synchronizeMedusaCombatState(
@@ -600,7 +620,10 @@ export function endPlayerTurn(
     relicIds
   );
   const afterGuardian = finalizeChapterGuardianPlayerTurn(afterRelics);
-  const afterDiscard = discardHand(afterGuardian);
+  const afterDiscard = triggerExhaustDamage(
+    afterGuardian,
+    discardHand(afterGuardian)
+  );
   const afterHydra = finalizeHydraPlayerTurn(afterDiscard);
   const afterQuetzalcoatl = finalizeQuetzalcoatlPlayerTurn(afterHydra);
   const afterRa = finalizeRaPlayerTurn(afterQuetzalcoatl);

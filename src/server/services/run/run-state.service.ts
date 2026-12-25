@@ -285,7 +285,7 @@ export async function getActiveRunSnapshotForUser(
     firstRunScript: state.firstRunScript ?? null,
     unlockedRelicIds: getOfferableRelicIds(
       freshUnlockedRelicIds,
-      Boolean(state.rewriting)
+      Boolean(state.rewriting) && !state.firstRunScript?.enabled
     ),
     encounteredEnemies: mergedEncounteredEnemies,
     enemyKillCounts: mergedEnemyKillCounts,

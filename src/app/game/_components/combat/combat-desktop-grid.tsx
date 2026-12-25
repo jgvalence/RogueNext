@@ -8,7 +8,11 @@ import type { IncomingDamagePreview } from "@/game/engine/incoming-damage";
 import type { AllyDefinition, EnemyDefinition } from "@/game/schemas/entities";
 import { Tooltip } from "../shared/Tooltip";
 import { HpBar } from "../shared/HpBar";
-import { ArmorBadge, IncomingDamageBadge } from "./combat-badges";
+import {
+  ArmorBadge,
+  IncomingDamageBadge,
+  PlayerForecast,
+} from "./combat-badges";
 import {
   buildEnemyStatusMarkers,
   buildMobileEnemyIntentChips,
@@ -106,7 +110,8 @@ export function CombatDesktopGrid({
     combat.player,
     combat.playerDisruption,
     combat.nextPlayerDisruption,
-    attackBonus
+    attackBonus,
+    combat
   );
 
   return (
@@ -284,15 +289,7 @@ export function CombatDesktopGrid({
           <div className="absolute -top-2 left-2 flex max-w-[90%] items-center gap-1 overflow-hidden">
             {renderCompactStatusMarkersForPlayer(playerStatusMarkers)}
           </div>
-          {(incomingDamage.player.total > 0 ||
-            incomingDamage.hasHiddenIntent) && (
-            <IncomingDamageBadge
-              incoming={incomingDamage.player}
-              uncertain={incomingDamage.hasHiddenIntent}
-              highlight={isIncomingDamageTutorialStep}
-            />
-          )}
-          <div className="mb-2 flex h-40 items-end justify-center overflow-hidden rounded-[1.75rem_1.75rem_0.65rem_0.65rem] border border-indigo-500/20 bg-[radial-gradient(ellipse_at_bottom,rgba(79,70,229,0.3),transparent_70%)] xl:h-44">
+          <div className="combat-hero-portrait mb-2 flex h-40 items-end justify-center overflow-hidden rounded-[1.75rem_1.75rem_0.65rem_0.65rem] border border-indigo-500/20 bg-[radial-gradient(ellipse_at_bottom,rgba(79,70,229,0.3),transparent_70%)] xl:h-44">
             <CharacterPortrait
               identity={characterId}
               className="h-full w-full drop-shadow-[0_16px_14px_rgba(0,0,0,0.5)]"
@@ -313,6 +310,12 @@ export function CombatDesktopGrid({
               ? ` | ${t("combat.block")} ${combat.player.block}`
               : ""}
           </p>
+          <PlayerForecast
+            incoming={incomingDamage.player}
+            blockGain={incomingDamage.playerBlockGain}
+            uncertain={incomingDamage.hasHiddenIntent}
+            highlight={isIncomingDamageTutorialStep}
+          />
           <ArmorBadge
             block={combat.player.block}
             highlight={isArmorTutorialStep}

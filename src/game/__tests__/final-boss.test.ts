@@ -38,6 +38,7 @@ function open(id: string, overrides: Partial<RunState> = {}) {
     floor: 3,
     currentRoom: base.map.length - 1,
     selectedDifficultyLevel: 5,
+    winsByDifficultySnapshot: { "0": 1 },
     ...overrides,
   };
   return initCombat(run, [id], defs, allies, cards, createRNG("final-boss"));

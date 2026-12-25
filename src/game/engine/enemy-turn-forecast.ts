@@ -50,6 +50,7 @@ export function forecastEnemyTurn({
     allyDefs,
     rng
   );
+  const playerBlockGain = Math.max(0, after.player.block - combat.player.block);
   const won = after.enemies.every((enemy) => enemy.currentHp <= 0);
   if (!won) {
     const order = after.enemies
@@ -91,6 +92,7 @@ export function forecastEnemyTurn({
           ),
         ])
     ),
+    playerBlockGain,
     hasHiddenIntent: hidden.size > 0,
   };
 }

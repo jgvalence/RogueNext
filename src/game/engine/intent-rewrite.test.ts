@@ -20,9 +20,10 @@ import {
   getRewritesLeft,
   withoutRewrite,
 } from "./intent-rewrite";
+import { addInkRage } from "./ink-rage";
 import { rewriteIntent } from "./rewrite-action";
 import { applyRelicsOnCombatStart } from "./relics";
-import { createNewRun } from "./run";
+import { advanceFloor, createNewRun } from "./run";
 import { createRNG } from "./rng";
 
 const strike: EnemyAbility = {
@@ -193,6 +194,16 @@ describe("rewriting an announced attack", () => {
     expect(canRewriteAnAttack(later, defs())).toBe(false);
   });
 
+  it("sets off the Rage of Ages, like any other Ink", () => {
+    const next = rewriteIntent(
+      addInkRage(makeCombat(), 1),
+      defs(),
+      "a",
+      "NUMBER"
+    );
+    expect(next.player.strength).toBe(1);
+  });
+
   it("the Corrector's Blotter gives Block for each rewriting", () => {
     const state = makeCombat(initRelics("correctors_blotter"));
     const next = rewriteIntent(state, defs(), "a", "VERB");
@@ -201,7 +212,7 @@ describe("rewriting an announced attack", () => {
     expect(refused.player.block).toBe(8);
   });
 
-  it("is part of every run but the guided first one, relics included", () => {
+  it("starts with every run, and on the second floor of the guided first one", () => {
     const start = (script?: Parameters<typeof createNewRun>[18]) => {
       const args = ["r", "r", [], createRNG("r")] as Parameters<
         typeof createNewRun
@@ -217,6 +228,29 @@ describe("rewriting an announced attack", () => {
       expect(usual.unlockedRelicIds).toContain(id);
       expect(guided.unlockedRelicIds).not.toContain(id);
     }
+    const nextFloor = (floor: number) =>
+      advanceFloor(
+        { ...guided, floor, currentRoom: 15 },
+        "GREEK",
+        createRNG("floor")
+      );
+    const second = nextFloor(1);
+    expect(second.floor).toBe(2);
+    expect(second.rewriting).toEqual(usual.rewriting);
+    // A run from before rewriting existed keeps its own rules.
+    const legacy = { ...usual, rewriting: undefined, currentRoom: 15 };
+    expect(
+      advanceFloor(legacy, "GREEK", createRNG("floor")).rewriting
+    ).toBeUndefined();
+    // Later floors keep what was already counted.
+    const counted = { fights: 4, fightsWithRewrite: 2, words: { NUMBER: 2 } };
+    expect(
+      advanceFloor(
+        { ...second, currentRoom: 15, rewriting: counted },
+        "VIKING",
+        createRNG("floor")
+      ).rewriting
+    ).toEqual(counted);
   });
 
   it("lasts one attack and works once per fight", () => {
@@ -282,15 +316,19 @@ describe("rewriting an announced attack", () => {
     expect(rewriteIntent(alone, defs(), "a", "TARGET", "a")).toBe(alone);
   });
 
-  it("makes enemies tougher on every difficulty, except in the guided first run", () => {
-    const start = (level: number, on: boolean) => {
+  it("makes enemies tougher once difficulty 0 is beaten, never in the guided run", () => {
+    const start = (level: number, on: boolean, guided = false, wins = 1) => {
       const combat = initCombat(
         {
           ...makeTestRunState(),
           selectedDifficultyLevel: level,
+          winsByDifficultySnapshot: { "0": wins },
           rewriting: on
             ? { fights: 0, fightsWithRewrite: 0, words: {} }
             : undefined,
+          firstRunScript: guided
+            ? { enabled: true, step: "FORCED_ELITE" }
+            : null,
         },
         ["shub_spawn"],
         buildEnemyDefsMap(),
@@ -303,6 +341,10 @@ describe("rewriting an announced attack", () => {
         hp: combat.enemies[0]!.maxHp,
       };
     };
+    expect(start(0, true, true)).toEqual(start(0, false));
+    expect(start(0, true, false, 0)).toEqual(start(0, false));
+    // Only difficulty 0 waits for its first win.
+    expect(start(1, true, false, 0)).toEqual(start(1, true));
     for (const level of [0, 1, 2, 3, 4, 5]) {
       const strength = getExpeditionStrength(level);
       const usual = start(level, false);

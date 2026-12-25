@@ -49,6 +49,7 @@ import {
   setRunRelicFlag,
 } from "@/game/engine/relics";
 import { exhaustCardFromHandForOverflow } from "@/game/engine/deck";
+import { triggerExhaustDamage } from "@/game/engine/lasting-power-triggers";
 import {
   addInitialCharacterCardUnlocks,
   computeUnlockedCardIds,
@@ -469,11 +470,15 @@ export function createGameReducer(deps: ReducerDeps) {
 
       case "RESOLVE_HAND_OVERFLOW_EXHAUST": {
         if (!state.combat) return state;
-        const combat = exhaustCardFromHandForOverflow(
+        const exhausted = exhaustCardFromHandForOverflow(
           state.combat,
           action.payload.cardInstanceId
         );
-        return { ...state, combat };
+        const combat = triggerExhaustDamage(state.combat, exhausted);
+        return {
+          ...state,
+          combat: combat === exhausted ? combat : checkCombatEnd(combat),
+        };
       }
 
       // â”€â”€ Step-by-step enemy turn (for animations) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€

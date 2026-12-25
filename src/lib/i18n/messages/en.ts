@@ -1383,6 +1383,8 @@ export const en = {
         "Gain {{value}} {{buff}} per card in your Exhaust pile",
       applyBuffPerDebuff:
         "Gain {{value}} {{buff}} per {{scalingBuff}} on enemies",
+      strengthOnInkSpent:
+        "Once per turn, when you spend Ink, gain {{value}} Strength",
       retriggerThornsOnWeakAttack:
         "When a Weak enemy attacks you, your Thorns trigger {{value}} extra time(s) this combat",
       heal: "Heal {{value}} HP",
@@ -1583,6 +1585,7 @@ export const en = {
       blockPerDebuff: "block {{value}} per {{buff}}",
       blockPerExhaustedCard: "block {{value}} per exhausted card",
       applyBuffPerExhaustedCard: "gain {{value}} {{buff}} per exhausted card",
+      strengthOnInkSpent: "{{value}} Strength per turn by spending Ink",
       retriggerThornsOnWeakAttack:
         "a Weak enemy that attacks takes your Thorns {{value}} more time(s)",
       drawCards: "draw {{value}}",
@@ -1865,7 +1868,7 @@ export const en = {
   },
   inkGauge: {
     firstInkedCard:
-      "Scribe’s power · Your first inked card will make all enemies Weak this turn.",
+      "Scribe’s power · Play a card with “Ink”: all enemies will be Weak this turn.",
     firstArchive: "Librarian’s power · Your first archived card:",
     firstDebt: "Fool’s power · Your first Energy debt will be erased.",
     groupBlock: "+{{block}} Block.",
@@ -2044,6 +2047,8 @@ export const en = {
     mobileOffscreenEnemies: "{{count}} off screen",
     mobileIncoming: "Next: −{{hp}} HP",
     mobileIncomingUnknown: "Next: ?",
+    forecastCovered: "Next: no HP lost",
+    forecastBlockGain: "+{{block}} Block at end of turn",
     incomingHiddenHint:
       "An enemy is hiding its intent: it is not counted in this total.",
     noCardsInHand: "No cards in hand",
@@ -2536,6 +2541,43 @@ export const en = {
         "{{count}} of your cards keep only their base version: no upgrade and no inked version. The rest of their effect works. Destroy this inkwell to restore them.",
     },
   },
+  lastingPowers: {
+    KEEP_BLOCK: {
+      badge: "KEEP {{value}}",
+      label: "Labyrinth",
+      text: "At the start of your turn, keep up to {{value}} Block instead of losing it all",
+    },
+    DAMAGE_ON_EXHAUST: {
+      badge: "ECLIPSE {{value}}",
+      label: "Eclipse Vow",
+      text: "Each exhausted card deals {{value}} damage to all enemies",
+    },
+    BLOCK_EACH_TURN: {
+      badge: "BLOCK +{{value}}/TURN",
+      label: "Ancient Grove",
+      text: "At the start of each turn, gain {{value}} Block",
+    },
+    THORNS_EACH_TURN: {
+      badge: "THORNS +{{value}}/TURN",
+      label: "Ancient Grove",
+      text: "At the start of each turn, gain {{value}} Thorns",
+    },
+    DRAW_ON_CLOG_DRAWN: {
+      badge: "OMEN {{value}}",
+      label: "Starborn Omen",
+      text_one: "When you draw a Status or a Curse, draw {{value}} more card",
+      text_other:
+        "When you draw a Status or a Curse, draw {{value}} more cards",
+    },
+    THIRD_CARD_REWARD: {
+      badge: "3RD CARD +{{value}}",
+      label: "Griot Legacy",
+      text_one:
+        "On the 3rd card you play each turn, draw {{value}} card and gain {{value}} Ink",
+      text_other:
+        "On the 3rd card you play each turn, draw {{value}} cards and gain {{value}} Ink",
+    },
+  },
   playerStats: {
     block: "Block",
     strength: "Strength",
@@ -2544,6 +2586,10 @@ export const en = {
       "Absorbs incoming damage this turn. Resets at the start of your turn.",
     strengthTooltip: "Increases all damage dealt by {{value}}.",
     focusTooltip: "Increases block gained by {{value}}.",
+    inkRageBadge: "RAGE {{value}}",
+    inkRageLabel: "Rage of Ages",
+    inkRageTooltip:
+      "Once per turn, when you spend Ink, gain {{value}} Strength for this fight.",
     attackBonusBadge: "ATK +{{value}}",
     attackBonusTooltip: "Your Attack cards deal {{value}} additional damage.",
     extraCardCost: "Cards +{{value}} cost",

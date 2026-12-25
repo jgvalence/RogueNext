@@ -8,6 +8,7 @@ import { nanoid } from "nanoid";
 import { applyDamage } from "./damage";
 import { applyBuff, getBuffStacks } from "./buffs";
 import { drawCards } from "./deck";
+import { getKeptBlock } from "./lasting-powers";
 import { getOpeningBlockSpent } from "./opening-traits";
 import type { RNG } from "./rng";
 import {
@@ -1290,7 +1291,7 @@ export function applyRelicsOnTurnStart(
     ...state,
     player: {
       ...state.player,
-      block: retainedBlock,
+      block: Math.max(retainedBlock, getKeptBlock(state)),
       energyCurrent,
     },
   };

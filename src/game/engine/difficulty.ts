@@ -435,8 +435,8 @@ export function getOpeningDamageMultiplier(
 }
 
 /**
- * Extra enemy strength in every expedition where attacks can be rewritten.
- * The guided first expedition has no rewriting and keeps the base values.
+ * Extra enemy strength in every expedition where attacks can be rewritten,
+ * except the guided first one, which keeps the base values.
  * Tuned with the simulator so that each difficulty is a clear step up, down to
  * about one win in five on D5.
  */

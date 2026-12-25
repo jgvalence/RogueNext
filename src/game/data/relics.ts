@@ -1428,8 +1428,9 @@ const REWRITE_RELIC_IDS: ReadonlySet<string> = new Set(
 );
 
 /**
- * Relics a run can offer. The guided first run and the runs started before
- * rewriting existed cannot rewrite: its relics would do nothing there.
+ * Relics a run can offer. Runs started before rewriting existed cannot rewrite:
+ * its relics would do nothing there. The guided first run leaves them out too,
+ * since it only rewrites from its second floor.
  */
 export function getOfferableRelicIds(
   unlockedRelicIds: string[],

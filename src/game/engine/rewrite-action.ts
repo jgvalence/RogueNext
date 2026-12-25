@@ -3,6 +3,7 @@ import type { EnemyDefinition, RewriteWord } from "../schemas/entities";
 import { registerBossBlockGain, registerBossInkSpent } from "./boss-progress";
 import { appendCombatFeedback } from "./combat-feedback";
 import { spendInk } from "./ink";
+import { triggerInkRage } from "./ink-rage";
 import { getRewriteOptions, markRewrite } from "./intent-rewrite";
 import { registerNyarlathotepInkSpent } from "./nyarlathotep";
 import { applyRelicsOnInkSpent, applyRelicsOnRewrite } from "./relics";
@@ -34,7 +35,12 @@ export function rewriteIntent(
   if (!paid) return state;
   // Ink spent here counts for relics and bosses, like any other Ink.
   const next = registerNyarlathotepInkSpent(
-    registerBossInkSpent(applyRelicsOnInkSpent(paid, option.cost), option.cost),
+    triggerInkRage(
+      registerBossInkSpent(
+        applyRelicsOnInkSpent(paid, option.cost),
+        option.cost
+      )
+    ),
     option.cost
   );
   const rewritten = applyRelicsOnRewrite(

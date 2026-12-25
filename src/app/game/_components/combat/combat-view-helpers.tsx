@@ -1,5 +1,7 @@
 ﻿import { type ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
+import { getInkRage } from "@/game/engine/ink-rage";
+import { getLastingPower, LASTING_POWERS } from "@/game/engine/lasting-powers";
 import type { CombatState } from "@/game/schemas/combat-state";
 import type {
   EnemyAbility,
@@ -1571,7 +1573,8 @@ export function buildPlayerStatusMarkers(
   player: PlayerState,
   disruption?: CombatState["playerDisruption"],
   nextDisruption?: CombatState["nextPlayerDisruption"],
-  attackBonus = 0
+  attackBonus = 0,
+  powers: Pick<CombatState, "relicCounters"> = {}
 ): StatusMarker[] {
   const markers: StatusMarker[] = [
     ...buildPlayerDisruptionMarkers(disruption, "current"),
@@ -1606,6 +1609,32 @@ export function buildPlayerStatusMarkers(
       detailLabel: i18n.t("library.bonus.attackBonus", { value: attackBonus }),
       detailText: i18n.t("playerStats.attackBonusTooltip", {
         value: attackBonus,
+      }),
+    });
+  }
+  const inkRage = getInkRage(powers);
+  if (inkRage > 0) {
+    markers.push({
+      key: "player-ink-rage",
+      colorClass: "bg-red-950/85 text-red-100",
+      compactLabel: i18n.t("playerStats.inkRageBadge", { value: inkRage }),
+      symbolLabel: `R+${inkRage}`,
+      detailLabel: i18n.t("playerStats.inkRageLabel"),
+      detailText: i18n.t("playerStats.inkRageTooltip", { value: inkRage }),
+    });
+  }
+  for (const power of LASTING_POWERS) {
+    const value = getLastingPower(powers, power);
+    if (value <= 0) continue;
+    markers.push({
+      key: `player-power-${power}`,
+      colorClass: "bg-violet-950/85 text-violet-100",
+      compactLabel: i18n.t(`lastingPowers.${power}.badge`, { value }),
+      symbolLabel: i18n.t(`lastingPowers.${power}.badge`, { value }),
+      detailLabel: i18n.t(`lastingPowers.${power}.label`),
+      detailText: i18n.t(`lastingPowers.${power}.text`, {
+        value,
+        count: value,
       }),
     });
   }
@@ -1764,6 +1793,22 @@ function buildEffectIntentEntry(
         value: effect.value,
       });
       colorClass = "bg-amber-950/80 text-amber-200";
+      break;
+    case "STRENGTH_ON_INK_SPENT":
+      label = t("reward.effect.strengthOnInkSpent", { value: effect.value });
+      colorClass = "bg-red-900/70 text-red-200";
+      break;
+    case "KEEP_BLOCK":
+    case "DAMAGE_ON_EXHAUST":
+    case "BLOCK_EACH_TURN":
+    case "THORNS_EACH_TURN":
+    case "DRAW_ON_CLOG_DRAWN":
+    case "THIRD_CARD_REWARD":
+      label = t(`lastingPowers.${effect.type}.text`, {
+        value: effect.value,
+        count: effect.value,
+      });
+      colorClass = "bg-violet-900/70 text-violet-100";
       break;
     case "RETRIGGER_THORNS_ON_WEAK_ATTACK":
       label = t("reward.effect.retriggerThornsOnWeakAttack", {
@@ -2373,6 +2418,18 @@ export function formatAllyIntent(
         return t("reward.effect.applyBuffPerExhaustedCard", {
           buff: effect.buff ?? "status",
           value: effect.value,
+        });
+      case "STRENGTH_ON_INK_SPENT":
+        return t("reward.effect.strengthOnInkSpent", { value: effect.value });
+      case "KEEP_BLOCK":
+      case "DAMAGE_ON_EXHAUST":
+      case "BLOCK_EACH_TURN":
+      case "THORNS_EACH_TURN":
+      case "DRAW_ON_CLOG_DRAWN":
+      case "THIRD_CARD_REWARD":
+        return t(`lastingPowers.${effect.type}.text`, {
+          value: effect.value,
+          count: effect.value,
         });
       case "RETRIGGER_THORNS_ON_WEAK_ATTACK":
         return t("reward.effect.retriggerThornsOnWeakAttack", {

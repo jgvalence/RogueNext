@@ -15,6 +15,8 @@ export interface IncomingDamageEntry {
 export interface IncomingDamagePreview {
   /** Total incoming pressure and expected HP loss aimed at the player. */
   player: IncomingDamageEntry;
+  /** Block the player still gains before enemies act, if the turn ends now. */
+  playerBlockGain?: number;
   /** Total incoming pressure and expected HP loss per living ally. */
   allies: Record<string, IncomingDamageEntry>;
   /** A living enemy keeps its intent secret: the totals leave it out. */

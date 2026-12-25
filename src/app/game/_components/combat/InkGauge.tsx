@@ -137,6 +137,10 @@ export function MarginTabsStatus({
   );
 }
 
+/** A passive power that can trigger right now: worth more than a line of text. */
+const PASSIVE_READY_CLASS =
+  "mx-auto mb-1 w-fit max-w-full rounded-full border border-cyan-300/70 bg-cyan-950/90 px-3 py-0.5 text-center text-xs font-semibold text-cyan-50 shadow-[0_0_14px_rgba(34,211,238,0.25)] lg:text-sm";
+
 export function ScribeOpeningStatus({
   combat,
   cardDefs,
@@ -157,7 +161,7 @@ export function ScribeOpeningStatus({
 
   const block = getScribeOpeningBlock(combat);
   return (
-    <p role="status" className="mb-1 text-center text-xs text-cyan-200">
+    <p role="status" className={PASSIVE_READY_CLASS}>
       {t("inkGauge.firstInkedCard")}
       {block > 0 && <strong> {t("inkGauge.groupBlock", { block })}</strong>}
     </p>
@@ -214,7 +218,7 @@ export function PassiveReadyStatus({
   if (!archives && !borrows) return null;
 
   return (
-    <p role="status" className="mb-1 text-center text-xs text-cyan-200">
+    <p role="status" className={PASSIVE_READY_CLASS}>
       {t(archives ? "inkGauge.firstArchive" : "inkGauge.firstDebt")}
       {archives && (
         <strong> {t("inkGauge.groupBlock", { block: archiveBlock })}</strong>

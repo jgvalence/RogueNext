@@ -413,30 +413,34 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     inkCost: 0,
     targeting: "SELF",
     rarity: "RARE",
-    description: "Gain 2 Strength. Gain 1 ink.",
+    description:
+      "Gain 1 Strength. Once per turn, when you spend Ink, gain 1 Strength.",
     effects: [
-      { type: "GAIN_STRENGTH", value: 2 },
-      { type: "GAIN_INK", value: 1 },
+      { type: "GAIN_STRENGTH", value: 1 },
+      { type: "STRENGTH_ON_INK_SPENT", value: 1 },
     ],
     inkedVariant: {
-      description: "Gain 3 Strength. Gain 1 ink.",
+      description:
+        "Gain 3 Strength. Once per turn, when you spend Ink, gain 1 Strength.",
       effects: [
         { type: "GAIN_STRENGTH", value: 3 },
-        { type: "GAIN_INK", value: 1 },
+        { type: "STRENGTH_ON_INK_SPENT", value: 1 },
       ],
       inkMarkCost: 2,
-      upgradedDescription: "Gain 3 Strength. Gain 1 ink.",
+      upgradedDescription:
+        "Gain 3 Strength. Once per turn, when you spend Ink, gain 1 Strength.",
       upgradedEffects: [
         { type: "GAIN_STRENGTH", value: 3 },
-        { type: "GAIN_INK", value: 1 },
+        { type: "STRENGTH_ON_INK_SPENT", value: 1 },
       ],
     },
     upgrade: {
       energyCost: 1,
-      description: "Gain 2 Strength. Gain 1 ink.",
+      description:
+        "Gain 1 Strength. Once per turn, when you spend Ink, gain 1 Strength.",
       effects: [
-        { type: "GAIN_STRENGTH", value: 2 },
-        { type: "GAIN_INK", value: 1 },
+        { type: "GAIN_STRENGTH", value: 1 },
+        { type: "STRENGTH_ON_INK_SPENT", value: 1 },
       ],
     },
     isStarterCard: false,
@@ -1108,19 +1112,34 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     inkCost: 0,
     targeting: "SELF",
     rarity: "RARE",
-    description: "Gain 3 Focus.",
-    effects: [{ type: "GAIN_FOCUS", value: 3 }],
+    description: "Gain 2 Focus. At the start of your turn, keep up to 8 Block.",
+    effects: [
+      { type: "GAIN_FOCUS", value: 2 },
+      { type: "KEEP_BLOCK", value: 8 },
+    ],
     inkedVariant: {
-      description: "Gain 4 Focus.",
-      effects: [{ type: "GAIN_FOCUS", value: 4 }],
+      description:
+        "Gain 3 Focus. At the start of your turn, keep up to 8 Block.",
+      effects: [
+        { type: "GAIN_FOCUS", value: 3 },
+        { type: "KEEP_BLOCK", value: 8 },
+      ],
       inkMarkCost: 3,
-      upgradedDescription: "Gain 4 Focus.",
-      upgradedEffects: [{ type: "GAIN_FOCUS", value: 4 }],
+      upgradedDescription:
+        "Gain 3 Focus. At the start of your turn, keep up to 8 Block.",
+      upgradedEffects: [
+        { type: "GAIN_FOCUS", value: 3 },
+        { type: "KEEP_BLOCK", value: 8 },
+      ],
     },
     upgrade: {
       energyCost: 1,
-      description: "Gain 3 Focus.",
-      effects: [{ type: "GAIN_FOCUS", value: 3 }],
+      description:
+        "Gain 2 Focus. At the start of your turn, keep up to 8 Block.",
+      effects: [
+        { type: "GAIN_FOCUS", value: 2 },
+        { type: "KEEP_BLOCK", value: 8 },
+      ],
     },
     isStarterCard: false,
     biome: "GREEK",
@@ -1492,18 +1511,20 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     inkCost: 0,
     targeting: "SELF",
     rarity: "RARE",
-    description: "Gain 2 Focus. Gain 1 ink.",
+    description:
+      "Gain 1 Focus. When you draw a Status or a Curse, draw 1 more card.",
     effects: [
-      { type: "GAIN_FOCUS", value: 2 },
-      { type: "GAIN_INK", value: 1 },
+      { type: "GAIN_FOCUS", value: 1 },
+      { type: "DRAW_ON_CLOG_DRAWN", value: 1 },
     ],
     inkedVariant: null,
     upgrade: {
       energyCost: 1,
-      description: "Gain 2 Focus. Gain 2 ink.",
+      description:
+        "Gain 1 Focus. When you draw a Status or a Curse, draw 1 more card.",
       effects: [
-        { type: "GAIN_FOCUS", value: 2 },
-        { type: "GAIN_INK", value: 2 },
+        { type: "GAIN_FOCUS", value: 1 },
+        { type: "DRAW_ON_CLOG_DRAWN", value: 1 },
       ],
     },
     isStarterCard: false,
@@ -1754,18 +1775,20 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     inkCost: 0,
     targeting: "SELF",
     rarity: "RARE",
-    description: "Gain 2 Strength. Gain 2 block.",
+    description:
+      "Gain 1 Strength. Each exhausted card deals 4 damage to all enemies.",
     effects: [
-      { type: "GAIN_STRENGTH", value: 2 },
-      { type: "BLOCK", value: 2 },
+      { type: "GAIN_STRENGTH", value: 1 },
+      { type: "DAMAGE_ON_EXHAUST", value: 4 },
     ],
     inkedVariant: null,
     upgrade: {
       energyCost: 1,
-      description: "Gain 2 Strength. Gain 2 block.",
+      description:
+        "Gain 1 Strength. Each exhausted card deals 4 damage to all enemies.",
       effects: [
-        { type: "GAIN_STRENGTH", value: 2 },
-        { type: "BLOCK", value: 2 },
+        { type: "GAIN_STRENGTH", value: 1 },
+        { type: "DAMAGE_ON_EXHAUST", value: 4 },
       ],
     },
     isStarterCard: false,
@@ -1884,33 +1907,30 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     inkCost: 0,
     targeting: "SELF",
     rarity: "RARE",
-    description: "Gain 1 Strength and 1 Focus. Gain 1 ink.",
+    description: "At the start of each turn, gain 3 Block and 1 Thorns.",
     effects: [
-      { type: "GAIN_STRENGTH", value: 1 },
-      { type: "GAIN_FOCUS", value: 1 },
-      { type: "GAIN_INK", value: 1 },
+      { type: "BLOCK_EACH_TURN", value: 3 },
+      { type: "THORNS_EACH_TURN", value: 1 },
     ],
     inkedVariant: {
-      description: "Gain 2 Strength and 1 Focus. Gain 1 ink.",
+      description: "At the start of each turn, gain 4 Block and 1 Thorns.",
       effects: [
-        { type: "GAIN_STRENGTH", value: 2 },
-        { type: "GAIN_FOCUS", value: 1 },
-        { type: "GAIN_INK", value: 1 },
+        { type: "BLOCK_EACH_TURN", value: 4 },
+        { type: "THORNS_EACH_TURN", value: 1 },
       ],
       inkMarkCost: 3,
-      upgradedDescription: "Gain 3 Strength and 2 Focus. Gain 1 ink.",
+      upgradedDescription:
+        "At the start of each turn, gain 6 Block and 1 Thorns.",
       upgradedEffects: [
-        { type: "GAIN_STRENGTH", value: 3 },
-        { type: "GAIN_FOCUS", value: 2 },
-        { type: "GAIN_INK", value: 1 },
+        { type: "BLOCK_EACH_TURN", value: 6 },
+        { type: "THORNS_EACH_TURN", value: 1 },
       ],
     },
     upgrade: {
-      description: "Gain 2 Strength and 2 Focus. Gain 1 ink.",
+      description: "At the start of each turn, gain 5 Block and 1 Thorns.",
       effects: [
-        { type: "GAIN_STRENGTH", value: 2 },
-        { type: "GAIN_FOCUS", value: 2 },
-        { type: "GAIN_INK", value: 1 },
+        { type: "BLOCK_EACH_TURN", value: 5 },
+        { type: "THORNS_EACH_TURN", value: 1 },
       ],
     },
     isStarterCard: false,
@@ -2187,20 +2207,15 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     inkCost: 0,
     targeting: "SELF",
     rarity: "RARE",
-    description: "Gain 1 Strength. Draw 1 card. Gain 1 ink.",
-    effects: [
-      { type: "GAIN_STRENGTH", value: 1 },
-      { type: "DRAW_CARDS", value: 1 },
-      { type: "GAIN_INK", value: 1 },
-    ],
+    description:
+      "On the 3rd card you play each turn, draw 1 card and gain 1 ink.",
+    effects: [{ type: "THIRD_CARD_REWARD", value: 1 }],
     inkedVariant: null,
     upgrade: {
-      description: "Gain 2 Strength. Draw 2 cards. Gain 1 ink.",
-      effects: [
-        { type: "GAIN_STRENGTH", value: 2 },
-        { type: "DRAW_CARDS", value: 2 },
-        { type: "GAIN_INK", value: 1 },
-      ],
+      energyCost: 1,
+      description:
+        "On the 3rd card you play each turn, draw 1 card and gain 1 ink.",
+      effects: [{ type: "THIRD_CARD_REWARD", value: 1 }],
     },
     isStarterCard: false,
     biome: "AFRICAN",

@@ -392,7 +392,7 @@ export function createNewRun(
   scribeMemoryResources: Record<string, number> = startMerchantResourcePool
 ): RunState {
   const runCharacterId = inferRunCharacterId(starterCards);
-  // The guided first run already teaches enough.
+  // The guided first run teaches the basics first: see advanceFloor.
   const canRewrite = !firstRunScript?.enabled;
   const offerableRelicIds = getOfferableRelicIds(
     unlockedRelicIdsSnapshot,
@@ -1320,6 +1320,7 @@ function buildFloorMapCandidate(
   mapRules: ReturnType<typeof getRunConditionMapRules>,
   difficultyLevel: number,
   isInfiniteMode: boolean,
+  previousBossId?: string,
   templateOverride?: FloorMapTemplate
 ): RoomNode[][] {
   const template = applyTemplateMapRules(
@@ -1406,7 +1407,9 @@ function buildFloorMapCandidate(
             1,
             false,
             false,
-            isInfiniteMode
+            isInfiniteMode,
+            undefined,
+            previousBossId
           ).enemyIds,
           undefined,
           node.nextKeys
@@ -1714,18 +1717,17 @@ export function generateFloorMap(
   biome: BiomeType,
   selectedRunConditionId?: string | null,
   difficultyLevel = 0,
-  diagnostics?: {
+  options?: {
     maxAttempts?: number;
     onGenerated?: (fallback: boolean, attempts: number) => void;
+    /** Boss of the floor just left: it does not come back right away. */
+    previousBossId?: string;
   }
 ): RoomNode[][] {
   const mapRules = getRunConditionMapRules(selectedRunConditionId);
   const isInfiniteMode = isInfiniteRunConditionId(selectedRunConditionId);
 
-  const maxAttempts = Math.max(
-    0,
-    Math.min(128, diagnostics?.maxAttempts ?? 128)
-  );
+  const maxAttempts = Math.max(0, Math.min(128, options?.maxAttempts ?? 128));
   for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
     const candidate = buildFloorMapCandidate(
       floor,
@@ -1733,10 +1735,11 @@ export function generateFloorMap(
       biome,
       mapRules,
       difficultyLevel,
-      isInfiniteMode
+      isInfiniteMode,
+      options?.previousBossId
     );
     if (isValidFloorMapCandidate(candidate, mapRules)) {
-      diagnostics?.onGenerated?.(false, attempt + 1);
+      options?.onGenerated?.(false, attempt + 1);
       return candidate;
     }
   }
@@ -1749,13 +1752,14 @@ export function generateFloorMap(
     mapRules,
     difficultyLevel,
     isInfiniteMode,
+    options?.previousBossId,
     mapRules.forceSingleChoice || mapRules.bossOnlyCombats
       ? cloneTemplate(LINEAR_TEMPLATE)
       : buildFallbackTemplate()
   );
   if (!isValidFloorMapCandidate(fallback, mapRules))
     throw new Error("Invalid fallback map");
-  diagnostics?.onGenerated?.(true, maxAttempts);
+  options?.onGenerated?.(true, maxAttempts);
   return fallback;
 }
 
@@ -1774,7 +1778,8 @@ function generateRoomEnemies(
   allowElite = true,
   bossOnlyCombats = false,
   isInfiniteMode = false,
-  formationRoll = 1
+  formationRoll = 1,
+  previousBossId?: string
 ): { enemyIds: string[]; isElite: boolean } {
   const difficultyModifiers = getDifficultyModifiers(difficultyLevel);
   const postFloorEscalation = getPostFloorCapEscalation(floor, isInfiniteMode);
@@ -1789,7 +1794,12 @@ function generateRoomEnemies(
     if (bossPool.length === 0) {
       return { enemyIds: ["chapter_guardian"], isElite: false };
     }
-    return { enemyIds: [rng.pick(bossPool)], isElite: false };
+    // Two floors in a row never end on the same boss, when the biome has another.
+    const otherBosses = bossPool.filter((id) => id !== previousBossId);
+    return {
+      enemyIds: [rng.pick(otherBosses.length > 0 ? otherBosses : bossPool)],
+      isElite: false,
+    };
   }
 
   // Elite rooms — only from room 3 onwards
@@ -2516,7 +2526,12 @@ export function advanceFloor(
     rng,
     biome,
     state.selectedRunConditionId,
-    state.selectedDifficultyLevel ?? 0
+    state.selectedDifficultyLevel ?? 0,
+    {
+      previousBossId: isOpeningBiomeChoice
+        ? undefined
+        : state.map.at(-1)?.[0]?.enemyIds?.[0],
+    }
   );
 
   const unlockProgress = onEnterBiome(
@@ -2548,6 +2563,12 @@ export function advanceFloor(
     map: newMap,
     currentBiome: biome,
     pendingBiomeChoices: null,
+    // The guided first run discovers rewriting on its second floor.
+    ...(newFloor > 1 &&
+      state.firstRunScript?.enabled &&
+      !state.rewriting && {
+        rewriting: { fights: 0, fightsWithRewrite: 0, words: {} },
+      }),
     unlockedCardIds:
       unlockedCardIds.length > 0 ? unlockedCardIds : state.unlockedCardIds,
     cardUnlockProgress: unlockProgress,

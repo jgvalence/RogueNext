@@ -1072,7 +1072,7 @@ describe("Card playing", () => {
     expect(result.discardPile).toHaveLength(0);
     expect(result.exhaustPile).toHaveLength(1);
     expect(result.exhaustPile[0]?.definitionId).toBe("rage_of_ages");
-    expect(result.player.strength).toBe(2);
+    expect(result.player.strength).toBe(1);
   });
 
   it("exhaustKeepChance does not keep POWER cards out of exhaust", () => {

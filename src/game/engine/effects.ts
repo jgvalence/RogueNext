@@ -36,6 +36,8 @@ import {
   getDifficultyModifiers,
 } from "./difficulty";
 import { registerBossBlockGain, registerBossInkSpent } from "./boss-progress";
+import { addInkRage } from "./ink-rage";
+import { addLastingPower } from "./lasting-powers";
 import { registerFenrirHuntHit } from "./fenrir";
 import { registerHydraDamage, synchronizeHydraCombatState } from "./hydra";
 import { synchronizeMedusaCombatState } from "./medusa";
@@ -295,6 +297,20 @@ function applyNeutralDamageToAllEnemies(
     }));
   }
   return synchronizeBossStates(current);
+}
+
+/** Damage from a lasting power: no Strength, only the enemies' own ailments. */
+export function damageAllEnemies(
+  state: CombatState,
+  damage: number
+): CombatState {
+  return collectCombatFeedback(
+    state,
+    applyNeutralDamageToAllEnemies(state, damage),
+    "player",
+    "hit",
+    true
+  );
 }
 
 function advancePlayerPoisonBurst(
@@ -2057,6 +2073,17 @@ function resolveEffectInternal(
         effect.buff,
         effect.value
       );
+
+    case "STRENGTH_ON_INK_SPENT":
+      return addInkRage(state, effect.value);
+
+    case "KEEP_BLOCK":
+    case "DAMAGE_ON_EXHAUST":
+    case "BLOCK_EACH_TURN":
+    case "THORNS_EACH_TURN":
+    case "DRAW_ON_CLOG_DRAWN":
+    case "THIRD_CARD_REWARD":
+      return addLastingPower(state, effect.type, effect.value);
 
     case "RETRIGGER_THORNS_ON_WEAK_ATTACK":
       return {

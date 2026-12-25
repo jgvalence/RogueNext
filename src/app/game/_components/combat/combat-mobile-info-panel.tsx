@@ -256,7 +256,8 @@ export function CombatMobileInfoPanel({
               player,
               combat.playerDisruption,
               combat.nextPlayerDisruption,
-              attackBonus
+              attackBonus,
+              combat
             );
 
             return (

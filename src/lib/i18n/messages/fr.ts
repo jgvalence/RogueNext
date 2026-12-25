@@ -1217,6 +1217,8 @@ export const fr = {
         "Gagne {{value}} {{buff}} par carte dans votre pile d'épuisement",
       applyBuffPerDebuff:
         "Gagne {{value}} {{buff}} par {{scalingBuff}} sur les ennemis",
+      strengthOnInkSpent:
+        "Une fois par tour, quand vous dépensez de l’Encre, gagnez {{value}} Force",
       retriggerThornsOnWeakAttack:
         "Quand un ennemi Affaibli vous attaque, vos Épines se déclenchent {{value}} fois de plus ce combat",
       heal: "Soigne {{value}} PV",
@@ -1423,6 +1425,7 @@ export const fr = {
       blockPerDebuff: "armure {{value}} par {{buff}}",
       blockPerExhaustedCard: "armure {{value}} par carte épuisée",
       applyBuffPerExhaustedCard: "gagne {{value}} {{buff}} par carte épuisée",
+      strengthOnInkSpent: "{{value}} Force par tour en dépensant de l’Encre",
       retriggerThornsOnWeakAttack:
         "un ennemi Faible qui attaque subit vos Épines {{value}} fois de plus",
       drawCards: "pioche {{value}}",
@@ -1721,7 +1724,7 @@ export const fr = {
   },
   inkGauge: {
     firstInkedCard:
-      "Pouvoir du Scribe · Votre première carte encrée rendra tous les ennemis Faibles ce tour.",
+      "Pouvoir du Scribe · Jouez une carte avec « Encre » : tous les ennemis seront Faibles ce tour.",
     firstArchive:
       "Pouvoir de la Bibliothécaire · Votre première carte archivée :",
     firstDebt: "Pouvoir du Fou · Votre première dette d’Énergie sera effacée.",
@@ -1903,6 +1906,8 @@ export const fr = {
     mobileOffscreenEnemies: "{{count}} hors écran",
     mobileIncoming: "Prévu : −{{hp}} PV",
     mobileIncomingUnknown: "Prévu : ?",
+    forecastCovered: "Prévu : 0 PV perdu",
+    forecastBlockGain: "+{{block}} Armure en fin de tour",
     incomingHiddenHint:
       "Un ennemi cache son intention : elle n’est pas comptée dans ce total.",
     noCardsInHand: "Aucune carte en main",
@@ -2405,6 +2410,45 @@ export const fr = {
         "{{count}} de vos cartes ne gardent que leur version de base : ni amélioration, ni version encrée. Le reste de leur effet fonctionne. Détruisez cet encrier pour les rétablir.",
     },
   },
+  lastingPowers: {
+    KEEP_BLOCK: {
+      badge: "GARDE {{value}}",
+      label: "Labyrinthe",
+      text: "Au début de votre tour, gardez jusqu’à {{value}} Armure au lieu de tout perdre",
+    },
+    DAMAGE_ON_EXHAUST: {
+      badge: "ÉCLIPSE {{value}}",
+      label: "Vœu d’éclipse",
+      text: "Chaque carte épuisée inflige {{value}} dégâts à tous les ennemis",
+    },
+    BLOCK_EACH_TURN: {
+      badge: "ARMURE +{{value}}/TOUR",
+      label: "Bosquet ancien",
+      text: "Au début de chaque tour, gagnez {{value}} Armure",
+    },
+    THORNS_EACH_TURN: {
+      badge: "ÉPINES +{{value}}/TOUR",
+      label: "Bosquet ancien",
+      text_one: "Au début de chaque tour, gagnez {{value}} Épine",
+      text_other: "Au début de chaque tour, gagnez {{value}} Épines",
+    },
+    DRAW_ON_CLOG_DRAWN: {
+      badge: "PRÉSAGE {{value}}",
+      label: "Présage astral",
+      text_one:
+        "Quand vous piochez un Statut ou une Malédiction, piochez {{value}} autre carte",
+      text_other:
+        "Quand vous piochez un Statut ou une Malédiction, piochez {{value}} autres cartes",
+    },
+    THIRD_CARD_REWARD: {
+      badge: "3ᵉ CARTE +{{value}}",
+      label: "Héritage du griot",
+      text_one:
+        "À la 3ᵉ carte jouée de chaque tour, piochez {{value}} carte et gagnez {{value}} Encre",
+      text_other:
+        "À la 3ᵉ carte jouée de chaque tour, piochez {{value}} cartes et gagnez {{value}} Encre",
+    },
+  },
   playerStats: {
     block: "Armure",
     strength: "Force",
@@ -2414,6 +2458,10 @@ export const fr = {
     strengthTooltip: "Augmente tous les dégâts infligés de {{value}}.",
     focusTooltip: "Augmente l'armure gagnée de {{value}}.",
     attackBonusBadge: "ATQ +{{value}}",
+    inkRageBadge: "RAGE {{value}}",
+    inkRageLabel: "Rage des âges",
+    inkRageTooltip:
+      "Une fois par tour, quand vous dépensez de l’Encre, gagnez {{value}} Force pour ce combat.",
     attackBonusTooltip:
       "Vos cartes Attaque infligent {{value}} dégât(s) supplémentaire(s).",
     extraCardCost: "Cartes +{{value}} coût",

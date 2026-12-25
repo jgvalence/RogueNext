@@ -211,7 +211,7 @@ function MobileHandCard({
       }}
       {...longPress}
       className={cn(
-        "bg-slate-950/96 relative flex h-[150px] w-[106px] shrink-0 cursor-pointer touch-pan-x select-none flex-col overflow-hidden rounded-[18px] border p-2 text-left shadow-[0_10px_18px_rgba(2,6,23,0.45)] transition-all duration-200 [-webkit-touch-callout:none] [@media(max-height:400px)]:!h-[108px] [@media(max-height:400px)]:!w-[76px] [@media(max-height:540px)]:h-[132px] [@media(max-height:540px)]:w-[94px]",
+        "relative flex h-[150px] w-[106px] shrink-0 cursor-pointer touch-pan-x select-none flex-col overflow-hidden rounded-[18px] border bg-slate-950/96 p-2 text-left shadow-[0_10px_18px_rgba(2,6,23,0.45)] transition-all duration-200 [-webkit-touch-callout:none] [@media(max-height:400px)]:!h-[108px] [@media(max-height:400px)]:!w-[76px] [@media(max-height:540px)]:h-[132px] [@media(max-height:540px)]:w-[94px]",
         style.border,
         isSelected &&
           (isPendingInked
@@ -250,7 +250,7 @@ function MobileHandCard({
           {displayedEnergyCost}
         </div>
         {upgraded && (
-          <span className="bg-amber-300/24 pointer-events-none absolute right-1 top-1 rounded-full border border-amber-200/70 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-[0.14em] text-amber-50 shadow-[0_0_12px_rgba(245,158,11,0.2)]">
+          <span className="pointer-events-none absolute right-1 top-1 rounded-full border border-amber-200/70 bg-amber-300/24 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-[0.14em] text-amber-50 shadow-[0_0_12px_rgba(245,158,11,0.2)]">
             +
           </span>
         )}
@@ -273,7 +273,7 @@ function MobileHandCard({
           {hasStatusBadge && (
             <div className="mobile-card-badges mt-1 flex flex-wrap gap-1">
               {isFrozen && (
-                <span className="bg-cyan-300/12 inline-flex rounded-full border border-cyan-200/45 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-[0.04em] text-cyan-50">
+                <span className="inline-flex rounded-full border border-cyan-200/45 bg-cyan-300/12 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-[0.04em] text-cyan-50">
                   {t("gameCard.labels.frozen")}
                 </span>
               )}
@@ -295,7 +295,7 @@ function MobileHandCard({
                 </span>
               )}
               {redactionTypes.includes("COST") && (
-                <span className="bg-amber-300/16 inline-flex rounded-full border border-amber-200/45 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-[0.04em] text-amber-50">
+                <span className="inline-flex rounded-full border border-amber-200/45 bg-amber-300/16 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-[0.04em] text-amber-50">
                   {t("gameCard.labels.redaction.COST", {
                     defaultValue: "Cout +1",
                   })}
@@ -340,7 +340,7 @@ function MobileHandCard({
               type="button"
               data-keep-selection="true"
               className={cn(
-                "relative z-20 mt-1 flex h-9 touch-manipulation items-center justify-center gap-1.5 rounded-[11px] border px-2.5 text-[10px] font-black uppercase tracking-[0.08em] shadow-[0_10px_18px_rgba(2,6,23,0.24)]",
+                "mobile-ink-button relative z-20 mt-1 flex h-9 touch-manipulation items-center justify-center gap-1.5 rounded-[11px] border px-2.5 text-[10px] font-black uppercase tracking-[0.08em] shadow-[0_10px_18px_rgba(2,6,23,0.24)]",
                 canPlayInked ? style.inkButton : style.inkButtonDisabled,
                 isPendingInked && "ring-1 ring-cyan-200/70"
               )}
@@ -515,10 +515,14 @@ export function HandArea({
     el.style.setProperty("--ty", `${enemyCy - cardCy}px`);
   }, [playingCardId, enemyRowRef, hand]);
 
+  // The Scribe's passive waits for an inked card: its button calls for it.
+  const inkPrompt = combatState.openingTrait === "SCRIBE_INK" || undefined;
+
   return (
     <>
       <div
         data-keep-selection="true"
+        data-ink-prompt={inkPrompt}
         className="relative z-30 w-full lg:hidden"
       >
         {mobilePreviewCard && mobilePreviewDef && (
@@ -752,7 +756,10 @@ export function HandArea({
         </div>
       </div>
 
-      <div className="hidden h-auto w-full items-end justify-center gap-0 overflow-visible px-2 pb-3 pt-2 lg:flex">
+      <div
+        data-ink-prompt={inkPrompt}
+        className="hidden h-auto w-full items-end justify-center gap-0 overflow-visible px-2 pb-3 pt-2 lg:flex"
+      >
         {hand.map((card, index) => {
           const def = cardDefs.get(card.definitionId);
           if (!def) return null;

@@ -44,6 +44,76 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    id: "2026-12-25.3",
+    date: "2026-12-25",
+    rulesVersion: "2026-12-25.3",
+    title: {
+      fr: "Une D0 pour apprendre, des Pouvoirs qui durent",
+      en: "A D0 to learn, Powers that last",
+    },
+    sections: [
+      {
+        kind: "gameplay",
+        items: [
+          {
+            fr: "Pendant la première expédition guidée, vous pouvez réécrire les attaques des ennemis à partir de l’étage 2.",
+            en: "During the guided first expedition, you can rewrite enemy attacks from floor 2.",
+          },
+          {
+            fr: "Vous n’affrontez plus le même boss à la fin de deux étages de suite.",
+            en: "You no longer face the same boss at the end of two floors in a row.",
+          },
+        ],
+      },
+      {
+        kind: "balance",
+        items: [
+          {
+            fr: "La difficulté 0 reste douce jusqu’à votre première victoire à ce niveau. Les ennemis deviennent ensuite plus solides et frappent plus fort.",
+            en: "Difficulty 0 stays gentle until your first win at that level. Enemies then get sturdier and hit harder.",
+          },
+          {
+            fr: "« Rage des âges » agit maintenant tout le combat : une fois par tour, dépenser de l’Encre vous donne 1 Force.",
+            en: "“Rage of Ages” now lasts the whole fight: once per turn, spending Ink gives you 1 Strength.",
+          },
+          {
+            fr: "« Labyrinthe » donne 2 Concentration, et vous gardez jusqu’à 8 Armure d’un tour à l’autre.",
+            en: "“Labyrinth” gives 2 Focus, and you keep up to 8 Block from one turn to the next.",
+          },
+          {
+            fr: "« Vœu d’éclipse » donne 1 Force, et chaque carte épuisée inflige 4 dégâts à tous les ennemis.",
+            en: "“Eclipse Vow” gives 1 Strength, and each exhausted card deals 4 damage to all enemies.",
+          },
+          {
+            fr: "« Bosquet ancien » donne 3 Armure et 1 Épine au début de chaque tour.",
+            en: "“Ancient Grove” gives 3 Block and 1 Thorns at the start of each turn.",
+          },
+          {
+            fr: "« Présage astral » donne 1 Concentration ; quand vous piochez un Statut ou une Malédiction, vous piochez une autre carte.",
+            en: "“Starborn Omen” gives 1 Focus; when you draw a Status or a Curse, you draw another card.",
+          },
+          {
+            fr: "« Héritage du griot » vous fait piocher 1 carte et gagner 1 Encre à la troisième carte jouée de chaque tour.",
+            en: "“Griot Legacy” draws 1 card and gives 1 Ink on the third card you play each turn.",
+          },
+        ],
+      },
+      {
+        kind: "interface",
+        items: [
+          {
+            fr: "Le bouton « Encre » des cartes ressort mieux quand vous pouvez l’utiliser. Il brille tant que le pouvoir du Scribe est disponible.",
+            en: "The “Ink” button on cards stands out when you can use it. It glows while the Scribe’s power is available.",
+          },
+          {
+            fr: "Sur ordinateur, votre héros affiche en toutes lettres les PV que vous allez perdre et l’Armure que vous gagnerez en fin de tour.",
+            en: "On computers, your hero now spells out the HP you are about to lose and the Block you will gain at the end of the turn.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "2026-12-25.2",
     date: "2026-12-25",
     rulesVersion: "2026-12-25.2",

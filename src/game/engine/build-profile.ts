@@ -29,16 +29,24 @@ export function getBuildProfile(card: CardDefinition): BuildProfile {
   if (card.type === "POWER") add("exhaust", "enabler");
   for (const effect of card.effects) {
     const type = effect.type;
-    if (type === "GAIN_INK" || type === "RHYTHM_REWARD") add("ink", "enabler");
+    if (
+      type === "GAIN_INK" ||
+      type === "RHYTHM_REWARD" ||
+      type === "THIRD_CARD_REWARD"
+    )
+      add("ink", "enabler");
     if (
       type === "BLOCK" ||
       type.startsWith("BLOCK_PER") ||
+      type === "BLOCK_EACH_TURN" ||
       effect.buff === "WARD"
     )
       add("armor", "enabler");
     if (
       type === "DAMAGE_EQUAL_BLOCK" ||
       effect.buff === "THORNS" ||
+      type === "THORNS_EACH_TURN" ||
+      type === "KEEP_BLOCK" ||
       type === "RETRIGGER_THORNS_ON_WEAK_ATTACK"
     )
       add("armor", "payoff");
@@ -58,7 +66,12 @@ export function getBuildProfile(card: CardDefinition): BuildProfile {
     }
     if (type === "DOUBLE_POISON" || effect.buff === "POISON_BURST")
       add("poison", "payoff");
-    if (type === "DRAW_CARDS" || type === "ARCHIVE_AND_DRAW")
+    if (
+      type === "DRAW_CARDS" ||
+      type === "ARCHIVE_AND_DRAW" ||
+      type === "THIRD_CARD_REWARD" ||
+      type === "DRAW_ON_CLOG_DRAWN"
+    )
       add("draw", "enabler");
     if (
       type === "DAMAGE_PER_DRAWN_THIS_TURN" ||
@@ -67,7 +80,11 @@ export function getBuildProfile(card: CardDefinition): BuildProfile {
     )
       add("draw", "payoff");
     if (type === "EXHAUST") add("exhaust", "enabler");
-    if (type.includes("PER_EXHAUSTED") || effect.buff === "EXHAUST_ENERGY")
+    if (
+      type.includes("PER_EXHAUSTED") ||
+      type === "DAMAGE_ON_EXHAUST" ||
+      effect.buff === "EXHAUST_ENERGY"
+    )
       add("exhaust", "payoff");
     if (
       type === "FORCE_DISCARD_RANDOM" ||
@@ -80,8 +97,13 @@ export function getBuildProfile(card: CardDefinition): BuildProfile {
       type === "MOVE_RANDOM_NON_CLOG_DISCARD_TO_HAND"
     )
       add("discard", "payoff");
-    if (type === "GAIN_STRENGTH" || effect.buff === "STRENGTH")
+    if (
+      type === "GAIN_STRENGTH" ||
+      type === "STRENGTH_ON_INK_SPENT" ||
+      effect.buff === "STRENGTH"
+    )
       add("strength", "enabler");
+    if (type === "STRENGTH_ON_INK_SPENT") add("ink", "payoff");
     if (type === "DAMAGE" && card.type === "ATTACK") add("strength", "payoff");
     if (type === "RHYTHM_REWARD") {
       add("rhythm", "enabler");

@@ -71,6 +71,17 @@ function played(combat: CombatState, relicIds: string[], seed: string) {
     ),
   ];
 }
+it("tells the Block still to come before enemies act", () => {
+  const combat = scene([["ink_slime", 0]]);
+  expect(forecast(combat).playerBlockGain).toBe(0);
+  // Margin Tabs: 5 Block with at least three cards left in hand.
+  const tabs = ["bibliothecaire_margin_tabs"];
+  expect(forecast(combat, tabs).playerBlockGain).toBe(5);
+  expect(
+    forecast({ ...combat, hand: combat.hand.slice(0, 2) }, tabs).playerBlockGain
+  ).toBe(0);
+});
+
 const announced = (combat: CombatState, relicIds: string[] = []) => {
   const { player, allies } = forecast(combat, relicIds);
   return [

@@ -39,6 +39,22 @@ export function scoreCardForBuild(
       case "GAIN_INK":
         utility += effect.value * 2.5;
         break;
+      case "KEEP_BLOCK":
+        utility += effect.value;
+        break;
+      case "DAMAGE_ON_EXHAUST":
+        utility += effect.value * 2;
+        break;
+      case "BLOCK_EACH_TURN":
+      case "THORNS_EACH_TURN":
+        utility += effect.value * 3;
+        break;
+      case "THIRD_CARD_REWARD":
+        utility += effect.value * 10;
+        break;
+      case "STRENGTH_ON_INK_SPENT":
+        utility += effect.value * 9;
+        break;
       case "GAIN_STRENGTH":
       case "GAIN_FOCUS":
         utility += effect.value * 4;

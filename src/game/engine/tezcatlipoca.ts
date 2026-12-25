@@ -218,6 +218,13 @@ function sumHexScore(
       case "GAIN_FOCUS":
       case "DOUBLE_POISON":
       case "RETRIGGER_THORNS_ON_WEAK_ATTACK":
+      case "STRENGTH_ON_INK_SPENT":
+      case "KEEP_BLOCK":
+      case "DAMAGE_ON_EXHAUST":
+      case "BLOCK_EACH_TURN":
+      case "THORNS_EACH_TURN":
+      case "DRAW_ON_CLOG_DRAWN":
+      case "THIRD_CARD_REWARD":
         return total + Math.max(0, effect.value);
       default:
         return total;

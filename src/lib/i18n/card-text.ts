@@ -175,6 +175,18 @@ function formatEffect(
         buff: buffLabel,
         scalingBuff: scalingBuffLabel,
       });
+    case "STRENGTH_ON_INK_SPENT":
+      return t("gameCard.effect.strengthOnInkSpent", { value: effect.value });
+    case "KEEP_BLOCK":
+    case "DAMAGE_ON_EXHAUST":
+    case "BLOCK_EACH_TURN":
+    case "THORNS_EACH_TURN":
+    case "DRAW_ON_CLOG_DRAWN":
+    case "THIRD_CARD_REWARD":
+      return t(`lastingPowers.${effect.type}.text`, {
+        value: effect.value,
+        count: effect.value,
+      });
     case "RETRIGGER_THORNS_ON_WEAK_ATTACK":
       return t("gameCard.effect.retriggerThornsOnWeakAttack", {
         value: effect.value,

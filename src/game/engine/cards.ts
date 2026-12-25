@@ -1,4 +1,9 @@
 import { registerBossInkSpent } from "./boss-progress";
+import { getInkRage, triggerInkRage } from "./ink-rage";
+import {
+  registerCardPlay,
+  triggerExhaustDamage,
+} from "./lasting-power-triggers";
 import { appendCombatFeedback, collectCombatFeedback } from "./combat-feedback";
 import { applyScribeOpening, getScribeOpeningBlock } from "./opening-traits";
 import type { CombatState } from "../schemas/combat-state";
@@ -331,6 +336,8 @@ export function playCard(
     },
     rng
   );
+  // The card that grants the rage does not set it off itself.
+  if (inkCost > 0 && getInkRage(state) > 0) current = triggerInkRage(current);
   if (
     effectiveDefinition.type === "ATTACK" ||
     effectiveDefinition.type === "SKILL" ||
@@ -448,6 +455,8 @@ export function playCard(
       [playCountKey]: currentPlayCount + 1,
     },
   };
+  current = registerCardPlay(state, current, rng);
+  current = triggerExhaustDamage(state, current);
 
   return synchronizeBossStates(current);
 }
