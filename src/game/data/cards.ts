@@ -1055,6 +1055,13 @@ const baseLootableCardDefinitions: CardDefinition[] = [
         { type: "GAIN_STRENGTH", value: 1 },
       ],
       inkMarkCost: 2,
+      upgradedDescription: "Gain 12 block. Draw 3 cards. Gain 2 Strength.",
+      // The ink transformation adds the second point of Strength.
+      upgradedEffects: [
+        { type: "BLOCK", value: 12 },
+        { type: "DRAW_CARDS", value: 3 },
+        { type: "GAIN_STRENGTH", value: 1 },
+      ],
     },
     upgrade: {
       description: "Gain 8 block. Draw 1 card. Gain 1 Strength.",

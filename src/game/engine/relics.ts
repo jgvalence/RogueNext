@@ -39,13 +39,14 @@ const INK_RELIC_MULTIPLIER = 2;
 const IRON_BINDING_INK_CHANCE = 25;
 const POTION_CAPACITY_BONUS = 2;
 
+// Strength, draw and Ink gains stay as printed: doubled, one card could feed the
+// next one without end.
 const FULL_INK_AMPLIFY_EFFECT_TYPES = new Set<Effect["type"]>([
   "DAMAGE",
   "DAMAGE_PER_TARGET_BLOCK",
   "DAMAGE_EQUAL_BLOCK",
   "BLOCK",
   "HEAL",
-  "DRAW_CARDS",
   "DOUBLE_POISON",
   "DAMAGE_PER_DEBUFF",
   "DAMAGE_IF_TARGET_HAS_DEBUFF",
@@ -56,14 +57,12 @@ const FULL_INK_AMPLIFY_EFFECT_TYPES = new Set<Effect["type"]>([
   "DAMAGE_PER_DRAWN_THIS_TURN",
   "BLOCK_PER_CURRENT_INK",
   "GAIN_ENERGY",
-  "GAIN_INK",
   "APPLY_BUFF",
   "APPLY_DEBUFF",
   "BLOCK_PER_DEBUFF",
   "BLOCK_PER_EXHAUSTED_CARD",
   "APPLY_BUFF_PER_DEBUFF",
   "APPLY_BUFF_PER_EXHAUSTED_CARD",
-  "GAIN_STRENGTH",
   "GAIN_FOCUS",
   "DAMAGE_BONUS_IF_UPGRADED_IN_HAND",
 ]);

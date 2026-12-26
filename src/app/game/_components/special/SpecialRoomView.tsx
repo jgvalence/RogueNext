@@ -17,6 +17,7 @@ import {
   pickSpecialRoomTypeWithDifficulty,
   pickEvent,
   pickGuaranteedEventRelicId,
+  pickVaultRelics,
   isEventChoiceAvailable,
   type EventChoice,
   type GameEvent,
@@ -965,18 +966,10 @@ export function EventRoom({
     number | null
   >(null);
 
-  // Relics available for the "pick any relic" event choice.
-  const availableRelicsForPick = useMemo(() => {
-    if (!runState) return [] as RelicDefinitionData[];
-    const ownedIds = new Set(runState.relicIds);
-    return relicDefinitions.filter(
-      (r) =>
-        !ownedIds.has(r.id) &&
-        r.rarity !== "BOSS" &&
-        (!runState.unlockedRelicIds?.length ||
-          runState.unlockedRelicIds.includes(r.id))
-    );
-  }, [runState]);
+  const vaultRelics = useMemo(
+    () => (runState ? pickVaultRelics(runState) : []),
+    [runState]
+  );
 
   const archetypeRewardChoicesByIndex = useMemo(() => {
     const choices = new Map<number, CardDefinition[]>();
@@ -1089,8 +1082,7 @@ export function EventRoom({
           (archetypeRewardChoicesByIndex.get(index)?.length ?? 0) === 0) ||
         (Boolean(choice.rewardAllCards) &&
           (archetypeRewardChoicesByIndex.get(index)?.length ?? 0) === 0) ||
-        (Boolean(choice.requiresRelicChoice) &&
-          availableRelicsForPick.length === 0),
+        (Boolean(choice.requiresRelicChoice) && vaultRelics.length === 0),
     };
   });
   const showOutcome = (choiceIndex: number) => {
@@ -1313,7 +1305,7 @@ export function EventRoom({
 
       {pendingRelicChoiceIndex !== null && (
         <RelicPickerModal
-          relics={availableRelicsForPick}
+          relics={vaultRelics}
           onPick={(relicId) => {
             if (choiceCommitted.current) return;
             choiceCommitted.current = true;

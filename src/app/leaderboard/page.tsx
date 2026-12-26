@@ -12,6 +12,7 @@ type LeaderboardPageProps = {
   searchParams?: Promise<{
     sort?: string | string[];
     difficulty?: string | string[];
+    rooms?: string | string[];
   }>;
 };
 
@@ -49,6 +50,11 @@ export default async function LeaderboardPage({
     sortMode === "victory_time"
       ? parseTimeDifficulty(readFirstParam(resolvedSearchParams?.difficulty))
       : null;
+  const floorLength =
+    sortMode === "victory_time" &&
+    readFirstParam(resolvedSearchParams?.rooms) === "16"
+      ? 16
+      : 8;
 
   const [session, leaderboardResult] = await Promise.all([
     auth(),
@@ -56,6 +62,7 @@ export default async function LeaderboardPage({
       limit: LEADERBOARD_ENTRY_LIMIT,
       sort: sortMode,
       timeDifficulty,
+      floorLength,
     }),
   ]);
 
@@ -84,6 +91,7 @@ export default async function LeaderboardPage({
           entryLimit={LEADERBOARD_ENTRY_LIMIT}
           sortMode={sortMode}
           timeDifficulty={timeDifficulty}
+          floorLength={floorLength}
         />
       </div>
     </main>

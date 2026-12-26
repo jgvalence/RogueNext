@@ -45,16 +45,16 @@ export const bossGuides: Record<string, { fr: string; en: string }> = {
     en: "The mirror keeps your strongest card of the turn and returns it on his next action (12 max): Attack = extra damage, Block = Block for him, Ink = Ink Burns in your draw pile, other effects = pricier cards next turn. In phase 2, it keeps the two strongest: favor several small cards over one huge one.",
   },
   quetzalcoatl_wrath: {
-    fr: "En vol, vos coups sont limités à 8 dégâts. Portez 3 coups dans le même tour (2 en phase 2) pour le faire tomber : il subit +50 % de dégâts jusqu’à sa prochaine action, une Plongée solaire. En phase 2, finir le tour sans le faire tomber inflige 2 Saignement.",
-    en: "While airborne, your hits are capped at 8 damage. Land 3 hits in the same turn (2 in phase 2) to bring him down: he takes +50% damage until his next action, a Solar Dive. In phase 2, ending your turn without grounding him inflicts 2 Bleed.",
+    fr: "En vol, vos coups sont limités à 14 dégâts. Portez 3 coups dans le même tour (2 en phase 2) pour le faire tomber : il subit +50 % de dégâts jusqu’à sa prochaine action, une Plongée solaire. En phase 2, finir le tour sans le faire tomber inflige 2 Saignement.",
+    en: "While airborne, your hits are capped at 14 damage. Land 3 hits in the same turn (2 in phase 2) to bring him down: he takes +50% damage until his next action, a Solar Dive. In phase 2, ending your turn without grounding him inflicts 2 Bleed.",
   },
   dagda_shadow: {
     fr: "Détruisez le chaudron (20 PV) : tant qu’il vit, il déclenche toutes les 2 actions de Dagda un Festin (soin + Force) puis une Famine (cartes néfastes + Faible). Vapeur du chaudron le ramène ; en phase 2, il revient et se déclenche à chaque action.",
     en: "Destroy the cauldron (20 HP): while it stands, every 2 of Dagda’s actions it triggers a Feast (heal + Strength), then a Famine (harmful cards + Weak). Cauldron Steam brings it back; in phase 2, it returns and triggers on every action.",
   },
   cernunnos_shade: {
-    fr: "Tant qu’il a des bois (3 au maximum), vos coups sont limités à 8 dégâts et chaque coup en brise un. Sans bois, il subit +50 % de dégâts. Après chacune de ses actions, 1 bois repousse (2 en phase 2) et chaque bois restant ajoute +4 dégâts à Courroux ancestral.",
-    en: "While he has antlers (3 at most), your hits are capped at 8 damage and each hit breaks one. Without antlers, he takes +50% damage. After each of his actions, 1 antler regrows (2 in phase 2) and each remaining antler adds +4 damage to Ancient Wrath.",
+    fr: "Tant qu’il a des bois (3 au maximum), vos coups sont limités à 14 dégâts et chaque coup en brise un. Sans bois, il subit +50 % de dégâts. Après chacune de ses actions, 1 bois repousse (2 en phase 2) et chaque bois restant ajoute +4 dégâts à Courroux ancestral.",
+    en: "While he has antlers (3 at most), your hits are capped at 14 damage and each hit breaks one. Without antlers, he takes +50% damage. After each of his actions, 1 antler regrows (2 in phase 2) and each remaining antler adds +4 damage to Ancient Wrath.",
   },
   baba_yaga_hut: {
     fr: "La cabane exige une offrande selon son visage : 2 cartes Attaque (Crocs), 8 Armure (Os) ou 2 Encre dépensées (Foyer). Satisfaites-la chaque tour pour éviter sa punition ; le visage change toutes les 2 actions (à chaque action en phase 2, avec un visage Malédiction qui exige 1 Attaque, 6 Armure et 1 Encre).",

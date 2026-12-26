@@ -86,34 +86,40 @@ describe("audit correction contracts", () => {
         .filter((condition) => condition.effects.mapRules)
         .map((condition) => condition.id),
     ];
-    for (const condition of conditions) {
-      for (let seed = 0; seed < 60; seed++) {
-        const map = generateFloorMap(
-          (seed % 3) + 1,
-          createRNG(`corrections-map-${condition}-${seed}`),
-          "LIBRARY",
-          condition,
-          seed % 6
-        );
-        expect(
-          isValidFloorMapCandidate(map, getRunConditionMapRules(condition)),
-          `${condition}:${seed}`
-        ).toBe(true);
-        const fallback = generateFloorMap(
-          1,
-          createRNG(`forced-fallback-${seed}`),
-          "LIBRARY",
-          condition,
-          0,
-          { maxAttempts: 0 }
-        );
-        expect(
-          isValidFloorMapCandidate(
-            fallback,
-            getRunConditionMapRules(condition)
-          ),
-          `fallback:${condition}:${seed}`
-        ).toBe(true);
+    // 8-room floors, and the 16-room ones of the runs started with them.
+    for (const rooms of [8, 16]) {
+      for (const condition of conditions) {
+        for (let seed = 0; seed < 60; seed++) {
+          const map = generateFloorMap(
+            (seed % 3) + 1,
+            createRNG(`corrections-map-${condition}-${seed}`),
+            "LIBRARY",
+            condition,
+            seed % 6,
+            { rooms }
+          );
+          expect(map).toHaveLength(rooms);
+          expect(
+            isValidFloorMapCandidate(map, getRunConditionMapRules(condition)),
+            `${rooms}:${condition}:${seed}`
+          ).toBe(true);
+          const fallback = generateFloorMap(
+            1,
+            createRNG(`forced-fallback-${seed}`),
+            "LIBRARY",
+            condition,
+            0,
+            { maxAttempts: 0, rooms }
+          );
+          expect(fallback).toHaveLength(rooms);
+          expect(
+            isValidFloorMapCandidate(
+              fallback,
+              getRunConditionMapRules(condition)
+            ),
+            `fallback:${rooms}:${condition}:${seed}`
+          ).toBe(true);
+        }
       }
     }
   }, 30000);

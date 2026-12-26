@@ -23,6 +23,7 @@ import { isInfiniteRunConditionId } from "@/game/engine/run-conditions";
 import { BiomeResource } from "@/game/schemas/enums";
 import type { RunState } from "@/game/schemas/run-state";
 import { incrementRunStatsInternal } from "@/server/services/progression-stats.service";
+import { getFloorFormat } from "@/game/engine/floor-format";
 import { markFirstRunGuidedStoryTutorialPending } from "@/game/engine/library-tutorial";
 import { writeScribeChoicesToResources } from "@/game/engine/scribe-memory";
 
@@ -347,6 +348,7 @@ export async function syncRunEndProgression(
     {
       difficultyLevel: runState.selectedDifficultyLevel ?? 0,
       runDurationMs,
+      floorLength: getFloorFormat(runState.map).rooms,
     },
     db
   );

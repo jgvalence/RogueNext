@@ -17,6 +17,7 @@ import { weightedSampleCardsForOffers } from "./card-offers";
 import { getTotalLootLuck, sampleRelicsByRarity } from "./loot";
 import { addRelicToRunState } from "./relics";
 import { markCardAcquiredForRunConditionUnlock } from "./rewards";
+import { getFloorFormat } from "./floor-format";
 
 const BIOME_RESOURCE_KEYS: BiomeResource[] = [
   "PAGES",
@@ -494,6 +495,21 @@ function getCardPrice(rarity: string, floor: number): number {
   return scaleShopPrice(base + floor * 6);
 }
 
+/** True once this merchant has sold the only relic of the visit. */
+export function isVisitRelicSold(
+  runState: Pick<
+    RunState,
+    "map" | "floor" | "currentRoom" | "merchantRelicBoughtAt"
+  >
+): boolean {
+  const { merchantRelicBoughtAt: sold, floor, currentRoom, map } = runState;
+  return (
+    getFloorFormat(map).oneRelicPerMerchantVisit &&
+    sold?.floor === floor &&
+    sold.room === currentRoom
+  );
+}
+
 export function getShopUnavailableReason(
   state: {
     gold: number;
@@ -505,10 +521,12 @@ export function getShopUnavailableReason(
     allySlots: number;
     usableItems: readonly unknown[];
     usableItemCapacity: number;
+    visitRelicSold?: boolean;
   },
   item: ShopItem
 ):
   | "invalid"
+  | "relicLimit"
   | "gold"
   | "hp"
   | "deck"
@@ -518,6 +536,8 @@ export function getShopUnavailableReason(
   | "fullHealth"
   | null {
   if (!Number.isFinite(item.price) || item.price < 0) return "invalid";
+  // Said before the price: more gold would not help.
+  if (item.type === "relic" && state.visitRelicSold) return "relicLimit";
   if (state.gold < item.price) return "gold";
   if (
     (item.type === "purge" || item.type === "blood_purge") &&
@@ -568,6 +588,7 @@ export function buyShopItem(
         usableItems: runState.usableItems ?? [],
         usableItemCapacity:
           runState.usableItemCapacity ?? GAME_CONSTANTS.MAX_USABLE_ITEMS,
+        visitRelicSold: isVisitRelicSold(runState),
       },
       item
     )
@@ -600,7 +621,10 @@ export function buyShopItem(
     }
     case "relic": {
       if (!item.relicId) return null;
-      state = addRelicToRunState(state, item.relicId);
+      state = {
+        ...addRelicToRunState(state, item.relicId),
+        merchantRelicBoughtAt: { floor: state.floor, room: state.currentRoom },
+      };
       break;
     }
     case "heal": {

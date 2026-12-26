@@ -4,6 +4,7 @@ import { buildCardDefsMap } from "@/game/data";
 import { makeTestCombat, makeTestRunState } from "@/test/factories/game-state";
 import { useCombatOutcome } from "./use-combat-outcome";
 import { GAME_CONSTANTS } from "@/game/constants";
+import { SHORT_FLOOR } from "@/game/engine/floor-format";
 import type { CombatRewards } from "@/game/engine/rewards";
 import {
   INFINITE_RUN_CONDITION_ID,
@@ -271,7 +272,8 @@ describe("useCombatOutcome", () => {
       expect.any(Number),
       expect.any(Number),
       expect.any(Number),
-      expect.any(Array)
+      expect.any(Array),
+      { holdsRelic: undefined, floorFormat: SHORT_FLOOR }
     );
     expect(params.setIsBossRewards).toHaveBeenCalledWith(true);
   });

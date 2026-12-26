@@ -119,6 +119,12 @@ import {
   isInfiniteRunConditionId,
 } from "./run-conditions";
 import type { RNG } from "./rng";
+import {
+  getFloorFormat,
+  isToughGuardian,
+  TOUGH_GUARDIAN_DAMAGE_MULTIPLIER,
+  TOUGH_GUARDIAN_HP_MULTIPLIER,
+} from "./floor-format";
 import { nanoid } from "nanoid";
 
 const EMPTY_DISRUPTION: CombatState["playerDisruption"] = {
@@ -243,20 +249,32 @@ export function initCombat(
   };
   const challenge = getEliteAndBossMultipliers(difficultyLevel);
   const diff0Ramp = getDifficultyFloorRamp(difficultyLevel, runState.floor);
+  const floorFormat = getFloorFormat(runState.map);
+  const bossHpMultiplier =
+    runState.floor === 1
+      ? floorFormat.firstBossHpMultiplier
+      : floorFormat.bossHpMultiplier;
+  // A tough guardian brings its whole escort with it.
+  const isTough = isToughGuardian(runState);
   const floorEnemyHpMultiplier =
-    (1 + (runState.floor - 1) * 0.15) *
+    (1 + (runState.floor - 1) * floorFormat.enemyHpPerFloor) *
     difficultyMods.enemyHpMultiplier *
     expeditionStrength.enemyHpMultiplier *
     postFloorEscalation.enemyHpMultiplier *
-    diff0Ramp.enemyHpMultiplier;
+    diff0Ramp.enemyHpMultiplier *
+    (isTough ? TOUGH_GUARDIAN_HP_MULTIPLIER : 1);
   const enemyDamageScale =
     finaleMultiplier *
-    (1 + (runState.floor - 1) * 0.18) *
+    (1 + (runState.floor - 1) * floorFormat.enemyDamagePerFloor) *
     difficultyMods.enemyDamageMultiplier *
     expeditionStrength.enemyDamageMultiplier *
     postFloorEscalation.enemyDamageMultiplier *
     diff0Ramp.enemyDamageMultiplier *
     (enemyIds.some(isChallenge) ? challenge.enemyDamageMultiplier : 1) *
+    (enemyIds.some((id) => enemyDefs.get(id)?.isBoss)
+      ? floorFormat.bossDamageMultiplier
+      : 1) *
+    (isTough ? TOUGH_GUARDIAN_DAMAGE_MULTIPLIER : 1) *
     getOpeningDamageMultiplier(
       difficultyLevel,
       runState.floor,
@@ -289,7 +307,7 @@ export function initCombat(
       Math.round(
         def.maxHp *
           floorEnemyHpMultiplier *
-          (def.isBoss ? finaleMultiplier : 1) *
+          (def.isBoss ? finaleMultiplier * bossHpMultiplier : 1) *
           (isChallenge(id) ? challenge.enemyHpMultiplier : 1)
       )
     );

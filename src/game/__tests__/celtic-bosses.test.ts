@@ -243,7 +243,7 @@ describe("celtic bosses", () => {
       );
     }
 
-    expect(getEnemy(state, "cernunnos_shade").currentHp).toBe(111);
+    expect(getEnemy(state, "cernunnos_shade").currentHp).toBe(93);
     expect(
       getCernunnosUiState(getEnemy(state, "cernunnos_shade"))?.exposed
     ).toBe(true);
@@ -258,7 +258,7 @@ describe("celtic bosses", () => {
       rng
     );
 
-    expect(getEnemy(state, "cernunnos_shade").currentHp).toBe(96);
+    expect(getEnemy(state, "cernunnos_shade").currentHp).toBe(78);
   });
 
   it("cernunnos regrows antlers faster in phase 2", () => {

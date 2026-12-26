@@ -4,7 +4,10 @@ import { z } from "zod";
 import { requireAuth } from "@/lib/auth/helpers";
 import { handleServerActionError, success } from "@/lib/errors/handlers";
 import { Prisma, UserRole } from "@prisma/client";
-import { normalizeDifficultyMap } from "@/server/services/progression-stats.service";
+import {
+  getBestTimes,
+  normalizeDifficultyMap,
+} from "@/server/services/progression-stats.service";
 import { prisma } from "@/lib/db/prisma";
 import { computeMetaBonuses } from "@/game/engine/meta";
 import { histoireDefinitions } from "@/game/data/histoires";
@@ -276,6 +279,8 @@ export async function getRunConditionCollectionAction() {
 const getLeaderboardSchema = z.object({
   limit: z.number().int().min(1).max(100).optional(),
   sort: z.enum(LEADERBOARD_SORT_MODES).optional(),
+  /** Times of 8-room and 16-room floors are never ranked together. */
+  floorLength: z.union([z.literal(8), z.literal(16)]).optional(),
   timeDifficulty: z
     .number()
     .int()
@@ -293,6 +298,7 @@ export async function getLeaderboardAction(
       limit = 25,
       sort = "progression",
       timeDifficulty = null,
+      floorLength = 8,
     } = getLeaderboardSchema.parse(input ?? {});
 
     const rows = await prisma.userProgression.findMany({
@@ -331,8 +337,9 @@ export async function getLeaderboardAction(
     const sorted: LeaderboardCandidate[] = rows
       .map((row) => {
         const winsByDifficulty = normalizeDifficultyMap(row.winsByDifficulty);
-        const bestTimeByDifficultyMs = normalizeDifficultyMap(
-          row.bestTimeByDifficultyMs
+        const bestTimeByDifficultyMs = getBestTimes(
+          row.bestTimeByDifficultyMs,
+          floorLength
         );
         const highestDifficulty =
           computeHighestDifficultyFromWins(winsByDifficulty);

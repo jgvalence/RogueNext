@@ -13,10 +13,12 @@ import {
   RogueTable,
   RogueTag,
 } from "@/components/ui/rogue";
+import { cn } from "@/lib/utils/cn";
 import type {
   LeaderboardEntry,
   LeaderboardSortMode,
 } from "@/server/actions/progression";
+import type { RankedFloorLength } from "@/server/services/progression-stats.service";
 
 const LEADERBOARD_TIME_DIFFICULTIES = [0, 1, 2, 3, 4, 5] as const;
 
@@ -27,6 +29,8 @@ interface LeaderboardClientProps {
   entryLimit: number;
   sortMode: LeaderboardSortMode;
   timeDifficulty: number | null;
+  /** 8: today's floors; 16: times set on the former, longer floors. */
+  floorLength: RankedFloorLength;
 }
 
 function formatDurationMs(ms: number): string {
@@ -56,9 +60,16 @@ function buildLeaderboardHref(
   pathname: string,
   searchParams: { toString(): string },
   sortMode: LeaderboardSortMode,
-  timeDifficulty: number | null
+  timeDifficulty: number | null,
+  floorLength: RankedFloorLength
 ): string {
   const params = new URLSearchParams(searchParams.toString());
+
+  if (sortMode === "progression" || floorLength === 8) {
+    params.delete("rooms");
+  } else {
+    params.set("rooms", String(floorLength));
+  }
 
   if (sortMode === "progression") {
     params.delete("sort");
@@ -124,6 +135,7 @@ export function LeaderboardClient({
   entryLimit,
   sortMode,
   timeDifficulty,
+  floorLength,
 }: LeaderboardClientProps) {
   const { t } = useTranslation();
   const router = useRouter();
@@ -158,6 +170,14 @@ export function LeaderboardClient({
     [t]
   );
 
+  const floorLengthOptions = useMemo(
+    () => [
+      { label: t("leaderboard.filters.floorLength.short"), value: "8" },
+      { label: t("leaderboard.filters.floorLength.long"), value: "16" },
+    ],
+    [t]
+  );
+
   const sortSummary =
     sortMode === "victory_time"
       ? timeDifficulty == null
@@ -184,7 +204,8 @@ export function LeaderboardClient({
         pathname,
         searchParams,
         nextSortMode,
-        timeDifficulty
+        timeDifficulty,
+        floorLength
       ),
       { scroll: false }
     );
@@ -197,7 +218,21 @@ export function LeaderboardClient({
         pathname,
         searchParams,
         "victory_time",
-        Number.isInteger(nextDifficulty) ? nextDifficulty : null
+        Number.isInteger(nextDifficulty) ? nextDifficulty : null,
+        floorLength
+      ),
+      { scroll: false }
+    );
+  };
+
+  const handleFloorLengthChange = (value: string) => {
+    router.replace(
+      buildLeaderboardHref(
+        pathname,
+        searchParams,
+        "victory_time",
+        timeDifficulty,
+        value === "16" ? 16 : 8
       ),
       { scroll: false }
     );
@@ -351,7 +386,12 @@ export function LeaderboardClient({
             </p>
           </div>
 
-          <div className="grid gap-2 sm:grid-cols-2">
+          <div
+            className={cn(
+              "grid gap-2 sm:grid-cols-2",
+              sortMode === "victory_time" && "lg:grid-cols-3"
+            )}
+          >
             <div className="min-w-[220px]">
               <p className="mb-1 text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-amber-100/55">
                 {t("leaderboard.filters.sortLabel")}
@@ -377,6 +417,21 @@ export function LeaderboardClient({
                   aria-label={t("leaderboard.filters.difficultyLabel")}
                   onChange={(value) => handleDifficultyChange(String(value))}
                   options={difficultyOptions}
+                  className="w-full"
+                />
+              </div>
+            )}
+
+            {sortMode === "victory_time" && (
+              <div className="min-w-[220px]">
+                <p className="mb-1 text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-amber-100/55">
+                  {t("leaderboard.filters.floorLengthLabel")}
+                </p>
+                <RogueSelect
+                  value={String(floorLength)}
+                  aria-label={t("leaderboard.filters.floorLengthLabel")}
+                  onChange={(value) => handleFloorLengthChange(String(value))}
+                  options={floorLengthOptions}
                   className="w-full"
                 />
               </div>

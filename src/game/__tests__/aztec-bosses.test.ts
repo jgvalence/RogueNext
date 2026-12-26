@@ -209,7 +209,7 @@ describe("aztec bosses", () => {
       rng
     );
 
-    expect(getBoss(state, "quetzalcoatl_wrath").currentHp).toBe(154);
+    expect(getBoss(state, "quetzalcoatl_wrath").currentHp).toBe(148);
     expect(
       getQuetzalcoatlUiState(getBoss(state, "quetzalcoatl_wrath"))?.hits
     ).toBe(1);

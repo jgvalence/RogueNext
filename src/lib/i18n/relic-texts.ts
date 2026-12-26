@@ -464,11 +464,11 @@ export const RELIC_TEXTS: Record<
   echoing_inkstone: {
     fr: [
       "Pierre d'encre résonante",
-      "Double les dégâts, l'Armure, la pioche et les autres effets chiffrés courants des cartes encrées ou à coût d'Encre, et les effets de cartes basés sur votre Encre actuelle. N'affecte pas les pouvoirs d'Encre.",
+      "Double les dégâts, l'Armure et les autres effets chiffrés courants des cartes encrées ou à coût d'Encre, et les effets de cartes basés sur votre Encre actuelle. Ne double ni la Force, ni la pioche, ni l'Encre gagnée, ni les pouvoirs d'Encre.",
     ],
     en: [
       "Echoing Inkstone",
-      "Double the damage, Block, draw and other common numeric effects of inked cards and cards with Ink costs, and card effects that scale with current Ink. Does not affect Ink powers.",
+      "Double the damage, Block and other common numeric effects of inked cards and cards with Ink costs, and card effects that scale with current Ink. Does not double Strength, draw, Ink gained or Ink powers.",
     ],
   },
   distillers_prism: {

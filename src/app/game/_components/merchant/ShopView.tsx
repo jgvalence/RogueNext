@@ -54,6 +54,9 @@ interface ShopViewProps {
   purgesBought?: number;
   allyIds: string[];
   allySlots: number;
+  /** This merchant sells a single relic, and may have sold it already. */
+  oneRelicPerVisit: boolean;
+  visitRelicSold: boolean;
   onBuy: (item: ShopItem) => void;
   onReroll: () => void;
   onRemoveCard: (cardInstanceId: string) => void;
@@ -98,6 +101,8 @@ export function ShopView({
   purgesBought = 0,
   allyIds,
   allySlots,
+  oneRelicPerVisit,
+  visitRelicSold,
   onBuy,
   onReroll,
   onRemoveCard,
@@ -115,6 +120,7 @@ export function ShopView({
     allySlots,
     usableItems,
     usableItemCapacity,
+    visitRelicSold,
   };
   const [soldIds, setSoldIds] = useState<Set<string>>(
     new Set(initialCheckpoint?.soldIds ?? [])
@@ -312,13 +318,16 @@ export function ShopView({
           </div>
         </aside>
 
-        <section className="bg-slate-950/72 relative rounded-[2rem] border border-amber-300/15 px-4 pb-6 pt-5 shadow-[0_28px_80px_rgba(0,0,0,0.42)] backdrop-blur-sm sm:px-6">
+        <section className="relative rounded-[2rem] border border-amber-300/15 bg-slate-950/72 px-4 pb-6 pt-5 shadow-[0_28px_80px_rgba(0,0,0,0.42)] backdrop-blur-sm sm:px-6">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-amber-300/10 pb-4">
             <div>
               <p className="text-[0.6rem] font-bold uppercase tracking-[0.3em] text-amber-300/45">
                 {t("shop.stall")}
               </p>
-              <p className="mt-1 text-sm text-slate-400">{t("shop.hint")}</p>
+              <p className="mt-1 text-sm text-slate-400">
+                {t("shop.hint")}
+                {oneRelicPerVisit && ` ${t("shop.relicHint")}`}
+              </p>
             </div>
             <div className="rounded-full border border-amber-300/25 bg-amber-500/10 px-4 py-2 text-sm text-amber-100">
               {t("shop.gold")}:{" "}
@@ -598,7 +607,7 @@ export function ShopView({
                       {t(`shop.unavailable.${unavailable}`)}
                     </p>
                   )}
-                  <div className="border-white/8 flex items-center justify-between gap-1 border-t bg-black/25 px-2.5 py-1.5">
+                  <div className="flex items-center justify-between gap-1 border-t border-white/8 bg-black/25 px-2.5 py-1.5">
                     <span
                       className={cn(
                         "text-[11px] font-black tabular-nums",

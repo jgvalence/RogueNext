@@ -4,6 +4,7 @@ import { DEFAULT_META_BONUSES } from "../schemas/meta";
 import type { CombatState } from "../schemas/combat-state";
 import { histoireDefinitions } from "../data/histoires";
 import { GAME_CONSTANTS } from "../constants";
+import { SHORT_FLOOR } from "./floor-format";
 
 /**
  * Biome → ressource principale produite par ce biome.
@@ -24,19 +25,20 @@ export const BIOME_RESOURCE: Record<BiomeType, BiomeResource> = {
  * Ressources permanentes par difficulté (index = D0 à D5). Seuls les élites et
  * les boss paient : la D0 rapporte peu, chaque difficulté rapporte plus que la
  * précédente. Un combat ordinaire donne de l'or et une carte, rien de permanent.
+ * Celles des boss dépendent de la longueur des étages : voir floor-format.ts.
  */
 export const RESOURCES_PER_ELITE = [1, 2, 2, 3, 3, 4] as const;
-export const RESOURCES_PER_BOSS = [4, 6, 8, 9, 11, 13] as const;
 
 /** Ressources gagnées pour un combat, dans la monnaie de son biome. */
 export function getResourcesForCombat(
   biome: BiomeType,
   isElite: boolean,
   isBoss: boolean,
-  difficultyLevel: number
+  difficultyLevel: number,
+  resourcesPerBoss: readonly number[] = SHORT_FLOOR.resourcesPerBoss
 ): Partial<Record<BiomeResource, number>> {
   if (!isElite && !isBoss) return {};
-  const amounts = isBoss ? RESOURCES_PER_BOSS : RESOURCES_PER_ELITE;
+  const amounts = isBoss ? resourcesPerBoss : RESOURCES_PER_ELITE;
   const level = Math.min(
     amounts.length - 1,
     Math.max(0, Math.floor(difficultyLevel))

@@ -11,8 +11,8 @@ Mécanique signature : **Jauge d’Encre** + cartes **Marquées à l’encre** (
 ## 1) Structure d’un run
 
 - Un run est composé de `N_FLOORS` étages (**implémenté : 3**).
-- Chaque étage comporte `ROOMS_PER_FLOOR = 16` salles.
-- La salle 16 est toujours un **Boss**.
+- Chaque étage comporte `ROOMS_PER_FLOOR = 8` salles (16 pour les parties commencées avant le 27/12/2026).
+- La dernière salle est toujours un **Boss**.
 - Après avoir terminé une salle, le joueur choisit la prochaine salle parmi `1..3` options (sauf transitions spéciales).
 - Types de salles :
   - Combat
@@ -240,7 +240,7 @@ Le combat continue tant que :
 
 > Le MVP initial est dépassé. Voici l’état réel du jeu.
 
-- **3 étages** de 16 salles chacun
+- **3 étages** de 8 salles chacun
 - **73 cartes** : 4 starters + 21 commons + 27 uncommons + 21 rares
 - **57 ennemis** répartis sur 9 biomes (normaux + élites + boss)
 - **3 alliés** (Scribe Apprentice, Ward Knight, Ink Familiar)

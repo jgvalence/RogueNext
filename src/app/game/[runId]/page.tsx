@@ -62,6 +62,8 @@ import {
   isInfiniteRunConditionId,
 } from "@/game/engine/run-conditions";
 import { BIOME_RESOURCE } from "@/game/engine/meta";
+import { isVisitRelicSold } from "@/game/engine/merchant";
+import { getFloorFormat } from "@/game/engine/floor-format";
 import { getCombatBiomeResources } from "@/game/engine/rewards";
 import type { CardDefinition } from "@/game/schemas/cards";
 import { startMusic, stopMusic } from "@/lib/music";
@@ -797,7 +799,8 @@ function GameContent({
                         state.relicIds,
                         getRunConditionById(state.selectedRunConditionId)
                           ?.effects.combatRewardMultiplier,
-                        state.canopicProgress
+                        state.canopicProgress,
+                        getFloorFormat(state.map)
                       )[BIOME_RESOURCE[state.currentBiome]] ?? 0
               }
               showFirstMapTutorial={showGuidedFirstRunMapTutorial}
@@ -965,6 +968,10 @@ function GameContent({
             purgesBought={state.merchantPurgesBought ?? 0}
             allyIds={state.allyIds ?? []}
             allySlots={state.metaBonuses?.allySlots ?? 0}
+            oneRelicPerVisit={
+              getFloorFormat(state.map).oneRelicPerMerchantVisit
+            }
+            visitRelicSold={isVisitRelicSold(state)}
             onBuy={handleMerchantBuy}
             onReroll={handleMerchantReroll}
             onRemoveCard={handleMerchantRemoveCard}
@@ -1006,6 +1013,7 @@ function GameContent({
             relicIds={state.relicIds}
             deck={state.deck}
             cardDefs={cardDefs}
+            hasToughGuardians={getFloorFormat(state.map).hasToughGuardians}
             onHeal={handlePreBossHeal}
             onUpgrade={handlePreBossUpgrade}
             onFight={handlePreBossFight}

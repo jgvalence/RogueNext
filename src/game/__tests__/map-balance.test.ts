@@ -3,8 +3,6 @@ import { generateFloorMap } from "@/game/engine/run";
 import { createRNG } from "@/game/engine/rng";
 import type { RoomNode } from "@/game/schemas/run-state";
 
-const PRE_BOSS_INDEX = 14;
-
 function getNodeId(node: RoomNode, choiceIndex: number): string {
   return node.nodeId ?? `${node.index}-${choiceIndex}`;
 }
@@ -40,7 +38,69 @@ function enumeratePaths(map: RoomNode[][]): RoomNode[][] {
   return results;
 }
 
+function getRoutes(map: RoomNode[][]): RoomNode[][] {
+  return enumeratePaths(map).map((path) =>
+    path.filter((node) => node.index < map.length - 2)
+  );
+}
+
 describe("map balance", () => {
+  it("fills the five free rooms of an 8-room floor without a run of fights only", () => {
+    const totals = { routes: 0, fights: 0, supports: 0, elites: 0 };
+
+    for (let i = 0; i < 200; i += 1) {
+      const map = generateFloorMap(
+        (i % 3) + 1,
+        createRNG(`short-floor-${i}`),
+        "LIBRARY"
+      );
+      const routes = getRoutes(map);
+      expect(routes.length).toBeGreaterThanOrEqual(3);
+      const reachable = new Set(enumeratePaths(map).flat());
+      expect(map.flat().filter((node) => !reachable.has(node))).toEqual([]);
+
+      for (const route of routes) {
+        expect(route).toHaveLength(6);
+        const supports = route.filter(
+          (node) => node.type === "MERCHANT" || node.type === "SPECIAL"
+        ).length;
+        expect(route.filter((node) => node.type === "MERCHANT")).toHaveLength(
+          1
+        );
+        expect(supports).toBeGreaterThanOrEqual(2);
+        totals.routes += 1;
+        totals.supports += supports;
+        totals.fights += route.length - supports;
+        totals.elites += route.filter(
+          (node) => node.type === "COMBAT" && node.isElite
+        ).length;
+      }
+    }
+
+    expect(totals.supports / totals.routes).toBeGreaterThan(2.5);
+    expect(totals.fights / totals.routes).toBeLessThan(3.5);
+    expect(totals.elites / totals.routes).toBeGreaterThan(0.5);
+    expect(totals.elites / totals.routes).toBeLessThan(0.75);
+  });
+
+  it("announces the sealed reliquary of the first floor as an event", () => {
+    const stopsAtItsDepth = (floor: number) =>
+      new Set(
+        Array.from({ length: 80 }, (_, index) =>
+          generateFloorMap(floor, createRNG(`reliquary-${index}`), "LIBRARY")
+        )
+          .flatMap((map) => map[2]!)
+          .filter((node) => node.type === "SPECIAL")
+          .map((node) => node.specialType)
+      );
+    expect([...stopsAtItsDepth(1)]).toEqual(["EVENT"]);
+    expect([...stopsAtItsDepth(2)].sort()).toEqual([
+      "EVENT",
+      "HEAL",
+      "UPGRADE",
+    ]);
+  });
+
   it("keeps 16-room runs meaningfully richer in support rooms instead of mostly adding combats", () => {
     let totalPaths = 0;
     let totalCombats = 0;
@@ -50,11 +110,12 @@ describe("map balance", () => {
       const map = generateFloorMap(
         1,
         createRNG(`map-support-density-${i}`),
-        "LIBRARY"
+        "LIBRARY",
+        undefined,
+        0,
+        { rooms: 16 }
       );
-      const paths = enumeratePaths(map).map((path) =>
-        path.filter((node) => node.index < PRE_BOSS_INDEX)
-      );
+      const paths = getRoutes(map);
 
       for (const path of paths) {
         const merchantCount = path.filter(

@@ -54,6 +54,14 @@ import {
   createFirstRunScriptedMap,
   getFirstRunScriptedEndResources,
 } from "./first-run-script";
+import { getFloorFormat, LONG_FLOOR, SHORT_FLOOR } from "./floor-format";
+import {
+  assignShortFloorRooms,
+  buildShortFallbackTemplate,
+  buildShortLinearTemplate,
+  hasValidShortRoutes,
+} from "./short-floor";
+import { isGuaranteedRelicRoom } from "./run-events";
 import { isClogCardDefinitionId } from "./status-cards";
 import { readScribeMemoryFromResources } from "./scribe-memory";
 
@@ -181,10 +189,9 @@ function getEnemyDangerCost(enemy: EnemyDef): number {
   return Math.max(1, Math.min(3, enemy.tier));
 }
 
-function getEncounterProgressBand(room: number): number {
-  const lastRegularCombatDepth = GAME_CONSTANTS.BOSS_ROOM_INDEX - 2;
-  const clampedRoom = Math.max(0, Math.min(room, lastRegularCombatDepth));
-  return Math.min(2, Math.floor(clampedRoom / 5));
+/** Third of the road to the antechamber this room belongs to: 0, 1 or 2. */
+function getEncounterProgressBand(room: number, rooms: number): number {
+  return Math.min(2, Math.floor((Math.max(0, room) * 3) / (rooms - 2)));
 }
 
 function getEncounterDifficultyBudgetBonus(difficultyLevel: number): number {
@@ -214,12 +221,11 @@ function getEncounterDangerBudgetCap(
 
 function getEncounterDangerBudget(
   floor: number,
-  room: number,
+  progressBand: number,
   difficultyLevel: number,
   isInfiniteMode: boolean
 ): number {
   const floorBudget = Math.max(0, floor - 1) * 2;
-  const roomBudget = getEncounterProgressBand(room);
   const difficultyBudget = getEncounterDifficultyBudgetBonus(difficultyLevel);
   const infiniteBudget = isInfiniteMode
     ? Math.max(0, Math.floor(Math.max(0, floor - 1) / 3))
@@ -234,7 +240,7 @@ function getEncounterDangerBudget(
     maxBudget,
     Math.max(
       1,
-      1 + floorBudget + roomBudget + difficultyBudget + infiniteBudget
+      1 + floorBudget + progressBand + difficultyBudget + infiniteBudget
     )
   );
 }
@@ -297,7 +303,7 @@ function filterEncounterCandidates(
   pool: EnemyDef[],
   selectedEnemies: EnemyDef[],
   remainingBudget: number,
-  room: number
+  progressBand: number
 ): EnemyDef[] {
   const affordableCandidates = pool.filter(
     (enemy) => getEnemyDangerCost(enemy) <= remainingBudget
@@ -308,7 +314,7 @@ function filterEncounterCandidates(
       ? affordableCandidates
       : pool.filter((enemy) => getEnemyDangerCost(enemy) === cheapestCost);
 
-  const earlyRoom = getEncounterProgressBand(room) === 0;
+  const earlyRoom = progressBand === 0;
   const selectedIds = new Set(selectedEnemies.map((enemy) => enemy.id));
 
   if (
@@ -539,8 +545,8 @@ export function createNewRun(
 
 type TemplateSpecialType = NonNullable<RoomNode["specialType"]>;
 type MainRouteTag = "SAFE" | "BALANCED" | "GREEDY";
-type RouteTag = MainRouteTag | "WILD";
-type TemplateNode = {
+export type RouteTag = MainRouteTag | "WILD";
+export type TemplateNode = {
   key: string;
   lane: number;
   type: RoomNode["type"];
@@ -550,7 +556,9 @@ type TemplateNode = {
   specialType?: TemplateSpecialType;
   routeTag?: RouteTag;
 };
-type FloorMapTemplate = TemplateNode[][];
+export type FloorMapTemplate = TemplateNode[][];
+
+const isLongFloor = (rooms: number) => rooms > SHORT_FLOOR.rooms;
 
 const MAIN_ROUTE_TAGS: readonly MainRouteTag[] = ["SAFE", "BALANCED", "GREEDY"];
 const ROUTE_LANE_SETS: readonly [number, number, number][] = [
@@ -625,9 +633,12 @@ function pickRandomLaneSet(
   );
 }
 
-function pickExtraDepths(rng: RNG): Set<number> {
-  const candidateDepths = rng.shuffle([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
-  const targetCount = 4 + (rng.next() < 0.45 ? 1 : 0);
+function pickExtraDepths(rng: RNG, rooms: number): Set<number> {
+  // Not at the first choice, nor at the last one before the antechamber.
+  const candidateDepths = rng.shuffle(
+    Array.from({ length: rooms - 5 }, (_, index) => index + 2)
+  );
+  const targetCount = rooms / 4 + (rng.next() < 0.45 ? 1 : 0);
   const picked: number[] = [];
 
   for (const depth of candidateDepths) {
@@ -747,7 +758,8 @@ function connectGraphTemplate(template: FloorMapTemplate, rng: RNG): void {
     startNode.nextKeys = (template[1] ?? []).map((node) => node.key);
   }
 
-  for (let depth = 1; depth < GAME_CONSTANTS.BOSS_ROOM_INDEX - 1; depth += 1) {
+  const preBossDepth = template.length - 2;
+  for (let depth = 1; depth < preBossDepth; depth += 1) {
     const currentNodes = template[depth] ?? [];
     const nextNodes = template[depth + 1] ?? [];
     const nextByKey = new Map(nextNodes.map((n) => [n.key, n]));
@@ -889,12 +901,13 @@ function connectGraphTemplate(template: FloorMapTemplate, rng: RNG): void {
     }
   }
 
-  for (const node of template[GAME_CONSTANTS.BOSS_ROOM_INDEX - 2] ?? []) {
+  for (const node of template[preBossDepth - 1] ?? []) {
     appendUniqueNextKey(node, "preboss");
   }
 }
 
-function assignGraphRoomTypes(template: FloorMapTemplate, rng: RNG): void {
+/** Rooms of a 16-room floor, for the runs started with them. */
+function assignLongFloorRooms(template: FloorMapTemplate, rng: RNG): void {
   for (const depthNodes of template) {
     for (const node of depthNodes) {
       if (node.key === "start" || node.key === "preboss" || node.isBoss)
@@ -970,15 +983,15 @@ function assignGraphRoomTypes(template: FloorMapTemplate, rng: RNG): void {
   );
 }
 
-function buildGraphTemplate(rng: RNG): FloorMapTemplate {
+function buildGraphTemplate(rng: RNG, rooms: number): FloorMapTemplate {
   const template: FloorMapTemplate = [
     [{ key: "start", lane: 2, type: "COMBAT", nextKeys: [] }],
   ];
-  const extraDepths = pickExtraDepths(rng);
+  const extraDepths = pickExtraDepths(rng, rooms);
   let previousLaneSet: readonly number[] | null = null;
   let repeatedMiddleLaneCount = 0;
 
-  for (let depth = 1; depth < GAME_CONSTANTS.BOSS_ROOM_INDEX - 1; depth += 1) {
+  for (let depth = 1; depth < rooms - 2; depth += 1) {
     const laneSet = pickRandomLaneSet(
       previousLaneSet,
       repeatedMiddleLaneCount,
@@ -1030,7 +1043,7 @@ function buildGraphTemplate(rng: RNG): FloorMapTemplate {
     template[depth] = depthNodes.sort((left, right) => left.lane - right.lane);
   }
 
-  template[GAME_CONSTANTS.BOSS_ROOM_INDEX - 1] = [
+  template[rooms - 2] = [
     {
       key: "preboss",
       lane: 2,
@@ -1038,7 +1051,7 @@ function buildGraphTemplate(rng: RNG): FloorMapTemplate {
       nextKeys: ["boss"],
     },
   ];
-  template[GAME_CONSTANTS.BOSS_ROOM_INDEX] = [
+  template[rooms - 1] = [
     {
       key: "boss",
       lane: 2,
@@ -1049,11 +1062,12 @@ function buildGraphTemplate(rng: RNG): FloorMapTemplate {
   ];
 
   connectGraphTemplate(template, rng);
-  assignGraphRoomTypes(template, rng);
+  if (isLongFloor(rooms)) assignLongFloorRooms(template, rng);
+  else assignShortFloorRooms(template, rng);
   return template;
 }
 
-const LINEAR_TEMPLATE: FloorMapTemplate = [
+const LONG_LINEAR_TEMPLATE: FloorMapTemplate = [
   [
     {
       key: "start",
@@ -1172,15 +1186,22 @@ function varyTemplateSpecialRooms(
   );
 }
 
+function buildLinearTemplate(rooms: number): FloorMapTemplate {
+  return isLongFloor(rooms)
+    ? cloneTemplate(LONG_LINEAR_TEMPLATE)
+    : buildShortLinearTemplate();
+}
+
 function pickTemplate(
   mapRules: ReturnType<typeof getRunConditionMapRules>,
-  rng: RNG
+  rng: RNG,
+  rooms: number
 ): FloorMapTemplate {
   if (mapRules.forceSingleChoice || mapRules.bossOnlyCombats) {
-    return varyTemplateSpecialRooms(cloneTemplate(LINEAR_TEMPLATE), rng);
+    return varyTemplateSpecialRooms(buildLinearTemplate(rooms), rng);
   }
 
-  return buildGraphTemplate(rng);
+  return buildGraphTemplate(rng, rooms);
 }
 
 function applyTemplateMapRules(
@@ -1349,11 +1370,12 @@ function buildFloorMapCandidate(
   mapRules: ReturnType<typeof getRunConditionMapRules>,
   difficultyLevel: number,
   isInfiniteMode: boolean,
+  rooms: number,
   previousBossId?: string,
   templateOverride?: FloorMapTemplate
 ): RoomNode[][] {
   const template = applyTemplateMapRules(
-    templateOverride ?? pickTemplate(mapRules, rng),
+    templateOverride ?? pickTemplate(mapRules, rng, rooms),
     mapRules,
     rng
   );
@@ -1363,6 +1385,12 @@ function buildFloorMapCandidate(
   return template.map((depthNodes, depthIndex) =>
     depthNodes.map((node) => {
       if (node.type === "MERCHANT" || node.type === "SPECIAL") {
+        // The sealed reliquary replaces any special room at its depth: the map
+        // must not promise a rest or an upgrade there.
+        const holdsReliquary =
+          node.type === "SPECIAL" &&
+          !isLongFloor(rooms) &&
+          isGuaranteedRelicRoom({ floor, currentRoom: depthIndex });
         return buildRoomNode(
           depthIndex,
           node.lane,
@@ -1370,7 +1398,7 @@ function buildFloorMapCandidate(
           node.type,
           false,
           undefined,
-          node.specialType,
+          holdsReliquary ? "EVENT" : node.specialType,
           node.nextKeys
         );
       }
@@ -1419,7 +1447,7 @@ function buildFloorMapCandidate(
         );
       }
 
-      if (node.isBoss || depthIndex === GAME_CONSTANTS.BOSS_ROOM_INDEX) {
+      if (node.isBoss) {
         return buildRoomNode(
           depthIndex,
           node.lane,
@@ -1476,7 +1504,9 @@ function buildFloorMapCandidate(
           false,
           false,
           isInfiniteMode,
-          formationRng.next()
+          formationRng.next(),
+          undefined,
+          rooms
         ).enemyIds,
         undefined,
         node.nextKeys
@@ -1556,6 +1586,12 @@ function summarizePathIdentity(path: RoomNode[]): string {
   ].join("|");
 }
 
+/** Drops the rooms no route leads to. */
+function keepReachableRooms(map: RoomNode[][]): RoomNode[][] {
+  const reachable = new Set(enumerateFloorMapPaths(map).flat());
+  return map.map((depth) => depth.filter((node) => reachable.has(node)));
+}
+
 export function isValidFloorMapCandidate(
   map: RoomNode[][],
   rules: ReturnType<typeof getRunConditionMapRules> = {}
@@ -1566,6 +1602,18 @@ export function isValidFloorMapCandidate(
   if (paths.length === 0) return false;
   if (rules.forceSingleChoice || rules.bossOnlyCombats)
     return paths.every((path) => path.length === map.length);
+  if (!isLongFloor(map.length)) {
+    const routes = paths.map((path) =>
+      path.filter((node) => node.index < preBossRoomIndex)
+    );
+    return (
+      paths.every((path) => path.length === map.length) &&
+      map[preBossRoomIndex]?.length === 1 &&
+      map[bossRoomIndex]?.length === 1 &&
+      hasValidShortRoutes(routes, rules) &&
+      new Set(routes.map(summarizePathIdentity)).size >= 3
+    );
+  }
 
   let safePathExists = false;
   let balancedPathExists = false;
@@ -1681,7 +1729,8 @@ export function isValidFloorMapCandidate(
   );
 }
 
-function buildFallbackTemplate(): FloorMapTemplate {
+function buildLongFallbackTemplate(): FloorMapTemplate {
+  const lastChoiceDepth = LONG_FLOOR.rooms - 3;
   const map: FloorMapTemplate = [
     [
       {
@@ -1692,7 +1741,7 @@ function buildFallbackTemplate(): FloorMapTemplate {
       },
     ],
   ];
-  for (let depth = 1; depth < GAME_CONSTANTS.BOSS_ROOM_INDEX - 1; depth++) {
+  for (let depth = 1; depth <= lastChoiceDepth; depth++) {
     map.push(
       [0, 1, 2].map((route): TemplateNode => {
         const support = (
@@ -1721,7 +1770,7 @@ function buildFallbackTemplate(): FloorMapTemplate {
             !support &&
             ((route >= 1 && depth === 7) || (route === 2 && depth === 10)),
           nextKeys:
-            depth === GAME_CONSTANTS.BOSS_ROOM_INDEX - 2
+            depth === lastChoiceDepth
               ? ["preboss"]
               : [`f${depth + 1}-${route}`],
         };
@@ -1751,8 +1800,11 @@ export function generateFloorMap(
     onGenerated?: (fallback: boolean, attempts: number) => void;
     /** Boss of the floor just left: it does not come back right away. */
     previousBossId?: string;
+    /** Runs started with 16-room floors keep them until they end. */
+    rooms?: number;
   }
 ): RoomNode[][] {
+  const rooms = options?.rooms ?? SHORT_FLOOR.rooms;
   const mapRules = getRunConditionMapRules(selectedRunConditionId);
   const isInfiniteMode = isInfiniteRunConditionId(selectedRunConditionId);
 
@@ -1765,15 +1817,19 @@ export function generateFloorMap(
       mapRules,
       difficultyLevel,
       isInfiniteMode,
+      rooms,
       options?.previousBossId
     );
     if (isValidFloorMapCandidate(candidate, mapRules)) {
       options?.onGenerated?.(false, attempt + 1);
-      return candidate;
+      return isLongFloor(rooms) ? candidate : keepReachableRooms(candidate);
     }
   }
 
   // A fixed three-route topology is valid by construction; RNG still picks enemies.
+  const fallbackTemplate = isLongFloor(rooms)
+    ? buildLongFallbackTemplate()
+    : buildShortFallbackTemplate();
   const fallback = buildFloorMapCandidate(
     floor,
     rng,
@@ -1781,10 +1837,11 @@ export function generateFloorMap(
     mapRules,
     difficultyLevel,
     isInfiniteMode,
+    rooms,
     options?.previousBossId,
     mapRules.forceSingleChoice || mapRules.bossOnlyCombats
-      ? cloneTemplate(LINEAR_TEMPLATE)
-      : buildFallbackTemplate()
+      ? buildLinearTemplate(rooms)
+      : fallbackTemplate
   );
   if (!isValidFloorMapCandidate(fallback, mapRules))
     throw new Error("Invalid fallback map");
@@ -1808,7 +1865,8 @@ function generateRoomEnemies(
   bossOnlyCombats = false,
   isInfiniteMode = false,
   formationRoll = 1,
-  previousBossId?: string
+  previousBossId?: string,
+  rooms: number = SHORT_FLOOR.rooms
 ): { enemyIds: string[]; isElite: boolean } {
   const difficultyModifiers = getDifficultyModifiers(difficultyLevel);
   const postFloorEscalation = getPostFloorCapEscalation(floor, isInfiniteMode);
@@ -1867,9 +1925,10 @@ function generateRoomEnemies(
   }
 
   const clampedMinEnemyCount = Math.max(1, minEnemyCount);
+  const progressBand = getEncounterProgressBand(room, rooms);
   const dangerBudget = getEncounterDangerBudget(
     floor,
-    room,
+    progressBand,
     difficultyLevel,
     isInfiniteMode
   );
@@ -1885,7 +1944,7 @@ function generateRoomEnemies(
       normalPool,
       selectedEnemies,
       remainingBudget,
-      room
+      progressBand
     );
     if (candidatePool.length === 0) {
       break;
@@ -2231,7 +2290,8 @@ export function applyRunConditionToRun(
         rng,
         runState.currentBiome,
         normalizedConditionId,
-        runState.selectedDifficultyLevel ?? 0
+        runState.selectedDifficultyLevel ?? 0,
+        { rooms: getFloorFormat(runState.map).rooms }
       )
     : runState.map;
 
@@ -2551,6 +2611,7 @@ export function advanceFloor(
     state.selectedRunConditionId,
     state.selectedDifficultyLevel ?? 0,
     {
+      rooms: getFloorFormat(state.map).rooms,
       previousBossId: isOpeningBiomeChoice
         ? undefined
         : state.map.at(-1)?.[0]?.enemyIds?.[0],
@@ -2749,6 +2810,7 @@ export function applyFreeUpgradeInDeck(
 export type { GameEvent, EventChoice } from "./run-events";
 export {
   pickGuaranteedEventRelicId,
+  pickVaultRelics,
   createGuaranteedRelicEvent,
   isGuaranteedRelicRoom,
   getRoomEvent,

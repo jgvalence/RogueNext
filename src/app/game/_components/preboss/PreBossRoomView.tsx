@@ -21,6 +21,8 @@ interface PreBossRoomViewProps {
   relicIds: string[];
   deck: CardInstance[];
   cardDefs: Map<string, CardDefinition>;
+  /** One guardian out of two is much stronger: the odds are all we tell. */
+  hasToughGuardians: boolean;
   onHeal: () => void;
   onUpgrade: (cardInstanceId: string, branch: CardUpgradeBranch) => void;
   onFight: () => void;
@@ -43,6 +45,7 @@ export function PreBossRoomView({
   relicIds,
   deck,
   cardDefs,
+  hasToughGuardians,
   onHeal,
   onUpgrade,
   onFight,
@@ -102,7 +105,7 @@ export function PreBossRoomView({
       key: "hunt",
       icon: "⚔",
       title: t("preBoss.huntTitle"),
-      desc: t("preBoss.huntDesc"),
+      desc: t(hasToughGuardians ? "preBoss.huntOdds" : "preBoss.huntDesc"),
       signal: t("preBoss.huntSignal"),
       disabled: false,
       tone: "border-rose-400/30 from-rose-950/50 hover:!border-rose-300/60",
@@ -114,7 +117,7 @@ export function PreBossRoomView({
   return (
     <div className="relative isolate flex min-h-full flex-col items-center gap-5 overflow-hidden px-4 py-10">
       <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_50%_18%,rgba(244,63,94,0.13),transparent_38%),linear-gradient(180deg,#080910,#12090d_68%,#050609)]" />
-      <div className="from-rose-950/24 pointer-events-none absolute left-1/2 top-10 -z-10 h-[27rem] w-72 -translate-x-1/2 rounded-t-[9rem] border border-rose-300/10 bg-gradient-to-b to-black/60 shadow-[0_0_90px_rgba(136,19,55,0.16)]" />
+      <div className="pointer-events-none absolute left-1/2 top-10 -z-10 h-[27rem] w-72 -translate-x-1/2 rounded-t-[9rem] border border-rose-300/10 bg-gradient-to-b from-rose-950/24 to-black/60 shadow-[0_0_90px_rgba(136,19,55,0.16)]" />
       <div className="pointer-events-none absolute left-1/2 top-24 -z-10 h-72 w-px -translate-x-1/2 bg-rose-200/10" />
       <Divider />
 
@@ -163,7 +166,7 @@ export function PreBossRoomView({
             type="text"
             className={cn(
               "!group !flex !h-auto !min-h-48 !flex-col !items-start !gap-3 !whitespace-normal !rounded-2xl !border",
-              "!to-slate-950/92 !bg-gradient-to-b !px-5 !py-5 !text-left !shadow-[0_18px_45px_rgba(0,0,0,0.28)]",
+              "!bg-gradient-to-b !to-slate-950/92 !px-5 !py-5 !text-left !shadow-[0_18px_45px_rgba(0,0,0,0.28)]",
               "!transition-all !duration-200",
               choice.disabled ? "!cursor-not-allowed" : "hover:!-translate-y-1",
               choice.tone

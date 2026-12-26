@@ -128,6 +128,11 @@ export const en = {
       sortLabel: "Sort by",
       difficultyLabel: "Difficulty",
       allDifficulties: "All difficulties",
+      floorLengthLabel: "Floor length",
+      floorLength: {
+        short: "8 rooms",
+        long: "16 rooms (former format)",
+      },
       summaryProgression:
         "Progression ranking: infinite floor first, then wins, highest difficulty, and time.",
       summaryVictoryTimeAll:
@@ -2633,6 +2638,8 @@ export const en = {
     huntTitle: "The Guardian's Challenge",
     huntDesc:
       "An adversary stands watch at the threshold. Defeat them to recover a fragment of a lost relic.",
+    huntOdds:
+      "Half the time, this guardian is unusually strong. It then holds a relic; otherwise, a rare card.",
     healSignal: "+{{amount}} HP ({{after}}/{{max}})",
     upgradeSignal: "Upgrade 1 card",
     huntSignal: "Face the guardian",
@@ -2689,7 +2696,7 @@ export const en = {
     eventRewardPickerSubtitle:
       "The scriptorium offers cards aligned with your chosen archetype.",
     relicPickerTitle: "Choose a relic",
-    relicPickerSubtitle: "All available relics are open to you.",
+    relicPickerSubtitle: "The vault sells only one.",
     relicPickerEmpty: "No relics available.",
   },
   startMerchant: {
@@ -2728,6 +2735,7 @@ export const en = {
     title: "Merchant",
     stall: "Goods on the counter",
     hint: "Choose carefully: spent gold does not return.",
+    relicHint: "Only one relic sold per visit.",
     merchantLines: {
       welcome:
         "Come closer. Every object here once belonged to a story that never returned.",
@@ -2760,6 +2768,7 @@ export const en = {
     inventoryFull: "Inventory full",
     unavailable: {
       invalid: "Offer unavailable",
+      relicLimit: "Only one relic per visit",
       gold: "Not enough gold",
       hp: "Not enough HP for this sacrifice",
       deck: "You must keep at least one card",
@@ -2796,7 +2805,7 @@ export const en = {
         emoji: "🧭",
         bullets: [
           "An expedition spans 3 floors.",
-          "Each floor has 16 rooms, progressing from left to right.",
+          "Each floor has 8 rooms, climbed from bottom to top.",
           "Difficulty ramps up progressively until the boss fight.",
           "After a boss, you move to the next biome with new enemies and themes.",
         ],
@@ -2894,12 +2903,12 @@ export const en = {
           },
           {
             room: "Elite",
-            content: "1 elite enemy (from room 3)",
+            content: "1 elite enemy, halfway through the floor",
             reward: "Bonus gold + relic",
           },
           {
             room: "Merchant",
-            content: "Shop: cards, relics, items, heal, purge",
+            content: "Shop: cards, relics (one per visit), items, heal, purge",
             reward: "-",
           },
           {
@@ -2910,12 +2919,12 @@ export const en = {
           {
             room: "Pre-boss",
             content: "Your choice: heal, upgrade a card, or fight a guardian",
-            reward: "Relic if you beat the guardian",
+            reward: "A relic or a rare card if you beat the guardian",
           },
           {
             room: "Boss",
             content: "Biome boss",
-            reward: "1 relic out of 3 and biome resources",
+            reward: "1 rare card, 1 relic out of 3 and biome resources",
           },
         ],
       },
@@ -4222,7 +4231,7 @@ export const en = {
       choices: [
         {
           label: "Purchase a relic (75 gold)",
-          description: "Choose any relic. Pay 75 gold.",
+          description: "Choose one relic out of three. Pay 75 gold.",
           outcomeText:
             "You set the coins on the placard. They vanish before they touch the surface. The relic you chose is cold in your hand — cold and alive, as though it had been waiting for this moment for a long time.",
         },

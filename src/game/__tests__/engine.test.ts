@@ -978,7 +978,7 @@ describe("Card playing", () => {
     expect(result.player.inkCurrent).toBe(1);
   });
 
-  it("echoing_inkstone boosts cards that pay ink costs", () => {
+  it("echoing_inkstone boosts cards that pay ink costs, not their Strength nor their draw", () => {
     const rng = createRNG("echoing-inkstone-book");
     const base = makeMinimalCombat();
     const started = applyRelicsOnCombatStart(
@@ -1014,8 +1014,8 @@ describe("Card playing", () => {
 
     const result = playCard(started, "c1", null, false, cardDefs, rng);
 
-    expect(result.player.strength).toBe(4);
-    expect(result.hand).toHaveLength(2);
+    expect(result.player.strength).toBe(2);
+    expect(result.hand).toHaveLength(1);
     expect(getBuffStacks(result.enemies[0]?.buffs ?? [], "VULNERABLE")).toBe(4);
     expect(getBuffStacks(result.enemies[1]?.buffs ?? [], "VULNERABLE")).toBe(4);
   });
@@ -4367,9 +4367,10 @@ describe("Run management", () => {
     expect(result.pendingBiomeChoices).toBeNull();
   });
 
-  it("generateFloorMap creates a 16-depth connected floor graph", () => {
+  it("generateFloorMap creates an 8-depth connected floor graph", () => {
     const rng = createRNG("map-gen");
     const map = generateFloorMap(1, rng, "LIBRARY");
+    expect(GAME_CONSTANTS.ROOMS_PER_FLOOR).toBe(8);
     expect(map).toHaveLength(GAME_CONSTANTS.ROOMS_PER_FLOOR);
 
     expect(map[0]).toHaveLength(1);
@@ -4396,7 +4397,7 @@ describe("Run management", () => {
     expect(enemy?.isBoss).toBe(true);
   });
 
-  it("generateFloorMap keeps early correction rooms and 1-2 merchants per path", () => {
+  it("generateFloorMap puts one merchant on every path and enough other rooms", () => {
     const seeds = [
       "map-balance-1",
       "map-balance-2",
@@ -4410,7 +4411,6 @@ describe("Run management", () => {
 
     for (const seed of seeds) {
       const map = generateFloorMap(1, createRNG(seed), "LIBRARY");
-      const earlyNodes = map.slice(1, 7).flat();
       const allNodes = map.flat();
       const pathMerchantCounts = enumerateMapPaths(map).map(
         (path) => path.filter((room) => room.type === "MERCHANT").length
@@ -4419,26 +4419,18 @@ describe("Run management", () => {
         (room) => room.type === "COMBAT" && room.isElite
       ).length;
 
-      expect(
-        earlyNodes.some(
-          (room) => room.type === "MERCHANT" || room.type === "SPECIAL"
-        )
-      ).toBe(true);
-      expect(
-        pathMerchantCounts.every((count) => count >= 1 && count <= 2)
-      ).toBe(true);
-      expect(optionalEliteCount).toBeGreaterThanOrEqual(2);
-      expect(
-        allNodes.filter((room) => (room.nextNodeIds?.length ?? 0) >= 2).length
-      ).toBeGreaterThanOrEqual(8);
+      expect(pathMerchantCounts.every((count) => count === 1)).toBe(true);
+      expect(optionalEliteCount).toBe(2);
+      // At least the first choice, and three separate ways to go on.
+      expect(pathMerchantCounts.length).toBeGreaterThanOrEqual(3);
       expect(
         allNodes.filter((room) => room.type === "SPECIAL" && room.specialType)
           .length
-      ).toBeGreaterThanOrEqual(4);
+      ).toBeGreaterThanOrEqual(5);
     }
   });
 
-  it("generateFloorMap creates distinct safe, balanced, and greedy routes", () => {
+  it("generateFloorMap always offers a route without elite and one with an elite", () => {
     const seeds = [
       "map-routes-1",
       "map-routes-2",
@@ -4467,20 +4459,12 @@ describe("Run management", () => {
               .filter((kind): kind is string => kind !== null)
           ).size
       );
-      const eventLikeCounts = paths.map(
-        (path) =>
-          path.filter(
-            (node) =>
-              node.type === "MERCHANT" ||
-              (node.type === "SPECIAL" && node.specialType === "EVENT")
-          ).length
-      );
 
       expect(eliteCounts.some((count) => count === 0)).toBe(true);
       expect(eliteCounts.some((count) => count === 1)).toBe(true);
-      expect(eliteCounts.some((count) => count >= 2)).toBe(true);
-      expect(supportKindCounts.some((count) => count >= 3)).toBe(true);
-      expect(eventLikeCounts.some((count) => count >= 2)).toBe(true);
+      // The antechamber's guardian is the second elite of the floor.
+      expect(eliteCounts.every((count) => count <= 1)).toBe(true);
+      expect(supportKindCounts.every((count) => count >= 2)).toBe(true);
     }
   });
 
@@ -4532,7 +4516,7 @@ describe("Run management", () => {
     }
   });
 
-  it("keeps optional elites out of the opening five rooms", () => {
+  it("keeps optional elites out of the opening three rooms", () => {
     for (let index = 0; index < 24; index += 1) {
       const map = generateFloorMap(
         1,
@@ -4541,7 +4525,7 @@ describe("Run management", () => {
       );
       expect(
         map
-          .slice(0, 5)
+          .slice(0, 3)
           .flat()
           .some((room) => room.type === "COMBAT" && room.isElite)
       ).toBe(false);
@@ -4638,7 +4622,7 @@ describe("Run management", () => {
           (room) =>
             room.type === "COMBAT" &&
             !room.isElite &&
-            room.index >= 9 &&
+            room.index >= 4 &&
             room.index < GAME_CONSTANTS.BOSS_ROOM_INDEX
         );
 
@@ -4692,7 +4676,7 @@ describe("Run management", () => {
           (room) =>
             room.type === "COMBAT" &&
             !room.isElite &&
-            room.index >= 6 &&
+            room.index >= 4 &&
             room.index < GAME_CONSTANTS.BOSS_ROOM_INDEX
         );
 

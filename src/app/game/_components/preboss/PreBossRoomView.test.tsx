@@ -18,6 +18,7 @@ it("can always be left without fighting, even at full HP with nothing to upgrade
         relicIds={[]}
         deck={[{ instanceId: "a", definitionId: "strike", upgraded: true }]}
         cardDefs={new Map(allCardDefinitions.map((card) => [card.id, card]))}
+        hasToughGuardians
         onHeal={onHeal}
         onUpgrade={vi.fn()}
         onFight={vi.fn()}
@@ -29,3 +30,29 @@ it("can always be left without fighting, even at full HP with nothing to upgrade
   fireEvent.click(heal!);
   expect(onHeal).toHaveBeenCalledOnce();
 });
+
+it.each([
+  [true, /Une fois sur deux/],
+  [false, /fragment de relique/],
+])(
+  "announces the odds of a strong guardian only where they exist (%s)",
+  async (hasToughGuardians, text) => {
+    await i18n.changeLanguage("fr");
+    render(
+      <I18nextProvider i18n={i18n}>
+        <PreBossRoomView
+          playerCurrentHp={80}
+          playerMaxHp={80}
+          relicIds={[]}
+          deck={[]}
+          cardDefs={new Map()}
+          hasToughGuardians={hasToughGuardians}
+          onHeal={vi.fn()}
+          onUpgrade={vi.fn()}
+          onFight={vi.fn()}
+        />
+      </I18nextProvider>
+    );
+    expect(screen.getByText(text)).toBeInTheDocument();
+  }
+);

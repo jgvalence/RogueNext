@@ -151,14 +151,14 @@ describe("permanent resources", () => {
       expect(getResourcesForCombat("LIBRARY", false, false, level)).toEqual({});
       const elite = getResourcesForCombat("VIKING", true, false, level).RUNES!;
       const boss = getResourcesForCombat("VIKING", false, true, level).RUNES!;
-      expect(boss).toBeGreaterThan(2 * elite);
-      // A usual run: five elites and three bosses.
-      const run = 5 * elite + 3 * boss;
+      expect(boss).toBeGreaterThan(elite);
+      // A usual run on 8-room floors: four elites and three bosses.
+      const run = 4 * elite + 3 * boss;
       expect(run).toBeGreaterThan(previous);
       previous = run;
     }
     expect(getResourcesForCombat("GREEK", false, true, 0)).toEqual({
-      LAURIERS: 4,
+      LAURIERS: 2,
     });
   });
 });

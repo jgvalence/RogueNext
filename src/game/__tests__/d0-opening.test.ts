@@ -72,6 +72,8 @@ describe("D0 opening forgiveness", () => {
       ]);
       for (const room of [0, length - 2, length - 1]) {
         for (const id of ["ink_slime", "tome_colossus", "the_archivist"]) {
+          // On an 8-room floor, the first boss has less HP and hits less hard.
+          const isSoftBoss = length === 8 && id === "the_archivist";
           const combat = initCombat(
             { ...run, map, currentRoom: room },
             [id],
@@ -81,10 +83,12 @@ describe("D0 opening forgiveness", () => {
             createRNG("d0-progress")
           );
           expect(combat.enemyDamageScale).toBeCloseTo(
-            0.65 * (0.875 + (0.075 * room) / (length - 1))
+            0.65 *
+              (0.875 + (0.075 * room) / (length - 1)) *
+              (isSoftBoss ? 0.85 : 1)
           );
           expect(combat.enemies[0]!.maxHp).toBe(
-            Math.round(enemies.get(id)!.maxHp * 0.56)
+            Math.round(enemies.get(id)!.maxHp * 0.56 * (isSoftBoss ? 0.75 : 1))
           );
         }
       }

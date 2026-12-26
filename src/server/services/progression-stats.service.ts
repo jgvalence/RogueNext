@@ -1,15 +1,44 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db/prisma";
 
-export function normalizeDifficultyMap(input: unknown): Record<string, number> {
+function normalizeNumberMap(
+  input: unknown,
+  keyPattern: RegExp
+): Record<string, number> {
   if (!input || typeof input !== "object" || Array.isArray(input)) return {};
   const out: Record<string, number> = {};
   for (const [key, value] of Object.entries(input as Record<string, unknown>)) {
-    if (!/^\d+$/.test(key)) continue;
+    if (!keyPattern.test(key)) continue;
     if (typeof value !== "number" || !Number.isFinite(value)) continue;
     out[key] = Math.max(0, Math.floor(value));
   }
   return out;
+}
+
+export function normalizeDifficultyMap(input: unknown): Record<string, number> {
+  return normalizeNumberMap(input, /^\d+$/);
+}
+
+/**
+ * Floors went from 16 to 8 rooms: the two kinds of runs never share a ranking.
+ * In the same column, "2" is the best D2 time on 16 rooms and "8:2" on 8 rooms.
+ */
+export type RankedFloorLength = 8 | 16;
+
+const SHORT_FLOOR_PREFIX = "8:";
+
+/** Best times by difficulty, for one floor length. */
+export function getBestTimes(
+  input: unknown,
+  floorLength: RankedFloorLength
+): Record<string, number> {
+  if (floorLength === 16) return normalizeDifficultyMap(input);
+  return Object.fromEntries(
+    Object.entries(normalizeNumberMap(input, /^8:\d+$/)).map(([key, time]) => [
+      key.slice(SHORT_FLOOR_PREFIX.length),
+      time,
+    ])
+  );
 }
 
 function normalizeDifficultyLevel(level: number): number {
@@ -23,6 +52,7 @@ export async function incrementRunStatsInternal(
   options?: {
     difficultyLevel?: number;
     runDurationMs?: number;
+    floorLength?: number;
   },
   db: Prisma.TransactionClient = prisma
 ): Promise<void> {
@@ -70,16 +100,21 @@ export async function incrementRunStatsInternal(
       const winsByDifficulty = normalizeDifficultyMap(
         difficultyRow?.winsByDifficulty
       );
-      const bestTimeByDifficultyMs = normalizeDifficultyMap(
-        difficultyRow?.bestTimeByDifficultyMs
+      const bestTimeByDifficultyMs = normalizeNumberMap(
+        difficultyRow?.bestTimeByDifficultyMs,
+        /^(8:)?\d+$/
       );
       winsByDifficulty[difficultyKey] =
         (winsByDifficulty[difficultyKey] ?? 0) + count;
 
       if (durationMs > 0 && count === 1) {
-        const currentBest = bestTimeByDifficultyMs[difficultyKey];
+        const timeKey =
+          options.floorLength === 8
+            ? `${SHORT_FLOOR_PREFIX}${difficultyKey}`
+            : difficultyKey;
+        const currentBest = bestTimeByDifficultyMs[timeKey];
         if (currentBest == null || durationMs < currentBest) {
-          bestTimeByDifficultyMs[difficultyKey] = durationMs;
+          bestTimeByDifficultyMs[timeKey] = durationMs;
         }
       }
 

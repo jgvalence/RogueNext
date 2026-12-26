@@ -130,6 +130,11 @@ export const fr = {
       sortLabel: "Trier par",
       difficultyLabel: "Difficulté",
       allDifficulties: "Toutes les difficultés",
+      floorLengthLabel: "Longueur des étages",
+      floorLength: {
+        short: "8 salles",
+        long: "16 salles (ancien format)",
+      },
       summaryProgression:
         "Classement progression: étage infini, puis victoires, difficulté max et temps.",
       summaryVictoryTimeAll:
@@ -2504,6 +2509,8 @@ export const fr = {
     huntTitle: "Le défi du gardien",
     huntDesc:
       "Un adversaire veille à l'entrée. Le vaincre libère un fragment de relique perdue.",
+    huntOdds:
+      "Une fois sur deux, ce gardien est particulièrement fort. Il garde alors une relique ; sinon, une carte rare.",
     healSignal: "+{{amount}} PV ({{after}}/{{max}})",
     upgradeSignal: "Améliorer 1 carte",
     huntSignal: "Affronter le gardien",
@@ -2560,8 +2567,7 @@ export const fr = {
     eventRewardPickerSubtitle:
       "Le scriptorium vous propose des cartes alignées avec l'archétype choisi.",
     relicPickerTitle: "Choisissez une relique",
-    relicPickerSubtitle:
-      "Toutes les reliques disponibles vous sont accessibles.",
+    relicPickerSubtitle: "Le caveau n'en vend qu'une.",
     relicPickerEmpty: "Aucune relique disponible.",
   },
   startMerchant: {
@@ -2601,6 +2607,7 @@ export const fr = {
     title: "Marchand",
     stall: "Objets sur le comptoir",
     hint: "Choisissez avec soin : l'or dépensé ne reviendra pas.",
+    relicHint: "Une seule relique vendue par visite.",
     merchantLines: {
       welcome:
         "Approchez. Chaque objet a déjà appartenu à une histoire qui n'est jamais revenue.",
@@ -2634,6 +2641,7 @@ export const fr = {
     inventoryFull: "Inventaire plein",
     unavailable: {
       invalid: "Offre indisponible",
+      relicLimit: "Une seule relique par visite",
       gold: "Or insuffisant",
       hp: "PV insuffisants pour ce sacrifice",
       deck: "Vous devez conserver au moins une carte",
@@ -2671,7 +2679,7 @@ export const fr = {
         emoji: "🧭",
         bullets: [
           "Une expédition se compose de 3 étages.",
-          "Chaque étage contient 16 salles, avec progression de gauche à droite.",
+          "Chaque étage contient 8 salles, à parcourir de bas en haut.",
           "La difficulté monte progressivement jusqu'au combat de boss.",
           "Après un boss, vous passez au biome suivant avec de nouveaux ennemis et thèmes.",
         ],
@@ -2770,12 +2778,13 @@ export const fr = {
           },
           {
             room: "Élite",
-            content: "1 ennemi élite, dès la salle 3",
+            content: "1 ennemi élite, au milieu de l'étage",
             reward: "Or bonus + relique",
           },
           {
             room: "Marchand",
-            content: "Boutique : cartes, reliques, objets, soins, purge",
+            content:
+              "Boutique : cartes, reliques (une par visite), objets, soins, purge",
             reward: "-",
           },
           {
@@ -2788,12 +2797,13 @@ export const fr = {
             room: "Antichambre",
             content:
               "Au choix : soin, amélioration d'une carte ou combat contre un gardien",
-            reward: "Relique si vous battez le gardien",
+            reward: "Une relique ou une carte rare si vous battez le gardien",
           },
           {
             room: "Boss",
             content: "Boss du biome",
-            reward: "1 relique parmi 3 et des ressources du biome",
+            reward:
+              "1 carte rare, 1 relique parmi 3 et des ressources du biome",
           },
         ],
       },
@@ -4111,7 +4121,7 @@ export const fr = {
       choices: [
         {
           label: "Acheter une relique (75 or)",
-          description: "Choisissez n'importe quelle relique. Payez 75 or.",
+          description: "Choisissez une relique parmi trois. Payez 75 or.",
           outcomeText:
             "Vous déposez les pièces sur le cartel. Elles disparaissent avant même d'avoir touché la surface. La relique que vous avez choisie est froide dans votre main — froide et vivante, comme si elle avait attendu ce moment depuis longtemps.",
         },

@@ -1,8 +1,8 @@
 import type { BiomeType } from "./schemas/enums";
 
 export const GAME_CONSTANTS = {
-  ROOMS_PER_FLOOR: 16,
-  BOSS_ROOM_INDEX: 15,
+  ROOMS_PER_FLOOR: 8,
+  BOSS_ROOM_INDEX: 7,
   MAP_LANES: 5,
   MAX_ALLIES: 3,
   MAX_USABLE_ITEMS: 3,

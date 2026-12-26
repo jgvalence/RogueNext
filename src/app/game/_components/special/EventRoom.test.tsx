@@ -1,4 +1,10 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildCardDefsMap } from "@/game/data";
 import { createRNG } from "@/game/engine/rng";
@@ -13,7 +19,7 @@ vi.mock("react-i18next", () => ({
 
 afterEach(cleanup);
 
-function openRoom(runState: RunState, load: string): string {
+function renderRoom(runState: RunState, load: string) {
   render(
     <EventRoom
       rng={createRNG(load)}
@@ -31,6 +37,10 @@ function openRoom(runState: RunState, load: string): string {
       onEventContinue={vi.fn()}
     />
   );
+}
+
+function openRoom(runState: RunState, load: string): string {
+  renderRoom(runState, load);
   const title = screen.getByRole("heading", { level: 2 }).textContent ?? "";
   cleanup();
   return title;
@@ -58,5 +68,30 @@ describe("EventRoom", () => {
       openRoom(runState, load)
     );
     expect(new Set(titles).size).toBe(1);
+  });
+
+  it("offers three relics in the vault, the same ones after a reload", () => {
+    const runState = makeTestRunState({
+      floor: 2,
+      currentRoom: 4,
+      gold: 200,
+      pendingEvent: { floor: 2, room: 4, eventId: "forbidden_vault" },
+    });
+    const offers = ["first", "second"].map((load) => {
+      renderRoom(runState, load);
+      fireEvent.click(
+        screen
+          .getByText("events.forbidden_vault.choices.0.label")
+          .closest("button")!
+      );
+      const relics = within(screen.getByRole("dialog"))
+        .getAllByRole("button")
+        .filter((button) => /gameCard\.rarity/.test(button.textContent ?? ""))
+        .map((button) => button.textContent);
+      cleanup();
+      return relics;
+    });
+    expect(offers[0]).toHaveLength(3);
+    expect(offers[1]).toEqual(offers[0]);
   });
 });

@@ -92,6 +92,10 @@ export const RunStateSchema = z.object({
   merchantRerollCount: z.number().int().min(0).default(0),
   // Purges bought from merchants this run: each one raises the next price
   merchantPurgesBought: z.number().int().min(0).optional(),
+  // Merchant who sold the last relic: he sells no other one during this visit
+  merchantRelicBoughtAt: z
+    .object({ floor: z.number().int(), room: z.number().int() })
+    .optional(),
   analytics: RunAnalyticsSchema.default({}),
   playerMaxHp: z.number().int(),
   playerCurrentHp: z.number().int(),

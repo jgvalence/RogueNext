@@ -10,6 +10,7 @@ import { allyDefinitions } from "../data/allies";
 import type { AllyDefinition } from "../schemas/entities";
 import { matchesCardCharacter } from "./card-filters";
 import { eliteCanDropRelic } from "./difficulty";
+import { SHORT_FLOOR, type FloorFormat } from "./floor-format";
 import {
   weightedSampleCardsForOffers,
   type CardOfferSource,
@@ -248,13 +249,20 @@ export function getCombatBiomeResources(
   difficultyLevel: number,
   relicIds: string[] = [],
   combatRewardMultiplier = 1,
-  canopicProgress = 0
+  canopicProgress = 0,
+  floorFormat: FloorFormat = SHORT_FLOOR
 ): Partial<Record<BiomeResource, number>> {
   const multiplier = Math.max(1, combatRewardMultiplier);
   const hasCanopic = relicIds.includes(GOLDEN_CANOPIC_RELIC_ID);
   return Object.fromEntries(
     Object.entries(
-      getResourcesForCombat(biome, isElite, isBoss, difficultyLevel)
+      getResourcesForCombat(
+        biome,
+        isElite,
+        isBoss,
+        difficultyLevel,
+        floorFormat.resourcesPerBoss
+      )
     ).map(([resource, amount]) => {
       const base = Math.round(amount * multiplier);
       const bonus = hasCanopic
@@ -312,7 +320,7 @@ export function shouldOfferNormalCardReward(
  * Generate rewards after winning a combat.
  * - Normal: gold + a biome card, a contrasting option and weighted picks
  * - Elite:  gold + 1 rare card + 1 relic (player picks one)
- *           fallback: if no relic remains, grant a 2nd rare card choice
+ *           fallback: without a relic, grant a 2nd rare card choice
  * - Boss:   gold + 2 rare card choices + 3 relic choices (player picks one of each)
  */
 export function generateCombatRewards(
@@ -341,7 +349,15 @@ export function generateCombatRewards(
   playerCurrentHp?: number,
   playerMaxHp?: number,
   canopicProgress = 0,
-  recentCardIds: readonly string[] = []
+  recentCardIds: readonly string[] = [],
+  {
+    holdsRelic,
+    floorFormat = SHORT_FLOOR,
+  }: {
+    /** Known in advance for an antechamber guardian, drawn for other elites. */
+    holdsRelic?: boolean;
+    floorFormat?: FloorFormat;
+  } = {}
 ): CombatRewards {
   const lootLuck = getTotalLootLuck(currentRelicIds, metaLootLuckBonus);
   const hasOmensCompass = currentRelicIds.includes("omens_compass");
@@ -470,7 +486,8 @@ export function generateCombatRewards(
         selectedDifficultyLevel,
         currentRelicIds,
         combatRewardMultiplier,
-        canopicProgress
+        canopicProgress,
+        floorFormat
       );
 
   // Relic choices
@@ -525,7 +542,8 @@ export function generateCombatRewards(
       relicChoices = nonBossChoices.slice(0, 3);
     }
   } else if (isElite) {
-    if (eliteCanDropRelic(selectedDifficultyLevel, rng.next())) {
+    const drawnRelic = eliteCanDropRelic(selectedDifficultyLevel, rng.next());
+    if (holdsRelic ?? drawnRelic) {
       const pool = availableRelics.filter((r) => r.rarity !== "BOSS");
       relicChoices = sampleRelicsByRarity(
         pool.length > 0 ? pool : availableRelics,

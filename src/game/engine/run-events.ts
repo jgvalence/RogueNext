@@ -1,7 +1,7 @@
 import type { RunState } from "../schemas/run-state";
 import type { BiomeType, CardArchetypeTag } from "../schemas/enums";
 import { GAME_CONSTANTS } from "../constants";
-import { relicDefinitions } from "../data/relics";
+import { relicDefinitions, type RelicDefinitionData } from "../data/relics";
 import { createRNG, type RNG } from "./rng";
 import { nanoid } from "nanoid";
 import { getTotalLootLuck, sampleRelicsByRarity } from "./loot";
@@ -107,7 +107,7 @@ function addRelicToRun(state: RunState, relicId: string): RunState {
   return addRelicToRunState(state, relicId);
 }
 
-export function pickGuaranteedEventRelicId(state: RunState): string | null {
+function getEligibleEventRelics(state: RunState): RelicDefinitionData[] {
   const nonBossPool = relicDefinitions.filter((r) => r.rarity !== "BOSS");
   const available = nonBossPool.filter((r) => !state.relicIds.includes(r.id));
   const unlockedRelicIds = new Set(
@@ -115,7 +115,23 @@ export function pickGuaranteedEventRelicId(state: RunState): string | null {
       ? state.unlockedRelicIds
       : nonBossPool.map((r) => r.id)
   );
-  const eligible = available.filter((r) => unlockedRelicIds.has(r.id));
+  return available.filter((r) => unlockedRelicIds.has(r.id));
+}
+
+const VAULT_RELIC_OFFERS = 3;
+
+/** Relics on sale in the vault: the same ones after every reload. */
+export function pickVaultRelics(state: RunState): RelicDefinitionData[] {
+  return sampleRelicsByRarity(
+    getEligibleEventRelics(state),
+    VAULT_RELIC_OFFERS,
+    createRNG(`${state.seed}-vault-${state.floor}-${state.currentRoom}`),
+    getTotalLootLuck(state.relicIds, state.metaBonuses?.lootLuck ?? 0)
+  );
+}
+
+export function pickGuaranteedEventRelicId(state: RunState): string | null {
+  const eligible = getEligibleEventRelics(state);
   if (eligible.length === 0) return null;
   const rng = createRNG(
     `${state.seed}-guaranteed-relic-${state.floor}-${state.currentRoom}-${state.relicIds.length}`

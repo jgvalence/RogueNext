@@ -86,6 +86,8 @@ import {
 import { computeMetaBonuses } from "../src/game/engine/meta";
 import { matchesCardCharacter } from "../src/game/engine/card-filters";
 import {
+  createGuaranteedRelicEvent,
+  isGuaranteedRelicRoom,
   pickEvent,
   applyEventChoice,
   isEventChoiceAvailable,
@@ -106,6 +108,10 @@ import {
   generateCombatRewards,
   addCardToRunDeck,
 } from "../src/game/engine/rewards";
+import {
+  getFloorFormat,
+  guardianHoldsRelic,
+} from "../src/game/engine/floor-format";
 import {
   addRelicToRunState,
   adjustOpeningHandForRelics,
@@ -944,7 +950,11 @@ function simulateRun(
           run.playerCurrentHp,
           run.playerMaxHp,
           0,
-          recentRewardCards.flat()
+          recentRewardCards.flat(),
+          {
+            holdsRelic: guardianHoldsRelic(run),
+            floorFormat: getFloorFormat(run.map),
+          }
         );
         if (rewards.cardChoices.length > 0)
           recentRewardCards = [
@@ -1062,7 +1072,9 @@ function simulateRun(
           run = { ...run, currentRoom: run.currentRoom + 1 };
         }
       } else if (room.type === "SPECIAL" && room.specialType === "EVENT") {
-        const event = pickEvent(rng, config.difficulty, run);
+        const event = isGuaranteedRelicRoom(run)
+          ? createGuaranteedRelicEvent()
+          : pickEvent(rng, config.difficulty, run);
         const options = event.choices
           .map((choice, index) => ({ choice, index }))
           .filter(({ choice }) => isEventChoiceAvailable(run, choice));

@@ -44,6 +44,113 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    id: "2026-12-27.1",
+    date: "2026-12-27",
+    rulesVersion: "2026-12-27.1",
+    title: {
+      fr: "Des étages deux fois plus courts",
+      en: "Floors half as long",
+    },
+    summary: {
+      fr: "Un étage compte maintenant 8 salles au lieu de 16. Une expédition déjà commencée garde ses 16 salles par étage jusqu’au bout.",
+      en: "A floor now has 8 rooms instead of 16. An expedition already under way keeps its 16 rooms per floor until the end.",
+    },
+    sections: [
+      {
+        kind: "gameplay",
+        items: [
+          {
+            fr: "Chaque chemin passe par un marchand. Avant l’antichambre, il existe toujours un chemin sans élite.",
+            en: "Every path goes through a merchant. Before the antechamber, there is always a path without an elite.",
+          },
+          {
+            fr: "Une fois sur deux, le gardien de l’antichambre est particulièrement fort. Il garde alors une relique ; sinon, une carte rare.",
+            en: "Half the time, the antechamber’s guardian is unusually strong. It then holds a relic; otherwise, a rare card.",
+          },
+          {
+            fr: "Le menu permet de sauvegarder et de quitter. Après chaque boss, vous pouvez aussi vous arrêter là et reprendre plus tard.",
+            en: "The menu lets you save and quit. After each boss, you can also stop there and come back later.",
+          },
+          {
+            fr: "Un boss vous propose une carte rare, puis un bonus au choix. Prendre l’un ne fait plus perdre l’autre.",
+            en: "A boss offers you a rare card, then a bonus of your choice. Taking one no longer costs you the other.",
+          },
+        ],
+      },
+      {
+        kind: "balance",
+        items: [
+          {
+            fr: "Les ennemis se renforcent moins d’un étage à l’autre. Les boss ont moins de PV et frappent moins fort.",
+            en: "Enemies grow less from floor to floor. Bosses have less HP and hit less hard.",
+          },
+          {
+            fr: "Gardien de chapitre, Ombre de Cernunnos et Colère de Quetzalcoatl : la limite de dégâts par coup passe de 8 à 14, et de 6 à 12 dans la phase 2 du Gardien.",
+            en: "Chapter Guardian, Cernunnos’s Shade and Quetzalcoatl’s Wrath: the damage cap per hit goes from 8 to 14, and from 6 to 12 in the Guardian’s phase 2.",
+          },
+          {
+            fr: "Un marchand ne vend plus qu’une relique par visite. « Le Caveau des Civilisations » en propose trois, au lieu de toutes.",
+            en: "A merchant now sells only one relic per visit. “The Vault of Civilizations” offers three, instead of all of them.",
+          },
+          {
+            fr: "Les boss donnent environ deux fois moins de ressources pour la Bibliothèque.",
+            en: "Bosses give about half as many Library resources.",
+          },
+          {
+            fr: "« Pierre d’encre résonante » ne double plus la Force, la pioche ni l’Encre gagnée.",
+            en: "“Echoing Inkstone” no longer doubles Strength, draw or Ink gained.",
+          },
+          {
+            fr: "« Garde olympienne », améliorée et encrée, donne 2 Force au lieu de 4.",
+            en: "“Olympian Guard”, upgraded and inked, gives 2 Strength instead of 4.",
+          },
+        ],
+      },
+      {
+        kind: "interface",
+        items: [
+          {
+            fr: "Le classement par temps de victoire sépare les étages de 8 et de 16 salles.",
+            en: "The victory time leaderboard keeps 8-room and 16-room floors apart.",
+          },
+          {
+            fr: "La préparation s’ouvre en mode Normal et nomme le choix qui manque à côté du bouton de départ.",
+            en: "Setup opens in Normal mode and names the missing choice beside the start button.",
+          },
+          {
+            fr: "Prendre une relique ou un allié demande maintenant une confirmation, comme pour une carte.",
+            en: "Taking a relic or an ally now asks for a confirmation, as it does for a card.",
+          },
+          {
+            fr: "Sur téléphone, « Réécrire » ne cache plus les ennemis, et tous les compteurs d’un boss restent visibles.",
+            en: "On phones, “Rewrite” no longer covers the enemies, and all of a boss’s counters stay visible.",
+          },
+        ],
+      },
+      {
+        kind: "fixes",
+        items: [
+          {
+            fr: "Quitter pendant le tour des ennemis ne bloque plus le combat, et reprendre une expédition ne ramène plus à un état plus ancien.",
+            en: "Leaving during the enemies’ turn no longer locks the fight, and resuming an expedition no longer brings back an older state.",
+          },
+          {
+            fr: "Recharger la page ne change plus l’événement d’une salle.",
+            en: "Reloading the page no longer changes a room’s event.",
+          },
+          {
+            fr: "« Offrande de sang », « Marché de Baba Yaga » et « Codex de Sang » coûtent exactement les PV écrits sur la carte.",
+            en: "“Blood Offering”, “Baba Yaga’s Deal” and “Blood Codex” cost exactly the HP written on the card.",
+          },
+          {
+            fr: "Le royaume que vous venez de terminer n’est plus proposé pour l’étage suivant.",
+            en: "The realm you just cleared is no longer offered for the next floor.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "2026-12-25.4",
     date: "2026-12-25",
     title: {

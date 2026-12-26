@@ -1,0 +1,382 @@
+// @vitest-environment node
+import { describe, expect, it } from "vitest";
+import { makeTestRunState } from "@/test/factories/game-state";
+import {
+  allCardDefinitions,
+  buildAllyDefsMap,
+  buildCardDefsMap,
+  buildEnemyDefsMap,
+} from "../data";
+import { relicDefinitions } from "../data/relics";
+import { getChapterGuardianDamageCap } from "../engine/chapter-guardian";
+import { initCombat } from "../engine/combat";
+import {
+  getFloorFormat,
+  guardianHoldsRelic,
+  isToughGuardian,
+} from "../engine/floor-format";
+import {
+  buyShopItem,
+  getShopUnavailableReason,
+  isVisitRelicSold,
+  type ShopItem,
+} from "../engine/merchant";
+import { amplifyEffectsForInkRelic } from "../engine/relics";
+import { generateCombatRewards } from "../engine/rewards";
+import { createRNG } from "../engine/rng";
+import {
+  advanceFloor,
+  applyRunConditionToRun,
+  generateFloorMap,
+  pickVaultRelics,
+} from "../engine/run";
+import { RunStateSchema, type RunState } from "../schemas/run-state";
+
+const enemyDefs = buildEnemyDefsMap();
+const allyDefs = buildAllyDefsMap();
+const cardDefs = buildCardDefsMap();
+
+/** A run of today, or one started when floors had 16 rooms. */
+function makeRun(
+  rooms: 8 | 16,
+  overrides: Partial<RunState> = {}
+): RunState & { selectedDifficultyLevel: number } {
+  const map = generateFloorMap(
+    overrides.floor ?? 1,
+    createRNG(`map-${rooms}`),
+    "LIBRARY",
+    null,
+    0,
+    { rooms }
+  );
+  return {
+    ...makeTestRunState({
+      map,
+      winsByDifficultySnapshot: { "0": 1 },
+      ...overrides,
+    }),
+    selectedDifficultyLevel: overrides.selectedDifficultyLevel ?? 2,
+  };
+}
+
+function open(run: RunState, enemyId: string) {
+  return initCombat(
+    run,
+    [enemyId],
+    enemyDefs,
+    allyDefs,
+    cardDefs,
+    createRNG("same-fight")
+  );
+}
+
+const antechamber = (rooms: 8 | 16) => rooms - 2;
+
+/** The same antechamber, with the seed that gives the wanted guardian. */
+function makeGuardianRun(
+  isTough: boolean,
+  overrides: Partial<RunState> = {}
+): RunState & { selectedDifficultyLevel: number } {
+  const run = makeRun(8, { currentRoom: antechamber(8), ...overrides });
+  for (let index = 0; index < 50; index += 1) {
+    const candidate = { ...run, seed: `guardian-${index}` };
+    if (isToughGuardian(candidate) === isTough) return candidate;
+  }
+  throw new Error("No seed gives this guardian");
+}
+
+function guardianRewards(run: RunState, seed = "guardian-rewards") {
+  return generateCombatRewards(
+    run.floor,
+    run.currentRoom,
+    false,
+    true,
+    1,
+    allCardDefinitions,
+    createRNG(seed),
+    run.currentBiome,
+    [],
+    undefined,
+    [],
+    0,
+    0,
+    undefined,
+    0,
+    0,
+    run.selectedDifficultyLevel ?? 0,
+    undefined,
+    1,
+    false,
+    "scribe",
+    run.deck,
+    run.playerCurrentHp,
+    run.playerMaxHp,
+    0,
+    [],
+    {
+      holdsRelic: guardianHoldsRelic(run),
+      floorFormat: getFloorFormat(run.map),
+    }
+  );
+}
+
+function relicOffer(index: number): ShopItem {
+  const relic = relicDefinitions.filter((r) => r.rarity === "COMMON")[index]!;
+  return { id: `relic-${index}`, type: "relic", relicId: relic.id, price: 50 };
+}
+
+describe("antechamber guardian", () => {
+  it("is tougher about one time out of two, and stays the same after a reload", () => {
+    const run = makeRun(8, { currentRoom: antechamber(8) });
+    let tough = 0;
+    for (let index = 0; index < 2000; index += 1) {
+      const candidate = {
+        ...run,
+        seed: `odds-${index}`,
+        floor: (index % 3) + 1,
+      };
+      const answer = isToughGuardian(candidate);
+      expect(isToughGuardian(structuredClone(candidate))).toBe(answer);
+      if (answer) tough += 1;
+    }
+    expect(tough / 2000).toBeGreaterThan(0.46);
+    expect(tough / 2000).toBeLessThan(0.54);
+  });
+
+  it("is only looked for in the antechamber", () => {
+    const run = makeGuardianRun(true);
+    for (const currentRoom of [0, 3, 7]) {
+      expect(isToughGuardian({ ...run, currentRoom })).toBe(false);
+      expect(guardianHoldsRelic({ ...run, currentRoom })).toBeUndefined();
+    }
+  });
+
+  it.each([0, 2, 5])(
+    "has 80%% more HP and hits 30%% harder when it is tough in D%i, escort included",
+    (selectedDifficultyLevel) => {
+      const calm = open(
+        makeGuardianRun(false, { selectedDifficultyLevel }),
+        "ink_archon"
+      );
+      const tough = open(
+        makeGuardianRun(true, { selectedDifficultyLevel }),
+        "ink_archon"
+      );
+      expect(tough.enemies).toHaveLength(calm.enemies.length);
+      tough.enemies.forEach((enemy, index) => {
+        const ratio = enemy.maxHp / calm.enemies[index]!.maxHp;
+        expect(ratio).toBeGreaterThan(1.72);
+        expect(ratio).toBeLessThan(1.88);
+      });
+      expect(tough.enemyDamageScale).toBeCloseTo(calm.enemyDamageScale! * 1.3);
+    }
+  );
+
+  it.each([0, 1, 2, 3, 4, 5])(
+    "holds a relic when it is tough and an extra rare card otherwise in D%i",
+    (selectedDifficultyLevel) => {
+      const tough = makeGuardianRun(true, { selectedDifficultyLevel });
+      const calm = makeGuardianRun(false, { selectedDifficultyLevel });
+      for (let index = 0; index < 40; index += 1) {
+        expect(guardianRewards(tough, `t${index}`).relicChoices).toHaveLength(
+          1
+        );
+        const reward = guardianRewards(calm, `c${index}`);
+        expect(reward.relicChoices).toEqual([]);
+        expect(reward.cardChoices).toHaveLength(2);
+        expect(reward.cardChoices[1]!.rarity).toBe("RARE");
+      }
+    }
+  );
+});
+
+describe("bosses and enemies of an 8-room floor", () => {
+  it.each([
+    [1, 1, 0.75],
+    [2, 1.09, 0.85],
+    [3, 1.18, 0.85],
+  ])(
+    "softens the growth and the boss of floor %i",
+    (floor, growth, bossHpShare) => {
+      // The infinite mode keeps the campaign finale out of this check.
+      const at = (rooms: 8 | 16, currentRoom: number) =>
+        makeRun(rooms, {
+          floor,
+          currentRoom,
+          selectedRunConditionId: "infinite_mode",
+        });
+      const oldGrowth = 1 + (floor - 1) * 0.15;
+      const oldDamage = 1 + (floor - 1) * 0.18;
+      const damage = 1 + (floor - 1) * 0.108;
+
+      const boss = open(at(8, 7), "the_archivist");
+      const oldBoss = open(at(16, 15), "the_archivist");
+      expect(boss.enemies[0]!.maxHp / oldBoss.enemies[0]!.maxHp).toBeCloseTo(
+        (growth * bossHpShare) / oldGrowth,
+        1
+      );
+      expect(boss.enemyDamageScale! / oldBoss.enemyDamageScale!).toBeCloseTo(
+        (damage * 0.85) / oldDamage
+      );
+
+      const fight = open(at(8, 3), "tome_colossus");
+      const oldFight = open(at(16, 3), "tome_colossus");
+      expect(fight.enemies[0]!.maxHp / oldFight.enemies[0]!.maxHp).toBeCloseTo(
+        growth / oldGrowth,
+        1
+      );
+      expect(fight.enemyDamageScale! / oldFight.enemyDamageScale!).toBeCloseTo(
+        damage / oldDamage
+      );
+    }
+  );
+
+  it("limits hits on the Chapter Guardian to 14, then 12 in phase 2", () => {
+    const [guardian] = open(makeRun(8), "chapter_guardian").enemies;
+    expect(getChapterGuardianDamageCap(guardian!)).toBe(14);
+    expect(
+      getChapterGuardianDamageCap({
+        ...guardian!,
+        mechanicFlags: {
+          ...guardian!.mechanicFlags,
+          chapter_guardian_phase2: 1,
+        },
+      })
+    ).toBe(12);
+  });
+});
+
+describe("merchant of an 8-room floor", () => {
+  const rich = { gold: 1000, currentRoom: 3, relicIds: [] };
+
+  it("sells one relic per visit, and anything else after it", () => {
+    const first = buyShopItem(makeRun(8, rich), relicOffer(0))!;
+    expect(isVisitRelicSold(first)).toBe(true);
+    expect(buyShopItem(first, relicOffer(1))).toBeNull();
+    expect(
+      buyShopItem(first, { id: "hp", type: "max_hp", price: 50 })
+    ).not.toBeNull();
+    // Another merchant, on this floor or on the next one, sells again.
+    for (const next of [{ currentRoom: 4 }, { floor: 2 }]) {
+      expect(buyShopItem({ ...first, ...next }, relicOffer(1))).not.toBeNull();
+    }
+  });
+
+  it("says so before mentioning the price", () => {
+    const run = buyShopItem(makeRun(8, { ...rich, gold: 60 }), relicOffer(0))!;
+    const state = {
+      ...run,
+      allySlots: 0,
+      visitRelicSold: isVisitRelicSold(run),
+    };
+    expect(getShopUnavailableReason(state, relicOffer(1))).toBe("relicLimit");
+  });
+
+  it("remembers it in the saved run", () => {
+    const run = buyShopItem(makeRun(8, rich), relicOffer(0))!;
+    const reloaded = RunStateSchema.strict().parse(
+      JSON.parse(JSON.stringify(run))
+    );
+    expect(buyShopItem(reloaded, relicOffer(1))).toBeNull();
+  });
+});
+
+describe("reward sources slowed down with the floors", () => {
+  it("offers three relics in the vault, the same ones after a reload", () => {
+    const run = makeRun(8, { currentRoom: 4 });
+    const relics = pickVaultRelics(run);
+    expect(relics).toHaveLength(3);
+    expect(new Set(relics.map((relic) => relic.id)).size).toBe(3);
+    expect(pickVaultRelics(structuredClone(run))).toEqual(relics);
+    for (const relic of relics) {
+      expect(relic.rarity).not.toBe("BOSS");
+      expect(run.relicIds).not.toContain(relic.id);
+      expect(run.unlockedRelicIds).toContain(relic.id);
+    }
+    const others = new Set(
+      Array.from({ length: 30 }, (_, index) =>
+        pickVaultRelics({ ...run, seed: `vault-${index}` })
+          .map((relic) => relic.id)
+          .join()
+      )
+    );
+    expect(others.size).toBeGreaterThan(20);
+  });
+
+  it("doubles damage and Block with the Echoing Inkstone, not what feeds the next card", () => {
+    const amplified = amplifyEffectsForInkRelic(
+      { relicFlags: { echoing_inkstone_owned: true } },
+      [
+        { type: "DAMAGE", value: 5 },
+        { type: "BLOCK", value: 4 },
+        { type: "GAIN_STRENGTH", value: 2 },
+        { type: "DRAW_CARDS", value: 1 },
+        { type: "GAIN_INK", value: 2 },
+      ],
+      { amplifyAll: true }
+    );
+    expect(amplified.map((effect) => effect.value)).toEqual([10, 8, 2, 1, 2]);
+  });
+});
+
+describe("runs started with 16-room floors", () => {
+  it("keep them on every floor, whatever the realm or the run condition", () => {
+    const run = makeRun(16);
+    expect(run.map).toHaveLength(16);
+    let next: RunState = { ...run, currentRoom: 15 };
+    for (const floor of [2, 3]) {
+      next = advanceFloor(next, "VIKING", createRNG(`floor-${floor}`));
+      expect(next.floor).toBe(floor);
+      expect(next.map).toHaveLength(16);
+      next = { ...next, currentRoom: 15 };
+    }
+
+    const setup = {
+      ...run,
+      selectedRunConditionId: null,
+      pendingRunConditionChoices: ["single_path"],
+    };
+    const conditioned = applyRunConditionToRun(
+      setup,
+      "single_path",
+      createRNG("condition"),
+      allCardDefinitions
+    );
+    expect(conditioned.selectedRunConditionId).toBe("single_path");
+    expect(conditioned.map).toHaveLength(16);
+    expect(
+      advanceFloor(conditioned, "GREEK", createRNG("opening")).map
+    ).toHaveLength(16);
+  });
+
+  it("start with 8 rooms from now on", () => {
+    const run = makeTestRunState();
+    expect(run.map).toHaveLength(8);
+    expect(advanceFloor(run, "GREEK", createRNG("opening")).map).toHaveLength(
+      8
+    );
+  });
+
+  it("keep their guardians, bosses, merchants and boss resources", () => {
+    const run = makeRun(16, { currentRoom: antechamber(16), gold: 1000 });
+    for (let index = 0; index < 40; index += 1) {
+      expect(isToughGuardian({ ...run, seed: `old-${index}` })).toBe(false);
+    }
+    expect(guardianHoldsRelic(run)).toBeUndefined();
+    expect(guardianRewards(run).relicChoices).toHaveLength(1);
+
+    const boss = open({ ...run, currentRoom: 15 }, "the_archivist");
+    const soft = open(makeRun(8, { currentRoom: 7 }), "the_archivist");
+    expect(soft.enemies[0]!.maxHp / boss.enemies[0]!.maxHp).toBeCloseTo(0.75);
+
+    const first = buyShopItem(run, relicOffer(0))!;
+    expect(buyShopItem(first, relicOffer(1))).not.toBeNull();
+
+    expect(getFloorFormat(run.map).resourcesPerBoss).toEqual([
+      4, 6, 8, 9, 11, 13,
+    ]);
+    expect(getFloorFormat(makeRun(8).map).resourcesPerBoss).toEqual([
+      2, 3, 4, 5, 6, 7,
+    ]);
+  });
+});

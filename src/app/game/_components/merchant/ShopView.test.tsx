@@ -98,6 +98,8 @@ describe("ShopView", () => {
         purgesBought={1}
         allyIds={[]}
         allySlots={0}
+        oneRelicPerVisit
+        visitRelicSold={false}
         onBuy={onBuy}
         onReroll={vi.fn()}
         onRemoveCard={vi.fn()}
@@ -137,6 +139,8 @@ describe("ShopView", () => {
         rerollCount={1}
         allyIds={[]}
         allySlots={0}
+        oneRelicPerVisit
+        visitRelicSold={false}
         onBuy={onBuy}
         onReroll={vi.fn()}
         onRemoveCard={onRemoveCard}
@@ -213,6 +217,8 @@ describe("ShopView", () => {
           rerollCount={0}
           allyIds={[]}
           allySlots={1}
+          oneRelicPerVisit
+          visitRelicSold={false}
           onBuy={vi.fn()}
           onReroll={vi.fn()}
           onRemoveCard={vi.fn()}
@@ -234,6 +240,60 @@ describe("ShopView", () => {
       ).toContain(id);
     }
   );
+
+  it("sells a single relic per visit and says so on the others", () => {
+    const relics: ShopItem[] = ["bookmark", "ink_stone"].map((relicId) => ({
+      id: relicId,
+      type: "relic",
+      relicId,
+      relicName: relicId,
+      price: 20,
+    }));
+    vi.mocked(generateShopInventory).mockReturnValue(relics);
+    const onBuy = vi.fn();
+    const shop = (visitRelicSold: boolean) => (
+      <ShopView
+        floor={1}
+        gold={999}
+        playerCurrentHp={60}
+        relicIds={[]}
+        unlockedCardIds={[]}
+        unlockedRelicIds={[]}
+        unlockedDifficultyLevelSnapshot={0}
+        selectedDifficultyLevel={0}
+        relicDiscount={0}
+        characterId="scribe"
+        cardDefs={cardDefs}
+        rng={createRNG("one-relic")}
+        deck={[]}
+        usableItems={[]}
+        usableItemCapacity={3}
+        rerollCount={0}
+        allyIds={[]}
+        allySlots={0}
+        oneRelicPerVisit
+        visitRelicSold={visitRelicSold}
+        onBuy={onBuy}
+        onReroll={vi.fn()}
+        onRemoveCard={vi.fn()}
+        onLeave={vi.fn()}
+      />
+    );
+    const view = render(shop(false));
+    const [first, second] = [
+      ...view.container.querySelectorAll<HTMLButtonElement>(".shop-tile"),
+    ];
+    expect(screen.getByText(/shop\.relicHint/)).toBeInTheDocument();
+    expect(screen.queryByText("shop.unavailable.relicLimit")).toBeNull();
+
+    fireEvent.click(first!);
+    view.rerender(shop(true));
+    expect(second).toBeDisabled();
+    expect(second).toHaveTextContent("shop.unavailable.relicLimit");
+    expect(first).not.toHaveTextContent("shop.unavailable.relicLimit");
+    fireEvent.click(second!);
+    expect(onBuy).toHaveBeenCalledTimes(1);
+  });
 
   it("keeps purge offers sold after using the reroll button", () => {
     if (!strike || !defend) {
@@ -285,6 +345,8 @@ describe("ShopView", () => {
         rerollCount={0}
         allyIds={[]}
         allySlots={0}
+        oneRelicPerVisit
+        visitRelicSold={false}
         onBuy={onBuy}
         onReroll={onReroll}
         onRemoveCard={onRemoveCard}

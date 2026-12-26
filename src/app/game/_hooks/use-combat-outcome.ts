@@ -18,6 +18,7 @@ import {
   type CombatRewards,
 } from "@/game/engine/rewards";
 import { getRunConditionById } from "@/game/engine/run-conditions";
+import { getFloorFormat, guardianHoldsRelic } from "@/game/engine/floor-format";
 import { computeEnemyKillUnlockedRelicIds } from "@/game/engine/difficulty";
 import { isFinalBossRoom } from "@/game/engine/run";
 import { createRNG } from "@/game/engine/rng";
@@ -157,6 +158,10 @@ export function useCombatOutcome({
         state.floor,
         state.currentRoom
       );
+      const encounterRules = {
+        holdsRelic: guardianHoldsRelic(state),
+        floorFormat: getFloorFormat(state.map),
+      };
       const combatRewards = generateCombatRewards(
         state.floor,
         state.currentRoom,
@@ -183,7 +188,8 @@ export function useCombatOutcome({
         combat.player.currentHp,
         combat.player.maxHp,
         state.canopicProgress ?? 0,
-        recentCardIds
+        recentCardIds,
+        encounterRules
       );
       const finishCombat = () => {
         playSound("VICTORY", 0.8);
@@ -238,6 +244,7 @@ export function useCombatOutcome({
         playerCurrentHp: combat.player.currentHp,
         playerMaxHp: combat.player.maxHp,
         recentCardIds,
+        encounterRules,
       };
       setRerollGenerator(() => (rerollIndex: number) => {
         const rerollRng = createRNG(
@@ -273,7 +280,8 @@ export function useCombatOutcome({
           rerollParams.playerCurrentHp,
           rerollParams.playerMaxHp,
           0,
-          rerollParams.recentCardIds
+          rerollParams.recentCardIds,
+          rerollParams.encounterRules
         ).cardChoices;
       });
 

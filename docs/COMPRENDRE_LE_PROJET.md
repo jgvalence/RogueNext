@@ -905,8 +905,8 @@ rng.pick(array); // choisit un élément aléatoirement
 // src/game/constants.ts
 GAME_CONSTANTS = {
   // Structure du donjon
-  ROOMS_PER_FLOOR: 16, // 15 salles + 1 boss (index 15)
-  BOSS_ROOM_INDEX: 15,
+  ROOMS_PER_FLOOR: 8, // 7 salles + 1 boss (index 7)
+  BOSS_ROOM_INDEX: 7,
   MAX_FLOORS: 3,
   AVAILABLE_BIOMES: [
     "VIKING",

@@ -15,7 +15,8 @@ import {
   FIRST_CLEAR_RESOURCE_MULTIPLIER,
   hasFirstClearBonus,
 } from "@/game/engine/difficulty";
-import { RESOURCES_PER_BOSS, RESOURCES_PER_ELITE } from "@/game/engine/meta";
+import { getFloorFormat } from "@/game/engine/floor-format";
+import { RESOURCES_PER_ELITE } from "@/game/engine/meta";
 import { getHeroTrait } from "@/game/engine/opening-traits";
 import { createRNG } from "@/game/engine/rng";
 import {
@@ -814,7 +815,7 @@ export function RunSetupScreen({
                 <p className="mt-2 text-xs font-semibold text-emerald-200/90">
                   {t("runSetup.difficultyResources", {
                     elite: RESOURCES_PER_ELITE[level],
-                    boss: RESOURCES_PER_BOSS[level],
+                    boss: getFloorFormat(runState.map).resourcesPerBoss[level],
                   })}
                   {hasFirstClearBonus(
                     runState.startMerchantResourcePool ?? {},

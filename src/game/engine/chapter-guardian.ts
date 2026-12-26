@@ -233,7 +233,7 @@ export function getChapterGuardianDamageCap(enemy: EnemyState): number | null {
   if (!isChapterGuardianEnemy(chapterGuardian)) return null;
   if (isChapterGuardianOpen(chapterGuardian)) return null;
   if (!isBindingActive(chapterGuardian, MARTIAL_ACTIVE_KEY)) return null;
-  return isPhaseTwo(chapterGuardian) ? 6 : 8;
+  return isPhaseTwo(chapterGuardian) ? 12 : 14;
 }
 
 export function getChapterGuardianUiState(
