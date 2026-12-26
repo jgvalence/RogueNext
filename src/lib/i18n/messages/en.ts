@@ -118,6 +118,8 @@ export const en = {
     backHome: "Home",
     loadError: "Unable to load leaderboard: {{message}}",
     empty: "No expedition stats available yet.",
+    emptyTimes: "No victory time for this selection.",
+    formerTimesHint: "Former records are under “16 rooms (former format)”.",
     playerFallback: "Archivist {{id}}",
     you: "You",
     noTime: "-",

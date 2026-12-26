@@ -108,12 +108,23 @@ describe("leaderboard by victory time", () => {
   }
 
   it("ranks 8-room floors by default, without the former times", async () => {
-    const expected = [["both", 22], ["recent", 24], ["former"]];
+    const expected = [
+      ["both", 22],
+      ["recent", 24],
+    ];
     expect(await rank()).toEqual(expected);
     expect(await rank(8)).toEqual(expected);
   });
 
   it("still ranks the former 16-room times on their own", async () => {
-    expect(await rank(16)).toEqual([["former", 20], ["both", 41], ["recent"]]);
+    expect(await rank(16)).toEqual([
+      ["former", 20],
+      ["both", 41],
+    ]);
+  });
+
+  it("gives no rank to players without a time", async () => {
+    mocks.findMany.mockResolvedValue([player("former", { "2": 20 * MINUTE })]);
+    expect(await rank(8)).toEqual([]);
   });
 });

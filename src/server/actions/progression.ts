@@ -378,27 +378,16 @@ export async function getLeaderboardAction(
           ),
         };
       })
+      // Without a time, a player has no rank to hold in the time ranking.
+      .filter(
+        (entry) =>
+          sort !== "victory_time" || entry.selectedVictoryTimeMs != null
+      )
       .sort((a, b) => {
         if (sort === "victory_time") {
-          if (
-            a.selectedVictoryTimeMs == null &&
-            b.selectedVictoryTimeMs != null
-          ) {
-            return 1;
-          }
-          if (
-            a.selectedVictoryTimeMs != null &&
-            b.selectedVictoryTimeMs == null
-          ) {
-            return -1;
-          }
-          if (
-            a.selectedVictoryTimeMs != null &&
-            b.selectedVictoryTimeMs != null &&
-            a.selectedVictoryTimeMs !== b.selectedVictoryTimeMs
-          ) {
-            return a.selectedVictoryTimeMs - b.selectedVictoryTimeMs;
-          }
+          const timeGap =
+            (a.selectedVictoryTimeMs ?? 0) - (b.selectedVictoryTimeMs ?? 0);
+          if (timeGap !== 0) return timeGap;
 
           const aDifficulty = a.highestDifficulty ?? -1;
           const bDifficulty = b.highestDifficulty ?? -1;

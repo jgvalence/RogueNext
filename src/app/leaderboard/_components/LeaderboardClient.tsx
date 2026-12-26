@@ -187,6 +187,16 @@ export function LeaderboardClient({
           })
       : t("leaderboard.filters.summaryProgression");
 
+  const emptyLabel =
+    sortMode === "victory_time"
+      ? [
+          t("leaderboard.emptyTimes"),
+          floorLength === 8 && t("leaderboard.formerTimesHint"),
+        ]
+          .filter(Boolean)
+          .join(" ")
+      : t("leaderboard.empty");
+
   const bestTimeLabel =
     sortMode === "victory_time"
       ? timeDifficulty == null
@@ -389,7 +399,7 @@ export function LeaderboardClient({
           <div
             className={cn(
               "grid gap-2 sm:grid-cols-2",
-              sortMode === "victory_time" && "lg:grid-cols-3"
+              sortMode === "victory_time" && "lg:shrink-0 lg:grid-cols-3"
             )}
           >
             <div className="min-w-[220px]">
@@ -446,7 +456,7 @@ export function LeaderboardClient({
           styles={{ body: { padding: 32 } }}
         >
           <RogueEmpty
-            description={t("leaderboard.empty")}
+            description={emptyLabel}
             className="[&_.ant-empty-description]:!text-sm [&_.ant-empty-description]:!text-amber-100/65"
           />
         </RogueCard>

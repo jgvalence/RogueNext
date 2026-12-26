@@ -120,6 +120,9 @@ export const fr = {
     backHome: "Accueil",
     loadError: "Impossible de charger le classement: {{message}}",
     empty: "Aucune statistique d'expédition disponible pour le moment.",
+    emptyTimes: "Aucun temps de victoire pour ce choix.",
+    formerTimesHint:
+      "Les anciens records se trouvent sous « 16 salles (ancien format) ».",
     playerFallback: "Archiviste {{id}}",
     you: "Vous",
     noTime: "-",
