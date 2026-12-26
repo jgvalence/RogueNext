@@ -1736,6 +1736,12 @@ function resolveEffectInternal(
 
   switch (effect.type) {
     case "DAMAGE":
+      // HP the hero pays with a card: nothing raises, lowers or blocks them.
+      if (ctx.source === "player" && ctx.target === "player")
+        return updatePlayer(state, (player) => ({
+          ...player,
+          currentHp: player.currentHp - effect.value,
+        }));
       return applyDamageToTarget(state, ctx.target, effect.value, ctx.source);
 
     case "DAMAGE_PER_TARGET_BLOCK":
@@ -2592,11 +2598,13 @@ export function resolveEffects(
 ): CombatState {
   let current = state;
 
-  // DOUBLE_MISE (Fou): double tous les effets DAMAGE de cette carte
+  // DOUBLE_MISE (Fou): double tous les effets DAMAGE de cette carte,
+  // sauf les PV que le héros paie lui-même.
   let effectsToResolve = effects;
   if (ctx.source === "player" && current.nextCardDoubleDamage === true) {
     effectsToResolve = effects.map((e) =>
-      e.type === "DAMAGE" || e.type === "DAMAGE_BONUS_IF_UPGRADED_IN_HAND"
+      (e.type === "DAMAGE" && ctx.target !== "player") ||
+      e.type === "DAMAGE_BONUS_IF_UPGRADED_IN_HAND"
         ? { ...e, value: e.value * 2 }
         : e
     );

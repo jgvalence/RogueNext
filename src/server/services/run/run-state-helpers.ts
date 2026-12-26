@@ -1,6 +1,6 @@
 import { GAME_CONSTANTS } from "@/game/constants";
 import { createRNG } from "@/game/engine/rng";
-import type { BiomeType } from "@/game/schemas/enums";
+import { drawNextBiomeChoices } from "@/game/engine/run";
 import type { RunState } from "@/game/schemas/run-state";
 
 export function normalizeRunHpFromMetaBonuses(
@@ -37,11 +37,9 @@ export function recoverPendingBiomeChoices(
     return state.pendingBiomeChoices ?? null;
   }
 
-  const shuffledBiomes = createRNG(
-    `${state.seed}-recover-biomes-floor-${state.floor}`
-  ).shuffle([...GAME_CONSTANTS.AVAILABLE_BIOMES]);
-
-  return state.floor === 1
-    ? (["LIBRARY", shuffledBiomes[0]!] as [BiomeType, BiomeType])
-    : ([shuffledBiomes[0]!, shuffledBiomes[1]!] as [BiomeType, BiomeType]);
+  return drawNextBiomeChoices(
+    createRNG(`${state.seed}-recover-biomes-floor-${state.floor}`),
+    state.floor,
+    state.currentBiome
+  );
 }

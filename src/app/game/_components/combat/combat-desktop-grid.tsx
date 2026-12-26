@@ -18,6 +18,7 @@ import {
   buildMobileEnemyIntentChips,
   buildPlayerStatusMarkers,
   formatAllyIntent,
+  getAnnouncedTarget,
   renderBuffTooltipDetails,
   renderCompactEnemyStatusMarkers,
   renderCompactBuffs,
@@ -384,7 +385,11 @@ export function CombatDesktopGrid({
                         ability.name
                       )}
                       {" -> "}
-                      {resolveEnemyIntentTargetLabel(combat, resolvedTarget, t)}
+                      {resolveEnemyIntentTargetLabel(
+                        combat,
+                        getAnnouncedTarget(enemy, ability, resolvedTarget),
+                        t
+                      )}
                     </p>
                     <div className="mt-1 flex flex-wrap gap-1">
                       {renderEnemyIntentEffects(

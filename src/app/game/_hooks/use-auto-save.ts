@@ -1,5 +1,5 @@
 ﻿"use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { RunState } from "@/game/schemas/run-state";
 import {
   persistRunState,
@@ -10,6 +10,10 @@ const terminal = (state: RunState) =>
   (state.status !== "IN_PROGRESS" &&
     !(state.status === "VICTORY" && state.pendingRewards)) ||
   state.combat?.phase === "COMBAT_LOST";
+// The enemies act one by one, driven by the screen: a save taken in the middle
+// could never go on.
+const resumable = (state: RunState) =>
+  state.combat?.phase !== "ALLIES_ENEMIES_TURN";
 const stateKey = (state: RunState) => JSON.stringify(state);
 const checkpoint = (state: RunState) =>
   JSON.stringify([
@@ -33,26 +37,35 @@ export function useAutoSave(
   const [saveError, setSaveError] = useState<
     "offline" | "failed" | "conflict" | null
   >(null);
+  const currentCheckpoint = useMemo(() => checkpoint(state), [state]);
+  // The run was just read from the server: it is saved there.
+  const [savedCheckpoint, setSavedCheckpoint] = useState(currentCheckpoint);
+  /** The last moment the player could act on: the only one worth saving. */
   const latest = useRef(state);
   const buildSnapshot = useRef(buildStateSnapshot);
   const confirmed = useRef("");
-  const previousCheckpoint = useRef(checkpoint(state));
+  const previousCheckpoint = useRef(currentCheckpoint);
   const retryTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const mounted = useRef(true);
-  latest.current = state;
+  if (resumable(state)) latest.current = state;
   buildSnapshot.current = buildStateSnapshot;
-  const save = useCallback(async (keepalive = false) => {
+  /** Resolves to true once the server holds the run. */
+  const save = useCallback(async (keepalive = false, force = keepalive) => {
     const current = latest.current;
-    if (terminal(current)) return;
+    if (terminal(current)) return false;
     const snapshot = buildSnapshot.current?.(current) ?? current;
     const key = stateKey(current);
-    if (key === confirmed.current && !keepalive) return;
+    if (key === confirmed.current && !force) return true;
     try {
       await persistRunState(snapshot, keepalive);
       confirmed.current = key;
-      if (mounted.current) setSaveError(null);
+      if (mounted.current) {
+        setSaveError(null);
+        setSavedCheckpoint(checkpoint(current));
+      }
+      return true;
     } catch (error) {
-      if (!mounted.current) return;
+      if (!mounted.current) return false;
       const conflict = error instanceof SaveConflictError;
       setSaveError(
         conflict
@@ -67,12 +80,12 @@ export function useAutoSave(
           void save();
         }, 5000);
       }
+      return false;
     }
   }, []);
   useEffect(() => {
-    const next = checkpoint(state);
-    const immediate = next !== previousCheckpoint.current;
-    previousCheckpoint.current = next;
+    const immediate = currentCheckpoint !== previousCheckpoint.current;
+    previousCheckpoint.current = currentCheckpoint;
     if (terminal(state)) return;
     if (immediate) {
       void save();
@@ -82,7 +95,7 @@ export function useAutoSave(
       void save();
     }, 2000);
     return () => clearTimeout(timer);
-  }, [state, save]);
+  }, [state, currentCheckpoint, save]);
   useEffect(() => {
     mounted.current = true;
     const flush = () => {
@@ -101,6 +114,8 @@ export function useAutoSave(
     document.addEventListener("visibilitychange", visibility);
     return () => {
       mounted.current = false;
+      // The browser's Back button leaves without hiding the page.
+      flush();
       if (retryTimer.current) clearTimeout(retryTimer.current);
       window.removeEventListener("pagehide", flush);
       window.removeEventListener("online", online);
@@ -108,5 +123,12 @@ export function useAutoSave(
       document.removeEventListener("visibilitychange", visibility);
     };
   }, [save]);
-  return { saveError, retrySave: () => save() };
+  /** Saves at once, clock included, before leaving the game. */
+  const saveNow = useCallback(() => save(false, true), [save]);
+  return {
+    saveError,
+    retrySave: () => save(),
+    saveNow,
+    isSaved: savedCheckpoint === currentCheckpoint,
+  };
 }

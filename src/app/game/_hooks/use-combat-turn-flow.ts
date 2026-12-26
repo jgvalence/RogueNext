@@ -105,6 +105,16 @@ export function useCombatTurnFlow({
     }
   }, [combatSpeed, dispatch, stateRef]);
 
+  // Older saves could stop in the middle of this turn, which only this hook
+  // carries on: finish it, or the fight would stay stuck.
+  const hasFinishedOldTurn = useRef(false);
+  useEffect(() => {
+    if (hasFinishedOldTurn.current) return;
+    if (stateRef.current.combat?.phase !== "ALLIES_ENEMIES_TURN") return;
+    hasFinishedOldTurn.current = true;
+    dispatch({ type: "FINALIZE_ENEMY_TURN" });
+  }, [dispatch, stateRef]);
+
   useEffect(() => {
     const onTopMenuEndTurn = () => {
       void handleEndTurn();

@@ -565,11 +565,14 @@ export function CombatView({
   else if (combat.phase === "COMBAT_LOST")
     turnBadgeClass = "bg-red-900/80 text-red-300";
 
-  const turnLabel = isPlayerTurn
-    ? t("combat.yourTurn")
-    : combat.phase === "ALLIES_ENEMIES_TURN"
-      ? t("combat.enemyTurn")
-      : combat.phase.replace(/_/g, " ");
+  const turnLabel = t(
+    {
+      PLAYER_TURN: "combat.yourTurn",
+      ALLIES_ENEMIES_TURN: "combat.enemyTurn",
+      COMBAT_WON: "combat.won",
+      COMBAT_LOST: "combat.lost",
+    }[combat.phase]
+  );
 
   return (
     <div

@@ -55,7 +55,7 @@ const FR_ENEMY_NAMES: Record<string, string> = {
   ushabti_servant: "Serviteur oushebti",
   anubis_champion: "Champion d'Anubis",
   sekhmet_chosen: "Élu de Sekhmet",
-  ra_avatar: "Avatar de Ra",
+  ra_avatar: "Avatar de Râ",
   osiris_judgment: "Jugement d'Osiris",
   cultist_scribe: "Scribe cultiste",
   deep_one: "Profond",

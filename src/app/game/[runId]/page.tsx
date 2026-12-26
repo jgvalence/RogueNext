@@ -3,9 +3,8 @@
 import { useEffect, useMemo, useState, useCallback, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
-import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { getActiveRunAction } from "@/server/actions/run";
+import { toast } from "sonner";
 import {
   useAllyDefinitions,
   useCardDefsMap,
@@ -18,6 +17,7 @@ import {
   checkpointRewards,
 } from "../_services/reward-checkpoint";
 import { useAutoSave } from "../_hooks/use-auto-save";
+import { useSavedRun } from "../_hooks/use-saved-run";
 import { useActiveRunDuration } from "../_hooks/use-active-run-duration";
 import { useCombatTurnFlow } from "../_hooks/use-combat-turn-flow";
 import { useCombatOutcome } from "../_hooks/use-combat-outcome";
@@ -115,14 +115,7 @@ export default function RunPage() {
   const { data: enemyList, isLoading: enemiesLoading } = useEnemyDefinitions();
   const { data: allyList, isLoading: alliesLoading } = useAllyDefinitions();
 
-  const { data: runData, isLoading: runLoading } = useQuery({
-    queryKey: ["game", "run", params.runId],
-    queryFn: async () => {
-      const result = await getActiveRunAction();
-      if (!result.success) throw new Error(result.error.message);
-      return result.data;
-    },
-  });
+  const { data: runData, isLoading: runLoading } = useSavedRun(params.runId);
 
   const enemyDefs = useMemo(() => {
     if (!enemyList) return new Map<string, EnemyDefinition>();
@@ -250,11 +243,10 @@ function GameContent({
   const usableItemDefs = useMemo(() => getUsableItemDefinitionsMap(), []);
   const showGuidedFirstRunMapTutorial = shouldShowFirstRunMapTutorial(state);
   const forcedFirstRunMapChoiceIndex = getFirstRunForcedMapChoiceIndex(state);
+  const isRunOver =
+    phase === "VICTORY" || phase === "DEFEAT" || phase === "ABANDONED";
   const { elapsedMs, getCurrentDurationMs, buildStateSnapshot } =
-    useActiveRunDuration(
-      state.activePlayMs,
-      phase === "VICTORY" || phase === "DEFEAT" || phase === "ABANDONED"
-    );
+    useActiveRunDuration(state.activePlayMs, isRunOver);
   const buildEndRunPayload = useCallback(
     () => ({
       finalState: buildStateSnapshot({
@@ -339,10 +331,17 @@ function GameContent({
       merchantCheckpoint,
     ]
   );
-  const { saveError, retrySave } = useAutoSave(
+  const { saveError, retrySave, saveNow, isSaved } = useAutoSave(
     autosaveState,
     buildStateSnapshot
   );
+  /** Leaves only once the run is saved; otherwise the save alert says why. */
+  const handleSaveAndQuit = useCallback(async () => {
+    if (!(await saveNow())) return false;
+    toast.success(t("run.savedAndLeft"));
+    router.push("/");
+    return true;
+  }, [saveNow, router, t]);
 
   // Music — start/stop based on phase, clean up on unmount
   useEffect(() => {
@@ -680,6 +679,7 @@ function GameContent({
     <GameLayout
       elapsedMs={elapsedMs}
       screenKey={phase}
+      onSaveAndQuit={isRunOver ? undefined : handleSaveAndQuit}
       onAbandonRun={handleAbandonRun}
     >
       {saveError && (
@@ -1021,6 +1021,8 @@ function GameContent({
             }
             clearedFloor={hasOpeningBiomeChoice ? null : state.floor}
             totalFloors={isInfiniteMode ? null : GAME_CONSTANTS.MAX_FLOORS}
+            isSaved={isSaved}
+            onSaveAndQuit={saveError ? undefined : handleSaveAndQuit}
             onChoose={handlePickBiome}
           />
         )}

@@ -87,6 +87,9 @@ function formatEffect(
 
   switch (effect.type) {
     case "DAMAGE": {
+      // On a card that targets the hero, this is a price, not an attack.
+      if (targeting === "SELF")
+        return t("gameCard.effect.loseHp", { value: effect.value });
       const bonus = effect.damageBonus;
       const value = withRealValue(effect, combat, hasInkCost);
       const base = allEnemies

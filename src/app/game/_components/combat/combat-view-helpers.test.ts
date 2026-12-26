@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { i18n } from "@/lib/i18n";
 import { buildEnemyDefsMap } from "@/game/data";
+import { resolveEnemyAbilityTarget } from "@/game/engine/enemies";
 import type { CombatState, TurnDisruption } from "@/game/schemas/combat-state";
 import type { EnemyState, PlayerState } from "@/game/schemas/entities";
 import {
@@ -8,7 +9,9 @@ import {
   buildMobileEnemyIntentChips,
   buildPlayerStatusMarkers,
   computeEnemyEffectDamagePreview,
+  getAnnouncedTarget,
   localizeCardStepPattern,
+  resolveEnemyIntentTargetLabel,
   summarizeEnemyIntentLabels,
 } from "./combat-view-helpers";
 
@@ -1201,6 +1204,46 @@ describe("enemy intent previews", () => {
       true
     );
     expect(chips.some((chip) => chip.includes("Binding Curse"))).toBe(true);
+  });
+});
+
+describe("whom an announced move is aimed at", () => {
+  const announce = (definitionId: string, moveName: string) => {
+    const ability = enemyDefs
+      .get(definitionId)!
+      .abilities.find((move) => move.name === moveName)!;
+    const enemy = buildEnemyState(definitionId);
+    const combat = buildCombatState(enemy);
+    return resolveEnemyIntentTargetLabel(
+      combat,
+      getAnnouncedTarget(
+        enemy,
+        ability,
+        resolveEnemyAbilityTarget(combat, enemy, ability)
+      ),
+      i18n.t
+    );
+  };
+
+  it("names the enemy itself for every move that only protects it", () => {
+    for (const { id, abilities } of enemyDefs.values())
+      for (const { name, effects } of abilities) {
+        const onlyProtects =
+          effects.length > 0 &&
+          effects.every(({ type }) => type === "BLOCK" || type === "HEAL");
+        if (onlyProtects)
+          expect(announce(id, name), `${id} ${name}`).not.toBe(
+            i18n.t("combat.you")
+          );
+      }
+  });
+
+  it("still says you for an attack or a curse", () => {
+    expect(announce("gorgon", "Stone Gaze")).toBe(i18n.t("combat.you"));
+    // Protects the Guardian and weakens the hero.
+    expect(announce("chapter_guardian", "Fortify Binding")).toBe(
+      i18n.t("combat.you")
+    );
   });
 });
 

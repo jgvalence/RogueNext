@@ -46,6 +46,22 @@ describe("bleed", () => {
   });
 });
 
+describe("cards paid in HP", () => {
+  it.each([
+    ["blood_offering", 4],
+    ["baba_yaga_deal", 4],
+    ["blood_codex", 8],
+  ])("says that %s costs HP instead of dealing damage", async (id, hp) => {
+    const card = getCardDefinitionById(id)!;
+    await i18n.changeLanguage("fr");
+    expect(localizeCardDescription(card, i18n.t)).toContain(`Perd ${hp} PV`);
+    expect(localizeCardDescription(card, i18n.t)).not.toContain("dégâts");
+    await i18n.changeLanguage("en");
+    expect(localizeCardDescription(card, i18n.t)).toContain(`Lose ${hp} HP`);
+    await i18n.changeLanguage("fr");
+  });
+});
+
 describe("cards that clutter the deck", () => {
   const nuisances = allCardDefinitions.filter(
     (card) => card.type === "STATUS" || card.type === "CURSE"

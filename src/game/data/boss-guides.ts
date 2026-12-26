@@ -25,7 +25,7 @@ export const bossGuides: Record<string, { fr: string; en: string }> = {
     en: "Kill a head and hit the Hydra’s body in the same turn to cauterize it for good; otherwise it regrows at the end of your turn. In phase 2, a third head appears.",
   },
   ra_avatar: {
-    fr: "Dépensez votre Encre avant de finir le tour : chaque tour fini avec de l’Encre charge le Soleil de Ra (+2 en phase 2). À 3 charges, sa Brûlure divine vide votre Encre et frappe plus fort. Briser entièrement son Armure retire 1 charge.",
+    fr: "Dépensez votre Encre avant de finir le tour : chaque tour fini avec de l’Encre charge le Soleil de Râ (+2 en phase 2). À 3 charges, sa Brûlure divine vide votre Encre et frappe plus fort. Briser entièrement son Armure retire 1 charge.",
     en: "Spend your Ink before ending your turn: each turn ended with Ink charges Ra’s Sun (+2 in phase 2). At 3 charges, his Divine Scorch drains your Ink and hits harder. Fully breaking his Block removes 1 charge.",
   },
   osiris_judgment: {

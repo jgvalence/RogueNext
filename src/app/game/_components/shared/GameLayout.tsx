@@ -27,6 +27,7 @@ import { DeckViewerModal } from "./DeckViewerModal";
 import { HeroTraitBadge } from "./HeroTrait";
 import { BagIcon, InventoryModal } from "./InventoryModal";
 import { RulesModal } from "./RulesModal";
+import { SaveAndQuitButton } from "./SaveAndQuitButton";
 import { useOpenAtTop } from "./use-open-at-top";
 import {
   localizeRelicDescription,
@@ -74,6 +75,8 @@ interface GameLayoutProps {
   elapsedMs: number;
   /** Names the screen on display: each new one opens at the top. */
   screenKey: string;
+  /** Undefined once the run is over: nothing is left to save. */
+  onSaveAndQuit?: () => Promise<boolean>;
   onAbandonRun?: () => void | Promise<void>;
 }
 
@@ -81,6 +84,7 @@ export function GameLayout({
   children,
   elapsedMs,
   screenKey,
+  onSaveAndQuit,
   onAbandonRun,
 }: GameLayoutProps) {
   const { t, i18n } = useTranslation();
@@ -433,6 +437,22 @@ export function GameLayout({
           </div>
 
           <div className="space-y-2">
+            {onSaveAndQuit && (
+              <div className="space-y-1.5 pb-2">
+                <SaveAndQuitButton
+                  className="!w-full"
+                  onSaveAndQuit={async () => {
+                    const isLeaving = await onSaveAndQuit();
+                    // The page says why saving failed: uncover it.
+                    if (!isLeaving) setShowMenu(false);
+                    return isLeaving;
+                  }}
+                />
+                <p className="text-center text-xs text-slate-300">
+                  {t("layout.saveAndQuitHint")}
+                </p>
+              </div>
+            )}
             <div className="space-y-3 rounded border border-slate-700 p-3">
               {(["music", "effects"] as const).map((channel) => (
                 <div key={channel} className="block text-sm text-slate-100">

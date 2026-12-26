@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { GAME_CONSTANTS } from "@/game/constants";
@@ -27,6 +27,8 @@ function renderScreen(
       choices={["VIKING", "GREEK"]}
       clearedFloor={1}
       totalFloors={3}
+      isSaved
+      onSaveAndQuit={async () => true}
       onChoose={vi.fn()}
       {...props}
     />
@@ -39,12 +41,12 @@ describe("BiomeSelectScreen", () => {
       choices: GAME_CONSTANTS.ALL_BIOMES,
     });
 
+    const grid = getByTestId("biome-select-grid");
     expect(screen.getByText("The Forbidden Library")).toBeInTheDocument();
-    expect(screen.getAllByRole("button")).toHaveLength(
+    expect(within(grid).getAllByRole("button")).toHaveLength(
       GAME_CONSTANTS.ALL_BIOMES.length
     );
 
-    const grid = getByTestId("biome-select-grid");
     expect(grid.className).toContain("md:grid-cols-2");
     expect(grid.className).toContain("xl:grid-cols-3");
   });
@@ -62,9 +64,34 @@ describe("BiomeSelectScreen", () => {
     expect(screen.getByText("biomeSelect.nextFloor 2 3")).toBeInTheDocument();
   });
 
+  it("says the run is saved only once it is, and lets the player leave", () => {
+    const onSaveAndQuit = vi.fn(async () => true);
+    const { rerender } = renderScreen({ isSaved: false, onSaveAndQuit });
+    expect(screen.getByRole("status")).toHaveTextContent("layout.saving");
+    rerender(
+      <BiomeSelectScreen
+        choices={["VIKING", "GREEK"]}
+        clearedFloor={1}
+        totalFloors={3}
+        isSaved
+        onSaveAndQuit={onSaveAndQuit}
+        onChoose={vi.fn()}
+      />
+    );
+    expect(screen.getByRole("status")).toHaveTextContent("biomeSelect.saved");
+    fireEvent.click(screen.getByRole("button", { name: /saveAndQuit/ }));
+    expect(onSaveAndQuit).toHaveBeenCalledTimes(1);
+  });
+
+  it("leaves the failed save to the page's alert", () => {
+    renderScreen({ isSaved: false, onSaveAndQuit: undefined });
+    expect(screen.queryByRole("status")).toBeNull();
+  });
+
   it("claims no cleared floor when the expedition starts", () => {
     renderScreen({ clearedFloor: null });
     expect(screen.queryByText(/floorCleared/)).toBeNull();
+    expect(screen.queryByRole("status")).toBeNull();
     expect(screen.getByText("biomeSelect.nextFloor 1 3")).toBeInTheDocument();
   });
 

@@ -5,6 +5,7 @@ import type { BiomeType } from "@/game/schemas/enums";
 import { BIOME_METADATA } from "@/game/data/biomes";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils/cn";
+import { SaveAndQuitButton } from "../shared/SaveAndQuitButton";
 
 interface BiomeSelectScreenProps {
   choices: BiomeType[];
@@ -12,6 +13,10 @@ interface BiomeSelectScreenProps {
   clearedFloor: number | null;
   /** Null in Infinite mode, which has no last floor. */
   totalFloors: number | null;
+  /** The server holds the run as it stands on this screen. */
+  isSaved: boolean;
+  /** Undefined while saving fails: the page already says so. */
+  onSaveAndQuit?: () => Promise<boolean>;
   onChoose: (biome: BiomeType) => void;
 }
 
@@ -19,6 +24,8 @@ export function BiomeSelectScreen({
   choices,
   clearedFloor,
   totalFloors,
+  isSaved,
+  onSaveAndQuit,
   onChoose,
 }: BiomeSelectScreenProps) {
   const { t } = useTranslation();
@@ -39,6 +46,25 @@ export function BiomeSelectScreen({
           {t("biomeSelect.subtitle")}
         </p>
       </div>
+
+      {clearedFloor !== null && onSaveAndQuit && (
+        <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-3 rounded-xl border border-emerald-700/50 bg-emerald-950/40 px-4 py-3">
+          <p role="status" className="!m-0 text-center text-sm text-slate-200">
+            {isSaved ? (
+              <>
+                <strong className="font-semibold text-emerald-300">
+                  {t("biomeSelect.saved")}
+                </strong>
+                {" · "}
+                {t("biomeSelect.savedHint")}
+              </>
+            ) : (
+              t("layout.saving")
+            )}
+          </p>
+          <SaveAndQuitButton onSaveAndQuit={onSaveAndQuit} />
+        </div>
+      )}
 
       <div
         data-testid="biome-select-grid"

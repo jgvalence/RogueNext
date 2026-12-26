@@ -351,3 +351,55 @@ describe("character identity mechanics", () => {
     expect(result.pendingEnergyDebt).toBe(1);
   });
 });
+
+describe("cards paid in HP", () => {
+  const defs = new Map(lootableCardDefinitions.map((card) => [card.id, card]));
+  const hero = { ...makeCombat().player, energyCurrent: 3 };
+  const situations: Array<[string, Partial<CombatState>]> = [
+    ["nothing special", { player: hero }],
+    ["Block", { player: { ...hero, block: 30 } }],
+    ["Strength", { player: { ...hero, strength: 5 } }],
+    [
+      "Weak and Vulnerable",
+      {
+        player: {
+          ...hero,
+          buffs: [
+            { type: "WEAK", stacks: 2, duration: 2 },
+            { type: "VULNERABLE", stacks: 2, duration: 2 },
+          ],
+        },
+      },
+    ],
+    ["a Ward", { player: { ...hero, buffs: [{ type: "WARD", stacks: 1 }] } }],
+    ["doubled damage", { player: hero, nextCardDoubleDamage: true }],
+  ];
+
+  it.each([
+    ["blood_offering", 4],
+    ["baba_yaga_deal", 4],
+    ["blood_codex", 8],
+  ])("%s costs exactly %i HP whatever the situation", (id, price) => {
+    for (const [name, overrides] of situations) {
+      const before = makeCombat({
+        ...overrides,
+        hand: [{ instanceId: "card", definitionId: id, upgraded: false }],
+      });
+      const after = playCard(before, "card", null, false, defs, createRNG(id));
+      expect(after.hand, name).not.toContainEqual(before.hand[0]);
+      expect(before.player.currentHp - after.player.currentHp, name).toBe(
+        price
+      );
+      expect(after.player.block, name).toBeGreaterThanOrEqual(
+        before.player.block
+      );
+      expect(getBuffStacks(after.player.buffs, "WARD"), name).toBe(
+        getBuffStacks(before.player.buffs, "WARD")
+      );
+      expect(after.enemies, name).toEqual(before.enemies);
+      expect(after.feedback?.events, name).toContainEqual(
+        expect.objectContaining({ target: "player", amount: price })
+      );
+    }
+  });
+});

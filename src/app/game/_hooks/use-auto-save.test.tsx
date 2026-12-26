@@ -157,3 +157,90 @@ describe("autosave acknowledgements and complete snapshots", () => {
     expect(save).not.toHaveBeenCalled();
   });
 });
+describe("leaving the game", () => {
+  const stubFlush = () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue({ ok: true, json: async () => ({ saved: true }) });
+    vi.stubGlobal("fetch", fetchMock);
+    return () =>
+      fetchMock.mock.calls.map(([, init]) => JSON.parse(init.body).state);
+  };
+  it("saves the clock too, and says when the run can be left", async () => {
+    const state = makeTestRunState();
+    let activePlayMs = 1000;
+    const { result } = renderHook(() =>
+      useAutoSave(state, (current) => ({ ...current, activePlayMs }))
+    );
+    await tick();
+    expect(save).toHaveBeenCalledTimes(1);
+    activePlayMs = 90_000;
+    let hasLeft = false;
+    await act(async () => {
+      hasLeft = await result.current.saveNow();
+    });
+    expect(hasLeft).toBe(true);
+    expect(save).toHaveBeenCalledTimes(2);
+    expect(save.mock.calls[1]![0].state.activePlayMs).toBe(90_000);
+  });
+  it("keeps the player in the game when the save fails", async () => {
+    save.mockResolvedValue({ success: false, error: { message: "offline" } });
+    const { result } = renderHook(() => useAutoSave(makeTestRunState()));
+    let hasLeft = true;
+    await act(async () => {
+      hasLeft = await result.current.saveNow();
+    });
+    expect(hasLeft).toBe(false);
+    expect(result.current.saveError).toBe("failed");
+  });
+  it("never stops in the middle of an enemy turn", async () => {
+    const flushed = stubFlush();
+    const combat = makeTestCombat({ turnNumber: 3 });
+    const { rerender, unmount } = renderHook(
+      ({ state }) => useAutoSave(state),
+      { initialProps: { state: makeTestRunState({ combat }) } }
+    );
+    const damaged = { ...combat.player, currentHp: 1 };
+    rerender({
+      state: makeTestRunState({
+        combat: { ...combat, phase: "ALLIES_ENEMIES_TURN", player: damaged },
+      }),
+    });
+    await act(async () => {
+      window.dispatchEvent(new Event("pagehide"));
+    });
+    expect(flushed()).toHaveLength(1);
+    expect(flushed()[0].combat).toMatchObject({
+      phase: "PLAYER_TURN",
+      player: { currentHp: combat.player.currentHp },
+    });
+    unmount();
+  });
+  it("saves the last actions when the browser goes back", async () => {
+    const flushed = stubFlush();
+    const state = makeTestRunState();
+    const { rerender, unmount } = renderHook(
+      ({ state }) => useAutoSave(state),
+      { initialProps: { state } }
+    );
+    rerender({ state: { ...state, gold: 77 } });
+    unmount();
+    await tick(0);
+    expect(flushed().map(({ gold }) => gold)).toEqual([77]);
+  });
+  it("tells whether the server holds the progress on display", async () => {
+    let confirm = (_: unknown) => {};
+    save.mockReturnValue(new Promise((resolve) => (confirm = resolve)));
+    const state = makeTestRunState();
+    const { result, rerender } = renderHook(({ state }) => useAutoSave(state), {
+      initialProps: { state },
+    });
+    expect(result.current.isSaved).toBe(true);
+    rerender({ state: { ...state, currentRoom: state.currentRoom + 1 } });
+    expect(result.current.isSaved).toBe(false);
+    await act(async () => {
+      confirm({ success: true, data: { saved: true } });
+    });
+    expect(result.current.isSaved).toBe(true);
+  });
+});

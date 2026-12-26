@@ -9,6 +9,7 @@ import type {
   PlayerState,
 } from "@/game/schemas/entities";
 import type { Effect } from "@/game/schemas/effects";
+import type { EffectTarget } from "@/game/engine/effects";
 import { buffMeta } from "../shared/buff-meta";
 import {
   calculateDamage,
@@ -2676,6 +2677,26 @@ function resolveEnemyIntentTargetBuffs(
       (entry) => entry.instanceId === resolvedTarget.instanceId
     )?.buffs ?? []
   );
+}
+
+/** Protection always goes to the enemy that plays it. */
+const SELF_SERVING_EFFECTS: ReadonlySet<Effect["type"]> = new Set([
+  "BLOCK",
+  "HEAL",
+]);
+
+/** Whom the announcement names: a move that only protects is not aimed at you. */
+export function getAnnouncedTarget(
+  enemy: CombatState["enemies"][number],
+  ability: EnemyAbility,
+  resolvedTarget: EffectTarget
+): EffectTarget {
+  const onlyProtects =
+    ability.effects.length > 0 &&
+    ability.effects.every((effect) => SELF_SERVING_EFFECTS.has(effect.type));
+  return onlyProtects
+    ? { type: "enemy", instanceId: enemy.instanceId }
+    : resolvedTarget;
 }
 
 export function resolveEnemyIntentTargetLabel(

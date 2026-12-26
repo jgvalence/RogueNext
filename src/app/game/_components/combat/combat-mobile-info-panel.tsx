@@ -9,6 +9,7 @@ import {
   buildEnemyStatusMarkers,
   buildPlayerStatusMarkers,
   formatAllyIntent,
+  getAnnouncedTarget,
   renderBuffTooltipDetails,
   renderEnemyStatusMarkerDetails,
   renderEnemyIntentEffects,
@@ -181,7 +182,11 @@ export function CombatMobileInfoPanel({
                             -&gt;{" "}
                             {resolveEnemyIntentTargetLabel(
                               combat,
-                              resolvedTarget,
+                              getAnnouncedTarget(
+                                enemy,
+                                ability,
+                                resolvedTarget
+                              ),
                               t
                             )}
                           </span>

@@ -129,6 +129,21 @@ export function drawRandomBiomeChoices(rng: RNG): [BiomeType, BiomeType] {
   return [shuffled[0]!, shuffled[1]!] as [BiomeType, BiomeType];
 }
 
+/** Two realms for the next floor. The one just cleared is not offered again. */
+export function drawNextBiomeChoices(
+  rng: RNG,
+  clearedFloor: number,
+  clearedBiome: BiomeType
+): [BiomeType, BiomeType] {
+  // The Library never comes back after the second floor.
+  const pool =
+    clearedFloor === 1
+      ? GAME_CONSTANTS.ALL_BIOMES
+      : GAME_CONSTANTS.AVAILABLE_BIOMES;
+  const shuffled = rng.shuffle(pool.filter((biome) => biome !== clearedBiome));
+  return [shuffled[0]!, shuffled[1]!];
+}
+
 function getEnemySelectionWeight(
   enemy: EnemyDef,
   floor: number,
@@ -2334,16 +2349,11 @@ export function completeCombat(
   let pendingBiomeChoices: RunState["pendingBiomeChoices"] = null;
 
   if (isBossRoom && !isFinalBoss) {
-    if (runState.floor === 1) {
-      pendingBiomeChoices = drawRandomBiomeChoices(rng);
-    } else {
-      // Floors 2+: draw 2 distinct non-LIBRARY biomes.
-      const shuffled = rng.shuffle([...GAME_CONSTANTS.AVAILABLE_BIOMES]);
-      pendingBiomeChoices = [shuffled[0]!, shuffled[1]!] as [
-        BiomeType,
-        BiomeType,
-      ];
-    }
+    pendingBiomeChoices = drawNextBiomeChoices(
+      rng,
+      runState.floor,
+      runState.currentBiome
+    );
   }
 
   // Accumulate biome resources earned this combat

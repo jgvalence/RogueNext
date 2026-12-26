@@ -37,6 +37,7 @@ import {
   createGuaranteedRelicEvent,
   createNewRun,
   drawStartingUncommonCardChoices,
+  drawNextBiomeChoices,
   drawRandomBiomeChoices,
   generateFloorMap,
   getHealRoomBloodPurgeHpCost,
@@ -5414,8 +5415,32 @@ describe("Run management", () => {
       createRNG("boss-floor-1-biomes-next")
     );
 
-    expect(result.pendingBiomeChoices).not.toBeNull();
-    expect(result.pendingBiomeChoices).toEqual(["CELTIC", "LIBRARY"]);
+    expect(result.pendingBiomeChoices).toHaveLength(2);
+    expect(result.pendingBiomeChoices).not.toContain(run.currentBiome);
+  });
+
+  it("never offers again the realm that was just cleared", () => {
+    for (const floor of [1, 2])
+      for (const cleared of GAME_CONSTANTS.ALL_BIOMES) {
+        const offered = new Set(
+          Array.from({ length: 60 }, (_, draw) =>
+            drawNextBiomeChoices(
+              createRNG(`${floor}-${cleared}-${draw}`),
+              floor,
+              cleared
+            )
+          ).flatMap(([first, second]) => {
+            expect(first).not.toBe(second);
+            return [first, second];
+          })
+        );
+        // Every other realm stays possible; the Library only after floor 1.
+        expect([...offered].sort()).toEqual(
+          GAME_CONSTANTS.ALL_BIOMES.filter(
+            (biome) => biome !== cleared && (biome !== "LIBRARY" || floor === 1)
+          ).sort()
+        );
+      }
   });
 
   it("completeCombat offers only non-LIBRARY biomes after floor 2+ boss", () => {

@@ -1222,6 +1222,7 @@ export const fr = {
       retriggerThornsOnWeakAttack:
         "Quand un ennemi Affaibli vous attaque, vos Épines se déclenchent {{value}} fois de plus ce combat",
       heal: "Soigne {{value}} PV",
+      loseHp: "Perd {{value}} PV",
       draw_one: "Pioche {{count}} carte",
       draw_other: "Pioche {{count}} cartes",
       doublePoison: "Double le Poison de la cible",
@@ -1491,6 +1492,7 @@ export const fr = {
       "La fin de partie n’a pas été confirmée. Gardez cette page ouverte et réessayez le retour à la bibliothèque.",
     retrySave: "Réessayer",
     reloadSave: "Recharger",
+    savedAndLeft: "Partie sauvegardée. Reprenez-la quand vous voulez.",
     loading: "Chargement de la partie...",
     notFound: "Expédition introuvable",
     freeUpgradeTitle: "Amélioration gratuite (Manuel de révision)",
@@ -1589,7 +1591,11 @@ export const fr = {
     unmute: "Remettre le son",
     vibrationOn: "Vibration : ON",
     vibrationOff: "Vibration : OFF",
-    abandonConfirm: "Terminer cette expédition maintenant ?",
+    saveAndQuit: "Sauvegarder et quitter",
+    saveAndQuitHint: "Votre partie vous attend : reprenez-la depuis l’accueil.",
+    saving: "Sauvegarde en cours…",
+    abandonConfirm:
+      "Terminer cette expédition pour de bon ? Vous ne pourrez pas la reprendre.",
     abandonRun: "Terminer l'expédition",
     items: "Objets",
     useItem: "Utiliser un objet",
@@ -1598,6 +1604,8 @@ export const fr = {
   },
   biomeSelect: {
     floorCleared: "Étage {{floor}} terminé",
+    saved: "Partie sauvegardée",
+    savedHint: "Vous pouvez vous arrêter ici et reprendre plus tard.",
     title: "Choisissez votre destin",
     subtitle: "Sélectionnez le royaume à explorer ensuite",
     enemies: "Ennemis",
@@ -1614,7 +1622,7 @@ export const fr = {
         flavor: "Les pages murmurent un savoir défendu...",
       },
       VIKING: {
-        name: "Le Nord gèle",
+        name: "Le Nord gelé",
         description:
           "Des guerriers nordiques et des bêtes mythiques parcourent des halls pris par la glace.",
         enemyPreview: "Draugr, Vierges au bouclier, Fenrir",
@@ -1631,7 +1639,7 @@ export const fr = {
         name: "Les Sables éternels",
         description:
           "Des gardiens immortels protègent les secrets des pharaons.",
-        enemyPreview: "Nuées de scarabées, Gardes d'Anubis, Avatar de Ra",
+        enemyPreview: "Nuées de scarabées, Gardes d'Anubis, Avatar de Râ",
         flavor: "La mort n'est qu'un commencement.",
       },
       LOVECRAFTIAN: {
@@ -1917,6 +1925,8 @@ export const fr = {
     summonMany: "{{summoner}} invoque des renforts !",
     yourTurn: "Votre tour",
     enemyTurn: "Tour ennemi",
+    won: "Combat gagné",
+    lost: "Combat perdu",
     turn: "Tour",
     drawPile: "Pioche",
     drawPileRevealed: "Pioche · {{count}} prochaines révélées",
@@ -2964,7 +2974,7 @@ export const fr = {
           label: "Remplir vos poches",
           description: "Gagnez 75 or.",
           outcomeText:
-            "L'encre solidifie au contact de l'air en pièces d'or parfaitement rondes. Un marche équitable pour la Bibliothèque — elle reprend toujours ce qu'elle donne.",
+            "L'encre se solidifie au contact de l'air en pièces d'or parfaitement rondes. Un marché équitable pour la Bibliothèque — elle reprend toujours ce qu'elle donne.",
         },
       ],
     },
@@ -3416,7 +3426,7 @@ export const fr = {
       title: "La Balance d'Anubis",
       flavorText:
         "Anubis lui-même est debout dans la salle, sa tête de chacal tournée vers vous avec une curiosité sans émotion. Sur une balance de lapis-lazuli, une plume blanche attend. Il désigne votre poitrine. « Ton coeur, dit-il. Ou ce qui en tient lieu dans la Bibliothèque. »",
-      description: "Anubis juge tous les coeurs. Le votre est-il assez léger ?",
+      description: "Anubis juge tous les coeurs. Le vôtre est-il assez léger ?",
       choices: [
         {
           label: "Présenter votre deck à la balance",
