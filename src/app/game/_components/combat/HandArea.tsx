@@ -621,7 +621,7 @@ export function HandArea({
               }}
               size="lg"
               reading
-              className="!h-[288px] !w-[176px] !cursor-default !opacity-100 shadow-[0_26px_54px_rgba(2,6,23,0.82)] !saturate-100"
+              className="!h-[288px] !w-[176px] !cursor-default shadow-[0_26px_54px_rgba(2,6,23,0.82)]"
             />
             {mobilePreviewNeedsTarget && (
               <p className="mt-2 text-center text-[11px] font-semibold leading-tight text-slate-100">
@@ -894,6 +894,7 @@ export function HandArea({
                   combatState={combatState}
                   canPlay={displayedCanPlay}
                   canPlayInked={displayedCanPlayInked}
+                  dimmed={!canPlay && !canInked}
                   isSelected={isSelected}
                   isPendingInked={isSelected && pendingInked}
                   isFrozen={isFrozen}

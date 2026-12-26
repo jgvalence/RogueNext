@@ -27,6 +27,7 @@ import { DeckViewerModal } from "./DeckViewerModal";
 import { HeroTraitBadge } from "./HeroTrait";
 import { BagIcon, InventoryModal } from "./InventoryModal";
 import { RulesModal } from "./RulesModal";
+import { useOpenAtTop } from "./use-open-at-top";
 import {
   localizeRelicDescription,
   localizeRelicName,
@@ -71,12 +72,15 @@ function getRelicMonogram(name: string): string {
 interface GameLayoutProps {
   children: ReactNode;
   elapsedMs: number;
+  /** Names the screen on display: each new one opens at the top. */
+  screenKey: string;
   onAbandonRun?: () => void | Promise<void>;
 }
 
 export function GameLayout({
   children,
   elapsedMs,
+  screenKey,
   onAbandonRun,
 }: GameLayoutProps) {
   const { t, i18n } = useTranslation();
@@ -93,6 +97,8 @@ export function GameLayout({
   const [combatSpeed, setCombatSpeed] = useState<CombatSpeed>(1);
   const forecastVisible = useForecastVisible();
   const layoutRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  useOpenAtTop(contentRef, screenKey);
 
   useEffect(() => {
     setSupportsVibration(
@@ -386,7 +392,13 @@ export function GameLayout({
         </div>
       </div>
 
-      <div className="min-h-0 min-w-0 flex-1 overflow-y-auto">{children}</div>
+      <div
+        ref={contentRef}
+        data-game-scroll
+        className="min-h-0 min-w-0 flex-1 overflow-y-auto"
+      >
+        {children}
+      </div>
 
       {showDeckViewer && (
         <DeckViewerModal

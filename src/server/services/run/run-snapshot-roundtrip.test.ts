@@ -157,6 +157,15 @@ describe("persisted combat snapshots are lossless", () => {
   it.each(eliteIds)("elite %s keeps its combat state", (id) => {
     expect(playFight(id, [], 4)).toBeGreaterThan(1);
   });
+  it("keeps the event fixed when its room was entered", () => {
+    expectLossless(
+      {
+        ...startBossFight(bossIds[0]!, []),
+        pendingEvent: { floor: 3, room: 4, eventId: "arcane_library" },
+      },
+      "pendingEvent"
+    );
+  });
   it("keeps relic counters and flags with every relic equipped", () => {
     const relics = relicDefinitions.map((relic) => relic.id);
     for (const id of bossIds.slice(0, 6)) {

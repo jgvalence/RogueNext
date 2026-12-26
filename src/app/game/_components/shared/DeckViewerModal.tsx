@@ -87,7 +87,7 @@ export function DeckViewerModal({
                   upgraded={card.upgraded}
                   upgradeBranch={card.upgradeBranch ?? "A"}
                   canPlay={false}
-                  className="!cursor-default !opacity-100 !saturate-100"
+                  className="!cursor-default"
                   size="sm"
                   reading
                 />

@@ -628,10 +628,10 @@ export const en = {
         "A guide will help you through your first battle. You can keep the suggested starting options.",
       steps: {
         chooseDifficulty:
-          "Choose “Archivist”: this is the first difficulty level.",
+          "The first difficulty level, “Archivist”, is already chosen.",
         pickMode: "Pick Normal for a standard 3-floor expedition.",
         planRoute:
-          "Tap “Launch expedition”, then “Fight” on the map to enter a battle.",
+          "Tap “Start Expedition”, then “Fight” on the map to enter a battle.",
         combatFlow:
           "The guide shows you your cards, enemy attacks, and which buttons to use.",
         endOfRun:
@@ -650,8 +650,6 @@ export const en = {
       "This story bonus lets you pick 1 uncommon card before the expedition starts.",
     selected: "Selected",
     modeType: "Mode",
-    modeHint:
-      "Choose Normal or Infinite before selecting pre-expedition options.",
     modeLockedHint:
       "Expedition type is locked after selecting a starting option.",
     modeNormal: "Normal",
@@ -661,11 +659,13 @@ export const en = {
     modeInfiniteDescription:
       "No floor cap. Designed for leaderboard climbs. No biome resources are awarded.",
     continue: "Start Expedition",
-    readyHint: "Setup complete. You can start the expedition.",
-    missingHint: "Finish the required choices to continue.",
+    missingDifficulty: "Choose a difficulty.",
+    missingStartingCard: "Choose your story card.",
     characterLocked: "Character locked",
     unlockAtRuns: "Available after {{count}} runs",
     difficultyLocked: "Level locked",
+    lockedLevels_one: "{{count}} locked level",
+    lockedLevels_other: "{{count}} locked levels",
     difficultyLockedHint: "Complete the previous level to unlock",
     difficultyResources: "Resources: {{elite}} per elite, {{boss}} per boss",
     difficultyFirstWin: "+{{percent}}% on this hero's first win",
@@ -1524,18 +1524,19 @@ export const en = {
   reward: {
     victory: "Victory!",
     gold: "Gold",
-    chooseRareCard: "Choose a rare card:",
+    step: "Reward {{current}} of {{total}}",
+    chooseRareCard: "Choose a rare card",
+    skipCard: "Skip the card",
     cardPicked: "Card added to your deck.",
-    chooseReward: "Choose a reward:",
-    chooseRewardCardOrRelic: "Choose your reward: card or relic",
-    chooseRewardCard: "Choose your reward: card",
-    chooseRewardRelic: "Choose your reward: relic",
-    chooseRewardAlly: "Choose your reward: ally",
+    chooseOne: "Choose only one reward",
     noRewardChoices: "No reward choices available.",
     chooseCardToAdd: "Choose a card to add to your deck:",
     continue: "Continue",
     skip: "Skip",
     pickThisCard: "Pick this card",
+    pickThisRelic: "Pick this relic",
+    pickThisAlly: "Pick this ally",
+    pickThisBonus: "Pick this bonus",
     compact: {
       listLabel: "Offered cards",
       cost: "{{energy}} Energy",
@@ -1699,9 +1700,8 @@ export const en = {
       "This hero's first win on difficulty {{level}}: +{{percent}}% resources, already counted below.",
     cardsUnlocked: "Cards unlocked during this expedition",
     relicsUnlocked: "Relics unlocked during this expedition",
-    newBestiaryEntryTitle: "New Bestiary entry",
-    newBestiaryEntrySingle: "{{name}} added to the Bestiary",
-    newBestiaryEntryMultiple: "{{count}} new entries added to the Bestiary",
+    newBestiaryEntries_one: "New Bestiary entry: {{names}}",
+    newBestiaryEntries_other: "New Bestiary entries: {{names}}",
     none: "None",
     backToLibrary: "Library",
   },
@@ -1755,7 +1755,8 @@ export const en = {
     subtitle: "Select the realm you will explore next",
     enemies: "Enemies",
     enterRealm: "Enter this realm",
-    floorProgress: "Floor {{floor}} of {{total}}",
+    nextFloor: "Next floor: {{floor}} of {{total}}",
+    nextFloorInfinite: "Next floor: {{floor}}",
     biomes: {
       LIBRARY: {
         name: "The Forbidden Library",

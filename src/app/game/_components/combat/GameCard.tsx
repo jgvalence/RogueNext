@@ -27,6 +27,8 @@ interface GameCardProps {
   redactionTypes?: CardRedactionType[];
   canPlay?: boolean;
   canPlayInked?: boolean;
+  /** Too expensive or blocked by the fight: darker, never see-through. */
+  dimmed?: boolean;
   isSelected?: boolean;
   isPendingInked?: boolean;
   isFrozen?: boolean;
@@ -316,6 +318,7 @@ export function GameCard({
   redactionTypes = [],
   canPlay = true,
   canPlayInked = false,
+  dimmed = false,
   isSelected = false,
   isPendingInked = false,
   isFrozen = false,
@@ -467,8 +470,9 @@ export function GameCard({
       data-card-rarity={displayDefinition.rarity}
       data-card-selected={isSelected}
       data-card-inked={isPendingInked}
+      data-card-dimmed={dimmed || undefined}
       className={cn(
-        "group relative isolate z-0 flex touch-manipulation select-none flex-col overflow-hidden rounded-[18px] border bg-slate-950/95 shadow-[0_10px_24px_rgba(2,6,23,0.45)] transition-all duration-200 [-webkit-touch-callout:none]",
+        "group relative isolate z-0 flex touch-manipulation select-none flex-col overflow-hidden rounded-[18px] border bg-slate-950 shadow-[0_10px_24px_rgba(2,6,23,0.45)] transition-all duration-200 [-webkit-touch-callout:none]",
         typeStyle.border,
         sizeStyle.cardW,
         sizeStyle.cardH,
@@ -477,7 +481,8 @@ export function GameCard({
           "animate-power-pulse",
         hasInteractiveAction
           ? "cursor-pointer hover:-translate-y-1.5 hover:shadow-[0_18px_34px_rgba(2,6,23,0.62)] lg:hover:-translate-y-2"
-          : "cursor-not-allowed opacity-55 saturate-[0.78]",
+          : "cursor-not-allowed",
+        dimmed && "brightness-[0.62] saturate-[0.6]",
         isFrozen &&
           "shadow-[0_0_22px_rgba(34,211,238,0.2)] ring-2 ring-cyan-400/85",
         isWebbed &&

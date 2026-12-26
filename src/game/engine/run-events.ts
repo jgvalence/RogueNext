@@ -127,6 +127,13 @@ export function pickGuaranteedEventRelicId(state: RunState): string | null {
   return sampleRelicsByRarity(eligible, 1, rng, lootLuck)[0]?.id ?? null;
 }
 
+/** The first floor always offers the sealed reliquary at this depth. */
+export function isGuaranteedRelicRoom(
+  runState: Pick<RunState, "floor" | "currentRoom">
+): boolean {
+  return runState.floor === 1 && runState.currentRoom === 2;
+}
+
 export function createGuaranteedRelicEvent(): GameEvent {
   return {
     id: "sealed_reliquary",
@@ -1975,6 +1982,25 @@ export function pickEvent(
   return withScribeRecall(
     rng.pick(safePool.length > 0 ? safePool : pool),
     safeState
+  );
+}
+
+/**
+ * Event of the current room. It is saved as soon as the room is entered. A save
+ * without it draws from the seed of the room: a reload gives the same event.
+ */
+export function getRoomEvent(runState: RunState): GameEvent {
+  if (isGuaranteedRelicRoom(runState)) return createGuaranteedRelicEvent();
+  const { floor, currentRoom: room, pendingEvent } = runState;
+  const saved =
+    pendingEvent?.floor === floor && pendingEvent.room === room
+      ? EVENTS.find((event) => event.id === pendingEvent.eventId)
+      : undefined;
+  if (saved) return withScribeRecall(saved, runState);
+  return pickEvent(
+    createRNG(`${runState.seed}-event-${floor}-${room}`),
+    runState.selectedDifficultyLevel ?? 0,
+    runState
   );
 }
 

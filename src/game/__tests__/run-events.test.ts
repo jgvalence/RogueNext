@@ -2,12 +2,14 @@ import { describe, expect, it } from "vitest";
 import {
   applyEventChoice,
   EVENTS,
+  getRoomEvent,
   isEventChoiceAvailable,
   type GameEvent,
 } from "@/game/engine/run-events";
 import { makeTestRunState } from "@/test/factories/game-state";
 import { RunStateSchema } from "../schemas/run-state";
 import { removeCardFromRunDeck } from "../engine/run";
+import { SCRIBE_SCENE_IDS } from "../engine/scribe-memory";
 import { deriveInitialPhase } from "@/app/game/_services/run-phase";
 import { fr } from "@/lib/i18n/messages/fr";
 import { en } from "@/lib/i18n/messages/en";
@@ -77,6 +79,48 @@ describe("event max HP rewards", () => {
     expect(
       cursed.deck.slice(initial.deck.length).map((card) => card.definitionId)
     ).toEqual(["hexed_parchment", "hexed_parchment"]);
+  });
+});
+
+describe("event of the current room", () => {
+  // The Scribe has been met: the next events are drawn at random.
+  const state = makeTestRunState({
+    floor: 2,
+    currentRoom: 4,
+    seenEventIds: [SCRIBE_SCENE_IDS[0]],
+  });
+  const drawn = getRoomEvent(state).id;
+
+  it("keeps the event recorded when the room was entered", () => {
+    expect(drawn).not.toBe("arcane_library");
+    const entered = {
+      ...state,
+      pendingEvent: { floor: 2, room: 4, eventId: "arcane_library" },
+    };
+    expect(getRoomEvent(entered).id).toBe("arcane_library");
+  });
+
+  it("ignores the event of another room and one that no longer exists", () => {
+    for (const pendingEvent of [
+      { floor: 1, room: 4, eventId: "arcane_library" },
+      { floor: 2, room: 3, eventId: "arcane_library" },
+      { floor: 2, room: 4, eventId: "removed_event" },
+    ])
+      expect(getRoomEvent({ ...state, pendingEvent }).id).toBe(drawn);
+  });
+
+  it("still draws different events from one room to the next", () => {
+    const ids = Array.from(
+      { length: 12 },
+      (_, currentRoom) => getRoomEvent({ ...state, currentRoom }).id
+    );
+    expect(new Set(ids).size).toBeGreaterThan(4);
+  });
+
+  it("always finds the sealed reliquary in its room of the first floor", () => {
+    expect(getRoomEvent({ ...state, floor: 1, currentRoom: 2 }).id).toBe(
+      "sealed_reliquary"
+    );
   });
 });
 

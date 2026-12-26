@@ -3,7 +3,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { buildCardDefsMap } from "@/game/data";
 import { makeTestCombat, makeTestRunState } from "@/test/factories/game-state";
 import { useCombatOutcome } from "./use-combat-outcome";
+import { GAME_CONSTANTS } from "@/game/constants";
 import type { CombatRewards } from "@/game/engine/rewards";
+import {
+  INFINITE_RUN_CONDITION_ID,
+  VANILLA_RUN_CONDITION_ID,
+} from "@/game/engine/run-conditions";
 import { isFirstRunScriptedEliteRoom } from "@/game/engine/first-run-script";
 
 const {
@@ -102,6 +107,7 @@ function makeParams(
     setPhase: overrides.setPhase ?? vi.fn(),
     setNewBestiaryEntries: overrides.setNewBestiaryEntries ?? vi.fn(),
     setRerollGenerator: overrides.setRerollGenerator ?? vi.fn(),
+    queueVictoryRunEnd: overrides.queueVictoryRunEnd ?? vi.fn(),
     onCombatLost: overrides.onCombatLost ?? vi.fn(),
     onScriptedFirstRunDefeat: overrides.onScriptedFirstRunDefeat ?? vi.fn(),
   };
@@ -268,6 +274,55 @@ describe("useCombatOutcome", () => {
       expect.any(Array)
     );
     expect(params.setIsBossRewards).toHaveBeenCalledWith(true);
+  });
+
+  describe("after the boss of the last floor", () => {
+    const beatBoss = (selectedRunConditionId: string) => {
+      const base = makeTestRunState();
+      const state = {
+        ...base,
+        selectedRunConditionId,
+        floor: GAME_CONSTANTS.MAX_FLOORS,
+        currentRoom: base.map.length - 1,
+        combat: makeTestCombat({ phase: "COMBAT_WON" }),
+      };
+      const params = makeParams({ state });
+      renderHook(() => useCombatOutcome(params));
+      return params;
+    };
+    const actionTypes = (params: ReturnType<typeof makeParams>) =>
+      vi.mocked(params.dispatch).mock.calls.map(([action]) => action.type);
+
+    it("wins the expedition without offering a card or a relic", () => {
+      const params = beatBoss(VANILLA_RUN_CONDITION_ID);
+      // Its gold and resources still count; an unseen offer is not recorded.
+      expect(actionTypes(params)).toEqual(["COMPLETE_COMBAT"]);
+      expect(params.dispatch).toHaveBeenCalledWith({
+        type: "COMPLETE_COMBAT",
+        payload: {
+          goldReward: 42,
+          biomeResources: { PAGES: 3 },
+          usableItemDropDefinitionId: "ink_vial",
+        },
+      });
+      expect(params.setRewards).not.toHaveBeenCalled();
+      expect(params.queueVictoryRunEnd).toHaveBeenCalledOnce();
+      expect(params.setPhase).toHaveBeenCalledOnce();
+      expect(params.setPhase).toHaveBeenCalledWith("VICTORY");
+      expect(params.setNewBestiaryEntries).toHaveBeenCalledWith(["ink_slime"]);
+      expect(playSoundMock).toHaveBeenCalledWith("VICTORY", 0.8);
+    });
+
+    it("keeps the rewards of an Infinite run, which goes on", () => {
+      const params = beatBoss(INFINITE_RUN_CONDITION_ID);
+      expect(actionTypes(params)).toEqual([
+        "RECORD_REWARD_OFFER",
+        "COMPLETE_COMBAT",
+      ]);
+      expect(params.setRewards).toHaveBeenCalledWith(mockRewards);
+      expect(params.queueVictoryRunEnd).not.toHaveBeenCalled();
+      expect(params.setPhase).toHaveBeenCalledWith("REWARDS");
+    });
   });
 
   it("ends a normal defeat only once even if dependencies rerender", async () => {

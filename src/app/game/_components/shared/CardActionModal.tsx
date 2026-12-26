@@ -3,8 +3,9 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { CardDefinition, CardUpgradeBranch } from "@/game/schemas/cards";
-import { RogueButton, RogueModal } from "@/components/ui/rogue";
+import { RogueButton } from "@/components/ui/rogue";
 import { GameCard } from "../combat/GameCard";
+import { ConfirmModal } from "./ConfirmModal";
 
 type CardActionModalProps = {
   card: CardDefinition;
@@ -22,30 +23,17 @@ export function CardActionModal(props: CardActionModalProps) {
   const isUpgrade = props.mode === "upgrade";
 
   return (
-    <RogueModal
-      open
-      centered
-      zIndex={1200}
-      className="card-action-modal"
+    <ConfirmModal
       title={actionLabel}
-      width={560}
-      onCancel={onCancel}
-      footer={
-        <div className="card-action-footer">
-          <RogueButton onClick={onCancel}>{t("common.back")}</RogueButton>
-          <RogueButton
-            type="primary"
-            disabled={isUpgrade && branch === null}
-            onClick={() => {
-              if (props.mode === "pick") props.onAction();
-              else if (branch) props.onAction(branch);
-            }}
-          >
-            {actionLabel}
-            {isUpgrade && branch ? ` ${branch}` : ""}
-          </RogueButton>
-        </div>
+      confirmLabel={
+        isUpgrade && branch ? `${actionLabel} ${branch}` : undefined
       }
+      confirmDisabled={isUpgrade && branch === null}
+      onConfirm={() => {
+        if (props.mode === "pick") props.onAction();
+        else if (branch) props.onAction(branch);
+      }}
+      onCancel={onCancel}
     >
       {isUpgrade && (
         <div
@@ -73,6 +61,6 @@ export function CardActionModal(props: CardActionModalProps) {
         upgraded={isUpgrade && branch !== null}
         upgradeBranch={branch ?? "A"}
       />
-    </RogueModal>
+    </ConfirmModal>
   );
 }

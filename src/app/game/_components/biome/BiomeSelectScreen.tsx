@@ -3,28 +3,35 @@
 import { RogueButton, RogueTag } from "@/components/ui/rogue";
 import type { BiomeType } from "@/game/schemas/enums";
 import { BIOME_METADATA } from "@/game/data/biomes";
-import { GAME_CONSTANTS } from "@/game/constants";
 import { useTranslation } from "react-i18next";
+import { cn } from "@/lib/utils/cn";
 
 interface BiomeSelectScreenProps {
   choices: BiomeType[];
-  currentFloor: number;
+  /** Null when the expedition starts: no floor is cleared yet. */
+  clearedFloor: number | null;
+  /** Null in Infinite mode, which has no last floor. */
+  totalFloors: number | null;
   onChoose: (biome: BiomeType) => void;
 }
 
 export function BiomeSelectScreen({
   choices,
-  currentFloor,
+  clearedFloor,
+  totalFloors,
   onChoose,
 }: BiomeSelectScreenProps) {
   const { t } = useTranslation();
+  const nextFloor = (clearedFloor ?? 0) + 1;
 
   return (
     <div className="mx-auto flex min-h-full w-full max-w-6xl flex-col items-center justify-center gap-8 px-4 py-10 sm:py-12">
       <div className="text-center">
-        <p className="text-sm font-medium uppercase tracking-widest text-amber-400/70">
-          {t("biomeSelect.floorCleared", { floor: currentFloor })}
-        </p>
+        {clearedFloor !== null && (
+          <p className="text-sm font-medium uppercase tracking-widest text-amber-400/70">
+            {t("biomeSelect.floorCleared", { floor: clearedFloor })}
+          </p>
+        )}
         <h2 className="mt-1 text-3xl font-bold text-amber-100">
           {t("biomeSelect.title")}
         </h2>
@@ -35,7 +42,10 @@ export function BiomeSelectScreen({
 
       <div
         data-testid="biome-select-grid"
-        className="grid w-full max-w-6xl grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3"
+        className={cn(
+          "grid w-full grid-cols-1 gap-4 md:grid-cols-2",
+          choices.length > 2 ? "xl:grid-cols-3" : "max-w-4xl"
+        )}
       >
         {choices.map((biome) => {
           const meta = BIOME_METADATA[biome];
@@ -86,11 +96,13 @@ export function BiomeSelectScreen({
         })}
       </div>
 
-      <p className="text-xs text-gray-600">
-        {t("biomeSelect.floorProgress", {
-          floor: currentFloor + 1,
-          total: GAME_CONSTANTS.MAX_FLOORS,
-        })}
+      <p className="text-sm text-gray-400">
+        {totalFloors === null
+          ? t("biomeSelect.nextFloorInfinite", { floor: nextFloor })
+          : t("biomeSelect.nextFloor", {
+              floor: nextFloor,
+              total: totalFloors,
+            })}
       </p>
     </div>
   );

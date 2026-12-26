@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import type { CardDefinition } from "@/game/schemas/cards";
@@ -8,6 +8,7 @@ import type { BiomeResource } from "@/game/schemas/enums";
 import type { RelicDefinitionData } from "@/game/data/relics";
 import type { AllyDefinition } from "@/game/schemas/entities";
 import type { Effect } from "@/game/schemas/effects";
+import { hasBossBonus } from "@/game/engine/rewards";
 import { cn } from "@/lib/utils/cn";
 import { RogueButton, RogueTag } from "@/components/ui/rogue";
 import {
@@ -19,6 +20,9 @@ import {
 import { localizeBuffName } from "@/lib/i18n/card-text";
 import { GameCard } from "../combat/GameCard";
 import { CardActionModal } from "../shared/CardActionModal";
+import { ConfirmModal } from "../shared/ConfirmModal";
+import { NewBestiaryEntries } from "../shared/NewBestiaryEntries";
+import { useOpenAtTop } from "../shared/use-open-at-top";
 import { RewardCardOption } from "./RewardCardOption";
 import { useCompactRewardLayout } from "./use-compact-reward-layout";
 
@@ -29,9 +33,11 @@ interface RewardScreenProps {
   relicChoices: RelicDefinitionData[];
   allyChoices: AllyDefinition[];
   bossMaxHpBonus?: number | null;
+  /** A boss gives a rare card, then a bonus: one screen after the other. */
   isBoss?: boolean;
-  bossCardPicked?: boolean;
   isElite?: boolean;
+  /** Enemies this fight added to the Bestiary. */
+  newBestiaryNames?: string[];
   onPickCard: (definitionId: string) => void;
   onPickRelic: (relicId: string) => void;
   onPickAlly: (allyId: string) => void;
@@ -45,6 +51,12 @@ interface RewardScreenProps {
   cardLayout?: "auto" | "compact" | "cards";
 }
 
+type PendingChoice =
+  | { kind: "card"; card: CardDefinition }
+  | { kind: "relic"; relic: RelicDefinitionData }
+  | { kind: "ally"; ally: AllyDefinition }
+  | { kind: "maxHp"; amount: number };
+
 export function RewardScreen({
   gold,
   cardChoices,
@@ -52,9 +64,9 @@ export function RewardScreen({
   relicChoices,
   allyChoices,
   bossMaxHpBonus,
-  isBoss,
-  bossCardPicked,
-  isElite,
+  isBoss = false,
+  isElite = false,
+  newBestiaryNames = [],
   onPickCard,
   onPickRelic,
   onPickAlly,
@@ -67,19 +79,40 @@ export function RewardScreen({
   cardLayout = "auto",
 }: RewardScreenProps) {
   const { t } = useTranslation();
-  const [pendingPickCard, setPendingPickCard] = useState<CardDefinition | null>(
-    null
-  );
-  const cardClaimedRef = useRef(false);
+  const [pending, setPending] = useState<PendingChoice | null>(null);
+  const [cardAdded, setCardAdded] = useState(false);
+  const claimedStep = useRef<"card" | "bonus" | null>(null);
   const prefersCompact = useCompactRewardLayout();
   const compact =
     cardLayout === "compact" || (cardLayout === "auto" && prefersCompact);
-  const claimPendingCard = () => {
-    // A double tap on the confirmation must never add the card twice.
-    if (!pendingPickCard || cardClaimedRef.current) return;
-    cardClaimedRef.current = true;
-    onPickCard(pendingPickCard.id);
-    setPendingPickCard(null);
+  const hasCardChoices = cardChoices.length > 0;
+  const hasBonusChoices = hasBossBonus({
+    relicChoices,
+    allyChoices,
+    bossMaxHpBonus: bossMaxHpBonus ?? null,
+  });
+  const bossStep = hasCardChoices ? 1 : 2;
+  const screenRef = useRef<HTMLDivElement>(null);
+  useOpenAtTop(screenRef, isBoss ? bossStep : 1);
+
+  const claimPending = () => {
+    if (!pending) return;
+    // A double tap on the confirmation must never claim a reward twice.
+    const step = pending.kind === "card" ? "card" : "bonus";
+    if (claimedStep.current === step) return;
+    claimedStep.current = step;
+    setPending(null);
+    switch (pending.kind) {
+      case "card":
+        setCardAdded(true);
+        return onPickCard(pending.card.id);
+      case "relic":
+        return onPickRelic(pending.relic.id);
+      case "ally":
+        return onPickAlly(pending.ally.id);
+      case "maxHp":
+        return onPickMaxHp?.(pending.amount);
+    }
   };
   const renderCardChoices = () =>
     compact ? (
@@ -95,7 +128,7 @@ export function RewardScreen({
           >
             <RewardCardOption
               card={card}
-              onInspect={() => setPendingPickCard(card)}
+              onInspect={() => setPending({ kind: "card", card })}
             />
           </li>
         ))}
@@ -111,7 +144,7 @@ export function RewardScreen({
             <GameCard
               definition={card}
               canPlay={true}
-              onClick={() => setPendingPickCard(card)}
+              onClick={() => setPending({ kind: "card", card })}
               size="lg"
               reading
             />
@@ -119,16 +152,59 @@ export function RewardScreen({
         ))}
       </div>
     );
+  const renderBonusChoices = (firstDelay: number) => {
+    const choices: { key: string; content: ReactNode }[] = [
+      ...relicChoices.map((relic) => ({
+        key: relic.id,
+        content: (
+          <RelicCard
+            relic={relic}
+            onInspect={() => setPending({ kind: "relic", relic })}
+          />
+        ),
+      })),
+      ...allyChoices.map((ally) => ({
+        key: ally.id,
+        content: (
+          <AllyCard
+            ally={ally}
+            onInspect={() => setPending({ kind: "ally", ally })}
+          />
+        ),
+      })),
+    ];
+    if (bossMaxHpBonus)
+      choices.push({
+        key: "max-hp",
+        content: (
+          <MaxHpCard
+            amount={bossMaxHpBonus}
+            onInspect={() =>
+              setPending({ kind: "maxHp", amount: bossMaxHpBonus })
+            }
+          />
+        ),
+      });
+    return choices.map(({ key, content }, i) => (
+      <div
+        key={key}
+        className="animate-reward-enter"
+        style={{ animationDelay: `${firstDelay + i * 55}ms` }}
+      >
+        {content}
+      </div>
+    ));
+  };
   const resourceEntries = Object.entries(biomeResources).filter(
     ([, v]) => (v ?? 0) > 0
   );
-  const hasCardChoices = cardChoices.length > 0;
-  const hasRelicChoices = relicChoices.length > 0;
-  const hasAllyChoices = allyChoices.length > 0;
-  const hasAnyEliteChoice = hasCardChoices || hasRelicChoices || hasAllyChoices;
+  const hasAnyChoice = hasCardChoices || hasBonusChoices;
 
   return (
-    <div className="reward-screen relative flex flex-col items-center gap-6 py-4 sm:py-8">
+    <div
+      ref={screenRef}
+      className="reward-screen relative flex flex-col items-center gap-6 py-4 sm:py-8"
+    >
       {/* Atmospheric background glow */}
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_80%_40%_at_50%_0%,rgba(34,197,94,0.08),transparent)]" />
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_30%_at_50%_15%,rgba(250,204,21,0.05),transparent)]" />
@@ -164,6 +240,7 @@ export function RewardScreen({
             ))}
           </div>
         )}
+        <NewBestiaryEntries names={newBestiaryNames} />
       </div>
       {showFirstRewardTutorial && (
         <div className="w-full max-w-3xl rounded-xl border border-cyan-400/45 bg-slate-950/90 p-4 shadow-[0_16px_50px_rgba(8,145,178,0.2)]">
@@ -193,75 +270,48 @@ export function RewardScreen({
 
       {isBoss && (
         <>
-          {hasCardChoices && !bossCardPicked && (
+          <div
+            className="flex animate-reward-enter flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-center"
+            style={{ animationDelay: "160ms" }}
+            aria-live="polite"
+          >
+            {hasBonusChoices && (
+              <span className="rounded-full border border-amber-400/40 bg-amber-950/60 px-3 py-0.5 text-[13px] font-semibold text-amber-200">
+                {t("reward.step", { current: bossStep, total: 2 })}
+              </span>
+            )}
+            {cardAdded && !hasCardChoices && (
+              <span className="text-sm text-green-400">
+                {t("reward.cardPicked")}
+              </span>
+            )}
+            <span className="text-base font-semibold text-yellow-300">
+              {hasCardChoices
+                ? t("reward.chooseRareCard")
+                : t(
+                    hasBonusChoices
+                      ? "reward.chooseOne"
+                      : "reward.noRewardChoices"
+                  )}
+            </span>
+          </div>
+          {hasCardChoices ? (
             <>
-              <p
-                className="animate-reward-enter text-sm font-medium text-yellow-400"
-                style={{ animationDelay: "160ms" }}
-              >
-                {t("reward.chooseRareCard")}
-              </p>
               {renderCardChoices()}
-            </>
-          )}
-          {bossCardPicked && (
-            <p className="text-sm text-green-500">{t("reward.cardPicked")}</p>
-          )}
-          {(relicChoices.length > 0 || bossMaxHpBonus) && (
-            <>
-              <p
-                className="animate-reward-enter text-sm font-medium text-purple-400"
-                style={{ animationDelay: "280ms" }}
+              <div
+                className="reward-actions flex animate-reward-enter items-center gap-3"
+                style={{ animationDelay: `${200 + cardChoices.length * 55}ms` }}
               >
-                {t("reward.chooseReward")}
-              </p>
-              <div className="flex flex-wrap justify-center gap-3">
-                {relicChoices.map((relic, i) => (
-                  <div
-                    key={relic.id}
-                    className="animate-reward-enter"
-                    style={{ animationDelay: `${320 + i * 55}ms` }}
-                  >
-                    <RelicCard relic={relic} onPick={onPickRelic} />
-                  </div>
-                ))}
-                {allyChoices.map((ally, i) => (
-                  <div
-                    key={ally.id}
-                    className="animate-reward-enter"
-                    style={{
-                      animationDelay: `${320 + (relicChoices.length + i) * 55}ms`,
-                    }}
-                  >
-                    <AllyCard ally={ally} onPick={onPickAlly} />
-                  </div>
-                ))}
-                {bossMaxHpBonus && onPickMaxHp && (
-                  <div
-                    className="animate-reward-enter"
-                    style={{
-                      animationDelay: `${320 + (relicChoices.length + allyChoices.length) * 55}ms`,
-                    }}
-                  >
-                    <RogueButton
-                      onClick={() => onPickMaxHp(bossMaxHpBonus)}
-                      type="text"
-                      className="!flex !h-auto !w-40 !min-w-0 !flex-col !items-center !gap-2 !whitespace-normal !rounded-xl !border-2 !border-red-700 !bg-red-950/40 !p-4 !text-center !transition hover:!border-red-500 hover:!bg-red-950/60"
-                    >
-                      <span className="text-xs font-semibold uppercase tracking-widest text-red-400">
-                        {t("reward.vitality")}
-                      </span>
-                      <span className="block w-full whitespace-normal break-words text-sm font-bold leading-tight text-white [overflow-wrap:anywhere]">
-                        +{bossMaxHpBonus} {t("reward.maxHp")}
-                      </span>
-                      <span className="block w-full whitespace-normal break-words text-xs leading-relaxed text-red-200 [overflow-wrap:anywhere]">
-                        {t("reward.maxHpDescription")}
-                      </span>
-                    </RogueButton>
-                  </div>
-                )}
+                <SkipButton label={t("reward.skipCard")} onClick={onSkip} />
               </div>
             </>
+          ) : (
+            <div className="flex flex-wrap justify-center gap-3">
+              {renderBonusChoices(200)}
+            </div>
+          )}
+          {!hasAnyChoice && (
+            <SkipButton label={t("reward.continue")} onClick={onSkip} />
           )}
         </>
       )}
@@ -269,18 +319,10 @@ export function RewardScreen({
       {isElite && !isBoss && (
         <>
           <p
-            className="animate-reward-enter text-sm text-gray-400"
+            className="animate-reward-enter text-base font-semibold text-yellow-300"
             style={{ animationDelay: "160ms" }}
           >
-            {hasCardChoices && hasRelicChoices
-              ? t("reward.chooseRewardCardOrRelic")
-              : hasCardChoices
-                ? t("reward.chooseRewardCard")
-                : hasRelicChoices
-                  ? t("reward.chooseRewardRelic")
-                  : hasAllyChoices
-                    ? t("reward.chooseRewardAlly")
-                    : t("reward.noRewardChoices")}
+            {t(hasAnyChoice ? "reward.chooseOne" : "reward.noRewardChoices")}
           </p>
           {compact && renderCardChoices()}
           <div className="reward-card-choices">
@@ -294,43 +336,16 @@ export function RewardScreen({
                   <GameCard
                     definition={card}
                     canPlay={true}
-                    onClick={() => setPendingPickCard(card)}
+                    onClick={() => setPending({ kind: "card", card })}
                     size="lg"
                     reading
                   />
                 </div>
               ))}
-            {relicChoices.map((relic, i) => (
-              <div
-                key={relic.id}
-                className="animate-reward-enter"
-                style={{
-                  animationDelay: `${200 + (cardChoices.length + i) * 55}ms`,
-                }}
-              >
-                <RelicCard relic={relic} onPick={onPickRelic} />
-              </div>
-            ))}
-            {allyChoices.map((ally, i) => (
-              <div
-                key={ally.id}
-                className="animate-reward-enter"
-                style={{
-                  animationDelay: `${200 + (cardChoices.length + relicChoices.length + i) * 55}ms`,
-                }}
-              >
-                <AllyCard ally={ally} onPick={onPickAlly} />
-              </div>
-            ))}
+            {renderBonusChoices(200 + cardChoices.length * 55)}
           </div>
-          {!hasAnyEliteChoice && (
-            <RogueButton
-              type="text"
-              className="!h-auto !rounded-lg !border !border-gray-600 !px-6 !py-2 !text-sm !text-gray-400 !transition hover:!bg-gray-800"
-              onClick={onSkip}
-            >
-              {t("reward.continue")}
-            </RogueButton>
+          {!hasAnyChoice && (
+            <SkipButton label={t("reward.continue")} onClick={onSkip} />
           )}
         </>
       )}
@@ -359,70 +374,181 @@ export function RewardScreen({
                   {t("reward.reroll")} ({rerollsRemaining})
                 </RogueButton>
               )}
-            <RogueButton
-              type="text"
-              className="!h-auto !rounded-lg !border !border-gray-600 !px-6 !py-2 !text-sm !text-gray-400 !transition hover:!bg-gray-800"
-              onClick={onSkip}
-            >
-              {t("reward.skip")}
-            </RogueButton>
+            <SkipButton label={t("reward.skip")} onClick={onSkip} />
           </div>
         </>
       )}
-      {pendingPickCard && (
+      {pending?.kind === "card" && (
         <CardActionModal
           mode="pick"
-          card={pendingPickCard}
+          card={pending.card}
           actionLabel={t("reward.pickThisCard")}
-          onAction={claimPendingCard}
-          onCancel={() => setPendingPickCard(null)}
+          onAction={claimPending}
+          onCancel={() => setPending(null)}
         />
+      )}
+      {pending && pending.kind !== "card" && (
+        <ConfirmModal
+          title={t(PICK_LABELS[pending.kind])}
+          onConfirm={claimPending}
+          onCancel={() => setPending(null)}
+        >
+          {pending.kind === "relic" && (
+            <RelicSummary relic={pending.relic} large />
+          )}
+          {pending.kind === "ally" && <AllySummary ally={pending.ally} large />}
+          {pending.kind === "maxHp" && (
+            <MaxHpSummary amount={pending.amount} large />
+          )}
+        </ConfirmModal>
       )}
     </div>
   );
 }
 
-function AllyCard({
-  ally,
-  onPick,
-}: {
-  ally: AllyDefinition;
-  onPick: (allyId: string) => void;
-}) {
-  const { t } = useTranslation();
-  const localizedAllyName = localizeAllyName(ally.id, ally.name);
+const PICK_LABELS = {
+  relic: "reward.pickThisRelic",
+  ally: "reward.pickThisAlly",
+  maxHp: "reward.pickThisBonus",
+} as const;
 
+function SkipButton({
+  label,
+  onClick,
+}: {
+  label: string;
+  onClick: () => void;
+}) {
   return (
     <RogueButton
-      onClick={() => onPick(ally.id)}
       type="text"
-      className="!flex !h-auto !w-40 !min-w-0 !flex-col !items-center !gap-2 !whitespace-normal !rounded-xl !border-2 !border-cyan-700 !bg-cyan-950/40 !p-4 !text-center !transition hover:!border-cyan-500 hover:!bg-cyan-950/60"
+      className="!h-auto !rounded-lg !border !border-gray-600 !px-6 !py-2 !text-sm !text-gray-400 !transition hover:!bg-gray-800"
+      onClick={onClick}
     >
+      {label}
+    </RogueButton>
+  );
+}
+
+interface SummaryProps {
+  /** Larger in the confirmation than on the offer itself. */
+  large?: boolean;
+}
+
+const WRAP = "block w-full whitespace-normal [overflow-wrap:anywhere]";
+
+function MaxHpSummary({ amount, large }: SummaryProps & { amount: number }) {
+  const { t } = useTranslation();
+  return (
+    <span className="flex w-full flex-col items-center gap-2 text-center">
+      <span className="text-xs font-semibold uppercase tracking-widest text-red-400">
+        {t("reward.vitality")}
+      </span>
+      <span
+        className={cn(
+          WRAP,
+          "font-bold leading-tight text-white",
+          large ? "text-xl" : "text-sm"
+        )}
+      >
+        +{amount} {t("reward.maxHp")}
+      </span>
+      <span
+        className={cn(
+          WRAP,
+          "leading-relaxed text-red-200",
+          large ? "text-base" : "text-xs"
+        )}
+      >
+        {t("reward.maxHpDescription")}
+      </span>
+    </span>
+  );
+}
+
+function MaxHpCard({
+  amount,
+  onInspect,
+}: {
+  amount: number;
+  onInspect: () => void;
+}) {
+  return (
+    <RogueButton
+      onClick={onInspect}
+      type="text"
+      className="!flex !h-auto !w-40 !min-w-0 !flex-col !items-center !gap-2 !whitespace-normal !rounded-xl !border-2 !border-red-700 !bg-red-950/40 !p-4 !text-center !transition hover:!border-red-500 hover:!bg-red-950/60"
+    >
+      <MaxHpSummary amount={amount} />
+    </RogueButton>
+  );
+}
+
+function AllySummary({ ally, large }: SummaryProps & { ally: AllyDefinition }) {
+  const { t } = useTranslation();
+  return (
+    <span className="flex w-full flex-col items-center gap-2 text-center">
       <span className="text-xs font-semibold uppercase tracking-widest text-cyan-300">
         {t("reward.ally")}
       </span>
-      <span className="block w-full whitespace-normal break-words text-sm font-bold leading-tight text-white [overflow-wrap:anywhere]">
-        {localizedAllyName}
+      <span
+        className={cn(
+          WRAP,
+          "font-bold leading-tight text-white",
+          large ? "text-xl" : "text-sm"
+        )}
+      >
+        {localizeAllyName(ally.id, ally.name)}
       </span>
-      <span className="text-xs text-cyan-200">
+      <span className={cn("text-cyan-200", large ? "text-sm" : "text-xs")}>
         {ally.maxHp} {t("combat.hp")} - {ally.speed} {t("combat.spd")}
       </span>
-      <div className="mt-1 w-full space-y-1 text-left">
+      <span className="mt-1 block w-full space-y-1 text-left">
         {ally.abilities.map((ability, i) => (
-          <div
+          <span
             key={`${ally.id}-ability-${i}`}
-            className="rounded border border-cyan-800/70 bg-cyan-900/40 px-2 py-1"
+            className="block rounded border border-cyan-800/70 bg-cyan-900/40 px-2 py-1"
           >
-            <div className="whitespace-normal break-words text-[11px] font-semibold leading-tight text-cyan-100 [overflow-wrap:anywhere]">
+            <span
+              className={cn(
+                WRAP,
+                "font-semibold leading-tight text-cyan-100",
+                large ? "text-base" : "text-[11px]"
+              )}
+            >
               {localizeAllyAbilityName(ally.id, ability.name)}
-            </div>
-            <div className="whitespace-normal break-words text-[10px] leading-relaxed text-cyan-300 [overflow-wrap:anywhere]">
+            </span>
+            <span
+              className={cn(
+                WRAP,
+                "leading-relaxed text-cyan-300",
+                large ? "text-sm" : "text-[10px]"
+              )}
+            >
               {formatTarget(ability.target, t)} -{" "}
               {formatEffects(ability.effects, t)}
-            </div>
-          </div>
+            </span>
+          </span>
         ))}
-      </div>
+      </span>
+    </span>
+  );
+}
+
+function AllyCard({
+  ally,
+  onInspect,
+}: {
+  ally: AllyDefinition;
+  onInspect: () => void;
+}) {
+  return (
+    <RogueButton
+      onClick={onInspect}
+      type="text"
+      className="!flex !h-auto !w-40 !min-w-0 !flex-col !items-center !gap-2 !whitespace-normal !rounded-xl !border-2 !border-cyan-700 !bg-cyan-950/40 !p-4 !text-center !transition hover:!border-cyan-500 hover:!bg-cyan-950/60"
+    >
+      <AllySummary ally={ally} />
     </RogueButton>
   );
 }
@@ -630,19 +756,76 @@ const RELIC_RARITY_STYLES: Record<
   },
 };
 
-function RelicCard({
+function RelicSummary({
   relic,
-  onPick,
-}: {
-  relic: RelicDefinitionData;
-  onPick: (relicId: string) => void;
-}) {
+  large,
+}: SummaryProps & { relic: RelicDefinitionData }) {
   const { t } = useTranslation();
   const rs = RELIC_RARITY_STYLES[relic.rarity] ?? RELIC_RARITY_STYLES.COMMON!;
+  return (
+    <span className="flex w-full flex-col items-center gap-2.5 text-center">
+      <span className="flex items-center gap-1.5">
+        <span className={cn("text-base font-black", rs.label)}>{rs.icon}</span>
+        <span
+          className={cn(
+            "font-bold uppercase tracking-widest",
+            rs.label,
+            large ? "text-xs" : "text-[10px]"
+          )}
+        >
+          {t(`gameCard.rarity.${relic.rarity}`, { defaultValue: relic.rarity })}
+        </span>
+      </span>
+      <span
+        className={cn(
+          WRAP,
+          "font-bold leading-snug text-white",
+          large ? "text-xl" : "text-sm"
+        )}
+      >
+        {localizeRelicName(relic.id, relic.name)}
+      </span>
+      <span
+        className={cn(
+          WRAP,
+          "leading-relaxed",
+          large ? "text-base text-gray-100" : "text-xs text-gray-300/80"
+        )}
+      >
+        {localizeRelicDescription(relic.id, relic.description)}
+      </span>
+      {relic.archetypeTags && relic.archetypeTags.length > 0 && (
+        <span className="flex flex-wrap justify-center gap-1">
+          {relic.archetypeTags.map((tag) => (
+            <span
+              key={tag}
+              className={cn(
+                "rounded-full border px-1.5 py-0.5 font-bold uppercase tracking-[0.14em]",
+                large ? "text-[11px]" : "text-[8px]",
+                ARCHETYPE_TAG_STYLES[tag] ??
+                  "border-slate-500/40 bg-slate-500/10 text-slate-300"
+              )}
+            >
+              {t(`relicArchetype.${tag}`, { defaultValue: tag })}
+            </span>
+          ))}
+        </span>
+      )}
+    </span>
+  );
+}
 
+function RelicCard({
+  relic,
+  onInspect,
+}: {
+  relic: RelicDefinitionData;
+  onInspect: () => void;
+}) {
+  const rs = RELIC_RARITY_STYLES[relic.rarity] ?? RELIC_RARITY_STYLES.COMMON!;
   return (
     <RogueButton
-      onClick={() => onPick(relic.id)}
+      onClick={onInspect}
       type="text"
       className={cn(
         "!flex !h-auto !w-44 !min-w-0 !flex-col !items-center !gap-2.5 !whitespace-normal !rounded-xl !border-2 !p-4 !text-center !transition-all !duration-150",
@@ -652,39 +835,7 @@ function RelicCard({
         "hover:!scale-[1.04] hover:!brightness-110"
       )}
     >
-      <div className="flex items-center gap-1.5">
-        <span className={cn("text-base font-black", rs.label)}>{rs.icon}</span>
-        <span
-          className={cn(
-            "text-[10px] font-bold uppercase tracking-widest",
-            rs.label
-          )}
-        >
-          {t(`gameCard.rarity.${relic.rarity}`, { defaultValue: relic.rarity })}
-        </span>
-      </div>
-      <span className="block w-full whitespace-normal text-sm font-bold leading-snug text-white [overflow-wrap:anywhere]">
-        {localizeRelicName(relic.id, relic.name)}
-      </span>
-      <span className="block w-full whitespace-normal text-xs leading-relaxed text-gray-300/80 [overflow-wrap:anywhere]">
-        {localizeRelicDescription(relic.id, relic.description)}
-      </span>
-      {relic.archetypeTags && relic.archetypeTags.length > 0 && (
-        <div className="flex flex-wrap justify-center gap-1">
-          {relic.archetypeTags.map((tag) => (
-            <span
-              key={tag}
-              className={cn(
-                "rounded-full border px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-[0.14em]",
-                ARCHETYPE_TAG_STYLES[tag] ??
-                  "border-slate-500/40 bg-slate-500/10 text-slate-300"
-              )}
-            >
-              {t(`relicArchetype.${tag}`, { defaultValue: tag })}
-            </span>
-          ))}
-        </div>
-      )}
+      <RelicSummary relic={relic} />
     </RogueButton>
   );
 }

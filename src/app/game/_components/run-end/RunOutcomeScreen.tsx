@@ -19,6 +19,7 @@ import {
 } from "@/lib/i18n/entity-text";
 import { localizeStoryTitle } from "@/lib/i18n/stories";
 import { GameCard } from "../combat/GameCard";
+import { NewBestiaryEntries } from "../shared/NewBestiaryEntries";
 import { Tooltip } from "../shared/Tooltip";
 
 type RunOutcomeStatus = "VICTORY" | "DEFEAT" | "ABANDONED";
@@ -42,6 +43,8 @@ interface RunOutcomeScreenProps {
   defeatEncounterType?: DefeatEncounterType;
   defeatCause?: DefeatCause | null;
   affordableStories?: Histoire[];
+  /** Enemies the last fight added to the Bestiary. */
+  newBestiaryNames?: string[];
   onBackToLibrary: () => Promise<void> | void;
 }
 
@@ -61,6 +64,7 @@ export function RunOutcomeScreen({
   defeatEncounterType = "NORMAL",
   defeatCause = null,
   affordableStories = [],
+  newBestiaryNames = [],
   onBackToLibrary,
 }: RunOutcomeScreenProps) {
   const { t } = useTranslation();
@@ -162,6 +166,7 @@ export function RunOutcomeScreen({
             <div className="flex flex-wrap gap-3 text-xs uppercase tracking-[0.26em] text-amber-100/40">
               <span>{t("run.unlockCount", { count: totalNewUnlocks })}</span>
             </div>
+            <NewBestiaryEntries names={newBestiaryNames} />
           </div>
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:min-w-[32rem]">

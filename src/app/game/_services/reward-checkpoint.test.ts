@@ -57,6 +57,7 @@ describe("reward checkpoints", () => {
     expect(deriveInitialPhase(state)).toBe("VICTORY");
   });
   it("offers a new rare card at the next boss after the previous choice was taken", () => {
+    const setPhase = vi.fn();
     const { result, rerender } = renderHook(
       ({ offer }) =>
         useRewardPhaseHandlers({
@@ -65,7 +66,7 @@ describe("reward checkpoints", () => {
           hasPendingBiomeChoices: true,
           dispatch: vi.fn(),
           queueVictoryRunEnd: vi.fn(),
-          setPhase: vi.fn(),
+          setPhase,
           setRewards: vi.fn(),
         }),
       {
@@ -74,8 +75,11 @@ describe("reward checkpoints", () => {
         },
       }
     );
-    expect(result.current.bossCardPicked).toBe(true);
+    result.current.handlePickMaxHp(10);
+    expect(setPhase).toHaveBeenCalledOnce();
+    // The card of the next boss is one more step: its bonus is still to come.
     rerender({ offer: rewards });
-    expect(result.current.bossCardPicked).toBe(false);
+    result.current.handlePickCard("heavy_strike");
+    expect(setPhase).toHaveBeenCalledOnce();
   });
 });

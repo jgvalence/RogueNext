@@ -64,6 +64,14 @@ export const RunStateSchema = z.object({
   pendingRewards: PendingRewardsSchema.optional(),
   merchantCheckpoint: MerchantCheckpointSchema.optional(),
   pendingEventPurge: z.boolean().optional(),
+  // Event fixed when its room is entered: reloading the page never changes it.
+  pendingEvent: z
+    .object({
+      floor: z.number().int().positive(),
+      room: z.number().int().nonnegative(),
+      eventId: z.string(),
+    })
+    .optional(),
   // Turns rewriting on and counts how often it is used. Absent from the first
   // floor of the guided first run and from runs started before 2026-12-24.
   rewriting: z

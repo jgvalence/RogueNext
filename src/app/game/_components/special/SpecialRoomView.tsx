@@ -13,6 +13,7 @@ import {
   createGuaranteedRelicEvent,
   getHealRoomBloodPurgeHpCost,
   getHpAfterHealRoom,
+  getRoomEvent,
   pickSpecialRoomTypeWithDifficulty,
   pickEvent,
   pickGuaranteedEventRelicId,
@@ -937,10 +938,12 @@ export function EventRoom({
   onEventContinue: () => void;
 }) {
   const { t } = useTranslation();
-  // Pick the event once on mount — must not recompute when runState changes,
+  // Read the event once on mount — must not recompute when runState changes,
   // otherwise dispatching APPLY_EVENT causes a new event to be picked mid-flow.
   const [event] = useState(
-    () => forcedEvent ?? pickEvent(rng, difficultyLevel, runState)
+    () =>
+      forcedEvent ??
+      (runState ? getRoomEvent(runState) : pickEvent(rng, difficultyLevel))
   );
 
   // Pre-compute the relic preview for sealed_reliquary

@@ -637,7 +637,7 @@ export const fr = {
         "Un guide vous accompagne dans le premier combat. Vous pouvez garder les options de départ proposées.",
       steps: {
         chooseDifficulty:
-          "Choisissez « Archiviste » : c’est le premier niveau de difficulté.",
+          "Le premier niveau de difficulté, « Archiviste », est déjà choisi.",
         pickMode:
           "Sélectionnez Normal pour une expédition classique en 3 étages.",
         planRoute:
@@ -660,8 +660,6 @@ export const fr = {
       "Ce bonus de chronique vous laisse choisir 1 carte inhabituelle avant le départ.",
     selected: "Sélectionné",
     modeType: "Mode",
-    modeHint:
-      "Choisissez d'abord entre Normal et Infini, puis configurez vos options d'avant-partie.",
     modeLockedHint:
       "Le type d'expédition est verrouillé après la sélection d'une option de départ.",
     modeNormal: "Normal",
@@ -671,11 +669,13 @@ export const fr = {
     modeInfiniteDescription:
       "Pas de limite d'étages. Conçu pour grimper dans le classement. Aucune ressource de biome n'est accordée.",
     continue: "Lancer l'expédition",
-    readyHint: "Préparation complète. Vous pouvez lancer l'expédition.",
-    missingHint: "Finalisez les choix obligatoires pour continuer.",
+    missingDifficulty: "Choisissez une difficulté.",
+    missingStartingCard: "Choisissez votre carte de chronique.",
     characterLocked: "Personnage verrouillé",
     unlockAtRuns: "Disponible après {{count}} parties",
     difficultyLocked: "Niveau verrouillé",
+    lockedLevels_one: "{{count}} niveau verrouillé",
+    lockedLevels_other: "{{count}} niveaux verrouillés",
     difficultyLockedHint: "Terminez le niveau précédent pour débloquer",
     difficultyResources: "Ressources : {{elite}} par élite, {{boss}} par boss",
     difficultyFirstWin: "+{{percent}} % à la première victoire de ce héros",
@@ -1364,16 +1364,17 @@ export const fr = {
   reward: {
     victory: "Victoire!",
     gold: "Or",
-    chooseRareCard: "Choisissez une carte rare:",
+    step: "Récompense {{current}} sur {{total}}",
+    chooseRareCard: "Choisissez une carte rare",
+    skipCard: "Passer la carte",
     cardPicked: "Carte ajoutée au deck.",
-    chooseReward: "Choisissez une récompense:",
-    chooseRewardCardOrRelic: "Choisissez votre récompense: carte ou relique",
-    chooseRewardCard: "Choisissez votre récompense: carte",
-    chooseRewardRelic: "Choisissez votre récompense: relique",
-    chooseRewardAlly: "Choisissez votre récompense: allié",
+    chooseOne: "Choisissez une seule récompense",
     noRewardChoices: "Aucune récompense disponible.",
     chooseCardToAdd: "Choisissez une carte à ajouter à votre deck:",
     pickThisCard: "Choisir cette carte",
+    pickThisRelic: "Choisir cette relique",
+    pickThisAlly: "Choisir cet allié",
+    pickThisBonus: "Choisir ce bonus",
     compact: {
       listLabel: "Cartes proposées",
       cost: "{{energy}} Énergie",
@@ -1546,10 +1547,8 @@ export const fr = {
       "Première victoire de ce héros en difficulté {{level}} : +{{percent}} % de ressources, déjà comptés ci-dessous.",
     cardsUnlocked: "Cartes débloquées pendant cette expédition",
     relicsUnlocked: "Reliques débloquées pendant cette expédition",
-    newBestiaryEntryTitle: "Nouvelle entrée du Bestiaire",
-    newBestiaryEntrySingle: "{{name}} ajouté au Bestiaire",
-    newBestiaryEntryMultiple:
-      "{{count}} nouvelles entrées ajoutées au Bestiaire",
+    newBestiaryEntries_one: "Nouvelle entrée du Bestiaire : {{names}}",
+    newBestiaryEntries_other: "Nouvelles entrées du Bestiaire : {{names}}",
     none: "Aucune",
     backToLibrary: "Bibliothèque",
   },
@@ -1603,7 +1602,8 @@ export const fr = {
     subtitle: "Sélectionnez le royaume à explorer ensuite",
     enemies: "Ennemis",
     enterRealm: "Entrer dans ce royaume",
-    floorProgress: "Étage {{floor}} sur {{total}}",
+    nextFloor: "Prochain étage : {{floor}} sur {{total}}",
+    nextFloorInfinite: "Prochain étage : {{floor}}",
     biomes: {
       LIBRARY: {
         name: "La Bibliothèque Interdite",

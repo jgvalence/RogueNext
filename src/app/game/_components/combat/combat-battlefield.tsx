@@ -216,7 +216,7 @@ export function CombatBattlefield({
           theme.sceneBottomGlow
         )}
       />
-      <div className="bg-white/8 pointer-events-none absolute inset-x-0 top-0 h-px" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-white/8" />
 
       <div className="relative z-10 flex items-center gap-1.5 self-start lg:gap-2 [@media(max-height:540px)]:hidden">
         <span
@@ -254,7 +254,7 @@ export function CombatBattlefield({
 
       <div
         ref={enemyRowRef}
-        className="relative z-10 flex min-h-0 w-full flex-1 overflow-hidden lg:items-center lg:justify-center lg:overflow-visible lg:py-4"
+        className="battlefield-teams relative z-10 flex min-h-0 w-full flex-1 overflow-hidden lg:items-center lg:justify-center lg:overflow-visible lg:py-4"
       >
         <CombatMobileGrid
           characterId={characterId}

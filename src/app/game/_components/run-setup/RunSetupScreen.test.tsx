@@ -2,9 +2,10 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { buildAllyDefsMap, buildCardDefsMap } from "@/game/data";
 import { recordCharacterDifficultyVictory } from "@/game/engine/difficulty";
+import { computeMetaBonuses } from "@/game/engine/meta";
 import type { RunState } from "@/game/schemas/run-state";
 import { makeTestRunState } from "@/test/factories/game-state";
-import { RunSetupScreen } from "./RunSetupScreen";
+import { RunSetupScreen, type RunSetupDraft } from "./RunSetupScreen";
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
@@ -16,6 +17,7 @@ vi.mock("react-i18next", () => ({
 const offered = ["quiet_pockets", "tempered_flesh"];
 
 function renderSetup(overrides: Partial<RunState>) {
+  const onContinue = vi.fn<(draft: RunSetupDraft) => void>();
   const runState = makeTestRunState({
     pendingDifficultyLevels: [0],
     selectedDifficultyLevel: 0,
@@ -27,10 +29,17 @@ function renderSetup(overrides: Partial<RunState>) {
       runState={runState}
       cardDefs={buildCardDefsMap()}
       allyDefs={buildAllyDefsMap()}
-      onContinue={vi.fn()}
+      onContinue={onContinue}
     />
   );
+  return { onContinue };
 }
+
+function launchButton(): HTMLElement {
+  return screen.getByText("runSetup.continue").closest("button")!;
+}
+
+const levelName = (level: number) => `runDifficulty.levels.${level}.name`;
 
 function modifierSection(): HTMLElement | null {
   const heading = screen.queryByText("runSetup.sections.runCondition");
@@ -44,6 +53,79 @@ function modifierCardNames(): string[] {
     .getAllByRole("button")
     .map((button) => button.querySelector("p")?.textContent ?? "");
 }
+
+describe("RunSetupScreen default choices", () => {
+  it("is ready to launch when a single difficulty is unlocked", () => {
+    const { onContinue } = renderSetup({
+      selectedDifficultyLevel: null,
+      selectedRunConditionId: null,
+      firstRunScript: null,
+    });
+    fireEvent.click(launchButton());
+    expect(onContinue).toHaveBeenCalledWith(
+      expect.objectContaining({
+        difficultyLevel: 0,
+        modeConditionId: "vanilla_run",
+        normalConditionId: "vanilla_run",
+      })
+    );
+  });
+
+  it("asks for a difficulty when several are unlocked", () => {
+    const { onContinue } = renderSetup({
+      pendingDifficultyLevels: [0, 1],
+      selectedDifficultyLevel: null,
+      firstRunScript: null,
+    });
+    expect(launchButton()).toBeDisabled();
+    expect(screen.getByText("runSetup.missingDifficulty")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText(levelName(1)));
+    fireEvent.click(launchButton());
+    expect(onContinue).toHaveBeenCalledWith(
+      expect.objectContaining({ difficultyLevel: 1 })
+    );
+  });
+
+  it("drops a level the newly picked hero cannot play", () => {
+    const { onContinue } = renderSetup({
+      characterId: "scribe",
+      pendingDifficultyLevels: [0, 1, 2],
+      selectedDifficultyLevel: 2,
+      difficultyMaxByCharacter: { scribe: 2, bibliothecaire: 0 },
+      firstRunScript: null,
+    });
+    fireEvent.click(screen.getByText("characters.bibliothecaire.name"));
+    fireEvent.click(launchButton());
+    expect(onContinue).toHaveBeenCalledWith(
+      expect.objectContaining({
+        characterId: "bibliothecaire",
+        difficultyLevel: 0,
+      })
+    );
+  });
+
+  it("folds the locked levels away until they are asked for", () => {
+    renderSetup({ firstRunScript: null });
+    expect(screen.queryByText(levelName(5))).toBeNull();
+    fireEvent.click(screen.getByText("runSetup.lockedLevels"));
+    expect(screen.getByText(levelName(5))).toBeInTheDocument();
+  });
+
+  it("says that the story card is still to be chosen", () => {
+    renderSetup({
+      firstRunScript: null,
+      metaBonuses: {
+        ...computeMetaBonuses([]),
+        startingUncommonCardChoice: true,
+      },
+    });
+    expect(launchButton()).toBeDisabled();
+    expect(
+      screen.getByText("runSetup.missingStartingCard")
+    ).toBeInTheDocument();
+  });
+});
 
 describe("RunSetupScreen difficulty gains", () => {
   it("shows the first-win bonus only where this hero has not won yet", () => {
@@ -71,7 +153,6 @@ describe("RunSetupScreen modifiers", () => {
 
   it("keeps the modifier order when one is picked", () => {
     renderSetup({ firstRunScript: null });
-    fireEvent.click(screen.getByText("runSetup.modeNormal"));
 
     const before = modifierCardNames();
     expect(before).toHaveLength(1 + offered.length);

@@ -57,6 +57,18 @@ describe("GameCard", () => {
     expect(screen.getByText("No Ink")).toBeInTheDocument();
   });
 
+  it("stays opaque when it cannot be played", () => {
+    const { container, rerender } = render(
+      <GameCard definition={buildDefinition()} canPlay={false} dimmed />
+    );
+    const card = container.querySelector<HTMLElement>("[data-game-card]")!;
+    expect(card.className).not.toMatch(/(^|\s)opacity-/);
+    expect(card.className).toMatch(/brightness-/);
+    // Blocked by a tutorial only: still as bright as a playable card.
+    rerender(<GameCard definition={buildDefinition()} canPlay={false} />);
+    expect(card.className).not.toMatch(/brightness-|(^|\s)opacity-/);
+  });
+
   it("marks neutral cards with an N badge", () => {
     render(<GameCard definition={buildDefinition()} size="lg" />);
 

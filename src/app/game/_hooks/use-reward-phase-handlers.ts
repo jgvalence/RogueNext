@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, type Dispatch, type SetStateAction } from "react";
-import type { CombatRewards } from "@/game/engine/rewards";
+import { hasBossBonus, type CombatRewards } from "@/game/engine/rewards";
 import type { GameAction } from "../_providers/game-reducer";
 import type { GamePhase } from "../_services/run-phase";
 
@@ -24,17 +24,11 @@ export function useRewardPhaseHandlers({
   setPhase,
   setRewards,
 }: UseRewardPhaseHandlersParams) {
-  const bossCardPicked =
-    isBossRewards && rewards !== null && rewards.cardChoices.length === 0;
-
-  const transitionAfterBossReward = useCallback(() => {
-    if (hasPendingBiomeChoices) {
-      setPhase("BIOME_SELECT");
-      return;
-    }
-    queueVictoryRunEnd();
-    setPhase("VICTORY");
-  }, [hasPendingBiomeChoices, queueVictoryRunEnd, setPhase]);
+  const isBossCardStep =
+    isBossRewards &&
+    rewards !== null &&
+    rewards.cardChoices.length > 0 &&
+    hasBossBonus(rewards);
 
   const transitionAfterReward = useCallback(() => {
     setRewards(null);
@@ -42,8 +36,28 @@ export function useRewardPhaseHandlers({
       setPhase("MAP");
       return;
     }
-    transitionAfterBossReward();
-  }, [isBossRewards, setRewards, setPhase, transitionAfterBossReward]);
+    if (hasPendingBiomeChoices) {
+      setPhase("BIOME_SELECT");
+      return;
+    }
+    queueVictoryRunEnd();
+    setPhase("VICTORY");
+  }, [
+    isBossRewards,
+    hasPendingBiomeChoices,
+    queueVictoryRunEnd,
+    setPhase,
+    setRewards,
+  ]);
+
+  // Taken or not, the rare card of a boss leaves its bonus to choose.
+  const finishCardStep = useCallback(() => {
+    if (isBossCardStep) {
+      setRewards((prev) => (prev ? { ...prev, cardChoices: [] } : null));
+      return;
+    }
+    transitionAfterReward();
+  }, [isBossCardStep, setRewards, transitionAfterReward]);
 
   const handlePickCard = useCallback(
     (definitionId: string) => {
@@ -51,19 +65,15 @@ export function useRewardPhaseHandlers({
         type: "PICK_CARD_REWARD",
         payload: { definitionId, combatReward: true },
       });
-      if (isBossRewards) {
-        setRewards((prev) => (prev ? { ...prev, cardChoices: [] } : null));
-        return;
-      }
-      transitionAfterReward();
+      finishCardStep();
     },
-    [dispatch, isBossRewards, setRewards, transitionAfterReward]
+    [dispatch, finishCardStep]
   );
 
   const handleSkipReward = useCallback(() => {
     dispatch({ type: "SKIP_CARD_REWARD" });
-    transitionAfterReward();
-  }, [dispatch, transitionAfterReward]);
+    finishCardStep();
+  }, [dispatch, finishCardStep]);
 
   const handlePickRelic = useCallback(
     (relicId: string) => {
@@ -87,10 +97,9 @@ export function useRewardPhaseHandlers({
   const handlePickMaxHp = useCallback(
     (amount: number) => {
       dispatch({ type: "GAIN_MAX_HP", payload: { amount } });
-      setRewards(null);
-      transitionAfterBossReward();
+      transitionAfterReward();
     },
-    [dispatch, setRewards, transitionAfterBossReward]
+    [dispatch, transitionAfterReward]
   );
 
   return {
@@ -99,6 +108,5 @@ export function useRewardPhaseHandlers({
     handlePickRelic,
     handlePickAlly,
     handlePickMaxHp,
-    bossCardPicked,
   };
 }

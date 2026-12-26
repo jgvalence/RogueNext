@@ -160,7 +160,8 @@
    by side so they can be compared without scrolling. The instruction stays
    available to screen readers; the screen title already says what to do. */
 @media (max-width: 1023px) and (max-height: 540px) and (orientation: landscape) {
-  .reward-option-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; max-width: none; }
+  .reward-option-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: none; }
+  .reward-option-list > li { flex: 0 1 calc((100% - 13px) / 3); }
   .reward-option-list .reward-option { gap: 6px !important; padding: 6px 8px !important; }
   .reward-option-list [data-reward-cost] { width: 28px; height: 28px; font-size: 14px; }
   .reward-option-list [data-reward-name] { font-size: 13px; }
@@ -245,11 +246,20 @@
   .combat-view .mobile-enemy-portrait.animate-enemy-death { animation: enemy-death .5s ease-out forwards; }
   .combat-view .mobile-enemy-portrait.animate-enemy-summon-enter { animation: enemy-summon-enter .55s ease-out forwards; }
 }
+@media (max-width: 1023px) and (min-height: 541px) {
+  /* The boss banner starts below the "Rewrite" button. */
+  .combat-view [data-battlefield]:has(> [data-rewrite-open]) > .combat-boss-mechanics { margin-top: 6px; }
+}
 @media (max-width: 1023px) and (max-height: 540px) {
   .combat-view [data-battlefield] { min-height: 124px; }
   .combat-view { overflow-y: auto; }
   .combat-view [data-battlefield]:has(.combat-boss-mechanics) { min-height: 160px; flex-shrink: 0; }
   .combat-view [data-battlefield]:has(.combat-boss-mechanics details[open]) { min-height: 330px; }
+  /* "Rewrite" gets its own column beside the enemies, so it covers no one. */
+  .combat-view [data-battlefield]:has(> [data-rewrite-open]) { display: grid; grid-template: auto minmax(0, 1fr) / 58px minmax(0, 1fr); column-gap: 6px; }
+  .combat-view [data-battlefield] > .combat-boss-mechanics { grid-area: 1 / 1 / auto / -1; }
+  .combat-view [data-battlefield] > .battlefield-teams { grid-area: 2 / 2; align-self: stretch; }
+  .combat-view [data-battlefield] > [data-rewrite-open] { position: relative; inset: auto; grid-area: 2 / 1; align-self: center; flex-direction: column; justify-content: center; gap: 2px; min-height: 64px; padding: 4px; }
   .combat-view .mobile-hand-scroll { height: 164px !important; }
   .combat-view [data-mobile-hand-card] { height: 154px !important; }
   .combat-view [data-mobile-hand-card] .mobile-card-effect { -webkit-line-clamp: 2; }
@@ -261,6 +271,12 @@
   .combat-view .combat-mobile-enemies[data-mobile-row="1"] > .mobile-enemy-roster { display: flex; justify-content: flex-start; align-items: center; gap: 10px; width: max-content; min-width: 100%; }
   .combat-view .combat-mobile-enemies[data-mobile-row="1"] > .mobile-enemy-roster { justify-content: center; }
   .combat-view .mobile-enemy-portrait { flex-direction: row; width: 238px; min-width: 238px; min-height: 92px; align-items: stretch; }
+  /* Wide enough for a boss's three counters on one line. */
+  .combat-view .mobile-enemy-portrait[data-boss] { width: 300px; }
+  /* Two or more enemies tighten up before one leaves the screen. */
+  .combat-view .combat-mobile-enemies[data-mobile-row="2"] > .mobile-enemy-roster { width: 100%; }
+  .combat-view .combat-mobile-enemies[data-mobile-row="2"] .mobile-enemy-portrait { flex: 0 1 auto; min-width: 180px; }
+  .combat-view [data-battlefield] .combat-mobile-enemies[data-crowded] .mobile-enemy-portrait { flex-basis: 124px; width: 124px; min-width: 124px; }
   .mobile-enemy-art { width: 86px; height: auto; min-height: 92px; border-radius: 11px 0 0 11px; align-self: stretch; }
   .mobile-enemy-art > img { position: absolute; inset: 0; }
   .mobile-enemy-details { flex: 1; padding: 6px; gap: 4px; }

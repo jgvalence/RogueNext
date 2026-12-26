@@ -1211,6 +1211,20 @@ export function getBossRoomIndexForMap(map: RoomNode[][]): number {
   return Math.max(0, map.length - 1);
 }
 
+/** Beating this boss wins the expedition: no fight follows it. */
+export function isFinalBossRoom(
+  runState: Pick<
+    RunState,
+    "floor" | "currentRoom" | "map" | "selectedRunConditionId"
+  >
+): boolean {
+  return (
+    runState.currentRoom === getBossRoomIndexForMap(runState.map) &&
+    runState.floor >= GAME_CONSTANTS.MAX_FLOORS &&
+    !isInfiniteRunConditionId(runState.selectedRunConditionId)
+  );
+}
+
 export function getPreBossRoomIndexForMap(map: RoomNode[][]): number {
   return Math.max(0, getBossRoomIndexForMap(map) - 1);
 }
@@ -2253,8 +2267,7 @@ export function completeCombat(
   const isInfiniteMode = isInfiniteRunConditionId(
     runState.selectedRunConditionId
   );
-  const isFinalFloor =
-    !isInfiniteMode && runState.floor >= GAME_CONSTANTS.MAX_FLOORS;
+  const isFinalBoss = isFinalBossRoom(runState);
   const hpAfterCombat = Math.max(0, combatResult.player.currentHp);
   const activeRelicIds = relicIds ?? runState.relicIds;
   const healPct = Math.max(0, runState.metaBonuses?.healAfterCombat ?? 0);
@@ -2320,7 +2333,7 @@ export function completeCombat(
 
   let pendingBiomeChoices: RunState["pendingBiomeChoices"] = null;
 
-  if (isBossRoom && !isFinalFloor) {
+  if (isBossRoom && !isFinalBoss) {
     if (runState.floor === 1) {
       pendingBiomeChoices = drawRandomBiomeChoices(rng);
     } else {
@@ -2488,7 +2501,7 @@ export function completeCombat(
     maxGoldReached: Math.max(runState.maxGoldReached ?? 0, nextGold),
     combat: null,
     currentRoom: runState.currentRoom + 1,
-    status: isBossRoom && isFinalFloor ? "VICTORY" : runState.status,
+    status: isFinalBoss ? "VICTORY" : runState.status,
     pendingBiomeChoices,
     earnedResources: updatedEarnedResources,
     ...(canopicProgress > 0 || runState.canopicProgress !== undefined
@@ -2727,6 +2740,8 @@ export type { GameEvent, EventChoice } from "./run-events";
 export {
   pickGuaranteedEventRelicId,
   createGuaranteedRelicEvent,
+  isGuaranteedRelicRoom,
+  getRoomEvent,
   pickEvent,
   applyEventChoice,
   isEventChoiceAvailable,

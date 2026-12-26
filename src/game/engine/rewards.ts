@@ -33,6 +33,20 @@ export interface CombatRewards {
   usableItemDropDefinitionId: string | null;
 }
 
+/** A boss gives a rare card, then one of these: a relic or maximum HP. */
+export function hasBossBonus(
+  rewards: Pick<
+    CombatRewards,
+    "relicChoices" | "allyChoices" | "bossMaxHpBonus"
+  >
+): boolean {
+  return (
+    rewards.relicChoices.length > 0 ||
+    rewards.allyChoices.length > 0 ||
+    Boolean(rewards.bossMaxHpBonus)
+  );
+}
+
 export function markCardAcquiredForRunConditionUnlock(
   runState: RunState,
   definitionId: string

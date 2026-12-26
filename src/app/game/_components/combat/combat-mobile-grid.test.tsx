@@ -236,6 +236,18 @@ describe("CombatMobileGrid boss mechanics", () => {
     expect(chip).toHaveTextContent("3/3");
     expect(chip?.textContent).not.toMatch(/CROWN/);
   });
+
+  it("shows the Chapter Guardian's three bindings, Ink included", () => {
+    const combat = buildCombatState({
+      enemies: [buildEnemyState("chapter_guardian", "boss")],
+    });
+    const { container } = renderGrid(combat);
+    const chips = [...container.querySelectorAll("[data-boss-mechanic]")].map(
+      (chip) => chip.textContent
+    );
+    expect(chips).toHaveLength(3);
+    expect(chips[2]).toMatch(/^(Encre|Ink) /);
+  });
 });
 
 describe("CombatMobileGrid threats out of view", () => {

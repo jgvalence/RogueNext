@@ -19,6 +19,7 @@ import {
 } from "@/game/engine/rewards";
 import { getRunConditionById } from "@/game/engine/run-conditions";
 import { computeEnemyKillUnlockedRelicIds } from "@/game/engine/difficulty";
+import { isFinalBossRoom } from "@/game/engine/run";
 import { createRNG } from "@/game/engine/rng";
 import { playSound } from "@/lib/sound";
 import { enemyDefinitions } from "@/game/data/enemies";
@@ -55,6 +56,8 @@ interface UseCombatOutcomeParams {
   setRerollGenerator: Dispatch<
     SetStateAction<((rerollIndex: number) => CardDefinition[]) | null>
   >;
+  /** Ends the run as won: its last boss gives nothing left to choose. */
+  queueVictoryRunEnd: () => void;
   onCombatLost: () => void;
   onScriptedFirstRunDefeat: () => void;
 }
@@ -79,6 +82,7 @@ export function useCombatOutcome({
   setPhase,
   setNewBestiaryEntries,
   setRerollGenerator,
+  queueVictoryRunEnd,
   onCombatLost,
   onScriptedFirstRunDefeat,
 }: UseCombatOutcomeParams) {
@@ -181,6 +185,27 @@ export function useCombatOutcome({
         state.canopicProgress ?? 0,
         recentCardIds
       );
+      const finishCombat = () => {
+        playSound("VICTORY", 0.8);
+        dispatch({
+          type: "COMPLETE_COMBAT",
+          payload: {
+            goldReward: combatRewards.gold,
+            biomeResources: combatRewards.biomeResources,
+            usableItemDropDefinitionId:
+              combatRewards.usableItemDropDefinitionId,
+          },
+        });
+      };
+
+      if (isFinalBossRoom(state)) {
+        // No fight follows: a new card or relic would never be used.
+        finishCombat();
+        queueVictoryRunEnd();
+        setPhase("VICTORY");
+        return;
+      }
+
       setRewards(combatRewards);
       setIsBossRewards(isBoss);
       setIsEliteRewards(isElite);
@@ -260,15 +285,7 @@ export function useCombatOutcome({
           relics: combatRewards.relicChoices.map((relic) => relic.id),
         },
       });
-      playSound("VICTORY", 0.8);
-      dispatch({
-        type: "COMPLETE_COMBAT",
-        payload: {
-          goldReward: combatRewards.gold,
-          biomeResources: combatRewards.biomeResources,
-          usableItemDropDefinitionId: combatRewards.usableItemDropDefinitionId,
-        },
-      });
+      finishCombat();
       setPhase("REWARDS");
     }
 
@@ -332,6 +349,7 @@ export function useCombatOutcome({
     cardDefs,
     isInfiniteMode,
     buildEndRunPayload,
+    queueVictoryRunEnd,
     onCombatLost,
     onScriptedFirstRunDefeat,
     runEndedRef,

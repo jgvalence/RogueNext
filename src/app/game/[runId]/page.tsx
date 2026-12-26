@@ -66,7 +66,11 @@ import { getCombatBiomeResources } from "@/game/engine/rewards";
 import type { CardDefinition } from "@/game/schemas/cards";
 import { startMusic, stopMusic } from "@/lib/music";
 import { getUsableItemDefinitionsMap } from "@/game/engine/items";
-import { getBossRoomIndexForMap, getHpAfterHealRoom } from "@/game/engine/run";
+import {
+  getBossRoomIndexForMap,
+  getHpAfterHealRoom,
+  isGuaranteedRelicRoom,
+} from "@/game/engine/run";
 import { localizeEnemyName } from "@/lib/i18n/entity-text";
 import {
   getFirstRunForcedMapChoiceIndex,
@@ -187,7 +191,7 @@ function GameContent({
   // the event's apply() increments currentRoom (which would cause SpecialRoomView
   // to switch room types while showing the outcome screen).
   const [forceEventWithRelicStable, setForceEventWithRelicStable] = useState(
-    () => state.floor === 1 && state.currentRoom === 2
+    () => isGuaranteedRelicRoom(state)
   );
   const initialRewardCheckpoint = useRef(getPendingRewards(state)).current;
   const [rewards, setRewards] = useState<CombatRewards | null>(() =>
@@ -359,12 +363,6 @@ function GameContent({
       startMusic("map");
     else stopMusic(); // VICTORY or DEFEAT
   }, [phase, state.combat?.enemies]);
-
-  useEffect(() => {
-    if (newBestiaryEntries.length === 0) return;
-    const timer = window.setTimeout(() => setNewBestiaryEntries([]), 4200);
-    return () => window.clearTimeout(timer);
-  }, [newBestiaryEntries]);
 
   // Determine current room info
   const currentRoomChoices = state.map[state.currentRoom];
@@ -543,6 +541,9 @@ function GameContent({
         : null,
   });
 
+  const [victoryEndPending, setVictoryEndPending] = useState(false);
+  const queueVictoryRunEnd = useCallback(() => setVictoryEndPending(true), []);
+
   useCombatOutcome({
     state,
     stateRef,
@@ -557,12 +558,11 @@ function GameContent({
     setPhase,
     setNewBestiaryEntries,
     setRerollGenerator,
+    queueVictoryRunEnd,
     onCombatLost: cancelEnemyTurnFlow,
     onScriptedFirstRunDefeat: () => setPhase("DEFEAT"),
   });
 
-  const [victoryEndPending, setVictoryEndPending] = useState(false);
-  const queueVictoryRunEnd = useCallback(() => setVictoryEndPending(true), []);
   useEffect(() => {
     if (!victoryEndPending || runEndedRef.current) return;
     runEndedRef.current = true;
@@ -585,7 +585,6 @@ function GameContent({
     handlePickRelic,
     handlePickAlly,
     handlePickMaxHp,
-    bossCardPicked,
   } = useRewardPhaseHandlers({
     dispatch,
     rewards,
@@ -678,7 +677,11 @@ function GameContent({
   });
 
   return (
-    <GameLayout elapsedMs={elapsedMs} onAbandonRun={handleAbandonRun}>
+    <GameLayout
+      elapsedMs={elapsedMs}
+      screenKey={phase}
+      onAbandonRun={handleAbandonRun}
+    >
       {saveError && (
         <div
           role="alert"
@@ -705,23 +708,6 @@ function GameContent({
           phase === "COMBAT" && "h-full overflow-hidden"
         )}
       >
-        {newBestiaryEntries.length > 0 && (
-          <div className="pointer-events-none fixed right-4 top-16 z-40 max-w-sm rounded-lg border border-amber-600/80 bg-amber-950/95 px-4 py-3 shadow-xl shadow-amber-950/40">
-            <p className="text-xs font-semibold uppercase tracking-wider text-amber-300">
-              {t("run.newBestiaryEntryTitle")}
-            </p>
-            <p className="mt-1 text-sm text-amber-100">
-              {newBestiaryEntryNames.length === 1
-                ? t("run.newBestiaryEntrySingle", {
-                    name: newBestiaryEntryNames[0],
-                  })
-                : t("run.newBestiaryEntryMultiple", {
-                    count: newBestiaryEntryNames.length,
-                  })}
-            </p>
-          </div>
-        )}
-
         {phase === "MAP" && (
           <>
             {isDevToolsEnabled && state.currentRoom < bossRoomIndex && (
@@ -925,8 +911,8 @@ function GameContent({
             allyChoices={rewards.allyChoices}
             bossMaxHpBonus={rewards.bossMaxHpBonus}
             isBoss={isBossRewards}
-            bossCardPicked={bossCardPicked}
             isElite={isEliteRewards}
+            newBestiaryNames={newBestiaryEntryNames}
             showFirstRewardTutorial={
               isFirstRun &&
               !firstRewardTutorialDismissed &&
@@ -1033,7 +1019,8 @@ function GameContent({
                 ? [...GAME_CONSTANTS.ALL_BIOMES]
                 : state.pendingBiomeChoices
             }
-            currentFloor={state.floor}
+            clearedFloor={hasOpeningBiomeChoice ? null : state.floor}
+            totalFloors={isInfiniteMode ? null : GAME_CONSTANTS.MAX_FLOORS}
             onChoose={handlePickBiome}
           />
         )}
@@ -1053,6 +1040,7 @@ function GameContent({
             newlyUnlockedCards={newlyUnlockedCards}
             newlyUnlockedRelics={newlyUnlockedRelics}
             affordableStories={affordableStories}
+            newBestiaryNames={newBestiaryEntryNames}
             onBackToLibrary={() => handleEndRun("VICTORY")}
           />
         )}

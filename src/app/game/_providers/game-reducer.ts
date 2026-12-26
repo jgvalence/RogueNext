@@ -67,6 +67,7 @@ import {
   applyFreeUpgradeInDeck,
   removeCardFromRunDeck,
   applyEventChoice,
+  getRoomEvent,
   drawStartingUncommonCardChoices,
   type GameEvent,
   getBossRoomIndexForMap,
@@ -606,6 +607,14 @@ export function createGameReducer(deps: ReducerDeps) {
                 }
               : state.firstRunScript,
           merchantRerollCount: 0,
+          pendingEvent:
+            room?.type === "SPECIAL" && room.specialType === "EVENT"
+              ? {
+                  floor: selected.floor,
+                  room: selected.currentRoom,
+                  eventId: getRoomEvent(selected).id,
+                }
+              : undefined,
         };
       }
 

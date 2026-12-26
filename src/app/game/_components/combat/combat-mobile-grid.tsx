@@ -343,8 +343,8 @@ function MobileEnemyPortrait({
   const visibleBuffs = (enemy.buffs ?? []).filter((b: BuffInstance) =>
     VISIBLE_BUFF_TYPES.has(b.type)
   );
-  // Boss mechanics (crown, cauldron…) come first: they change how to fight.
-  // Tapping the card opens their full explanation.
+  // Boss mechanics (crown, cauldron…) come first and are all shown: they change
+  // how to fight. Tapping the card opens their full explanation.
   const mechanicMarkers = isDead
     ? []
     : buildEnemyMechanicMarkers(enemy, markerContext);
@@ -440,7 +440,7 @@ function MobileEnemyPortrait({
         )}
         {(mechanicMarkers.length > 0 || visibleBuffs.length > 0) && (
           <div className="mobile-status-chips">
-            {mechanicMarkers.slice(0, 2).map((marker) => (
+            {mechanicMarkers.map((marker) => (
               <span
                 key={marker.key}
                 data-boss-mechanic="true"
@@ -464,7 +464,7 @@ function MobileEnemyPortrait({
 
       {/* Targeting pulse overlay */}
       {(isTargetable || isCheatSelectable) && (
-        <div className="bg-red-500/8 pointer-events-none absolute inset-0 animate-pulse rounded-[inherit]" />
+        <div className="pointer-events-none absolute inset-0 animate-pulse rounded-[inherit] bg-red-500/8" />
       )}
       {aoeFlashMap.has(enemy.instanceId) && (
         <div

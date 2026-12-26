@@ -142,7 +142,6 @@ export function CombatOverlays({
                         size="sm"
                         reading
                         canPlay={false}
-                        className="!opacity-100 !saturate-100"
                       />
                     </button>
                   );
@@ -238,7 +237,6 @@ export function CombatOverlays({
                           size="sm"
                           reading
                           canPlay={false}
-                          className="!opacity-100 !saturate-100"
                         />
                       )}
                     </div>

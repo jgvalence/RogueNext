@@ -12,6 +12,7 @@ import { VANILLA_RUN_CONDITION_ID } from "@/game/engine/run-conditions";
 import { getFirstRunForcedMapChoiceIndex } from "@/game/engine/first-run-script";
 import {
   getBossRoomIndexForMap,
+  isGuaranteedRelicRoom,
   isRoomChoiceReachable,
 } from "@/game/engine/run";
 import type { GameAction } from "../_providers/game-reducer";
@@ -101,9 +102,7 @@ export function useRunRoomActions({
       } else if (room.type === "MERCHANT") {
         setPhase("MERCHANT");
       } else if (room.type === "SPECIAL") {
-        setForceEventWithRelicStable(
-          stateRef.current.floor === 1 && stateRef.current.currentRoom === 2
-        );
+        setForceEventWithRelicStable(isGuaranteedRelicRoom(stateRef.current));
         setPhase("SPECIAL");
       } else if (room.type === "PRE_BOSS") {
         setPhase("PRE_BOSS");

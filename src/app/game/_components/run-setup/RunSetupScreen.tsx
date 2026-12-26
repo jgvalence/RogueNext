@@ -1,7 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { RogueButton, RogueTag, RogueTooltip } from "@/components/ui/rogue";
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  RogueButton,
+  RogueCollapse,
+  RogueTag,
+  RogueTooltip,
+} from "@/components/ui/rogue";
 import { useTranslation } from "react-i18next";
 import type { CardDefinition } from "@/game/schemas/cards";
 import type { AllyDefinition } from "@/game/schemas/entities";
@@ -46,6 +51,7 @@ import {
 } from "@/lib/i18n/run-condition-text";
 import { characterDefinitions } from "@/game/data/characters";
 import { CharacterPortrait } from "../shared/CharacterPortrait";
+import { useOpenAtTop } from "../shared/use-open-at-top";
 import { relicDefinitions } from "@/game/data/relics";
 import { buildNormalConditionChoices } from "./run-condition-choices";
 
@@ -123,6 +129,8 @@ const FIRST_RUN_TUTORIAL_RESTRICTED_STEP_KEYS = [
 
 const PANLIBRARIUM_INTRO_STEPS = ["memory", "mission", "journey"] as const;
 
+const DIFFICULTY_LEVELS = [0, 1, 2, 3, 4, 5] as const;
+
 export function RunSetupScreen({
   runState,
   cardDefs,
@@ -144,12 +152,22 @@ export function RunSetupScreen({
   const [draftDifficulty, setDraftDifficulty] = useState<number | null>(
     initialDifficulty
   );
-  const [draftModeConditionId, setDraftModeConditionId] = useState<
-    string | null
-  >(null);
-  const [draftNormalConditionId, setDraftNormalConditionId] = useState<
-    string | null
-  >(null);
+  const savedConditionId =
+    normalizeRunConditionId(runState.selectedRunConditionId) ??
+    VANILLA_RUN_CONDITION_ID;
+  const isInfiniteSaved = savedConditionId === INFINITE_RUN_CONDITION_ID;
+  const initialModeConditionId = isInfiniteSaved
+    ? INFINITE_RUN_CONDITION_ID
+    : VANILLA_RUN_CONDITION_ID;
+  const initialNormalConditionId = isInfiniteSaved
+    ? VANILLA_RUN_CONDITION_ID
+    : savedConditionId;
+  const [draftModeConditionId, setDraftModeConditionId] = useState<string>(
+    initialModeConditionId
+  );
+  const [draftNormalConditionId, setDraftNormalConditionId] = useState<string>(
+    initialNormalConditionId
+  );
   const [
     draftSelectedStartingBonusCardId,
     setDraftSelectedStartingBonusCardId,
@@ -220,33 +238,18 @@ export function RunSetupScreen({
     ]
   );
 
-  const selectedConditionId = normalizeRunConditionId(
-    runState.selectedRunConditionId
-  );
-  const selectedModeConditionId = selectedConditionId
-    ? selectedConditionId === INFINITE_RUN_CONDITION_ID
-      ? INFINITE_RUN_CONDITION_ID
-      : VANILLA_RUN_CONDITION_ID
-    : null;
-  const selectedNormalConditionId =
-    selectedModeConditionId === VANILLA_RUN_CONDITION_ID
-      ? selectedConditionId && selectedConditionId !== INFINITE_RUN_CONDITION_ID
-        ? selectedConditionId
-        : VANILLA_RUN_CONDITION_ID
-      : null;
-
   useEffect(() => {
     setDraftCharacterId(initialCharacterId);
     setDraftDifficulty(initialDifficulty);
-    setDraftModeConditionId(selectedModeConditionId);
-    setDraftNormalConditionId(selectedNormalConditionId);
+    setDraftModeConditionId(initialModeConditionId);
+    setDraftNormalConditionId(initialNormalConditionId);
     setDraftSelectedStartingBonusCardId(null);
     setDraftSelectedOfferIds([...initialSelectedOfferIds]);
   }, [
     initialCharacterId,
     initialDifficulty,
-    selectedModeConditionId,
-    selectedNormalConditionId,
+    initialModeConditionId,
+    initialNormalConditionId,
     initialSelectedOfferIds,
   ]);
 
@@ -312,19 +315,16 @@ export function RunSetupScreen({
     runState.pendingDifficultyLevels,
   ]);
 
-  useEffect(() => {
-    if (draftDifficulty === null) return;
-    if (!difficultyChoices.includes(draftDifficulty)) {
-      setDraftDifficulty(null);
-    }
-  }, [draftDifficulty, difficultyChoices]);
-
-  useEffect(() => {
-    if (!isFirstRunSetupRestricted) return;
-    // The first run is always played without a modifier.
-    setDraftModeConditionId(VANILLA_RUN_CONDITION_ID);
-    setDraftNormalConditionId(VANILLA_RUN_CONDITION_ID);
-  }, [isFirstRunSetupRestricted]);
+  // A level this hero cannot play is dropped; a single one needs no choice.
+  const selectedDifficulty =
+    draftDifficulty !== null && difficultyChoices.includes(draftDifficulty)
+      ? draftDifficulty
+      : difficultyChoices.length === 1
+        ? difficultyChoices[0]!
+        : null;
+  const lockedDifficulties = DIFFICULTY_LEVELS.filter(
+    (level) => !difficultyChoices.includes(level)
+  );
 
   // The offered order stays fixed: picking a card must not move it.
   const normalConditionChoices = useMemo(
@@ -361,16 +361,13 @@ export function RunSetupScreen({
     return remaining;
   }, [runState, draftSelectedOffers]);
 
-  const isDifficultyValid =
-    draftDifficulty !== null && difficultyChoices.includes(draftDifficulty);
-  const requiresStartingStoryCardChoice = startingStoryCardChoices.length > 0;
-  const canContinue =
-    isDifficultyValid &&
-    draftModeConditionId !== null &&
-    (draftModeConditionId === INFINITE_RUN_CONDITION_ID ||
-      draftNormalConditionId !== null) &&
-    (!requiresStartingStoryCardChoice ||
-      draftSelectedStartingBonusCardId !== null);
+  const missingChoiceKey =
+    selectedDifficulty === null
+      ? "runSetup.missingDifficulty"
+      : startingStoryCardChoices.length > 0 &&
+          draftSelectedStartingBonusCardId === null
+        ? "runSetup.missingStartingCard"
+        : null;
 
   const visibleResources = Object.entries(remainingResources).filter(
     ([, amount]) => amount > 0
@@ -389,10 +386,10 @@ export function RunSetupScreen({
   };
 
   const handleContinue = (): void => {
-    if (!canContinue) return;
+    if (missingChoiceKey) return;
     onContinue({
       characterId: draftCharacterId,
-      difficultyLevel: draftDifficulty,
+      difficultyLevel: selectedDifficulty,
       modeConditionId: isFirstRunSetupRestricted
         ? VANILLA_RUN_CONDITION_ID
         : draftModeConditionId,
@@ -410,6 +407,8 @@ export function RunSetupScreen({
   const introStep = PANLIBRARIUM_INTRO_STEPS[introStepIndex] ?? "memory";
   const isLastIntroStep =
     introStepIndex === PANLIBRARIUM_INTRO_STEPS.length - 1;
+  const screenRef = useRef<HTMLDivElement>(null);
+  useOpenAtTop(screenRef, showPanlibrariumIntro ? introStep : "setup");
 
   const getOfferName = (offer: StartMerchantOffer): string => {
     switch (offer.type) {
@@ -462,14 +461,17 @@ export function RunSetupScreen({
 
   if (showPanlibrariumIntro) {
     return (
-      <div className="panlibrarium-intro relative flex min-h-[calc(100dvh-3rem)] items-center justify-center overflow-hidden bg-[#03070c] px-4 py-8 text-amber-50">
+      <div
+        ref={screenRef}
+        className="panlibrarium-intro relative flex min-h-[calc(100dvh-3rem)] items-center justify-center overflow-hidden bg-[#03070c] px-4 py-8 text-amber-50"
+      >
         <div className="pointer-events-none absolute inset-0">
-          <div className="bg-amber-500/12 absolute left-1/2 top-[18%] h-80 w-80 -translate-x-1/2 rounded-full blur-[110px]" />
+          <div className="absolute left-1/2 top-[18%] h-80 w-80 -translate-x-1/2 rounded-full bg-amber-500/12 blur-[110px]" />
           <div className="absolute inset-x-[8%] bottom-[8%] h-[38%] rounded-[50%] border-t border-amber-200/10 bg-[radial-gradient(ellipse_at_center,rgba(120,53,15,0.16),transparent_70%)] [transform:perspective(500px)_rotateX(58deg)]" />
           <div className="absolute inset-0 opacity-[0.055] [background-image:linear-gradient(rgba(251,191,36,0.25)_1px,transparent_1px),linear-gradient(90deg,rgba(251,191,36,0.25)_1px,transparent_1px)] [background-size:42px_42px]" />
         </div>
 
-        <section className="bg-slate-950/88 relative z-10 w-full max-w-3xl overflow-hidden rounded-[2rem] border border-amber-300/20 shadow-[0_30px_100px_rgba(0,0,0,0.65)] backdrop-blur-md">
+        <section className="relative z-10 w-full max-w-3xl overflow-hidden rounded-[2rem] border border-amber-300/20 bg-slate-950/88 shadow-[0_30px_100px_rgba(0,0,0,0.65)] backdrop-blur-md">
           <div className="absolute inset-x-0 top-0 h-40 bg-[radial-gradient(ellipse_at_top,rgba(251,191,36,0.16),transparent_70%)]" />
           <div className="relative px-6 py-8 text-center sm:px-12 sm:py-12">
             <p className="text-[0.65rem] font-semibold uppercase tracking-[0.45em] text-amber-300/60">
@@ -489,7 +491,7 @@ export function RunSetupScreen({
               {(["explore", "recover", "return"] as const).map((goal) => (
                 <div
                   key={goal}
-                  className="border-amber-200/12 rounded-xl border bg-amber-950/20 px-3 py-3"
+                  className="rounded-xl border border-amber-200/12 bg-amber-950/20 px-3 py-3"
                 >
                   <p className="text-[0.58rem] font-bold uppercase tracking-[0.18em] text-amber-300/60">
                     {t(`runSetup.intro.goals.${goal}.label`)}
@@ -553,9 +555,33 @@ export function RunSetupScreen({
     );
   }
 
+  const modeName = t(
+    draftModeConditionId === INFINITE_RUN_CONDITION_ID
+      ? "runSetup.modeInfinite"
+      : "runSetup.modeNormal"
+  );
+  const modifierName =
+    draftModeConditionId === VANILLA_RUN_CONDITION_ID &&
+    draftNormalConditionId !== VANILLA_RUN_CONDITION_ID
+      ? localizeRunConditionName(draftNormalConditionId, t)
+      : null;
+  const expeditionSummary = [
+    t(`characters.${draftCharacterId}.name`, draftCharacterId),
+    selectedDifficulty !== null &&
+      t(`runDifficulty.levels.${selectedDifficulty}.name`),
+    showRunTypeChoice && modeName,
+    showRunTypeChoice && modifierName,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
   return (
-    <div className="expedition-setup relative min-h-[calc(100dvh-3rem)] overflow-hidden bg-[#05090F] px-4 py-8 text-amber-50 sm:px-6 sm:py-10">
-      <div className="pointer-events-none absolute inset-0">
+    <div
+      ref={screenRef}
+      className="expedition-setup relative min-h-[calc(100dvh-3rem)] bg-[#05090F] px-4 pb-3 pt-8 text-amber-50 sm:px-6 sm:pt-10"
+    >
+      {/* Clipped here and not above: the launch bar must stick to the screen. */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
         <div className="absolute -left-28 top-8 h-72 w-72 rounded-full bg-amber-700/15 blur-[100px]" />
         <div className="absolute right-0 top-0 h-72 w-72 rounded-full bg-sky-700/10 blur-[110px]" />
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(2,6,10,0.55),rgba(2,6,10,0.95))]" />
@@ -626,29 +652,14 @@ export function RunSetupScreen({
                   type="text"
                   disabled={!isUnlocked}
                   onClick={
-                    isUnlocked
-                      ? () => {
-                          setDraftCharacterId(charId);
-                          const charMax =
-                            runState.difficultyMaxByCharacter?.[charId];
-                          const maxDifficulty =
-                            typeof charMax === "number" &&
-                            Number.isFinite(charMax)
-                              ? Math.max(0, Math.floor(charMax))
-                              : 0;
-                          setDraftDifficulty((current) => {
-                            if (current === null) return null;
-                            return current <= maxDifficulty ? current : null;
-                          });
-                        }
-                      : undefined
+                    isUnlocked ? () => setDraftCharacterId(charId) : undefined
                   }
-                  className={`character-choice !relative !flex !h-auto !w-full !flex-col !items-start !justify-start !whitespace-normal !rounded-xl !border !p-4 !text-left !transition disabled:!cursor-not-allowed disabled:!opacity-55 ${
+                  className={`character-choice !relative !flex !h-auto !w-full !flex-col !items-start !justify-start !whitespace-normal !rounded-xl !border !p-4 !text-left !transition disabled:!cursor-not-allowed ${
                     isSelected && isUnlocked
                       ? "!border-violet-300/55 !bg-violet-300/10"
                       : isUnlocked
                         ? "!border-amber-100/15 !bg-amber-100/5 hover:!border-amber-300/45"
-                        : "!border-amber-100/8 !bg-amber-100/3"
+                        : "!border-slate-700 !bg-slate-900/60"
                   }`}
                 >
                   <CharacterPortrait
@@ -721,7 +732,7 @@ export function RunSetupScreen({
                                 className={`!m-0 rounded px-2 py-0.5 text-[0.6rem] font-semibold uppercase tracking-wider ${
                                   unlocked
                                     ? "bg-violet-400/20 text-violet-200"
-                                    : "bg-amber-100/5 text-amber-100/30"
+                                    : "bg-slate-800 text-slate-300"
                                 }`}
                               >
                                 {unlocked
@@ -739,15 +750,15 @@ export function RunSetupScreen({
                         <span className="text-base" aria-hidden="true">
                           🔒
                         </span>
-                        <p className="text-base font-bold text-amber-50/50">
+                        <p className="text-base font-bold text-slate-200">
                           {t(`characters.${charId}.name`, charId)}
                         </p>
                       </div>
-                      <p className="mt-1 text-xs italic text-amber-100/35">
+                      <p className="mt-1 text-xs italic text-slate-400">
                         {t(`characters.${charId}.description`, "")}
                       </p>
                       {charDef.unlockCondition && (
-                        <p className="mt-2 text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-amber-100/40">
+                        <p className="mt-2 text-xs font-semibold text-amber-200">
                           {t("runSetup.unlockAtRuns", {
                             count: charDef.unlockCondition.totalRuns,
                           })}
@@ -766,84 +777,105 @@ export function RunSetupScreen({
             <h3 className="text-sm font-semibold uppercase tracking-[0.2em] text-amber-100/80">
               {t("runSetup.sections.difficulty")}
             </h3>
-            {draftDifficulty !== null && (
+            {selectedDifficulty !== null && (
               <RogueTag
                 bordered
                 className="!m-0 rounded border-emerald-300/35 bg-emerald-300/15 px-2 py-0.5 text-[0.65rem] font-bold uppercase tracking-[0.14em] text-emerald-100"
               >
-                {t(`runDifficulty.levels.${draftDifficulty}.chapter`)}
+                {t(`runDifficulty.levels.${selectedDifficulty}.chapter`)}
               </RogueTag>
             )}
           </div>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {Array.from({ length: 6 }, (_, i) => i).map((level) => {
-              const isUnlocked = difficultyChoices.includes(level);
-              const isSelected = draftDifficulty === level;
-              return (
-                <RogueButton
-                  key={level}
-                  type="text"
-                  disabled={!isUnlocked}
-                  onClick={
-                    isUnlocked ? () => setDraftDifficulty(level) : undefined
-                  }
-                  className={`!flex !h-auto !w-full !flex-col !items-start !justify-start !whitespace-normal !rounded-xl !border !p-4 !text-left !transition disabled:!cursor-not-allowed disabled:!opacity-55 ${
-                    isSelected && isUnlocked
-                      ? "!border-emerald-300/55 !bg-emerald-300/10"
-                      : isUnlocked
-                        ? "!border-amber-100/15 !bg-amber-100/5 hover:!border-amber-300/45"
-                        : "!border-amber-100/8 !bg-amber-100/3"
-                  }`}
-                >
-                  <p
-                    className={`text-xs font-semibold uppercase tracking-[0.14em] ${isUnlocked ? "text-amber-100/70" : "text-amber-100/35"}`}
-                  >
-                    {isUnlocked
-                      ? t(`runDifficulty.levels.${level}.chapter`)
-                      : `🔒 ${t(`runDifficulty.levels.${level}.chapter`)}`}
-                  </p>
-                  <p
-                    className={`mt-1 text-base font-bold ${isUnlocked ? "text-amber-50" : "text-amber-50/50"}`}
-                  >
-                    {t(`runDifficulty.levels.${level}.name`)}
-                  </p>
-                  <p
-                    className={`text-xs italic ${isUnlocked ? "text-amber-700/80" : "text-amber-700/45"}`}
-                  >
-                    {t(`runDifficulty.levels.${level}.subtitle`)}
-                  </p>
-                  <p
-                    className={`mt-1 text-xs ${isUnlocked ? "text-amber-100/70" : "text-amber-100/35"}`}
-                  >
-                    {isUnlocked
-                      ? t(`runDifficulty.levels.${level}.description`)
-                      : t("runSetup.difficultyLockedHint")}
-                  </p>
-                  {isUnlocked && (
-                    <p className="mt-2 text-xs font-semibold text-emerald-200/90">
-                      {t("runSetup.difficultyResources", {
-                        elite: RESOURCES_PER_ELITE[level],
-                        boss: RESOURCES_PER_BOSS[level],
+            {difficultyChoices.map((level) => (
+              <RogueButton
+                key={level}
+                type="text"
+                aria-pressed={selectedDifficulty === level}
+                onClick={() => setDraftDifficulty(level)}
+                className={`!flex !h-auto !w-full !flex-col !items-start !justify-start !whitespace-normal !rounded-xl !border !p-4 !text-left !transition ${
+                  selectedDifficulty === level
+                    ? "!border-emerald-300/55 !bg-emerald-300/10"
+                    : "!border-amber-100/15 !bg-amber-100/5 hover:!border-amber-300/45"
+                }`}
+              >
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-amber-100/70">
+                  {t(`runDifficulty.levels.${level}.chapter`)}
+                </p>
+                <p className="mt-1 text-base font-bold text-amber-50">
+                  {t(`runDifficulty.levels.${level}.name`)}
+                </p>
+                <p className="text-xs italic text-amber-200/80">
+                  {t(`runDifficulty.levels.${level}.subtitle`)}
+                </p>
+                <p className="mt-1 text-xs text-amber-100/70">
+                  {t(`runDifficulty.levels.${level}.description`)}
+                </p>
+                <p className="mt-2 text-xs font-semibold text-emerald-200/90">
+                  {t("runSetup.difficultyResources", {
+                    elite: RESOURCES_PER_ELITE[level],
+                    boss: RESOURCES_PER_BOSS[level],
+                  })}
+                  {hasFirstClearBonus(
+                    runState.startMerchantResourcePool ?? {},
+                    draftCharacterId,
+                    level
+                  ) && (
+                    <span className="block text-amber-200/90">
+                      {t("runSetup.difficultyFirstWin", {
+                        percent: Math.round(
+                          (FIRST_CLEAR_RESOURCE_MULTIPLIER - 1) * 100
+                        ),
                       })}
-                      {hasFirstClearBonus(
-                        runState.startMerchantResourcePool ?? {},
-                        draftCharacterId,
-                        level
-                      ) && (
-                        <span className="block text-amber-200/90">
-                          {t("runSetup.difficultyFirstWin", {
-                            percent: Math.round(
-                              (FIRST_CLEAR_RESOURCE_MULTIPLIER - 1) * 100
-                            ),
-                          })}
-                        </span>
-                      )}
-                    </p>
+                    </span>
                   )}
-                </RogueButton>
-              );
-            })}
+                </p>
+              </RogueButton>
+            ))}
           </div>
+          {lockedDifficulties.length > 0 && (
+            <RogueCollapse
+              className="expedition-locked-levels"
+              items={[
+                {
+                  key: "locked",
+                  label: (
+                    <>
+                      <span className="block text-sm font-semibold text-slate-200">
+                        <span aria-hidden="true">🔒 </span>
+                        {t("runSetup.lockedLevels", {
+                          count: lockedDifficulties.length,
+                        })}
+                      </span>
+                      <span className="block text-xs text-slate-400">
+                        {t("runSetup.difficultyLockedHint")}
+                      </span>
+                    </>
+                  ),
+                  children: (
+                    <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                      {lockedDifficulties.map((level) => (
+                        <li
+                          key={level}
+                          className="rounded-lg border border-slate-700 bg-slate-900/60 px-3 py-2"
+                        >
+                          <p className="text-xs text-slate-400">
+                            {t(`runDifficulty.levels.${level}.chapter`)}
+                          </p>
+                          <p className="text-sm font-bold text-slate-200">
+                            {t(`runDifficulty.levels.${level}.name`)}
+                          </p>
+                          <p className="text-xs italic text-slate-400">
+                            {t(`runDifficulty.levels.${level}.subtitle`)}
+                          </p>
+                        </li>
+                      ))}
+                    </ul>
+                  ),
+                },
+              ]}
+            />
+          )}
         </section>
 
         {showRunTypeChoice && (
@@ -852,18 +884,13 @@ export function RunSetupScreen({
               <h3 className="text-sm font-semibold uppercase tracking-[0.2em] text-amber-100/80">
                 {t("runSetup.sections.runType")}
               </h3>
-              {draftModeConditionId && (
-                <RogueTag
-                  bordered
-                  className="!m-0 rounded border-cyan-300/35 bg-cyan-300/15 px-2 py-0.5 text-[0.65rem] font-bold uppercase tracking-[0.14em] text-cyan-100"
-                >
-                  {t("runSetup.selected")}
-                </RogueTag>
-              )}
+              <RogueTag
+                bordered
+                className="!m-0 rounded border-cyan-300/35 bg-cyan-300/15 px-2 py-0.5 text-[0.65rem] font-bold uppercase tracking-[0.14em] text-cyan-100"
+              >
+                {modeName}
+              </RogueTag>
             </div>
-            <p className="mb-3 text-xs text-amber-100/65">
-              {t("runSetup.modeHint")}
-            </p>
             <div className="grid gap-3 sm:grid-cols-2">
               {[VANILLA_RUN_CONDITION_ID, INFINITE_RUN_CONDITION_ID].map(
                 (modeConditionId) => {
@@ -880,22 +907,13 @@ export function RunSetupScreen({
                     <RogueButton
                       key={modeConditionId}
                       type="text"
-                      onClick={() => {
-                        if (modeConditionId === INFINITE_RUN_CONDITION_ID) {
-                          setDraftModeConditionId(INFINITE_RUN_CONDITION_ID);
-                          return;
-                        }
-                        setDraftModeConditionId(VANILLA_RUN_CONDITION_ID);
-                        setDraftNormalConditionId(
-                          (current) => current ?? VANILLA_RUN_CONDITION_ID
-                        );
-                      }}
-                      disabled={draftDifficulty === null}
+                      aria-pressed={isSelected}
+                      onClick={() => setDraftModeConditionId(modeConditionId)}
                       className={`!flex !h-auto !w-full !flex-col !items-start !justify-start !whitespace-normal !rounded-xl !border !p-4 !text-left !transition ${
                         isSelected
                           ? "!border-cyan-300/60 !bg-cyan-300/10"
                           : "!border-amber-100/15 !bg-amber-100/5 hover:!border-amber-300/45"
-                      } disabled:!cursor-not-allowed disabled:!opacity-65`}
+                      }`}
                     >
                       <RogueTag
                         bordered
@@ -980,14 +998,12 @@ export function RunSetupScreen({
                 <h3 className="text-sm font-semibold uppercase tracking-[0.2em] text-amber-100/80">
                   {t("runSetup.sections.runCondition")}
                 </h3>
-                {draftNormalConditionId && (
-                  <RogueTag
-                    bordered
-                    className="!m-0 rounded border-cyan-300/35 bg-cyan-300/15 px-2 py-0.5 text-[0.65rem] font-bold uppercase tracking-[0.14em] text-cyan-100"
-                  >
-                    {t("runSetup.selected")}
-                  </RogueTag>
-                )}
+                <RogueTag
+                  bordered
+                  className="!m-0 rounded border-cyan-300/35 bg-cyan-300/15 px-2 py-0.5 text-[0.65rem] font-bold uppercase tracking-[0.14em] text-cyan-100"
+                >
+                  {localizeRunConditionName(draftNormalConditionId, t)}
+                </RogueTag>
               </div>
               <p className="mb-3 text-xs text-amber-100/65">
                 {t("runCondition.select.subtitle")}
@@ -1009,16 +1025,13 @@ export function RunSetupScreen({
                     <RogueButton
                       key={condition.id}
                       type="text"
+                      aria-pressed={isSelected}
                       onClick={() => setDraftNormalConditionId(condition.id)}
-                      disabled={
-                        draftDifficulty === null ||
-                        draftModeConditionId !== VANILLA_RUN_CONDITION_ID
-                      }
                       className={`!flex !h-auto !w-full !flex-col !items-start !justify-start !whitespace-normal !rounded-xl !border !p-4 !text-left !transition ${
                         isSelected
                           ? "!border-cyan-300/60 !bg-cyan-300/10"
                           : "!border-amber-100/15 !bg-amber-100/5 hover:!border-amber-300/45"
-                      } disabled:!cursor-not-allowed disabled:!opacity-65`}
+                      }`}
                     >
                       <RogueTag
                         bordered
@@ -1074,16 +1087,19 @@ export function RunSetupScreen({
             {offers.map((offer) => {
               const isSelected = draftSelectedOfferIdSet.has(offer.id);
               const affordable = canAfford(remainingResources, offer);
+              const isOutOfReach = !isSelected && !affordable;
               return (
                 <RogueButton
                   key={offer.id}
                   type="text"
-                  disabled={!isSelected && !affordable}
+                  disabled={isOutOfReach}
                   onClick={() => toggleDraftStartOffer(offer)}
-                  className={`!flex !h-auto !w-full !flex-col !items-start !justify-start !whitespace-normal !rounded-xl !border !p-4 !text-left !transition disabled:!cursor-not-allowed disabled:!opacity-55 ${
+                  className={`!flex !h-auto !w-full !flex-col !items-start !justify-start !whitespace-normal !rounded-xl !border !p-4 !text-left !transition disabled:!cursor-not-allowed ${
                     isSelected
                       ? "!border-emerald-300/60 !bg-emerald-300/10"
-                      : "!border-amber-100/15 !bg-amber-100/5 enabled:hover:!border-amber-300/45"
+                      : isOutOfReach
+                        ? "!border-slate-700 !bg-slate-900/60"
+                        : "!border-amber-100/15 !bg-amber-100/5 hover:!border-amber-300/45"
                   }`}
                 >
                   <RogueTag
@@ -1092,13 +1108,19 @@ export function RunSetupScreen({
                   >
                     {t(getOfferTypeLabel(offer.type))}
                   </RogueTag>
-                  <p className="mt-2 text-sm font-bold text-amber-50">
+                  <p
+                    className={`mt-2 text-sm font-bold ${isOutOfReach ? "text-slate-300" : "text-amber-50"}`}
+                  >
                     {getOfferName(offer)}
                   </p>
-                  <p className="mt-1 text-xs text-amber-100/70">
+                  <p
+                    className={`mt-1 text-xs ${isOutOfReach ? "text-slate-400" : "text-amber-100/70"}`}
+                  >
                     {getOfferDescription(offer)}
                   </p>
-                  <p className="mt-2 text-[0.7rem] text-amber-100/75">
+                  <p
+                    className={`mt-2 text-[0.7rem] ${isOutOfReach ? "text-slate-400" : "text-amber-100/75"}`}
+                  >
                     {t("startMerchant.cost")}:{" "}
                     {Object.entries(offer.cost)
                       .map(
@@ -1120,14 +1142,17 @@ export function RunSetupScreen({
           </div>
         </section>
 
-        <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs text-amber-100/60">
-            {canContinue ? t("runSetup.readyHint") : t("runSetup.missingHint")}
+        <div className="expedition-launch-bar">
+          <p
+            aria-live="polite"
+            className={missingChoiceKey ? "text-amber-200" : "text-amber-50"}
+          >
+            {missingChoiceKey ? t(missingChoiceKey) : expeditionSummary}
           </p>
           <RogueButton
             type="primary"
             onClick={handleContinue}
-            disabled={!canContinue}
+            disabled={missingChoiceKey !== null}
             className="!h-auto !rounded-lg !px-6 !py-2 !text-sm !font-bold !uppercase !tracking-[0.12em]"
           >
             {t("runSetup.continue")}

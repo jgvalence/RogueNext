@@ -2,14 +2,21 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
 import { buildCardDefsMap } from "@/game/data";
+import { relicDefinitions } from "@/game/data/relics";
 import { RewardScreen } from "./RewardScreen";
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
-    t: (key: string, options?: Record<string, unknown>) =>
-      typeof options === "object" && "cost" in options && "name" in options
+    i18n: { language: "fr" },
+    t: (key: string, options?: Record<string, unknown>) => {
+      if (key === "reward.step") return `${options?.current}/${options?.total}`;
+      if (key === "run.newBestiaryEntries") return String(options?.names);
+      return typeof options === "object" &&
+        "cost" in options &&
+        "name" in options
         ? `${String(options.name)} | ${String(options.cost)} | ${String(options.ink)}`
-        : key,
+        : key;
+    },
   }),
 }));
 vi.mock("@/components/ui/rogue", async (importOriginal) => ({
@@ -138,5 +145,145 @@ describe("VIS-04b · compact reward comparison", () => {
       screen.getByRole("button", { name: "reward.pickThisCard" })
     );
     expect(onPickCard).toHaveBeenCalledWith("rune_strike");
+  });
+});
+
+const relics = relicDefinitions.filter((r) => r.rarity === "BOSS").slice(0, 2);
+
+function renderBoss(overrides: Partial<Parameters<typeof RewardScreen>[0]>) {
+  const handlers = {
+    onPickCard: vi.fn(),
+    onPickRelic: vi.fn(),
+    onPickAlly: vi.fn(),
+    onPickMaxHp: vi.fn(),
+    onSkip: vi.fn(),
+  };
+  const screenFor = (props: typeof overrides) => (
+    <div data-game-scroll data-testid="scroller">
+      <RewardScreen
+        gold={60}
+        cardChoices={choices.slice(0, 2)}
+        biomeResources={{}}
+        relicChoices={relics}
+        allyChoices={[]}
+        bossMaxHpBonus={15}
+        isBoss
+        cardLayout="compact"
+        {...handlers}
+        {...props}
+      />
+    </div>
+  );
+  const view = render(screenFor(overrides));
+  return {
+    ...handlers,
+    update: (props: typeof overrides) =>
+      view.rerender(screenFor({ ...overrides, ...props })),
+  };
+}
+
+const button = (name: string | RegExp) => screen.getByRole("button", { name });
+
+describe("boss rewards · a rare card, then a bonus", () => {
+  it("shows the card alone first, and says that a second reward follows", () => {
+    const { onSkip } = renderBoss({});
+    expect(screen.getByText("1/2")).toBeTruthy();
+    expect(screen.getByText("reward.chooseRareCard")).toBeTruthy();
+    expect(screen.queryByText("reward.chooseOne")).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: /reward.vitality/ })
+    ).toBeNull();
+    fireEvent.click(button("reward.skipCard"));
+    expect(onSkip).toHaveBeenCalledOnce();
+  });
+
+  it("then offers the relics at the top of the screen", () => {
+    const { onPickCard, update } = renderBoss({});
+    fireEvent.click(option("frost_nail"));
+    fireEvent.click(button("reward.pickThisCard"));
+    expect(onPickCard).toHaveBeenCalledWith("frost_nail");
+
+    screen.getByTestId("scroller").scrollTop = 400;
+    update({ cardChoices: [] });
+    expect(screen.getByTestId("scroller").scrollTop).toBe(0);
+    expect(screen.getByText("2/2")).toBeTruthy();
+    expect(screen.getByText("reward.cardPicked")).toBeTruthy();
+    expect(screen.getByText("reward.chooseOne")).toBeTruthy();
+    expect(
+      screen.queryByRole("button", { name: "reward.skipCard" })
+    ).toBeNull();
+  });
+
+  it("does not claim that a skipped card was added", () => {
+    const { update } = renderBoss({});
+    fireEvent.click(button("reward.skipCard"));
+    update({ cardChoices: [] });
+    expect(screen.queryByText("reward.cardPicked")).toBeNull();
+  });
+
+  it("confirms the relic, once, after a look at it", () => {
+    const { onPickRelic } = renderBoss({ cardChoices: [] });
+    const offer = screen
+      .getAllByRole("button")
+      .find((entry) => entry.textContent?.includes("gameCard.rarity.BOSS"))!;
+    fireEvent.click(offer);
+    expect(onPickRelic).not.toHaveBeenCalled();
+    fireEvent.click(button("common.back"));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(onPickRelic).not.toHaveBeenCalled();
+
+    fireEvent.click(offer);
+    const confirm = button("reward.pickThisRelic");
+    fireEvent.click(confirm);
+    fireEvent.click(confirm);
+    expect(onPickRelic).toHaveBeenCalledOnce();
+    expect(onPickRelic).toHaveBeenCalledWith(relics[0]!.id);
+  });
+
+  it("confirms the maximum HP the same way", () => {
+    const { onPickMaxHp } = renderBoss({ cardChoices: [] });
+    fireEvent.click(button(/reward.vitality/));
+    expect(onPickMaxHp).not.toHaveBeenCalled();
+    fireEvent.click(button("reward.pickThisBonus"));
+    expect(onPickMaxHp).toHaveBeenCalledWith(15);
+  });
+
+  it("never leaves the player without a way out", () => {
+    const { onSkip } = renderBoss({
+      cardChoices: [],
+      relicChoices: [],
+      bossMaxHpBonus: null,
+    });
+    expect(screen.getByText("reward.noRewardChoices")).toBeTruthy();
+    fireEvent.click(button("reward.continue"));
+    expect(onSkip).toHaveBeenCalledOnce();
+  });
+});
+
+describe("elite rewards · one choice only", () => {
+  it("says so, and confirms the relic as it confirms a card", () => {
+    const { onPickRelic } = renderBoss({
+      isBoss: false,
+      isElite: true,
+      relicChoices: relics.slice(0, 1),
+      bossMaxHpBonus: null,
+    });
+    expect(screen.getByText("reward.chooseOne")).toBeTruthy();
+    expect(option("frost_nail")).toBeTruthy();
+    fireEvent.click(button(/gameCard.rarity.BOSS/));
+    expect(onPickRelic).not.toHaveBeenCalled();
+    fireEvent.click(button("reward.pickThisRelic"));
+    expect(onPickRelic).toHaveBeenCalledOnce();
+  });
+});
+
+describe("new Bestiary entries", () => {
+  it("are named inside the page, where they cover no choice", () => {
+    renderBoss({ newBestiaryNames: ["Fenrir", "Golem"] });
+    const line = screen.getByText("Fenrir et Golem");
+    expect(line.closest(".reward-summary")).toBeTruthy();
+    cleanup();
+    renderBoss({});
+    expect(document.querySelector(".reward-summary p")).toBeNull();
   });
 });

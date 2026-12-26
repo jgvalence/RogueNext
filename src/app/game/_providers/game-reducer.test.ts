@@ -4,6 +4,7 @@ import {
   createNewRun,
   getBossRoomIndexForMap,
   getReachableRoomChoiceIndexes,
+  getRoomEvent,
 } from "@/game/engine/run";
 import type { CardDefinition } from "@/game/schemas/cards";
 import { DEFAULT_META_BONUSES } from "@/game/schemas/meta";
@@ -21,6 +22,7 @@ import {
 import { RunStateSchema } from "@/game/schemas/run-state";
 import { canPlayCardInked } from "@/game/engine/cards";
 import { canUseInkPower } from "@/game/engine/ink";
+import { SCRIBE_SCENE_IDS } from "@/game/engine/scribe-memory";
 import { makeTestCombat, makeTestRunState } from "@/test/factories/game-state";
 import { deriveInitialPhase } from "../_services/run-phase";
 
@@ -116,6 +118,41 @@ describe("gameReducer", () => {
     expect(resumed.firstRunScript?.step === "FORCED_ELITE").toBe(
       phase === "COMBAT"
     );
+  });
+
+  it("records the event on entering its room, then forgets it", () => {
+    const reducer = createGameReducer({
+      cardDefs: buildCardDefsMap(),
+      enemyDefs: buildEnemyDefsMap(),
+      allyDefs: buildAllyDefsMap(),
+      rng: createRNG("event-room"),
+    });
+    const room = { index: 0, isElite: false, completed: false };
+    const state = makeTestRunState({
+      floor: 2,
+      currentRoom: 0,
+      seenEventIds: [SCRIBE_SCENE_IDS[0]],
+      map: [
+        [{ ...room, type: "SPECIAL", specialType: "EVENT" }],
+        [{ ...room, index: 1, type: "SPECIAL", specialType: "HEAL" }],
+      ],
+    });
+    const select = {
+      type: "SELECT_ROOM" as const,
+      payload: { choiceIndex: 0 },
+    };
+    const entered = reducer(state, select);
+    expect(entered.pendingEvent).toEqual({
+      floor: 2,
+      room: 0,
+      eventId: getRoomEvent(entered).id,
+    });
+    const reloaded = RunStateSchema.strict().parse(
+      JSON.parse(JSON.stringify(entered))
+    );
+    expect(getRoomEvent(reloaded).id).toBe(entered.pendingEvent?.eventId);
+    const resting = reducer({ ...entered, currentRoom: 1 }, select);
+    expect(resting.pendingEvent).toBeUndefined();
   });
 
   it.each(["scribe", "bibliothecaire"])(
