@@ -73,8 +73,8 @@ describe("D0 opening forgiveness", () => {
       for (const room of [0, length - 2, length - 1]) {
         for (const [id, hpShare, damageShare] of [
           ["ink_slime", 1.6, 0.95 * 2.05],
-          ["tome_colossus", 0.7 * 1.1, 1.15],
-          ["the_archivist", 0.56 * 0.75 * 1.15, 0.85 * 1.2],
+          ["tome_colossus", 0.7 * 1.2, 1.45],
+          ["the_archivist", 0.56 * 0.75 * 1.25, 0.85 * 1.4],
         ] as const) {
           const isShortFloor = length === 8;
           const combat = initCombat(

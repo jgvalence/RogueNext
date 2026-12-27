@@ -249,6 +249,27 @@ L'écart de victoires n'est pas prouvé (± 5 points). Essayé, pas retenu : ×2
 
 Restent ouverts : ces ennemis frappent presque pareil à chaque tour, sans tour calme ni gros coup ; en D0, un élite de l'étage 1 annonce moins de dégâts (9,3) que les groupes ordinaires des salles 4 à 6 (13,3).
 
+## Suite : un premier étage qui résiste et de vrais choix de route
+
+Règles `2026-12-27.8`. Trois réglages, mesurés avec les mêmes départs qu'avant :
+
+- **Esprit de plume** : 17 PV au lieu de 14, attaque principale à 7 au lieu de 5. En D0, premier combat : 27 PV et 8 dégâts (avant : 22 et 6). Une Défense n'y suffit pas dans 76 % des quatre premiers tours (avant : 23 %).
+- **Étage 1 en D0** : élites et gardien à ×1,2 PV et ×1,45 dégâts (avant : ×1,1 et ×1,15), boss à ×1,25 et ×1,4 (avant : ×1,15 et ×1,2). Les deux salles guidées gardent leur force de base.
+- **Cartes** : chaque route offre au moins trois choix de salle (900 cartes sur 900). Avant, 99 % des cartes avaient une route à deux choix.
+
+240 parties en D0, 320 en D1, 160 en D2. PV perdus, étages 1 / 2 / 3 :
+
+| Version     | Étage entier | Élite de l'étage 1 | Boss de l'étage 1 | Victoires (%) |
+| ----------- | :----------: | :----------------: | :---------------: | :-----------: |
+| D0, avant   | 20 / 34 / 34 |        3,1         |        7,6        |      81       |
+| D0, nouveau | 31 / 36 / 39 |        5,3         |       12,8        |      71       |
+| D1, avant   | 35 / 40 / 47 |        8,6         |       15,0        |      51       |
+| D1, nouveau | 38 / 39 / 47 |        9,1         |       17,3        |      51       |
+| D2, avant   | 39 / 48 / 61 |        7,7         |       19,1        |      46       |
+| D2, nouveau | 36 / 48 / 52 |        7,4         |       16,2        |      44       |
+
+En D0, l'écart est réel (−10 ± 7 points). En D1 et en D2, il ne l'est pas.
+
 ## Limites
 
 - Aucune personne n'a encore joué cette version.

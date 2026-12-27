@@ -54,10 +54,10 @@ import {
   assignShortFloorRooms,
   buildShortFallbackTemplate,
   buildShortLinearTemplate,
-  getShortFloorCrossoverChance,
-  hasLateForks,
+  hasEnoughForks,
   hasRealForks,
   hasValidShortRoutes,
+  planShortFloorSideWays,
 } from "./short-floor";
 import { isGuaranteedRelicRoom } from "./run-events";
 import { isClogCardDefinitionId } from "./status-cards";
@@ -752,6 +752,9 @@ function connectGraphTemplate(template: FloorMapTemplate, rng: RNG): void {
   }
 
   const preBossDepth = template.length - 2;
+  const sideWays = isLongFloor(template.length)
+    ? null
+    : planShortFloorSideWays(rng);
   for (let depth = 1; depth < preBossDepth; depth += 1) {
     const currentNodes = template[depth] ?? [];
     const nextNodes = template[depth + 1] ?? [];
@@ -840,10 +843,10 @@ function connectGraphTemplate(template: FloorMapTemplate, rng: RNG): void {
       }
     }
 
-    const crossoverPairs: Array<[MainRouteTag, MainRouteTag]> = [];
-    const crossoverChance = isLongFloor(template.length)
-      ? 0.42
-      : getShortFloorCrossoverChance(depth);
+    const crossoverPairs: Array<readonly [MainRouteTag, MainRouteTag]> = [
+      ...(sideWays?.get(depth) ?? []),
+    ];
+    const crossoverChance = sideWays ? 0 : 0.42;
     if (rng.next() < crossoverChance) {
       crossoverPairs.push(
         rng.next() < 0.5 ? ["SAFE", "BALANCED"] : ["BALANCED", "SAFE"]
@@ -979,11 +982,7 @@ function assignLongFloorRooms(template: FloorMapTemplate, rng: RNG): void {
   );
 }
 
-function buildGraphTemplate(
-  rng: RNG,
-  rooms: number,
-  floor: number
-): FloorMapTemplate {
+function buildGraphTemplate(rng: RNG, rooms: number): FloorMapTemplate {
   const template: FloorMapTemplate = [
     [{ key: "start", lane: 2, type: "COMBAT", nextKeys: [] }],
   ];
@@ -1063,7 +1062,7 @@ function buildGraphTemplate(
 
   connectGraphTemplate(template, rng);
   if (isLongFloor(rooms)) assignLongFloorRooms(template, rng);
-  else assignShortFloorRooms(template, rng, floor);
+  else assignShortFloorRooms(template, rng);
   return template;
 }
 
@@ -1195,14 +1194,13 @@ function buildLinearTemplate(rooms: number): FloorMapTemplate {
 function pickTemplate(
   mapRules: ReturnType<typeof getRunConditionMapRules>,
   rng: RNG,
-  rooms: number,
-  floor: number
+  rooms: number
 ): FloorMapTemplate {
   if (mapRules.forceSingleChoice || mapRules.bossOnlyCombats) {
     return varyTemplateSpecialRooms(buildLinearTemplate(rooms), rng);
   }
 
-  return buildGraphTemplate(rng, rooms, floor);
+  return buildGraphTemplate(rng, rooms);
 }
 
 function applyTemplateMapRules(
@@ -1376,7 +1374,7 @@ function buildFloorMapCandidate(
   templateOverride?: FloorMapTemplate
 ): RoomNode[][] {
   const template = applyTemplateMapRules(
-    templateOverride ?? pickTemplate(mapRules, rng, rooms, floor),
+    templateOverride ?? pickTemplate(mapRules, rng, rooms),
     mapRules,
     rng
   );
@@ -1812,7 +1810,7 @@ export function generateFloorMap(
 
   const maxAttempts = Math.max(0, Math.min(128, options?.maxAttempts ?? 128));
   const hasChoices = !mapRules.forceSingleChoice && !mapRules.bossOnlyCombats;
-  /** Valid, but one of its routes runs out of choices early. */
+  /** Valid, but one of its routes offers too few choices. */
   let spare: RoomNode[][] | null = null;
   for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
     const candidate = buildFloorMapCandidate(
@@ -1827,7 +1825,7 @@ export function generateFloorMap(
     );
     if (!isValidFloorMapCandidate(candidate, mapRules)) continue;
     const map = isLongFloor(rooms) ? candidate : keepReachableRooms(candidate);
-    if (isLongFloor(rooms) || !hasChoices || hasLateForks(map)) {
+    if (isLongFloor(rooms) || !hasChoices || hasEnoughForks(map)) {
       options?.onGenerated?.(false, attempt + 1);
       return map;
     }

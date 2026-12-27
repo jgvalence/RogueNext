@@ -67,14 +67,14 @@ const baseEnemyDefinitions: RawEnemyDefinition[] = [
   {
     id: "quill_sprite",
     name: "Quill Sprite",
-    maxHp: 14,
+    maxHp: 17,
     speed: 8,
     abilities: [
       {
         name: "Quick Stab",
         weight: 2,
         target: "LOWEST_HP_ENEMY",
-        effects: [{ type: "DAMAGE", value: 5 }],
+        effects: [{ type: "DAMAGE", value: 7 }],
       },
       {
         name: "Poison Tip",

@@ -4622,7 +4622,7 @@ describe("Run management", () => {
           (room) =>
             room.type === "COMBAT" &&
             !room.isElite &&
-            room.index >= 4 &&
+            room.index >= 3 &&
             room.index < GAME_CONSTANTS.BOSS_ROOM_INDEX
         );
 
@@ -4676,7 +4676,7 @@ describe("Run management", () => {
           (room) =>
             room.type === "COMBAT" &&
             !room.isElite &&
-            room.index >= 4 &&
+            room.index >= 3 &&
             room.index < GAME_CONSTANTS.BOSS_ROOM_INDEX
         );
 

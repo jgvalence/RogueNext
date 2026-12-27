@@ -44,6 +44,64 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    id: "2026-12-27.8",
+    date: "2026-12-27",
+    rulesVersion: "2026-12-27.8",
+    title: {
+      fr: "De vrais choix de route, un premier étage qui résiste",
+      en: "Real choices of route, a first floor that fights back",
+    },
+    sections: [
+      {
+        kind: "gameplay",
+        items: [
+          {
+            fr: "Chaque route d’un étage passe désormais par au moins trois salles à choisir.",
+            en: "Every route through a floor now goes through three rooms to choose or more.",
+          },
+        ],
+      },
+      {
+        kind: "balance",
+        items: [
+          {
+            fr: "L’Esprit de plume a plus de PV et son attaque principale frappe plus fort : au premier combat, trois Frappes ne suffisent plus à le vaincre en un tour.",
+            en: "The Quill Sprite has more HP and its main attack hits harder: in the first fight, three Strikes no longer beat it in one turn.",
+          },
+          {
+            fr: "En difficulté 0, les élites, le gardien et le boss du premier étage ont plus de PV et frappent plus fort. Les deux premières salles guidées ne changent pas.",
+            en: "On difficulty 0, the elites, the guardian and the boss of the first floor have more HP and hit harder. The first two guided rooms do not change.",
+          },
+        ],
+      },
+      {
+        kind: "interface",
+        items: [
+          {
+            fr: "Réécrire vous prévient quand l’action annoncée va être remplacée à la fin du tour, avec les dégâts qui vous attendent et le moyen de l’éviter. Grisé, le bouton dit pourquoi.",
+            en: "Rewrite warns you when the announced action is about to be replaced at the end of the turn, with the damage coming and how to avoid it. Greyed out, the button says why.",
+          },
+          {
+            fr: "Sur ordinateur, les cartes en main s’étalent sur toute la place disponible, et les intentions et états des ennemis s’écrivent en plus grand.",
+            en: "On a computer, the cards in your hand spread over all the room there is, and the intents and statuses of enemies are written larger.",
+          },
+          {
+            fr: "Le choix du royaume montre chaque royaume en image, avec un bouton bien visible pour y entrer.",
+            en: "The choice of realm shows a picture of each realm, with a clear button to enter it.",
+          },
+          {
+            fr: "Les cartes de récompense gardent leur illustration dans une petite fenêtre d’ordinateur.",
+            en: "Reward cards keep their picture in a small computer window.",
+          },
+          {
+            fr: "L’écran de victoire montre le dernier royaume traversé.",
+            en: "The victory screen shows the last realm you crossed.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "2026-12-27.7",
     date: "2026-12-27",
     rulesVersion: "2026-12-27.7",

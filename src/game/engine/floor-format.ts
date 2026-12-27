@@ -71,8 +71,8 @@ export const SHORT_FLOOR: FloorFormat = {
   tuningByDifficulty: {
     0: {
       normal: { hp: [1.6, 1.1, 1], damage: [2.05, 1.4, 1.05] },
-      elite: { hp: [1.1, 1.2, 1.2], damage: [1.15, 1.25, 1.2] },
-      boss: { hp: [1.15, 1.25, 1.25], damage: [1.2, 1.3, 1.25] },
+      elite: { hp: [1.2, 1.2, 1.2], damage: [1.45, 1.25, 1.2] },
+      boss: { hp: [1.25, 1.25, 1.25], damage: [1.4, 1.3, 1.25] },
     },
     1: {
       normal: { hp: [1.5, 1, 1], damage: [1.3, 1.1, 1] },

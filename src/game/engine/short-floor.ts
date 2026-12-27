@@ -19,12 +19,49 @@ const CHOICE_DEPTHS = [1, 2, 3, 4, 5] as const;
  */
 const FIRST_MERCHANT_DEPTH = 3;
 const LAST_MERCHANT_DEPTH = 4;
-/** The third room: a choice must remain after it. */
-const LAST_EARLY_DEPTH = 2;
+/** Choices of room every route of a floor offers, the first one included. */
+const MINIMUM_FORKS = 3;
 
-/** Few depths, so each one opens every side way it can. */
-export function getShortFloorCrossoverChance(depth: number): number {
-  return depth === FIRST_MERCHANT_DEPTH ? 0 : 1;
+type MainRoute = "SAFE" | "BALANCED" | "GREEDY";
+export type SideWay = readonly [from: MainRoute, to: MainRoute];
+
+/**
+ * Side ways cannot cross, so each step opens two of the three routes at most.
+ * Named after the route left without a choice.
+ */
+const SIDE_WAYS_WITHOUT: Record<MainRoute, readonly SideWay[]> = {
+  SAFE: [
+    ["BALANCED", "SAFE"],
+    ["GREEDY", "BALANCED"],
+  ],
+  BALANCED: [
+    ["SAFE", "BALANCED"],
+    ["GREEDY", "BALANCED"],
+  ],
+  GREEDY: [
+    ["SAFE", "BALANCED"],
+    ["BALANCED", "GREEDY"],
+  ],
+};
+
+/**
+ * Which side ways to open after each depth. The route without a choice changes
+ * every time, so that nobody walks through two such steps. The middle one comes
+ * first: its way out would lead from a stop to another stop.
+ */
+export function planShortFloorSideWays(
+  rng: RNG
+): ReadonlyMap<number, readonly SideWay[]> {
+  const steps = CHOICE_DEPTHS.filter(
+    (depth) => depth !== FIRST_MERCHANT_DEPTH && depth < CHOICE_DEPTHS.length
+  );
+  const closed: MainRoute[] = [
+    "BALANCED",
+    ...rng.shuffle<MainRoute>(["SAFE", "GREEDY"]),
+  ];
+  return new Map(
+    steps.map((depth, index) => [depth, SIDE_WAYS_WITHOUT[closed[index]!]])
+  );
 }
 
 function setRoom(node: TemplateNode, room: Room): void {
@@ -41,8 +78,7 @@ function setRoom(node: TemplateNode, room: Room): void {
 /** Fills a connected graph whose rooms are all ordinary fights so far. */
 export function assignShortFloorRooms(
   template: FloorMapTemplate,
-  rng: RNG,
-  floor: number
+  rng: RNG
 ): void {
   const half = () => rng.next() < 0.5;
   const chance = (odds: number) => rng.next() < odds;
@@ -61,13 +97,8 @@ export function assignShortFloorRooms(
 
   // The middle route stops while the others fight, then the other way round.
   // On the first floor, the reliquary of the third room stays on two routes.
-  if (floor === 1 || half()) {
-    place(1, "FIGHT", pickFirstStop(), "FIGHT");
-    place(2, pickStop(), "FIGHT", pickStop());
-  } else {
-    place(1, pickFirstStop(), "FIGHT", pickFirstStop());
-    place(2, "FIGHT", pickStop(), "FIGHT");
-  }
+  place(1, "FIGHT", pickFirstStop(), "FIGHT");
+  place(2, pickStop(), "FIGHT", pickStop());
 
   if (half()) {
     place(FIRST_MERCHANT_DEPTH, "MERCHANT", "ELITE", "MERCHANT");
@@ -77,8 +108,9 @@ export function assignShortFloorRooms(
     place(LAST_MERCHANT_DEPTH, "MERCHANT", "ELITE", "MERCHANT");
   }
 
-  if (half()) place(5, "HEAL", "UPGRADE", "FIGHT");
-  else place(5, "UPGRADE", "HEAL", "FIGHT");
+  // Whatever the way there, the last room is a stop: which one is the choice.
+  const [left, middle, right] = rng.shuffle<Stop>(["HEAL", "UPGRADE", "EVENT"]);
+  place(5, left!, middle!, right!);
 
   for (const depth of CHOICE_DEPTHS) {
     for (const node of template[depth] ?? []) {
@@ -191,19 +223,18 @@ export function hasRealForks(map: RoomNode[][]): boolean {
 }
 
 /**
- * Whether every route still has a choice to offer after its third room. Without
- * it, one early turn could decide the whole floor.
+ * Whether every route offers enough choices of room. Without it, one early turn
+ * could decide the whole floor.
  */
-export function hasLateForks(map: RoomNode[][]): boolean {
+export function hasEnoughForks(map: RoomNode[][]): boolean {
   const byId = new Map(map.flat().map((node) => [node.nodeId ?? "", node]));
-  const next = (node: RoomNode) =>
-    (node.nextNodeIds ?? []).flatMap((id) => byId.get(id) ?? []);
-  const hasForkAhead = (node: RoomNode): boolean => {
-    const ways = next(node);
-    return ways.length > 1 || ways.some(hasForkAhead);
+  /** Choices left on the poorest route from this room on. */
+  const countForks = (node: RoomNode): number => {
+    const next = (node.nextNodeIds ?? []).flatMap((id) => byId.get(id) ?? []);
+    if (next.length === 0) return 0;
+    return Math.min(...next.map(countForks)) + (next.length > 1 ? 1 : 0);
   };
-  // A route is a list of rooms: following one without a fork, there is only it.
-  return (map[LAST_EARLY_DEPTH] ?? []).every(hasForkAhead);
+  return (map[0] ?? []).every((start) => countForks(start) >= MINIMUM_FORKS);
 }
 
 function countRooms(route: readonly RoomShape[]) {
