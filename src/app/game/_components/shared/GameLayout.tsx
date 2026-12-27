@@ -34,6 +34,7 @@ import {
   localizeRelicName,
 } from "@/lib/i18n/entity-text";
 import { formatResourceAmount } from "@/lib/i18n/resource-text";
+import { formatRunDuration } from "@/lib/run-duration";
 import {
   readCombatSpeed,
   writeCombatSpeed,
@@ -55,18 +56,6 @@ const RELIC_RARITY_STYLES: Record<string, string> = {
   BOSS: "border-amber-400/65 bg-amber-950/80 text-amber-100",
 };
 
-function formatRunDuration(totalMs: number): string {
-  const totalSeconds = Math.max(0, Math.floor(totalMs / 1000));
-  const hours = Math.floor(totalSeconds / 3600);
-  const minutes = Math.floor((totalSeconds % 3600) / 60);
-  const seconds = totalSeconds % 60;
-
-  const hh = String(hours).padStart(2, "0");
-  const mm = String(minutes).padStart(2, "0");
-  const ss = String(seconds).padStart(2, "0");
-  return `${hh}:${mm}:${ss}`;
-}
-
 function getRelicMonogram(name: string): string {
   const words = name.trim().split(/\s+/).filter(Boolean);
   if (words.length >= 2) {
@@ -80,6 +69,8 @@ interface GameLayoutProps {
   elapsedMs: number;
   /** Names the screen on display: each new one opens at the top. */
   screenKey: string;
+  /** The run already points to the next room, the player still sees this one. */
+  isLeavingRoom?: boolean;
   /** Undefined once the run is over: nothing is left to save. */
   onSaveAndQuit?: () => Promise<boolean>;
   onAbandonRun?: () => void | Promise<void>;
@@ -89,6 +80,7 @@ export function GameLayout({
   children,
   elapsedMs,
   screenKey,
+  isLeavingRoom = false,
   onSaveAndQuit,
   onAbandonRun,
 }: GameLayoutProps) {
@@ -167,7 +159,7 @@ export function GameLayout({
   const totalRooms = Math.max(1, state.map.length);
   const displayedRoom = Math.max(
     1,
-    Math.min(state.currentRoom + 1, totalRooms)
+    Math.min(state.currentRoom + (isLeavingRoom ? 0 : 1), totalRooms)
   );
   const visibleEarnedResources = Object.entries(
     state.earnedResources ?? {}
@@ -301,7 +293,9 @@ export function GameLayout({
                 <span className={listsResources ? "2xl:hidden" : undefined}>
                   <RogueTooltip
                     placement="bottom"
-                    title={resourceLabels.join(" · ")}
+                    title={t("layout.resourcesHint", {
+                      list: resourceLabels.join(" · "),
+                    })}
                   >
                     <RogueTag
                       bordered={false}
@@ -309,7 +303,7 @@ export function GameLayout({
                       aria-label={resourceLabels.join(", ")}
                     >
                       {t("layout.resources", {
-                        count: visibleEarnedResources.reduce(
+                        total: visibleEarnedResources.reduce(
                           (total, [, amount]) => total + amount,
                           0
                         ),

@@ -21,6 +21,7 @@ import {
   applyBlock,
   applyDirectDamage,
   computeDamageFromTargetBlock,
+  scaleEnemyDamage,
 } from "./damage";
 import { applyBuff, getBuffStacks, removeBuff } from "./buffs";
 import { takesCardBack } from "./card-upgrades";
@@ -369,7 +370,7 @@ function applyDamageToTargetInternal(
   const sourceStats = getSourceStats(state, source);
   const scaledBaseDamage =
     typeof source === "object" && source.type === "enemy"
-      ? Math.max(1, Math.round(baseDamage * (state.enemyDamageScale ?? 1)))
+      ? scaleEnemyDamage(baseDamage, state.enemyDamageScale)
       : baseDamage;
 
   if (target === "player") {
@@ -688,7 +689,7 @@ function applyDirectDamageToTarget(
   const sourceStats = getSourceStats(state, source);
   const scaledBaseDamage =
     typeof source === "object" && source.type === "enemy"
-      ? Math.max(1, Math.round(baseDamage * (state.enemyDamageScale ?? 1)))
+      ? scaleEnemyDamage(baseDamage, state.enemyDamageScale)
       : baseDamage;
 
   if (target === "player") {
@@ -2598,17 +2599,20 @@ export function resolveEffects(
 ): CombatState {
   let current = state;
 
-  // DOUBLE_MISE (Fou): double tous les effets DAMAGE de cette carte,
-  // sauf les PV que le héros paie lui-même.
+  // Doubled damage (Double Down, Berserker Charge) waits for the first card
+  // that deals damage: a Block or a draw in between must not waste it. The HP
+  // the hero pays for a card are never doubled.
   let effectsToResolve = effects;
   if (ctx.source === "player" && current.nextCardDoubleDamage === true) {
-    effectsToResolve = effects.map((e) =>
+    const isDoubled = (e: Effect) =>
       (e.type === "DAMAGE" && ctx.target !== "player") ||
-      e.type === "DAMAGE_BONUS_IF_UPGRADED_IN_HAND"
-        ? { ...e, value: e.value * 2 }
-        : e
-    );
-    current = { ...current, nextCardDoubleDamage: undefined };
+      e.type === "DAMAGE_BONUS_IF_UPGRADED_IN_HAND";
+    if (effects.some(isDoubled)) {
+      effectsToResolve = effects.map((e) =>
+        isDoubled(e) ? { ...e, value: e.value * 2 } : e
+      );
+      current = { ...current, nextCardDoubleDamage: undefined };
+    }
   }
 
   // "+4 damage" belongs to the card's hit: Strength must not count twice.

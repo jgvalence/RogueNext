@@ -350,7 +350,7 @@
   .combat-view .combat-resources button { padding: 4px !important; }
   .combat-view .combat-resources [class*="overflow-wrap:anywhere"] { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; }
   .combat-view .combat-desktop-grid > div > button,
-  .combat-view .combat-desktop-grid > div > div { height: 180px; }
+  .combat-view .combat-desktop-grid > div > div { height: clamp(180px, calc(100dvh - 400px), 204px); }
   .combat-view .combat-desktop-grid .mb-2 { height: 64px; margin-bottom: 4px; }
   .combat-view .combat-desktop-grid img { padding-top: 10px; }
   .combat-view [data-card-damage-preview] { bottom: 0; padding: 0 4px; font-size: 9px; }

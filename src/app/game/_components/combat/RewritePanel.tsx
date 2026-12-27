@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { CombatState } from "@/game/schemas/combat-state";
 import type {
@@ -15,6 +15,7 @@ import {
   getRewriteOptions,
   getRewritesLeft,
   hasLegibleAttack,
+  REWRITE_COSTS,
   stumbles,
   withoutRewrite,
   markRewrite,
@@ -86,6 +87,57 @@ function Word({ children, tone }: { children: ReactNode; tone: string }) {
   return <strong className={cn("font-black", tone)}>{children}</strong>;
 }
 
+interface RewriteButtonProps {
+  combat: CombatState;
+  enemyDefs: Map<string, EnemyDefinition>;
+  canAct: boolean;
+  onOpen: () => void;
+  /** Beside the Ink on a computer, over the enemies on a phone. */
+  place: "ink" | "battlefield";
+}
+
+/** Opens the page. It costs Ink, so it says how much, like the Ink powers. */
+export function RewriteButton({
+  combat,
+  enemyDefs,
+  canAct,
+  onOpen,
+  place,
+}: RewriteButtonProps) {
+  const { t } = useTranslation();
+  if (!combat.rewritingEnabled) return null;
+  const isReady = canAct && canRewriteAnAttack(combat, enemyDefs);
+  const cost = Math.min(...Object.values(REWRITE_COSTS));
+  return (
+    <button
+      type="button"
+      data-keep-selection="true"
+      data-rewrite-open
+      title={t(getHelpKey(combat))}
+      aria-label={`${t("rewrite.open")} (${t("rewrite.cost", { count: cost })})`}
+      onClick={(event) => {
+        event.stopPropagation();
+        onOpen();
+      }}
+      className={cn(
+        "items-center gap-1.5 rounded-lg border text-xs font-bold transition",
+        place === "ink"
+          ? "hidden min-h-8 w-full justify-center px-1.5 lg:flex"
+          : "absolute right-2 top-0.5 z-20 flex min-h-8 px-3 before:absolute before:-inset-1.5 lg:hidden",
+        isReady
+          ? "border-amber-300/80 bg-amber-100 text-stone-900 shadow-[0_0_14px_rgba(252,211,77,0.35)] hover:bg-amber-50"
+          : "border-slate-600 bg-slate-900/90 text-slate-300"
+      )}
+    >
+      <span aria-hidden="true">✒</span>
+      {t("rewrite.open")}
+      <span className="inline-flex min-w-[20px] items-center justify-center rounded-full border border-current px-1 py-0.5 text-[10px] font-black leading-none">
+        {cost}
+      </span>
+    </button>
+  );
+}
+
 /** The page where announced attacks are read and corrected. */
 export function RewritePanel({
   combat,
@@ -99,7 +151,6 @@ export function RewritePanel({
 }: RewritePanelProps) {
   const { t } = useTranslation();
   const context = usePointerContext();
-  const pageRef = useRef<HTMLDivElement>(null);
   if (!combat.rewritingEnabled) return null;
 
   const living = combat.enemies.filter((enemy) => enemy.currentHp > 0);
@@ -150,26 +201,13 @@ export function RewritePanel({
 
   return (
     <>
-      <button
-        type="button"
-        data-keep-selection="true"
-        data-rewrite-open
-        onClick={(event) => {
-          event.stopPropagation();
-          onOpenChange(true);
-        }}
-        className={cn(
-          "absolute right-2 top-0.5 z-20 flex min-h-8 items-center gap-1.5 rounded-lg border px-3 text-xs font-bold transition before:absolute before:-inset-1.5 lg:right-6 lg:top-4 lg:min-h-10 lg:text-sm",
-          // The boss banner sits in the same corner on a computer.
-          "lg:[[data-battlefield]:has(.combat-boss-mechanics)_&]:top-11",
-          canRewriteSomething
-            ? "border-amber-300/80 bg-amber-100 text-stone-900 shadow-[0_0_14px_rgba(252,211,77,0.35)] hover:bg-amber-50"
-            : "border-slate-600 bg-slate-900/90 text-slate-300"
-        )}
-      >
-        <span aria-hidden="true">✒</span>
-        {t("rewrite.open")}
-      </button>
+      <RewriteButton
+        combat={combat}
+        enemyDefs={enemyDefs}
+        canAct={canAct}
+        onOpen={() => onOpenChange(true)}
+        place="battlefield"
+      />
       <RogueModal
         open={open}
         onCancel={() => onOpenChange(false)}
@@ -181,10 +219,8 @@ export function RewritePanel({
         className="[&_.ant-modal-content]:!rounded-xl [&_.ant-modal-content]:!border [&_.ant-modal-content]:!border-slate-700 [&_.ant-modal-content]:!bg-slate-900 [&_.ant-modal-header]:!bg-transparent"
       >
         <div
-          ref={pageRef}
-          tabIndex={-1}
           data-keep-selection="true"
-          className="max-h-[70dvh] space-y-3 overflow-y-auto pr-1 outline-none"
+          className="max-h-[70dvh] space-y-3 overflow-y-auto pr-1"
           onClick={(event) => event.stopPropagation()}
         >
           <p className="text-sm text-slate-300">
@@ -279,9 +315,6 @@ export function RewritePanel({
                                 option.word,
                                 targetId
                               );
-                              // The pressed button disappears: keep the focus
-                              // in the page so that Escape still closes it.
-                              pageRef.current?.focus();
                             }}
                             className={cn(
                               "!flex !h-auto !min-h-11 !w-full !items-center !justify-between !gap-3 !whitespace-normal !rounded-md !border !px-3 !py-2 !text-left !text-sm",

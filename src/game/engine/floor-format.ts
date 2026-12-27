@@ -33,7 +33,7 @@ export interface FloorFormat {
    * What one difficulty changes on top of the shares above. On D0, D1 and D2,
    * most ordinary fights of the first floor ended on turn 1. On D1 and D2,
    * elites, guardians and bosses hurt less and less from floor to floor. The
-   * guided first floor is left alone.
+   * two guided rooms of the first run are left alone.
    */
   tuningByDifficulty: Readonly<
     Record<number, Partial<Record<EnemyKind, FightTuning>>>
@@ -132,11 +132,8 @@ export function getFloorStrength(
     getFloorFormat(runState.map);
   const at = (values: ByFloor) =>
     values[Math.min(runState.floor, 3) - 1] ?? values[0];
-  const isGuidedFloor =
-    runState.floor === 1 && Boolean(runState.firstRunScript?.enabled);
-  const tuning = isGuidedFloor
-    ? undefined
-    : tuningByDifficulty[runState.selectedDifficultyLevel ?? 0]?.[kind];
+  const tuning =
+    tuningByDifficulty[runState.selectedDifficultyLevel ?? 0]?.[kind];
   const hp = tuning ? at(tuning.hp) : 1;
   const damage = tuning ? at(tuning.damage) : 1;
   return {

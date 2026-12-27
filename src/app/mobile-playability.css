@@ -10,9 +10,8 @@
 .combat-help-actions .ant-btn { min-height: 44px; height: auto; padding: 6px 14px; white-space: normal; font-size: 13px; }
 .combat-help-actions .ant-btn:last-child { border-color: #75d7e4; }
 @media (min-width: 1024px) {
-  /* The button "Rewrite" sits in the same corner. */
-  .combat-view:has([data-rewrite-open]) .combat-help { top: 64px; }
-  .combat-view:has(.combat-boss-mechanics) .combat-help { top: 92px; }
+  /* The boss banner sits in the same corner. */
+  .combat-view:has(.combat-boss-mechanics) .combat-help { top: 52px; }
   /* The first fight has a single enemy: the guide stands beside it. */
   .combat-view[data-tutorial-step] .combat-help { top: 72px; right: max(12px, calc(50% - 620px)); width: min(340px, calc(50% - 260px)); }
 }
@@ -275,6 +274,7 @@
   .combat-view .mobile-enemy-intent { display: block; border-radius: 5px; padding: 4px 6px; font-size: 12px; line-height: 1.25; color: #ffd4bb; background: #361b20; white-space: normal; overflow-wrap: anywhere; }
   .mobile-status-chips { display: flex; flex-wrap: wrap; gap: 3px; font-size: 10px; line-height: 1.3; }
   .mobile-status-chips > span { padding: 2px 4px; border-radius: 3px; background-color: #172838; }
+  .mobile-status-chips > span[data-alert] { background-color: #fcd34d; color: #3b1d04; font-weight: 700; }
   .combat-view .mobile-enemy-portrait[data-targetable] { border-color: #ffb790; outline: 2px solid #ffb790; outline-offset: 1px; box-shadow: 0 0 18px #e68a594d; }
   .combat-view .mobile-enemy-portrait[data-acting] { border-color: #ff775e; box-shadow: 0 0 22px #ff583377; animation: mobile-enemy-action .45s ease-out; }
   .combat-view .mobile-enemy-portrait:focus-visible, .combat-view .mobile-player-summary:focus-visible { outline: 2px solid #f1d493; outline-offset: 2px; }

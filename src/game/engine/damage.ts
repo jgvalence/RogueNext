@@ -63,6 +63,14 @@ export function computeDamageFromTargetBlock(
 }
 
 /**
+ * An enemy's printed damage once the difficulty is counted. A hit never drops
+ * under 1, but a part worth nothing (no Block to break) stays at nothing.
+ */
+export function scaleEnemyDamage(baseDamage: number, scale = 1): number {
+  return baseDamage <= 0 ? 0 : Math.max(1, Math.round(baseDamage * scale));
+}
+
+/**
  * Apply damage to a target, accounting for block.
  * Returns new HP, block, and overkill amount.
  */

@@ -55,6 +55,7 @@ import {
   buildShortFallbackTemplate,
   buildShortLinearTemplate,
   getShortFloorCrossoverChance,
+  hasLateForks,
   hasRealForks,
   hasValidShortRoutes,
 } from "./short-floor";
@@ -1810,6 +1811,9 @@ export function generateFloorMap(
   const isInfiniteMode = isInfiniteRunConditionId(selectedRunConditionId);
 
   const maxAttempts = Math.max(0, Math.min(128, options?.maxAttempts ?? 128));
+  const hasChoices = !mapRules.forceSingleChoice && !mapRules.bossOnlyCombats;
+  /** Valid, but one of its routes runs out of choices early. */
+  let spare: RoomNode[][] | null = null;
   for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
     const candidate = buildFloorMapCandidate(
       floor,
@@ -1821,10 +1825,17 @@ export function generateFloorMap(
       rooms,
       options?.previousBossId
     );
-    if (isValidFloorMapCandidate(candidate, mapRules)) {
+    if (!isValidFloorMapCandidate(candidate, mapRules)) continue;
+    const map = isLongFloor(rooms) ? candidate : keepReachableRooms(candidate);
+    if (isLongFloor(rooms) || !hasChoices || hasLateForks(map)) {
       options?.onGenerated?.(false, attempt + 1);
-      return isLongFloor(rooms) ? candidate : keepReachableRooms(candidate);
+      return map;
     }
+    spare ??= map;
+  }
+  if (spare) {
+    options?.onGenerated?.(false, maxAttempts);
+    return spare;
   }
 
   // A fixed three-route topology is valid by construction; RNG still picks enemies.

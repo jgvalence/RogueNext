@@ -1,6 +1,10 @@
 import type { CombatState } from "../schemas/combat-state";
 import type { EnemyDefinition } from "../schemas/entities";
-import { calculateDamage, computeDamageFromTargetBlock } from "./damage";
+import {
+  calculateDamage,
+  computeDamageFromTargetBlock,
+  scaleEnemyDamage,
+} from "./damage";
 import { resolveEnemyAbilityTarget } from "./enemies";
 import { getAnnouncedAbility } from "./intent-rewrite";
 import {
@@ -118,22 +122,21 @@ export function computeIncomingDamage(
     };
 
     for (const effect of damageEffects) {
-      const scaledBaseDamage =
-        effect.type === "DAMAGE"
-          ? Math.max(
-              1,
-              Math.round(effect.value * (state.enemyDamageScale ?? 1))
-            )
-          : null;
       const isBlockable = effect.type === "DAMAGE";
+      const getBaseDamage = (targetBlock: number) =>
+        scaleEnemyDamage(
+          isBlockable
+            ? effect.value
+            : computeDamageFromTargetBlock(targetBlock, effect.value),
+          state.enemyDamageScale
+        );
 
       if (target === "player") {
         const playerVulnerableMultiplier =
           state.relicModifiers?.playerVulnerableDamageMultiplier ?? 1.5;
         addPlayerIncoming(
           calculateDamage(
-            scaledBaseDamage ??
-              computeDamageFromTargetBlock(playerBlock, effect.value),
+            getBaseDamage(playerBlock),
             sourceStats,
             {
               buffs: state.player.buffs,
@@ -150,11 +153,7 @@ export function computeIncomingDamage(
           addAllyIncoming(
             ally.instanceId,
             calculateDamage(
-              scaledBaseDamage ??
-                computeDamageFromTargetBlock(
-                  allyBlocks[ally.instanceId] ?? ally.block,
-                  effect.value
-                ),
+              getBaseDamage(allyBlocks[ally.instanceId] ?? ally.block),
               sourceStats,
               {
                 buffs: ally.buffs,
@@ -171,11 +170,7 @@ export function computeIncomingDamage(
           addAllyIncoming(
             ally.instanceId,
             calculateDamage(
-              scaledBaseDamage ??
-                computeDamageFromTargetBlock(
-                  allyBlocks[ally.instanceId] ?? ally.block,
-                  effect.value
-                ),
+              getBaseDamage(allyBlocks[ally.instanceId] ?? ally.block),
               sourceStats,
               {
                 buffs: ally.buffs,

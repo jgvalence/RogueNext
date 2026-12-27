@@ -372,7 +372,8 @@ function buildAlternativeUpgrade(def: CardDefinition): CardUpgrade {
     MOVE_RANDOM_NON_CLOG_DISCARD_TO_HAND:
       " Return a non-Clog card from your discard pile to your hand.",
     DAMAGE_IF_TARGET_HAS_DEBUFF: ` Deal ${bonusEffect.value} additional damage if the target is Weak.`,
-    NEXT_CARD_DOUBLE_DAMAGE: " Your next Attack deals double damage.",
+    NEXT_CARD_DOUBLE_DAMAGE:
+      " Double the damage of your next card that deals any.",
     RETAIN_CARDS: " Retain another random card in your hand for the next turn.",
   };
   const bonusDescription =

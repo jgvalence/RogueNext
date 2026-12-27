@@ -17,7 +17,7 @@ import { FirstTimeHelp } from "./combat-help";
 import { useFirstTimeHelp } from "./use-first-time-help";
 import { CombatBattlefield } from "./combat-battlefield";
 import { CombatTargetPrompts } from "./combat-target-prompts";
-import { RewritePanel } from "./RewritePanel";
+import { RewriteButton, RewritePanel } from "./RewritePanel";
 import { useCombatVisualEffects } from "./use-combat-visual-effects";
 import { useFirstCombatTutorial } from "./use-first-combat-tutorial";
 import { useCombatInteractions } from "./use-combat-interactions";
@@ -480,6 +480,11 @@ export function CombatView({
     ? usableItemDefs.get(usableItems[0].definitionId)
     : undefined;
 
+  const openRewritePage = () => {
+    markRewriteSeen();
+    setRewritePage("open");
+  };
+
   let turnBadgeClass = "bg-slate-700 text-slate-400";
   if (isPlayerTurn) turnBadgeClass = "bg-emerald-900/80 text-emerald-300";
   else if (combat.phase === "ALLIES_ENEMIES_TURN")
@@ -590,8 +595,8 @@ export function CombatView({
           open={rewritePage !== "closed"}
           guided={rewritePage === "guided"}
           onOpenChange={(open) => {
-            if (open) markRewriteSeen();
-            setRewritePage(open ? "open" : "closed");
+            if (open) openRewritePage();
+            else setRewritePage("closed");
           }}
           combat={combat}
           enemyDefs={enemyDefs}
@@ -602,8 +607,8 @@ export function CombatView({
               type: "REWRITE_INTENT",
               payload: { enemyInstanceId, word, targetId },
             });
-            // The first change is made: the help has nothing left to say.
-            setRewritePage("open");
+            // The enemy's card shows the change, marked with a quill.
+            setRewritePage("closed");
           }}
         />
         <CombatTargetPrompts
@@ -623,6 +628,15 @@ export function CombatView({
 
       <CombatPlayerZone
         combat={combat}
+        rewriteButton={
+          <RewriteButton
+            combat={combat}
+            enemyDefs={enemyDefs}
+            canAct={canPlayFreely}
+            onOpen={openRewritePage}
+            place="ink"
+          />
+        }
         marginTabsBlock={hasMarginTabs ? projectedCombat.player.block : null}
         cardDefs={cardDefs}
         biome={biome}

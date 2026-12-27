@@ -18,6 +18,9 @@ import type {
   EnemyDefinition,
 } from "@/game/schemas/entities";
 import {
+  buildDoubledDamageMarker,
+  buildInkLockedMarker,
+  formatBuffChipCounter,
   buildEnemyMechanicMarkers,
   buildMobileEnemyIntentChips,
 } from "./combat-view-helpers";
@@ -454,7 +457,7 @@ function MobileEnemyPortrait({
               const meta = buffMeta[b.type];
               return meta ? (
                 <span key={b.type} className={meta.color}>
-                  {meta.label()} {b.stacks}
+                  {meta.label()} {formatBuffChipCounter(b)}
                 </span>
               ) : null;
             })}
@@ -522,6 +525,8 @@ interface MobilePlayerBarProps {
   onOpenPlayerInfo: () => void;
   onInspect: () => void;
   canTargetPlayer?: boolean;
+  isDamageDoubled?: boolean;
+  isInkLocked?: boolean;
 }
 
 function MobilePlayerBar({
@@ -533,8 +538,14 @@ function MobilePlayerBar({
   onOpenPlayerInfo,
   onInspect,
   canTargetPlayer = false,
+  isDamageDoubled = false,
+  isInkLocked = false,
 }: MobilePlayerBarProps) {
   const { t } = useTranslation();
+  const alerts = [
+    ...(isDamageDoubled ? [buildDoubledDamageMarker()] : []),
+    ...(isInkLocked ? [buildInkLockedMarker()] : []),
+  ];
   const longPress = useLongPress(onInspect);
   const prevHp = useRef(player.currentHp);
 
@@ -590,13 +601,18 @@ function MobilePlayerBar({
           max={player.maxHp}
           className="mobile-hp-track"
         />
-        {player.buffs.length > 0 && (
+        {(player.buffs.length > 0 || alerts.length > 0) && (
           <div className="mobile-status-chips">
+            {alerts.map((marker) => (
+              <span key={marker.key} data-alert>
+                {marker.compactLabel}
+              </span>
+            ))}
             {player.buffs.slice(0, 2).map((buff) => {
               const meta = buffMeta[buff.type];
               return meta ? (
                 <span key={buff.type} className={meta.color}>
-                  {meta.label()} {buff.stacks}
+                  {meta.label()} {formatBuffChipCounter(buff)}
                 </span>
               ) : null;
             })}
@@ -840,6 +856,8 @@ export function CombatMobileGrid({
 
         {/* Hero remains visible beside the allied team. */}
         <MobilePlayerBar
+          isDamageDoubled={combat.nextCardDoubleDamage}
+          isInkLocked={combat.playerDisruption.disabledInkPowers.length > 0}
           characterId={characterId}
           player={combat.player}
           incomingDamage={incomingDamage}

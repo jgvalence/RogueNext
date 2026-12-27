@@ -10,6 +10,10 @@ export const FIRST_RUN_GUIDED_STORY_TUTORIAL_OUTCOME =
 export const FIRST_RUN_SCRIPT_MAP_ROOM_INDEX = 1;
 export const FIRST_RUN_SCRIPT_FORCED_CHOICE_INDEX = 2;
 
+const SCRIPTED_ELITE_ID = "tome_colossus";
+/** The other elites of the Library, for the rooms drawn after the scripted one. */
+const OTHER_ELITE_IDS = ["ink_archon", "venom_wyrm"] as const;
+
 const FIRST_RUN_OPENING_ROOM: RoomNode[] = [
   {
     index: 0,
@@ -49,7 +53,7 @@ const FIRST_RUN_GUIDED_MAP_ROOM: RoomNode[] = [
     lane: 4,
     nextNodeIds: [],
     type: "COMBAT",
-    enemyIds: ["tome_colossus"],
+    enemyIds: [SCRIPTED_ELITE_ID],
     isElite: true,
     completed: false,
   },
@@ -69,7 +73,29 @@ export function createFirstRunScriptedMap(baseMap: RoomNode[][]): RoomNode[][] {
       nextNodeIds: [...nextDepthIds],
     })
   );
-  return nextMap;
+  return meetEachEliteOnce(nextMap);
+}
+
+/**
+ * The elite of the second room, the one met later and the guardian are three
+ * different enemies: a first floor must not show the same fight twice.
+ */
+function meetEachEliteOnce(map: RoomNode[][]): RoomNode[][] {
+  const drawn = map.flat().find((room) => room.type === "PRE_BOSS")
+    ?.enemyIds?.[0];
+  const guardianId =
+    OTHER_ELITE_IDS.find((id) => id === drawn) ?? OTHER_ELITE_IDS[0];
+  const eliteId = OTHER_ELITE_IDS.find((id) => id !== guardianId)!;
+  return map.map((depth, index) =>
+    index <= FIRST_RUN_SCRIPT_MAP_ROOM_INDEX
+      ? depth
+      : depth.map((room) => {
+          if (room.type === "PRE_BOSS") {
+            return { ...room, enemyIds: [guardianId] };
+          }
+          return room.isElite ? { ...room, enemyIds: [eliteId] } : room;
+        })
+  );
 }
 
 export function isFirstRunScriptEnabled(runState: RunState): boolean {

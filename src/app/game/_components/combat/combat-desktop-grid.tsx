@@ -41,6 +41,9 @@ import {
   localizeEnemyAbilityName,
 } from "@/lib/i18n/entity-text";
 
+/** What an attack does besides its damage must not hide behind a "+1". */
+const MAX_VISIBLE_INTENTS = 3;
+
 interface CombatDesktopGridProps {
   characterId?: string;
   contactShadowClass: string;
@@ -328,7 +331,7 @@ export function CombatDesktopGrid({
         const def = enemyDefs.get(enemy.definitionId);
         if (!def) return null;
         const isDead = enemy.currentHp <= 0;
-        const ability = getAnnouncedAbility(enemy, def);
+        const ability = isDead ? undefined : getAnnouncedAbility(enemy, def);
         const resolvedTarget = ability
           ? resolveEnemyAbilityTarget(combat, enemy, ability)
           : "player";
@@ -345,18 +348,23 @@ export function CombatDesktopGrid({
         const isActing = actingEnemyId === enemy.instanceId;
         const enemyArtSrc = getEnemyImageSrc(enemy.definitionId);
         const enemyArtFailed = enemyArtFailures.has(enemy.definitionId);
-        const enemyStatusMarkers = buildEnemyStatusMarkers(enemy, combat);
-        const intentChips = buildMobileEnemyIntentChips(
-          combat,
-          enemy,
-          resolvedTarget,
-          ability,
-          hideIntent,
-          t
-        );
+        // A defeated enemy has nothing left to announce.
+        const enemyStatusMarkers = isDead
+          ? []
+          : buildEnemyStatusMarkers(enemy, combat);
+        const intentChips = isDead
+          ? []
+          : buildMobileEnemyIntentChips(
+              combat,
+              enemy,
+              resolvedTarget,
+              ability,
+              hideIntent,
+              t
+            );
         const { visibleLabels, remaining } = summarizeEnemyIntentLabels(
           intentChips,
-          def.isBoss ? 3 : 2
+          MAX_VISIBLE_INTENTS
         );
 
         return (
@@ -399,9 +407,11 @@ export function CombatDesktopGrid({
                     </div>
                   </div>
                 ) : (
-                  <p className="text-slate-300">
-                    {hideIntent ? t("enemyCard.intentHidden") : "-"}
-                  </p>
+                  !isDead && (
+                    <p className="text-slate-300">
+                      {hideIntent ? t("enemyCard.intentHidden") : "-"}
+                    </p>
+                  )
                 )}
                 {enemyStatusMarkers.length > 0 && (
                   <div className="space-y-1">
@@ -443,10 +453,17 @@ export function CombatDesktopGrid({
                   "animate-enemy-summon-enter"
               )}
             >
-              <div className="absolute -top-2 left-2 flex max-w-[90%] items-center gap-1 overflow-hidden">
-                {renderCompactEnemyStatusMarkers(enemyStatusMarkers)}
-              </div>
-              <div className="relative mb-2 flex min-h-0 w-full flex-1 items-end justify-center overflow-hidden rounded-[1.75rem_1.75rem_0.65rem_0.65rem] border border-rose-700/20 bg-[radial-gradient(ellipse_at_bottom,rgba(190,24,93,0.25),transparent_70%)]">
+              {/* In the flow, above the picture: the name of the announced
+                  move sits in its corner and used to hide them. */}
+              {enemyStatusMarkers.length > 0 && (
+                <div
+                  data-enemy-status
+                  className="mb-1 flex flex-wrap items-center gap-1"
+                >
+                  {renderCompactEnemyStatusMarkers(enemyStatusMarkers)}
+                </div>
+              )}
+              <div className="relative mb-2 flex min-h-6 w-full flex-1 items-end justify-center overflow-hidden rounded-[1.75rem_1.75rem_0.65rem_0.65rem] border border-rose-700/20 bg-[radial-gradient(ellipse_at_bottom,rgba(190,24,93,0.25),transparent_70%)]">
                 {!enemyArtFailed ? (
                   <>
                     <EnemyArtwork
@@ -462,14 +479,16 @@ export function CombatDesktopGrid({
                   <span className="text-2xl text-rose-200">*</span>
                 )}
                 <span className="absolute left-2 top-1 text-[9px] font-bold uppercase tracking-wider text-amber-300/90">
-                  {hideIntent
-                    ? "???"
-                    : ability
-                      ? localizeEnemyAbilityName(
-                          enemy.definitionId,
-                          ability.name
-                        )
-                      : "-"}
+                  {isDead
+                    ? ""
+                    : hideIntent
+                      ? "???"
+                      : ability
+                        ? localizeEnemyAbilityName(
+                            enemy.definitionId,
+                            ability.name
+                          )
+                        : "-"}
                 </span>
                 {!isDead && incomingDamageByEnemyId.get(enemy.instanceId) ? (
                   <span
@@ -481,7 +500,7 @@ export function CombatDesktopGrid({
                   </span>
                 ) : null}
               </div>
-              <p className="truncate px-1 text-sm font-bold text-rose-100">
+              <p className="shrink-0 truncate px-1 text-sm font-bold text-rose-100">
                 {getEnemyDisplayName(enemy)}
               </p>
               <div className="mt-1 flex max-h-[3.2rem] min-h-[2.4rem] flex-wrap content-start gap-1 overflow-hidden px-1">
@@ -513,7 +532,7 @@ export function CombatDesktopGrid({
                 current={Math.max(0, enemy.currentHp)}
                 max={enemy.maxHp}
                 showText={false}
-                className="mx-1 mt-1 h-2.5 bg-slate-800"
+                className="mx-1 mt-1 h-2.5 shrink-0 bg-slate-800"
               />
               <p className="mt-1 px-1 pr-10 text-xs font-semibold text-slate-200">
                 {Math.max(0, enemy.currentHp)}/{enemy.maxHp}

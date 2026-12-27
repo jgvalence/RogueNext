@@ -7,6 +7,8 @@ import { getBuffStacks } from "../engine/buffs";
 import { startPlayerTurn } from "../engine/combat";
 import { playCard } from "../engine/cards";
 import { applyInkPower } from "../engine/ink";
+import { buildUpgradedCardDefinition } from "../engine/card-upgrades";
+import { allCardDefinitions } from "../data";
 import { lootableCardDefinitions } from "../data/cards";
 
 function makeCombat(overrides: Partial<CombatState> = {}): CombatState {
@@ -349,6 +351,55 @@ describe("character identity mechanics", () => {
     );
     expect(result.nextCardDoubleDamage).toBe(true);
     expect(result.pendingEnergyDebt).toBe(1);
+  });
+});
+
+describe("doubled damage", () => {
+  const defs = new Map(allCardDefinitions.map((card) => [card.id, card]));
+  const armed = () => {
+    const base = makeCombat();
+    return makeCombat({
+      nextCardDoubleDamage: true,
+      player: { ...base.player, energyCurrent: 3 },
+      hand: [
+        { instanceId: "guard", definitionId: "defend", upgraded: false },
+        { instanceId: "hit", definitionId: "strike", upgraded: false },
+      ],
+    });
+  };
+  const play = (state: CombatState, id: string, target: string | null) =>
+    playCard(state, id, target, false, defs, createRNG("doubled"));
+
+  it("waits for a card that deals damage", () => {
+    const before = armed();
+    const target = before.enemies[0]!.instanceId;
+    const hpLost = (after: CombatState) =>
+      before.enemies[0]!.currentHp - after.enemies[0]!.currentHp;
+    const usual = hpLost(
+      play({ ...before, nextCardDoubleDamage: undefined }, "hit", target)
+    );
+
+    const guarded = play(before, "guard", null);
+    expect(guarded.player.block).toBeGreaterThan(0);
+    expect(guarded.nextCardDoubleDamage).toBe(true);
+
+    const struck = play(guarded, "hit", target);
+    expect(hpLost(struck)).toBe(usual * 2);
+    expect(struck.nextCardDoubleDamage).toBeUndefined();
+  });
+
+  it("does not raise an inked Berserker Charge by the usual half", () => {
+    const charge = defs.get("berserker_charge")!;
+    for (const branch of ["A", "B"] as const) {
+      const { inkedVariant } = buildUpgradedCardDefinition(charge, branch);
+      expect(inkedVariant!.effects).toEqual(
+        expect.arrayContaining([
+          { type: "DAMAGE", value: 26 },
+          { type: "GAIN_STRENGTH", value: 2 },
+          { type: "NEXT_CARD_DOUBLE_DAMAGE", value: 1 },
+        ])
+      );
+    }
   });
 });
 

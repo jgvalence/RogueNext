@@ -867,14 +867,33 @@ const baseLootableCardDefinitions: CardDefinition[] = [
         { type: "GAIN_STRENGTH", value: 2 },
       ],
       inkMarkCost: 3,
-    },
-    upgrade: {
-      description: "Deal 20 damage. Gain 2 Strength.",
-      effects: [
-        { type: "DAMAGE", value: 20 },
+      // It also doubles the next hit: the usual +50% would win a fight alone.
+      upgradedDescription: "Deal 26 damage. Gain 2 Strength.",
+      upgradedEffects: [
+        { type: "DAMAGE", value: 26 },
         { type: "GAIN_STRENGTH", value: 2 },
       ],
     },
+    upgrade: null,
+    upgradeBranches: [
+      {
+        description: "Deal 20 damage. Gain 2 Strength. Gain 1 Ink.",
+        effects: [
+          { type: "DAMAGE", value: 20 },
+          { type: "GAIN_STRENGTH", value: 2 },
+          { type: "GAIN_INK", value: 1 },
+        ],
+      },
+      {
+        description:
+          "Deal 18 damage. Gain 1 Strength. Deal 2 damage per exhausted card.",
+        effects: [
+          { type: "DAMAGE", value: 18 },
+          { type: "GAIN_STRENGTH", value: 1 },
+          { type: "DAMAGE_PER_EXHAUSTED_CARD", value: 2 },
+        ],
+      },
+    ],
     isStarterCard: false,
     biome: "VIKING",
   },

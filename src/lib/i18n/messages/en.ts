@@ -1417,7 +1417,8 @@ export const en = {
       forTurns: "{{text}} ({{count}} turns)",
       applyDebuffAll: "Apply {{value}} {{buff}} to all enemies",
       applyBuff: "Gain {{value}} {{buff}}",
-      nextCardDoubleDamage: "Your next attack deals double damage",
+      nextCardDoubleDamage:
+        "Double the damage of your next card that deals any",
       rhythmReward:
         "Alternate Attack and Skill to gain {{value}} Ink and advance the Refrain, otherwise it resets. On the third beat, draw 1 card and gain 1 Energy",
       takeEnergyDebt:
@@ -1732,6 +1733,10 @@ export const en = {
     newBestiaryEntries_other: "New Bestiary entries: {{names}}",
     none: "None",
     backToLibrary: "Library",
+    newRun: "New expedition",
+    duration: "Duration",
+    difficulty: "Difficulty",
+    fightsWon: "Fights won",
   },
   layout: {
     audio: { music: "Music", effects: "Sound effects" },
@@ -1758,8 +1763,8 @@ export const en = {
     time: "Time {{value}}",
     hp: "HP",
     gold: "Gold",
-    resources_one: "{{count}} resource",
-    resources_other: "{{count}} resources",
+    resources: "Library +{{total}}",
+    resourcesHint: "Earned for the Library: {{list}}",
     viewDeck: "View deck",
     deck: "Deck",
     fullscreen: "Fullscreen",
@@ -1980,7 +1985,7 @@ export const en = {
       // Fou
       DOUBLE_MISE: {
         label: "Double Down",
-        desc: "Your next card deals x2 damage. Debt: lose 1 Energy next turn",
+        desc: "Double the damage of your next card that deals any. Debt: lose 1 Energy next turn",
       },
       PACTE_SANG: {
         label: "Blood Pact",
@@ -2220,6 +2225,8 @@ export const en = {
     acting: "Acting",
     blk: "BLK",
     dmg: "DMG",
+    dmgPerTargetBlock: "DMG {{damage}}, +1 per {{value}} Block",
+    dmgWithBlock: "DMG {{damage}}, incl. {{bonus}} from Block",
     damagePerTargetBlockShort: "+1 DMG / {{value}} BLK",
     damagePerTargetBlockTooltip:
       "This attack gains 1 damage for every {{value}} Block on its target. The more Block the target has, the more damage it takes.",
@@ -2229,7 +2236,7 @@ export const en = {
     deferredStrike: "Attacks next",
     freeze: "Freeze",
     nextDrawDiscard: "Next draw discarded",
-    lockInk: "Locks ink {{power}}",
+    lockInk: "Locks your Ink powers for a turn",
     cardCostUp: "Cards +{{value}} cost",
     drawDown: "Draw -{{value}}",
     randomDiscard: "Random discard {{value}}",
@@ -2431,6 +2438,9 @@ export const en = {
         "Shield ({{progress}}/{{length}}): if it completes, all enemies gain +{{value}} Block. To interrupt it, deal {{remaining}} more damage this turn to Soundiata or the Mask Hunter ({{interrupt}}/{{threshold}}).",
       warDetail:
         "War ({{progress}}/{{length}}): if it completes, all enemies gain +{{value}} Thorns. To interrupt it, deal {{remaining}} more damage this turn to Soundiata or the Mask Hunter ({{interrupt}}/{{threshold}}).",
+      interruptedCompact: "{{chapter}} interrupted",
+      interruptedDetail:
+        "{{chapter}}: verse interrupted. It will not complete, Soundiata moves on to the next verse.",
       phaseTwoDetail: "This overlapping verse only appears in phase 2.",
     },
     anansi: {
@@ -2637,11 +2647,19 @@ export const en = {
     inkRageTooltip:
       "Once per turn, when you spend Ink, gain {{value}} Strength for this fight.",
     attackBonusBadge: "ATK +{{value}}",
+    doubledDamageBadge: "DAMAGE ×2",
+    doubledDamageLabel: "Doubled damage",
+    doubledDamageTooltip:
+      "Your next card that deals damage deals double. Other cards do not use this bonus up.",
     attackBonusTooltip: "Your Attack cards deal {{value}} additional damage.",
     extraCardCost: "Cards +{{value}} cost",
     drawPenalty: "Draw -{{value}}",
     nextDrawDiscard: "Next draw to discard",
     inkPowerLocked: "Ink power locked",
+    inkPowersLocked: "Ink powers locked",
+    inkPowersLockedBadge: "INK LOCKED",
+    inkPowersLockedDetail:
+      "This turn, you can neither use your Ink powers nor Rewrite. You can still play your cards with Ink.",
   },
   cardPicker: {
     cancel: "Cancel",

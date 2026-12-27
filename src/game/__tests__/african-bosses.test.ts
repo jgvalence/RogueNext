@@ -4,6 +4,7 @@ import { buildCardDefsMap, buildEnemyDefsMap } from "../data";
 import { playCard } from "../engine/cards";
 import { discardHand, drawCards } from "../engine/deck";
 import { executeOneEnemyTurn } from "../engine/enemies";
+import { canUseInkPower } from "../engine/ink";
 import { resolveEffects } from "../engine/effects";
 import { createRNG } from "../engine/rng";
 import {
@@ -256,6 +257,85 @@ describe("african bosses", () => {
       state.enemies.filter((enemy) => enemy.definitionId === "mask_hunter")
     ).toHaveLength(1);
     expect(getSoundiataUiState(soundiata)?.verses).toHaveLength(2);
+  });
+
+  it("soundiata keeps a verse interrupted when phase 2 starts right after", () => {
+    const soundiataDef = enemyDefs.get("soundiata_spirit")!;
+    const state = executeOneEnemyTurn(
+      initializeSoundiataCombat(
+        makeCombatState(
+          [
+            makeEnemyState("soundiata_spirit", {
+              currentHp: Math.floor(soundiataDef.maxHp / 2),
+              mechanicFlags: {
+                soundiata_spirit_slot_1_chapter: 1,
+                soundiata_spirit_slot_1_progress: 1,
+                soundiata_spirit_slot_1_interrupt_progress: 12,
+              },
+            }),
+            makeEnemyState("mask_hunter"),
+          ],
+          { phase: "ALLIES_ENEMIES_TURN" }
+        ),
+        enemyDefs
+      ),
+      makeEnemyState("soundiata_spirit", {
+        currentHp: Math.floor(soundiataDef.maxHp / 2),
+      }),
+      soundiataDef,
+      createRNG("soundiata-kept"),
+      enemyDefs
+    );
+
+    const soundiata = getEnemy(state, "soundiata_spirit");
+    expect(soundiata.mechanicFlags?.soundiata_spirit_phase2).toBe(1);
+    expect(getEnemy(state, "mask_hunter").block).toBe(0);
+    expect(getSoundiataUiState(soundiata)?.verses[0]).toMatchObject({
+      chapter: "WAR",
+      progress: 0,
+    });
+  });
+
+  it("a defeated soundiata stops counting towards an interruption", () => {
+    const state = registerSoundiataInterruptDamage(
+      makeCombatState([
+        makeEnemyState("soundiata_spirit", { currentHp: 0 }),
+        makeEnemyState("mask_hunter"),
+      ]),
+      "mask_hunter-1",
+      9,
+      "player"
+    );
+    expect(
+      getSoundiataUiState(getEnemy(state, "soundiata_spirit"))?.verses[0]
+        ?.interruptProgress
+    ).toBe(0);
+  });
+
+  it("War Chorus really locks the Ink powers of the hero", () => {
+    const lock = [...enemyDefs.values()].flatMap((enemy) =>
+      enemy.abilities.flatMap((ability) =>
+        ability.effects.filter(
+          (effect) => effect.type === "DISABLE_INK_POWER_THIS_TURN"
+        )
+      )
+    );
+    expect(lock.length).toBeGreaterThan(0);
+    for (const effect of lock) {
+      const state = makeCombatState([makeEnemyState("mask_hunter")]);
+      state.player.inkCurrent = state.player.inkMax;
+      expect(canUseInkPower(state, "ENCRE_NOIRE")).toBe(true);
+      const locked = resolveEffects(
+        state,
+        [effect],
+        {
+          source: { type: "enemy", instanceId: "mask_hunter-1" },
+          target: "player",
+        },
+        createRNG("war-chorus")
+      );
+      expect(canUseInkPower(locked, "ENCRE_NOIRE")).toBe(false);
+    }
   });
 
   it("soundiata phase 2 routes interrupt damage to the first verse before the second", () => {

@@ -19,6 +19,8 @@ const CHOICE_DEPTHS = [1, 2, 3, 4, 5] as const;
  */
 const FIRST_MERCHANT_DEPTH = 3;
 const LAST_MERCHANT_DEPTH = 4;
+/** The third room: a choice must remain after it. */
+const LAST_EARLY_DEPTH = 2;
 
 /** Few depths, so each one opens every side way it can. */
 export function getShortFloorCrossoverChance(depth: number): number {
@@ -186,6 +188,22 @@ export function hasRealForks(map: RoomNode[][]): boolean {
       )
     )
   );
+}
+
+/**
+ * Whether every route still has a choice to offer after its third room. Without
+ * it, one early turn could decide the whole floor.
+ */
+export function hasLateForks(map: RoomNode[][]): boolean {
+  const byId = new Map(map.flat().map((node) => [node.nodeId ?? "", node]));
+  const next = (node: RoomNode) =>
+    (node.nextNodeIds ?? []).flatMap((id) => byId.get(id) ?? []);
+  const hasForkAhead = (node: RoomNode): boolean => {
+    const ways = next(node);
+    return ways.length > 1 || ways.some(hasForkAhead);
+  };
+  // A route is a list of rooms: following one without a fork, there is only it.
+  return (map[LAST_EARLY_DEPTH] ?? []).every(hasForkAhead);
 }
 
 function countRooms(route: readonly RoomShape[]) {

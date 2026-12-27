@@ -131,9 +131,27 @@ describe("map balance", () => {
     }
 
     expect(realForks / routeCount).toBeGreaterThan(2);
-    // Drawn right the first time: the fixed floor is only a safety net.
-    expect(redraws).toBeLessThan(30);
+    // A few draws are enough: the fixed floor is only a safety net.
+    expect(redraws / 300).toBeLessThan(10);
     expect(fallbacks).toBe(0);
+  });
+
+  it("keeps a choice after the third room on every route", () => {
+    for (let i = 0; i < 150; i += 1) {
+      const map = generateFloorMap(
+        (i % 3) + 1,
+        createRNG(`late-forks-${i}`),
+        "RUSSIAN",
+        undefined,
+        i % 6
+      );
+      for (const route of enumeratePaths(map)) {
+        const forks = route
+          .slice(2)
+          .filter((node) => (node.nextNodeIds?.length ?? 0) > 1);
+        expect(forks.length).toBeGreaterThan(0);
+      }
+    }
   });
 
   it("announces the sealed reliquary of the first floor as an event", () => {

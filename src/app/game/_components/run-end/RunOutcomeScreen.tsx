@@ -7,6 +7,7 @@ import type { Histoire } from "@/game/schemas/meta";
 import type { DefeatCause } from "@/game/engine/run-outcome-advice";
 import type { RelicDefinitionData } from "@/game/data/relics";
 import { cn } from "@/lib/utils/cn";
+import { formatRunDuration } from "@/lib/run-duration";
 import {
   localizeCardDescription,
   localizeCardName,
@@ -36,6 +37,10 @@ interface RunOutcomeScreenProps {
   deckSize: number;
   relicCount: number;
   difficultyLevel: number | null;
+  durationMs: number;
+  fightsWon: number;
+  currentHp: number;
+  maxHp: number;
   earnedResourcesSummary: Array<[string, number]>;
   earnedResourceMultiplier: number;
   newlyUnlockedCards: CardDefinition[];
@@ -46,6 +51,7 @@ interface RunOutcomeScreenProps {
   /** Enemies the last fight added to the Bestiary. */
   newBestiaryNames?: string[];
   onBackToLibrary: () => Promise<void> | void;
+  onNewRun: () => Promise<void> | void;
 }
 
 export function RunOutcomeScreen({
@@ -57,6 +63,10 @@ export function RunOutcomeScreen({
   deckSize,
   relicCount,
   difficultyLevel,
+  durationMs,
+  fightsWon,
+  currentHp,
+  maxHp,
   earnedResourcesSummary,
   earnedResourceMultiplier,
   newlyUnlockedCards,
@@ -66,6 +76,7 @@ export function RunOutcomeScreen({
   affordableStories = [],
   newBestiaryNames = [],
   onBackToLibrary,
+  onNewRun,
 }: RunOutcomeScreenProps) {
   const { t } = useTranslation();
   const totalNewUnlocks =
@@ -179,6 +190,22 @@ export function RunOutcomeScreen({
             <OutcomeStatCard
               label={t("run.floorRoom", { floor })}
               value={`${Math.min(currentRoom + 1, totalRooms)}/${totalRooms}`}
+            />
+            <OutcomeStatCard
+              label={t("run.duration")}
+              value={formatRunDuration(durationMs)}
+            />
+            <OutcomeStatCard
+              label={t("run.difficulty")}
+              value={`${difficultyLevel ?? 0}`}
+            />
+            <OutcomeStatCard
+              label={t("run.fightsWon")}
+              value={`${fightsWon}`}
+            />
+            <OutcomeStatCard
+              label={t("layout.hp")}
+              value={`${Math.max(0, currentHp)}/${maxHp}`}
             />
           </div>
         </div>
@@ -310,25 +337,50 @@ export function RunOutcomeScreen({
 
       <div
         className={cn(
-          "flex justify-center",
+          "flex flex-wrap justify-center gap-3",
           affordableStories.length > 0 ? "mt-3" : "mt-6"
         )}
       >
-        <Link
-          href="/library"
-          className={cn(
-            cinzel.className,
-            "inline-flex items-center rounded-full border border-amber-400/30 bg-amber-500/10 px-7 py-3 text-sm font-semibold uppercase tracking-[0.24em] text-amber-100 transition hover:-translate-y-0.5 hover:border-amber-300/60 hover:bg-amber-500/16"
-          )}
-          onClick={async (event) => {
-            event.preventDefault();
-            await onBackToLibrary();
-          }}
-        >
+        <OutcomeLink href="/game" onLeave={onNewRun} primary>
+          {t("run.newRun")}
+        </OutcomeLink>
+        <OutcomeLink href="/library" onLeave={onBackToLibrary}>
           {t("run.backToLibrary")}
-        </Link>
+        </OutcomeLink>
       </div>
     </div>
+  );
+}
+
+/** Both ways out record the run first, then open the page. */
+function OutcomeLink({
+  href,
+  onLeave,
+  primary = false,
+  children,
+}: {
+  href: string;
+  onLeave: () => Promise<void> | void;
+  primary?: boolean;
+  children: string;
+}) {
+  return (
+    <Link
+      href={href}
+      className={cn(
+        cinzel.className,
+        "inline-flex items-center rounded-full border px-7 py-3 text-sm font-semibold uppercase tracking-[0.24em] text-amber-100 transition hover:-translate-y-0.5 hover:border-amber-300/60",
+        primary
+          ? "border-amber-300/60 bg-amber-500/25 hover:bg-amber-500/35"
+          : "border-amber-400/30 bg-amber-500/10 hover:bg-amber-500/16"
+      )}
+      onClick={async (event) => {
+        event.preventDefault();
+        await onLeave();
+      }}
+    >
+      {children}
+    </Link>
   );
 }
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type {
   CardDefinition,
@@ -13,6 +13,9 @@ import {
   UpgradePreviewPortal,
   type UpgradePreviewHoverInfo,
 } from "./UpgradePreviewPortal";
+
+/** The preview covers the next cards: wait until the mouse rests on one. */
+const PREVIEW_DELAY_MS = 450;
 
 interface UpgradePickerProps {
   deck: CardInstance[];
@@ -52,6 +55,12 @@ export function UpgradePicker({
     instanceId: string;
     definition: CardDefinition;
   } | null>(null);
+  const previewTimer = useRef<number | undefined>(undefined);
+  const hidePreview = () => {
+    window.clearTimeout(previewTimer.current);
+    setHoverInfo(null);
+  };
+  useEffect(() => () => window.clearTimeout(previewTimer.current), []);
   const upgradable = deck.filter((card) => isUpgradableCard(card, cardDefs));
 
   if (upgradable.length === 0) {
@@ -72,10 +81,14 @@ export function UpgradePicker({
             <div
               key={card.instanceId}
               onPointerEnter={(event) => {
-                if (event.pointerType === "mouse")
-                  setHoverInfo({ definition, anchorEl: event.currentTarget });
+                if (event.pointerType !== "mouse") return;
+                const anchorEl = event.currentTarget;
+                previewTimer.current = window.setTimeout(
+                  () => setHoverInfo({ definition, anchorEl }),
+                  PREVIEW_DELAY_MS
+                );
               }}
-              onPointerLeave={() => setHoverInfo(null)}
+              onPointerLeave={hidePreview}
             >
               <GameCard
                 definition={definition}
@@ -83,7 +96,7 @@ export function UpgradePicker({
                 size="sm"
                 reading
                 onClick={() => {
-                  setHoverInfo(null);
+                  hidePreview();
                   setPending({ instanceId: card.instanceId, definition });
                 }}
               />

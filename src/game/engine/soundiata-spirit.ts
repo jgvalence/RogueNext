@@ -258,6 +258,20 @@ function unlockSecondVerse(enemy: EnemyState): EnemyState {
   return nextEnemy;
 }
 
+/**
+ * Phase 2 starts between the player's turn and the end of the verse, and asks
+ * for more damage. A verse already interrupted stays interrupted.
+ */
+function keepInterruption(enemy: EnemyState): EnemyState {
+  if (getInterruptProgress(enemy, 0) < PHASE_ONE_INTERRUPT_THRESHOLD)
+    return enemy;
+  return setFlag(
+    enemy,
+    SLOT_ONE_INTERRUPT_PROGRESS_KEY,
+    PHASE_TWO_INTERRUPT_THRESHOLD
+  );
+}
+
 function hasLivingMaskHunter(state: CombatState): boolean {
   return state.enemies.some(
     (enemy) => enemy.definitionId === "mask_hunter" && enemy.currentHp > 0
@@ -329,7 +343,9 @@ export function triggerSoundiataPhaseTwo(
     return synchronizeSoundiataCombatState(state);
   }
 
-  let current = updateSoundiata(state, (enemy) => unlockSecondVerse(enemy));
+  let current = updateSoundiata(state, (enemy) =>
+    unlockSecondVerse(keepInterruption(enemy))
+  );
   current = ensureMaskHunterPresent(current, enemyDefs);
   return synchronizeSoundiataCombatState(current);
 }
@@ -350,6 +366,9 @@ export function registerSoundiataInterruptDamage(
 
   const soundiata = getSoundiataEnemy(state);
   if (!soundiata) return state;
+
+  // Once he is dead, there is no verse left to interrupt.
+  if (soundiata.currentHp <= 0) return state;
 
   const target = state.enemies.find(
     (enemy) => enemy.instanceId === targetInstanceId

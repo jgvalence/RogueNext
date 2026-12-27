@@ -197,6 +197,35 @@ describe("CombatMobileGrid caption", () => {
   });
 });
 
+describe("CombatMobileGrid alerts", () => {
+  const chips = (combat: Partial<CombatState>) =>
+    [
+      ...renderGrid(buildCombatState(combat)).container.querySelectorAll(
+        ".mobile-status-chips > span"
+      ),
+    ].map((chip) => chip.textContent);
+
+  it("tells the hero about a doubled hit and locked Ink powers", () => {
+    expect(chips({})).toEqual([]);
+    expect(
+      chips({
+        nextCardDoubleDamage: true,
+        playerDisruption: { ...emptyDisruption(), disabledInkPowers: ["ALL"] },
+      })
+    ).toHaveLength(2);
+  });
+
+  it("counts the turns of an effect that ignores its stacks", () => {
+    const [chip] = chips({
+      player: {
+        ...basePlayer(),
+        buffs: [{ type: "VULNERABLE", stacks: 5, duration: 2 }],
+      },
+    });
+    expect(chip).toMatch(/ 2t$/);
+  });
+});
+
 describe("CombatMobileGrid defeated enemies", () => {
   afterEach(() => vi.useRealTimers());
 

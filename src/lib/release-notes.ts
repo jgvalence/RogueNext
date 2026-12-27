@@ -44,6 +44,97 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    id: "2026-12-27.6",
+    date: "2026-12-27",
+    rulesVersion: "2026-12-27.6",
+    title: {
+      fr: "De vrais choix jusqu’au boss",
+      en: "Real choices all the way to the boss",
+    },
+    sections: [
+      {
+        kind: "gameplay",
+        items: [
+          {
+            fr: "Sur la carte, chaque chemin garde au moins un choix de salle après la troisième.",
+            en: "On the map, every path keeps at least one choice of room after the third one.",
+          },
+          {
+            fr: "Le bonus « dégâts doublés » attend maintenant une carte qui inflige des dégâts : jouer une Défense ne le gaspille plus.",
+            en: "The “doubled damage” bonus now waits for a card that deals damage: playing a Defend no longer wastes it.",
+          },
+        ],
+      },
+      {
+        kind: "balance",
+        items: [
+          {
+            fr: "La toute première expédition n’est plus adoucie : après deux salles d’apprentissage, ses ennemis ont la force normale de la D0.",
+            en: "The very first expedition is no longer softened: after two learning rooms, its enemies have the normal strength of D0.",
+          },
+          {
+            fr: "Sur son premier étage, vous ne rencontrez plus deux fois la même élite.",
+            en: "On its first floor, you no longer meet the same elite twice.",
+          },
+          {
+            fr: "« Charge berserker » améliorée et jouée avec de l’Encre inflige un peu moins de dégâts et donne 2 Force au lieu de 3. Sa branche B est plus forte.",
+            en: "Berserker Charge, upgraded and played with Ink, deals a little less damage and gives 2 Strength instead of 3. Its branch B is stronger.",
+          },
+          {
+            fr: "L’Archonte d’encre a un peu plus de PV.",
+            en: "The Ink Archon has a little more HP.",
+          },
+          {
+            fr: "Les ennemis qui annoncent bloquer votre Encre le font vraiment : pendant un tour, ni pouvoirs d’Encre ni Réécrire.",
+            en: "Enemies that announce they lock your Ink now really do: for a turn, no Ink powers and no Rewrite.",
+          },
+        ],
+      },
+      {
+        kind: "interface",
+        items: [
+          {
+            fr: "Sur ordinateur, Réécrire se trouve à côté de vos pouvoirs d’Encre, avec son coût. La fenêtre se ferme dès que votre choix est fait.",
+            en: "On a computer, Rewrite sits next to your Ink powers, with its cost. The window closes as soon as you have chosen.",
+          },
+          {
+            fr: "Un badge « DÉGÂTS ×2 » rappelle que votre prochain coup est doublé.",
+            en: "A “DAMAGE ×2” badge reminds you that your next hit is doubled.",
+          },
+          {
+            fr: "Une attaque renforcée par votre Armure s’affiche en une seule étiquette, avec le total.",
+            en: "An attack strengthened by your Block now shows as a single label, with the total.",
+          },
+          {
+            fr: "Fin d’expédition : la durée, la difficulté, les PV et les combats gagnés s’affichent, et vous pouvez repartir aussitôt.",
+            en: "End of an expedition: duration, difficulty, HP and fights won are shown, and you can set off again at once.",
+          },
+        ],
+      },
+      {
+        kind: "fixes",
+        items: [
+          {
+            fr: "Soundiata : un vers interrompu le reste quand sa deuxième phase commence, et le combat affiche « interrompu ».",
+            en: "Soundiata: an interrupted verse stays interrupted when his second phase begins, and the fight says “interrupted”.",
+          },
+          {
+            fr: "Un ennemi vaincu n’annonce plus d’action.",
+            en: "A defeated enemy no longer announces an action.",
+          },
+          {
+            fr: "L’écran de récompense affiche la salle que vous venez de finir, et non la suivante.",
+            en: "The reward screen shows the room you have just finished, not the next one.",
+          },
+          {
+            fr: "À la forge, l’aperçu d’une carte ne cache plus ses voisines dès le survol.",
+            en: "At the forge, the preview of a card no longer covers its neighbours as soon as you hover it.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "2026-12-27.5",
     date: "2026-12-27",
     rulesVersion: "2026-12-27.5",

@@ -676,6 +676,12 @@ function GameContent({
     isInfiniteMode,
     cardDefs,
   });
+  const runTotals = {
+    durationMs: elapsedMs,
+    fightsWon: state.analytics?.combatsWon ?? 0,
+    currentHp: state.playerCurrentHp,
+    maxHp: state.playerMaxHp,
+  };
   const { debugEnemySelection, debugDrawInfo } = useCombatDebugInfo({
     isDevBuild: isDevToolsEnabled,
     state,
@@ -686,6 +692,7 @@ function GameContent({
     <GameLayout
       elapsedMs={elapsedMs}
       screenKey={phase}
+      isLeavingRoom={phase === "REWARDS"}
       onSaveAndQuit={isRunOver ? undefined : handleSaveAndQuit}
       onAbandonRun={handleAbandonRun}
     >
@@ -1064,6 +1071,7 @@ function GameContent({
             deckSize={state.deck.length}
             relicCount={state.relicIds.length}
             difficultyLevel={state.selectedDifficultyLevel}
+            {...runTotals}
             earnedResourcesSummary={earnedResourcesSummary}
             earnedResourceMultiplier={earnedResourceMultiplier}
             newlyUnlockedCards={newlyUnlockedCards}
@@ -1071,6 +1079,7 @@ function GameContent({
             affordableStories={affordableStories}
             newBestiaryNames={newBestiaryEntryNames}
             onBackToLibrary={() => handleEndRun("VICTORY")}
+            onNewRun={() => handleEndRun("VICTORY", "/game")}
           />
         )}
 
@@ -1084,6 +1093,7 @@ function GameContent({
             deckSize={state.deck.length}
             relicCount={state.relicIds.length}
             difficultyLevel={state.selectedDifficultyLevel}
+            {...runTotals}
             earnedResourcesSummary={earnedResourcesSummary}
             earnedResourceMultiplier={earnedResourceMultiplier}
             newlyUnlockedCards={newlyUnlockedCards}
@@ -1100,6 +1110,7 @@ function GameContent({
                   : "NORMAL"
             }
             onBackToLibrary={() => handleEndRun("DEFEAT")}
+            onNewRun={() => handleEndRun("DEFEAT", "/game")}
           />
         )}
 
@@ -1113,12 +1124,14 @@ function GameContent({
             deckSize={state.deck.length}
             relicCount={state.relicIds.length}
             difficultyLevel={state.selectedDifficultyLevel}
+            {...runTotals}
             earnedResourcesSummary={earnedResourcesSummary}
             earnedResourceMultiplier={earnedResourceMultiplier}
             newlyUnlockedCards={newlyUnlockedCards}
             newlyUnlockedRelics={newlyUnlockedRelics}
             affordableStories={affordableStories}
             onBackToLibrary={() => handleEndRun("ABANDONED", "/library")}
+            onNewRun={() => handleEndRun("ABANDONED", "/game")}
           />
         )}
       </div>

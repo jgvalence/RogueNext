@@ -7,6 +7,8 @@ import {
   getFirstRunScriptedEndResources,
   shouldShowFirstRunMapTutorial,
 } from "@/game/engine/first-run-script";
+import { createRNG } from "@/game/engine/rng";
+import { generateFloorMap } from "@/game/engine/run";
 
 function makeRoom(index: number, type: RoomNode["type"]): RoomNode {
   return {
@@ -101,6 +103,27 @@ describe("first run script helpers", () => {
     expect(scriptedMap[1]?.[0]?.specialType).toBe("EVENT");
     expect(scriptedMap[1]?.[2]?.isElite).toBe(true);
     expect(scriptedMap[1]?.[2]?.enemyIds).toEqual(["tome_colossus"]);
+  });
+
+  it("never shows the same elite twice on the guided floor", () => {
+    for (let i = 0; i < 40; i += 1) {
+      const map = createFirstRunScriptedMap(
+        generateFloorMap(1, createRNG(`guided-${i}`), "LIBRARY")
+      );
+      const at = (keep: (room: RoomNode) => boolean) =>
+        new Set(
+          map
+            .slice(2)
+            .flat()
+            .filter(keep)
+            .flatMap((room) => room.enemyIds ?? [])
+        );
+      const elites = at((room) => room.type === "COMBAT" && room.isElite);
+      const guardians = at((room) => room.type === "PRE_BOSS");
+      expect(guardians.size).toBe(1);
+      const met = ["tome_colossus", ...elites, ...guardians];
+      expect(new Set(met).size).toBe(met.length);
+    }
   });
 
   it("keeps every route available during the guided map step", () => {

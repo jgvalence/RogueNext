@@ -161,7 +161,7 @@ const baseEnemyDefinitions: RawEnemyDefinition[] = [
   {
     id: "ink_archon",
     name: "Ink Archon",
-    maxHp: 52,
+    maxHp: 58,
     speed: 3,
     abilities: [
       {
@@ -2417,11 +2417,7 @@ function makeBiomeSignatureAbility(
         isDisruption: true,
         effects: [
           { type: "DAMAGE", value: 5 },
-          {
-            type: "DISABLE_INK_POWER_THIS_TURN",
-            value: 1,
-            inkPower: "REWRITE",
-          },
+          { type: "DISABLE_INK_POWER_THIS_TURN", value: 1 },
         ],
       };
   }

@@ -1,6 +1,6 @@
 "use client";
 
-import type { RefObject } from "react";
+import type { ReactNode, RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils/cn";
 import type { CombatState } from "@/game/schemas/combat-state";
@@ -50,6 +50,8 @@ interface CombatPlayerZoneProps {
   unlockedInkPowers?: InkPowerType[];
   allowedInkPowers?: InkPowerType[] | null;
   onUseInkPower: (power: InkPowerType) => void;
+  /** Rewriting costs Ink: on a computer its button stays with the powers. */
+  rewriteButton?: ReactNode;
   onOpenDrawPile: () => void;
   onOpenDiscardPile: () => void;
   onOpenExhaustPile: () => void;
@@ -85,6 +87,7 @@ export function CombatPlayerZone({
   unlockedInkPowers,
   allowedInkPowers = null,
   onUseInkPower,
+  rewriteButton,
   onOpenDrawPile,
   onOpenDiscardPile,
   onOpenExhaustPile,
@@ -244,6 +247,7 @@ export function CombatPlayerZone({
                 labelClassName={theme.inkGaugeLabel}
                 fillClassName={theme.inkGaugeFill}
                 readyPowerClassName={theme.inkPowerReady}
+                footer={rewriteButton}
               />
             </div>
 

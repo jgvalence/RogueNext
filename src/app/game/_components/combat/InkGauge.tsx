@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import type { PlayerState } from "@/game/schemas/entities";
 import type { InkPowerType } from "@/game/schemas/enums";
@@ -38,6 +39,8 @@ interface InkGaugeProps {
   labelClassName?: string;
   fillClassName?: string;
   readyPowerClassName?: string;
+  /** Another way to spend Ink, listed under the powers. */
+  footer?: ReactNode;
 }
 
 const ALL_INK_POWERS: { type: InkPowerType; label: string; desc: string }[] = [
@@ -294,6 +297,7 @@ export function InkGauge({
   labelClassName,
   fillClassName,
   readyPowerClassName,
+  footer,
 }: InkGaugeProps) {
   const { t } = useTranslation();
   const inkPowers = ALL_INK_POWERS.filter((p) =>
@@ -507,6 +511,7 @@ export function InkGauge({
           );
         })}
       </div>
+      {footer}
     </div>
   );
 }

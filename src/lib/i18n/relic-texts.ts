@@ -88,7 +88,7 @@ export const RELIC_TEXTS: Record<
   blighted_compass: {
     fr: [
       "Boussole flétrie",
-      "Piochez 2 cartes supplémentaires par tour, mais commencez chaque combat avec 2 Faiblesse.",
+      "Piochez 2 cartes supplémentaires par tour, mais commencez chaque combat avec 2 Faible.",
     ],
     en: [
       "Blighted Compass",
@@ -298,7 +298,7 @@ export const RELIC_TEXTS: Record<
   wyrm_venom_signet: {
     fr: [
       "Sceau du ver venimeux",
-      "Appliquez 1 Faiblesse à tous les ennemis au début du combat.",
+      "Appliquez 1 Faible à tous les ennemis au début du combat.",
     ],
     en: ["Wyrm Venom Signet", "Apply 1 Weak to all enemies at combat start."],
   },
@@ -626,7 +626,7 @@ export const RELIC_TEXTS: Record<
   eye_of_maat: {
     fr: [
       "Œil de Maât",
-      "+1 Énergie max. Première carte de chaque tour : une Attaque applique 1 Faiblesse à tous les ennemis, une Compétence donne 5 Armure, un Pouvoir donne 1 Concentration.",
+      "+1 Énergie max. Première carte de chaque tour : une Attaque applique 1 Faible à tous les ennemis, une Compétence donne 5 Armure, un Pouvoir donne 1 Concentration.",
     ],
     en: [
       "Eye of Maat",
@@ -793,7 +793,7 @@ export const RELIC_TEXTS: Record<
   library_redaction_quill: {
     fr: [
       "Plume de Rédaction",
-      "Toutes les 3 Compétences jouées dans un tour, appliquez 1 Faiblesse à tous les ennemis.",
+      "Toutes les 3 Compétences jouées dans un tour, appliquez 1 Faible à tous les ennemis.",
     ],
     en: [
       "Redaction Quill",
@@ -1145,7 +1145,7 @@ export const RELIC_TEXTS: Record<
   love_elder_shard: {
     fr: [
       "Éclat Ancien",
-      "Commencez chaque combat avec 1 Concentration, mais aussi 1 Faiblesse.",
+      "Commencez chaque combat avec 1 Concentration, mais aussi 1 Faible.",
     ],
     en: ["Elder Shard", "Start each combat with 1 Focus, but also 1 Weak."],
   },
@@ -1202,7 +1202,7 @@ export const RELIC_TEXTS: Record<
   aztec_jaguar_fang: {
     fr: [
       "Croc du Jaguar",
-      "La première Attaque de chaque tour vous rend 1 PV si sa cible unique avait déjà un effet néfaste (Poison, Faiblesse…) et survit.",
+      "La première Attaque de chaque tour vous rend 1 PV si sa cible unique avait déjà un effet néfaste (Poison, Faible…) et survit.",
     ],
     en: [
       "Jaguar Fang",
@@ -1317,7 +1317,7 @@ export const RELIC_TEXTS: Record<
   celtic_wild_hunt_horn: {
     fr: [
       "Cor de la Chasse Sauvage",
-      "Toutes les 3 Attaques jouées dans un tour, appliquez 1 Faiblesse à tous les ennemis.",
+      "Toutes les 3 Attaques jouées dans un tour, appliquez 1 Faible à tous les ennemis.",
     ],
     en: [
       "Wild Hunt Horn",
@@ -1428,7 +1428,7 @@ export const RELIC_TEXTS: Record<
   russian_frost_ledger: {
     fr: [
       "Registre du Gel",
-      "Les soins de repos augmentent de 20 %. Au début du combat, retirez-vous toute Faiblesse et tout Vulnérable.",
+      "Les soins de repos augmentent de 20 %. Au début du combat, retirez-vous Faible et Vulnérable.",
     ],
     en: [
       "Frost Ledger",

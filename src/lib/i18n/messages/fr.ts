@@ -1145,7 +1145,7 @@ export const fr = {
     },
     potion_weakness: {
       name: "Brume pâle",
-      description: "Applique 2 Faiblesse à un ennemi.",
+      description: "Applique 2 Faible à un ennemi.",
     },
     potion_vulnerable: {
       name: "Solvant de marge",
@@ -1252,7 +1252,8 @@ export const fr = {
       forTurns: "{{text}} ({{count}} tours)",
       applyDebuffAll: "Applique {{value}} {{buff}} à tous les ennemis",
       applyBuff: "Gagne {{value}} {{buff}}",
-      nextCardDoubleDamage: "La prochaine attaque inflige le double de dégâts",
+      nextCardDoubleDamage:
+        "Double les dégâts de la prochaine carte qui en inflige",
       rhythmReward:
         "Alterne Attaque et Compétence pour gagner {{value}} Encre et avancer le Refrain, sinon il repart à zéro. Au 3e temps, pioche 1 carte et gagne 1 Énergie",
       takeEnergyDebt:
@@ -1580,6 +1581,10 @@ export const fr = {
     newBestiaryEntries_other: "Nouvelles entrées du Bestiaire : {{names}}",
     none: "Aucune",
     backToLibrary: "Bibliothèque",
+    newRun: "Nouvelle expédition",
+    duration: "Durée",
+    difficulty: "Difficulté",
+    fightsWon: "Combats gagnés",
   },
   layout: {
     audio: { music: "Musique", effects: "Effets sonores" },
@@ -1606,8 +1611,8 @@ export const fr = {
     time: "Temps {{value}}",
     hp: "PV",
     gold: "Or",
-    resources_one: "{{count}} ressource",
-    resources_other: "{{count}} ressources",
+    resources: "Bibliothèque +{{total}}",
+    resourcesHint: "Gagné pour la Bibliothèque : {{list}}",
     viewDeck: "Voir le deck",
     deck: "Deck",
     fullscreen: "Plein écran",
@@ -1685,7 +1690,7 @@ export const fr = {
         flavor: "Le cinquième soleil doit être nourri.",
       },
       CELTIC: {
-        name: "L'Autre-Monde voile de brume",
+        name: "L'Autre-Monde voilé de brume",
         description:
           "Des créatures féeriques et des esprits druidiques vivent au-delà du voile.",
         enemyPreview: "Banshee, Druide épineux, Ombre de Dagda",
@@ -1838,7 +1843,7 @@ export const fr = {
       // Fou
       DOUBLE_MISE: {
         label: "Double Mise",
-        desc: "La prochaine carte jouée inflige x2 dégâts. Dette : -1 Énergie au prochain tour",
+        desc: "Double les dégâts de la prochaine carte qui en inflige. Dette : -1 Énergie au prochain tour",
       },
       PACTE_SANG: {
         label: "Pacte de Sang",
@@ -2083,6 +2088,8 @@ export const fr = {
     acting: "Agit",
     blk: "ARM",
     dmg: "DÉG",
+    dmgPerTargetBlock: "DÉG {{damage}}, +1 par {{value}} Armure",
+    dmgWithBlock: "DÉG {{damage}}, dont {{bonus}} à cause de l’Armure",
     damagePerTargetBlockShort: "+1 DÉG / {{value}} ARM",
     damagePerTargetBlockTooltip:
       "Cette attaque gagne 1 dégât tous les {{value}} points d'Armure de la cible. Plus la cible a d'Armure, plus elle subit de dégâts.",
@@ -2092,7 +2099,7 @@ export const fr = {
     deferredStrike: "Puis attaque",
     freeze: "Gèle",
     nextDrawDiscard: "Prochaine pioche en défausse",
-    lockInk: "Bloque l'encre {{power}}",
+    lockInk: "Bloque vos pouvoirs d’Encre un tour",
     cardCostUp: "Cartes +{{value}} coût",
     drawDown: "Pioche -{{value}}",
     randomDiscard: "Défausse aléatoire {{value}}",
@@ -2298,6 +2305,9 @@ export const fr = {
         "Bouclier ({{progress}}/{{length}}) : s'il s'achève, tous les ennemis gagnent +{{value}} Armure. Pour l'interrompre, infligez encore {{remaining}} dégâts ce tour à Soundiata ou au Chasseur au masque ({{interrupt}}/{{threshold}}).",
       warDetail:
         "Guerre ({{progress}}/{{length}}) : s'il s'achève, tous les ennemis gagnent +{{value}} Épines. Pour l'interrompre, infligez encore {{remaining}} dégâts ce tour à Soundiata ou au Chasseur au masque ({{interrupt}}/{{threshold}}).",
+      interruptedCompact: "{{chapter}} interrompu",
+      interruptedDetail:
+        "{{chapter}} : vers interrompu. Il ne se terminera pas, Soundiata passera au vers suivant.",
       phaseTwoDetail: "Ce vers superposé n'apparaît qu'en phase 2.",
     },
     anansi: {
@@ -2505,6 +2515,10 @@ export const fr = {
     strengthTooltip: "Augmente tous les dégâts infligés de {{value}}.",
     focusTooltip: "Augmente l'armure gagnée de {{value}}.",
     attackBonusBadge: "ATQ +{{value}}",
+    doubledDamageBadge: "DÉGÂTS ×2",
+    doubledDamageLabel: "Dégâts doublés",
+    doubledDamageTooltip:
+      "La prochaine carte qui inflige des dégâts en inflige le double. Les autres cartes n’usent pas ce bonus.",
     inkRageBadge: "RAGE {{value}}",
     inkRageLabel: "Rage des âges",
     inkRageTooltip:
@@ -2515,6 +2529,10 @@ export const fr = {
     drawPenalty: "Pioche -{{value}}",
     nextDrawDiscard: "Prochaine pioche en défausse",
     inkPowerLocked: "Pouvoir d'encre bloqué",
+    inkPowersLocked: "Pouvoirs d’Encre bloqués",
+    inkPowersLockedBadge: "ENCRE BLOQUÉE",
+    inkPowersLockedDetail:
+      "Ce tour, vous ne pouvez ni utiliser vos pouvoirs d’Encre ni Réécrire. Vous pouvez toujours jouer vos cartes avec de l’Encre.",
   },
   cardPicker: {
     cancel: "Annuler",

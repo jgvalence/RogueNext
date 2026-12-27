@@ -14,6 +14,7 @@ import { buffMeta } from "../shared/buff-meta";
 import {
   calculateDamage,
   computeDamageFromTargetBlock,
+  scaleEnemyDamage,
 } from "@/game/engine/damage";
 import {
   getEnemyIntentAbilityExtraEffects,
@@ -194,6 +195,12 @@ function formatSymbolBuffCounter(buff: BuffInstance): string {
   return buff.stacks > 1 ? `${buff.stacks}` : "";
 }
 
+/** What matters on a small chip: the turns left when stacks change nothing. */
+export function formatBuffChipCounter(buff: BuffInstance): string {
+  const turns = formatTurnCounter(buff.duration);
+  return turns && usesDurationAsPrimaryCounter(buff) ? turns : `${buff.stacks}`;
+}
+
 function buildBuffStatusMarker(buff: BuffInstance, key: string): StatusMarker {
   const meta = buffMeta[buff.type];
   const label = meta?.label() ?? buff.type;
@@ -208,7 +215,12 @@ function buildBuffStatusMarker(buff: BuffInstance, key: string): StatusMarker {
   const durationLabel = formatTurnCounter(buff.duration);
   const detailParts: string[] = [];
 
-  if (buff.stacks > 1) {
+  // Weak and Vulnerable do the same whatever their stacks: showing "x5" would
+  // promise a stronger effect.
+  if (
+    buff.stacks > 1 &&
+    !(durationLabel && usesDurationAsPrimaryCounter(buff))
+  ) {
     detailParts.push(`x${buff.stacks}`);
   }
   if (durationLabel) {
@@ -1112,8 +1124,11 @@ function buildSoundiataStatusMarkers(
         verse.interruptThreshold - verse.interruptProgress
       ),
     };
-    const detailText =
-      verse.chapter === "RALLY"
+    const chapterName = t(`enemyCard.soundiata.chapter.${verse.chapter}`);
+    const isInterrupted = verseParams.remaining === 0;
+    const detailText = isInterrupted
+      ? t("enemyCard.soundiata.interruptedDetail", { chapter: chapterName })
+      : verse.chapter === "RALLY"
         ? t("enemyCard.soundiata.rallyDetail", verseParams)
         : verse.chapter === "SHIELD"
           ? t("enemyCard.soundiata.shieldDetail", verseParams)
@@ -1122,11 +1137,13 @@ function buildSoundiataStatusMarkers(
     return {
       key: `soundiata-verse-${index}`,
       colorClass,
-      compactLabel: t("enemyCard.soundiata.verseCompact", {
-        chapter: t(`enemyCard.soundiata.chapter.${verse.chapter}`),
-        interrupt: verse.interruptProgress,
-        threshold: verse.interruptThreshold,
-      }),
+      compactLabel: isInterrupted
+        ? t("enemyCard.soundiata.interruptedCompact", { chapter: chapterName })
+        : t("enemyCard.soundiata.verseCompact", {
+            chapter: chapterName,
+            interrupt: verse.interruptProgress,
+            threshold: verse.interruptThreshold,
+          }),
       symbolLabel: `${verse.chapter[0]}${verse.progress}`,
       detailLabel: t("enemyCard.soundiata.verseLabel"),
       detailText:
@@ -1403,13 +1420,7 @@ function buildPlayerDisruptionMarkers(
   }
 
   if (!pending && (disruption.disabledInkPowers ?? []).length > 0) {
-    markers.push({
-      key: `${scope}-ink-power-locked`,
-      colorClass: "bg-cyan-900/85 text-cyan-100",
-      compactLabel: "INK X",
-      symbolLabel: "IX",
-      detailLabel: i18n.t("playerStats.inkPowerLocked"),
-    });
+    markers.push(buildInkLockedMarker());
   }
 
   return markers;
@@ -1579,14 +1590,38 @@ export function buildPlayerMarkerBuffs(player: PlayerState): BuffInstance[] {
   return markers;
 }
 
+/** The next card that deals damage hits twice as hard. */
+export function buildInkLockedMarker(): StatusMarker {
+  return {
+    key: "player-ink-locked",
+    colorClass: "bg-cyan-900/85 text-cyan-100",
+    compactLabel: i18n.t("playerStats.inkPowersLockedBadge"),
+    symbolLabel: "IX",
+    detailLabel: i18n.t("playerStats.inkPowersLocked"),
+    detailText: i18n.t("playerStats.inkPowersLockedDetail"),
+  };
+}
+
+export function buildDoubledDamageMarker(): StatusMarker {
+  return {
+    key: "player-doubled-damage",
+    colorClass: "bg-amber-300 text-amber-950",
+    compactLabel: i18n.t("playerStats.doubledDamageBadge"),
+    symbolLabel: "×2",
+    detailLabel: i18n.t("playerStats.doubledDamageLabel"),
+    detailText: i18n.t("playerStats.doubledDamageTooltip"),
+  };
+}
+
 export function buildPlayerStatusMarkers(
   player: PlayerState,
   disruption?: CombatState["playerDisruption"],
   nextDisruption?: CombatState["nextPlayerDisruption"],
   attackBonus = 0,
-  powers: Pick<CombatState, "relicCounters"> = {}
+  powers: Pick<CombatState, "relicCounters" | "nextCardDoubleDamage"> = {}
 ): StatusMarker[] {
   const markers: StatusMarker[] = [
+    ...(powers.nextCardDoubleDamage ? [buildDoubledDamageMarker()] : []),
     ...buildPlayerDisruptionMarkers(disruption, "current"),
     ...buildPlayerDisruptionMarkers(nextDisruption, "next"),
     ...buildBuffStatusMarkers(player.buffs),
@@ -1885,7 +1920,7 @@ function buildEffectIntentEntry(
       colorClass = "bg-purple-950/80 text-purple-200";
       break;
     case "DISABLE_INK_POWER_THIS_TURN":
-      label = t("enemyCard.lockInk", { power: effect.inkPower ?? "all" });
+      label = t("enemyCard.lockInk");
       colorClass = "bg-cyan-900/80 text-cyan-100";
       break;
     case "INCREASE_CARD_COST_THIS_TURN":
@@ -2308,17 +2343,48 @@ function buildEnemyIntentEntries(
   ability: EnemyAbility,
   t: (key: string, options?: Record<string, unknown>) => string
 ): EnemyIntentEntry[] {
-  const baseEntries = ability.effects.map((effect, index) =>
-    buildEffectIntentEntry(
-      effect,
-      index,
-      t,
+  const blockBreak = ability.effects.find(
+    (effect) => effect.type === "DAMAGE_PER_TARGET_BLOCK"
+  );
+  const firstHit = ability.effects.find((effect) => effect.type === "DAMAGE");
+  const preview = (effect: Effect) =>
+    computeEnemyEffectDamagePreview(
       combat,
       enemy,
-      ability,
-      resolvedTarget
-    )
-  );
+      resolvedTarget,
+      effect,
+      ability
+    );
+  const baseEntries = ability.effects
+    // One attack, one number: the Block it breaks is told inside the first hit.
+    .filter((effect) => !(firstHit && effect === blockBreak))
+    .map((effect, index) => {
+      const entry = buildEffectIntentEntry(
+        effect,
+        index,
+        t,
+        combat,
+        enemy,
+        ability,
+        resolvedTarget
+      );
+      if (!blockBreak || (effect !== firstHit && effect !== blockBreak))
+        return entry;
+      const fromBlock = preview(blockBreak);
+      return {
+        ...entry,
+        label: t(
+          fromBlock > 0
+            ? "enemyCard.dmgWithBlock"
+            : "enemyCard.dmgPerTargetBlock",
+          {
+            damage: (firstHit ? preview(firstHit) : 0) + fromBlock,
+            bonus: fromBlock,
+            value: blockBreak.value,
+          }
+        ),
+      };
+    });
   const bonusEntries = getEnemyIntentDamageBonuses(combat, enemy, ability).map(
     (bonus, index) =>
       buildDamageBonusIntentEntry(
@@ -2578,9 +2644,9 @@ export function computeEnemyDamagePreview(
     );
   }
 
-  const scaledBaseDamage = Math.max(
-    1,
-    Math.round(effectiveBaseDamage * (combat.enemyDamageScale ?? 1))
+  const scaledBaseDamage = scaleEnemyDamage(
+    effectiveBaseDamage,
+    combat.enemyDamageScale
   );
   const targetBuffs = resolveEnemyIntentTargetBuffs(combat, resolvedTarget);
   return calculateDamage(
@@ -2650,10 +2716,27 @@ export function computeEnemyEffectDamagePreview(
     return 0;
   }
 
-  const targetBlock = resolveEnemyIntentTargetBlock(combat, resolvedTarget);
+  // The first hit eats into the Block before this part counts it.
+  const firstHit = ability?.effects.find((entry) => entry.type === "DAMAGE");
+  const targetBlock = Math.max(
+    0,
+    resolveEnemyIntentTargetBlock(combat, resolvedTarget) -
+      (firstHit
+        ? computeEnemyDamagePreview(
+            combat,
+            enemy,
+            resolvedTarget,
+            firstHit.value,
+            ability
+          )
+        : 0)
+  );
   const targetBuffs = resolveEnemyIntentTargetBuffs(combat, resolvedTarget);
   return calculateDamage(
-    computeDamageFromTargetBlock(targetBlock, effect.value),
+    scaleEnemyDamage(
+      computeDamageFromTargetBlock(targetBlock, effect.value),
+      combat.enemyDamageScale
+    ),
     { strength: getEnemyIntentStrength(combat, enemy), buffs: enemy.buffs },
     { buffs: targetBuffs }
   );

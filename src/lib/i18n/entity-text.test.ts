@@ -66,7 +66,7 @@ describe("relic fallback localization", () => {
         "wyrm_venom_signet",
         "Apply 1 Weak to all enemies at combat start."
       )
-    ).toBe("Appliquez 1 Faiblesse à tous les ennemis au début du combat.");
+    ).toBe("Appliquez 1 Faible à tous les ennemis au début du combat.");
   });
 
   it("provides generated relic text entries for the whole relic pool", () => {

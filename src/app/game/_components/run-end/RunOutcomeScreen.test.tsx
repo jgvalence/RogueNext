@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { I18nextProvider } from "react-i18next";
 import { describe, expect, it, vi } from "vitest";
 import { buildCardDefsMap } from "@/game/data";
@@ -22,11 +22,16 @@ async function show(
         deckSize={14}
         relicCount={3}
         difficultyLevel={2}
+        durationMs={1_680_000}
+        fightsWon={17}
+        currentHp={31}
+        maxHp={68}
         earnedResourcesSummary={[]}
         earnedResourceMultiplier={1}
         newlyUnlockedCards={[]}
         newlyUnlockedRelics={[]}
         onBackToLibrary={vi.fn()}
+        onNewRun={vi.fn()}
         {...props}
       />
     </I18nextProvider>
@@ -68,6 +73,16 @@ describe("run outcome screen", () => {
       expect(screen.getByText(text)).toBeInTheDocument();
     }
   );
+
+  it("sums the run up and offers another one", async () => {
+    const onNewRun = vi.fn();
+    await show("fr", { status: "VICTORY", onNewRun });
+    for (const text of ["00:28:00", "17", "31/68"]) {
+      expect(screen.getByText(text)).toBeInTheDocument();
+    }
+    fireEvent.click(screen.getByRole("link", { name: "Nouvelle expédition" }));
+    expect(onNewRun).toHaveBeenCalledOnce();
+  });
 
   it("adds nothing when there is nothing to say", async () => {
     await show("fr", { defeatCause: null });

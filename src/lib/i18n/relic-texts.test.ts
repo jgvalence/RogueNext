@@ -91,11 +91,11 @@ describe("relic texts", () => {
     expectGain(delta("maxHp"), /PV max/);
     expectGain(delta("currentHp"), /PV/);
     expectGain(stacks(after.player.buffs, "THORNS"), /Épines?/);
-    expectGain(stacks(after.player.buffs, "WEAK"), /Faiblesse/);
+    expectGain(stacks(after.player.buffs, "WEAK"), /Faible/);
     const enemyAfter = after.enemies[0]!;
     expectGain(stacks(enemyAfter.buffs, "POISON"), /Poison/);
     expectGain(stacks(enemyAfter.buffs, "BLEED"), /Saignement/);
-    expectGain(stacks(enemyAfter.buffs, "WEAK"), /Faiblesse/);
+    expectGain(stacks(enemyAfter.buffs, "WEAK"), /Faible/);
     expectGain(stacks(enemyAfter.buffs, "VULNERABLE"), /Vulnérable/);
     expectGain(100 - enemyAfter.currentHp, /% de PV en moins/);
     if (after.discardPile.length > 0) expect(text).toMatch(/défausse/);

@@ -135,6 +135,26 @@ describe("buildPlayerStatusMarkers", () => {
     );
   });
 
+  it("says in plain words that the Ink powers are locked", () => {
+    const [locked] = buildPlayerStatusMarkers(basePlayer(), {
+      ...emptyDisruption(),
+      disabledInkPowers: ["ALL"],
+    });
+    expect(locked?.compactLabel).toBe("ENCRE BLOQUÉE");
+    expect(locked?.detailText).toContain("Réécrire");
+  });
+
+  it("puts the doubled hit first, before any other effect", () => {
+    const [first] = buildPlayerStatusMarkers(
+      basePlayer(),
+      { ...emptyDisruption(), extraCardCost: 1 },
+      undefined,
+      0,
+      { nextCardDoubleDamage: true }
+    );
+    expect(first?.compactLabel).toBe("DÉGÂTS ×2");
+  });
+
   it("localizes draw-to-discard disruptions", () => {
     const markers = buildPlayerStatusMarkers(basePlayer(), {
       ...emptyDisruption(),
@@ -807,6 +827,40 @@ describe("enemy intent previews", () => {
     expect(chips.some((chip) => chip.includes("Allies +2 Strength"))).toBe(
       true
     );
+  });
+
+  it("says that a verse is interrupted instead of asking for 0 more damage", async () => {
+    await i18n.changeLanguage("fr");
+    const [verse] = buildEnemyStatusMarkers(
+      buildEnemyState("soundiata_spirit", 0, {
+        mechanicFlags: {
+          soundiata_spirit_slot_1_chapter: 1,
+          soundiata_spirit_slot_1_interrupt_progress: 12,
+        },
+      })
+    );
+    expect(verse?.compactLabel).toBe("Bouclier interrompu");
+    expect(verse?.detailText).not.toMatch(/encore 0|12\/12/);
+  });
+
+  it("merges the armor breaking part of an attack into one label", async () => {
+    await i18n.changeLanguage("fr");
+    const enemy = buildEnemyState("tome_colossus");
+    const ability = enemyDefs
+      .get("tome_colossus")!
+      .abilities.find((entry) => entry.name === "Armor Shatter");
+    const chips = (block: number) =>
+      buildMobileEnemyIntentChips(
+        buildCombatState(enemy, { player: { ...basePlayer(), block } }),
+        enemy,
+        "player",
+        ability,
+        false,
+        i18n.t.bind(i18n)
+      );
+    expect(chips(0)).toContain("DÉG 2, +1 par 3 Armure");
+    expect(chips(11)).toContain("DÉG 5, dont 3 à cause de l’Armure");
+    expect(chips(0).join(" ")).not.toContain("DÉG 0");
   });
 
   it("shows nyarlathotep prophecy markers and prophecy chips", async () => {

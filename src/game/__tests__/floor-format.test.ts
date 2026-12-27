@@ -390,15 +390,27 @@ describe("bosses and enemies of an 8-room floor", () => {
     it("reaches the fight itself", () => {
       const at = (kind: Kind, floor: number, selectedDifficultyLevel: number) =>
         fight(kind, 8, { floor, selectedDifficultyLevel });
-      const guided = {
+      // The first two rooms of the guided run keep the base values: from the
+      // third one, a first expedition is as hard as any other.
+      const guided = (currentRoom: number) =>
+        fight("normal", 8, {
+          currentRoom,
+          firstRunScript: { enabled: true, step: "FORCED_ELITE" as const },
+          selectedDifficultyLevel: 0,
+        });
+      for (const currentRoom of [2, 3, 5]) {
+        expect(guided(currentRoom)).toEqual(
+          fight("normal", 8, { currentRoom, selectedDifficultyLevel: 0 })
+        );
+      }
+      expect(guided(3).hp).toBeGreaterThan(guided(1).hp * 1.5);
+      expect(guided(3).damage).toBeGreaterThan(guided(1).damage * 1.4);
+      // The first boss is no softer in the guided run either.
+      const guidedBoss = fight("boss", 8, {
         firstRunScript: { enabled: true, step: "FORCED_ELITE" as const },
         selectedDifficultyLevel: 0,
-      };
-      // The guided first floor never gets the tuning: it is the reference.
-      const usual = fight("normal", 8, guided);
-      const tuned = at("normal", 1, 0);
-      expect(Math.abs(tuned.hp - usual.hp * 1.6)).toBeLessThan(1.5);
-      expect(tuned.damage / usual.damage).toBeCloseTo(1.5);
+      });
+      expect(guidedBoss).toEqual(at("boss", 1, 0));
       // On D1, the elites of floor 2 now hit harder than those of floor 1.
       expect(at("elite", 2, 1).damage).toBeGreaterThan(
         at("elite", 1, 1).damage
