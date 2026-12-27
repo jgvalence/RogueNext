@@ -44,6 +44,81 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    id: "2026-12-27.9",
+    date: "2026-12-27",
+    rulesVersion: "2026-12-27.9",
+    title: {
+      fr: "Reprendre son souffle, comprendre les boss",
+      en: "Catch your breath, understand the bosses",
+    },
+    sections: [
+      {
+        kind: "gameplay",
+        items: [
+          {
+            fr: "Entre deux étages, vous récupérez 30 % des PV qui vous manquent. L’écran du choix de royaume dit combien.",
+            en: "Between two floors, you get back 30% of your missing HP. The realm screen says how much.",
+          },
+          {
+            fr: "Aux étages 2 et 3, une route passe toujours par une halte de repos en salle 3.",
+            en: "On floors 2 and 3, one route always goes through a rest in room 3.",
+          },
+          {
+            fr: "À la Bibliothèque, vous pouvez compléter une ressource manquante avec celles d’autres royaumes, à deux pour une.",
+            en: "In the Library, you can make up for a missing resource with those of other realms, two for one.",
+          },
+        ],
+      },
+      {
+        kind: "balance",
+        items: [
+          {
+            fr: "En difficulté 2, les ennemis ordinaires et les boss sont un peu plus forts, pour que cette difficulté reste une marche au-dessus de la 1.",
+            en: "On difficulty 2, ordinary enemies and bosses are a little stronger, so that it stays a step above difficulty 1.",
+          },
+          {
+            fr: "En difficulté 0, les ennemis des étages 2 et 3 frappent un peu plus fort, pour garder ces étages tendus malgré le repos.",
+            en: "On difficulty 0, the enemies of floors 2 and 3 hit a little harder, to keep these floors tense despite the rest.",
+          },
+        ],
+      },
+      {
+        kind: "interface",
+        items: [
+          {
+            fr: "Face à un boss que vous n’avez jamais battu, ses règles s’ouvrent toutes seules au premier tour. Après une défaite, l’écran de fin les rappelle, et le Bestiaire les garde.",
+            en: "Against a boss you have never beaten, its rules open by themselves on the first turn. After a defeat, the end screen recalls them, and the Bestiary keeps them.",
+          },
+          {
+            fr: "L’écran de fin indique la prochaine histoire à votre portée et ce qu’il vous manque pour elle.",
+            en: "The end screen names the next story within your reach and what you still need for it.",
+          },
+          {
+            fr: "Sur ordinateur, les états s’écrivent en toutes lettres, vos reliques se lisent en un seul bouton, et une main chargée laisse voir le nom et le coût de chaque carte.",
+            en: "On a computer, statuses are written in full, your relics are read from a single button, and a crowded hand keeps the name and cost of every card in sight.",
+          },
+          {
+            fr: "Un seul nom par chose : le marchand s’appelle « Marchand » partout, et votre héros porte son nom en combat.",
+            en: "One name per thing: the merchant is called “Merchant” everywhere, and your hero goes by their name in combat.",
+          },
+        ],
+      },
+      {
+        kind: "fixes",
+        items: [
+          {
+            fr: "Le Bestiaire révèle une créature dès la première rencontre, même si vous perdez le combat.",
+            en: "The Bestiary reveals a creature from the first meeting, even if you lose the fight.",
+          },
+          {
+            fr: "L’écran de défaite ne reproche plus d’avoir combattu un élite quand vous n’en avez croisé aucun.",
+            en: "The defeat screen no longer blames an elite fight when you did not have one.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "2026-12-27.8",
     date: "2026-12-27",
     rulesVersion: "2026-12-27.8",

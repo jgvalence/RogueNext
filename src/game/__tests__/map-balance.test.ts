@@ -136,6 +136,26 @@ describe("map balance", () => {
     expect(fallbacks).toBe(0);
   });
 
+  it("offers a rest or a merchant by room 4, and a rest from floor 2 on", () => {
+    for (let i = 0; i < 150; i += 1) {
+      const floor = (i % 3) + 1;
+      const map = generateFloorMap(floor, createRNG(`rest-${i}`), "GREEK");
+      const routes = enumeratePaths(map);
+      const rests = (route: RoomNode[], rooms: number) =>
+        route.slice(0, rooms).some((node) => node.specialType === "HEAL");
+      if (floor > 1) {
+        expect(routes.some((route) => rests(route, 3))).toBe(true);
+      }
+      expect(
+        routes.some(
+          (route) =>
+            rests(route, 4) ||
+            route.slice(0, 4).some((node) => node.type === "MERCHANT")
+        )
+      ).toBe(true);
+    }
+  });
+
   it("offers three choices of room or more on every route", () => {
     for (let i = 0; i < 150; i += 1) {
       const map = generateFloorMap(

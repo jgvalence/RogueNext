@@ -47,7 +47,10 @@ export interface FloorFormat {
   hasToughGuardians: boolean;
   /** Relics follow the pace of the rooms: a visit sells one at most. */
   oneRelicPerMerchantVisit: boolean;
-  /** Share of the missing HP given back on the way to the next floor. */
+  /**
+   * Share of the missing HP given back on the way to the next floor. A floor
+   * opens with fights: entered half dead, it was lost before the first stop.
+   */
   healBetweenFloors: number;
 }
 
@@ -72,9 +75,9 @@ export const SHORT_FLOOR: FloorFormat = {
   },
   tuningByDifficulty: {
     0: {
-      normal: { hp: [1.6, 1.1, 1], damage: [2.05, 1.4, 1.05] },
-      elite: { hp: [1.2, 1.2, 1.2], damage: [1.45, 1.25, 1.2] },
-      boss: { hp: [1.25, 1.25, 1.25], damage: [1.4, 1.3, 1.25] },
+      normal: { hp: [1.6, 1.1, 1], damage: [2.05, 1.5, 1.15] },
+      elite: { hp: [1.2, 1.2, 1.2], damage: [1.45, 1.35, 1.3] },
+      boss: { hp: [1.25, 1.25, 1.25], damage: [1.4, 1.4, 1.35] },
     },
     1: {
       normal: { hp: [1.5, 1, 1], damage: [1.3, 1.1, 1] },
@@ -82,15 +85,15 @@ export const SHORT_FLOOR: FloorFormat = {
       boss: { hp: [0.95, 1, 1], damage: [0.85, 1, 1] },
     },
     2: {
-      normal: { hp: [1.25, 1, 1], damage: [1.1, 1, 1] },
+      normal: { hp: [1.25, 1, 1], damage: [1.1, 1.06, 1.06] },
       elite: { hp: [1, 1.05, 1.08], damage: [0.95, 1.1, 1.12] },
-      boss: { hp: [1, 1, 1.05], damage: [0.95, 1.05, 1.08] },
+      boss: { hp: [1.02, 1.02, 1.05], damage: [1.05, 1.06, 1.08] },
     },
   },
   resourcesPerBoss: [2, 3, 4, 5, 6, 7],
   hasToughGuardians: true,
   oneRelicPerMerchantVisit: true,
-  healBetweenFloors: 0,
+  healBetweenFloors: 0.3,
 };
 
 /** Runs started before the 8-room floors keep these rules until they end. */

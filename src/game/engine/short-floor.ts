@@ -78,7 +78,8 @@ function setRoom(node: TemplateNode, room: Room): void {
 /** Fills a connected graph whose rooms are all ordinary fights so far. */
 export function assignShortFloorRooms(
   template: FloorMapTemplate,
-  rng: RNG
+  rng: RNG,
+  floor: number
 ): void {
   const half = () => rng.next() < 0.5;
   const chance = (odds: number) => rng.next() < odds;
@@ -90,15 +91,16 @@ export function assignShortFloorRooms(
       }
     }
   };
-  // Too early to rest: the first fight barely costs any HP.
+  // Too early to rest in the second room: one fight barely costs any HP.
   const pickFirstStop = (): Stop => (chance(0.75) ? "EVENT" : "UPGRADE");
   const pickStop = (): Stop =>
     chance(0.65) ? "EVENT" : half() ? "HEAL" : "UPGRADE";
 
   // The middle route stops while the others fight, then the other way round.
   // On the first floor, the reliquary of the third room stays on two routes.
+  // On the next ones, players come wounded: the quiet road rests there.
   place(1, "FIGHT", pickFirstStop(), "FIGHT");
-  place(2, pickStop(), "FIGHT", pickStop());
+  place(2, floor > 1 ? "HEAL" : pickStop(), "FIGHT", pickStop());
 
   if (half()) {
     place(FIRST_MERCHANT_DEPTH, "MERCHANT", "ELITE", "MERCHANT");

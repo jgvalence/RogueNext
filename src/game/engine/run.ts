@@ -982,7 +982,11 @@ function assignLongFloorRooms(template: FloorMapTemplate, rng: RNG): void {
   );
 }
 
-function buildGraphTemplate(rng: RNG, rooms: number): FloorMapTemplate {
+function buildGraphTemplate(
+  rng: RNG,
+  rooms: number,
+  floor: number
+): FloorMapTemplate {
   const template: FloorMapTemplate = [
     [{ key: "start", lane: 2, type: "COMBAT", nextKeys: [] }],
   ];
@@ -1062,7 +1066,7 @@ function buildGraphTemplate(rng: RNG, rooms: number): FloorMapTemplate {
 
   connectGraphTemplate(template, rng);
   if (isLongFloor(rooms)) assignLongFloorRooms(template, rng);
-  else assignShortFloorRooms(template, rng);
+  else assignShortFloorRooms(template, rng, floor);
   return template;
 }
 
@@ -1194,13 +1198,14 @@ function buildLinearTemplate(rooms: number): FloorMapTemplate {
 function pickTemplate(
   mapRules: ReturnType<typeof getRunConditionMapRules>,
   rng: RNG,
-  rooms: number
+  rooms: number,
+  floor: number
 ): FloorMapTemplate {
   if (mapRules.forceSingleChoice || mapRules.bossOnlyCombats) {
     return varyTemplateSpecialRooms(buildLinearTemplate(rooms), rng);
   }
 
-  return buildGraphTemplate(rng, rooms);
+  return buildGraphTemplate(rng, rooms, floor);
 }
 
 function applyTemplateMapRules(
@@ -1374,7 +1379,7 @@ function buildFloorMapCandidate(
   templateOverride?: FloorMapTemplate
 ): RoomNode[][] {
   const template = applyTemplateMapRules(
-    templateOverride ?? pickTemplate(mapRules, rng, rooms),
+    templateOverride ?? pickTemplate(mapRules, rng, rooms, floor),
     mapRules,
     rng
   );

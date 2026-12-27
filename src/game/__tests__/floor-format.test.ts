@@ -327,15 +327,15 @@ describe("bosses and enemies of an 8-room floor", () => {
         {
           normal: [
             [1.6, 1.1, 1],
-            [2.05, 1.4, 1.05],
+            [2.05, 1.5, 1.15],
           ],
           elite: [
             [1.2, 1.2, 1.2],
-            [1.45, 1.25, 1.2],
+            [1.45, 1.35, 1.3],
           ],
           boss: [
             [1.25, 1.25, 1.25],
-            [1.4, 1.3, 1.25],
+            [1.4, 1.4, 1.35],
           ],
         },
       ],
@@ -361,15 +361,15 @@ describe("bosses and enemies of an 8-room floor", () => {
         {
           normal: [
             [1.25, 1, 1],
-            [1.1, 1, 1],
+            [1.1, 1.06, 1.06],
           ],
           elite: [
             [1, 1.05, 1.08],
             [0.95, 1.1, 1.12],
           ],
           boss: [
-            [1, 1, 1.05],
-            [0.95, 1.05, 1.08],
+            [1.02, 1.02, 1.05],
+            [1.05, 1.06, 1.08],
           ],
         },
       ],
@@ -573,6 +573,26 @@ describe("runs started with 16-room floors", () => {
     ).toHaveLength(16);
   });
 
+  it("give back part of the missing HP on 8-room floors, and only there", () => {
+    const wounded = { playerCurrentHp: 20, playerMaxHp: 80 };
+    const walk = (run: RunState) =>
+      advanceFloor(run, "VIKING", createRNG("walk")).playerCurrentHp;
+    const share = getFloorFormat(makeRun(8).map).healBetweenFloors;
+    expect(share).toBeGreaterThan(0);
+    expect(walk(makeRun(8, { ...wounded, currentRoom: 7 }))).toBe(
+      20 + Math.round(60 * share)
+    );
+    expect(walk(makeRun(16, { ...wounded, currentRoom: 15 }))).toBe(20);
+    // Choosing the first realm is not a walk between two floors.
+    const opening = makeRun(8, {
+      ...wounded,
+      floor: 1,
+      currentRoom: 0,
+      pendingBiomeChoices: ["VIKING", "GREEK"],
+    });
+    expect(walk(opening)).toBe(20);
+  });
+
   it("start with 8 rooms from now on", () => {
     const run = makeTestRunState();
     expect(run.map).toHaveLength(8);
@@ -589,8 +609,10 @@ describe("runs started with 16-room floors", () => {
     expect(guardianHoldsRelic(run)).toBeUndefined();
     expect(guardianRewards(run).relicChoices).toHaveLength(1);
 
-    const boss = open({ ...run, currentRoom: 15 }, "the_archivist");
-    const soft = open(makeRun(8, { currentRoom: 7 }), "the_archivist");
+    // D3 has no tuning of its own: only the length of the floor differs.
+    const d3 = { selectedDifficultyLevel: 3 };
+    const boss = open({ ...run, ...d3, currentRoom: 15 }, "the_archivist");
+    const soft = open(makeRun(8, { ...d3, currentRoom: 7 }), "the_archivist");
     expect(soft.enemies[0]!.maxHp / boss.enemies[0]!.maxHp).toBeCloseTo(0.75);
     const slime = open({ ...run, selectedDifficultyLevel: 0 }, "ink_slime");
     expect(slime.enemies[0]!.maxHp).toBeLessThan(

@@ -270,6 +270,50 @@ Règles `2026-12-27.8`. Trois réglages, mesurés avec les mêmes départs qu'av
 
 En D0, l'écart est réel (−10 ± 7 points). En D1 et en D2, il ne l'est pas.
 
+## Suite : reprendre son souffle entre les étages
+
+Règles `2026-12-27.9`. Deux parties en D1 arrivaient trop blessées à l'étage 2, sans halte avant la salle 5. Quatre réglages :
+
+- **Repos entre deux étages** : 30 % des PV manquants. Pas au choix du premier royaume, ni dans une partie sur 16 salles.
+- **Halte garantie** : aux étages 2 et 3, une route passe par un repos en salle 3. Un marchand ou un repos reste joignable avant la salle 5 à tous les étages.
+- **D0, étages 2 et 3** : dégâts ×1,5 et ×1,15 pour les ennemis ordinaires (avant : ×1,4 et ×1,05), ×1,35 et ×1,3 pour les élites (×1,25 et ×1,2), ×1,4 et ×1,35 pour les boss (×1,3 et ×1,25). Chaque combat reste sous sa force de D1.
+- **D2** : dégâts ×1,06 pour les ennemis ordinaires aux étages 2 et 3, boss un peu plus forts, surtout à l'étage 1 (dégâts ×1,05, avant ×0,95).
+
+Essais sur les mêmes départs, victoires (%) :
+
+| Réglage                                   | D0  | D1  |  D2  |
+| ----------------------------------------- | :-: | :-: | :--: |
+| Règles `.8`                               | 71  | 51  | 44\* |
+| Halte garantie seule                      | 78  | 48  |      |
+| Halte et repos de 20 %                    | 81  | 52  |  53  |
+| Halte et repos de 30 %                    | 82  | 56  |  53  |
+| Retenu : repos de 30 %, D0 et D2 reprises | 75  | 56  |  48  |
+
+\* 160 parties seulement ; 320 pour les autres essais de D2 et de D1, 240 en D0. Marge : 6 points environ.
+
+Sans reprise, la D2 rejoignait la D1. Version retenue, de D0 à D5 :
+
+|                                |      D0      |      D1      |      D2      |      D3      |      D4      |      D5      |
+| ------------------------------ | :----------: | :----------: | :----------: | :----------: | :----------: | :----------: |
+| Victoires (%)                  |      75      |      56      |      48      |      41      |      33      |      18      |
+| Victoires du Scribe (%)        |      45      |      38      |      38      |      20      |      23      |      5       |
+| PV perdus par étage, 1 / 2 / 3 | 31 / 42 / 45 | 38 / 45 / 54 | 45 / 52 / 66 | 59 / 55 / 73 | 62 / 64 / 88 | 85 / 66 / 93 |
+| Parties simulées               |     240      |     320      |     320      |     320      |     160      |     160      |
+
+En D1, 45 parties sur 320 s'arrêtent à l'étage 2, contre 59 avant.
+
+### L'échange de ressources à la Bibliothèque
+
+Une ressource manquante peut être payée avec deux ressources d'autres royaumes. 400 comptes simulés, 30 parties chacun, sans les reports d'une difficulté à l'autre. Premier achat guidé compris :
+
+| Histoires possédées après 3 / 5 / 10 / 20 / 30 parties |         Sans échange          |          Avec échange          |
+| ------------------------------------------------------ | :---------------------------: | :----------------------------: |
+| D0                                                     | 1,0 / 2,1 / 3,6 / 9,2 / 13,4  | 2,1 / 3,2 / 5,9 / 10,3 / 14,3  |
+| D1                                                     | 2,0 / 3,5 / 7,9 / 15,5 / 21,3 | 3,3 / 5,1 / 9,1 / 15,5 / 20,1  |
+| D2                                                     | 2,4 / 4,4 / 9,4 / 17,6 / 23,8 | 4,0 / 6,2 / 11,0 / 18,1 / 23,1 |
+
+En D0, le deuxième achat arrive après 2,4 parties au lieu de 4,8, et 51 % des dix premières parties se terminent sans achat possible, au lieu de 77 %. À la longue, le total est presque le même : l'échange avance les premiers achats, il ne rend pas les comptes beaucoup plus forts.
+
 ## Limites
 
 - Aucune personne n'a encore joué cette version.
