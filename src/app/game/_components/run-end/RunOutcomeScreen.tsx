@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
 import type { CardDefinition } from "@/game/schemas/cards";
+import type { BiomeType } from "@/game/schemas/enums";
 import type { Histoire } from "@/game/schemas/meta";
 import type { DefeatCause } from "@/game/engine/run-outcome-advice";
 import type { RelicDefinitionData } from "@/game/data/relics";
+import { COMBAT_BACKGROUNDS } from "@/lib/assets";
 import { cn } from "@/lib/utils/cn";
 import { formatRunDuration } from "@/lib/run-duration";
 import {
@@ -30,6 +32,8 @@ const cinzel = { className: "font-serif" };
 
 interface RunOutcomeScreenProps {
   status: RunOutcomeStatus;
+  /** The last realm crossed: a victory shows it. */
+  realm: BiomeType;
   floor: number;
   currentRoom: number;
   totalRooms: number;
@@ -56,6 +60,7 @@ interface RunOutcomeScreenProps {
 
 export function RunOutcomeScreen({
   status,
+  realm,
   floor,
   currentRoom,
   totalRooms,
@@ -148,6 +153,16 @@ export function RunOutcomeScreen({
             accentGlow
           )}
         />
+        {status === "VICTORY" && (
+          // The last realm, painted: it fades out under the title.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            data-victory-scene={realm}
+            src={COMBAT_BACKGROUNDS[realm]}
+            alt=""
+            className="pointer-events-none absolute inset-y-0 right-0 h-full w-full object-cover opacity-40 [mask-image:linear-gradient(to_right,transparent_10%,black_60%)] sm:w-3/4 sm:opacity-80"
+          />
+        )}
         <div className="pointer-events-none absolute inset-0 opacity-[0.07] [background-image:linear-gradient(rgba(251,191,36,0.24)_1px,transparent_1px),linear-gradient(90deg,rgba(251,191,36,0.24)_1px,transparent_1px)] [background-size:34px_34px]" />
 
         <div className="relative flex flex-col gap-8 p-6 sm:p-8 xl:flex-row xl:items-end xl:justify-between">
@@ -173,6 +188,13 @@ export function RunOutcomeScreen({
               <p className="max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
                 {subtitle}
               </p>
+              {status === "VICTORY" && (
+                <p className="text-sm text-emerald-100">
+                  {t("run.ending.lastRealm", {
+                    realm: t(`biomeSelect.biomes.${realm}.name`),
+                  })}
+                </p>
+              )}
             </div>
             <div className="flex flex-wrap gap-3 text-xs uppercase tracking-[0.26em] text-amber-100/40">
               <span>{t("run.unlockCount", { count: totalNewUnlocks })}</span>
@@ -212,17 +234,19 @@ export function RunOutcomeScreen({
       </section>
 
       {status === "VICTORY" && (
-        <section className="relative mt-6 rounded-[24px] border border-emerald-300/25 bg-gradient-to-br from-emerald-950/50 to-slate-950 p-6 sm:p-8">
-          <p className="text-xs uppercase tracking-widest text-emerald-300">
-            {t("run.ending.kicker")}
-          </p>
-          <h3 className="mt-3 font-serif text-2xl text-emerald-50">
-            {t("run.ending.title")}
-          </h3>
-          <p className="mt-4 max-w-3xl text-base leading-7 text-slate-200">
-            {t("run.ending.text")}
-          </p>
-          <p className="mt-4 max-w-3xl border-l-2 border-emerald-300/40 pl-4 text-sm leading-6 text-emerald-100">
+        <section className="relative mt-6 grid gap-x-10 rounded-[24px] border border-emerald-300/25 bg-gradient-to-br from-emerald-950/50 to-slate-950 p-6 sm:p-8 lg:grid-cols-[1.4fr_1fr]">
+          <div>
+            <p className="text-xs uppercase tracking-widest text-emerald-300">
+              {t("run.ending.kicker")}
+            </p>
+            <h3 className="mt-3 font-serif text-2xl text-emerald-50">
+              {t("run.ending.title")}
+            </h3>
+            <p className="mt-4 text-base leading-7 text-slate-200">
+              {t("run.ending.text")}
+            </p>
+          </div>
+          <p className="mt-4 self-center border-l-2 border-emerald-300/40 pl-4 text-sm leading-6 text-emerald-100">
             {t("run.ending.consequence")}
           </p>
         </section>
@@ -416,7 +440,7 @@ function DefeatCausePanel({ cause }: { cause: DefeatCause }) {
 
 function OutcomeStatCard({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-2xl border border-white/8 bg-black/20 p-4 backdrop-blur-sm">
+    <div className="rounded-2xl border border-white/10 bg-slate-950/70 p-4 backdrop-blur-sm">
       <p className="text-[10px] uppercase tracking-[0.3em] text-slate-400">
         {label}
       </p>

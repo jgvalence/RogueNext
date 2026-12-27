@@ -251,6 +251,24 @@ export function canRewriteAnAttack(
   );
 }
 
+/** Why no attack can be rewritten right now, or null when one can. */
+export type RewriteBlocker = "DONE" | "NO_ATTACK" | "INK_LOCKED" | "INK";
+
+export function getRewriteBlocker(
+  state: CombatState,
+  enemyDefs: Map<string, EnemyDefinition>
+): RewriteBlocker | null {
+  if (getRewritesLeft(state) === 0) return "DONE";
+  const options = state.enemies.flatMap((enemy) =>
+    getRewriteOptions(state, enemy, enemyDefs.get(enemy.definitionId))
+  );
+  if (options.length === 0) return "NO_ATTACK";
+  if (options.some(({ obstacle }) => !obstacle)) return null;
+  return state.playerDisruption?.disabledInkPowers?.includes("ALL")
+    ? "INK_LOCKED"
+    : "INK";
+}
+
 /** Put the new word on the page. Paying for it is `rewriteIntent`'s job. */
 export function markRewrite(
   state: CombatState,

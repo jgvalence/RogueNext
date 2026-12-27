@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { I18nextProvider } from "react-i18next";
 import { describe, expect, it, vi } from "vitest";
 import { buildCardDefsMap } from "@/game/data";
@@ -15,6 +15,7 @@ async function show(
     <I18nextProvider i18n={i18n}>
       <RunOutcomeScreen
         status="DEFEAT"
+        realm="GREEK"
         floor={2}
         currentRoom={5}
         totalRooms={16}
@@ -50,6 +51,19 @@ const cause = {
 };
 
 describe("run outcome screen", () => {
+  it("shows the last realm of a victory, and of a victory only", async () => {
+    const scene = () =>
+      document.querySelector("img[data-victory-scene]")?.getAttribute("src");
+    await show("fr", { status: "VICTORY", realm: "EGYPTIAN" });
+    expect(scene()).toBe("/images/scenes/egyptian-v2.webp");
+    expect(
+      screen.getByText("Dernier royaume traversé : Les Sables éternels")
+    ).toBeInTheDocument();
+    cleanup();
+    await show("fr", { status: "DEFEAT", realm: "EGYPTIAN" });
+    expect(scene()).toBeUndefined();
+  });
+
   it("says what ended the run and what was left unused", async () => {
     await show("fr", { defeatCause: cause });
     expect(

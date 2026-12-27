@@ -196,7 +196,7 @@ export function CombatDesktopGrid({
               </div>
               {isDead && (
                 <div className="absolute inset-0 z-10 flex items-center justify-center rounded-xl">
-                  <span className="text-center text-[10px] font-bold text-red-400">
+                  <span className="text-center text-xs font-bold text-red-400">
                     {t("combat.deadInCombat")}
                   </span>
                 </div>
@@ -463,7 +463,7 @@ export function CombatDesktopGrid({
                   {renderCompactEnemyStatusMarkers(enemyStatusMarkers)}
                 </div>
               )}
-              <div className="relative mb-2 flex min-h-6 w-full flex-1 items-end justify-center overflow-hidden rounded-[1.75rem_1.75rem_0.65rem_0.65rem] border border-rose-700/20 bg-[radial-gradient(ellipse_at_bottom,rgba(190,24,93,0.25),transparent_70%)]">
+              <div className="relative mb-2 flex min-h-10 w-full flex-1 items-end justify-center overflow-hidden rounded-[1.75rem_1.75rem_0.65rem_0.65rem] border border-rose-700/20 bg-[radial-gradient(ellipse_at_bottom,rgba(190,24,93,0.25),transparent_70%)]">
                 {!enemyArtFailed ? (
                   <>
                     <EnemyArtwork
@@ -478,7 +478,10 @@ export function CombatDesktopGrid({
                 ) : (
                   <span className="text-2xl text-rose-200">*</span>
                 )}
-                <span className="absolute left-2 top-1 text-[9px] font-bold uppercase tracking-wider text-amber-300/90">
+                <span
+                  data-enemy-move
+                  className="absolute left-1 top-1 max-w-[calc(100%-0.5rem)] rounded bg-slate-950/75 px-1.5 py-0.5 text-xs font-bold leading-tight text-amber-200"
+                >
                   {isDead
                     ? ""
                     : hideIntent
@@ -493,7 +496,7 @@ export function CombatDesktopGrid({
                 {!isDead && incomingDamageByEnemyId.get(enemy.instanceId) ? (
                   <span
                     data-card-damage-preview
-                    className="absolute bottom-1 left-1 rounded bg-slate-950/90 px-1.5 py-0.5 text-[11px] font-semibold text-red-200"
+                    className="absolute bottom-1 left-1 rounded bg-slate-950/90 px-1.5 py-0.5 text-[13px] font-semibold text-red-200"
                   >
                     {t("enemyCard.incoming")}{" "}
                     {incomingDamageByEnemyId.get(enemy.instanceId)}
@@ -503,12 +506,15 @@ export function CombatDesktopGrid({
               <p className="shrink-0 truncate px-1 text-sm font-bold text-rose-100">
                 {getEnemyDisplayName(enemy)}
               </p>
-              <div className="mt-1 flex max-h-[3.2rem] min-h-[2.4rem] flex-wrap content-start gap-1 overflow-hidden px-1">
+              <div
+                data-enemy-intents
+                className="mt-1 flex max-h-[4.25rem] min-h-[2.4rem] shrink-0 flex-wrap content-start gap-1 overflow-hidden px-1"
+              >
                 {visibleLabels.map((chip, chipIndex) => (
                   <span
                     key={`${enemy.instanceId}-desktop-intent-${chipIndex}`}
                     className={cn(
-                      "block max-w-full rounded border border-rose-700/60 bg-rose-950/65 px-1.5 py-0.5 text-[9px] font-semibold leading-tight text-rose-100",
+                      "block max-w-full rounded border border-rose-700/60 bg-rose-950/65 px-1.5 py-0.5 text-[13px] font-semibold leading-tight text-rose-100",
                       isDefendTutorialStep &&
                         "border-rose-300/80 bg-rose-800/70 text-rose-50"
                     )}
@@ -523,7 +529,7 @@ export function CombatDesktopGrid({
                   </span>
                 ))}
                 {remaining > 0 && (
-                  <span className="inline-flex items-center rounded border border-slate-600/80 bg-slate-900/80 px-1 py-0.5 text-[8px] font-black text-slate-100">
+                  <span className="inline-flex items-center rounded border border-slate-600/80 bg-slate-900/80 px-1 py-0.5 text-xs font-black text-slate-100">
                     +{remaining}
                   </span>
                 )}

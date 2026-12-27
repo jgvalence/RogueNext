@@ -33,6 +33,17 @@ function renderHand(selectedCardId: string | null) {
 }
 
 describe("HandArea on a computer", () => {
+  // The room decides how much the cards overlap: each place can shrink, except
+  // the last one, whose card is never covered.
+  it("lets every place give way but the last", () => {
+    renderHand(null);
+    const places = [...document.querySelectorAll("[data-hand-place]")];
+    expect(places).toHaveLength(3);
+    for (const place of places) {
+      expect(place).toHaveClass("shrink", "min-w-0", "last:shrink-0");
+    }
+  });
+
   // The open slot is what lets a card grow to show its whole text.
   it("opens the card under the mouse, then lets it go back", () => {
     const { slots, states } = renderHand(null);

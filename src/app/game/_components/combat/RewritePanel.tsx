@@ -9,9 +9,11 @@ import type {
   RewriteWord,
 } from "@/game/schemas/entities";
 import { resolveEnemyAbilityTarget } from "@/game/engine/enemies";
+import { getActionAtEndOfTurn } from "@/game/engine/end-of-turn-intent";
 import {
   getAnnouncedAbility,
   canRewriteAnAttack,
+  getRewriteBlocker,
   getRewriteOptions,
   getRewritesLeft,
   hasLegibleAttack,
@@ -24,6 +26,7 @@ import { SECOND_REWRITE_FLAG } from "@/game/engine/relics";
 import { RogueButton, RogueModal } from "@/components/ui/rogue";
 import { cn } from "@/lib/utils/cn";
 import { keepFrenchSpacing } from "@/lib/i18n/french-spacing";
+import { localizeEnemyAbilityName } from "@/lib/i18n/entity-text";
 import { usePointerContext } from "../../_hooks/use-media-query";
 import {
   computeEnemyEffectDamagePreview,
@@ -33,6 +36,8 @@ import {
 
 interface RewritePanelProps {
   combat: CombatState;
+  /** They act at the end of the turn, before the enemies. */
+  relicIds: string[];
   enemyDefs: Map<string, EnemyDefinition>;
   canAct: boolean;
   open: boolean;
@@ -106,15 +111,17 @@ export function RewriteButton({
 }: RewriteButtonProps) {
   const { t } = useTranslation();
   if (!combat.rewritingEnabled) return null;
-  const isReady = canAct && canRewriteAnAttack(combat, enemyDefs);
+  const blocker = getRewriteBlocker(combat, enemyDefs);
+  const isReady = canAct && !blocker;
   const cost = Math.min(...Object.values(REWRITE_COSTS));
+  const reason = blocker && t(`rewrite.blocked.${blocker}`, { cost });
   return (
     <button
       type="button"
       data-keep-selection="true"
       data-rewrite-open
-      title={t(getHelpKey(combat))}
-      aria-label={`${t("rewrite.open")} (${t("rewrite.cost", { count: cost })})`}
+      title={reason ?? t(getHelpKey(combat))}
+      aria-label={`${t("rewrite.open")} (${reason ?? t("rewrite.cost", { count: cost })})`}
       onClick={(event) => {
         event.stopPropagation();
         onOpen();
@@ -126,14 +133,21 @@ export function RewriteButton({
           : "absolute right-2 top-0.5 z-20 flex min-h-8 px-3 before:absolute before:-inset-1.5 lg:hidden",
         isReady
           ? "border-amber-300/80 bg-amber-100 text-stone-900 shadow-[0_0_14px_rgba(252,211,77,0.35)] hover:bg-amber-50"
-          : "border-slate-600 bg-slate-900/90 text-slate-300"
+          : "border-slate-600 bg-slate-900/90 text-slate-300",
+        blocker && blocker !== "INK" && "border-dashed text-slate-400"
       )}
     >
       <span aria-hidden="true">✒</span>
       {t("rewrite.open")}
-      <span className="inline-flex min-w-[20px] items-center justify-center rounded-full border border-current px-1 py-0.5 text-[10px] font-black leading-none">
-        {cost}
-      </span>
+      {blocker && blocker !== "INK" ? (
+        <span className="text-[11px] font-semibold leading-tight">
+          {t(`rewrite.blockedShort.${blocker}`)}
+        </span>
+      ) : (
+        <span className="inline-flex min-w-[20px] items-center justify-center rounded-full border border-current px-1 py-0.5 text-[10px] font-black leading-none">
+          {cost}
+        </span>
+      )}
     </button>
   );
 }
@@ -141,6 +155,7 @@ export function RewriteButton({
 /** The page where announced attacks are read and corrected. */
 export function RewritePanel({
   combat,
+  relicIds,
   enemyDefs,
   canAct,
   open,
@@ -156,6 +171,7 @@ export function RewritePanel({
   const living = combat.enemies.filter((enemy) => enemy.currentHp > 0);
   const canRewriteSomething = canAct && canRewriteAnAttack(combat, enemyDefs);
   const isGuiding = guided && canRewriteSomething;
+  const blocker = getRewriteBlocker(combat, enemyDefs);
 
   // Twins share a name: number them so that each sentence has one author.
   const nameOf = (enemy: EnemyState) => {
@@ -232,6 +248,11 @@ export function RewritePanel({
               })}
             </strong>
           </p>
+          {(blocker === "NO_ATTACK" || blocker === "INK_LOCKED") && (
+            <p className="rounded-lg border border-amber-500/50 bg-amber-950/50 px-3 py-2 text-sm text-amber-50">
+              {t(`rewrite.blocked.${blocker}`)}
+            </p>
+          )}
           {isGuiding && (
             <p className="rounded-lg border border-cyan-400/60 bg-cyan-950/60 px-3 py-2 text-sm text-cyan-50">
               {keepFrenchSpacing(t("rewrite.guide.inPanel", { context }))}
@@ -244,6 +265,11 @@ export function RewritePanel({
             const isRewritten =
               enemy.rewrite?.intentIndex === enemy.intentIndex;
             const isLegible = hasLegibleAttack(combat, enemy, def);
+            const endOfTurn = getActionAtEndOfTurn(combat, enemy, relicIds);
+            const nextRead =
+              endOfTurn && def
+                ? readSentence(endOfTurn.state, endOfTurn.enemy, def, t)
+                : null;
             const others =
               ability?.effects.filter(
                 (effect) =>
@@ -273,6 +299,22 @@ export function RewritePanel({
                     </span>
                   )}
                 </p>
+                {nextRead && (
+                  <p
+                    data-rewrite-switch
+                    className="mt-2 rounded-md border border-red-800/50 bg-red-100 px-2.5 py-1.5 text-sm leading-snug text-red-950"
+                  >
+                    {t("rewrite.switch", {
+                      action: localizeEnemyAbilityName(
+                        enemy.definitionId,
+                        nextRead.ability.name
+                      ),
+                      value: nextRead.damage,
+                    })}{" "}
+                    {enemy.definitionId === "ra_avatar" &&
+                      t("rewrite.switchRa")}
+                  </p>
+                )}
                 {isLegible && ability && others.length > 0 && (
                   <div className="mt-1.5 flex flex-wrap items-center gap-1 text-xs">
                     {t("rewrite.also")}
@@ -303,6 +345,22 @@ export function RewritePanel({
                           (e) => e.instanceId === enemy.instanceId
                         )!;
                         const blocked = option.obstacle !== null;
+                        // Stumbling weakens whatever the enemy does next.
+                        const isLost =
+                          !blocked &&
+                          option.word !== "VERB" &&
+                          getActionAtEndOfTurn(
+                            {
+                              ...after,
+                              player: {
+                                ...after.player,
+                                inkCurrent:
+                                  after.player.inkCurrent - option.cost,
+                              },
+                            },
+                            enemy,
+                            relicIds
+                          ) !== null;
                         return (
                           <RogueButton
                             key={`${option.word}-${targetId ?? ""}`}
@@ -335,6 +393,11 @@ export function RewritePanel({
                                 </>
                               ) : (
                                 <>→ {sentence(changed, after)}</>
+                              )}
+                              {isLost && (
+                                <span className="mt-0.5 block text-xs font-semibold text-red-800">
+                                  {t("rewrite.lost")}
+                                </span>
                               )}
                             </span>
                             {(!blocked || option.obstacle === "INK") && (

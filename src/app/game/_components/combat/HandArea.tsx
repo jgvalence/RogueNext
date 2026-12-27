@@ -395,17 +395,10 @@ export function HandArea({
     [hand, hoveredCardId]
   );
   const globalCostModifier = combatState.playerDisruption?.extraCardCost ?? 0;
-  const desktopOverlapPx =
-    hand.length <= 3
-      ? 0
-      : hand.length <= 5
-        ? 66
-        : hand.length <= 7
-          ? 92
-          : hand.length <= 9
-            ? 110
-            : 122;
   const desktopHoverSpreadPx = hand.length >= 8 ? 38 : 32;
+  // The outer cards never lean more than 6°: further, they would cover the
+  // panels on both sides of the hand.
+  const desktopFanStepDeg = Math.min(3, 12 / Math.max(1, hand.length - 1));
   const mobileOverlapPx = hand.length <= 5 ? 14 : hand.length <= 7 ? 18 : 21;
   const mobileFanRotationDeg =
     hand.length <= 5 ? 1.4 : hand.length <= 7 ? 1.8 : 2.2;
@@ -757,7 +750,7 @@ export function HandArea({
 
       <div
         data-ink-prompt={inkPrompt}
-        className="hidden h-auto w-full items-end justify-center gap-0 overflow-visible px-2 pb-3 pt-2 lg:flex"
+        className="hidden h-auto w-full items-end justify-center gap-0 overflow-visible px-6 pb-3 pt-2 lg:flex"
       >
         {hand.map((card, index) => {
           const def = cardDefs.get(card.definitionId);
@@ -779,7 +772,7 @@ export function HandArea({
           const isHovered = hoveredCardId === card.instanceId;
           const isOpen = isHovered || isSelected;
           const fanOffset = index - (hand.length - 1) / 2;
-          const baseFanRotateDeg = fanOffset * 3.2;
+          const baseFanRotateDeg = fanOffset * desktopFanStepDeg;
           const baseFanLiftPx = Math.max(0, 14 - Math.abs(fanOffset) * 2.6);
           const hoverShiftPx =
             hoveredIndex === -1 || isDiscarding || isPlaying
@@ -808,115 +801,121 @@ export function HandArea({
             isHovered && tilt?.instanceId === card.instanceId ? tilt : null;
 
           return (
+            // Cards share the room there is: side by side when they fit, and
+            // just as much overlap as they need when they do not.
             <div
               key={card.instanceId}
-              data-hand-slot={isOpen ? "open" : "resting"}
-              data-tutorial-card={isTutorialCard(card) || undefined}
-              ref={(el) => {
-                wrapperRefs.current[index] = el;
-              }}
-              // Always the size of a card at rest: an open card is larger, and
-              // nothing around it must move.
-              className={[
-                "relative h-[258px] w-[144px] shrink-0 origin-bottom transition-all duration-200 ease-out xl:h-[314px] xl:w-[176px]",
-                animationClass,
-              ]
-                .filter(Boolean)
-                .join(" ")}
-              style={{
-                marginLeft: index === 0 ? 0 : -desktopOverlapPx,
-                zIndex: stackZ,
-                transform:
-                  isPlaying || isDiscarding
-                    ? undefined
-                    : `translateX(${hoverShiftPx}px) translateY(${translateYPx}px) rotate(${rotateDeg}deg) scale(${scale})`,
-              }}
-              onMouseEnter={() => setHoveredCardId(card.instanceId)}
-              onFocus={() => setHoveredCardId(card.instanceId)}
-              onBlur={(event) => {
-                if (!event.currentTarget.contains(event.relatedTarget)) {
+              data-hand-place
+              className="w-[144px] min-w-0 shrink last:shrink-0 xl:w-[176px]"
+            >
+              <div
+                data-hand-slot={isOpen ? "open" : "resting"}
+                data-tutorial-card={isTutorialCard(card) || undefined}
+                ref={(el) => {
+                  wrapperRefs.current[index] = el;
+                }}
+                // Always the size of a card at rest: an open card is larger, and
+                // nothing around it must move.
+                className={[
+                  "relative h-[258px] w-[144px] origin-bottom transition-all duration-200 ease-out xl:h-[314px] xl:w-[176px]",
+                  animationClass,
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
+                style={{
+                  zIndex: stackZ,
+                  transform:
+                    isPlaying || isDiscarding
+                      ? undefined
+                      : `translateX(${hoverShiftPx}px) translateY(${translateYPx}px) rotate(${rotateDeg}deg) scale(${scale})`,
+                }}
+                onMouseEnter={() => setHoveredCardId(card.instanceId)}
+                onFocus={() => setHoveredCardId(card.instanceId)}
+                onBlur={(event) => {
+                  if (!event.currentTarget.contains(event.relatedTarget)) {
+                    setHoveredCardId((current) =>
+                      current === card.instanceId ? null : current
+                    );
+                  }
+                }}
+                onMouseLeave={() => {
                   setHoveredCardId((current) =>
                     current === card.instanceId ? null : current
                   );
-                }
-              }}
-              onMouseLeave={() => {
-                setHoveredCardId((current) =>
-                  current === card.instanceId ? null : current
-                );
-                setTilt((current) =>
-                  current?.instanceId === card.instanceId ? null : current
-                );
-              }}
-              onMouseMove={(e) => {
-                if (!isHovered || isPlaying || isDiscarding) return;
-                const rect = e.currentTarget.getBoundingClientRect();
-                const rx = ((e.clientY - rect.top) / rect.height - 0.5) * -10;
-                const ry = ((e.clientX - rect.left) / rect.width - 0.5) * 10;
-                setTilt({ instanceId: card.instanceId, rx, ry });
-              }}
-            >
-              <div
-                style={{
-                  transform: tiltForCard
-                    ? `perspective(700px) rotateX(${tiltForCard.rx}deg) rotateY(${tiltForCard.ry}deg)`
-                    : "perspective(700px) rotateX(0deg) rotateY(0deg)",
-                  transition:
-                    isHovered && !isPlaying && !isDiscarding
-                      ? "transform 80ms ease-out"
-                      : "none",
-                  willChange: isHovered ? "transform" : "auto",
+                  setTilt((current) =>
+                    current?.instanceId === card.instanceId ? null : current
+                  );
+                }}
+                onMouseMove={(e) => {
+                  if (!isHovered || isPlaying || isDiscarding) return;
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  const rx = ((e.clientY - rect.top) / rect.height - 0.5) * -10;
+                  const ry = ((e.clientX - rect.left) / rect.width - 0.5) * 10;
+                  setTilt({ instanceId: card.instanceId, rx, ry });
                 }}
               >
-                <GameCard
-                  instanceId={card.instanceId}
-                  definition={display.definition}
-                  costModifier={
-                    globalCostModifier +
-                    display.archivistCostModifier +
-                    petrifiedCostBonus
-                  }
-                  redactionTypes={display.redactionTypes}
-                  attackBonus={attackBonus}
-                  combatState={combatState}
-                  canPlay={canPlay}
-                  canPlayInked={canPlayInked}
-                  dimmed={!canPlay && !canPlayInked}
-                  isSelected={isSelected}
-                  isPendingInked={isSelected && pendingInked}
-                  isFrozen={isFrozen}
-                  isRetained={combatState.retainedHandCardIds?.includes(
-                    card.instanceId
-                  )}
-                  isPetrified={petrifiedCostBonus > 0}
-                  isWebbed={isWebbed}
-                  upgraded={display.upgraded}
-                  upgradeBranch={display.upgradeBranch}
-                  detailMode={isOpen ? "full" : "condensed"}
-                  className={
-                    isTutorialCard(card)
-                      ? "ring-2 ring-cyan-300/85 ring-offset-2 ring-offset-slate-950"
-                      : undefined
-                  }
-                  onClick={() => onPlayCard(card.instanceId, false)}
-                  onDoubleClick={() =>
-                    onDoublePlayCard?.(card.instanceId, false)
-                  }
-                  onInkedClick={() => onPlayCard(card.instanceId, true)}
-                  onInkedDoubleClick={() =>
-                    onDoublePlayCard?.(card.instanceId, true)
-                  }
-                />
-              </div>
-              {/* The card rises: without this strip, a mouse aiming at its foot
-                  would lose it, and the card would fall and rise forever. */}
-              {isHovered && !isSelected && (
                 <div
-                  aria-hidden="true"
-                  className="absolute inset-x-0 top-full"
-                  style={{ height: DESKTOP_HOVER_LIFT_PX }}
-                />
-              )}
+                  style={{
+                    transform: tiltForCard
+                      ? `perspective(700px) rotateX(${tiltForCard.rx}deg) rotateY(${tiltForCard.ry}deg)`
+                      : "perspective(700px) rotateX(0deg) rotateY(0deg)",
+                    transition:
+                      isHovered && !isPlaying && !isDiscarding
+                        ? "transform 80ms ease-out"
+                        : "none",
+                    willChange: isHovered ? "transform" : "auto",
+                  }}
+                >
+                  <GameCard
+                    instanceId={card.instanceId}
+                    definition={display.definition}
+                    costModifier={
+                      globalCostModifier +
+                      display.archivistCostModifier +
+                      petrifiedCostBonus
+                    }
+                    redactionTypes={display.redactionTypes}
+                    attackBonus={attackBonus}
+                    combatState={combatState}
+                    canPlay={canPlay}
+                    canPlayInked={canPlayInked}
+                    dimmed={!canPlay && !canPlayInked}
+                    isSelected={isSelected}
+                    isPendingInked={isSelected && pendingInked}
+                    isFrozen={isFrozen}
+                    isRetained={combatState.retainedHandCardIds?.includes(
+                      card.instanceId
+                    )}
+                    isPetrified={petrifiedCostBonus > 0}
+                    isWebbed={isWebbed}
+                    upgraded={display.upgraded}
+                    upgradeBranch={display.upgradeBranch}
+                    detailMode={isOpen ? "full" : "condensed"}
+                    className={
+                      isTutorialCard(card)
+                        ? "ring-2 ring-cyan-300/85 ring-offset-2 ring-offset-slate-950"
+                        : undefined
+                    }
+                    onClick={() => onPlayCard(card.instanceId, false)}
+                    onDoubleClick={() =>
+                      onDoublePlayCard?.(card.instanceId, false)
+                    }
+                    onInkedClick={() => onPlayCard(card.instanceId, true)}
+                    onInkedDoubleClick={() =>
+                      onDoublePlayCard?.(card.instanceId, true)
+                    }
+                  />
+                </div>
+                {/* The card rises: without this strip, a mouse aiming at its foot
+                  would lose it, and the card would fall and rise forever. */}
+                {isHovered && !isSelected && (
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-x-0 top-full"
+                    style={{ height: DESKTOP_HOVER_LIFT_PX }}
+                  />
+                )}
+              </div>
             </div>
           );
         })}

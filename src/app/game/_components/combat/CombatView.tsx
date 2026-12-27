@@ -599,6 +599,7 @@ export function CombatView({
             else setRewritePage("closed");
           }}
           combat={combat}
+          relicIds={runState.relicIds}
           enemyDefs={enemyDefs}
           canAct={canPlayFreely}
           getEnemyDisplayName={getEnemyDisplayName}

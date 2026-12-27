@@ -1064,6 +1064,7 @@ function GameContent({
         {phase === "VICTORY" && (
           <RunOutcomeScreen
             status="VICTORY"
+            realm={state.currentBiome}
             floor={state.floor}
             currentRoom={state.currentRoom}
             totalRooms={state.map.length}
@@ -1086,6 +1087,7 @@ function GameContent({
         {phase === "DEFEAT" && (
           <RunOutcomeScreen
             status="DEFEAT"
+            realm={state.currentBiome}
             floor={state.floor}
             currentRoom={state.currentRoom}
             totalRooms={state.map.length}
@@ -1117,6 +1119,7 @@ function GameContent({
         {phase === "ABANDONED" && (
           <RunOutcomeScreen
             status="ABANDONED"
+            realm={state.currentBiome}
             floor={state.floor}
             currentRoom={state.currentRoom}
             totalRooms={state.map.length}

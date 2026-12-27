@@ -1,8 +1,9 @@
 "use client";
 
-import { RogueButton, RogueTag } from "@/components/ui/rogue";
+import { RogueButton } from "@/components/ui/rogue";
 import type { BiomeType } from "@/game/schemas/enums";
 import { BIOME_METADATA } from "@/game/data/biomes";
+import { COMBAT_BACKGROUNDS } from "@/lib/assets";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils/cn";
 import { SaveAndQuitButton } from "../shared/SaveAndQuitButton";
@@ -32,7 +33,7 @@ export function BiomeSelectScreen({
   const nextFloor = (clearedFloor ?? 0) + 1;
 
   return (
-    <div className="mx-auto flex min-h-full w-full max-w-6xl flex-col items-center justify-center gap-8 px-4 py-10 sm:py-12">
+    <div className="mx-auto flex min-h-full w-full max-w-6xl flex-col items-center justify-center gap-8 px-4 py-10 sm:py-12 [@media(max-height:760px)]:!gap-4 [@media(max-height:760px)]:!py-4">
       <div className="text-center">
         {clearedFloor !== null && (
           <p className="text-sm font-medium uppercase tracking-widest text-amber-400/70">
@@ -62,7 +63,7 @@ export function BiomeSelectScreen({
               t("layout.saving")
             )}
           </p>
-          <SaveAndQuitButton onSaveAndQuit={onSaveAndQuit} />
+          <SaveAndQuitButton onSaveAndQuit={onSaveAndQuit} secondary />
         </div>
       )}
 
@@ -81,9 +82,15 @@ export function BiomeSelectScreen({
               key={biome}
               onClick={() => onChoose(biome)}
               type="text"
-              className="!flex !h-full !min-h-[18rem] !w-full !min-w-0 !flex-col !items-start !justify-start !gap-3 !whitespace-normal !rounded-xl !border !border-amber-800/40 !bg-gray-900/80 !p-6 !text-left transition-all duration-200 hover:!border-amber-500/70 hover:!bg-gray-800/80 hover:!shadow-lg hover:!shadow-amber-900/20 active:!scale-[0.98]"
+              className="!flex !h-full !min-h-[18rem] !w-full !min-w-0 !flex-col !items-start !justify-start !gap-3 !overflow-hidden !whitespace-normal !rounded-xl !border !border-amber-800/40 !bg-gray-900/80 !p-5 !text-left transition-all duration-200 hover:!border-amber-500/70 hover:!bg-gray-800/80 hover:!shadow-lg hover:!shadow-amber-900/20 active:!scale-[0.98] [@media(max-height:760px)]:!gap-2"
             >
-              <span className="text-5xl">{meta.icon}</span>
+              {/* The scene the player is about to fight in. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={COMBAT_BACKGROUNDS[biome]}
+                alt=""
+                className="-mx-5 -mt-5 h-32 w-[calc(100%+2.5rem)] max-w-none object-cover sm:h-40 [@media(max-height:760px)]:!h-24"
+              />
 
               <div className="w-full min-w-0">
                 <h3 className="break-words text-xl font-bold leading-snug text-amber-200 [overflow-wrap:anywhere]">
@@ -111,12 +118,13 @@ export function BiomeSelectScreen({
                 {t(`${baseKey}.flavor`, { defaultValue: meta.flavor })}
               </p>
 
-              <RogueTag
-                bordered={false}
-                className="mt-1 rounded-lg bg-amber-800/30 px-4 py-2 text-center text-sm font-semibold text-amber-300 transition-colors hover:bg-amber-700/40"
+              {/* The whole card is the button: this only looks like one. */}
+              <span
+                data-enter-realm
+                className="mt-1 w-full rounded-lg border border-[#efd49a] bg-[linear-gradient(180deg,#edd6a1,#c49a54)] px-4 py-2.5 text-center text-sm font-bold text-[#281b0e]"
               >
                 {t("biomeSelect.enterRealm")}
-              </RogueTag>
+              </span>
             </RogueButton>
           );
         })}

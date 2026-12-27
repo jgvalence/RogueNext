@@ -1661,6 +1661,7 @@ export const en = {
     ending: {
       kicker: "The final leaf",
       title: "A story saved from erasure",
+      lastRealm: "Last realm crossed: {{realm}}",
       text: "In the silence of the final tome, you find an untouched page. It bears neither your name nor a king’s: only the voices of those you met. You return it to its binding. For the first time since you left, the ink stops running. A shelf in the Library lights up again.",
       consequence:
         "This journey is complete. Its pages and memories return with you; unlocked stories and the next difficulty open another expedition, with a different deck or character.",
@@ -2063,6 +2064,23 @@ export const en = {
     moreDamage: "(+50% damage taken, this turn and the next)",
     also: "And also:",
     nothing: "has no attack to read.",
+    // Why the button is greyed out: in full in the window, short on the button.
+    blocked: {
+      DONE: "You have already rewritten an attack in this fight.",
+      NO_ATTACK: "No enemy announces an attack to rewrite this turn.",
+      INK_LOCKED: "Your Ink is locked this turn.",
+      INK: "It takes at least {{cost}} Ink.",
+    },
+    blockedShort: {
+      DONE: "done",
+      NO_ATTACK: "no attack",
+      INK_LOCKED: "locked",
+    },
+    // The announced action is not the one that will be played.
+    switch:
+      "Careful: if the turn ends now, “{{action}}” replaces this action and deals {{value}} damage.",
+    switchRa: "Spend all your Ink to avoid it.",
+    lost: "Lost if this attack is replaced at the end of the turn.",
     cost_one: "{{count}} Ink",
     cost_other: "{{count}} Ink",
     word: { NUMBER: "The number", VERB: "The verb", TARGET: "The target" },
@@ -2319,11 +2337,12 @@ export const en = {
     ra: {
       sunLabel: "Solar Cycle",
       sunCompact: "Sun {{charge}}/{{max}}",
-      sunImminentCompact: "Sun {{charge}}/{{max}}!",
+      sunImminentCompact: "Judgment if Ink is left",
+      sunReadyCompact: "Judgment ready!",
       sunDetail:
         "{{charge}}/{{max}} Sun charges. If you end your turn with unspent Ink, Ra gains {{value}} charge(s). At {{max}}, his next action becomes Solar Judgment.",
       sunImminentDetail:
-        "{{charge}}/{{max}} Sun charges. Careful: if you end this turn with Ink, Ra reaches {{max}} and casts Solar Judgment on his very next turn (drains your Ink, +{{bonus}} damage). Spend your Ink or break his Block.",
+        "{{charge}}/{{max}} Sun charges. Careful: if you end this turn with Ink, Ra reaches {{max}} and casts Solar Judgment at once (drains your Ink, +{{bonus}} damage). Spend your Ink or break his Block.",
       sunReadyDetail:
         "Solar Judgment is ready: his next action drains all your Ink and gains +{{bonus}} damage. Breaking his Block removes 1 charge.",
       eclipseLabel: "Eclipse Window",

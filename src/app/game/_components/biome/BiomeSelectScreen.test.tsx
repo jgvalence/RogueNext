@@ -83,6 +83,21 @@ describe("BiomeSelectScreen", () => {
     expect(onSaveAndQuit).toHaveBeenCalledTimes(1);
   });
 
+  it("shows each realm, and puts entering it before leaving the game", () => {
+    const { getByTestId, container } = renderScreen();
+    const scenes = [
+      ...getByTestId("biome-select-grid").querySelectorAll("img"),
+    ];
+    expect(scenes.map((scene) => scene.getAttribute("src"))).toEqual([
+      "/images/scenes/viking-v2.webp",
+      "/images/scenes/greek-v2.webp",
+    ]);
+    expect(container.querySelectorAll("[data-enter-realm]")).toHaveLength(2);
+    expect(
+      screen.getByRole("button", { name: /saveAndQuit/ }).className
+    ).not.toContain("ant-btn-primary");
+  });
+
   it("leaves the failed save to the page's alert", () => {
     renderScreen({ isSaved: false, onSaveAndQuit: undefined });
     expect(screen.queryByRole("status")).toBeNull();

@@ -8,18 +8,21 @@ import { cn } from "@/lib/utils/cn";
 interface SaveAndQuitButtonProps {
   /** Resolves to true when the player is leaving, false when saving failed. */
   onSaveAndQuit: () => Promise<boolean>;
+  /** On a screen whose main action is another one, leaving steps back. */
+  secondary?: boolean;
   className?: string;
 }
 
 export function SaveAndQuitButton({
   onSaveAndQuit,
+  secondary = false,
   className,
 }: SaveAndQuitButtonProps) {
   const { t } = useTranslation();
   const [isSaving, setIsSaving] = useState(false);
   return (
     <RogueButton
-      type="primary"
+      type={secondary ? "default" : "primary"}
       loading={isSaving}
       onClick={async () => {
         setIsSaving(true);

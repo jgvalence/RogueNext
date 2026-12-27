@@ -95,6 +95,7 @@ describe("Rewrite", () => {
       <RewritePanel
         combat={combat}
         enemyDefs={enemyDefs}
+        relicIds={[]}
         canAct
         open
         onOpenChange={vi.fn()}

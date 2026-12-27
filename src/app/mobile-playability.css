@@ -108,6 +108,15 @@
 .reward-option-effect { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
 .reward-screen .reward-actions { position: sticky; bottom: 0; z-index: 40; padding: 10px 16px; background: #080f1af5; border: 1px solid #c8ae7444; border-radius: 12px; }
 .reward-screen .reward-actions button { min-height: 44px; }
+/* A laptop window is wide but not high: the three painted cards get wider and
+   lower, so that their effects show above the buttons. */
+@media (min-width: 1024px) and (max-height: 760px) {
+  .game-shell .reward-screen { gap: 10px; padding-block: 10px; }
+  .reward-screen .reward-card-choices [data-card-reading] { width: 290px !important; }
+  .reward-screen .reward-card-choices [data-card-reading] .card-header { min-height: 72px; }
+  .reward-screen .reward-card-choices [data-card-reading] .card-art-window { height: 76px; }
+  .reward-screen .reward-actions { padding: 6px 12px; }
+}
 .card-action-modal .ant-modal-content { max-height: calc(100dvh - 24px); display: flex; flex-direction: column; padding: 16px; }
 .card-action-modal .ant-modal-header { flex-shrink: 0; padding-right: 28px; }
 .card-action-modal .ant-modal-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px; }

@@ -83,7 +83,7 @@ function renderCompactStatusMarkers(markers: StatusMarker[]): ReactNode {
         <span
           key={marker.key}
           className={cn(
-            "rounded border border-slate-950/60 px-1 py-0.5 text-[9px] font-bold",
+            "rounded border border-slate-950/60 px-1 py-0.5 text-xs font-bold leading-tight",
             marker.colorClass,
             marker.pending && "border-dashed"
           )}
@@ -92,7 +92,7 @@ function renderCompactStatusMarkers(markers: StatusMarker[]): ReactNode {
         </span>
       ))}
       {remaining > 0 && (
-        <span className="rounded bg-slate-900/80 px-1 py-0.5 text-[9px] font-bold text-slate-200">
+        <span className="rounded bg-slate-900/80 px-1 py-0.5 text-xs font-bold leading-tight text-slate-200">
           +{remaining}
         </span>
       )}
@@ -723,7 +723,8 @@ function buildTezcatlipocaStatusMarkers(
 }
 
 function buildRaStatusMarkers(
-  enemy: CombatState["enemies"][number]
+  enemy: CombatState["enemies"][number],
+  context?: CombatState
 ): StatusMarker[] {
   const ra = getRaUiState(enemy);
   if (!ra) return [];
@@ -731,7 +732,9 @@ function buildRaStatusMarkers(
   const t = i18n.t.bind(i18n);
   // Ending the turn with Ink would fill the sun: Judgment lands this round.
   const judgmentImminent =
-    !ra.judgmentReady && ra.charge + ra.chargePerTurn >= ra.chargeMax;
+    !ra.judgmentReady &&
+    ra.charge + ra.chargePerTurn >= ra.chargeMax &&
+    context?.player.inkCurrent !== 0;
   const markers: StatusMarker[] = [
     {
       key: "ra-sun",
@@ -739,9 +742,11 @@ function buildRaStatusMarkers(
         ? "bg-amber-950/85 text-amber-100"
         : "bg-orange-950/85 text-orange-100",
       compactLabel: t(
-        judgmentImminent || ra.judgmentReady
-          ? "enemyCard.ra.sunImminentCompact"
-          : "enemyCard.ra.sunCompact",
+        ra.judgmentReady
+          ? "enemyCard.ra.sunReadyCompact"
+          : judgmentImminent
+            ? "enemyCard.ra.sunImminentCompact"
+            : "enemyCard.ra.sunCompact",
         { charge: ra.charge, max: ra.chargeMax }
       ),
       symbolLabel: `S${ra.charge}`,
@@ -1551,7 +1556,7 @@ export function buildEnemyMechanicMarkers(
     ...buildHelQueenStatusMarkers(enemy),
     ...buildDagdaStatusMarkers(enemy),
     ...buildCernunnosStatusMarkers(enemy),
-    ...buildRaStatusMarkers(enemy),
+    ...buildRaStatusMarkers(enemy, context),
     ...buildOsirisStatusMarkers(enemy),
     ...buildNyarlathotepStatusMarkers(enemy),
     ...buildShubStatusMarkers(enemy),

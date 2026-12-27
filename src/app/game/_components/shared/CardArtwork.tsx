@@ -63,7 +63,9 @@ export function CardArtwork({
               aria-label={`${t("visual.viewIllustration")}: ${localizeCardName(definition, t)}`}
               onClick={() => setOpen(true)}
             >
-              <span className="card-art-zoom-label">{t("visual.illustration")}</span>
+              <span className="card-art-zoom-label">
+                {t("visual.illustration")}
+              </span>
               <span aria-hidden="true">↗</span>
             </RogueButton>
           )}

@@ -679,7 +679,9 @@ describe("enemy intent previews", () => {
       i18n.t.bind(i18n)
     );
 
-    expect(markers.map((marker) => marker.compactLabel)).toContain("Sun 2/3!");
+    expect(markers.map((marker) => marker.compactLabel)).toContain(
+      "Judgment if Ink is left"
+    );
     expect(markers.map((marker) => marker.compactLabel)).toContain(
       "Eclipse −1"
     );

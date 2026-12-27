@@ -1504,6 +1504,7 @@ export const fr = {
     ending: {
       kicker: "Le dernier feuillet",
       title: "Une histoire sauvée de l’effacement",
+      lastRealm: "Dernier royaume traversé : {{realm}}",
       text: "Dans le silence du dernier tome, vous trouvez une page intacte. Elle ne porte ni votre nom, ni celui d’un roi : seulement les voix de ceux que vous avez rencontrés. Vous la replacez dans sa reliure. Pour la première fois depuis votre départ, l’encre cesse de fuir. Un rayon de la Bibliothèque se rallume.",
       consequence:
         "Ce voyage est terminé. Ses pages et ses souvenirs rentrent avec vous ; les histoires débloquées et le prochain niveau de difficulté ouvrent une nouvelle expédition, avec un autre deck ou un autre personnage.",
@@ -1922,6 +1923,23 @@ export const fr = {
     moreDamage: "(+50 % de dégâts reçus, ce tour et le suivant)",
     also: "Et aussi :",
     nothing: "n’a aucune attaque à lire.",
+    // Why the button is greyed out: in full in the window, short on the button.
+    blocked: {
+      DONE: "Vous avez déjà réécrit une attaque dans ce combat.",
+      NO_ATTACK: "Aucun ennemi n’annonce d’attaque à réécrire ce tour.",
+      INK_LOCKED: "Votre Encre est bloquée ce tour.",
+      INK: "Il faut au moins {{cost}} Encre.",
+    },
+    blockedShort: {
+      DONE: "déjà fait",
+      NO_ATTACK: "rien à lire",
+      INK_LOCKED: "bloqué",
+    },
+    // The announced action is not the one that will be played.
+    switch:
+      "Attention : si le tour finit maintenant, « {{action}} » remplace cette action et inflige {{value}} dégâts.",
+    switchRa: "Dépensez toute votre Encre pour l’éviter.",
+    lost: "Perdu si cette attaque est remplacée en fin de tour.",
     cost_one: "{{count}} Encre",
     cost_other: "{{count}} Encre",
     word: { NUMBER: "Le nombre", VERB: "Le verbe", TARGET: "La cible" },
@@ -2185,11 +2203,12 @@ export const fr = {
     ra: {
       sunLabel: "Cycle solaire",
       sunCompact: "Soleil {{charge}}/{{max}}",
-      sunImminentCompact: "Soleil {{charge}}/{{max}} !",
+      sunImminentCompact: "Jugement si Encre restante",
+      sunReadyCompact: "Jugement prêt !",
       sunDetail:
         "{{charge}}/{{max}} charges de Soleil. Si vous finissez votre tour avec de l'Encre non dépensée, Râ gagne {{value}} charge(s). À {{max}}, son action suivante devient le Jugement solaire.",
       sunImminentDetail:
-        "{{charge}}/{{max}} charges de Soleil. Attention : si vous finissez ce tour avec de l'Encre, Râ atteint {{max}} et lance le Jugement solaire dès son tour suivant (vide votre Encre, +{{bonus}} dégâts). Dépensez votre Encre ou brisez son Armure.",
+        "{{charge}}/{{max}} charges de Soleil. Attention : si vous finissez ce tour avec de l'Encre, Râ atteint {{max}} et lance aussitôt le Jugement solaire (vide votre Encre, +{{bonus}} dégâts). Dépensez votre Encre ou brisez son Armure.",
       sunReadyDetail:
         "Le Jugement solaire est prêt : sa prochaine action vide toute votre Encre et gagne +{{bonus}} dégâts. Briser son Armure retire 1 charge.",
       eclipseLabel: "Fenêtre d'éclipse",
