@@ -7,6 +7,7 @@ import type { BiomeType } from "@/game/schemas/enums";
 import type { EnemyDefinition } from "@/game/schemas/entities";
 import {
   getBossRoomIndexForMap,
+  getHealRoomBloodPurgeHpCost,
   getReachableRoomChoiceIndexes,
 } from "@/game/engine/run";
 import { GAME_CONSTANTS } from "@/game/constants";
@@ -683,6 +684,7 @@ export function FloorMap({
         current: playerCurrentHp,
         after: hpAfterRest,
         max: playerMaxHp,
+        cost: getHealRoomBloodPurgeHpCost({ playerMaxHp }),
       });
     return ["MERCHANT", "EVENT", "HEAL", "UPGRADE", "PRE_BOSS"].includes(kind)
       ? t(`map.purpose.${kind}`)

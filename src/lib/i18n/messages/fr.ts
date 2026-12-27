@@ -812,8 +812,9 @@ export const fr = {
     purpose: {
       MERCHANT: "Acheter ou retirer une carte",
       EVENT: "Une rencontre, un choix à faire",
-      HEAL: "Se soigner ou retirer une carte",
-      HEAL_HP: "PV {{current}} → {{after}} / {{max}}, ou retirer une carte",
+      HEAL: "Se soigner, ou retirer une carte contre des PV",
+      HEAL_HP:
+        "PV {{current}} → {{after}} / {{max}}, ou retirer une carte contre {{cost}} PV",
       UPGRADE: "Améliorer une carte",
       PRE_BOSS: "Se soigner, améliorer une carte ou se battre",
     },
@@ -1267,6 +1268,9 @@ export const fr = {
         "Emprunte {{value}} Énergie maintenant ; rembourse-la au début des prochains tours",
       copyLastCardToHand:
         "Ajoute en main une copie non améliorée de la dernière carte jouée, sauf si elle copiait aussi",
+      copyNamedCardToHand: "Copie {{card}} en main, sans amélioration",
+      copyNoCardToHand:
+        "Aucune carte à copier : jouez-en d'abord une qui ne copie pas",
       topdeckFromDiscard:
         "Place une carte aléatoire de la défausse au sommet de la pioche",
       archiveAndDraw:
@@ -1659,6 +1663,8 @@ export const fr = {
     subtitle: "Sélectionnez le royaume à explorer ensuite",
     healed: "En chemin, vous vous reposez : +{{hp}} PV.",
     enemies: "Ennemis",
+    bosses: "Boss : {{names}}",
+    bossSeparator: " ou ",
     enterRealm: "Entrer dans ce royaume",
     nextFloor: "Prochain étage : {{floor}} sur {{total}}",
     nextFloorInfinite: "Prochain étage : {{floor}}",
@@ -1667,63 +1673,62 @@ export const fr = {
         name: "La Bibliothèque Interdite",
         description:
           "Des tomes antiques et des créatures d'encre hantent des rayonnages sans fin.",
-        enemyPreview:
-          "Gélatines d'encre, Spectres des tomes, Gardien des chapitres",
+        enemyPreview: "Gélatines d'encre, Spectres des tomes",
         flavor: "Les pages murmurent un savoir défendu...",
       },
       VIKING: {
         name: "Le Nord gelé",
         description:
           "Des guerriers nordiques et des bêtes mythiques parcourent des halls pris par la glace.",
-        enemyPreview: "Draugr, Vierges au bouclier, Fenrir",
+        enemyPreview: "Draugr, Vierges au bouclier",
         flavor: "Le Valhalla attend ceux qui en sont dignes.",
       },
       GREEK: {
         name: "Le Panthéon labyrinthique",
         description:
           "Des monstres olympiens gardent les trésors du monde antique.",
-        enemyPreview: "Harpies, Cyclopes, Méduse",
+        enemyPreview: "Harpies, Cyclopes",
         flavor: "Les dieux jouent avec la vie des mortels.",
       },
       EGYPTIAN: {
         name: "Les Sables éternels",
         description:
           "Des gardiens immortels protègent les secrets des pharaons.",
-        enemyPreview: "Nuées de scarabées, Gardes d'Anubis, Avatar de Râ",
+        enemyPreview: "Nuées de scarabées, Gardes d'Anubis",
         flavor: "La mort n'est qu'un commencement.",
       },
       LOVECRAFTIAN: {
         name: "Le Vide extérieur",
         description: "Des horreurs eldritch venues d'au-delà de la réalité.",
-        enemyPreview: "Profonds, Cultistes du vide, Éclat de Nyarlathotep",
+        enemyPreview: "Profonds, Cultistes du vide",
         flavor: "Les étoiles s'alignent selon des motifs indicibles.",
       },
       AZTEC: {
         name: "Le Temple d'obsidienne",
         description:
           "Des guerriers jaguar et des serpents à plumes réclament leur tribut.",
-        enemyPreview: "Jaguar solaire, Prêtre de sang, Écho de Tezcatlipoca",
+        enemyPreview: "Jaguar solaire, Prêtre de sang",
         flavor: "Le cinquième soleil doit être nourri.",
       },
       CELTIC: {
         name: "L'Autre-Monde voilé de brume",
         description:
           "Des créatures féeriques et des esprits druidiques vivent au-delà du voile.",
-        enemyPreview: "Banshee, Druide épineux, Ombre de Dagda",
+        enemyPreview: "Banshee, Druide épineux",
         flavor: "Les anciennes voies ont la mémoire longue.",
       },
       RUSSIAN: {
         name: "La Forêt d'hiver",
         description:
           "Des esprits slaves et des démons sylvestres rodent dans une nuit éternelle.",
-        enemyPreview: "Sorcière de givre, Lechi, Koschei l'Immortel",
+        enemyPreview: "Sorcière de givre, Lechi",
         flavor: "La maison de Baba Yaga tourne sur ses pattes de poulet.",
       },
       AFRICAN: {
         name: "La Savane des esprits",
         description:
           "Des orishas et des bêtes ancestrales parcourent les plaines sacrées.",
-        enemyPreview: "Meute d'hyènes, Chasseur masqué, Anansi le Tisseur",
+        enemyPreview: "Meute d'hyènes, Chasseur masqué",
         flavor: "Les ancêtres veillent sur ceux qui se souviennent.",
       },
     },
@@ -2612,7 +2617,7 @@ export const fr = {
       exchange: "Échanger",
     },
     choiceUnavailable: "Conditions non réunies ou aucune récompense disponible",
-    healTitle: "Source de soin",
+    healTitle: "Halte de repos",
     healDesc:
       "Entre deux rangées de grimoires, une vasque de pierre affleure le sol. L'eau qui s'en écoule porte l'odeur de l'encre et du vieux parchemin. On dit que les mots des livres détruits s'y sont dissous — et qu'en boire, c'est laisser quelque chose d'écrit vous recoudre de l'intérieur.",
     currentHp: "Actuel : {{current}}/{{max}}",
@@ -2620,7 +2625,7 @@ export const fr = {
     healChoiceHint:
       "Choisissez entre vous soigner gratuitement ou purifier une carte contre un lourd sacrifice de PV.",
     healPurgeAction: "Purifier une carte",
-    upgradeTitle: "Enclume enchantée",
+    upgradeTitle: "Forge des marges",
     upgradeHint: "Choisissez une carte pour comparer ses deux améliorations",
     upgradeAction: "Améliorer",
     eventLabel: "Événement",

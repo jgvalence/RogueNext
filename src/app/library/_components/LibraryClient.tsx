@@ -3,7 +3,11 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { BIOME_ORDER } from "./constants";
-import { getSlotState, isWorthRestoring } from "./story-state";
+import {
+  getSlotState,
+  isWithinExchange,
+  isWorthRestoring,
+} from "./story-state";
 import { ResourceBar } from "./ResourceBar";
 import { BiomeSection } from "./BiomeSection";
 import { HistoireModal } from "./HistoireModal";
@@ -110,8 +114,10 @@ export function LibraryClient({
     }
   }
 
-  const worthRestoring = histoires.filter((h) =>
-    isWorthRestoring(h, progression, histoires)
+  const worthRestoring = histoires.filter(
+    (h) =>
+      isWorthRestoring(h, progression, histoires) ||
+      isWithinExchange(h, progression)
   );
   function showStory(story: Histoire) {
     setActiveBiome(story.biome);

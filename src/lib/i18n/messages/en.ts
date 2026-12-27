@@ -800,8 +800,9 @@ export const en = {
     purpose: {
       MERCHANT: "Buy or remove a card",
       EVENT: "An encounter, a choice to make",
-      HEAL: "Heal or remove a card",
-      HEAL_HP: "HP {{current}} → {{after}} / {{max}}, or remove a card",
+      HEAL: "Heal, or pay HP to remove a card",
+      HEAL_HP:
+        "HP {{current}} → {{after}} / {{max}}, or pay {{cost}} HP to remove a card",
       UPGRADE: "Upgrade a card",
       PRE_BOSS: "Heal, upgrade a card or fight",
     },
@@ -1432,6 +1433,8 @@ export const en = {
         "Borrow {{value}} Energy now; repay it at the start of upcoming turns",
       copyLastCardToHand:
         "Add an unupgraded copy of the last card played to your hand, unless it was a copying card",
+      copyNamedCardToHand: "Copy {{card}} to your hand, unupgraded",
+      copyNoCardToHand: "No card to copy: first play one that does not copy",
       topdeckFromDiscard:
         "Put a random card from your discard pile on top of your draw pile",
       archiveAndDraw:
@@ -1811,6 +1814,8 @@ export const en = {
     subtitle: "Select the realm you will explore next",
     healed: "You rest on the way: +{{hp}} HP.",
     enemies: "Enemies",
+    bosses: "Boss: {{names}}",
+    bossSeparator: " or ",
     enterRealm: "Enter this realm",
     nextFloor: "Next floor: {{floor}} of {{total}}",
     nextFloorInfinite: "Next floor: {{floor}}",
@@ -1819,55 +1824,55 @@ export const en = {
         name: "The Forbidden Library",
         description:
           "Ancient tomes and ink-born creatures haunt endless shelves.",
-        enemyPreview: "Ink Slimes, Tome Wraiths, Chapter Guardian",
+        enemyPreview: "Ink Slimes, Tome Wraiths",
         flavor: "The pages whisper forbidden knowledge...",
       },
       VIKING: {
         name: "The Frozen North",
         description: "Norse warriors and mythic beasts roam ice-bound halls.",
-        enemyPreview: "Draugr, Shield Maidens, Fenrir",
+        enemyPreview: "Draugr, Shield Maidens",
         flavor: "Valhalla awaits those worthy of its gates.",
       },
       GREEK: {
         name: "The Labyrinthine Pantheon",
         description: "Olympian monsters guard treasures of the ancient world.",
-        enemyPreview: "Harpies, Cyclops, Medusa",
+        enemyPreview: "Harpies, Cyclops",
         flavor: "The gods play games with mortal lives.",
       },
       EGYPTIAN: {
         name: "The Eternal Sands",
         description: "Undying guardians protect the secrets of the pharaohs.",
-        enemyPreview: "Scarab Swarm, Anubis Guard, Ra's Avatar",
+        enemyPreview: "Scarab Swarm, Anubis Guard",
         flavor: "Death is but the beginning.",
       },
       LOVECRAFTIAN: {
         name: "The Outer Void",
         description: "Eldritch horrors from beyond reality itself.",
-        enemyPreview: "Deep One, Void Cultist, Nyarlathotep Shard",
+        enemyPreview: "Deep One, Void Cultist",
         flavor: "The stars align in patterns no mind should witness.",
       },
       AZTEC: {
         name: "The Obsidian Temple",
         description: "Jaguar warriors and feathered serpents demand tribute.",
-        enemyPreview: "Sun Jaguar, Blood Priest, Tezcatlipoca Echo",
+        enemyPreview: "Sun Jaguar, Blood Priest",
         flavor: "The fifth sun must be fed.",
       },
       CELTIC: {
         name: "The Mist-Veiled Otherworld",
         description: "Fae creatures and druidic spirits dwell beyond the veil.",
-        enemyPreview: "Banshee, Thorn Druid, Dagda's Shadow",
+        enemyPreview: "Banshee, Thorn Druid",
         flavor: "The old ways have long memories.",
       },
       RUSSIAN: {
         name: "The Winter Forest",
         description: "Slavic spirits and forest demons lurk in eternal night.",
-        enemyPreview: "Frost Witch, Leshy, Koschei the Deathless",
+        enemyPreview: "Frost Witch, Leshy",
         flavor: "Baba Yaga's hut turns on its chicken legs.",
       },
       AFRICAN: {
         name: "The Spirit Savanna",
         description: "Orishas and ancestral beasts walk the sacred plains.",
-        enemyPreview: "Hyena Pack, Mask Hunter, Anansi the Weaver",
+        enemyPreview: "Hyena Pack, Mask Hunter",
         flavor: "The ancestors watch over those who remember them.",
       },
     },
@@ -2739,7 +2744,7 @@ export const en = {
       exchange: "Trade",
     },
     choiceUnavailable: "Requirements not met or no reward available",
-    healTitle: "Healing Spring",
+    healTitle: "Rest Site",
     healDesc:
       "Between two rows of grimoires, a stone basin rests flush with the floor. The water flowing from it smells of ink and old parchment. They say the words of destroyed books dissolved within — and that to drink is to let something written mend you from the inside.",
     currentHp: "Current: {{current}}/{{max}}",
@@ -2747,7 +2752,7 @@ export const en = {
     healChoiceHint:
       "Choose between healing for free or purging a card through a costly blood sacrifice.",
     healPurgeAction: "Purge a card",
-    upgradeTitle: "Enchanted Anvil",
+    upgradeTitle: "Forge",
     upgradeHint: "Choose a card to compare its two upgrades",
     upgradeAction: "Upgrade",
     eventLabel: "Event",

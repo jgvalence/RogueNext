@@ -3,7 +3,9 @@
 import { RogueButton } from "@/components/ui/rogue";
 import type { BiomeType } from "@/game/schemas/enums";
 import { BIOME_METADATA } from "@/game/data/biomes";
+import { enemyDefinitions } from "@/game/data/enemies";
 import { COMBAT_BACKGROUNDS } from "@/lib/assets";
+import { localizeEnemyName } from "@/lib/i18n/entity-text";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils/cn";
 import { SaveAndQuitButton } from "../shared/SaveAndQuitButton";
@@ -22,6 +24,9 @@ interface BiomeSelectScreenProps {
   onSaveAndQuit?: () => Promise<boolean>;
   onChoose: (biome: BiomeType) => void;
 }
+
+const getBosses = (biome: BiomeType) =>
+  enemyDefinitions.filter((enemy) => enemy.isBoss && enemy.biome === biome);
 
 export function BiomeSelectScreen({
   choices,
@@ -118,6 +123,16 @@ export function BiomeSelectScreen({
                 <p className="mt-0.5 break-words text-sm text-gray-300 [overflow-wrap:anywhere]">
                   {t(`${baseKey}.enemyPreview`, {
                     defaultValue: meta.enemyPreview,
+                  })}
+                </p>
+                <p
+                  data-realm-bosses
+                  className="mt-0.5 break-words text-sm text-amber-200/90 [overflow-wrap:anywhere]"
+                >
+                  {t("biomeSelect.bosses", {
+                    names: getBosses(biome)
+                      .map(({ id, name }) => localizeEnemyName(id, name))
+                      .join(t("biomeSelect.bossSeparator")),
                   })}
                 </p>
               </div>

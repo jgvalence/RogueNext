@@ -1,5 +1,4 @@
 import { priorityFrenchLore } from "./bestiary-priority-lore";
-import { bossGuides } from "@/game/data/boss-guides";
 import { enemyDefinitions } from "@/game/data/enemies";
 import type { EnemyDefinition } from "@/game/schemas/entities";
 import type { BiomeType, EnemyRole } from "@/game/schemas/enums";
@@ -224,18 +223,13 @@ function buildFrenchLoreEntries(
   definition: EnemyDefinition,
   localizedName: string
 ): string[] {
-  const bespoke = priorityFrenchLore[definition.id];
-  if (bespoke)
-    return [
-      bespoke[0],
-      bossGuides[definition.id]?.fr ?? FR_ROLE_BEHAVIOR[definition.role],
-      bespoke[1],
-    ];
-  const intro = `${localizedName} est un ${getFrenchEncounterRank(definition)} issu ${FR_BIOME_CONTEXT[definition.biome]}. ${FR_ROLE_HINTS[definition.role]}`;
-
   const combatRead = definition.isBoss
     ? `${localizedName} dicte plusieurs rythmes de combat et adapte sa pression dès qu'une faille apparaît.`
     : FR_ROLE_BEHAVIOR[definition.role];
+  const bespoke = priorityFrenchLore[definition.id];
+  // The Bestiary shows the rule of a boss on its own, whatever the lore known.
+  if (bespoke) return [bespoke[0], combatRead, bespoke[1]];
+  const intro = `${localizedName} est un ${getFrenchEncounterRank(definition)} issu ${FR_BIOME_CONTEXT[definition.biome]}. ${FR_ROLE_HINTS[definition.role]}`;
 
   const archivalRead = `${localizedName} revient souvent dans les archives du Panlibrarium. Chaque victoire contre lui révèle une volonté plus ancienne qui cherche à reprendre le récit à son avantage.`;
 

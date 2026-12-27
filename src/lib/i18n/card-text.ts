@@ -316,8 +316,17 @@ function formatEffect(
       return t("gameCard.effect.rhythmReward", { value: effect.value });
     case "TAKE_ENERGY_DEBT":
       return t("gameCard.effect.takeEnergyDebt", { value: effect.value });
-    case "COPY_LAST_CARD_TO_HAND":
-      return t("gameCard.effect.copyLastCardToHand");
+    case "COPY_LAST_CARD_TO_HAND": {
+      if (!combat) return t("gameCard.effect.copyLastCardToHand");
+      const copied =
+        combat.lastPlayedCardDefinitionId &&
+        getCardDefinitionById(combat.lastPlayedCardDefinitionId);
+      return copied
+        ? t("gameCard.effect.copyNamedCardToHand", {
+            card: `« ${localizeCardName(copied, t)} »`,
+          })
+        : t("gameCard.effect.copyNoCardToHand");
+    }
     case "TOPDECK_FROM_DISCARD":
       return t("gameCard.effect.topdeckFromDiscard");
     case "ARCHIVE_AND_DRAW":

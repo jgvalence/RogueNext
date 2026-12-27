@@ -2,6 +2,8 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { GAME_CONSTANTS } from "@/game/constants";
+import { enemyDefinitions } from "@/game/data/enemies";
+import { localizeEnemyName } from "@/lib/i18n/entity-text";
 import { BiomeSelectScreen } from "./BiomeSelectScreen";
 
 vi.mock("react-i18next", () => ({
@@ -13,10 +15,11 @@ vi.mock("react-i18next", () => ({
         floor?: number;
         total?: number;
         hp?: number;
+        names?: string;
       }
     ) =>
       options?.defaultValue ??
-      [key, options?.floor, options?.total, options?.hp]
+      [key, options?.floor, options?.total, options?.hp, options?.names]
         .filter(Boolean)
         .join(" "),
   }),
@@ -107,6 +110,17 @@ describe("BiomeSelectScreen", () => {
     unmount();
     renderScreen({ healedHp: 0 });
     expect(screen.queryByText(/biomeSelect.healed/)).toBeNull();
+  });
+
+  it("names every boss the realm may hold", () => {
+    const { container } = renderScreen({ choices: ["EGYPTIAN"] });
+    const bosses = enemyDefinitions.filter(
+      ({ isBoss, biome }) => isBoss && biome === "EGYPTIAN"
+    );
+    expect(bosses).toHaveLength(2);
+    const line = container.querySelector("[data-realm-bosses]")!;
+    for (const { id, name } of bosses)
+      expect(line).toHaveTextContent(localizeEnemyName(id, name));
   });
 
   it("leaves the failed save to the page's alert", () => {

@@ -100,6 +100,43 @@ describe("a bonus for holding an upgraded card", () => {
   });
 });
 
+describe("a card that copies the last one played", () => {
+  const inkedText = (lastPlayedCardDefinitionId?: string) =>
+    localizeCardDescription(
+      {
+        ...getCardDefinitionById("iron_will")!,
+        effects: getCardDefinitionById("iron_will")!.inkedVariant!.effects,
+      },
+      i18n.t,
+      hold("iron_will", {}, { lastPlayedCardDefinitionId })
+    );
+
+  it("names it during a fight, or says there is none", () => {
+    expect(inkedText("bear_claw")).toContain("Copie « Griffe d'ours » en main");
+    expect(inkedText()).toContain("Aucune carte à copier");
+  });
+
+  it("finds none right after another card that copies", () => {
+    const state = hold(
+      "exploit_weakness",
+      {},
+      { lastPlayedCardDefinitionId: "bear_claw" }
+    );
+    const next = playCard(
+      state,
+      "played",
+      state.enemies[0]!.instanceId,
+      true,
+      cardDefs,
+      createRNG("copy")
+    );
+    expect(next.hand.map(({ definitionId }) => definitionId)).toEqual([
+      "bear_claw",
+    ]);
+    expect(next.lastPlayedCardDefinitionId).toBeUndefined();
+  });
+});
+
 describe("the real number in parentheses", () => {
   it("appears only when it differs from the printed one", () => {
     expect(text("trace_tranchant", hold("trace_tranchant"))).toContain(

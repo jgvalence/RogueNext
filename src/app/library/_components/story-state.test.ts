@@ -5,6 +5,7 @@ import type { MetaProgress } from "@/game/schemas/meta";
 import {
   getMissingResources,
   getSlotState,
+  isWithinExchange,
   isWorthRestoring,
   leadsToBonus,
 } from "./story-state";
@@ -40,6 +41,27 @@ describe("story state", () => {
     expect(getSlotState(target, account(target.prerequis, RICH))).toBe(
       "AVAILABLE"
     );
+  });
+
+  it("counts a story paid with the resources of other realms", () => {
+    const target = histoireDefinitions.find(
+      (h) =>
+        h.prerequis.length === 0 &&
+        Object.keys(h.cout).length === 1 &&
+        getStoryBonusGain([], h) !== null
+    )!;
+    const [[resource, cost]] = Object.entries(target.cout) as [
+      [string, number],
+    ];
+    const other = Object.keys(RICH).find((key) => key !== resource)!;
+    expect(isWithinExchange(target, account([], { [other]: 2 * cost }))).toBe(
+      true
+    );
+    expect(
+      isWithinExchange(target, account([], { [other]: 2 * cost - 1 }))
+    ).toBe(false);
+    // Already affordable: nothing to exchange.
+    expect(isWithinExchange(target, account([], RICH))).toBe(false);
   });
 
   it("does not advertise a story that adds and opens nothing", () => {

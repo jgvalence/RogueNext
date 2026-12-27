@@ -57,6 +57,17 @@ export function leadsToBonus(
   );
 }
 
+/** Missing resources can be exchanged, and the story itself adds a bonus. */
+export function isWithinExchange(
+  histoire: Histoire,
+  progression: MetaProgress
+): boolean {
+  return (
+    getStoryBonusGain(progression.unlockedStoryIds, histoire) !== null &&
+    getStoryExchange(histoire, progression) !== null
+  );
+}
+
 /** Affordable now, and worth the resources: by itself or for what it opens. */
 export function isWorthRestoring(
   histoire: Histoire,

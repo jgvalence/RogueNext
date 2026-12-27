@@ -2,8 +2,12 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { I18nextProvider } from "react-i18next";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { i18n } from "@/lib/i18n";
+import { bossGuides } from "@/game/data/boss-guides";
 import { enemyDefinitions } from "@/game/data/enemies";
-import { localizeEnemyName } from "@/lib/i18n/entity-text";
+import {
+  localizeEnemyLoreEntry,
+  localizeEnemyName,
+} from "@/lib/i18n/entity-text";
 import { BestiaryClient, type BestiaryEnemyRow } from "./BestiaryClient";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
@@ -86,6 +90,16 @@ describe("BestiaryClient", () => {
     expect(document.querySelector("[data-boss-rule]")).toHaveTextContent(
       /cautériser/
     );
+  });
+
+  it("shows the rule of a boss once, whatever the lore already known", () => {
+    for (const [id, { fr }] of Object.entries(bossGuides)) {
+      const lore = [0, 1, 2].map((entry) =>
+        localizeEnemyLoreEntry(id, entry, "")
+      );
+      expect(lore, id).not.toContain(fr);
+      expect(new Set(lore).size, id).toBe(3);
+    }
   });
 
   it("does not reveal a creature never met", () => {
