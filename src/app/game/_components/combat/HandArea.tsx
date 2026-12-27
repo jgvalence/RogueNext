@@ -51,6 +51,8 @@ interface HandAreaProps {
   enemyRowRef?: RefObject<HTMLDivElement | null>;
 }
 
+const DESKTOP_HOVER_LIFT_PX = 42;
+
 const MOBILE_HAND_STYLES: Record<
   CardDefinition["type"],
   {
@@ -789,7 +791,7 @@ export function HandArea({
           const translateYPx = isSelected
             ? -(baseFanLiftPx + 24)
             : isHovered
-              ? -(baseFanLiftPx + 42)
+              ? -(baseFanLiftPx + DESKTOP_HOVER_LIFT_PX)
               : -baseFanLiftPx;
           const rotateDeg = isHovered || isSelected ? 0 : baseFanRotateDeg;
           const scale = isSelected ? 1.06 : isHovered ? 1.03 : 1;
@@ -902,6 +904,15 @@ export function HandArea({
                   }
                 />
               </div>
+              {/* The card rises: without this strip, a mouse aiming at its foot
+                  would lose it, and the card would fall and rise forever. */}
+              {isHovered && !isSelected && (
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-x-0 top-full"
+                  style={{ height: DESKTOP_HOVER_LIFT_PX }}
+                />
+              )}
             </div>
           );
         })}

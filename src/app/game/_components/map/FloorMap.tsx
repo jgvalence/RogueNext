@@ -13,6 +13,7 @@ import { GAME_CONSTANTS } from "@/game/constants";
 import { PRACTICE_COMBAT_INK } from "@/game/engine/first-combat-tutorial";
 import { BIOME_RESOURCE } from "@/game/engine/meta";
 import { localizeEnemyName } from "@/lib/i18n/entity-text";
+import { formatResourceAmount } from "@/lib/i18n/resource-text";
 import { cn } from "@/lib/utils/cn";
 import { RogueButton, RogueTag } from "@/components/ui/rogue";
 import { GuideNote } from "../shared/GuideNote";
@@ -32,9 +33,24 @@ interface FloorMapProps {
   hpAfterRest?: number;
   /** Biome resource paid by a fight. Without it, the map shows no amount. */
   getResourceReward?: (isElite: boolean, isBoss: boolean) => number;
+  getGoldRange?: (
+    room: RoomNode,
+    isBoss: boolean
+  ) => { min: number; max: number };
+  /** Beating this boss ends the expedition: nothing is left to choose. */
+  isLastFight?: boolean;
   showFirstMapTutorial?: boolean;
   forcedChoiceIndex?: number | null;
 }
+
+const GAIN_TONES = {
+  resource: "border-emerald-400/20 bg-emerald-950/40 text-emerald-300/80",
+  gold: "border-amber-300/20 bg-amber-950/40 text-amber-300/80",
+  relic: "border-red-300/20 bg-red-950/40 text-red-200/85",
+  rareCard: "border-indigo-300/20 bg-indigo-950/40 text-indigo-200/85",
+  card: "border-slate-300/15 bg-slate-900/65 text-slate-300/70",
+};
+type Gain = { tone: keyof typeof GAIN_TONES; text: string };
 
 type PositionedRoom = {
   room: RoomNode;
@@ -571,6 +587,8 @@ export function FloorMap({
   playerMaxHp,
   hpAfterRest,
   getResourceReward,
+  getGoldRange,
+  isLastFight = false,
 }: FloorMapProps) {
   const { t } = useTranslation();
   const layout = useMapLayout();
@@ -669,6 +687,35 @@ export function FloorMap({
     return ["MERCHANT", "EVENT", "HEAL", "UPGRADE", "PRE_BOSS"].includes(kind)
       ? t(`map.purpose.${kind}`)
       : null;
+  };
+  const getGains = (room: RoomNode, isBossRoom: boolean): Gain[] => {
+    if (room.type !== "COMBAT") return [];
+    const isElite = room.isElite ?? false;
+    const resourceAmount = getResourceReward?.(isElite, isBossRoom) ?? 0;
+    const gains: Gain[] = [];
+    if (resourceAmount > 0)
+      gains.push({
+        tone: "resource",
+        text: `+${formatResourceAmount(t, BIOME_RESOURCE[currentBiome], resourceAmount)}`,
+      });
+    if (isBossRoom && isLastFight)
+      return [...gains, { tone: "relic", text: t("map.reward.lastFight") }];
+    const gold = getGoldRange?.(room, isBossRoom);
+    if (gold)
+      gains.push({ tone: "gold", text: t("map.reward.goldRange", gold) });
+    if (isBossRoom)
+      return [
+        ...gains,
+        { tone: "rareCard", text: t("map.reward.rareCard") },
+        { tone: "relic", text: t("map.reward.relicChoice") },
+      ];
+    return [
+      ...gains,
+      {
+        tone: "card",
+        text: t(isElite ? "map.reward.cardOrRelic" : "map.reward.card"),
+      },
+    ];
   };
   const legendEntries: LegendEntry[] = [
     {
@@ -1027,17 +1074,7 @@ export function FloorMap({
             const isBossRoom = currentRoom === bossRoomIndex;
             const roomTitle = getRoomTitle(room, isBossRoom, enemyDefs, t);
             const enemyCount = room.enemyIds?.length ?? 0;
-            const resourceAmount =
-              room.type === "COMBAT"
-                ? (getResourceReward?.(room.isElite ?? false, isBossRoom) ?? 0)
-                : 0;
-            const primaryResource = BIOME_RESOURCE[currentBiome];
-            const enemyGoldBonus =
-              Math.max(0, enemyCount - 1) * GAME_CONSTANTS.GOLD_PER_EXTRA_ENEMY;
-            const eliteGoldBonus = room.isElite
-              ? GAME_CONSTANTS.ELITE_GOLD_BONUS
-              : 0;
-            const displayedGoldBonus = enemyGoldBonus + eliteGoldBonus;
+            const gains = getGains(room, isBossRoom);
             const isForcedChoice =
               forcedChoiceIndex !== null && choiceIndex === forcedChoiceIndex;
             const isLockedByTutorial =
@@ -1051,20 +1088,6 @@ export function FloorMap({
                 : purpose;
 
             if (layout.listChoices) {
-              const gains = isBossRoom
-                ? [
-                    t("map.reward.relic"),
-                    t("map.reward.ally"),
-                    t("map.reward.maxHp"),
-                  ]
-                : room.type === "COMBAT"
-                  ? [
-                      displayedGoldBonus > 0
-                        ? `+${displayedGoldBonus} ${t("reward.gold")}`
-                        : null,
-                      t("map.reward.card"),
-                    ]
-                  : [];
               return (
                 <RogueButton
                   key={getNodeId(room, choiceIndex)}
@@ -1089,7 +1112,14 @@ export function FloorMap({
                       {isBossRoom ? roomTitle : kindLabel}
                     </span>
                     <span className="block text-xs font-normal leading-snug text-slate-200">
-                      {[subtitle, ...gains].filter(Boolean).join(" · ")}
+                      {[
+                        subtitle,
+                        ...gains
+                          .filter(({ tone }) => tone !== "resource")
+                          .map(({ text }) => text),
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
                     </span>
                   </span>
                   <span aria-hidden="true" className="text-lg text-teal-300">
@@ -1157,60 +1187,22 @@ export function FloorMap({
                   </div>
                 </div>
 
-                {room.type === "COMBAT" || room.type === "PRE_BOSS" ? (
+                {gains.length > 0 && (
                   <div className="flex flex-wrap gap-2">
-                    {resourceAmount > 0 && (
+                    {gains.map(({ tone, text }) => (
                       <RogueTag
+                        key={tone}
                         bordered
-                        className="rounded border-emerald-400/20 bg-emerald-950/40 px-2 py-0.5 text-[0.62rem] font-semibold uppercase tracking-[0.16em] text-emerald-300/80"
-                      >
-                        +{resourceAmount}{" "}
-                        {t(
-                          `reward.resources.${primaryResource}`,
-                          primaryResource
+                        className={cn(
+                          "rounded px-2 py-0.5 text-[0.62rem] font-semibold uppercase tracking-[0.16em]",
+                          GAIN_TONES[tone]
                         )}
-                      </RogueTag>
-                    )}
-                    {displayedGoldBonus > 0 && (
-                      <RogueTag
-                        bordered
-                        className="rounded border-amber-300/20 bg-amber-950/40 px-2 py-0.5 text-[0.62rem] font-semibold uppercase tracking-[0.16em] text-amber-300/80"
                       >
-                        +{displayedGoldBonus} {t("reward.gold")}
+                        {text}
                       </RogueTag>
-                    )}
-                    {isBossRoom && (
-                      <>
-                        <RogueTag
-                          bordered
-                          className="rounded border-red-300/20 bg-red-950/40 px-2 py-0.5 text-[0.62rem] font-semibold uppercase tracking-[0.16em] text-red-200/85"
-                        >
-                          {t("map.reward.relic")}
-                        </RogueTag>
-                        <RogueTag
-                          bordered
-                          className="rounded border-indigo-300/20 bg-indigo-950/40 px-2 py-0.5 text-[0.62rem] font-semibold uppercase tracking-[0.16em] text-indigo-200/85"
-                        >
-                          {t("map.reward.ally")}
-                        </RogueTag>
-                        <RogueTag
-                          bordered
-                          className="rounded border-rose-300/20 bg-rose-950/40 px-2 py-0.5 text-[0.62rem] font-semibold uppercase tracking-[0.16em] text-rose-200/85"
-                        >
-                          {t("map.reward.maxHp")}
-                        </RogueTag>
-                      </>
-                    )}
-                    {!isBossRoom && room.type === "COMBAT" && (
-                      <RogueTag
-                        bordered
-                        className="rounded border-slate-300/15 bg-slate-900/65 px-2 py-0.5 text-[0.62rem] font-semibold uppercase tracking-[0.16em] text-slate-300/70"
-                      >
-                        {t("map.reward.card")}
-                      </RogueTag>
-                    )}
+                    ))}
                   </div>
-                ) : null}
+                )}
               </RogueButton>
             );
           })}

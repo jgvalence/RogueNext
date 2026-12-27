@@ -46,9 +46,9 @@ export function CardPickerModal({
           )}
         </div>
       }
-      className="[&_.ant-modal-content]:!max-h-[85vh] [&_.ant-modal-content]:!overflow-hidden [&_.ant-modal-content]:!rounded-xl [&_.ant-modal-content]:!border [&_.ant-modal-content]:!border-rose-800/60 [&_.ant-modal-content]:!bg-slate-900 [&_.ant-modal-header]:!border-b [&_.ant-modal-header]:!border-slate-700/60 [&_.ant-modal-header]:!bg-transparent"
+      className="card-picker-modal [&_.ant-modal-content]:!overflow-hidden [&_.ant-modal-content]:!rounded-xl [&_.ant-modal-content]:!border [&_.ant-modal-content]:!border-rose-800/60 [&_.ant-modal-content]:!bg-slate-900 [&_.ant-modal-header]:!border-b [&_.ant-modal-header]:!border-slate-700/60 [&_.ant-modal-header]:!bg-transparent"
     >
-      <div className="card-picker-scroll max-h-[65vh] overflow-y-auto p-1">
+      <div className="card-picker-scroll overflow-y-auto p-1">
         {cards.length === 0 ? (
           <RogueEmpty
             description={t("cardPicker.noCards")}

@@ -15,7 +15,7 @@ interface UseCombatMobilePanelsParams {
   isSelectingCheatKillTarget: boolean;
   pendingEnemyTargetInkPower: InkPowerType | null;
   selectedCardId: string | null;
-  selectingEnemyTarget: boolean;
+  enemyTapPlaysCard: boolean;
   selectedUsableItemId: string | null;
   needsItemEnemyTarget: boolean;
   selectingAllyTarget: boolean;
@@ -33,7 +33,7 @@ export function useCombatMobilePanels({
   isSelectingCheatKillTarget,
   pendingEnemyTargetInkPower,
   selectedCardId,
-  selectingEnemyTarget,
+  enemyTapPlaysCard,
   selectedUsableItemId,
   needsItemEnemyTarget,
   selectingAllyTarget,
@@ -57,7 +57,7 @@ export function useCombatMobilePanels({
       const shouldTarget =
         isSelectingCheatKillTarget ||
         pendingEnemyTargetInkPower !== null ||
-        (selectedCardId && selectingEnemyTarget) ||
+        (selectedCardId && enemyTapPlaysCard) ||
         (selectedUsableItemId && needsItemEnemyTarget);
       if (shouldTarget) {
         handleEnemyClick(enemyInstanceId);
@@ -69,7 +69,7 @@ export function useCombatMobilePanels({
       isSelectingCheatKillTarget,
       pendingEnemyTargetInkPower,
       selectedCardId,
-      selectingEnemyTarget,
+      enemyTapPlaysCard,
       selectedUsableItemId,
       needsItemEnemyTarget,
       handleEnemyClick,

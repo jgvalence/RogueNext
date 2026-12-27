@@ -17,6 +17,7 @@ import {
 import { dismissLibraryIntroTutorialAction } from "@/server/actions/progression";
 import type { BiomeType } from "@/game/schemas/enums";
 import { useMenuPreference } from "@/components/shared/use-menu-preference";
+import { formatResourceAmount } from "@/lib/i18n/resource-text";
 import { localizeStoryTitle } from "@/lib/i18n/stories";
 import { FIRST_RUN_GUIDED_STORY_ID } from "@/game/engine/first-run-script";
 
@@ -63,9 +64,7 @@ export function LibraryClient({
   const totalUnlocked = progression.unlockedStoryIds.length;
   const reservedSummary = Object.entries(progression.reservedResources ?? {})
     .filter(([, amount]) => amount > 0)
-    .map(
-      ([resource, amount]) => `${amount} ${t(`reward.resources.${resource}`)}`
-    )
+    .map(([resource, amount]) => formatResourceAmount(t, resource, amount))
     .join(", ");
   const totalHistoires = histoires.length;
   const firstRunGuidedStory = histoires.find(

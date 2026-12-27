@@ -21,6 +21,7 @@ import {
   getEnemyIntentDamageBonuses,
   getEnemyIntentPendingPhaseExtraEffects,
   getEnemyIntentStrength,
+  getTezcatlipocaEchoes,
   type EnemyIntentDamageBonus,
   type EnemyIntentExtraEffect,
 } from "@/game/engine/enemy-intent-preview";
@@ -52,8 +53,9 @@ import { getQuetzalcoatlUiState } from "@/game/engine/quetzalcoatl";
 import { getRaUiState } from "@/game/engine/ra-avatar";
 import { getShubNestUiState, getShubUiState } from "@/game/engine/shub-spawn";
 import { getSoundiataUiState } from "@/game/engine/soundiata-spirit";
-import { getTezcatlipocaUiState } from "@/game/engine/tezcatlipoca";
-import { getCardDefinitionById } from "@/game/data";
+import { getAnnouncedAbility } from "@/game/engine/intent-rewrite";
+import { resolveEnemyAbilityTarget } from "@/game/engine/enemies";
+import { enemyDefinitions, getCardDefinitionById } from "@/game/data";
 import { localizeCardName } from "@/lib/i18n/card-text";
 import { localizeAllyName, localizeEnemyName } from "@/lib/i18n/entity-text";
 import { i18n } from "@/lib/i18n";
@@ -649,15 +651,27 @@ function buildKoscheiStatusMarkers(
   ];
 }
 
+const TEZCATLIPOCA = enemyDefinitions.find(
+  (definition) => definition.id === "tezcatlipoca_echo"
+);
+
 function buildTezcatlipocaStatusMarkers(
-  enemy: CombatState["enemies"][number]
+  enemy: CombatState["enemies"][number],
+  combat: CombatState | undefined
 ): StatusMarker[] {
-  const tezcatlipoca = getTezcatlipocaUiState(enemy);
-  if (!tezcatlipoca) return [];
+  if (!combat || enemy.definitionId !== TEZCATLIPOCA?.id) return [];
 
   const t = i18n.t.bind(i18n);
+  // The same figure as on the intent: what the next action really deals.
+  const ability = getAnnouncedAbility(enemy, TEZCATLIPOCA);
+  const echoes = getTezcatlipocaEchoes(
+    combat,
+    enemy,
+    ability,
+    ability && resolveEnemyAbilityTarget(combat, enemy, ability)
+  );
 
-  return tezcatlipoca.slots.map((slot, index) => {
+  return echoes.map((slot, index) => {
     const inkBurnCount = Math.max(1, Math.ceil(slot.value / 4));
     const costTax = slot.value >= 10 ? 2 : 1;
     const compactLabel =
@@ -1438,19 +1452,13 @@ export function renderBuffTooltipDetails(buffs: BuffInstance[]): ReactNode {
   return renderStatusMarkerDetails(buildBuffStatusMarkers(buffs));
 }
 
-/** What some markers need beyond the enemy itself (Archivist redactions). */
-export type EnemyMarkerContext = Pick<
-  CombatState,
-  "enemies" | "cardRedactions"
->;
-
 const ARCHIVIST_INKWELL_IDS = [
   "archivist_black_inkwell",
   "archivist_pale_inkwell",
 ] as const;
 
 function countRedactions(
-  context: EnemyMarkerContext,
+  context: CombatState,
   sourceEnemyDefinitionId: string
 ): number {
   return (context.cardRedactions ?? []).filter(
@@ -1460,7 +1468,7 @@ function countRedactions(
 
 function buildArchivistStatusMarkers(
   enemy: CombatState["enemies"][number],
-  context: EnemyMarkerContext | undefined
+  context: CombatState | undefined
 ): StatusMarker[] {
   if (!context || enemy.currentHp <= 0) return [];
   const t = i18n.t.bind(i18n);
@@ -1509,9 +1517,10 @@ function buildArchivistStatusMarkers(
   ];
 }
 
+/** `context`: the fight, for the markers that need more than the enemy. */
 export function buildEnemyStatusMarkers(
   enemy: CombatState["enemies"][number],
-  context?: EnemyMarkerContext
+  context?: CombatState
 ): StatusMarker[] {
   return [
     ...buildEnemyMechanicMarkers(enemy, context),
@@ -1522,7 +1531,7 @@ export function buildEnemyStatusMarkers(
 /** Boss mechanics only (crown, cauldron, verse…), without ordinary buffs. */
 export function buildEnemyMechanicMarkers(
   enemy: CombatState["enemies"][number],
-  context?: EnemyMarkerContext
+  context?: CombatState
 ): StatusMarker[] {
   return [
     ...buildChapterGuardianStatusMarkers(enemy),
@@ -1538,7 +1547,7 @@ export function buildEnemyMechanicMarkers(
     ...buildShubNestStatusMarkers(enemy),
     ...buildSoundiataStatusMarkers(enemy),
     ...buildAnansiStatusMarkers(enemy),
-    ...buildTezcatlipocaStatusMarkers(enemy),
+    ...buildTezcatlipocaStatusMarkers(enemy, context),
     ...buildQuetzalcoatlStatusMarkers(enemy),
     ...buildMedusaStatusMarkers(enemy),
     ...buildHydraStatusMarkers(enemy),
@@ -2320,7 +2329,12 @@ function buildEnemyIntentEntries(
       )
   );
   const extraEntries = [
-    ...getEnemyIntentAbilityExtraEffects(combat, enemy, ability),
+    ...getEnemyIntentAbilityExtraEffects(
+      combat,
+      enemy,
+      ability,
+      resolvedTarget
+    ),
     ...getEnemyIntentPendingPhaseExtraEffects(combat, enemy),
   ].map((extra, index) => buildExtraIntentEntry(extra, index, t));
 

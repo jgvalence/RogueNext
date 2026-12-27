@@ -64,13 +64,17 @@ import {
 import { BIOME_RESOURCE } from "@/game/engine/meta";
 import { isVisitRelicSold } from "@/game/engine/merchant";
 import { getFloorFormat } from "@/game/engine/floor-format";
-import { getCombatBiomeResources } from "@/game/engine/rewards";
+import {
+  getCombatBiomeResources,
+  getCombatGoldRange,
+} from "@/game/engine/rewards";
 import type { CardDefinition } from "@/game/schemas/cards";
 import { startMusic, stopMusic } from "@/lib/music";
 import { getUsableItemDefinitionsMap } from "@/game/engine/items";
 import {
   getBossRoomIndexForMap,
   getHpAfterHealRoom,
+  isFinalBossRoom,
   isGuaranteedRelicRoom,
 } from "@/game/engine/run";
 import { localizeEnemyName } from "@/lib/i18n/entity-text";
@@ -804,6 +808,20 @@ function GameContent({
                         getFloorFormat(state.map)
                       )[BIOME_RESOURCE[state.currentBiome]] ?? 0
               }
+              getGoldRange={(room, isBoss) =>
+                getCombatGoldRange({
+                  floor: state.floor,
+                  room: state.currentRoom,
+                  isBoss,
+                  isElite: room.isElite ?? false,
+                  enemyCount: room.enemyIds?.length ?? 1,
+                  relicIds: state.relicIds,
+                  rewardMultiplier: getRunConditionById(
+                    state.selectedRunConditionId
+                  )?.effects.combatRewardMultiplier,
+                })
+              }
+              isLastFight={isFinalBossRoom(state)}
               showFirstMapTutorial={showGuidedFirstRunMapTutorial}
               forcedChoiceIndex={forcedFirstRunMapChoiceIndex}
               onSelectRoom={handleSelectRoom}

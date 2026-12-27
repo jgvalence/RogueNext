@@ -104,6 +104,7 @@ import {
   getBossRoomIndexForMap,
 } from "../src/game/engine/run";
 import { initCombat, checkCombatEnd } from "../src/game/engine/combat";
+import { getCombatUnlocks } from "../src/game/engine/combat-unlocks";
 import {
   generateCombatRewards,
   addCardToRunDeck,
@@ -924,6 +925,7 @@ function simulateRun(
         }
 
         // Generate rewards
+        const unlocks = getCombatUnlocks(run, combat, allCardDefinitions);
         const rewards = generateCombatRewards(
           run.floor,
           run.currentRoom,
@@ -934,7 +936,7 @@ function simulateRun(
           rng,
           run.currentBiome,
           run.relicIds,
-          config.fullCollection ? undefined : run.unlockedCardIds,
+          config.fullCollection ? undefined : unlocks.unlockedCardIds,
           run.allyIds,
           run.metaBonuses?.allySlots ?? 0,
           run.unlockedDifficultyLevelSnapshot ?? 0,
@@ -942,7 +944,7 @@ function simulateRun(
           run.metaBonuses?.extraCardRewardChoices ?? 0,
           run.metaBonuses?.lootLuck ?? 0,
           run.selectedDifficultyLevel ?? 0,
-          run.unlockedRelicIds,
+          unlocks.unlockedRelicIds,
           1,
           false,
           run.characterId,

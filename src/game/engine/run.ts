@@ -17,10 +17,9 @@ import { matchesCardCharacter } from "./card-filters";
 import {
   addInitialCharacterCardUnlocks,
   computeUnlockedCardIds,
-  onBossKilled,
-  onEliteKilled,
   onEnterBiome,
 } from "./card-unlocks";
+import { getCombatUnlocks, isTrackedEnemy } from "./combat-unlocks";
 import { createRNG, type RNG } from "./rng";
 import { nanoid } from "nanoid";
 import {
@@ -35,7 +34,6 @@ import {
   normalizeRunConditionIds,
 } from "./run-conditions";
 import {
-  computeEnemyKillUnlockedRelicIds,
   getDifficultyModifiers,
   getPostFloorCapEscalation,
 } from "./difficulty";
@@ -56,6 +54,8 @@ import {
   assignShortFloorRooms,
   buildShortFallbackTemplate,
   buildShortLinearTemplate,
+  getShortFloorCrossoverChance,
+  hasRealForks,
   hasValidShortRoutes,
 } from "./short-floor";
 import { isGuaranteedRelicRoom } from "./run-events";
@@ -63,11 +63,6 @@ import { isClogCardDefinitionId } from "./status-cards";
 import { readScribeMemoryFromResources } from "./scribe-memory";
 
 type EnemyDef = (typeof enemyDefinitions)[0];
-const TRACKED_ENEMY_DEFINITION_IDS = new Set(
-  enemyDefinitions
-    .filter((enemy) => !enemy.isScriptedOnly)
-    .map((enemy) => enemy.id)
-);
 const DISRUPTION_EFFECT_TYPES = new Set([
   "FREEZE_HAND_CARDS",
   "NEXT_DRAW_TO_DISCARD_THIS_TURN",
@@ -542,7 +537,7 @@ export function createNewRun(
 
 type TemplateSpecialType = NonNullable<RoomNode["specialType"]>;
 type MainRouteTag = "SAFE" | "BALANCED" | "GREEDY";
-export type RouteTag = MainRouteTag | "WILD";
+type RouteTag = MainRouteTag | "WILD";
 export type TemplateNode = {
   key: string;
   lane: number;
@@ -845,12 +840,15 @@ function connectGraphTemplate(template: FloorMapTemplate, rng: RNG): void {
     }
 
     const crossoverPairs: Array<[MainRouteTag, MainRouteTag]> = [];
-    if (rng.next() < 0.42) {
+    const crossoverChance = isLongFloor(template.length)
+      ? 0.42
+      : getShortFloorCrossoverChance(depth);
+    if (rng.next() < crossoverChance) {
       crossoverPairs.push(
         rng.next() < 0.5 ? ["SAFE", "BALANCED"] : ["BALANCED", "SAFE"]
       );
     }
-    if (rng.next() < 0.42) {
+    if (rng.next() < crossoverChance) {
       crossoverPairs.push(
         rng.next() < 0.5 ? ["BALANCED", "GREEDY"] : ["GREEDY", "BALANCED"]
       );
@@ -980,7 +978,11 @@ function assignLongFloorRooms(template: FloorMapTemplate, rng: RNG): void {
   );
 }
 
-function buildGraphTemplate(rng: RNG, rooms: number): FloorMapTemplate {
+function buildGraphTemplate(
+  rng: RNG,
+  rooms: number,
+  floor: number
+): FloorMapTemplate {
   const template: FloorMapTemplate = [
     [{ key: "start", lane: 2, type: "COMBAT", nextKeys: [] }],
   ];
@@ -1060,7 +1062,7 @@ function buildGraphTemplate(rng: RNG, rooms: number): FloorMapTemplate {
 
   connectGraphTemplate(template, rng);
   if (isLongFloor(rooms)) assignLongFloorRooms(template, rng);
-  else assignShortFloorRooms(template, rng);
+  else assignShortFloorRooms(template, rng, floor);
   return template;
 }
 
@@ -1192,13 +1194,14 @@ function buildLinearTemplate(rooms: number): FloorMapTemplate {
 function pickTemplate(
   mapRules: ReturnType<typeof getRunConditionMapRules>,
   rng: RNG,
-  rooms: number
+  rooms: number,
+  floor: number
 ): FloorMapTemplate {
   if (mapRules.forceSingleChoice || mapRules.bossOnlyCombats) {
     return varyTemplateSpecialRooms(buildLinearTemplate(rooms), rng);
   }
 
-  return buildGraphTemplate(rng, rooms);
+  return buildGraphTemplate(rng, rooms, floor);
 }
 
 function applyTemplateMapRules(
@@ -1372,7 +1375,7 @@ function buildFloorMapCandidate(
   templateOverride?: FloorMapTemplate
 ): RoomNode[][] {
   const template = applyTemplateMapRules(
-    templateOverride ?? pickTemplate(mapRules, rng, rooms),
+    templateOverride ?? pickTemplate(mapRules, rng, rooms, floor),
     mapRules,
     rng
   );
@@ -1607,6 +1610,7 @@ export function isValidFloorMapCandidate(
       paths.every((path) => path.length === map.length) &&
       map[preBossRoomIndex]?.length === 1 &&
       map[bossRoomIndex]?.length === 1 &&
+      hasRealForks(map) &&
       hasValidShortRoutes(routes, rules) &&
       new Set(routes.map(summarizePathIdentity)).size >= 3
     );
@@ -2334,8 +2338,6 @@ export function completeCombat(
 ): RunState {
   const isBossRoom =
     runState.currentRoom === getBossRoomIndexForMap(runState.map);
-  const encounterBiome =
-    combatResult.encounterContext?.biome ?? runState.currentBiome;
   const isInfiniteMode = isInfiniteRunConditionId(
     runState.selectedRunConditionId
   );
@@ -2441,64 +2443,16 @@ export function completeCombat(
   }
 
   const encounteredThisCombat: Record<string, EncounteredEnemyType> = {};
-  const updatedEnemyKillCounts = { ...(runState.enemyKillCounts ?? {}) };
   for (const enemy of combatResult.enemies) {
-    if (!TRACKED_ENEMY_DEFINITION_IDS.has(enemy.definitionId)) continue;
+    if (!isTrackedEnemy(enemy.definitionId)) continue;
     encounteredThisCombat[enemy.definitionId] = deriveEncounteredEnemyType({
       isBoss: enemy.isBoss,
       isElite: enemy.isElite,
     });
-    updatedEnemyKillCounts[enemy.definitionId] =
-      (updatedEnemyKillCounts[enemy.definitionId] ?? 0) + 1;
   }
   const updatedEncounteredEnemies = mergeEncounteredEnemies(
     runState.encounteredEnemies ?? {},
     encounteredThisCombat
-  );
-  const enemyKillUnlockedRelicIds = computeEnemyKillUnlockedRelicIds(
-    relicDefinitions.map((relic) => relic.id),
-    updatedEnemyKillCounts
-  );
-  const unlockedRelicIds = Array.from(
-    new Set([
-      ...(runState.unlockedRelicIds ?? []),
-      ...enemyKillUnlockedRelicIds,
-    ])
-  );
-
-  let unlockProgress = runState.cardUnlockProgress ?? {
-    enteredBiomes: {},
-    biomeRunsCompleted: {},
-    eliteKillsByBiome: {},
-    bossKillsByBiome: {},
-    byCharacter: {},
-  };
-  const roomChoices = runState.map[runState.currentRoom];
-  const selectedRoom =
-    roomChoices?.find((r) => r.completed) ?? roomChoices?.[0];
-  if (selectedRoom?.isElite) {
-    unlockProgress = onEliteKilled(
-      unlockProgress,
-      encounterBiome,
-      runState.characterId
-    );
-  }
-  if (isBossRoom) {
-    unlockProgress = onBossKilled(
-      unlockProgress,
-      encounterBiome,
-      runState.characterId
-    );
-  }
-  const unlockedCardIdsRaw = computeUnlockedCardIds(
-    allCards ?? [],
-    unlockProgress,
-    runState.unlockedStoryIdsSnapshot ?? [],
-    updatedEnemyKillCounts
-  );
-  const unlockedCardIds = addInitialCharacterCardUnlocks(
-    unlockedCardIdsRaw,
-    runState.characterId
   );
   const usableItemCapacity =
     runState.usableItemCapacity ?? GAME_CONSTANTS.MAX_USABLE_ITEMS;
@@ -2569,16 +2523,12 @@ export function completeCombat(
     ...(canopicProgress > 0 || runState.canopicProgress !== undefined
       ? { canopicProgress }
       : {}),
-    unlockedCardIds:
-      unlockedCardIds.length > 0 ? unlockedCardIds : runState.unlockedCardIds,
-    unlockedRelicIds,
-    cardUnlockProgress: unlockProgress,
+    ...getCombatUnlocks(runState, combatResult, allCards ?? []),
     usableItems: nextUsableItems,
     usableItemCapacity,
     allyIds: updatedAllyIds,
     allyCurrentHps: updatedAllyCurrentHps,
     encounteredEnemies: updatedEncounteredEnemies,
-    enemyKillCounts: updatedEnemyKillCounts,
     relicPersistentStats,
   };
 }

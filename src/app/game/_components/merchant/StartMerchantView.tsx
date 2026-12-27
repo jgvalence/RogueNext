@@ -18,6 +18,7 @@ import {
   localizeUsableItemDescription,
   localizeUsableItemName,
 } from "@/lib/i18n/entity-text";
+import { formatResourceAmount } from "@/lib/i18n/resource-text";
 import {
   generateStartMerchantOffers,
   getRemainingStartMerchantResources,
@@ -203,9 +204,8 @@ export function StartMerchantView({
               <p className="break-words text-xs text-slate-300">
                 {t("startMerchant.cost")}:{" "}
                 {Object.entries(offer.cost)
-                  .map(
-                    ([resource, amount]) =>
-                      `${amount} ${t(`reward.resources.${resource}`, resource)}`
+                  .map(([resource, amount]) =>
+                    formatResourceAmount(t, resource, amount)
                   )
                   .join(" + ")}
               </p>

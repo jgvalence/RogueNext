@@ -15,6 +15,7 @@ interface CombatTargetPromptsProps {
   selectedDef: CardDefinition | null;
   selfCanRetargetToAlly: boolean;
   canTargetPlayer?: boolean;
+  hitsAllEnemies?: boolean;
   needsItemEnemyTarget: boolean;
   selectedUsableItemDef: UsableItemDefinition | null | undefined;
   pendingEnemyTargetInkPower: InkPowerType | null;
@@ -28,6 +29,7 @@ export function CombatTargetPrompts({
   selectedDef,
   selfCanRetargetToAlly,
   canTargetPlayer = false,
+  hitsAllEnemies = false,
   needsItemEnemyTarget,
   selectedUsableItemDef,
   pendingEnemyTargetInkPower,
@@ -55,7 +57,9 @@ export function CombatTargetPrompts({
               ? "combat.tapSelfOrAlly"
               : canTargetPlayer
                 ? "combat.tapSelfOrHero"
-                : "combat.tapToPlay",
+                : hitsAllEnemies
+                  ? "combat.tapCardOrEnemy"
+                  : "combat.tapToPlay",
             { context }
           )}
         </div>

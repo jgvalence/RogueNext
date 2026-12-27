@@ -20,11 +20,18 @@ vi.mock("../shared/CardPickerModal", () => ({
   CardPickerModal: ({
     cards,
     onPick,
+    onCancel,
   }: {
     cards: Array<{ instanceId: string; definitionId: string }>;
     onPick: (cardInstanceId: string) => void;
+    onCancel?: () => void;
   }) => (
     <div data-testid="card-picker-modal">
+      {onCancel && (
+        <button type="button" onClick={onCancel}>
+          cancel-picker
+        </button>
+      )}
       {cards.map((card) => (
         <button
           key={card.instanceId}
@@ -109,6 +116,7 @@ describe("ShopView", () => {
     fireEvent.click(
       screen.getAllByText("shop.itemName.bloodPurge")[0]!.closest("button")!
     );
+    fireEvent.click(screen.getByText("strike"));
     expect(onBuy.mock.calls[0]![0]).toMatchObject({ hpCost: 24 });
   });
 
@@ -161,6 +169,8 @@ describe("ShopView", () => {
     );
     expect(generateShopInventory).not.toHaveBeenCalled();
     expect(screen.getByTestId("card-picker-modal")).toBeInTheDocument();
+    // Already paid: leaving now would lose the price for nothing.
+    expect(screen.queryByText("cancel-picker")).toBeNull();
     fireEvent.click(screen.getByText("strike"));
     expect(onRemoveCard).toHaveBeenCalledWith("strike-1");
     expect(onRemoveCard).toHaveBeenCalledTimes(1);
@@ -359,14 +369,23 @@ describe("ShopView", () => {
       .map((element) => element.closest("button"))
       .find((button) => button !== null);
     expect(purgeButton).not.toBeNull();
-    fireEvent.click(purgeButton!);
 
+    // Changing one's mind costs nothing and leaves the offer on sale.
+    fireEvent.click(purgeButton!);
+    fireEvent.click(screen.getByText("cancel-picker"));
+    expect(screen.queryByTestId("card-picker-modal")).toBeNull();
+    expect(onBuy).not.toHaveBeenCalled();
+    expect(onRemoveCard).not.toHaveBeenCalled();
+    expect(purgeButton).toBeEnabled();
+
+    fireEvent.click(purgeButton!);
+    expect(onBuy).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText("strike"));
+
+    expect(onBuy).toHaveBeenCalledTimes(1);
     expect(onBuy).toHaveBeenCalledWith(
       expect.objectContaining({ id: "purge-gold-1", type: "purge" })
     );
-
-    fireEvent.click(screen.getByText("strike"));
-
     expect(onRemoveCard).toHaveBeenCalledWith("strike-1");
     expect(screen.getByText("shop.sold")).toBeInTheDocument();
 

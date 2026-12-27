@@ -50,6 +50,8 @@ interface CombatBattlefieldProps {
   onInspect: (panel: MobileInfoPanelState) => void;
   /** The selected card has no target: tapping it again plays it. */
   tapCardAgain: boolean;
+  /** Tapping an enemy plays the selected card too. */
+  hitsAllEnemies: boolean;
   canTargetPlayer: boolean;
   onPlayerClick: () => void;
   getEnemyDisplayName: (enemy: CombatState["enemies"][number]) => string;
@@ -95,6 +97,7 @@ export function CombatBattlefield({
   onOpenPlayerInfo,
   onInspect,
   tapCardAgain,
+  hitsAllEnemies,
   canTargetPlayer,
   onPlayerClick,
   getEnemyDisplayName,
@@ -276,6 +279,7 @@ export function CombatBattlefield({
           onOpenPlayerInfo={onOpenPlayerInfo}
           onInspect={onInspect}
           tapCardAgain={tapCardAgain}
+          hitsAllEnemies={hitsAllEnemies}
           canTargetPlayer={canTargetPlayer}
           getEnemyDisplayName={getEnemyDisplayName}
           markEnemyArtFailure={markEnemyArtFailure}

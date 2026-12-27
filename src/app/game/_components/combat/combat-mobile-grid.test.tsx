@@ -182,6 +182,21 @@ function renderGrid(
   return render(gridElement(combat, props));
 }
 
+describe("CombatMobileGrid caption", () => {
+  const caption = (props: Partial<ComponentProps<typeof CombatMobileGrid>>) =>
+    renderGrid(
+      buildCombatState({ enemies: [buildEnemyState("ink_slime", "enemy-0")] }),
+      props
+    ).container.querySelector(".mobile-encounter-caption span")?.textContent;
+
+  it("says how to play the selected card", () => {
+    expect(caption({ tapCardAgain: true })).toBe("combat.mobileTapCardAgain");
+    expect(caption({ tapCardAgain: true, hitsAllEnemies: true })).toBe(
+      "combat.mobileTapCardOrEnemy"
+    );
+  });
+});
+
 describe("CombatMobileGrid defeated enemies", () => {
   afterEach(() => vi.useRealTimers());
 

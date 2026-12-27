@@ -20,6 +20,7 @@ import {
   localizeUsableItemName,
 } from "@/lib/i18n/entity-text";
 import { localizeBuffName } from "@/lib/i18n/card-text";
+import { formatResourceAmount } from "@/lib/i18n/resource-text";
 import { GameCard } from "../combat/GameCard";
 import { CardActionModal } from "../shared/CardActionModal";
 import { ConfirmModal } from "../shared/ConfirmModal";
@@ -244,7 +245,7 @@ export function RewardScreen({
                 bordered
                 className="rounded border-amber-700/50 bg-amber-950/60 px-2.5 py-1 text-xs font-semibold text-amber-300"
               >
-                +{val} {t(`reward.resources.${key}`, key)}
+                +{formatResourceAmount(t, key, val ?? 0)}
               </RogueTag>
             ))}
           </div>
@@ -285,7 +286,11 @@ export function RewardScreen({
             )}
             <span className="text-base font-semibold text-yellow-300">
               {hasCardChoices
-                ? t("reward.chooseRareCard")
+                ? t(
+                    cardChoices.every((card) => card.rarity === "RARE")
+                      ? "reward.chooseRareCard"
+                      : "reward.chooseCard"
+                  )
                 : t(
                     hasBonusChoices
                       ? "reward.chooseOne"
@@ -342,9 +347,10 @@ export function RewardScreen({
               ))}
             {renderBonusChoices(200 + cardChoices.length * 55)}
           </div>
-          {!hasAnyChoice && (
-            <SkipButton label={t("reward.continue")} onClick={onSkip} />
-          )}
+          <SkipButton
+            label={t(hasAnyChoice ? "reward.skip" : "reward.continue")}
+            onClick={onSkip}
+          />
         </>
       )}
 

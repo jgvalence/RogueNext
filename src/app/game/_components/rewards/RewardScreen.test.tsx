@@ -149,6 +149,9 @@ describe("VIS-04b · compact reward comparison", () => {
 });
 
 const relics = relicDefinitions.filter((r) => r.rarity === "BOSS").slice(0, 2);
+const rareChoices = choices
+  .slice(0, 2)
+  .map((card) => ({ ...card, rarity: "RARE" as const }));
 
 function renderBoss(overrides: Partial<Parameters<typeof RewardScreen>[0]>) {
   const handlers = {
@@ -162,7 +165,7 @@ function renderBoss(overrides: Partial<Parameters<typeof RewardScreen>[0]>) {
     <div data-game-scroll data-testid="scroller">
       <RewardScreen
         gold={60}
-        cardChoices={choices.slice(0, 2)}
+        cardChoices={rareChoices}
         biomeResources={{}}
         relicChoices={relics}
         allyChoices={[]}
@@ -195,6 +198,12 @@ describe("boss rewards · a rare card, then a bonus", () => {
     ).toBeNull();
     fireEvent.click(button("reward.skipCard"));
     expect(onSkip).toHaveBeenCalledOnce();
+  });
+
+  it("only promises rare cards when both are rare", () => {
+    renderBoss({ cardChoices: [rareChoices[0]!, choices[2]!] });
+    expect(screen.queryByText("reward.chooseRareCard")).toBeNull();
+    expect(screen.getByText("reward.chooseCard")).toBeTruthy();
   });
 
   it("then offers the relics at the top of the screen", () => {
@@ -274,6 +283,19 @@ describe("elite rewards · one choice only", () => {
     expect(onPickRelic).not.toHaveBeenCalled();
     fireEvent.click(button("reward.pickThisRelic"));
     expect(onPickRelic).toHaveBeenCalledOnce();
+  });
+
+  it("can be left without taking anything", () => {
+    const { onPickCard, onPickRelic, onSkip } = renderBoss({
+      isBoss: false,
+      isElite: true,
+      relicChoices: relics.slice(0, 1),
+      bossMaxHpBonus: null,
+    });
+    fireEvent.click(button("reward.skip"));
+    expect(onSkip).toHaveBeenCalledOnce();
+    expect(onPickCard).not.toHaveBeenCalled();
+    expect(onPickRelic).not.toHaveBeenCalled();
   });
 });
 

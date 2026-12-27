@@ -62,6 +62,14 @@
 /* Reading surfaces grow with the rules text. Only their page/modal scrolls. */
 .card-picker-grid { grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); justify-items: center; align-items: start; }
 .card-picker-scroll { max-height: max(120px, calc(85dvh - 150px)); overscroll-behavior: contain; }
+/* Only the cards scroll: the title and "Cancel" stay in view. */
+.card-picker-modal .ant-modal-content { display: flex; flex-direction: column; max-height: 85dvh; }
+.card-picker-modal .ant-modal-body { display: flex; flex-direction: column; min-height: 0; }
+.card-picker-modal .card-picker-scroll { max-height: none; }
+@media (max-width: 1023px) and (max-height: 540px) {
+  .card-picker-modal .ant-modal-content { max-height: calc(100dvh - 16px); padding: 10px 16px; }
+  .card-picker-modal .ant-modal-header { margin-bottom: 6px; padding-bottom: 6px; }
+}
 .card-picker-grid [data-card-reading] { width: min(240px, calc(100vw - 88px)) !important; text-align: left; white-space: normal; }
 .shop-unavailable { color: #f6d39a; font-size: 13px; line-height: 1.4; padding: 6px 10px; max-width: 240px; }
 .merchant-room .shop-actions { position: sticky; bottom: 0; z-index: 20; padding: 10px; background: #0b1420f5; border-radius: 12px; }

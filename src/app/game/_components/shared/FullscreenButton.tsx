@@ -52,11 +52,17 @@ export function FullscreenButton() {
         className="!h-auto !rounded !border !border-cyan-700/70 !bg-transparent !px-2 !py-1 !text-xs !font-semibold !text-cyan-200 transition hover:!border-cyan-400 hover:!text-white"
         title={label}
       >
-        {/* On a phone the words would push the HP and gold off the bar. */}
-        <span aria-hidden="true" className="text-sm leading-none sm:hidden">
+        {/* The words only where the bar has room: a wide screen, or a phone held
+            sideways, which hides the deck and the resources. */}
+        <span
+          aria-hidden="true"
+          className="text-sm leading-none xl:hidden [@media(min-width:640px)_and_(max-height:540px)]:hidden"
+        >
           ⛶
         </span>
-        <span className="hidden sm:inline">{label}</span>
+        <span className="hidden xl:inline [@media(min-width:640px)_and_(max-height:540px)]:inline">
+          {label}
+        </span>
       </RogueButton>
       {showHelp && (
         <RogueModal

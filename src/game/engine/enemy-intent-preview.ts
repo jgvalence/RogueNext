@@ -1,4 +1,6 @@
 import type { CombatState } from "../schemas/combat-state";
+import { calculateDamage } from "./damage";
+import type { EffectTarget } from "./effects";
 import { getEnemyHitModifier } from "./opening-traits";
 import type {
   BuffInstance,
@@ -32,7 +34,10 @@ import { SHUB_BROOD_NEST_ID, getShubAbilityPreviewState } from "./shub-spawn";
 import { getSoundiataUiState } from "./soundiata-spirit";
 import { getAnansiUiState } from "./anansi-weaver";
 import { isCurseCardDefinitionId } from "./status-cards";
-import { getTezcatlipocaUiState } from "./tezcatlipoca";
+import {
+  getTezcatlipocaUiState,
+  type TezcatlipocaMirrorUiState,
+} from "./tezcatlipoca";
 
 export type EnemyIntentDamageBonus =
   | {
@@ -799,20 +804,61 @@ function getHydraAbilityPreviewExtras(
   }));
 }
 
-function getTezcatlipocaAbilityPreviewExtras(
-  enemy: EnemyState
-): EnemyIntentExtraEffect[] {
-  const tezcatlipoca = getTezcatlipocaUiState(enemy);
-  if (!tezcatlipoca) return [];
+/**
+ * The echoes held by Tezcatlipoca's mirror, as the hero will feel them. An
+ * Attack echo is a second hit: difficulty, Weak and Vulnerable change it like
+ * the first one. It lands last, so a Vulnerable from this ability counts too.
+ */
+export function getTezcatlipocaEchoes(
+  state: Pick<CombatState, "player" | "enemyDamageScale" | "relicModifiers">,
+  enemy: EnemyState,
+  ability?: EnemyAbility,
+  target: EffectTarget = "player"
+): TezcatlipocaMirrorUiState[] {
+  const exposesHero =
+    target === "player" &&
+    ability?.effects.some(
+      (effect) => effect.type === "APPLY_DEBUFF" && effect.buff === "VULNERABLE"
+    );
+  const heroBuffs: BuffInstance[] = exposesHero
+    ? [...state.player.buffs, { type: "VULNERABLE", stacks: 1 }]
+    : state.player.buffs;
 
-  return tezcatlipoca.slots.map((slot) => ({
+  return (getTezcatlipocaUiState(enemy)?.slots ?? []).map((slot) =>
+    slot.family !== "ATTACK"
+      ? slot
+      : {
+          ...slot,
+          value: calculateDamage(
+            Math.max(
+              1,
+              Math.round(
+                halveIfRewritten(enemy, slot.value) *
+                  (state.enemyDamageScale ?? 1)
+              )
+            ),
+            { strength: 0, buffs: enemy.buffs },
+            { buffs: heroBuffs },
+            {
+              vulnerableMultiplier:
+                state.relicModifiers?.playerVulnerableDamageMultiplier,
+            }
+          ),
+        }
+  );
+}
+
+function getTezcatlipocaAbilityPreviewExtras(
+  state: CombatState,
+  enemy: EnemyState,
+  ability: EnemyAbility,
+  target: EffectTarget
+): EnemyIntentExtraEffect[] {
+  return getTezcatlipocaEchoes(state, enemy, ability, target).map((slot) => ({
     source: "ability" as const,
     type: "TEZCATLIPOCA_MIRROR_ECHO" as const,
     family: slot.family,
-    value:
-      slot.family === "ATTACK"
-        ? halveIfRewritten(enemy, slot.value)
-        : slot.value,
+    value: slot.value,
   }));
 }
 
@@ -1054,7 +1100,8 @@ function getDagdaAbilityPreviewExtras(
 export function getEnemyIntentAbilityExtraEffects(
   state: CombatState,
   enemy: EnemyState,
-  ability: EnemyAbility
+  ability: EnemyAbility,
+  target: EffectTarget = "player"
 ): EnemyIntentExtraEffect[] {
   if (enemy.definitionId === "fenrir") {
     return getFenrirAbilityPreviewExtras(state, enemy, ability);
@@ -1077,7 +1124,7 @@ export function getEnemyIntentAbilityExtraEffects(
   }
 
   if (enemy.definitionId === "tezcatlipoca_echo") {
-    return getTezcatlipocaAbilityPreviewExtras(enemy);
+    return getTezcatlipocaAbilityPreviewExtras(state, enemy, ability, target);
   }
 
   if (enemy.definitionId === "ra_avatar") {

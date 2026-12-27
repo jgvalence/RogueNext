@@ -83,6 +83,59 @@ describe("map balance", () => {
     expect(totals.elites / totals.routes).toBeLessThan(0.75);
   });
 
+  it("makes every fork of an 8-room floor a choice between kinds of rooms", () => {
+    const kindOf = (node: RoomNode) =>
+      node.type === "COMBAT" && node.isElite
+        ? "ELITE"
+        : (node.specialType ?? node.type);
+    let realForks = 0;
+    let routeCount = 0;
+    let redraws = 0;
+    let fallbacks = 0;
+
+    for (let i = 0; i < 300; i += 1) {
+      const map = generateFloorMap(
+        (i % 3) + 1,
+        createRNG(`forks-${i}`),
+        "LIBRARY",
+        undefined,
+        i % 6,
+        {
+          onGenerated: (isFallback, attempts) => {
+            redraws += attempts - 1;
+            if (isFallback) fallbacks += 1;
+          },
+        }
+      );
+      const routes = enumeratePaths(map);
+      expect(
+        routes.some((route) =>
+          route.slice(0, -2).every((node) => kindOf(node) !== "ELITE")
+        )
+      ).toBe(true);
+
+      const waysOut = (node: RoomNode) =>
+        (map[node.index + 1] ?? []).filter((next) =>
+          node.nextNodeIds?.includes(next.nodeId ?? "")
+        );
+      for (const node of map.flat()) {
+        const next = waysOut(node);
+        if (next.length > 1) {
+          expect(new Set(next.map(kindOf)).size).toBeGreaterThan(1);
+        }
+      }
+      for (const route of routes) {
+        routeCount += 1;
+        realForks += route.filter((node) => waysOut(node).length > 1).length;
+      }
+    }
+
+    expect(realForks / routeCount).toBeGreaterThan(2);
+    // Drawn right the first time: the fixed floor is only a safety net.
+    expect(redraws).toBeLessThan(30);
+    expect(fallbacks).toBe(0);
+  });
+
   it("announces the sealed reliquary of the first floor as an event", () => {
     const stopsAtItsDepth = (floor: number) =>
       new Set(

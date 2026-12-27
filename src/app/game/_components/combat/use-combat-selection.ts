@@ -86,6 +86,9 @@ export function useCombatSelection({
   const needsItemEnemyTarget =
     selectedUsableItemDef?.targeting === "SINGLE_ENEMY";
   const selectingEnemyTarget = selectedTargeting === "SINGLE_ENEMY";
+  const hitsAllEnemies = selectedTargeting === "ALL_ENEMIES";
+  /** Tapping an enemy plays the card: on that enemy, or on all of them. */
+  const enemyTapPlaysCard = selectingEnemyTarget || hitsAllEnemies;
   const selectingAllyTarget = selectedTargeting === "SINGLE_ALLY";
   /** The next tap on an enemy uses a card, an item or an ink power on it. */
   const aimingAtEnemy =
@@ -183,9 +186,17 @@ export function useCombatSelection({
     [clearCardSelection, onPlayCard]
   );
 
+  /** Once Ink is chosen, the whole card keeps it, not only its Ink button. */
+  const keepsInk = useCallback(
+    (instanceId: string, useInked: boolean) =>
+      useInked || (pendingInked && selectedCardId === instanceId),
+    [pendingInked, selectedCardId]
+  );
+
   const handleDoublePlayCard = useCallback(
-    (instanceId: string, useInked: boolean) => {
-      if (!canAct) return;
+    (instanceId: string, inkButton: boolean) => {
+      if (!canAct || instanceId === playingCardId) return;
+      const useInked = keepsInk(instanceId, inkButton);
       selectionOrigin.current =
         document.activeElement instanceof HTMLElement
           ? document.activeElement
@@ -212,6 +223,8 @@ export function useCombatSelection({
       combat.enemies,
       combat.hand,
       cardDefs,
+      keepsInk,
+      playingCardId,
       clearInkPowerTargets,
       triggerCardPlay,
     ]
@@ -235,8 +248,12 @@ export function useCombatSelection({
         return;
       }
 
-      if (selectedCardId && selectingEnemyTarget) {
-        triggerCardPlay(selectedCardId, enemyInstanceId, pendingInked);
+      if (selectedCardId && enemyTapPlaysCard) {
+        triggerCardPlay(
+          selectedCardId,
+          hitsAllEnemies ? null : enemyInstanceId,
+          pendingInked
+        );
         return;
       }
 
@@ -253,7 +270,8 @@ export function useCombatSelection({
       pendingEnemyTargetInkPower,
       onUseInkPower,
       selectedCardId,
-      selectingEnemyTarget,
+      enemyTapPlaysCard,
+      hitsAllEnemies,
       triggerCardPlay,
       pendingInked,
       selectedUsableItemId,
@@ -295,7 +313,7 @@ export function useCombatSelection({
   }, [canAct, selectedCardId, canTargetPlayer, triggerCardPlay, pendingInked]);
 
   const handlePlayCard = useCallback(
-    (instanceId: string, useInked: boolean) => {
+    (instanceId: string, inkButton: boolean) => {
       // Already on its way to the table: a third tap must not select it again.
       if (!canAct || instanceId === playingCardId) return;
       selectionOrigin.current =
@@ -306,26 +324,13 @@ export function useCombatSelection({
       if (!card) return;
       const def = cardDefs.get(card.definitionId);
       if (!def) return;
+      const useInked = keepsInk(instanceId, inkButton);
       const targeting = useInked
         ? (def.inkedVariant?.targeting ?? def.targeting)
         : def.targeting;
 
-      const isSameCardSelected = selectedCardId === instanceId;
-      const sameSelection = isSameCardSelected && pendingInked === useInked;
-
       // Mobile-friendly flow: first tap selects, second tap confirms.
-      if (!sameSelection) {
-        if (
-          isSameCardSelected &&
-          pendingInked &&
-          !useInked &&
-          targeting !== "SINGLE_ENEMY" &&
-          targeting !== "SINGLE_ALLY"
-        ) {
-          // Avoid accidental downgrade from inked -> normal on second tap.
-          triggerCardPlay(instanceId, null, true);
-          return;
-        }
+      if (selectedCardId !== instanceId || pendingInked !== useInked) {
         setSelectedCardId(instanceId);
         setSelectedUsableItemId(null);
         setPendingInked(useInked);
@@ -343,6 +348,7 @@ export function useCombatSelection({
       canAct,
       combat.hand,
       cardDefs,
+      keepsInk,
       selectedCardId,
       pendingInked,
       playingCardId,
@@ -412,6 +418,8 @@ export function useCombatSelection({
     needsTarget,
     needsItemEnemyTarget,
     selectingEnemyTarget,
+    hitsAllEnemies,
+    enemyTapPlaysCard,
     aimingAtEnemy,
     selectingAllyTarget,
     selfCanRetargetToAlly,

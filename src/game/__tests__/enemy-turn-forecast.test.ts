@@ -118,6 +118,19 @@ describe("forecastEnemyTurn", () => {
       ]);
   });
 
+  it("still answers when the only blow is a mirror echo the Armor stops", () => {
+    // Night Mantle: the boss takes Armor, only the echo can hurt.
+    const combat = scene([["tezcatlipoca_echo", 3]]);
+    combat.enemies[0]!.mechanicFlags = {
+      tezcatlipoca_echo_slot_1_family: 1,
+      tezcatlipoca_echo_slot_1_value: 8,
+    };
+    combat.player.block = 20;
+    expect(forecast(combat).player).toEqual({ total: 8, hpLoss: 0 });
+    combat.player.block = 0;
+    expect(forecast(combat).player).toEqual({ total: 8, hpLoss: 8 });
+  });
+
   it("counts Poison that hurts on the turn it is applied", () => {
     const { player } = forecast(
       scene([["scroll_serpent", intent("scroll_serpent", "Venomous Bite")]])

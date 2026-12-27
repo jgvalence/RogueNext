@@ -46,6 +46,7 @@ import {
   localizeUsableItemDescription,
   localizeUsableItemName,
 } from "@/lib/i18n/entity-text";
+import { formatResourceAmount } from "@/lib/i18n/resource-text";
 import {
   localizeRunConditionDescription,
   localizeRunConditionName,
@@ -1133,9 +1134,8 @@ export function RunSetupScreen({
                   >
                     {t("startMerchant.cost")}:{" "}
                     {Object.entries(offer.cost)
-                      .map(
-                        ([resource, amount]) =>
-                          `${amount} ${t(`reward.resources.${resource}`, resource)}`
+                      .map(([resource, amount]) =>
+                        formatResourceAmount(t, resource, amount)
                       )
                       .join(" + ")}
                   </p>

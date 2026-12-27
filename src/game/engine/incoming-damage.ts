@@ -3,7 +3,10 @@ import type { EnemyDefinition } from "../schemas/entities";
 import { calculateDamage, computeDamageFromTargetBlock } from "./damage";
 import { resolveEnemyAbilityTarget } from "./enemies";
 import { getAnnouncedAbility } from "./intent-rewrite";
-import { getEnemyIntentStrength } from "./enemy-intent-preview";
+import {
+  getEnemyIntentStrength,
+  getTezcatlipocaEchoes,
+} from "./enemy-intent-preview";
 
 export interface IncomingDamageEntry {
   /** Total raw damage aimed at the target before current block is applied. */
@@ -107,7 +110,6 @@ export function computeIncomingDamage(
     const damageEffects = ability.effects.filter(
       (e) => e.type === "DAMAGE" || e.type === "DAMAGE_PER_TARGET_BLOCK"
     );
-    if (damageEffects.length === 0) continue;
 
     const target = resolveEnemyAbilityTarget(state, enemy, ability);
     const sourceStats = {
@@ -183,6 +185,11 @@ export function computeIncomingDamage(
           );
         }
       }
+    }
+
+    // The mirror strikes after the ability, even when that one deals no damage.
+    for (const echo of getTezcatlipocaEchoes(state, enemy, ability, target)) {
+      if (echo.family === "ATTACK") addPlayerIncoming(echo.value, true);
     }
   }
 

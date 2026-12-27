@@ -241,6 +241,57 @@ export function getNextCanopicProgress(
   return (progress + paid) % (GOLDEN_CANOPIC_STEP + 1);
 }
 
+interface CombatGoldContext {
+  floor: number;
+  room: number;
+  isBoss: boolean;
+  isElite: boolean;
+  enemyCount: number;
+  relicIds: string[];
+  rewardMultiplier?: number;
+}
+
+function getCombatGold(
+  {
+    floor,
+    room,
+    isBoss,
+    isElite,
+    enemyCount,
+    relicIds,
+    rewardMultiplier = 1,
+  }: CombatGoldContext,
+  variance: number
+): number {
+  const base =
+    GAME_CONSTANTS.GOLD_REWARD_BASE +
+    variance +
+    (floor - 1) * 5 +
+    room +
+    (enemyCount - 1) * GAME_CONSTANTS.GOLD_PER_EXTRA_ENEMY +
+    (isElite ? GAME_CONSTANTS.ELITE_GOLD_BONUS : 0);
+  return Math.max(
+    0,
+    Math.round(
+      base *
+        (isBoss ? GAME_CONSTANTS.BOSS_GOLD_MULTIPLIER : 1) *
+        (relicIds.includes("gilded_ledger") ? 1.5 : 1) *
+        Math.max(1, rewardMultiplier)
+    )
+  );
+}
+
+/** Least and most gold a fight can pay, for the map to announce. */
+export function getCombatGoldRange(context: CombatGoldContext): {
+  min: number;
+  max: number;
+} {
+  return {
+    min: getCombatGold(context, 0),
+    max: getCombatGold(context, GAME_CONSTANTS.GOLD_REWARD_VARIANCE),
+  };
+}
+
 /** Biome resources of one fight, shown on the map and paid after the victory. */
 export function getCombatBiomeResources(
   biome: BiomeType,
@@ -273,6 +324,7 @@ export function getCombatBiomeResources(
   );
 }
 
+const BOSS_CARD_CHOICES = 2;
 const REWARDS_WITHOUT_REPEAT = 2;
 
 /** Cards shown by the last two card rewards, the current room left aside. */
@@ -322,6 +374,7 @@ export function shouldOfferNormalCardReward(
  * - Elite:  gold + 1 rare card + 1 relic (player picks one)
  *           fallback: without a relic, grant a 2nd rare card choice
  * - Boss:   gold + 2 rare card choices + 3 relic choices (player picks one of each)
+ *           fallback: uncommon cards when the collection holds fewer than 2 rares
  */
 export function generateCombatRewards(
   floor: number,
@@ -364,19 +417,18 @@ export function generateCombatRewards(
   const hasOracleDrachma = currentRelicIds.includes("greek_oracle_drachma");
   const hasVoidCompass = currentRelicIds.includes("love_void_compass");
   const hasGriotArchive = currentRelicIds.includes("african_griot_archive");
-  // Gold reward
-  const baseGold = GAME_CONSTANTS.GOLD_REWARD_BASE;
-  const variance = rng.nextInt(0, GAME_CONSTANTS.GOLD_REWARD_VARIANCE);
-  const floorBonus = (floor - 1) * 5;
-  let gold = baseGold + variance + floorBonus + room;
-  gold += (enemyCount - 1) * GAME_CONSTANTS.GOLD_PER_EXTRA_ENEMY;
-  if (isElite) gold += GAME_CONSTANTS.ELITE_GOLD_BONUS;
-  if (isBoss) gold *= GAME_CONSTANTS.BOSS_GOLD_MULTIPLIER;
-  const relicGoldMultiplier = currentRelicIds.includes("gilded_ledger")
-    ? 1.5
-    : 1;
-  const rewardMultiplier = Math.max(1, combatRewardMultiplier);
-  gold = Math.max(0, Math.round(gold * relicGoldMultiplier * rewardMultiplier));
+  const gold = getCombatGold(
+    {
+      floor,
+      room,
+      isBoss,
+      isElite,
+      enemyCount,
+      relicIds: currentRelicIds,
+      rewardMultiplier: combatRewardMultiplier,
+    },
+    rng.nextInt(0, GAME_CONSTANTS.GOLD_REWARD_VARIANCE)
+  );
 
   // Card reward: keep one choice anchored in the current biome when possible,
   // then fill the rest from unlocked off-biome / neutral cards for variety.
@@ -427,31 +479,34 @@ export function generateCombatRewards(
   const rareRewardCards = withoutRecentCards(
     unlockedRewardCards.filter((card) => card.rarity === "RARE"),
     recentCardIds,
-    2
+    BOSS_CARD_CHOICES
   );
   let cardChoices: CardDefinition[];
   if (isBoss) {
-    // Boss: 2 rare card choices
-    cardChoices =
-      rareRewardCards.length > 0
-        ? drawMixedCardChoices(
-            rareRewardCards,
-            biome,
-            2,
-            rng,
-            lootLuck,
-            "NORMAL_REWARD",
-            offerContext
-          )
-        : drawMixedCardChoices(
-            rewardEligibleCards,
-            biome,
-            2,
-            rng,
-            lootLuck,
-            "NORMAL_REWARD",
-            offerContext
-          );
+    const drawBossCards = (pool: CardDefinition[], count: number) =>
+      drawMixedCardChoices(
+        pool,
+        biome,
+        count,
+        rng,
+        lootLuck,
+        "NORMAL_REWARD",
+        offerContext
+      );
+    cardChoices = drawBossCards(rareRewardCards, BOSS_CARD_CHOICES);
+    if (cardChoices.length < BOSS_CARD_CHOICES) {
+      const others = rewardEligibleCards.filter(
+        (card) => card.rarity !== "RARE"
+      );
+      const uncommon = others.filter((card) => card.rarity === "UNCOMMON");
+      cardChoices = [
+        ...cardChoices,
+        ...drawBossCards(
+          uncommon.length > 0 ? uncommon : others,
+          BOSS_CARD_CHOICES - cardChoices.length
+        ),
+      ];
+    }
   } else if (isElite) {
     cardChoices = drawMixedCardChoices(
       rewardEligibleCards,

@@ -4,6 +4,7 @@ import { TIER_LABELS } from "./constants";
 import type { SlotState } from "./constants";
 import { formatBonus } from "./format-bonus";
 import type { Histoire, MetaBonus } from "@/game/schemas/meta";
+import { formatResourceAmount } from "@/lib/i18n/resource-text";
 import { localizeStoryTitle } from "@/lib/i18n/stories";
 
 interface HistoireSlotProps {
@@ -56,7 +57,7 @@ export function HistoireSlot({
         {state === "UNLOCKED"
           ? t("menu.inspect")
           : Object.entries(histoire.cout)
-              .map(([key, cost]) => cost + " " + t("reward.resources." + key))
+              .map(([key, cost]) => formatResourceAmount(t, key, cost))
               .join(" · ")}
       </span>
     </button>

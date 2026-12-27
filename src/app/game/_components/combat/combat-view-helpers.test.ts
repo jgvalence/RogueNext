@@ -268,7 +268,7 @@ describe("enemy intent previews", () => {
 
     expect(ability).toBeDefined();
 
-    const markers = buildEnemyStatusMarkers(enemy);
+    const markers = buildEnemyStatusMarkers(enemy, combat);
     const chips = buildMobileEnemyIntentChips(
       combat,
       enemy,
@@ -295,6 +295,22 @@ describe("enemy intent previews", () => {
     );
     expect(chips.some((chip) => chip.includes("Echo: +6 damage"))).toBe(true);
     expect(chips.some((chip) => chip.includes("Ink Burn"))).toBe(true);
+
+    // At a higher difficulty the echo strikes harder: both labels say so.
+    const harder = buildCombatState(enemy, { enemyDamageScale: 2 });
+    expect(
+      buildEnemyStatusMarkers(enemy, harder).map((m) => m.compactLabel)
+    ).toContain("Echo 12 dmg");
+    expect(
+      buildMobileEnemyIntentChips(
+        harder,
+        enemy,
+        "player",
+        ability,
+        false,
+        i18n.t.bind(i18n)
+      ).some((chip) => chip.includes("Echo: +12 damage"))
+    ).toBe(true);
   });
 
   it("shows dagda brew markers and cauldron resolve chips", async () => {

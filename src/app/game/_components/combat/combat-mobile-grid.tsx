@@ -19,7 +19,6 @@ import type {
 } from "@/game/schemas/entities";
 import {
   buildEnemyMechanicMarkers,
-  type EnemyMarkerContext,
   buildMobileEnemyIntentChips,
 } from "./combat-view-helpers";
 import { resolveEnemyAbilityTarget } from "@/game/engine/enemies";
@@ -165,6 +164,7 @@ interface CombatMobileGridProps {
   onOpenPlayerInfo: () => void;
   onInspect: (panel: MobileInfoPanelState) => void;
   tapCardAgain?: boolean;
+  hitsAllEnemies?: boolean;
   canTargetPlayer?: boolean;
   getEnemyDisplayName: (enemy: CombatState["enemies"][number]) => string;
   markEnemyArtFailure: (enemyDefinitionId: string) => void;
@@ -228,7 +228,7 @@ const VISIBLE_BUFF_TYPES = new Set([
 
 interface MobileEnemyPortraitProps {
   enemy: CombatState["enemies"][number];
-  markerContext: EnemyMarkerContext;
+  markerContext: CombatState;
   def: EnemyDefinition;
   name: string;
   roleLabel: string | null;
@@ -626,6 +626,7 @@ export function CombatMobileGrid({
   onOpenPlayerInfo,
   onInspect,
   tapCardAgain = false,
+  hitsAllEnemies = false,
   canTargetPlayer = false,
   getEnemyDisplayName,
   markEnemyArtFailure,
@@ -650,7 +651,12 @@ export function CombatMobileGrid({
             {selectingEnemyTarget || isSelectingCheatKillTarget
               ? t("combat.chooseTargetCta")
               : tapCardAgain
-                ? t("combat.mobileTapCardAgain", { context })
+                ? t(
+                    hitsAllEnemies
+                      ? "combat.mobileTapCardOrEnemy"
+                      : "combat.mobileTapCardAgain",
+                    { context }
+                  )
                 : t("combat.mobileEnemies")}
           </span>
           <span>

@@ -818,10 +818,12 @@ export const fr = {
     },
     bossRoom: "Antre du Boss",
     reward: {
+      goldRange: "+{{min}} à {{max}} or",
       card: "Carte",
-      relic: "Relique",
-      ally: "Allié",
-      maxHp: "PV max",
+      cardOrRelic: "Carte ou relique",
+      rareCard: "Carte rare",
+      relicChoice: "Relique au choix",
+      lastFight: "Dernier combat de l’expédition",
     },
     firstMapTutorial: {
       kicker: "Nouveau",
@@ -1382,6 +1384,7 @@ export const fr = {
     gold: "Or",
     step: "Récompense {{current}} sur {{total}}",
     chooseRareCard: "Choisissez une carte rare",
+    chooseCard: "Choisissez une carte",
     skipCard: "Passer la carte",
     cardPicked: "Carte ajoutée au deck.",
     chooseOne: "Choisissez une seule récompense",
@@ -1472,14 +1475,21 @@ export const fr = {
     },
     resources: {
       PAGES: "Pages",
+      PAGES_one: "Page",
       RUNES: "Runes",
+      RUNES_one: "Rune",
       LAURIERS: "Lauriers",
+      LAURIERS_one: "Laurier",
       GLYPHES: "Glyphes",
+      GLYPHES_one: "Glyphe",
       FRAGMENTS: "Fragments",
+      FRAGMENTS_one: "Fragment",
       OBSIDIENNE: "Obsidienne",
       AMBRE: "Ambre",
       SCEAUX: "Sceaux",
+      SCEAUX_one: "Sceau",
       MASQUES: "Masques",
+      MASQUES_one: "Masque",
     },
   },
   gameError: {
@@ -1596,6 +1606,8 @@ export const fr = {
     time: "Temps {{value}}",
     hp: "PV",
     gold: "Or",
+    resources_one: "{{count}} ressource",
+    resources_other: "{{count}} ressources",
     viewDeck: "Voir le deck",
     deck: "Deck",
     fullscreen: "Plein écran",
@@ -1936,6 +1948,8 @@ export const fr = {
     mobileBrowseEnemies: "faire défiler",
     mobileTapCardAgain: "Touchez encore la carte pour la jouer",
     mobileTapCardAgain_mouse: "Cliquez encore sur la carte pour la jouer",
+    mobileTapCardOrEnemy: "Touchez encore la carte, ou un ennemi",
+    mobileTapCardOrEnemy_mouse: "Cliquez encore sur la carte, ou sur un ennemi",
     mobileNextMove: "Prochain coup",
     playOnTargetCta: "Jouer sur cette cible",
     mobileOffscreenEnemies: "{{count}} hors écran",
@@ -1976,6 +1990,9 @@ export const fr = {
     tapSelfOrHero: "Touchez encore la carte ou votre héros pour la jouer",
     tapSelfOrHero_mouse:
       "Cliquez encore sur la carte ou sur votre héros pour la jouer",
+    tapCardOrEnemy: "Touchez encore la carte ou un ennemi pour la jouer",
+    tapCardOrEnemy_mouse:
+      "Cliquez encore sur la carte ou sur un ennemi pour la jouer",
     tapToPlay: "Touchez encore la carte pour la jouer",
     tapToPlay_mouse: "Cliquez encore sur la carte pour la jouer",
     playCardCta: "Jouer",
@@ -2675,6 +2692,8 @@ export const fr = {
     purgePickerTitle: "Purge - choisissez une carte à retirer",
     purgePickerSubtitle:
       "Cette carte sera définitivement supprimée de votre deck.",
+    purgePickerPrice:
+      "Cette carte sera définitivement supprimée de votre deck. Prix : {{price}}, payé au choix de la carte.",
   },
   rules: {
     quickGuide: "Guide rapide",

@@ -25,7 +25,35 @@ const volley: CardDefinition = {
   targeting: "ALL_ENEMIES",
 };
 
-const cardDefs = buildCardDefsMap([strike, defend, inkedDefend, volley]);
+/** Aimed at one enemy, but its inked version hits them all. */
+const boulder: CardDefinition = {
+  ...strike,
+  id: "boulder_test",
+  inkedVariant: {
+    description: "Deal 8 damage to all enemies.",
+    targeting: "ALL_ENEMIES",
+    effects: [{ type: "DAMAGE", value: 8 }],
+    inkMarkCost: 1,
+  },
+};
+const inkedStrike: CardDefinition = {
+  ...strike,
+  id: "inked_strike_test",
+  inkedVariant: {
+    description: "Deal 12 damage.",
+    effects: [{ type: "DAMAGE", value: 12 }],
+    inkMarkCost: 1,
+  },
+};
+
+const cardDefs = buildCardDefsMap([
+  strike,
+  defend,
+  inkedDefend,
+  volley,
+  boulder,
+  inkedStrike,
+]);
 
 const combat = {
   hand: [
@@ -33,6 +61,8 @@ const combat = {
     { instanceId: "c-defend", definitionId: "defend" },
     { instanceId: "c-inked", definitionId: "inked_defend_test" },
     { instanceId: "c-volley", definitionId: "volley_test" },
+    { instanceId: "c-boulder", definitionId: "boulder_test" },
+    { instanceId: "c-inked-strike", definitionId: "inked_strike_test" },
   ],
   enemies: [{ instanceId: "e1", currentHp: 20 }],
   allies: [],
@@ -113,6 +143,75 @@ describe("tapping the hero during combat", () => {
     expect(hook.result.current.handlePlayerClick()).toBe(false);
     act(() => vi.runAllTimers());
     expect(onPlayCard).not.toHaveBeenCalled();
+  });
+});
+
+describe("a card whose Ink is chosen", () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it("is played with its Ink by a tap on the card, once it needs no target", () => {
+    const { hook, onPlayCard } = setup();
+    act(() => hook.result.current.handlePlayCard("c-boulder", true));
+    act(() => hook.result.current.handlePlayCard("c-boulder", false));
+    act(() => vi.runAllTimers());
+    expect(onPlayCard).toHaveBeenCalledOnce();
+    expect(onPlayCard).toHaveBeenCalledWith("c-boulder", null, true);
+  });
+
+  it("is played on every enemy by a tap on one of them", () => {
+    const { hook, onPlayCard } = setup();
+    act(() => hook.result.current.handlePlayCard("c-boulder", true));
+    act(() => hook.result.current.handleMobileEnemyPress("e1"));
+    act(() => vi.runAllTimers());
+    expect(onPlayCard).toHaveBeenCalledWith("c-boulder", null, true);
+    expect(hook.result.current.mobileInfoPanel).toBeNull();
+  });
+
+  it("keeps it while the player still has to choose a target", () => {
+    const { hook, onPlayCard } = setup();
+    act(() => hook.result.current.handlePlayCard("c-inked-strike", true));
+    act(() => hook.result.current.handlePlayCard("c-inked-strike", false));
+    act(() => vi.runAllTimers());
+    expect(onPlayCard).not.toHaveBeenCalled();
+    expect(hook.result.current.pendingInked).toBe(true);
+
+    act(() => hook.result.current.handleEnemyClick("e1"));
+    act(() => vi.runAllTimers());
+    expect(onPlayCard).toHaveBeenCalledWith("c-inked-strike", "e1", true);
+  });
+
+  it.each([
+    ["a targeted card", "c-inked-strike", "e1"],
+    ["a card hitting every enemy", "c-boulder", null],
+  ])("plays %s once on a double click", (_label, instanceId, targetId) => {
+    const { hook, onPlayCard } = setup();
+    act(() => hook.result.current.handlePlayCard(instanceId, true));
+    act(() => hook.result.current.handlePlayCard(instanceId, false));
+    act(() => hook.result.current.handlePlayCard(instanceId, false));
+    act(() => hook.result.current.handleDoublePlayCard(instanceId, false));
+    act(() => vi.runAllTimers());
+    expect(onPlayCard).toHaveBeenCalledOnce();
+    expect(onPlayCard).toHaveBeenCalledWith(instanceId, targetId, true);
+  });
+
+  it("goes back to its normal version once it is put down", () => {
+    const { hook, onPlayCard } = setup();
+    act(() => hook.result.current.handlePlayCard("c-inked-strike", true));
+    act(() => hook.result.current.resetInteractionState());
+    act(() => hook.result.current.handlePlayCard("c-inked-strike", false));
+    act(() => hook.result.current.handleEnemyClick("e1"));
+    act(() => vi.runAllTimers());
+    expect(onPlayCard).toHaveBeenCalledWith("c-inked-strike", "e1", false);
+  });
+
+  it("does not follow the player to another card", () => {
+    const { hook, onPlayCard } = setup();
+    act(() => hook.result.current.handlePlayCard("c-boulder", true));
+    act(() => hook.result.current.handlePlayCard("c-strike", false));
+    act(() => hook.result.current.handleEnemyClick("e1"));
+    act(() => vi.runAllTimers());
+    expect(onPlayCard).toHaveBeenCalledWith("c-strike", "e1", false);
   });
 });
 

@@ -256,7 +256,8 @@ describe("useCombatOutcome", () => {
       expect.anything(),
       "VIKING",
       expect.any(Array),
-      expect.anything(),
+      // Unlocked by this very boss.
+      expect.arrayContaining(["mjolnir_echo"]),
       expect.any(Array),
       expect.any(Number),
       expect.any(Number),

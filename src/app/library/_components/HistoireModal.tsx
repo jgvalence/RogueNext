@@ -16,6 +16,7 @@ import type { SlotState } from "./constants";
 import { getMissingResources, leadsToBonus } from "./story-state";
 import type { Histoire, MetaProgress } from "@/game/schemas/meta";
 import { unlockStoryAction } from "@/server/actions/progression";
+import { formatResourceAmount } from "@/lib/i18n/resource-text";
 import {
   localizeStoryAuthor,
   localizeStoryDescription,
@@ -67,10 +68,7 @@ export function HistoireModal({
     histoires
   );
   const missingResources = getMissingResources(histoire, progression)
-    .map(
-      ({ resource, amount }) =>
-        `${amount} ${t(`reward.resources.${resource}`, resource)}`
-    )
+    .map(({ resource, amount }) => formatResourceAmount(t, resource, amount))
     .join(", ");
 
   async function handleUnlock() {

@@ -25,6 +25,7 @@ import {
 import { CardPickerModal } from "../shared/CardPickerModal";
 import { GameCard } from "../combat/GameCard";
 import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import { allyDefinitions } from "@/game/data/allies";
 import { playSound } from "@/lib/sound";
 import { RoomArtwork } from "../shared/RoomArtwork";
@@ -65,6 +66,12 @@ interface ShopViewProps {
 
 function isPurgeItem(item: ShopItem): boolean {
   return item.type === "purge" || item.type === "blood_purge";
+}
+
+function getPriceLabel(item: ShopItem, t: TFunction): string {
+  return item.type === "blood_purge"
+    ? t("shop.priceHp", { price: item.hpCost ?? 0 })
+    : t("shop.priceGold", { price: item.price });
 }
 
 function getPersistentSoldIds(
@@ -129,7 +136,10 @@ export function ShopView({
     initialCheckpoint?.autoRestockChargesLeft ??
       getMerchantAutoRestockCharges(relicIds)
   );
-  const [pendingPurgeItemId, setPendingPurgeItemId] = useState<string | null>(
+  /** A purge the player is choosing a card for: its price is not taken yet. */
+  const [chosenPurgeId, setChosenPurgeId] = useState<string | null>(null);
+  /** Saved by a version that took the price first: only the card is missing. */
+  const [paidPurgeId, setPaidPurgeId] = useState<string | null>(
     initialCheckpoint?.pendingPurgeItemId ?? null
   );
   const [merchantLineKey, setMerchantLineKey] = useState("welcome");
@@ -191,13 +201,13 @@ export function ShopView({
       inventory,
       soldIds: [...soldIds],
       autoRestockChargesLeft,
-      pendingPurgeItemId,
+      pendingPurgeItemId: paidPurgeId,
     });
   }, [
     inventory,
     soldIds,
     autoRestockChargesLeft,
-    pendingPurgeItemId,
+    paidPurgeId,
     onCheckpointChange,
   ]);
   const rerollPrice = getShopRerollPrice(
@@ -208,62 +218,73 @@ export function ShopView({
   );
   const canReroll = gold >= rerollPrice;
 
-  const handleBuy = (item: ShopItem) => {
-    const isPurge = isPurgeItem(item);
-    if (
-      pendingPurgeItemId ||
-      getShopUnavailableReason(availability, item) ||
-      soldIds.has(item.id) ||
-      submittedPurchases.current.has(item.id)
-    )
-      return;
+  const chosenPurge = inventory.find((item) => item.id === chosenPurgeId);
+  const isPickingPurgedCard = paidPurgeId !== null || chosenPurge !== undefined;
+
+  const canBuy = (item: ShopItem) =>
+    getShopUnavailableReason(availability, item) === null &&
+    !soldIds.has(item.id) &&
+    !submittedPurchases.current.has(item.id);
+
+  const pay = (item: ShopItem) => {
     submittedPurchases.current.add(item.id);
     onBuy(item);
     setMerchantLineKey("purchase");
     setRecentlyPurchasedId(item.id);
     playSound("SHOP_BUY", 0.65);
     window.setTimeout(() => setRecentlyPurchasedId(null), 650);
-    if (isPurge) {
-      // Gold deducted by onBuy; now open picker so player selects a card to remove
-      setPendingPurgeItemId(item.id);
+  };
+
+  const handleBuy = (item: ShopItem) => {
+    if (isPickingPurgedCard || !canBuy(item)) return;
+    if (isPurgeItem(item)) {
+      setChosenPurgeId(item.id);
+      return;
+    }
+    pay(item);
+    if (autoRestockChargesLeft > 0) {
+      // The props still describe the state before this purchase.
+      const nextInventory = generateShopInventory(
+        floor,
+        [...cardDefs.values()],
+        item.relicId ? [...relicIds, item.relicId] : relicIds,
+        rng,
+        unlockedCardIds,
+        unlockedDifficultyLevelSnapshot,
+        selectedDifficultyLevel,
+        relicDiscount,
+        usableItems,
+        usableItemCapacity,
+        unlockedRelicIds,
+        item.allyId ? [...(allyIds ?? []), item.allyId] : allyIds,
+        allySlots,
+        characterId
+      );
+      setInventory(nextInventory);
+      setSoldIds((prev) => getPersistentSoldIds(inventory, prev));
+      setAutoRestockChargesLeft((prev) => Math.max(0, prev - 1));
     } else {
-      if (autoRestockChargesLeft > 0) {
-        // The props still describe the state before this purchase.
-        const nextInventory = generateShopInventory(
-          floor,
-          [...cardDefs.values()],
-          item.relicId ? [...relicIds, item.relicId] : relicIds,
-          rng,
-          unlockedCardIds,
-          unlockedDifficultyLevelSnapshot,
-          selectedDifficultyLevel,
-          relicDiscount,
-          usableItems,
-          usableItemCapacity,
-          unlockedRelicIds,
-          item.allyId ? [...(allyIds ?? []), item.allyId] : allyIds,
-          allySlots,
-          characterId
-        );
-        setInventory(nextInventory);
-        setSoldIds((prev) => getPersistentSoldIds(inventory, prev));
-        setAutoRestockChargesLeft((prev) => Math.max(0, prev - 1));
-      } else {
-        setSoldIds((prev) => new Set(prev).add(item.id));
-      }
+      setSoldIds((prev) => new Set(prev).add(item.id));
     }
   };
 
   const handlePurgePick = (cardInstanceId: string) => {
-    onRemoveCard(cardInstanceId);
-    if (pendingPurgeItemId) {
-      setSoldIds((prev) => new Set(prev).add(pendingPurgeItemId));
+    if (paidPurgeId === null) {
+      if (!chosenPurge || !canBuy(chosenPurge)) {
+        setChosenPurgeId(null);
+        return;
+      }
+      pay(chosenPurge);
     }
-    setPendingPurgeItemId(null);
+    onRemoveCard(cardInstanceId);
+    const purgeId = paidPurgeId ?? chosenPurgeId;
+    if (purgeId) setSoldIds((prev) => new Set(prev).add(purgeId));
+    setPaidPurgeId(null);
+    setChosenPurgeId(null);
   };
 
   const handleReroll = () => {
-    if (!canReroll || pendingPurgeItemId) return;
+    if (!canReroll || isPickingPurgedCard) return;
     onReroll();
     setMerchantLineKey("reroll");
     playSound("SHOP_REROLL", 0.55);
@@ -526,9 +547,7 @@ export function ShopView({
 
               const tilePrice = isSold
                 ? t("shop.sold")
-                : item.type === "blood_purge"
-                  ? t("shop.priceHp", { price: item.hpCost ?? 0 })
-                  : t("shop.priceGold", { price: item.price });
+                : getPriceLabel(item, t);
 
               return (
                 <button
@@ -663,13 +682,22 @@ export function ShopView({
         </section>
       </div>
 
-      {pendingPurgeItemId && (
+      {isPickingPurgedCard && (
         <CardPickerModal
           title={t("shop.purgePickerTitle")}
-          subtitle={t("shop.purgePickerSubtitle")}
+          subtitle={
+            chosenPurge
+              ? t("shop.purgePickerPrice", {
+                  price: getPriceLabel(chosenPurge, t),
+                })
+              : t("shop.purgePickerSubtitle")
+          }
           cards={deck}
           cardDefs={cardDefs}
           onPick={handlePurgePick}
+          onCancel={
+            paidPurgeId === null ? () => setChosenPurgeId(null) : undefined
+          }
         />
       )}
     </div>

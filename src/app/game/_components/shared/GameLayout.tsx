@@ -33,6 +33,7 @@ import {
   localizeRelicDescription,
   localizeRelicName,
 } from "@/lib/i18n/entity-text";
+import { formatResourceAmount } from "@/lib/i18n/resource-text";
 import {
   readCombatSpeed,
   writeCombatSpeed,
@@ -43,6 +44,10 @@ import {
   writeForecastVisible,
 } from "@/lib/forecast-preference";
 
+const RESOURCE_TAG =
+  "rounded bg-slate-700/60 px-1.5 py-0.5 text-xs text-amber-400/80";
+/** A normal expedition: the Library and three civilisations. */
+const MAX_LISTED_RESOURCES = 4;
 const RELIC_RARITY_STYLES: Record<string, string> = {
   COMMON: "border-slate-500/70 bg-slate-700/70 text-slate-100",
   UNCOMMON: "border-cyan-500/60 bg-cyan-950/80 text-cyan-100",
@@ -170,6 +175,10 @@ export function GameLayout({
     ([resourceKey, amount]) =>
       amount > 0 && !isRunConditionCardLootUnlockResourceKey(resourceKey)
   );
+  const resourceLabels = visibleEarnedResources.map(([resource, amount]) =>
+    formatResourceAmount(t, resource, amount)
+  );
+  const listsResources = resourceLabels.length <= MAX_LISTED_RESOURCES;
 
   const toggleMute = () => {
     const next = !muted;
@@ -231,7 +240,7 @@ export function GameLayout({
           </span>
         </div>
 
-        <div className="hidden flex-col items-center sm:flex lg:hidden xl:flex [@media(max-height:540px)]:hidden">
+        <div className="hidden flex-col items-center xl:flex [@media(max-height:540px)]:hidden">
           <span className="text-sm font-bold uppercase tracking-[0.2em] text-slate-500">
             Panlibrarium
           </span>
@@ -244,7 +253,7 @@ export function GameLayout({
           )}
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-3 [@media(max-height:540px)]:gap-1.5">
+        <div className="flex min-w-0 items-center gap-2 xl:gap-3 [@media(max-height:540px)]:gap-1.5">
           {/* In combat a phone shows the HP next to the hero. Elsewhere, the
               route and every purchase depend on them. */}
           <div
@@ -286,17 +295,47 @@ export function GameLayout({
             </span>
           </div>
 
-          {visibleEarnedResources.length > 0 && (
-            <div className="hidden items-center gap-1 sm:flex [@media(max-height:540px)]:hidden">
-              {visibleEarnedResources.map(([key, val]) => (
-                <RogueTag
-                  key={key}
-                  bordered={false}
-                  className="rounded bg-slate-700/60 px-1.5 py-0.5 text-xs text-amber-400/80"
+          {resourceLabels.length > 0 && (
+            <div className="hidden shrink-0 items-center gap-1 md:flex [@media(max-height:540px)]:hidden">
+              {resourceLabels.length > 1 && (
+                <span className={listsResources ? "2xl:hidden" : undefined}>
+                  <RogueTooltip
+                    placement="bottom"
+                    title={resourceLabels.join(" · ")}
+                  >
+                    <RogueTag
+                      bordered={false}
+                      className={RESOURCE_TAG}
+                      aria-label={resourceLabels.join(", ")}
+                    >
+                      {t("layout.resources", {
+                        count: visibleEarnedResources.reduce(
+                          (total, [, amount]) => total + amount,
+                          0
+                        ),
+                      })}
+                    </RogueTag>
+                  </RogueTooltip>
+                </span>
+              )}
+              {listsResources && (
+                <span
+                  className={cn(
+                    "items-center gap-1",
+                    resourceLabels.length > 1 ? "hidden 2xl:flex" : "flex"
+                  )}
                 >
-                  {val} {key.charAt(0) + key.slice(1).toLowerCase()}
-                </RogueTag>
-              ))}
+                  {resourceLabels.map((label) => (
+                    <RogueTag
+                      key={label}
+                      bordered={false}
+                      className={RESOURCE_TAG}
+                    >
+                      {label}
+                    </RogueTag>
+                  ))}
+                </span>
+              )}
             </div>
           )}
 
@@ -319,7 +358,9 @@ export function GameLayout({
             title={t("combat.inventory")}
           >
             <BagIcon />
-            <span className="hidden sm:inline">{t("combat.inventory")}</span>
+            <span className="hidden [@media(min-width:640px)_and_(max-height:540px)]:inline">
+              {t("combat.inventory")}
+            </span>
           </RogueButton>
           <div className="hidden lg:block">
             <HeroTraitBadge
@@ -388,7 +429,7 @@ export function GameLayout({
           )}
           <RogueButton
             onClick={() => setShowMenu(true)}
-            className="!h-auto !rounded !border !border-slate-600 !bg-transparent !px-2 !py-1 !text-xs !font-semibold !text-slate-300 transition hover:!border-slate-400 hover:!text-white"
+            className="!h-auto shrink-0 !rounded !border !border-slate-600 !bg-transparent !px-2 !py-1 !text-xs !font-semibold !text-slate-300 transition hover:!border-slate-400 hover:!text-white"
             title={t("layout.menu")}
           >
             {t("layout.menu")}

@@ -83,6 +83,63 @@ describe("FloorMap connections", () => {
   });
 });
 
+describe("FloorMap gains", () => {
+  const gainsOf = (
+    room: Partial<RoomNode>,
+    { isBoss = false, isLastFight = false } = {}
+  ) => {
+    const node = (index: number, patch: Partial<RoomNode> = {}): RoomNode => ({
+      index,
+      type: "COMBAT",
+      completed: false,
+      isElite: false,
+      ...patch,
+    });
+    const map = isBoss ? [[node(0, room)]] : [[node(0, room)], [node(1)]];
+    const { container } = render(
+      <FloorMap
+        map={map}
+        currentRoom={0}
+        floor={3}
+        currentBiome="LIBRARY"
+        enemyDefs={new Map()}
+        getResourceReward={() => 1}
+        getGoldRange={() => ({ min: 10, max: 16 })}
+        isLastFight={isLastFight}
+        onSelectRoom={vi.fn()}
+      />
+    );
+    return [...container.querySelectorAll("button .ant-tag")].map(
+      (tag) => tag.textContent
+    );
+  };
+  const resource = "+1 reward.resources.PAGES";
+  const gold = "map.reward.goldRange";
+
+  it("says what a fight and an elite leave to choose", () => {
+    expect(gainsOf({})).toEqual([resource, gold, "map.reward.card"]);
+    expect(gainsOf({ isElite: true })).toEqual([
+      resource,
+      gold,
+      "map.reward.cardOrRelic",
+    ]);
+    expect(gainsOf({ type: "MERCHANT" })).toEqual([]);
+  });
+
+  it("promises a boss only what it gives", () => {
+    expect(gainsOf({}, { isBoss: true })).toEqual([
+      resource,
+      gold,
+      "map.reward.rareCard",
+      "map.reward.relicChoice",
+    ]);
+    expect(gainsOf({}, { isBoss: true, isLastFight: true })).toEqual([
+      resource,
+      "map.reward.lastFight",
+    ]);
+  });
+});
+
 describe("FloorMap auto-scroll", () => {
   it("recenters the view on the current map depth", () => {
     const map: RoomNode[][] = [

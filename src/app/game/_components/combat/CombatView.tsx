@@ -235,7 +235,10 @@ export function CombatView({
         cardInst && rawDef
           ? getArchivistEffectiveCardDefinition(combat, instanceId, rawDef)
           : rawDef;
-      if (effectiveDef?.targeting === "ALL_ENEMIES") {
+      const targeting =
+        (useInked && effectiveDef?.inkedVariant?.targeting) ||
+        effectiveDef?.targeting;
+      if (effectiveDef && targeting === "ALL_ENEMIES") {
         const liveEnemies = combat.enemies.filter((e) => e.currentHp > 0);
         if (liveEnemies.length >= 2) {
           const hitColor = getAoeHitColor(effectiveDef);
@@ -306,6 +309,7 @@ export function CombatView({
     selectedUsableItemDef,
     needsTarget,
     needsItemEnemyTarget,
+    hitsAllEnemies,
     aimingAtEnemy,
     selectingAllyTarget,
     selfCanRetargetToAlly,
@@ -568,6 +572,7 @@ export function CombatView({
         onOpenPlayerInfo={handleMobilePlayerPress}
         onInspect={inspectMobileEntity}
         tapCardAgain={selectedCardId !== null && !needsTarget}
+        hitsAllEnemies={hitsAllEnemies}
         canTargetPlayer={canTargetPlayer}
         onPlayerClick={handlePlayerClick}
         getEnemyDisplayName={getEnemyDisplayName}
@@ -608,6 +613,7 @@ export function CombatView({
           selectedDef={selectedDef}
           selfCanRetargetToAlly={selfCanRetargetToAlly}
           canTargetPlayer={canTargetPlayer}
+          hitsAllEnemies={hitsAllEnemies}
           needsItemEnemyTarget={needsItemEnemyTarget}
           selectedUsableItemDef={selectedUsableItemDef}
           pendingEnemyTargetInkPower={pendingEnemyTargetInkPower}

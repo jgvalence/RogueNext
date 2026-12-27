@@ -11,6 +11,7 @@ import {
   applyKoscheiAbilityMechanics,
   initializeKoscheiCombat,
 } from "../engine/koschei";
+import { executeOneEnemyTurn } from "../engine/enemies";
 import { createRNG } from "../engine/rng";
 import {
   SHUB_BROOD_NEST_ID,
@@ -198,6 +199,59 @@ describe("enemy intent preview matches the engine", () => {
         (card) => card.definitionId === "dazed"
       ).length;
       expect(engineDazed).toBe(expectedDazed);
+    }
+  );
+
+  const mirror = enemyDefs.get("tezcatlipoca_echo")!;
+  it.each(mirror.abilities.map((ability, i) => [ability.name, i] as const))(
+    "tezcatlipoca announces what its Attack echo takes after %s",
+    (abilityName, intentIndex) => {
+      for (const enemyDamageScale of [0.6, 0.85, 1, 1.5, 2.25])
+        for (const weak of [false, true])
+          for (const vulnerable of [false, true]) {
+            const fight = (echo: number) => {
+              const enemy = makeEnemy("tezcatlipoca_echo", {
+                intentIndex,
+                buffs: weak ? [{ type: "WEAK", stacks: 2 }] : [],
+                mechanicFlags: {
+                  tezcatlipoca_echo_slot_1_family: echo > 0 ? 1 : 0,
+                  tezcatlipoca_echo_slot_1_value: echo,
+                },
+              });
+              const state = makeTestCombat({
+                enemies: [enemy],
+                enemyDamageScale,
+              });
+              state.player = {
+                ...state.player,
+                currentHp: 300,
+                maxHp: 300,
+                block: 0,
+                buffs: vulnerable ? [{ type: "VULNERABLE", stacks: 2 }] : [],
+              };
+              return { state, enemy };
+            };
+            const hpLost = (echo: number) => {
+              const { state, enemy } = fight(echo);
+              const after = executeOneEnemyTurn(
+                state,
+                enemy,
+                mirror,
+                createRNG("mirror-echo"),
+                enemyDefs
+              );
+              return 300 - after.player.currentHp;
+            };
+            const { state, enemy } = fight(12);
+            expect(previewOf(state, enemy, abilityName)).toEqual([
+              {
+                source: "ability",
+                type: "TEZCATLIPOCA_MIRROR_ECHO",
+                family: "ATTACK",
+                value: hpLost(12) - hpLost(0),
+              },
+            ]);
+          }
     }
   );
 });

@@ -19,13 +19,11 @@ import {
 } from "@/game/engine/rewards";
 import { getRunConditionById } from "@/game/engine/run-conditions";
 import { getFloorFormat, guardianHoldsRelic } from "@/game/engine/floor-format";
-import { computeEnemyKillUnlockedRelicIds } from "@/game/engine/difficulty";
+import { getCombatUnlocks } from "@/game/engine/combat-unlocks";
 import { isFinalBossRoom } from "@/game/engine/run";
 import { resolveItemDrop } from "@/game/engine/items";
 import { createRNG } from "@/game/engine/rng";
 import { playSound } from "@/lib/sound";
-import { enemyDefinitions } from "@/game/data/enemies";
-import { relicDefinitions } from "@/game/data/relics";
 import type { CardDefinition } from "@/game/schemas/cards";
 import type { RunState } from "@/game/schemas/run-state";
 import {
@@ -63,12 +61,6 @@ interface UseCombatOutcomeParams {
   onCombatLost: () => void;
   onScriptedFirstRunDefeat: () => void;
 }
-
-const TRACKED_ENEMY_DEFINITION_IDS = new Set(
-  enemyDefinitions
-    .filter((enemy) => !enemy.isScriptedOnly)
-    .map((enemy) => enemy.id)
-);
 
 export function useCombatOutcome({
   state,
@@ -136,19 +128,11 @@ export function useCombatOutcome({
         ? (combat.encounterContext?.bossDefinitionId ??
           selectedRoom?.enemyIds?.[0])
         : undefined;
-      const projectedEnemyKillCounts = { ...(state.enemyKillCounts ?? {}) };
-      for (const enemy of combat.enemies) {
-        if (!TRACKED_ENEMY_DEFINITION_IDS.has(enemy.definitionId)) continue;
-        projectedEnemyKillCounts[enemy.definitionId] =
-          (projectedEnemyKillCounts[enemy.definitionId] ?? 0) + 1;
-      }
-      const projectedUnlockedRelicIds = new Set([
-        ...(state.unlockedRelicIds ?? []),
-        ...computeEnemyKillUnlockedRelicIds(
-          relicDefinitions.map((relic) => relic.id),
-          projectedEnemyKillCounts
-        ),
-      ]);
+      const { unlockedCardIds, unlockedRelicIds } = getCombatUnlocks(
+        state,
+        combat,
+        [...cardDefs.values()]
+      );
 
       const combatRng = createRNG(state.seed + "-rewards-" + state.currentRoom);
       const runConditionRewardMultiplier =
@@ -173,7 +157,7 @@ export function useCombatOutcome({
         combatRng,
         encounterBiome,
         state.relicIds,
-        state.unlockedCardIds,
+        unlockedCardIds,
         state.allyIds,
         state.metaBonuses?.allySlots ?? 0,
         state.unlockedDifficultyLevelSnapshot ?? 0,
@@ -181,7 +165,7 @@ export function useCombatOutcome({
         state.metaBonuses?.extraCardRewardChoices ?? 0,
         state.metaBonuses?.lootLuck ?? 0,
         state.selectedDifficultyLevel ?? 0,
-        [...projectedUnlockedRelicIds],
+        unlockedRelicIds,
         runConditionRewardMultiplier,
         isInfiniteMode,
         state.characterId ?? "scribe",
@@ -237,7 +221,7 @@ export function useCombatOutcome({
         seed: state.seed,
         encounterBiome,
         relicIds: state.relicIds,
-        unlockedCardIds: state.unlockedCardIds,
+        unlockedCardIds,
         allyIds: state.allyIds,
         allySlots: state.metaBonuses?.allySlots ?? 0,
         unlockedDifficultyLevelSnapshot:
@@ -246,7 +230,7 @@ export function useCombatOutcome({
         extraCardRewardChoices: state.metaBonuses?.extraCardRewardChoices ?? 0,
         lootLuck: state.metaBonuses?.lootLuck ?? 0,
         selectedDifficultyLevel: state.selectedDifficultyLevel ?? 0,
-        projectedUnlockedRelicIds: [...projectedUnlockedRelicIds],
+        unlockedRelicIds,
         runConditionRewardMultiplier,
         isInfiniteMode,
         characterId: state.characterId ?? "scribe",
@@ -282,7 +266,7 @@ export function useCombatOutcome({
           rerollParams.extraCardRewardChoices,
           rerollParams.lootLuck,
           rerollParams.selectedDifficultyLevel,
-          rerollParams.projectedUnlockedRelicIds,
+          rerollParams.unlockedRelicIds,
           rerollParams.runConditionRewardMultiplier,
           rerollParams.isInfiniteMode,
           rerollParams.characterId,
