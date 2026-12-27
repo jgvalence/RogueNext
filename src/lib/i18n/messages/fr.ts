@@ -2067,7 +2067,7 @@ export const fr = {
           action: "Touchez deux fois « Encre » sur « {{card}} ».",
           action_mouse:
             "Cliquez deux fois sur « Encre », en bas de « {{card}} ».",
-          why: "L’Encre paie aussi la version forte de certaines cartes. Voici les {{ink}} qu’il faut pour celle-ci : {{effect}}",
+          why: "L’Encre paie aussi la version forte de certaines cartes. En voici {{ink}} pour celle-ci.",
         },
         endTurn: {
           action: "Touchez « Fin du tour ».",

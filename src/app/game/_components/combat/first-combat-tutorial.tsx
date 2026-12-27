@@ -10,10 +10,7 @@ import {
 } from "@/game/engine/first-combat-tutorial";
 import type { CardDefinition, CardInstance } from "@/game/schemas/cards";
 import type { InkPowerType } from "@/game/schemas/enums";
-import {
-  localizeCardName,
-  localizeInkedDescription,
-} from "@/lib/i18n/card-text";
+import { localizeCardName } from "@/lib/i18n/card-text";
 import { usePointerContext, useWideLayout } from "../../_hooks/use-media-query";
 import { CombatHelp } from "./combat-help";
 
@@ -62,10 +59,10 @@ export function FirstCombatTutorialOverlay({
         : card
           ? getInkedCardTotalInkCost(card, cardDefs)
           : 0,
-    effect:
-      step === "inkPowers"
-        ? t(`inkGauge.powers.${inkPower}.desc`)
-        : ((definition && localizeInkedDescription(definition, t)) ?? ""),
+    // Some powers end their text with a full stop, and the sentence adds one.
+    effect: inkPower
+      ? t(`inkGauge.powers.${inkPower}.desc`).replace(/\.$/, "")
+      : "",
   };
   const text = `combat.firstCombatTutorial.steps.${step}`;
 

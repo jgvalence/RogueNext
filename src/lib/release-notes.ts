@@ -73,6 +73,15 @@ export const RELEASE_NOTES: readonly ReleaseNote[] = [
           },
         ],
       },
+      {
+        kind: "interface",
+        items: [
+          {
+            fr: "En combat, sur ordinateur, la carte survolée ou choisie s’agrandit : tout son texte se lit sans défiler.",
+            en: "In a fight, on a computer, the card you point at or choose gets bigger: its whole text can be read without scrolling.",
+          },
+        ],
+      },
     ],
   },
   {

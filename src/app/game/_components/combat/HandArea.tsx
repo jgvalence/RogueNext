@@ -777,6 +777,7 @@ export function HandArea({
           const isPlaying = playingCardId === card.instanceId;
           const isSelected = selectedCardId === card.instanceId;
           const isHovered = hoveredCardId === card.instanceId;
+          const isOpen = isHovered || isSelected;
           const fanOffset = index - (hand.length - 1) / 2;
           const baseFanRotateDeg = fanOffset * 3.2;
           const baseFanLiftPx = Math.max(0, 14 - Math.abs(fanOffset) * 2.6);
@@ -793,7 +794,7 @@ export function HandArea({
             : isHovered
               ? -(baseFanLiftPx + DESKTOP_HOVER_LIFT_PX)
               : -baseFanLiftPx;
-          const rotateDeg = isHovered || isSelected ? 0 : baseFanRotateDeg;
+          const rotateDeg = isOpen ? 0 : baseFanRotateDeg;
           const scale = isSelected ? 1.06 : isHovered ? 1.03 : 1;
           const stackZ = isSelected ? 120 : isHovered ? 110 : 40 + index;
 
@@ -809,12 +810,15 @@ export function HandArea({
           return (
             <div
               key={card.instanceId}
+              data-hand-slot={isOpen ? "open" : "resting"}
               data-tutorial-card={isTutorialCard(card) || undefined}
               ref={(el) => {
                 wrapperRefs.current[index] = el;
               }}
+              // Always the size of a card at rest: an open card is larger, and
+              // nothing around it must move.
               className={[
-                "relative shrink-0 origin-bottom transition-all duration-200 ease-out",
+                "relative h-[258px] w-[144px] shrink-0 origin-bottom transition-all duration-200 ease-out xl:h-[314px] xl:w-[176px]",
                 animationClass,
               ]
                 .filter(Boolean)
@@ -888,7 +892,7 @@ export function HandArea({
                   isWebbed={isWebbed}
                   upgraded={display.upgraded}
                   upgradeBranch={display.upgradeBranch}
-                  detailMode={isHovered || isSelected ? "full" : "condensed"}
+                  detailMode={isOpen ? "full" : "condensed"}
                   className={
                     isTutorialCard(card)
                       ? "ring-2 ring-cyan-300/85 ring-offset-2 ring-offset-slate-950"

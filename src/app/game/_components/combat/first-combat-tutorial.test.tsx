@@ -8,10 +8,12 @@ import {
 import { I18nextProvider } from "react-i18next";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildCardDefsMap } from "@/game/data";
+import { characterDefinitions } from "@/game/data/characters";
 import {
   FIRST_COMBAT_TUTORIAL_STEPS,
   type FirstCombatTutorialStep,
 } from "@/game/engine/first-combat-tutorial";
+import type { InkPowerType } from "@/game/schemas/enums";
 import { i18n } from "@/lib/i18n";
 import { makeTestCombat } from "@/test/factories/game-state";
 import { FirstCombatTutorialOverlay } from "./first-combat-tutorial";
@@ -38,10 +40,13 @@ function pretendDevice(...matching: string[]) {
 async function renderStep(
   step: FirstCombatTutorialStep,
   locale: string,
-  onQuit = vi.fn()
+  {
+    onQuit = vi.fn(),
+    cardId = STEP_CARDS[step],
+    inkPower = "CALLIGRAPHIE" as InkPowerType,
+  } = {}
 ) {
   await i18n.changeLanguage(locale);
-  const cardId = STEP_CARDS[step];
   const { unmount } = render(
     <I18nextProvider i18n={i18n}>
       <FirstCombatTutorialOverlay
@@ -52,7 +57,7 @@ async function renderStep(
             : null
         }
         cardDefs={cardDefs}
-        inkPower="CALLIGRAPHIE"
+        inkPower={inkPower}
         enemyName="Gélatine d’Encre"
         announcedDamage={4}
         energyMax={3}
@@ -139,6 +144,33 @@ describe("FirstCombatTutorialOverlay", () => {
     }
   );
 
+  it.each(["fr", "en"])(
+    "leaves the text of the strong version to the card itself (%s)",
+    async (locale) => {
+      // Every hero starts with this card, and its text is a long one.
+      const { action, why } = await renderStep("inkedCard", locale, {
+        cardId: "ink_surge",
+      });
+      expect(action).toContain(i18n.t("gameCard.labels.ink"));
+      expect(why).toMatch(/\d/);
+      expect(why.length).toBeLessThan(110);
+    }
+  );
+
+  it.each(["fr", "en"])(
+    "presents the first power of each hero in clean sentences (%s)",
+    async (locale) => {
+      for (const { id, powers } of characterDefinitions) {
+        const { why, unmount } = await renderStep("inkPowers", locale, {
+          inkPower: powers[0],
+        });
+        expect(why, id).toContain(i18n.t(`inkGauge.powers.${powers[0]}.label`));
+        expect(why, id).toMatch(/[^.]\.$/);
+        unmount();
+      }
+    }
+  );
+
   it("points at the powers in view on a computer, at their window on a phone", async () => {
     const phone = await renderStep("inkPowers", "fr");
     expect(phone.action).toContain("« Pouvoirs »");
@@ -162,7 +194,7 @@ describe("FirstCombatTutorialOverlay", () => {
 
   it("can be left at any time", async () => {
     const onQuit = vi.fn();
-    await renderStep("attack", "fr", onQuit);
+    await renderStep("attack", "fr", { onQuit });
     fireEvent.click(screen.getByRole("button", { name: "Quitter l’aide" }));
     expect(onQuit).toHaveBeenCalledOnce();
   });

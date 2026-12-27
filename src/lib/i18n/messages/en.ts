@@ -2199,12 +2199,12 @@ export const en = {
           action_mouse: "Click “Powers”, then “{{power}}”.",
           actionWide: "Tap “{{power}}”, under the Ink gauge.",
           actionWide_mouse: "Click “{{power}}”, under the Ink gauge.",
-          why: "Ink is your second reserve: it pays for your hero’s powers. Here are {{ink}} to try one. {{power}}: {{effect}}.",
+          why: "Ink is your second reserve: it pays for your hero’s powers. You get {{ink}} to try one. {{power}}: {{effect}}.",
         },
         inkedCard: {
           action: "Tap “Ink” twice on “{{card}}”.",
           action_mouse: "Click “Ink” twice, at the bottom of “{{card}}”.",
-          why: "Ink also pays for the stronger version of some cards. Here are the {{ink}} this one needs: {{effect}}",
+          why: "Ink also pays for the stronger version of some cards. You get {{ink}} for this one.",
         },
         endTurn: {
           action: "Tap “End turn”.",
