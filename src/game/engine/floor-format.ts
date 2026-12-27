@@ -23,6 +23,12 @@ export interface FloorFormat {
   minimumHp: ByKind<ByFloor>;
   /** Share of the damage, for a fight named after its strongest enemy. */
   damageShare: ByKind<ByFloor>;
+  /**
+   * HP and damage of the ordinary fights of the first floor, from D0 to D5.
+   * Most of them ended on turn 1 on the first difficulties. D3 and above need
+   * nothing: their groups are larger. The guided first floor is left alone.
+   */
+  firstFloorFights: { hp: readonly number[]; damage: readonly number[] };
   /** Permanent resources paid by a boss, from D0 to D5. */
   resourcesPerBoss: readonly number[];
   /** The antechamber's guardian can be tougher, and only then holds a relic. */
@@ -50,6 +56,10 @@ export const SHORT_FLOOR: FloorFormat = {
     elite: [1, 0.95, 0.95],
     boss: [0.85, 0.8, 0.8],
   },
+  firstFloorFights: {
+    hp: [1.6, 1.5, 1.25, 1, 1, 1],
+    damage: [1.5, 1.2, 1.1, 1, 1, 1],
+  },
   resourcesPerBoss: [2, 3, 4, 5, 6, 7],
   hasToughGuardians: true,
   oneRelicPerMerchantVisit: true,
@@ -63,6 +73,7 @@ export const LONG_FLOOR: FloorFormat = {
   hpShare: { normal: [1, 1, 1], elite: [1, 1, 1], boss: [1, 1, 1] },
   minimumHp: { normal: [0, 0, 0], elite: [0, 0, 0], boss: [0, 0, 0] },
   damageShare: { normal: [1, 1, 1], elite: [1, 1, 1], boss: [1, 1, 1] },
+  firstFloorFights: { hp: [1, 1, 1, 1, 1, 1], damage: [1, 1, 1, 1, 1, 1] },
   resourcesPerBoss: [4, 6, 8, 9, 11, 13],
   hasToughGuardians: false,
   oneRelicPerMerchantVisit: false,
@@ -88,17 +99,35 @@ export const BASE_STRENGTH: FloorStrength = {
 
 /** The two rooms that teach the game to a new player keep their base values. */
 export function getFloorStrength(
-  runState: Pick<RunState, "floor" | "currentRoom" | "map" | "firstRunScript">,
+  runState: Pick<
+    RunState,
+    | "floor"
+    | "currentRoom"
+    | "map"
+    | "firstRunScript"
+    | "selectedDifficultyLevel"
+  >,
   kind: EnemyKind
 ): FloorStrength {
   if (isFirstRunGuidedRoom(runState)) return BASE_STRENGTH;
-  const { hpShare, minimumHp, damageShare } = getFloorFormat(runState.map);
+  const { hpShare, minimumHp, damageShare, firstFloorFights } = getFloorFormat(
+    runState.map
+  );
   const at = (values: ByKind<ByFloor>) =>
     values[kind][Math.min(runState.floor, 3) - 1] ?? values[kind][0];
+  const isFirstFloorFight =
+    kind === "normal" &&
+    runState.floor === 1 &&
+    !runState.firstRunScript?.enabled;
+  const level = runState.selectedDifficultyLevel ?? 0;
+  const hpBoost = isFirstFloorFight ? (firstFloorFights.hp[level] ?? 1) : 1;
+  const damageBoost = isFirstFloorFight
+    ? (firstFloorFights.damage[level] ?? 1)
+    : 1;
   return {
-    hpShare: at(hpShare),
-    minimumHp: at(minimumHp),
-    damageShare: at(damageShare),
+    hpShare: at(hpShare) * hpBoost,
+    minimumHp: at(minimumHp) * hpBoost,
+    damageShare: at(damageShare) * damageBoost,
   };
 }
 

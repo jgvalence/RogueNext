@@ -44,6 +44,38 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    id: "2026-12-27.4",
+    date: "2026-12-27",
+    rulesVersion: "2026-12-27.4",
+    title: {
+      fr: "Des premiers combats plus disputés",
+      en: "Tougher first fights",
+    },
+    sections: [
+      {
+        kind: "balance",
+        items: [
+          {
+            fr: "En D0, D1 et D2, les ennemis ordinaires du premier étage ont plus de PV et frappent plus fort.",
+            en: "On D0, D1 and D2, ordinary enemies on the first floor have more HP and hit harder.",
+          },
+          {
+            fr: "Le premier étage de la partie guidée ne change pas.",
+            en: "The first floor of the guided run does not change.",
+          },
+          {
+            fr: "En D0, les ennemis ne frappent plus 20 % plus fort après votre première victoire.",
+            en: "On D0, enemies no longer hit 20% harder after your first win.",
+          },
+          {
+            fr: "Pour un défi plus relevé, cette victoire ouvre toujours la D1.",
+            en: "For a tougher challenge, that win still opens D1.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "2026-12-27.3",
     date: "2026-12-27",
     rulesVersion: "2026-12-27.3",

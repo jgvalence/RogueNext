@@ -435,8 +435,8 @@ export function getOpeningDamageMultiplier(
 }
 
 /**
- * Extra enemy strength in every expedition where attacks can be rewritten,
- * except the guided first one, which keeps the base values.
+ * Extra enemy strength in every expedition where attacks can be rewritten.
+ * D0 has none, before and after a win: D1 is the step up that a win opens.
  * Tuned with the simulator so that each difficulty is a clear step up, down to
  * about one win in five on D5.
  */
@@ -446,8 +446,8 @@ export function getExpeditionStrength(level: number): {
 } {
   const l = clampDifficulty(level);
   return {
-    enemyHpMultiplier: [1.1, 1.13, 1.155, 1.16, 1.17, 1.17][l]!,
-    enemyDamageMultiplier: [1.2, 1.26, 1.33, 1.33, 1.335, 1.31][l]!,
+    enemyHpMultiplier: [1, 1.13, 1.155, 1.16, 1.17, 1.17][l]!,
+    enemyDamageMultiplier: [1, 1.26, 1.33, 1.33, 1.335, 1.31][l]!,
   };
 }
 

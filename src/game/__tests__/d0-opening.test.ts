@@ -72,7 +72,7 @@ describe("D0 opening forgiveness", () => {
       ]);
       for (const room of [0, length - 2, length - 1]) {
         for (const [id, hpShare, damageShare] of [
-          ["ink_slime", 1, 0.95],
+          ["ink_slime", 1.6, 0.95 * 1.5],
           ["tome_colossus", 0.7, 1],
           ["the_archivist", 0.56 * 0.75, 0.85],
         ] as const) {
@@ -124,8 +124,8 @@ describe("D0 opening forgiveness", () => {
       createRNG("d0-opening")
     );
     combat.player.block = 0;
-    expect(combat.enemyDamageScale).toBeCloseTo(0.65 * 0.875 * 0.95);
-    expect(combat.enemies[0]!.maxHp).toBe(definition.maxHp);
+    expect(combat.enemyDamageScale).toBeCloseTo(0.65 * 0.875 * 0.95 * 1.5);
+    expect(combat.enemies[0]!.maxHp).toBe(Math.round(definition.maxHp * 1.6));
     const preview = computeIncomingDamage(combat, enemies);
     const next = executeOneEnemyTurn(
       combat,
@@ -134,14 +134,9 @@ describe("D0 opening forgiveness", () => {
       createRNG("d0-hit"),
       enemies
     );
-    expect(preview.player.hpLoss).toBe(4);
+    expect(preview.player.hpLoss).toBe(6);
     expect(combat.player.currentHp - next.player.currentHp).toBe(
       preview.player.hpLoss
     );
-    // The old opening scale rounded the same attack up to five damage.
-    expect(
-      computeIncomingDamage({ ...combat, enemyDamageScale: 0.65 }, enemies)
-        .player.hpLoss
-    ).toBe(5);
   });
 });

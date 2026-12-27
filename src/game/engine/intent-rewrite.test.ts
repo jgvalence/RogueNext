@@ -316,8 +316,8 @@ describe("rewriting an announced attack", () => {
     expect(rewriteIntent(alone, defs(), "a", "TARGET", "a")).toBe(alone);
   });
 
-  it("makes enemies tougher once difficulty 0 is beaten, never in the guided run", () => {
-    const start = (level: number, on: boolean, guided = false, wins = 1) => {
+  it("makes enemies tougher from difficulty 1, never at difficulty 0", () => {
+    const start = (level: number, on: boolean, guided = false, wins = 0) => {
       const combat = initCombat(
         {
           ...makeTestRunState(),
@@ -344,10 +344,10 @@ describe("rewriting an announced attack", () => {
       };
     };
     expect(start(0, true, true)).toEqual(start(0, false));
-    expect(start(0, true, false, 0)).toEqual(start(0, false));
-    // Only difficulty 0 waits for its first win.
-    expect(start(1, true, false, 0)).toEqual(start(1, true));
-    for (const level of [0, 1, 2, 3, 4, 5]) {
+    // A win opens difficulty 1 and changes nothing here.
+    for (const wins of [0, 1, 5])
+      expect(start(0, true, false, wins)).toEqual(start(0, false));
+    for (const level of [1, 2, 3, 4, 5]) {
       const strength = getExpeditionStrength(level);
       const usual = start(level, false);
       const tough = start(level, true);

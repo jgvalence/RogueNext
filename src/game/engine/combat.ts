@@ -221,15 +221,9 @@ export function initCombat(
   const bonuses = metaBonuses ?? runState.metaBonuses;
   const difficultyLevel = runState.selectedDifficultyLevel ?? 0;
   const difficultyMods = getDifficultyModifiers(difficultyLevel);
-  // Difficulty 0 stays gentle until it is beaten once.
-  const isLearning =
-    runState.firstRunScript?.enabled ||
-    (difficultyLevel === 0 &&
-      (runState.winsByDifficultySnapshot?.["0"] ?? 0) <= 0);
-  const expeditionStrength =
-    runState.rewriting && !isLearning
-      ? getExpeditionStrength(difficultyLevel)
-      : { enemyHpMultiplier: 1, enemyDamageMultiplier: 1 };
+  const expeditionStrength = runState.rewriting
+    ? getExpeditionStrength(difficultyLevel)
+    : { enemyHpMultiplier: 1, enemyDamageMultiplier: 1 };
   const isInfinite = isInfiniteRunConditionId(runState.selectedRunConditionId);
   const isCampaignFinale =
     !isInfinite &&

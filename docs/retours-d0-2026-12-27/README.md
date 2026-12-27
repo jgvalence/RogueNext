@@ -97,6 +97,49 @@ Sur ordinateur, la souris faisait disparaître le bouton « + Encre » : la cart
 
 Le bouton reste maintenant au pied de la carte, et l'image cède la hauteur que le texte demande. Sur un grand écran, une seule des cartes mesurées demande encore de faire défiler son texte, « Prophétie Écrite ». Une carte survolée qui grandit, comme le propose l'audit, reste à faire.
 
+## Suite : les premiers combats
+
+Règles `2026-12-27.4`. Le joueur a donné les premières rencontres de Slay the Spire comme référence. Frappe y inflige 6 dégâts, contre 8 ici : la comparaison se fait donc en tours d'attaque pure, trois Frappes par tour.
+
+| Premier combat         | PV des ennemis | Tours d'attaque pure | Dégâts annoncés au tour 1 |
+| ---------------------- | :------------: | :------------------: | :-----------------------: |
+| Slay the Spire         |    26 à 51     |      1,5 à 2,8       |          0 à 12           |
+| D0, règles `.3` / `.4` |    19 / 30     |      0,8 / 1,3       |         3,7 / 5,4         |
+| D1, règles `.3` / `.4` |    22 / 33     |      0,9 / 1,4       |         7,0 / 8,3         |
+| D2, règles `.3` / `.4` |    33 / 42     |      1,4 / 1,8       |        11,5 / 12,6        |
+| D3, inchangée          |       51       |         2,1          |           18,4            |
+
+Les combats ordinaires du premier étage ont donc plus de PV (×1,6 en D0, ×1,5 en D1, ×1,25 en D2) et infligent plus de dégâts (×1,5, ×1,2, ×1,1). Les valeurs sont dans `firstFloorFights`, `src/game/engine/floor-format.ts`. Ne changent pas : le premier étage de la partie guidée, les élites, les boss, les étages 2 et 3, les parties à 16 salles.
+
+Mêmes départs avant et après, quatre héros, deck libre. En D1 et D2, huit comptes reconstruits avec les gains permanents actuels :
+
+| Niveau | Parties par version | Tours du premier combat | Premier combat fini au tour 1 (%) | PV perdus par combat ordinaire, étage 1 | Morts au premier boss (%) | Victoires (%) |
+| ------ | :-----------------: | :---------------------: | :-------------------------------: | :-------------------------------------: | :-----------------------: | :-----------: |
+| D0     |         240         |        1,3 → 1,9        |              69 → 23              |                0,3 → 1,3                |           0 → 0           |    97 → 95    |
+| D1     |         160         |        1,5 → 2,0        |              53 → 22              |                0,6 → 1,8                |          16 → 15          |    51 → 56    |
+| D2     |         160         |        1,9 → 2,5        |              27 → 14              |                1,3 → 2,8                |           9 → 9           |    56 → 54    |
+
+Avec si peu de parties, les écarts de victoires ne prouvent rien.
+
+Un cran de plus a été essayé et écarté (D1 : PV ×1,9, dégâts ×1,5 ; D2 : ×1,45 et ×1,3). Un combat ordinaire coûterait alors plus cher à l'étage 1 qu'à l'étage 2 : 4,4 PV contre 1,6 en D1, 5,8 contre 5,1 en D2.
+
+### Le poids de la métaprogression
+
+Les comptes du 22 décembre, utilisés jusqu'ici, datent d'avant la baisse des gains permanents. Ils sont trop riches en début de progression :
+
+| Histoires à l'arrivée en | D1  | D2  | D3  | D4  | D5  |
+| ------------------------ | :-: | :-: | :-: | :-: | :-: |
+| Comptes du 22 décembre   | 13  | 21  | 27  | 32  | 35  |
+| Gains actuels            |  2  | 11  | 19  | 27  | 34  |
+
+Avec les gains actuels et les règles `.4`, victoires de la D0 à la D5 pour un compte qui vient d'arriver au niveau : 95, 56, 54, 46, 33 et 23 %. Un compte de 34 histoires qui rejoue en D1 gagne 94 % des parties, et 88 % en D2.
+
+Dans une même partie, en D1 et D2, les élites et les gardiens coûtent de moins en moins de PV d'un étage à l'autre (10,2 / 7,6 / 7,8 en D1, 9,1 / 7,6 / 5,3 en D2). En D1, les boss aussi (22,5 / 19,4 / 14,3). Les parties perdues en route ne comptent plus aux étages suivants, ce qui explique une partie de la baisse.
+
+Refaire des comptes à jour prend une minute : `simulate.ts` avec `--save-climb`.
+
+Les règles `.4` retirent aussi le durcissement de la D0 après sa première victoire. Les deux colonnes sont mesurées sans lui.
+
 ## Limites
 
 - Aucune personne n'a encore joué cette version.

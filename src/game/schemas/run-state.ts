@@ -119,7 +119,7 @@ export const RunStateSchema = z.object({
   difficultyMaxByCharacter: z
     .record(z.string(), z.number().int().min(0))
     .default({}),
-  // Snapshot of global wins by difficulty at run start.
+  // Snapshot of global wins by difficulty at run start. No rule reads it.
   winsByDifficultySnapshot: z
     .record(z.string(), z.number().int().min(0))
     .default({}),

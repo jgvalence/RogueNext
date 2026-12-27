@@ -50,11 +50,7 @@ function makeRun(
     { rooms }
   );
   return {
-    ...makeTestRunState({
-      map,
-      winsByDifficultySnapshot: { "0": 1 },
-      ...overrides,
-    }),
+    ...makeTestRunState({ map, ...overrides }),
     selectedDifficultyLevel: overrides.selectedDifficultyLevel ?? 2,
   };
 }
@@ -269,12 +265,9 @@ describe("bosses and enemies of an 8-room floor", () => {
   );
 
   it("leaves a boss's companions and the guided first rooms as they were", () => {
-    const gentle = { selectedDifficultyLevel: 0, winsByDifficultySnapshot: {} };
+    const d0 = { selectedDifficultyLevel: 0 };
     const inkwells = (rooms: 8 | 16) =>
-      open(
-        makeRun(rooms, { ...gentle, currentRoom: rooms - 1 }),
-        "the_archivist"
-      )
+      open(makeRun(rooms, { ...d0, currentRoom: rooms - 1 }), "the_archivist")
         .enemies.slice(1)
         .map((enemy) => enemy.maxHp);
     expect(inkwells(8)).toHaveLength(2);
@@ -283,7 +276,7 @@ describe("bosses and enemies of an 8-room floor", () => {
     const guided = (rooms: 8 | 16, currentRoom: number) =>
       open(
         makeRun(rooms, {
-          ...gentle,
+          ...d0,
           currentRoom,
           firstRunScript: { enabled: true, step: "FIRST_COMBAT" },
         }),
@@ -292,6 +285,62 @@ describe("bosses and enemies of an 8-room floor", () => {
     expect(guided(8, 0)).toBe(guided(16, 0));
     expect(guided(8, 1)).toBe(guided(16, 1));
     expect(guided(8, 2)).toBeGreaterThan(guided(16, 2));
+  });
+
+  it.each([
+    [0, 1.6, 1.5],
+    [1, 1.5, 1.2],
+    [2, 1.25, 1.1],
+    [3, 1, 1],
+    [4, 1, 1],
+    [5, 1, 1],
+  ])(
+    "makes the ordinary fights of the first floor last longer in D%i",
+    (selectedDifficultyLevel, hp, damage) => {
+      const fight = (id: string, overrides: Partial<RunState> = {}) => {
+        const combat = open(
+          makeRun(8, { currentRoom: 3, selectedDifficultyLevel, ...overrides }),
+          id
+        );
+        return {
+          hp: combat.enemies[0]!.maxHp,
+          damage: combat.enemyDamageScale!,
+        };
+      };
+      // The guided first floor is the reference: it never gets the boost.
+      const guided = {
+        firstRunScript: { enabled: true, step: "FORCED_ELITE" as const },
+      };
+      const usual = fight("scroll_serpent", guided);
+      const boosted = fight("scroll_serpent");
+      expect(Math.abs(boosted.hp - usual.hp * hp)).toBeLessThan(1.5);
+      expect(boosted.damage / usual.damage).toBeCloseTo(damage);
+
+      // Neither the elites, nor the boss, nor the next floors change.
+      expect(fight("tome_colossus")).toEqual(fight("tome_colossus", guided));
+      const bossRoom = { currentRoom: 7 };
+      expect(fight("the_archivist", bossRoom)).toEqual(
+        fight("the_archivist", { ...bossRoom, ...guided })
+      );
+      for (const floor of [2, 3]) {
+        expect(fight("scroll_serpent", { floor })).toEqual(
+          fight("scroll_serpent", { floor, ...guided })
+        );
+      }
+    }
+  );
+
+  it("keeps the first floor of a 16-room run as it was", () => {
+    const fight = (firstRunScript: RunState["firstRunScript"]) => {
+      const run = makeRun(16, {
+        currentRoom: 3,
+        selectedDifficultyLevel: 0,
+        firstRunScript,
+      });
+      const combat = open(run, "scroll_serpent");
+      return [combat.enemies[0]!.maxHp, combat.enemyDamageScale];
+    };
+    expect(fight(null)).toEqual(fight({ enabled: true, step: "FORCED_ELITE" }));
   });
 
   it("limits hits on the Chapter Guardian to 14, then 12 in phase 2", () => {
