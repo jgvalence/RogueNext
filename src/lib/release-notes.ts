@@ -44,6 +44,26 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    id: "2026-12-27.7",
+    date: "2026-12-27",
+    rulesVersion: "2026-12-27.7",
+    title: {
+      fr: "Des premiers combats où il faut choisir",
+      en: "First fights that make you choose",
+    },
+    sections: [
+      {
+        kind: "balance",
+        items: [
+          {
+            fr: "En D0, et un peu en D1, les ennemis ordinaires des étages 1 et 2 frappent plus fort : une seule Défense ne suffit plus toujours.",
+            en: "On D0, and a little on D1, ordinary enemies of floors 1 and 2 hit harder: a single Defend is no longer always enough.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "2026-12-27.6",
     date: "2026-12-27",
     rulesVersion: "2026-12-27.6",

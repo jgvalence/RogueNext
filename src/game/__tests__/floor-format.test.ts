@@ -327,7 +327,7 @@ describe("bosses and enemies of an 8-room floor", () => {
         {
           normal: [
             [1.6, 1.1, 1],
-            [1.5, 1.2, 1.05],
+            [2.05, 1.4, 1.05],
           ],
           elite: [
             [1.1, 1.2, 1.2],
@@ -344,7 +344,7 @@ describe("bosses and enemies of an 8-room floor", () => {
         {
           normal: [
             [1.5, 1, 1],
-            [1.2, 1, 1],
+            [1.3, 1.1, 1],
           ],
           elite: [
             [1, 1, 1],
@@ -421,6 +421,24 @@ describe("bosses and enemies of an 8-room floor", () => {
       expect(at("elite", 2, 1).damage).toBeGreaterThan(
         at("elite", 1, 1).damage
       );
+    });
+
+    it("keeps every D0 fight softer than the same fight on D1", () => {
+      for (const kind of ["normal", "elite", "boss"] as const) {
+        for (const floor of [1, 2, 3]) {
+          const [d0, d1] = [0, 1].map((selectedDifficultyLevel) =>
+            fight(kind, 8, {
+              floor,
+              selectedDifficultyLevel,
+              rewriting: { fights: 0, fightsWithRewrite: 0, words: {} },
+            })
+          );
+          expect(d0!.damage).toBeLessThan(d1!.damage);
+          // Ordinary enemies come in larger groups from D1: only their hits
+          // are compared.
+          if (kind !== "normal") expect(d0!.hp).toBeLessThan(d1!.hp);
+        }
+      }
     });
   });
 

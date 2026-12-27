@@ -224,6 +224,31 @@ En D0, les élites et les boss restent sous leur force de D1 à chaque étage, e
 
 En D0, le compte est toujours vierge : deux comptes du même héros rejouent les mêmes parties. Il faut changer de tirage, pas de compte.
 
+## Suite : des premiers combats où il faut choisir
+
+Règles `2026-12-27.7`. Le joueur ne se sentait jamais en danger en D0 : il pouvait tout bloquer et attaquer dans le même tour. C'était exact, une Défense (6 Armure, une énergie) arrêtait tous les coups du premier combat. Les ennemis ordinaires des étages 1 et 2 frappent donc plus fort, sans PV en plus : ×2,05 et ×1,4 en D0 (avant : ×1,5 et ×1,2), ×1,3 et ×1,1 en D1 (avant : ×1,2 et ×1). La D2 ne change pas : deux Défenses n'y suffisent déjà pas dans 39 % des tours du premier combat.
+
+Dégâts annoncés au tour 1, et part des quatre premiers tours où une Défense ne suffit pas, à l'étage 1 :
+
+| Combats ordinaires | D0, avant  | D0, nouveau |  D1, avant  | D1, nouveau | D2, inchangée |
+| ------------------ | :--------: | :---------: | :---------: | :---------: | :-----------: |
+| Premier combat     | 5,3 / 0 %  | 7,7 / 55 %  | 8,3 / 59 %  | 9,3 / 85 %  |  13,0 / 79 %  |
+| Salles 2 et 3      | 7,0 / 34 % | 9,4 / 65 %  | 9,7 / 66 %  | 10,9 / 85 % |  15,0 / 82 %  |
+| Salles 4 à 6       | 9,7 / 71 % | 13,3 / 85 % | 11,9 / 80 % | 13,3 / 88 % |  19,0 / 86 %  |
+
+Mêmes départs avant et après, 240 parties en D0 et 320 en D1. PV perdus, étages 1 / 2 / 3 :
+
+| Version     | Par combat ordinaire | Étage entier | Victoires (%) |
+| ----------- | :------------------: | :----------: | :-----------: |
+| D0, avant   |   1,4 / 2,6 / 5,0    | 16 / 31 / 33 |      81       |
+| D0, nouveau |   2,7 / 3,9 / 4,8    | 20 / 34 / 34 |      81       |
+| D1, avant   |   1,9 / 2,6 / 7,7    | 34 / 40 / 44 |      53       |
+| D1, nouveau |   2,4 / 3,3 / 8,4    | 35 / 40 / 47 |      51       |
+
+L'écart de victoires n'est pas prouvé (± 5 points). Essayé, pas retenu : ×2,3 en D0 et ×1,5 en D1. Une Défense n'y manquait pas plus souvent, et un même ennemi aurait frappé plus fort en D1 qu'en D2.
+
+Restent ouverts : ces ennemis frappent presque pareil à chaque tour, sans tour calme ni gros coup ; en D0, un élite de l'étage 1 annonce moins de dégâts (9,3) que les groupes ordinaires des salles 4 à 6 (13,3).
+
 ## Limites
 
 - Aucune personne n'a encore joué cette version.

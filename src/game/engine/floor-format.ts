@@ -33,8 +33,10 @@ export interface FloorFormat {
    * What one difficulty changes on top of the shares above. On D0, D1 and D2,
    * most ordinary fights of the first floor ended on turn 1. On D1 and D2,
    * elites, guardians and bosses hurt less and less from floor to floor. On D0,
-   * they were no threat at all: most of its extra strength goes to them. The
-   * two guided rooms of the first run are left alone.
+   * they were no threat at all: most of its extra strength goes to them. On D0
+   * and D1, a single Defend stopped the first enemies, with energy left to
+   * attack: they hit harder, within what the next difficulty does. The two
+   * guided rooms of the first run are left alone.
    */
   tuningByDifficulty: Readonly<
     Record<number, Partial<Record<EnemyKind, FightTuning>>>
@@ -68,12 +70,12 @@ export const SHORT_FLOOR: FloorFormat = {
   },
   tuningByDifficulty: {
     0: {
-      normal: { hp: [1.6, 1.1, 1], damage: [1.5, 1.2, 1.05] },
+      normal: { hp: [1.6, 1.1, 1], damage: [2.05, 1.4, 1.05] },
       elite: { hp: [1.1, 1.2, 1.2], damage: [1.15, 1.25, 1.2] },
       boss: { hp: [1.15, 1.25, 1.25], damage: [1.2, 1.3, 1.25] },
     },
     1: {
-      normal: { hp: [1.5, 1, 1], damage: [1.2, 1, 1] },
+      normal: { hp: [1.5, 1, 1], damage: [1.3, 1.1, 1] },
       elite: { hp: [1, 1, 1], damage: [0.9, 1.1, 1.15] },
       boss: { hp: [0.95, 1, 1], damage: [0.85, 1, 1] },
     },
