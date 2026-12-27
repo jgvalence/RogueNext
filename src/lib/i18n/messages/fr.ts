@@ -49,6 +49,7 @@ export const fr = {
     restoredState: "Restaurée",
     availableState: "À restaurer",
     resourceState: "Fragments manquants",
+    exchangeState: "À portée par échange",
     prerequisiteState: "Prérequis manquant",
     inspect: "Consulter le tome",
     effectiveBonus: "Pour vos prochaines expéditions",
@@ -263,6 +264,11 @@ export const fr = {
     unlocking: "Déblocage...",
     unlockWithoutBonus: "Débloquer sans bonus supplémentaire",
     missingAmount: "Il vous manque {{list}}.",
+    exchangeOffer:
+      "Vous pouvez compléter avec d’autres ressources, à deux pour une : {{list}}.",
+    exchangeUnlock: "Échanger et débloquer",
+    exchangeHint:
+      "Il vous manque une ressource ? {{rate}} ressources d’autres royaumes en remplacent 1.",
     unlock: "Débloquer",
     missingPrereqs: "Prérequis manquants",
     insufficientResources: "Ressources insuffisantes",
@@ -419,6 +425,7 @@ export const fr = {
     hp: "PV",
     speed: "Vitesse",
     kills: "Victoires",
+    bossRule: "Pour le battre :",
     loreTier: "Notice {{current}}/{{total}}",
     nextLoreAt: "prochaine notice à {{count}}",
   },
@@ -784,7 +791,7 @@ export const fr = {
     roomType: {
       COMBAT: "Affrontement",
       COMBAT_ELITE: "Épreuve d'Élite",
-      MERCHANT: "Scriptorium",
+      MERCHANT: "Marchand",
       SPECIAL: "Chronique",
       SPECIAL_EVENT: "Événement",
       SPECIAL_HEAL: "Halte de repos",
@@ -1553,7 +1560,10 @@ export const fr = {
       enemies: "Combat perdu au tour {{turn}} face à : {{enemies}}.",
       turn: "Combat perdu au tour {{turn}}.",
       entryHp: "Vous aviez {{hp}}/{{max}} PV au début du combat.",
+      bossRule: "Pour battre {{boss}} :",
       lowEntryHp:
+        "Avec {{percent}} % de vos PV au départ, ce combat était déjà risqué. Une halte de repos ou un soin chez le marchand peut changer la suite.",
+      lowEntryHpAfterElite:
         "Avec {{percent}} % de vos PV au départ, ce combat était déjà risqué. Une halte de repos ou une route sans élite peut changer la suite.",
       unusedItems_one:
         "Il vous restait {{count}} objet à utiliser : les objets non utilisés sont perdus.",
@@ -1566,6 +1576,9 @@ export const fr = {
       "À la Bibliothèque, vous avez de quoi débloquer « {{story}} » ou {{count}} autre histoire.",
     affordableStories_other:
       "À la Bibliothèque, vous avez de quoi débloquer « {{story}} » ou l’une des {{count}} autres histoires à votre portée.",
+    nextStory: "Prochaine histoire : encore {{missing}} pour « {{story}} ».",
+    exchangeableStory:
+      "À la Bibliothèque, vous pouvez débloquer « {{story}} » en échangeant des ressources d’autres royaumes.",
     abandonedTitle: "Expédition abandonnée",
     abandonedSubtitle: "Vous avez quitté cette aventure.",
     goldEarned: "Or gagné : {{gold}}",
@@ -1586,6 +1599,7 @@ export const fr = {
     duration: "Durée",
     difficulty: "Difficulté",
     fightsWon: "Combats gagnés",
+    hpBeforeFight: "PV avant le combat",
   },
   layout: {
     audio: { music: "Musique", effects: "Effets sonores" },
@@ -1643,6 +1657,7 @@ export const fr = {
     savedHint: "Vous pouvez vous arrêter ici et reprendre plus tard.",
     title: "Choisissez votre destin",
     subtitle: "Sélectionnez le royaume à explorer ensuite",
+    healed: "En chemin, vous vous reposez : +{{hp}} PV.",
     enemies: "Ennemis",
     enterRealm: "Entrer dans ce royaume",
     nextFloor: "Prochain étage : {{floor}} sur {{total}}",
@@ -2031,6 +2046,7 @@ export const fr = {
     next: "Suivant",
     devChooseEnemy: "DEV : choisissez un ennemi à tuer",
     player: "Joueur",
+    nextTurnBadge: "Tour suivant : {{label}}",
     endTurn: "Fin du tour",
     cancelKill: "[DEV] Annuler",
     devKill: "[DEV] Tuer",
@@ -2671,7 +2687,7 @@ export const fr = {
     bonusMaxHpDescription: "+{{amount}} PV max pour cette expédition",
   },
   shop: {
-    kicker: "Échoppe itinérante",
+    kicker: "Acheter ou retirer une carte",
     title: "Marchand",
     stall: "Objets sur le comptoir",
     hint: "Choisissez avec soin : l'or dépensé ne reviendra pas.",

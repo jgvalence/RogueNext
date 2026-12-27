@@ -2451,17 +2451,9 @@ export function completeCombat(
     );
   }
 
-  const encounteredThisCombat: Record<string, EncounteredEnemyType> = {};
-  for (const enemy of combatResult.enemies) {
-    if (!isTrackedEnemy(enemy.definitionId)) continue;
-    encounteredThisCombat[enemy.definitionId] = deriveEncounteredEnemyType({
-      isBoss: enemy.isBoss,
-      isElite: enemy.isElite,
-    });
-  }
-  const updatedEncounteredEnemies = mergeEncounteredEnemies(
+  const updatedEncounteredEnemies = addEncounteredEnemies(
     runState.encounteredEnemies ?? {},
-    encounteredThisCombat
+    combatResult
   );
   const usableItemCapacity =
     runState.usableItemCapacity ?? GAME_CONSTANTS.MAX_USABLE_ITEMS;
@@ -2542,6 +2534,33 @@ export function completeCombat(
   };
 }
 
+/** The Bestiary opens at the first meeting, whether the fight is won or lost. */
+export function addEncounteredEnemies(
+  known: Record<string, EncounteredEnemyType>,
+  combat: Pick<CombatState, "enemies">
+): Record<string, EncounteredEnemyType> {
+  const met: Record<string, EncounteredEnemyType> = {};
+  for (const enemy of combat.enemies) {
+    if (!isTrackedEnemy(enemy.definitionId)) continue;
+    met[enemy.definitionId] = deriveEncounteredEnemyType({
+      isBoss: enemy.isBoss,
+      isElite: enemy.isElite,
+    });
+  }
+  return mergeEncounteredEnemies(known, met);
+}
+
+/** HP once on the next floor, shared by the rule and by the screen showing it. */
+export function getHpOnNextFloor(
+  state: Pick<RunState, "playerCurrentHp" | "playerMaxHp" | "map">
+): number {
+  const missing = Math.max(0, state.playerMaxHp - state.playerCurrentHp);
+  return (
+    state.playerCurrentHp +
+    Math.round(missing * getFloorFormat(state.map).healBetweenFloors)
+  );
+}
+
 /**
  * Advance to the next floor after the player chooses a biome.
  * Generates a fresh map for the new floor/biome.
@@ -2595,6 +2614,9 @@ export function advanceFloor(
     ...state,
     floor: newFloor,
     currentRoom: isOpeningBiomeChoice ? state.currentRoom : 0,
+    playerCurrentHp: isOpeningBiomeChoice
+      ? state.playerCurrentHp
+      : getHpOnNextFloor(state),
     map: newMap,
     currentBiome: biome,
     pendingBiomeChoices: null,

@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { I18nextProvider } from "react-i18next";
 import { expect, it } from "vitest";
 import { i18n } from "@/lib/i18n";
@@ -37,4 +37,35 @@ it("keeps the Guardian's bindings in sight, broken ones included", async () => {
   expect(screen.getByText(/Les 3 liens sont brisés/)).toHaveTextContent("×1,5");
   rerender(view({ [flag("rebind_pending")]: 1 }));
   expect(screen.getByText("Il va refaire ses 3 liens")).toBeInTheDocument();
+});
+
+it("opens on turn 1 of a boss never beaten, and folds as asked", async () => {
+  await i18n.changeLanguage("fr");
+  const view = (turnNumber: number, kills: Record<string, number> = {}) => {
+    const combat = makeTestCombat({ turnNumber });
+    combat.enemies = [{ ...combat.enemies[0]!, definitionId: "hydra_aspect" }];
+    return (
+      <I18nextProvider i18n={i18n}>
+        <BossMechanicsPanel combat={combat} enemyKillCounts={kills} />
+      </I18nextProvider>
+    );
+  };
+  const panel = () => document.querySelector("details")!;
+
+  const known = render(view(1, { hydra_aspect: 1 }));
+  expect(panel().open).toBe(false);
+  known.unmount();
+
+  const { rerender } = render(view(1));
+  expect(panel().open).toBe(true);
+  rerender(view(2));
+  expect(panel().open).toBe(false);
+
+  // The player's own choice wins from then on.
+  fireEvent.click(document.querySelector("summary")!);
+  rerender(view(3));
+  expect(panel().open).toBe(true);
+  fireEvent.click(document.querySelector("summary")!);
+  rerender(view(1));
+  expect(panel().open).toBe(false);
 });

@@ -1,4 +1,5 @@
 "use client";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { getChapterGuardianUiState } from "@/game/engine/chapter-guardian";
@@ -40,8 +41,19 @@ function bindingsSummary(
   return t(`${key}.summary`, { progress: progress.join(" · ") });
 }
 
-export function BossMechanicsPanel({ combat }: { combat: CombatState }) {
+interface BossMechanicsPanelProps {
+  combat: CombatState;
+  /** Kills of the account: the rules of a boss never beaten open turn 1. */
+  enemyKillCounts?: Record<string, number>;
+}
+
+export function BossMechanicsPanel({
+  combat,
+  enemyKillCounts = {},
+}: BossMechanicsPanelProps) {
   const { t, i18n } = useTranslation();
+  /** What the player asked for, boss by boss: it wins over the first turn. */
+  const [asked, setAsked] = useState<Record<string, boolean>>({});
   const french = i18n.language.startsWith("fr");
   const bosses = combat.enemies.filter(
     (enemy) => enemy.currentHp > 0 && bossGuides[enemy.definitionId]
@@ -52,9 +64,21 @@ export function BossMechanicsPanel({ combat }: { combat: CombatState }) {
       {bosses.map((enemy) => (
         <details
           key={enemy.instanceId}
+          open={
+            asked[enemy.instanceId] ??
+            (combat.turnNumber <= 1 && !enemyKillCounts[enemy.definitionId])
+          }
           className="rounded-lg border border-amber-300/30 bg-slate-950/95 p-2 text-amber-50 lg:px-2 lg:py-1"
         >
-          <summary className="cursor-pointer font-semibold focus-visible:outline focus-visible:outline-2">
+          <summary
+            onClick={(event) => {
+              event.preventDefault();
+              const details = event.currentTarget.parentElement;
+              const isOpen = (details as HTMLDetailsElement).open;
+              setAsked({ ...asked, [enemy.instanceId]: !isOpen });
+            }}
+            className="cursor-pointer font-semibold focus-visible:outline focus-visible:outline-2"
+          >
             {bindingsSummary(enemy, t, i18n.language) ?? (
               <>
                 {localizeEnemyName(enemy.definitionId, enemy.definitionId)} —{" "}
@@ -64,9 +88,11 @@ export function BossMechanicsPanel({ combat }: { combat: CombatState }) {
           </summary>
           <div className="max-h-44 space-y-2 overflow-y-auto py-2 text-sm leading-relaxed lg:max-h-[55dvh]">
             <p>{bossGuides[enemy.definitionId]![french ? "fr" : "en"]}</p>
-            {renderEnemyStatusMarkerDetails(
-              buildEnemyStatusMarkers(enemy, combat)
-            )}
+            {/* Opened by itself, it keeps to the rule: it lies over the fight. */}
+            {asked[enemy.instanceId] &&
+              renderEnemyStatusMarkerDetails(
+                buildEnemyStatusMarkers(enemy, combat)
+              )}
           </div>
         </details>
       ))}

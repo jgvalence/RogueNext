@@ -3,7 +3,7 @@
 import { useTranslation } from "react-i18next";
 import { COMBAT_BACKGROUNDS } from "@/lib/assets";
 import { BIOME_THEMES } from "./constants";
-import { getSlotState } from "./story-state";
+import { getSlotState, getStoryExchange } from "./story-state";
 import { HistoireSlot } from "./HistoireSlot";
 import { getStoryBonusGain } from "@/game/engine/meta";
 import type { Histoire, MetaProgress } from "@/game/schemas/meta";
@@ -66,6 +66,13 @@ export function BiomeSection({
                   key={histoire.id}
                   histoire={histoire}
                   state={getSlotState(histoire, progression)}
+                  isExchangeable={
+                    getStoryBonusGain(
+                      progression.unlockedStoryIds,
+                      histoire
+                    ) !== null &&
+                    getStoryExchange(histoire, progression) !== null
+                  }
                   gain={
                     progression.unlockedStoryIds.includes(histoire.id)
                       ? histoire.bonus

@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { makeTestCombat, makeTestRunState } from "@/test/factories/game-state";
-import { computeMetaBonuses, getResourcesForCombat } from "@/game/engine/meta";
+import {
+  computeMetaBonuses,
+  getResourcesForCombat,
+  planStoryPayment,
+} from "@/game/engine/meta";
 import { createRNG } from "@/game/engine/rng";
 import { completeCombat } from "@/game/engine/run";
 import { ComputedMetaBonusesSchema } from "@/game/schemas/meta";
@@ -141,6 +145,38 @@ describe("meta progression bonuses", () => {
 
     expect(bonuses.healAfterCombatFlat).toBe(3);
     expect(bonuses.attackBonus).toBe(1);
+  });
+});
+
+describe("paying a story with the resources of other realms", () => {
+  it("spends its own resource first, then two others for one", () => {
+    expect(
+      planStoryPayment({ PAGES: 7, RUNES: 3, LAURIERS: 6 }, { PAGES: 11 })
+    ).toEqual({
+      debit: { PAGES: 7, LAURIERS: 6, RUNES: 2 },
+      exchanged: { LAURIERS: 6, RUNES: 2 },
+    });
+  });
+
+  it("exchanges nothing when nothing is missing", () => {
+    expect(planStoryPayment({ PAGES: 20, RUNES: 9 }, { PAGES: 11 })).toEqual({
+      debit: { PAGES: 11 },
+      exchanged: {},
+    });
+  });
+
+  it("refuses when even the exchange falls short", () => {
+    expect(planStoryPayment({ PAGES: 7, RUNES: 7 }, { PAGES: 11 })).toBeNull();
+  });
+
+  // The account keeps its counters and flags next to its resources.
+  it("never pays with a counter of the account", () => {
+    expect(
+      planStoryPayment(
+        { PAGES: 7, __LIBRARY_INTRO_SEEN: 50, BEST_TIME: 900 },
+        { PAGES: 11 }
+      )
+    ).toBeNull();
   });
 });
 

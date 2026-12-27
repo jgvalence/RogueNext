@@ -45,7 +45,7 @@ const cause = {
   entryHp: 20,
   maxHp: 80,
   hints: [
-    { kind: "LOW_ENTRY_HP" as const, percent: 25 },
+    { kind: "LOW_ENTRY_HP" as const, percent: 25, foughtElite: true },
     { kind: "UNUSED_ITEMS" as const, count: 2 },
   ],
 };
@@ -82,11 +82,59 @@ describe("run outcome screen", () => {
     "points to the Library in %s (%i)",
     async (locale, count, text) => {
       await show(locale, {
-        affordableStories: histoireDefinitions.slice(0, count),
+        storyOutlook: {
+          affordable: histoireDefinitions.slice(0, count),
+          next: null,
+        },
       });
       expect(screen.getByText(text)).toBeInTheDocument();
     }
   );
+
+  it("always names a goal, near or within reach by exchange", async () => {
+    const story = histoireDefinitions[0]!;
+    const next = { story, missing: { resource: "PAGES", amount: 7 } };
+    await show("fr", { storyOutlook: { affordable: [], next } });
+    expect(
+      screen.getByText(
+        "Prochaine histoire : encore 7 Pages pour « Encyclopédie du Savoir »."
+      )
+    ).toBeInTheDocument();
+    cleanup();
+    await show("fr", {
+      storyOutlook: { affordable: [], next: { story, missing: null } },
+    });
+    expect(
+      screen.getByText(/en échangeant des ressources/)
+    ).toBeInTheDocument();
+  });
+
+  it("recalls how to beat the boss that won", async () => {
+    await show("fr", {
+      defeatCause: { ...cause, enemyIds: ["hydra_aspect"], hints: [] },
+    });
+    const reminder = document.querySelector("[data-boss-reminder]");
+    expect(reminder).toHaveTextContent(/^Pour battre Aspect de l'Hydre :/);
+    expect(reminder).toHaveTextContent(/cautériser/);
+    cleanup();
+    await show("fr", { defeatCause: cause });
+    expect(document.querySelector("[data-boss-reminder]")).toBeNull();
+  });
+
+  it("blames an elite only when one was fought", async () => {
+    await show("fr", { defeatCause: cause });
+    expect(screen.getByText(/route sans élite/)).toBeInTheDocument();
+    expect(screen.getByText("PV avant le combat")).toBeInTheDocument();
+    cleanup();
+    await show("fr", {
+      defeatCause: {
+        ...cause,
+        hints: [{ kind: "LOW_ENTRY_HP", percent: 25, foughtElite: false }],
+      },
+    });
+    expect(screen.queryByText(/route sans élite/)).toBeNull();
+    expect(screen.getByText(/soin chez le marchand/)).toBeInTheDocument();
+  });
 
   it("sums the run up and offers another one", async () => {
     const onNewRun = vi.fn();

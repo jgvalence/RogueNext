@@ -10,6 +10,8 @@ import { localizeStoryTitle } from "@/lib/i18n/stories";
 interface HistoireSlotProps {
   histoire: Histoire;
   state: SlotState;
+  /** Resources of other realms can make up for the missing ones. */
+  isExchangeable?: boolean;
   /** What restoring it would really add; null once its cap is reached. */
   gain: MetaBonus | null;
   onClick: (histoire: Histoire) => void;
@@ -17,6 +19,7 @@ interface HistoireSlotProps {
 export function HistoireSlot({
   histoire,
   state,
+  isExchangeable = false,
   gain,
   onClick,
 }: HistoireSlotProps) {
@@ -51,7 +54,7 @@ export function HistoireSlot({
       </span>
       <span className="story-tome-state">
         <span aria-hidden="true">{marks[state]} </span>
-        {t("menu." + labels[state])}
+        {t("menu." + (isExchangeable ? "exchangeState" : labels[state]))}
       </span>
       <span className="story-tome-cost">
         {state === "UNLOCKED"

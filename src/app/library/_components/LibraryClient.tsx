@@ -20,6 +20,7 @@ import { useMenuPreference } from "@/components/shared/use-menu-preference";
 import { formatResourceAmount } from "@/lib/i18n/resource-text";
 import { localizeStoryTitle } from "@/lib/i18n/stories";
 import { FIRST_RUN_GUIDED_STORY_ID } from "@/game/engine/first-run-script";
+import { STORY_EXCHANGE_RATE } from "@/game/engine/meta";
 
 interface LibraryClientProps {
   initialProgression: MetaProgress;
@@ -165,6 +166,9 @@ export function LibraryClient({
         </div>
         <section aria-label={t("menu.resources")}>
           <ResourceBar resources={progression.resources} />
+          <p className="mt-2 text-sm text-slate-300">
+            {t("library.exchangeHint", { rate: STORY_EXCHANGE_RATE })}
+          </p>
           {reservedSummary && (
             <p className="library-restored" role="note">
               {t("library.reservedByActiveRun", { list: reservedSummary })}

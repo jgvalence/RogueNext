@@ -13,7 +13,11 @@ import {
 import { BIOME_THEMES, VISUEL_ICONS, TIER_LABELS } from "./constants";
 import { formatBonus } from "./format-bonus";
 import type { SlotState } from "./constants";
-import { getMissingResources, leadsToBonus } from "./story-state";
+import {
+  getMissingResources,
+  getStoryExchange,
+  leadsToBonus,
+} from "./story-state";
 import type { Histoire, MetaProgress } from "@/game/schemas/meta";
 import { unlockStoryAction } from "@/server/actions/progression";
 import { formatResourceAmount } from "@/lib/i18n/resource-text";
@@ -70,14 +74,19 @@ export function HistoireModal({
   const missingResources = getMissingResources(histoire, progression)
     .map(({ resource, amount }) => formatResourceAmount(t, resource, amount))
     .join(", ");
+  const exchange =
+    gain || opensUsefulStory ? getStoryExchange(histoire, progression) : null;
 
   async function handleUnlock() {
-    if (unlocking.current || slotState !== "AVAILABLE") return;
+    if (unlocking.current || (slotState !== "AVAILABLE" && !exchange)) return;
     unlocking.current = true;
     setIsPending(true);
     setError(null);
     try {
-      const result = await unlockStoryAction({ storyId: histoire.id });
+      const result = await unlockStoryAction({
+        storyId: histoire.id,
+        ...(exchange && { exchange: true }),
+      });
       if (!result.success) {
         setError(result.error.message);
         return;
@@ -283,10 +292,29 @@ export function HistoireModal({
                   `${t("library.missingPrereqs")}. `}
                 {missingResources &&
                   t("library.missingAmount", { list: missingResources })}
+                {exchange &&
+                  ` ${t("library.exchangeOffer", {
+                    list: Object.entries(exchange.exchanged)
+                      .map(([resource, amount]) =>
+                        formatResourceAmount(t, resource, amount)
+                      )
+                      .join(", "),
+                  })}`}
               </>
             }
             className="!rounded-lg !border !border-slate-700 !bg-slate-900 !text-slate-300"
           />
+        )}
+        {exchange && (
+          <RogueButton
+            block
+            data-exchange
+            onClick={handleUnlock}
+            loading={isPending}
+            className="!h-auto !rounded-lg !py-3 !text-sm !font-bold"
+          >
+            {t(isPending ? "library.unlocking" : "library.exchangeUnlock")}
+          </RogueButton>
         )}
       </div>
     </RogueModal>

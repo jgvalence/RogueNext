@@ -9,7 +9,7 @@ import {
   normalizeDifficultyMap,
 } from "@/server/services/progression-stats.service";
 import { prisma } from "@/lib/db/prisma";
-import { computeMetaBonuses } from "@/game/engine/meta";
+import { computeMetaBonuses, planStoryPayment } from "@/game/engine/meta";
 import { histoireDefinitions } from "@/game/data/histoires";
 import type { MetaProgress } from "@/game/schemas/meta";
 import { getBestInfiniteFloor } from "@/game/engine/difficulty";
@@ -460,16 +460,18 @@ export async function getLeaderboardAction(
 
 const unlockStorySchema = z.object({
   storyId: z.string(),
+  /** Compléter ce qui manque avec d'autres ressources, à deux pour une. */
+  exchange: z.boolean().default(false),
 });
 
 /**
  * Débloque une Histoire en vérifiant prérequis + ressources disponibles.
  */
 export async function unlockStoryAction(
-  input: z.infer<typeof unlockStorySchema>
+  input: z.input<typeof unlockStorySchema>
 ) {
   try {
-    const { storyId } = unlockStorySchema.parse(input);
+    const { storyId, exchange } = unlockStorySchema.parse(input);
     const user = await requireAuth();
     const userId = user.id!;
 
@@ -507,9 +509,12 @@ export async function unlockStoryAction(
           progression.resources,
           reserved
         );
+        const payment = exchange
+          ? planStoryPayment(spendable, histoire.cout)
+          : null;
         for (const [resource, cost] of Object.entries(histoire.cout)) {
           const available = spendable[resource] ?? 0;
-          if (available < cost) {
+          if (!payment && available < cost) {
             throw new Error(
               (reserved[resource] ?? 0) > 0
                 ? `Ressources réservées par l'expédition en cours : ${resource} (${available}/${cost} disponibles)`
@@ -520,8 +525,11 @@ export async function unlockStoryAction(
 
         // Débiter les ressources et ajouter l'histoire
         const updatedResources = { ...progression.resources };
-        for (const [resource, cost] of Object.entries(histoire.cout)) {
-          updatedResources[resource] = (updatedResources[resource] ?? 0) - cost;
+        for (const [resource, amount] of Object.entries(
+          payment?.debit ?? histoire.cout
+        )) {
+          updatedResources[resource] =
+            (updatedResources[resource] ?? 0) - amount;
         }
         const finalResources =
           storyId === FIRST_RUN_GUIDED_STORY_ID

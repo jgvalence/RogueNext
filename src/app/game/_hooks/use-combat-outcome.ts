@@ -20,7 +20,7 @@ import {
 import { getRunConditionById } from "@/game/engine/run-conditions";
 import { getFloorFormat, guardianHoldsRelic } from "@/game/engine/floor-format";
 import { getCombatUnlocks } from "@/game/engine/combat-unlocks";
-import { isFinalBossRoom } from "@/game/engine/run";
+import { addEncounteredEnemies, isFinalBossRoom } from "@/game/engine/run";
 import { resolveItemDrop } from "@/game/engine/items";
 import { createRNG } from "@/game/engine/rng";
 import { playSound } from "@/lib/sound";
@@ -101,19 +101,16 @@ export function useCombatOutcome({
     if (combat?.phase !== "COMBAT_LOST") defeatSoundPlayedRef.current = false;
     if (!combat || !feedbackSettled) return;
 
-    if (combat.phase === "COMBAT_WON") {
-      const knownEnemyIds = new Set(
-        Object.keys(state.encounteredEnemies ?? {})
-      );
-      const discoveredNow = Array.from(
-        new Set(
-          combat.enemies
-            .map((enemy) => enemy.definitionId)
-            .filter((enemyId) => !knownEnemyIds.has(enemyId))
+    if (combat.phase === "COMBAT_WON" || combat.phase === "COMBAT_LOST") {
+      const known = state.encounteredEnemies ?? {};
+      setNewBestiaryEntries(
+        Object.keys(addEncounteredEnemies(known, combat)).filter(
+          (enemyId) => !known[enemyId]
         )
       );
-      setNewBestiaryEntries(discoveredNow);
+    }
 
+    if (combat.phase === "COMBAT_WON") {
       const isBoss = state.currentRoom === state.map.length - 1;
 
       const roomChoices = state.map[state.currentRoom];

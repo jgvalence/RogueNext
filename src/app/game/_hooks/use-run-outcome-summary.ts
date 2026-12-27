@@ -5,8 +5,8 @@ import { buildRelicDefsMap } from "@/game/data";
 import type { RelicDefinitionData } from "@/game/data/relics";
 import { getEarnedResourceMultiplierForRun } from "@/game/engine/difficulty";
 import {
-  getAffordableStories,
   getDefeatCause,
+  getStoryOutlook,
 } from "@/game/engine/run-outcome-advice";
 import { isRunConditionCardLootUnlockResourceKey } from "@/game/engine/run-conditions";
 
@@ -84,15 +84,14 @@ export function useRunOutcomeSummary({
       .sort((a, b) => a.name.localeCompare(b.name));
   }, [relicDefs, state.initialUnlockedRelicIds, state.unlockedRelicIds]);
 
-  const affordableStories = useMemo(
-    () =>
-      getAffordableStories(state, Object.fromEntries(earnedResourcesSummary)),
+  const storyOutlook = useMemo(
+    () => getStoryOutlook(state, Object.fromEntries(earnedResourcesSummary)),
     [state, earnedResourcesSummary]
   );
   const defeatCause = useMemo(() => getDefeatCause(state), [state]);
 
   return {
-    affordableStories,
+    storyOutlook,
     defeatCause,
     earnedResourcesSummary,
     earnedResourceMultiplier,

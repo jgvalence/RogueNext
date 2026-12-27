@@ -2,7 +2,7 @@
 
 import { useRef, useLayoutEffect, useMemo, useState, useEffect } from "react";
 import { vibrate } from "@/lib/haptics";
-import type { RefObject } from "react";
+import type { CSSProperties, RefObject } from "react";
 import type {
   CardInstance,
   CardDefinition,
@@ -51,6 +51,8 @@ interface HandAreaProps {
   enemyRowRef?: RefObject<HTMLDivElement | null>;
 }
 
+/** From this size on, the covered cards show their name under their cost. */
+const CROWDED_HAND_SIZE = 7;
 const DESKTOP_HOVER_LIFT_PX = 42;
 
 const MOBILE_HAND_STYLES: Record<
@@ -750,6 +752,8 @@ export function HandArea({
 
       <div
         data-ink-prompt={inkPrompt}
+        data-crowded={hand.length >= CROWDED_HAND_SIZE || undefined}
+        style={{ "--hand-size": hand.length } as CSSProperties}
         className="hidden h-auto w-full items-end justify-center gap-0 overflow-visible px-6 pb-3 pt-2 lg:flex"
       >
         {hand.map((card, index) => {

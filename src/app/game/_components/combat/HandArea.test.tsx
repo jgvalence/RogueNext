@@ -12,12 +12,12 @@ const hand = ["strike", "defend", "ink_surge"].map((definitionId, index) => ({
   upgraded: false,
 }));
 
-function renderHand(selectedCardId: string | null) {
-  const { container } = render(
+function renderHand(selectedCardId: string | null, cards = hand) {
+  const { container, unmount } = render(
     <I18nextProvider i18n={i18n}>
       <HandArea
-        hand={hand}
-        combatState={makeTestCombat({ hand })}
+        hand={cards}
+        combatState={makeTestCombat({ hand: cards })}
         cardDefs={buildCardDefsMap()}
         selectedCardId={selectedCardId}
         pendingInked={false}
@@ -28,6 +28,7 @@ function renderHand(selectedCardId: string | null) {
   const slots = [...container.querySelectorAll("[data-hand-slot]")];
   return {
     slots,
+    unmount,
     states: () => slots.map((slot) => slot.getAttribute("data-hand-slot")),
   };
 }
@@ -42,6 +43,21 @@ describe("HandArea on a computer", () => {
     for (const place of places) {
       expect(place).toHaveClass("shrink", "min-w-0", "last:shrink-0");
     }
+  });
+
+  it("marks a crowded hand, whose covered cards need their name in sight", () => {
+    const crowded = () => document.querySelector("[data-crowded]");
+    const { unmount } = renderHand(null);
+    expect(crowded()).toBeNull();
+    unmount();
+    renderHand(
+      null,
+      Array.from({ length: 8 }, (_, index) => ({
+        ...hand[index % 3]!,
+        instanceId: `c${index}`,
+      }))
+    );
+    expect(crowded()).not.toBeNull();
   });
 
   // The open slot is what lets a card grow to show its whole text.

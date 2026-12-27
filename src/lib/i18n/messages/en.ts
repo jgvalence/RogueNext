@@ -48,6 +48,7 @@ export const en = {
     restoredState: "Restored",
     availableState: "Ready to restore",
     resourceState: "Missing fragments",
+    exchangeState: "Within reach by exchange",
     prerequisiteState: "Missing prerequisite",
     inspect: "Inspect tome",
     effectiveBonus: "For your next expeditions",
@@ -259,6 +260,11 @@ export const en = {
     unlocking: "Unlocking...",
     unlockWithoutBonus: "Unlock without an extra bonus",
     missingAmount: "You are missing {{list}}.",
+    exchangeOffer:
+      "You can make up for it with other resources, two for one: {{list}}.",
+    exchangeHint:
+      "Short of one resource? {{rate}} resources from other realms stand for 1.",
+    exchangeUnlock: "Exchange and unlock",
     unlock: "Unlock",
     missingPrereqs: "Missing prerequisites",
     insufficientResources: "Insufficient resources",
@@ -412,6 +418,7 @@ export const en = {
     hp: "HP",
     speed: "Speed",
     kills: "Victories",
+    bossRule: "To beat it:",
     loreTier: "Lore {{current}}/{{total}}",
     nextLoreAt: "next entry at {{count}}",
   },
@@ -772,7 +779,7 @@ export const en = {
     roomType: {
       COMBAT: "Encounter",
       COMBAT_ELITE: "Elite Trial",
-      MERCHANT: "Scriptorium",
+      MERCHANT: "Merchant",
       SPECIAL: "Chronicle",
       SPECIAL_EVENT: "Event",
       SPECIAL_HEAL: "Rest Site",
@@ -1706,7 +1713,10 @@ export const en = {
       enemies: "Fight lost on turn {{turn}} against: {{enemies}}.",
       turn: "Fight lost on turn {{turn}}.",
       entryHp: "You had {{hp}}/{{max}} HP when the fight started.",
+      bossRule: "To beat {{boss}}:",
       lowEntryHp:
+        "Starting at {{percent}}% of your HP, this fight was already risky. A rest or a heal at the merchant can change what comes next.",
+      lowEntryHpAfterElite:
         "Starting at {{percent}}% of your HP, this fight was already risky. A rest or a route without elites can change what comes next.",
       unusedItems_one:
         "You still had {{count}} item to use: unused items are lost.",
@@ -1718,6 +1728,9 @@ export const en = {
       "In the Library, you can afford “{{story}}” or {{count}} other story.",
     affordableStories_other:
       "In the Library, you can afford “{{story}}” or one of {{count}} other stories within reach.",
+    nextStory: "Next story: {{missing}} to go for “{{story}}”.",
+    exchangeableStory:
+      "In the Library, you can unlock “{{story}}” by exchanging resources from other realms.",
     abandonedTitle: "Run abandoned",
     abandonedSubtitle: "You left this adventure.",
     goldEarned: "Gold earned: {{gold}}",
@@ -1738,6 +1751,7 @@ export const en = {
     duration: "Duration",
     difficulty: "Difficulty",
     fightsWon: "Fights won",
+    hpBeforeFight: "HP before the fight",
   },
   layout: {
     audio: { music: "Music", effects: "Sound effects" },
@@ -1795,6 +1809,7 @@ export const en = {
     savedHint: "You can stop here and resume later.",
     title: "Choose your destiny",
     subtitle: "Select the realm you will explore next",
+    healed: "You rest on the way: +{{hp}} HP.",
     enemies: "Enemies",
     enterRealm: "Enter this realm",
     nextFloor: "Next floor: {{floor}} of {{total}}",
@@ -2170,6 +2185,7 @@ export const en = {
     next: "Next",
     devChooseEnemy: "DEV: choose an enemy to kill",
     player: "Player",
+    nextTurnBadge: "Next turn: {{label}}",
     endTurn: "End turn",
     cancelKill: "[DEV] Cancel",
     devKill: "[DEV] Kill",
@@ -2797,7 +2813,7 @@ export const en = {
     bonusMaxHpDescription: "+{{amount}} max HP for this expedition",
   },
   shop: {
-    kicker: "Wandering stall",
+    kicker: "Buy or remove a card",
     title: "Merchant",
     stall: "Goods on the counter",
     hint: "Choose carefully: spent gold does not return.",

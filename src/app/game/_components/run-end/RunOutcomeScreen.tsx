@@ -4,8 +4,11 @@ import Link from "next/link";
 import { useTranslation } from "react-i18next";
 import type { CardDefinition } from "@/game/schemas/cards";
 import type { BiomeType } from "@/game/schemas/enums";
-import type { Histoire } from "@/game/schemas/meta";
-import type { DefeatCause } from "@/game/engine/run-outcome-advice";
+import { bossGuides } from "@/game/data/boss-guides";
+import type {
+  DefeatCause,
+  StoryOutlook,
+} from "@/game/engine/run-outcome-advice";
 import type { RelicDefinitionData } from "@/game/data/relics";
 import { COMBAT_BACKGROUNDS } from "@/lib/assets";
 import { cn } from "@/lib/utils/cn";
@@ -20,6 +23,7 @@ import {
   localizeRelicDescription,
   localizeRelicName,
 } from "@/lib/i18n/entity-text";
+import { formatResourceAmount } from "@/lib/i18n/resource-text";
 import { localizeStoryTitle } from "@/lib/i18n/stories";
 import { GameCard } from "../combat/GameCard";
 import { NewBestiaryEntries } from "../shared/NewBestiaryEntries";
@@ -29,6 +33,8 @@ type RunOutcomeStatus = "VICTORY" | "DEFEAT" | "ABANDONED";
 type DefeatEncounterType = "NORMAL" | "ELITE" | "BOSS";
 
 const cinzel = { className: "font-serif" };
+
+const NO_OUTLOOK: StoryOutlook = { affordable: [], next: null };
 
 interface RunOutcomeScreenProps {
   status: RunOutcomeStatus;
@@ -51,7 +57,7 @@ interface RunOutcomeScreenProps {
   newlyUnlockedRelics: RelicDefinitionData[];
   defeatEncounterType?: DefeatEncounterType;
   defeatCause?: DefeatCause | null;
-  affordableStories?: Histoire[];
+  storyOutlook?: StoryOutlook;
   /** Enemies the last fight added to the Bestiary. */
   newBestiaryNames?: string[];
   onBackToLibrary: () => Promise<void> | void;
@@ -78,7 +84,7 @@ export function RunOutcomeScreen({
   newlyUnlockedRelics,
   defeatEncounterType = "NORMAL",
   defeatCause = null,
-  affordableStories = [],
+  storyOutlook = NO_OUTLOOK,
   newBestiaryNames = [],
   onBackToLibrary,
   onNewRun,
@@ -226,7 +232,8 @@ export function RunOutcomeScreen({
               value={`${fightsWon}`}
             />
             <OutcomeStatCard
-              label={t("layout.hp")}
+              // A lost fight leaves 0 HP: this is what it started with.
+              label={t(status === "DEFEAT" ? "run.hpBeforeFight" : "layout.hp")}
               value={`${Math.max(0, currentHp)}/${maxHp}`}
             />
           </div>
@@ -346,23 +353,14 @@ export function RunOutcomeScreen({
         </section>
       </div>
 
-      {affordableStories.length > 0 && (
-        <p className="mt-6 text-center text-sm leading-relaxed text-amber-100">
-          {affordableStories.length === 1
-            ? t("run.affordableStory", {
-                story: localizeStoryTitle(affordableStories[0]!, t),
-              })
-            : t("run.affordableStories", {
-                count: affordableStories.length - 1,
-                story: localizeStoryTitle(affordableStories[0]!, t),
-              })}
-        </p>
-      )}
+      <StoryOutlookLine outlook={storyOutlook} />
 
       <div
         className={cn(
           "flex flex-wrap justify-center gap-3",
-          affordableStories.length > 0 ? "mt-3" : "mt-6"
+          storyOutlook.affordable.length > 0 || storyOutlook.next
+            ? "mt-3"
+            : "mt-6"
         )}
       >
         <OutcomeLink href="/game" onLeave={onNewRun} primary>
@@ -373,6 +371,36 @@ export function RunOutcomeScreen({
         </OutcomeLink>
       </div>
     </div>
+  );
+}
+
+/** What the Library sells next: a run always ends with a goal in sight. */
+function StoryOutlookLine({ outlook }: { outlook: StoryOutlook }) {
+  const { t } = useTranslation();
+  const { affordable, next } = outlook;
+  const story = affordable[0] ?? next?.story;
+  if (!story) return null;
+  const title = localizeStoryTitle(story, t);
+  return (
+    <p className="mt-6 text-center text-sm leading-relaxed text-amber-100">
+      {affordable.length > 1
+        ? t("run.affordableStories", {
+            count: affordable.length - 1,
+            story: title,
+          })
+        : affordable.length === 1
+          ? t("run.affordableStory", { story: title })
+          : next?.missing
+            ? t("run.nextStory", {
+                story: title,
+                missing: formatResourceAmount(
+                  t,
+                  next.missing.resource,
+                  next.missing.amount
+                ),
+              })
+            : t("run.exchangeableStory", { story: title })}
+    </p>
   );
 }
 
@@ -415,6 +443,7 @@ function DefeatCausePanel({ cause }: { cause: DefeatCause }) {
     const name = localizeEnemyName(id, id);
     return count > 1 ? `${name} (×${count})` : name;
   });
+  const bossId = cause.enemyIds.find((id) => bossGuides[id]);
   const enemies = new Intl.ListFormat(i18n.language, {
     type: "conjunction",
   }).format(names);
@@ -427,10 +456,25 @@ function DefeatCausePanel({ cause }: { cause: DefeatCause }) {
           : t("run.defeatCause.turn", { turn: cause.turn })}{" "}
         {t("run.defeatCause.entryHp", { hp: cause.entryHp, max: cause.maxHp })}
       </p>
+      {bossId && (
+        <p data-boss-reminder className="mt-2">
+          <strong className="font-semibold text-rose-100">
+            {t("run.defeatCause.bossRule", {
+              boss: localizeEnemyName(bossId, bossId),
+            })}
+          </strong>{" "}
+          {bossGuides[bossId]![i18n.language.startsWith("fr") ? "fr" : "en"]}
+        </p>
+      )}
       {cause.hints.map((hint) => (
         <p key={hint.kind} className="mt-2 text-amber-100">
           {hint.kind === "LOW_ENTRY_HP"
-            ? t("run.defeatCause.lowEntryHp", { percent: hint.percent })
+            ? t(
+                hint.foughtElite
+                  ? "run.defeatCause.lowEntryHpAfterElite"
+                  : "run.defeatCause.lowEntryHp",
+                { percent: hint.percent }
+              )
             : t("run.defeatCause.unusedItems", { count: hint.count })}
         </p>
       ))}

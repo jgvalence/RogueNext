@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { I18nextProvider } from "react-i18next";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { i18n } from "@/lib/i18n";
@@ -56,6 +56,36 @@ describe("BestiaryClient", () => {
     expect(search()).toHaveValue("");
     expect(cards()).toBe(24);
     expect(screen.getByRole("status")).toHaveFocus();
+  });
+
+  it("gives the rule of a boss once met, even if it was never beaten", () => {
+    cleanup();
+    const boss = enemyDefinitions.find(({ id }) => id === "hydra_aspect")!;
+    const show = (discovered: boolean) =>
+      render(
+        <I18nextProvider i18n={i18n}>
+          <BestiaryClient
+            enemies={[
+              {
+                ...rows[0]!,
+                id: boss.id,
+                name: boss.name,
+                biome: boss.biome,
+                type: "BOSS",
+                discovered,
+                killCount: 0,
+              },
+            ]}
+          />
+        </I18nextProvider>
+      );
+    const locked = show(false);
+    expect(document.querySelector("[data-boss-rule]")).toBeNull();
+    locked.unmount();
+    show(true);
+    expect(document.querySelector("[data-boss-rule]")).toHaveTextContent(
+      /cautériser/
+    );
   });
 
   it("does not reveal a creature never met", () => {

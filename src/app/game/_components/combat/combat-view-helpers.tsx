@@ -83,7 +83,7 @@ function renderCompactStatusMarkers(markers: StatusMarker[]): ReactNode {
         <span
           key={marker.key}
           className={cn(
-            "rounded border border-slate-950/60 px-1 py-0.5 text-xs font-bold leading-tight",
+            "rounded border border-slate-950/60 px-1 py-0.5 text-[13px] font-bold leading-tight",
             marker.colorClass,
             marker.pending && "border-dashed"
           )}
@@ -92,7 +92,7 @@ function renderCompactStatusMarkers(markers: StatusMarker[]): ReactNode {
         </span>
       ))}
       {remaining > 0 && (
-        <span className="rounded bg-slate-900/80 px-1 py-0.5 text-xs font-bold leading-tight text-slate-200">
+        <span className="rounded bg-slate-900/80 px-1 py-0.5 text-[13px] font-bold leading-tight text-slate-200">
           +{remaining}
         </span>
       )}
@@ -205,11 +205,8 @@ function buildBuffStatusMarker(buff: BuffInstance, key: string): StatusMarker {
   const meta = buffMeta[buff.type];
   const label = meta?.label() ?? buff.type;
   const description = meta?.description(buff.stacks) ?? "";
-  const shortLabel = label.slice(0, 2).toUpperCase();
   const compactCounter = formatCompactBuffCounter(buff);
-  const compactLabel = compactCounter
-    ? `${shortLabel} ${compactCounter}`
-    : shortLabel;
+  const compactLabel = compactCounter ? `${label} ${compactCounter}` : label;
   const symbolCounter = formatSymbolBuffCounter(buff);
   const symbolLabel = `${getBuffSymbol(buff.type)}${symbolCounter}`;
   const durationLabel = formatTurnCounter(buff.duration);
@@ -1380,6 +1377,10 @@ function buildPlayerDisruptionMarkers(
 
   const pending = scope === "next";
   const prefix = pending ? ">" : "";
+  const inWords = (key: string, value: number) => {
+    const label = i18n.t(`enemyCard.${key}`, { value });
+    return pending ? i18n.t("combat.nextTurnBadge", { label }) : label;
+  };
   const markers: StatusMarker[] = [];
 
   if ((disruption.extraCardCost ?? 0) > 0) {
@@ -1389,7 +1390,7 @@ function buildPlayerDisruptionMarkers(
       colorClass: pending
         ? "bg-amber-950/85 text-amber-200"
         : "bg-amber-900/85 text-amber-100",
-      compactLabel: `${prefix}+${value}C`,
+      compactLabel: inWords("cardCostUp", value),
       symbolLabel: `${prefix}+${value}C`,
       detailLabel: pending
         ? i18n.t("reward.effect.increaseCardCostNextTurn", { value })
@@ -1405,7 +1406,7 @@ function buildPlayerDisruptionMarkers(
       colorClass: pending
         ? "bg-slate-800/90 text-slate-200"
         : "bg-slate-700 text-slate-100",
-      compactLabel: `${prefix}-${value}D`,
+      compactLabel: inWords("drawDown", value),
       symbolLabel: `${prefix}-${value}D`,
       detailLabel: pending
         ? i18n.t("reward.effect.reduceDrawNextTurn", { value })
@@ -1418,7 +1419,7 @@ function buildPlayerDisruptionMarkers(
     markers.push({
       key: `${scope}-draw-to-discard`,
       colorClass: "bg-purple-900/85 text-purple-100",
-      compactLabel: "D>DIS",
+      compactLabel: i18n.t("enemyCard.nextDrawDiscard"),
       symbolLabel: "D>",
       detailLabel: i18n.t("reward.effect.nextDrawToDiscardThisTurn"),
     });

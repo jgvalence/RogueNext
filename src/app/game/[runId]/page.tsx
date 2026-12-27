@@ -72,8 +72,10 @@ import type { CardDefinition } from "@/game/schemas/cards";
 import { startMusic, stopMusic } from "@/lib/music";
 import { getUsableItemDefinitionsMap } from "@/game/engine/items";
 import {
+  addEncounteredEnemies,
   getBossRoomIndexForMap,
   getHpAfterHealRoom,
+  getHpOnNextFloor,
   isFinalBossRoom,
   isGuaranteedRelicRoom,
 } from "@/game/engine/run";
@@ -254,8 +256,10 @@ function GameContent({
     phase === "VICTORY" || phase === "DEFEAT" || phase === "ABANDONED";
   const { elapsedMs, getCurrentDurationMs, buildStateSnapshot } =
     useActiveRunDuration(state.activePlayMs, isRunOver);
-  const buildEndRunPayload = useCallback(
-    () => ({
+  const buildEndRunPayload = useCallback(() => {
+    const known = stateRef.current.encounteredEnemies ?? {};
+    const fight = stateRef.current.combat;
+    return {
       finalState: buildStateSnapshot({
         ...stateRef.current,
         pendingRewards: undefined,
@@ -265,7 +269,8 @@ function GameContent({
       earnedResources: isInfiniteMode ? {} : stateRef.current.earnedResources,
       startMerchantSpentResources:
         stateRef.current.startMerchantSpentResources ?? {},
-      encounteredEnemies: stateRef.current.encounteredEnemies ?? {},
+      // The fight that ends the run was met too.
+      encounteredEnemies: fight ? addEncounteredEnemies(known, fight) : known,
       enemyKillCounts: stateRef.current.enemyKillCounts ?? {},
       deckSnapshot: {
         characterId: stateRef.current.characterId ?? "scribe",
@@ -278,9 +283,8 @@ function GameContent({
         maxHp: stateRef.current.playerMaxHp,
         gold: stateRef.current.gold,
       },
-    }),
-    [buildStateSnapshot, getCurrentDurationMs, isInfiniteMode]
-  );
+    };
+  }, [buildStateSnapshot, getCurrentDurationMs, isInfiniteMode]);
 
   const newBestiaryEntryNames = useMemo(
     () =>
@@ -665,7 +669,7 @@ function GameContent({
   });
 
   const {
-    affordableStories,
+    storyOutlook,
     defeatCause,
     earnedResourcesSummary,
     earnedResourceMultiplier,
@@ -1055,6 +1059,11 @@ function GameContent({
             }
             clearedFloor={hasOpeningBiomeChoice ? null : state.floor}
             totalFloors={isInfiniteMode ? null : GAME_CONSTANTS.MAX_FLOORS}
+            healedHp={
+              hasOpeningBiomeChoice
+                ? 0
+                : getHpOnNextFloor(state) - state.playerCurrentHp
+            }
             isSaved={isSaved}
             onSaveAndQuit={saveError ? undefined : handleSaveAndQuit}
             onChoose={handlePickBiome}
@@ -1077,7 +1086,7 @@ function GameContent({
             earnedResourceMultiplier={earnedResourceMultiplier}
             newlyUnlockedCards={newlyUnlockedCards}
             newlyUnlockedRelics={newlyUnlockedRelics}
-            affordableStories={affordableStories}
+            storyOutlook={storyOutlook}
             newBestiaryNames={newBestiaryEntryNames}
             onBackToLibrary={() => handleEndRun("VICTORY")}
             onNewRun={() => handleEndRun("VICTORY", "/game")}
@@ -1100,7 +1109,8 @@ function GameContent({
             earnedResourceMultiplier={earnedResourceMultiplier}
             newlyUnlockedCards={newlyUnlockedCards}
             newlyUnlockedRelics={newlyUnlockedRelics}
-            affordableStories={affordableStories}
+            storyOutlook={storyOutlook}
+            newBestiaryNames={newBestiaryEntryNames}
             defeatCause={defeatCause}
             defeatEncounterType={
               state.currentRoom === state.map.length - 1
@@ -1132,7 +1142,7 @@ function GameContent({
             earnedResourceMultiplier={earnedResourceMultiplier}
             newlyUnlockedCards={newlyUnlockedCards}
             newlyUnlockedRelics={newlyUnlockedRelics}
-            affordableStories={affordableStories}
+            storyOutlook={storyOutlook}
             onBackToLibrary={() => handleEndRun("ABANDONED", "/library")}
             onNewRun={() => handleEndRun("ABANDONED", "/game")}
           />

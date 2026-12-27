@@ -18,6 +18,7 @@ import type { EncounteredEnemyType } from "@/game/engine/bestiary";
 import { BIOME_ORDER } from "./constants";
 import { ListStatus, ShowMore } from "./ListControls";
 import { useBatchedList } from "@/components/shared/use-batched-list";
+import { bossGuides } from "@/game/data/boss-guides";
 import { matchesSearch } from "@/lib/utils/search";
 import {
   localizeEnemyLoreEntry,
@@ -213,9 +214,8 @@ export function BestiaryClient({ enemies }: BestiaryClientProps) {
             {visible.map((enemy) => {
               const localizedName = localizeEnemyName(enemy.id, enemy.name);
               const isLocked = !enemy.discovered;
-              const effectiveKillCount = isLocked
-                ? 0
-                : Math.max(enemy.killCount, 1);
+              const effectiveKillCount = isLocked ? 0 : enemy.killCount;
+              const bossRule = bossGuides[enemy.id];
               const unlockedLoreCount = getUnlockedLoreEntryCount(
                 enemy.type,
                 effectiveKillCount
@@ -301,6 +301,17 @@ export function BestiaryClient({ enemies }: BestiaryClientProps) {
                   ) : (
                     <div className="space-y-2">
                       <p className="text-sm text-gray-300">{localizedLore}</p>
+                      {bossRule && (
+                        <p
+                          data-boss-rule
+                          className="rounded border border-amber-300/30 bg-slate-950/60 p-2 text-sm text-amber-50"
+                        >
+                          <strong className="font-semibold text-amber-200">
+                            {t("bestiary.bossRule")}
+                          </strong>{" "}
+                          {bossRule[locale.startsWith("fr") ? "fr" : "en"]}
+                        </p>
+                      )}
                       <p className="text-xs text-gray-400">
                         {t("bestiary.stats")} - {t("bestiary.hp")}:{" "}
                         {enemy.maxHp} - {t("bestiary.speed")}: {enemy.speed}

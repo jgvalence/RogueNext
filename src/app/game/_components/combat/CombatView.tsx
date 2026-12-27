@@ -558,6 +558,7 @@ export function CombatView({
         summonAnnouncement={summonAnnouncement}
         enemyRowRef={enemyRowRef}
         combat={combat}
+        enemyKillCounts={runState.enemyKillCounts}
         allyDefs={allyDefs}
         enemyDefs={enemyDefs}
         selectingEnemyTarget={aimingAtEnemy}

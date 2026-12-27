@@ -14,6 +14,8 @@ interface BiomeSelectScreenProps {
   clearedFloor: number | null;
   /** Null in Infinite mode, which has no last floor. */
   totalFloors: number | null;
+  /** HP given back on the way to the next floor. */
+  healedHp?: number;
   /** The server holds the run as it stands on this screen. */
   isSaved: boolean;
   /** Undefined while saving fails: the page already says so. */
@@ -25,6 +27,7 @@ export function BiomeSelectScreen({
   choices,
   clearedFloor,
   totalFloors,
+  healedHp = 0,
   isSaved,
   onSaveAndQuit,
   onChoose,
@@ -46,6 +49,11 @@ export function BiomeSelectScreen({
         <p className="mt-2 text-sm text-gray-400">
           {t("biomeSelect.subtitle")}
         </p>
+        {healedHp > 0 && (
+          <p data-floor-heal className="mt-1 text-sm text-emerald-300">
+            {t("biomeSelect.healed", { hp: healedHp })}
+          </p>
+        )}
       </div>
 
       {clearedFloor !== null && onSaveAndQuit && (

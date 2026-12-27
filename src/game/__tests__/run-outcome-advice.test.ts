@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { makeTestCombat, makeTestRunState } from "@/test/factories/game-state";
-import {
-  getAffordableStories,
-  getDefeatCause,
-} from "../engine/run-outcome-advice";
+import { getDefeatCause, getStoryOutlook } from "../engine/run-outcome-advice";
 
 describe("defeat cause", () => {
   const lost = (startHp: number) => {
@@ -34,8 +31,16 @@ describe("defeat cause", () => {
       turn: 3,
       entryHp: 20,
       maxHp: 80,
-      hints: [{ kind: "LOW_ENTRY_HP", percent: 25 }],
+      hints: [{ kind: "LOW_ENTRY_HP", percent: 25, foughtElite: false }],
     });
+    const map = state.map.map((row, depth) =>
+      row.map((room) =>
+        depth === 0 ? { ...room, completed: true, isElite: true } : room
+      )
+    );
+    expect(getDefeatCause({ ...state, map })?.hints).toEqual([
+      { kind: "LOW_ENTRY_HP", percent: 25, foughtElite: true },
+    ]);
   });
 
   it("measures the start against max HP outside the fight", () => {
@@ -80,11 +85,29 @@ describe("stories affordable after the run", () => {
       ...overrides,
     });
   const ids = (state: ReturnType<typeof run>, pages: number) =>
-    getAffordableStories(state, { PAGES: pages }).map((story) => story.id);
+    getStoryOutlook(state, { PAGES: pages }).affordable.map(({ id }) => id);
 
   it("adds the run to what the start merchant left", () => {
     expect(ids(run(), 4)).toEqual([]);
     expect(ids(run(), 5)).toEqual(["encyclopedie_du_savoir"]);
+  });
+
+  it("otherwise names the closest story and what it lacks", () => {
+    expect(getStoryOutlook(run(), { PAGES: 1 })).toMatchObject({
+      affordable: [],
+      next: {
+        story: { id: "encyclopedie_du_savoir" },
+        missing: { resource: "PAGES", amount: 4 },
+      },
+    });
+    // Four Seals and four Masks stand for the four missing Pages.
+    expect(
+      getStoryOutlook(run(), { PAGES: 1, SCEAUX: 4, MASQUES: 4 }).next
+    ).toMatchObject({
+      story: { id: "encyclopedie_du_savoir" },
+      missing: null,
+    });
+    expect(getStoryOutlook(run(), { PAGES: 5 }).next).toBeNull();
   });
 
   it("ignores owned stories and missing prerequisites", () => {

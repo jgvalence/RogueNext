@@ -1,4 +1,8 @@
-import { getStoryBonusGain } from "@/game/engine/meta";
+import {
+  getStoryBonusGain,
+  planStoryPayment,
+  type StoryPayment,
+} from "@/game/engine/meta";
 import type { Histoire, MetaProgress } from "@/game/schemas/meta";
 import type { SlotState } from "./constants";
 
@@ -26,6 +30,16 @@ export function getMissingResources(
       amount: (cost as number) - (progression.resources[resource] ?? 0),
     }))
     .filter(({ amount }) => amount > 0);
+}
+
+/** The payment that makes up for missing resources with those of other realms. */
+export function getStoryExchange(
+  histoire: Histoire,
+  progression: MetaProgress
+): StoryPayment | null {
+  return getSlotState(histoire, progression) === "LOCKED_RESOURCES"
+    ? planStoryPayment(progression.resources, histoire.cout)
+    : null;
 }
 
 /** True when a story further down this branch would still add a bonus. */

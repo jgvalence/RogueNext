@@ -46,6 +46,50 @@ export function getResourcesForCombat(
   return { [BIOME_RESOURCE[biome]]: amounts[level] };
 }
 
+/** Ressources d'autres royaumes demandées pour une ressource manquante. */
+export const STORY_EXCHANGE_RATE = 2;
+
+export interface StoryPayment {
+  /** Ce qui sera débité, toutes ressources comprises. */
+  debit: Partial<Record<BiomeResource, number>>;
+  /** Ce qui remplace les ressources manquantes ; vide si rien ne manque. */
+  exchanged: Partial<Record<BiomeResource, number>>;
+}
+
+/**
+ * Comment payer une histoire : d'abord avec ses propres ressources, puis à deux
+ * pour une avec les autres, en puisant dans les plus abondantes. `null` quand
+ * même l'échange ne suffit pas.
+ */
+export function planStoryPayment(
+  resources: Record<string, number>,
+  cost: Histoire["cout"]
+): StoryPayment | null {
+  const debit: StoryPayment["debit"] = {};
+  let missing = 0;
+  for (const [key, price = 0] of Object.entries(cost)) {
+    const resource = key as BiomeResource;
+    const owned = Math.min(price, Math.max(0, resources[resource] ?? 0));
+    debit[resource] = owned;
+    missing += price - owned;
+  }
+
+  const exchanged: StoryPayment["exchanged"] = {};
+  let due = missing * STORY_EXCHANGE_RATE;
+  // The account also keeps counters among its resources: only currencies pay.
+  const others = Object.values(BIOME_RESOURCE)
+    .filter((resource) => !(resource in cost))
+    .sort((a, b) => (resources[b] ?? 0) - (resources[a] ?? 0));
+  for (const resource of others) {
+    const taken = Math.min(due, Math.max(0, resources[resource] ?? 0));
+    if (taken <= 0) continue;
+    exchanged[resource] = taken;
+    debit[resource] = taken;
+    due -= taken;
+  }
+  return due > 0 ? null : { debit, exchanged };
+}
+
 /**
  * Agrège les bonus de toutes les histoires débloquées en un objet plat.
  * Le slot 1 est toujours disponible (pouvoir de base du personnage).

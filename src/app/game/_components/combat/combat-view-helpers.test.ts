@@ -121,18 +121,18 @@ describe("buildPlayerStatusMarkers", () => {
       }
     );
 
-    expect(markers[0]?.compactLabel).toBe("+1C");
+    expect(markers[0]?.compactLabel).toBe("Cartes +1 coût");
     expect(markers[0]?.detailLabel).toBe("les cartes coûtent +1 ce tour");
-    expect(markers[1]?.compactLabel).toBe(">+2C");
+    expect(markers[1]?.compactLabel).toBe("Tour suivant : Cartes +2 coût");
     expect(markers[1]?.pending).toBe(true);
     expect(markers[1]?.detailLabel).toBe(
       "les cartes coûtent +2 au prochain tour"
     );
-    expect(markers[2]?.compactLabel).toBe(">-1D");
+    expect(markers[2]?.compactLabel).toBe("Tour suivant : Pioche -1");
     expect(markers[2]?.detailLabel).toBe("pioche -1 au prochain tour");
-    expect(markers.some((marker) => marker.compactLabel === "SA 3/4t")).toBe(
-      true
-    );
+    expect(
+      markers.some((marker) => marker.compactLabel === "Saignement 3/4t")
+    ).toBe(true);
   });
 
   it("says in plain words that the Ink powers are locked", () => {
@@ -161,7 +161,7 @@ describe("buildPlayerStatusMarkers", () => {
       drawsToDiscardRemaining: 1,
     });
 
-    expect(markers[0]?.compactLabel).toBe("D>DIS");
+    expect(markers[0]?.compactLabel).toBe("Prochaine pioche en défausse");
     expect(markers[0]?.detailLabel).toBe(
       "votre prochaine pioche va en défausse ce tour"
     );
@@ -178,7 +178,7 @@ describe("buildPlayerStatusMarkers", () => {
     );
 
     expect(bleedMarker).toBeDefined();
-    expect(bleedMarker?.compactLabel).toBe("SA 3/4t");
+    expect(bleedMarker?.compactLabel).toBe("Saignement 3/4t");
     expect(bleedMarker?.symbolLabel).toBe("\uD83E\uDE783/4");
     expect(bleedMarker?.detailLabel).toContain("(4t)");
     expect(bleedMarker?.detailText).toContain("Dure 4 tours");

@@ -30,6 +30,7 @@ interface CombatBattlefieldProps {
   summonAnnouncement: string | null;
   enemyRowRef: RefObject<HTMLDivElement | null>;
   combat: CombatState;
+  enemyKillCounts?: Record<string, number>;
   allyDefs: Map<string, AllyDefinition>;
   enemyDefs: Map<string, EnemyDefinition>;
   selectingEnemyTarget: boolean;
@@ -78,6 +79,7 @@ export function CombatBattlefield({
   summonAnnouncement,
   enemyRowRef,
   combat,
+  enemyKillCounts,
   allyDefs,
   enemyDefs,
   selectingEnemyTarget,
@@ -240,7 +242,7 @@ export function CombatBattlefield({
         </span>
       </div>
 
-      <BossMechanicsPanel combat={combat} />
+      <BossMechanicsPanel combat={combat} enemyKillCounts={enemyKillCounts} />
 
       {summonAnnouncement && (
         <div

@@ -12,10 +12,13 @@ vi.mock("react-i18next", () => ({
         defaultValue?: string;
         floor?: number;
         total?: number;
+        hp?: number;
       }
     ) =>
       options?.defaultValue ??
-      [key, options?.floor, options?.total].filter(Boolean).join(" "),
+      [key, options?.floor, options?.total, options?.hp]
+        .filter(Boolean)
+        .join(" "),
   }),
 }));
 
@@ -96,6 +99,14 @@ describe("BiomeSelectScreen", () => {
     expect(
       screen.getByRole("button", { name: /saveAndQuit/ }).className
     ).not.toContain("ant-btn-primary");
+  });
+
+  it("says how much the walk to the next floor heals, when it does", () => {
+    const { unmount } = renderScreen({ healedHp: 12 });
+    expect(screen.getByText("biomeSelect.healed 12")).toBeInTheDocument();
+    unmount();
+    renderScreen({ healedHp: 0 });
+    expect(screen.queryByText(/biomeSelect.healed/)).toBeNull();
   });
 
   it("leaves the failed save to the page's alert", () => {

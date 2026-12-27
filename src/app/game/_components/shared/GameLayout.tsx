@@ -49,21 +49,6 @@ const RESOURCE_TAG =
   "rounded bg-slate-700/60 px-1.5 py-0.5 text-xs text-amber-400/80";
 /** A normal expedition: the Library and three civilisations. */
 const MAX_LISTED_RESOURCES = 4;
-const RELIC_RARITY_STYLES: Record<string, string> = {
-  COMMON: "border-slate-500/70 bg-slate-700/70 text-slate-100",
-  UNCOMMON: "border-cyan-500/60 bg-cyan-950/80 text-cyan-100",
-  RARE: "border-violet-400/60 bg-violet-950/80 text-violet-100",
-  BOSS: "border-amber-400/65 bg-amber-950/80 text-amber-100",
-};
-
-function getRelicMonogram(name: string): string {
-  const words = name.trim().split(/\s+/).filter(Boolean);
-  if (words.length >= 2) {
-    return `${words[0]![0] ?? ""}${words[1]![0] ?? ""}`.toLocaleUpperCase();
-  }
-  return name.slice(0, 2).toLocaleUpperCase();
-}
-
 interface GameLayoutProps {
   children: ReactNode;
   elapsedMs: number;
@@ -364,62 +349,39 @@ export function GameLayout({
             />
           </div>
           {ownedRelics.length > 0 && (
-            <div
-              className="hidden items-center gap-1 lg:flex"
-              aria-label={t("layout.relics")}
+            <RogueTooltip
+              placement="bottomRight"
+              mouseEnterDelay={0.15}
+              styles={{ root: { maxWidth: 420 } }}
+              title={
+                <ul className="m-0 max-h-[60dvh] list-none space-y-1.5 overflow-y-auto p-1">
+                  {ownedRelics.map((relic) => (
+                    <li key={relic.id} className="text-[13px] leading-snug">
+                      <strong className="font-semibold text-amber-200">
+                        {localizeRelicName(relic.id, relic.name)}
+                      </strong>{" "}
+                      <span className="text-slate-200">
+                        {localizeRelicDescription(relic.id, relic.description)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              }
             >
-              {ownedRelics.slice(0, 5).map((relic) => {
-                const name = localizeRelicName(relic.id, relic.name);
-                const description = localizeRelicDescription(
-                  relic.id,
-                  relic.description
-                );
-                return (
-                  <RogueTooltip
-                    key={relic.id}
-                    placement="bottom"
-                    mouseEnterDelay={0.15}
-                    title={
-                      <div className="max-w-72 space-y-1 p-1">
-                        <div className="flex items-center justify-between gap-3">
-                          <span className="font-bold text-white">{name}</span>
-                          <span className="text-[10px] uppercase tracking-wider text-purple-200/70">
-                            {t(`gameCard.rarity.${relic.rarity}`, {
-                              defaultValue: relic.rarity,
-                            })}
-                          </span>
-                        </div>
-                        <p className="text-xs leading-relaxed text-slate-200">
-                          {description}
-                        </p>
-                      </div>
-                    }
-                  >
-                    <RogueButton
-                      onClick={() => setShowRelics(true)}
-                      aria-label={`${name}: ${description}`}
-                      className={cn(
-                        "!flex !h-8 !w-8 !min-w-0 !items-center !justify-center !rounded-full !border !p-0 !text-xs !font-black !shadow-sm transition hover:!-translate-y-0.5 hover:!brightness-125 focus-visible:!ring-2 focus-visible:!ring-purple-300",
-                        RELIC_RARITY_STYLES[relic.rarity] ??
-                          RELIC_RARITY_STYLES.COMMON
-                      )}
-                    >
-                      {getRelicMonogram(name)}
-                    </RogueButton>
-                  </RogueTooltip>
-                );
-              })}
-              {ownedRelics.length > 5 && (
-                <RogueTooltip placement="bottom" title={t("layout.showRelics")}>
-                  <RogueButton
-                    onClick={() => setShowRelics(true)}
-                    className="!flex !h-8 !min-w-8 !items-center !justify-center !rounded-full !border !border-purple-500/50 !bg-purple-950/80 !px-1.5 !text-[10px] !font-bold !text-purple-100 hover:!border-purple-300"
-                  >
-                    +{ownedRelics.length - 5}
-                  </RogueButton>
-                </RogueTooltip>
-              )}
-            </div>
+              <RogueButton
+                data-relics-button
+                onClick={() => setShowRelics(true)}
+                aria-label={t("layout.showRelics")}
+                className="!hidden !h-auto items-center gap-1.5 !rounded !border !border-slate-600/50 !bg-transparent !px-2 !py-1 transition hover:!border-slate-400 lg:!flex"
+              >
+                <span className="text-xs text-slate-300">
+                  {t("layout.relics")}
+                </span>
+                <span className="text-sm font-semibold text-slate-200">
+                  {ownedRelics.length}
+                </span>
+              </RogueButton>
+            </RogueTooltip>
           )}
           <RogueButton
             onClick={() => setShowMenu(true)}

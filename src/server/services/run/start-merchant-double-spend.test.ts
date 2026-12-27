@@ -229,6 +229,39 @@ beforeEach(() => {
   db.deepEqual = isDeepStrictEqual;
 });
 
+describe("échange de ressources à la Bibliothèque", () => {
+  const resources = () => store.progression?.resources;
+
+  it("complète ce qui manque à deux pour une, sur demande seulement", async () => {
+    store.progression!.resources = { PAGES: 7, RUNES: 9, __COMPTEUR: 50 };
+    expect((await unlockStoryAction({ storyId: STORY })).success).toBe(false);
+    expect(resources()?.PAGES).toBe(7);
+
+    const result = await unlockStoryAction({ storyId: STORY, exchange: true });
+    expect(result.success).toBe(true);
+    expect(store.progression?.unlockedStoryIds).toEqual([STORY]);
+    expect(resources()).toMatchObject({ PAGES: 0, RUNES: 1, __COMPTEUR: 50 });
+  });
+
+  it("refuse un échange qui ne suffit pas, sans rien débiter", async () => {
+    store.progression!.resources = { PAGES: 7, RUNES: 7, __COMPTEUR: 50 };
+    const result = await unlockStoryAction({ storyId: STORY, exchange: true });
+    expect(result.success).toBe(false);
+    expect(store.progression?.unlockedStoryIds).toEqual([]);
+    expect(resources()).toEqual({ PAGES: 7, RUNES: 7, __COMPTEUR: 50 });
+  });
+
+  it("n'échange pas des Pages déjà engagées au marchand de départ", async () => {
+    store.progression!.resources = { PAGES: 20, RUNES: 11 };
+    const { runId } = await createRunForUser(USER, "exchange");
+    await buyAndLeaveStartMerchant(runId);
+    // Cinq Pages libres : il en manque six, soit douze Runes.
+    const result = await unlockStoryAction({ storyId: STORY, exchange: true });
+    expect(result.success).toBe(false);
+    expect(resources()).toMatchObject({ PAGES: 20, RUNES: 11 });
+  });
+});
+
 describe("TECH-03 · double dépense du marchand de départ", () => {
   it("refuse une histoire payée avec des Pages déjà engagées au marchand", async () => {
     const { runId } = await createRunForUser(USER, "merchant-first");

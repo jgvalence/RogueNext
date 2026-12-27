@@ -191,7 +191,7 @@ export function CombatDesktopGrid({
                 !canTarget && "cursor-default"
               )}
             >
-              <div className="absolute -top-2 left-2 flex max-w-[90%] items-center gap-1 overflow-hidden">
+              <div className="absolute -top-2 left-2 z-10 flex max-w-[90%] flex-wrap items-center gap-1">
                 {renderCompactBuffs(ally.buffs)}
               </div>
               {isDead && (
@@ -237,7 +237,9 @@ export function CombatDesktopGrid({
       <Tooltip
         content={
           <div className="space-y-1.5">
-            <p className="font-semibold text-slate-100">{t("combat.player")}</p>
+            <p className="font-semibold text-slate-100">
+              {t(`characters.${characterId}.name`)}
+            </p>
             <p>
               {t("combat.hp")} {Math.max(0, combat.player.currentHp)}/
               {combat.player.maxHp}
@@ -265,7 +267,7 @@ export function CombatDesktopGrid({
             ? {
                 role: "button",
                 tabIndex: 0,
-                "aria-label": t("combat.player"),
+                "aria-label": t(`characters.${characterId}.name`),
                 onClick: onPlayerClick,
                 onKeyDown: (event: ReactKeyboardEvent<HTMLDivElement>) => {
                   if (event.key !== "Enter" && event.key !== " ") return;
@@ -286,7 +288,7 @@ export function CombatDesktopGrid({
               "cursor-pointer border-cyan-300 ring-2 ring-cyan-300/70 ring-offset-2 ring-offset-slate-950"
           )}
         >
-          <div className="absolute -top-2 left-2 flex max-w-[90%] items-center gap-1 overflow-hidden">
+          <div className="absolute -top-2 left-2 z-10 flex max-w-[90%] flex-wrap items-center gap-1">
             {renderCompactStatusMarkersForPlayer(playerStatusMarkers)}
           </div>
           <div className="combat-hero-portrait mb-2 flex h-40 items-end justify-center overflow-hidden rounded-[1.75rem_1.75rem_0.65rem_0.65rem] border border-indigo-500/20 bg-[radial-gradient(ellipse_at_bottom,rgba(79,70,229,0.3),transparent_70%)] xl:h-44">
@@ -296,7 +298,7 @@ export function CombatDesktopGrid({
             />
           </div>
           <p className="truncate px-1 text-sm font-bold text-indigo-100">
-            {t("combat.player")}
+            {t(`characters.${characterId}.name`)}
           </p>
           <HpBar
             current={Math.max(0, combat.player.currentHp)}
@@ -480,7 +482,7 @@ export function CombatDesktopGrid({
                 )}
                 <span
                   data-enemy-move
-                  className="absolute left-1 top-1 max-w-[calc(100%-0.5rem)] rounded bg-slate-950/75 px-1.5 py-0.5 text-xs font-bold leading-tight text-amber-200"
+                  className="absolute left-1 top-1 max-w-[calc(100%-0.5rem)] rounded bg-slate-950/75 px-1.5 py-0.5 text-[13px] font-bold leading-tight text-amber-200"
                 >
                   {isDead
                     ? ""

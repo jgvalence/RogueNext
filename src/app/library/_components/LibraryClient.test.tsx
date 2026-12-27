@@ -21,7 +21,7 @@ vi.mock("@/server/actions/progression", () => ({
 const CODEX = "Le Codex Infini";
 const MANUAL = "Manuel de Révision";
 
-function show() {
+function show(overrides: Partial<MetaProgress> = {}) {
   const progression = {
     totalRuns: 2,
     wonRuns: 2,
@@ -31,6 +31,7 @@ function show() {
       "grimoire_des_index",
     ],
     resources: { PAGES: 30, LAURIERS: 14, __LIBRARY_INTRO_SEEN: 1 },
+    ...overrides,
   } as unknown as MetaProgress;
   render(
     <I18nextProvider i18n={i18n}>
@@ -127,6 +128,41 @@ describe("LibraryClient", () => {
       await screen.findByText(/Il vous manque 80 Pages/)
     ).toBeInTheDocument();
     expect(unlockStoryAction).toHaveBeenCalledTimes(1);
+  });
+
+  it("offers to pay with other realms' resources, and says the price", async () => {
+    unlockStoryAction.mockResolvedValue({
+      success: true,
+      data: { resources: {}, unlockedStoryIds: ["encyclopedie_du_savoir"] },
+    });
+    show({
+      unlockedStoryIds: [],
+      resources: { PAGES: 7, LAURIERS: 14, __LIBRARY_INTRO_SEEN: 1 },
+    });
+    fireEvent.click(tile("Encyclopédie du Savoir"));
+    const sheet = await screen.findByRole("dialog");
+    const button = within(sheet).getByRole("button", { name: /échang/i });
+    expect(sheet).toHaveTextContent(/8 Lauriers/);
+    fireEvent.click(button);
+    await waitFor(() =>
+      expect(unlockStoryAction).toHaveBeenCalledWith({
+        storyId: "encyclopedie_du_savoir",
+        exchange: true,
+      })
+    );
+  });
+
+  it("offers no exchange that would fall short", async () => {
+    show({
+      unlockedStoryIds: [],
+      resources: { PAGES: 7, LAURIERS: 7, __LIBRARY_INTRO_SEEN: 1 },
+    });
+    fireEvent.click(tile("Encyclopédie du Savoir"));
+    const sheet = await screen.findByRole("dialog");
+    expect(within(sheet).queryByRole("button", { name: /échang/i })).toBeNull();
+    expect(
+      within(sheet).getByText(/Il vous manque 4 Pages/)
+    ).toBeInTheDocument();
   });
 
   it("remembers the chapter for the next visit", () => {
