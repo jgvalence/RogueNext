@@ -1,102 +1,93 @@
 "use client";
 
 import { useTranslation } from "react-i18next";
-import { RogueButton } from "@/components/ui/rogue";
+import { GAME_CONSTANTS } from "@/game/constants";
+import { buildUpgradedCardDefinition } from "@/game/engine/card-upgrades";
+import {
+  FIRST_COMBAT_TUTORIAL_STEPS,
+  getInkedCardTotalInkCost,
+  type FirstCombatTutorialStep,
+} from "@/game/engine/first-combat-tutorial";
+import type { CardDefinition, CardInstance } from "@/game/schemas/cards";
+import type { InkPowerType } from "@/game/schemas/enums";
+import {
+  localizeCardName,
+  localizeInkedDescription,
+} from "@/lib/i18n/card-text";
+import { usePointerContext, useWideLayout } from "../../_hooks/use-media-query";
+import { CombatHelp } from "./combat-help";
 
 interface FirstCombatTutorialOverlayProps {
-  isVisible: boolean;
-  currentStep: string;
-  stepIndex: number;
-  totalSteps: number;
-  isLastStep: boolean;
-  isNextDisabled?: boolean;
-  explanationValues?: Record<string, string | number>;
-  actionLabel?: string;
-  onAction?: () => void;
-  onSkip: () => void;
-  onPrevious: () => void;
-  onNext: () => void;
+  step: FirstCombatTutorialStep;
+  card: CardInstance | null;
+  cardDefs: Map<string, CardDefinition>;
+  inkPower: InkPowerType | null;
+  enemyName: string;
+  /** What the enemy is about to deal, before Block. */
+  announcedDamage: number;
+  energyMax: number;
+  onQuit: () => void;
 }
 
+/** Asks for one gesture, then says what it is for. The player makes it for real. */
 export function FirstCombatTutorialOverlay({
-  isVisible,
-  currentStep,
-  stepIndex,
-  totalSteps,
-  isLastStep,
-  isNextDisabled = false,
-  explanationValues,
-  actionLabel,
-  onAction,
-  onSkip,
-  onPrevious,
-  onNext,
+  step,
+  card,
+  cardDefs,
+  inkPower,
+  enemyName,
+  announcedDamage,
+  energyMax,
+  onQuit,
 }: FirstCombatTutorialOverlayProps) {
   const { t } = useTranslation();
-  if (!isVisible) return null;
+  const context = usePointerContext();
+  // The powers have their own window on a phone, and stay in view on a computer.
+  const isWide = useWideLayout();
+  const base = card ? cardDefs.get(card.definitionId) : undefined;
+  const definition =
+    base && card?.upgraded
+      ? buildUpgradedCardDefinition(base, card.upgradeBranch ?? "A")
+      : base;
+  const values = {
+    card: definition ? localizeCardName(definition, t) : "",
+    enemy: enemyName,
+    energy: energyMax,
+    damage: announcedDamage,
+    announced: `${t("enemyCard.dmg")} ${announcedDamage}`,
+    power: inkPower ? t(`inkGauge.powers.${inkPower}.label`) : "",
+    ink:
+      step === "inkPowers" && inkPower
+        ? GAME_CONSTANTS.INK_POWER_COSTS[inkPower]
+        : card
+          ? getInkedCardTotalInkCost(card, cardDefs)
+          : 0,
+    effect:
+      step === "inkPowers"
+        ? t(`inkGauge.powers.${inkPower}.desc`)
+        : ((definition && localizeInkedDescription(definition, t)) ?? ""),
+  };
+  const text = `combat.firstCombatTutorial.steps.${step}`;
 
   return (
-    <aside
-      data-keep-selection="true"
-      className="first-combat-guide"
-      aria-label={t("combat.firstCombatTutorial.kicker")}
-    >
-      <div
-        className="first-combat-guide-copy"
-        aria-live="polite"
-        aria-atomic="true"
-      >
-        <div className="first-combat-guide-heading">
-          <span>{t("combat.firstCombatTutorial.kicker")}</span>
-          <span>
-            {stepIndex + 1}/{totalSteps}
-          </span>
-        </div>
-        <h3>{t(`combat.firstCombatTutorial.steps.${currentStep}.title`)}</h3>
-        <p>
-          {t(
-            `combat.firstCombatTutorial.steps.${currentStep}.description`,
-            explanationValues
-          )}
-        </p>
-        {isNextDisabled && (
-          <p className="first-combat-guide-task">
-            <strong>{t("combat.firstCombatTutorial.actionRequired")} : </strong>
-            {t(
-              `combat.firstCombatTutorial.steps.${currentStep}.action`,
-              explanationValues
-            )}
-          </p>
-        )}
-      </div>
-      <div className="first-combat-guide-actions">
-        <RogueButton type="text" onClick={onSkip}>
+    <CombatHelp
+      kicker={t("combat.firstCombatTutorial.kicker", {
+        current: FIRST_COMBAT_TUTORIAL_STEPS.indexOf(step) + 1,
+        total: FIRST_COMBAT_TUTORIAL_STEPS.length,
+      })}
+      corner={
+        <button type="button" onClick={onQuit}>
           {t("combat.firstCombatTutorial.skip")}
-        </RogueButton>
-        {stepIndex > 0 && !isNextDisabled && (
-          <RogueButton
-            type="text"
-            onClick={onPrevious}
-            aria-label={t("combat.firstCombatTutorial.previous")}
-          >
-            ←
-          </RogueButton>
-        )}
-        {onAction && (
-          <RogueButton className="first-combat-guide-action" onClick={onAction}>
-            {actionLabel}
-          </RogueButton>
-        )}
-        {!isNextDisabled && (
-          <RogueButton onClick={onNext}>
-            {t(
-              isLastStep
-                ? "combat.firstCombatTutorial.done"
-                : "combat.firstCombatTutorial.next"
-            )}
-          </RogueButton>
-        )}
-      </div>
-    </aside>
+        </button>
+      }
+      title={t(
+        step === "inkPowers" && isWide
+          ? `${text}.actionWide`
+          : `${text}.action`,
+        { ...values, context }
+      )}
+    >
+      {t(`${text}.why`, values)}
+    </CombatHelp>
   );
 }

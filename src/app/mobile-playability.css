@@ -1,34 +1,62 @@
-/* A tutorial owns its space: it must not cover the thing it explains. */
-.first-combat-guide { position: absolute; right: 12px; top: 12px; width: 340px; max-height: calc(100% - 24px); z-index: 35; display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 1px solid #71c9da; border-radius: 12px; background: #0b1d2bf5; box-shadow: 0 8px 24px #0005; }
-.first-combat-guide-copy { min-height: 0; min-width: 0; overflow-y: auto; padding-right: 8px; scrollbar-gutter: stable; overscroll-behavior: contain; }
-.first-combat-guide-heading { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; color: #a4e1ec; }
-.first-combat-guide h3 { margin: 5px 0; font-size: 17px; line-height: 1.2; color: #fff0ce; }
-.first-combat-guide p { margin: 0; font-size: 14px; line-height: 1.4; color: #eef5fa; }
-.first-combat-guide .first-combat-guide-task { margin-top: 8px; color: #ffe1a6; }
-.first-combat-guide-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; flex-wrap: wrap; }
-.first-combat-guide-actions .ant-btn { min-height: 44px; height: auto; padding: 6px 9px; white-space: normal; font-size: 13px; }
-.first-combat-guide-actions .ant-btn:last-child { margin-left: auto; border-color: #75d7e4; }
-.combat-view[data-tutorial-step="energy"] .combat-action-bar > div:first-child,
-.combat-view[data-tutorial-step="ink"] .combat-action-bar > div:nth-child(2),
-.combat-view[data-tutorial-step="inkPowers"] .combat-action-bar > div:nth-child(2),
-.combat-view[data-tutorial-step="incomingDamage"] .mobile-enemy-intent { outline: 2px solid #78e6ed; outline-offset: 2px; }
+/* A help owns its space: it must not cover the thing it explains. What to do
+   comes first and larger, so that a small screen only ever cuts the reasons. */
+.combat-help { position: absolute; right: 12px; top: 12px; width: 340px; max-height: calc(100% - 24px); z-index: 35; display: flex; flex-direction: column; gap: 8px; padding: 14px; border: 1px solid #71c9da; border-radius: 12px; background: #0b1d2bf5; box-shadow: 0 8px 24px #0005; }
+.combat-help-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-shrink: 0; font-size: 12px; color: #a4e1ec; }
+.combat-help-heading button { min-height: 44px; margin: -12px -8px; padding: 0 8px; color: #dbe7ee; text-decoration: underline; text-underline-offset: 3px; }
+.combat-help-copy { min-height: 0; min-width: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #71c9da #0b1d2b; }
+.combat-help h3 { margin: 0 0 6px; font-size: 18px; line-height: 1.25; color: #ffe1a6; }
+.combat-help p { margin: 0; font-size: 14px; line-height: 1.4; color: #eef5fa; }
+.combat-help-actions { display: flex; justify-content: flex-end; gap: 6px; flex-shrink: 0; }
+.combat-help-actions .ant-btn { min-height: 44px; height: auto; padding: 6px 14px; white-space: normal; font-size: 13px; }
+.combat-help-actions .ant-btn:last-child { border-color: #75d7e4; }
+@media (min-width: 1024px) {
+  /* The button "Rewrite" sits in the same corner. */
+  .combat-view:has([data-rewrite-open]) .combat-help { top: 64px; }
+  .combat-view:has(.combat-boss-mechanics) .combat-help { top: 92px; }
+  /* The first fight has a single enemy: the guide stands beside it. */
+  .combat-view[data-tutorial-step] .combat-help { top: 72px; right: max(12px, calc(50% - 620px)); width: min(340px, calc(50% - 260px)); }
+}
+/* The thing to touch, or to look at, is outlined; the other cards step back. */
+.combat-view[data-tutorial-step="defend"] .mobile-enemy-intent,
+.combat-view[data-tutorial-step="inkPowers"] .combat-action-bar > div:nth-child(2) > button,
+.combat-view[data-tutorial-step="inkPowers"] [data-tutorial-power],
+.combat-view[data-tutorial-step] .mobile-hand-slot[data-tutorial-card] [data-mobile-hand-card],
+.combat-view[data-help^="rewrite"] [data-rewrite-open],
+.combat-view[data-help="combat.itemsGuide"] :is(.combat-items-button, .combat-tools > div:first-child) { outline: 2px solid #78e6ed; outline-offset: 2px; }
+.combat-view[data-tutorial-step] .mobile-hand-slot:not([data-tutorial-card]) { opacity: .45; }
 @media (max-width: 1023px) {
   .combat-view[data-tutorial-step] { overflow-y: auto; }
-  .combat-view .first-combat-guide { position: relative; inset: auto; width: auto; max-height: 240px; flex-shrink: 0; margin: 6px; padding: 10px; gap: 6px; }
-  .combat-view[data-tutorial-step] [data-battlefield] { min-height: 180px; flex-shrink: 0; }
-  .combat-view[data-tutorial-step] [data-player-zone] { position: relative; }
-  /* Rewriting help: enemies keep their name and intent; the page scrolls instead. */
-  .combat-view:not([data-tutorial-step]):has(> .first-combat-guide) { overflow-y: auto; }
-  .combat-view:not([data-tutorial-step]):has(> .first-combat-guide) [data-battlefield] { min-height: 400px; flex-shrink: 0; }
+  .combat-help { padding: 10px; gap: 4px; }
+  .combat-view[data-tutorial-step] > .combat-help { position: sticky; inset: 6px auto auto; width: auto; max-height: 240px; flex-shrink: 0; margin: 6px; }
+  /* These helps wait for a press: they stand over the hand, so that the enemies
+     and the outlined button stay where they are. */
+  .combat-view[data-help] > .combat-help { position: fixed; inset: auto 6px max(6px, env(safe-area-inset-bottom)); width: auto; max-height: calc(100dvh - 60px); background: #0b1d2b; }
+  .combat-help h3 { margin-bottom: 4px; font-size: 17px; }
+  .combat-help p { font-size: 13px; line-height: 1.35; }
+  .combat-view[data-tutorial-step] [data-battlefield] { flex-shrink: 0; min-height: 210px; }
 }
-@media (max-width: 1023px) and (orientation: landscape) {
-  .combat-view:not([data-tutorial-step]):has(> .first-combat-guide) [data-battlefield] { min-height: 160px; }
+@media (max-width: 1023px) and (orientation: portrait) {
+  .combat-view[data-tutorial-step] [data-battlefield] > .combat-turn-chips { display: none; }
+}
+@media (max-width: 1023px) and (orientation: portrait) and (min-height: 681px) {
+  /* A shorter picture leaves room for the enemy's HP and next attack. */
+  .combat-view[data-tutorial-step] [data-battlefield] { min-height: 300px; }
+  .combat-view[data-tutorial-step] .mobile-enemy-art { height: 72px; }
+}
+@media (max-width: 1023px) and (orientation: portrait) and (max-height: 680px) {
+  /* Shorter cards keep the button "Ink", at their foot, on the first screen. */
+  .combat-view[data-tutorial-step] [data-battlefield] { min-height: 190px; }
+  .combat-view[data-tutorial-step] .mobile-hand-scroll { height: 188px !important; }
+  .combat-view[data-tutorial-step] [data-mobile-hand-card] { height: 174px !important; }
 }
 @media (max-width: 1023px) and (orientation: landscape) {
   .combat-view[data-tutorial-step] { display: grid; grid-template-columns: minmax(210px, 29%) minmax(0, 1fr); grid-template-rows: minmax(124px, 1fr) auto; align-content: start; }
-  .combat-view .first-combat-guide { grid-column: 1; grid-row: 1 / 3; min-height: 0; max-height: calc(100dvh - 60px); position: sticky; top: 6px; align-self: start; }
+  .combat-view[data-tutorial-step] > .combat-help { grid-column: 1; grid-row: 1 / 3; min-height: 0; max-height: calc(100dvh - 60px); align-self: start; }
   .combat-view[data-tutorial-step] [data-battlefield] { grid-column: 2; grid-row: 1; min-height: 124px; }
   .combat-view[data-tutorial-step] [data-player-zone] { grid-column: 2; grid-row: 2; min-width: 0; }
+  .combat-view[data-help] > .combat-help { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; }
+  .combat-view[data-help] .combat-help-heading { grid-column: 1 / -1; }
+  .combat-view[data-help] .combat-help-actions { align-items: flex-end; }
 }
 
 /* Reading surfaces grow with the rules text. Only their page/modal scrolls. */
@@ -80,9 +108,28 @@
 .card-action-modal .ant-modal-footer { flex-shrink: 0; }
 .card-action-footer { display: flex; gap: 8px; justify-content: flex-end; }
 .card-action-footer button { min-height: 44px; height: auto; white-space: normal; }
-.card-variant-options { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-bottom: 12px; }
-.card-variant-options button { min-height: 44px; }
-.card-variant-options [aria-pressed="true"] { border-color: #e9c579; color: #ffe4a4; background: #3d2c17; }
+/* Upgrade A or B: what each one changes stays in view, then the whole cards. */
+.card-upgrade-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.card-upgrade-options > section { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 12px; border: 1px solid #c8ae7455; border-radius: 12px; background: #0f1b2ab3; }
+.card-upgrade-options h4 { margin: 0; font-size: 16px; line-height: 1.2; font-weight: 800; color: #ffe1a6; }
+.card-upgrade-options ul { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: 15px; line-height: 1.35; font-weight: 600; color: #d6f5e0; }
+.card-upgrade-options figure { min-width: 0; margin: 0; }
+.card-upgrade-options figcaption { display: none; }
+/* Phones: the numbers matter more than the picture. */
+@media (max-width: 639px), (max-width: 1023px) and (max-height: 540px) {
+  .card-upgrade-modal .card-art-window { display: none; }
+  .card-upgrade-options { gap: 8px; }
+  .card-upgrade-options > section { gap: 6px; padding: 8px 10px; }
+}
+@media (max-width: 1023px) and (max-height: 540px) {
+  .card-upgrade-modal .ant-modal-content { padding: 8px 14px; }
+  .card-upgrade-modal .ant-modal-header { margin-bottom: 4px; padding-bottom: 4px; }
+  .card-upgrade-modal .ant-modal-footer { margin-top: 4px; padding-block: 4px; }
+}
+@media (max-width: 639px) and (orientation: portrait) {
+  .card-upgrade-options { grid-template-columns: minmax(0, 1fr); }
+  .card-upgrade-options figcaption { display: block; margin: 6px 0 4px; font-size: 14px; font-weight: 700; color: #ffe1a6; }
+}
 
 @media (max-width: 1023px) {
   .game-shell .reward-screen { gap: 14px; padding-block: 16px; }
@@ -129,7 +176,7 @@
 /* Short phones need space for effects and fingers, rather than miniature cards. */
 @media (max-width: 1023px) and (max-height: 540px) {
   .card-action-modal [data-card-reading] { width: 100% !important; }
-  .card-action-modal [data-card-reading] .card-content { display: grid; grid-template-columns: minmax(90px, 30%) minmax(0, 1fr); align-items: start; }
+  .card-action-modal:not(.card-upgrade-modal) [data-card-reading] .card-content { display: grid; grid-template-columns: minmax(90px, 30%) minmax(0, 1fr); align-items: start; }
   .card-action-modal [data-card-reading] .card-art-window { height: 110px; }
   .reward-screen [data-card-reading] .card-art-window { height: 80px; }
   .game-shell .reward-screen { gap: 8px; padding-block: 8px; }

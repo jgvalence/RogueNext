@@ -13,12 +13,11 @@ import type {
 } from "@/game/schemas/items";
 import { CombatPlayerZone } from "./combat-player-zone";
 import { FirstCombatTutorialOverlay } from "./first-combat-tutorial";
-import { localizeCardName } from "@/lib/i18n/card-text";
+import { FirstTimeHelp } from "./combat-help";
+import { useFirstTimeHelp } from "./use-first-time-help";
 import { CombatBattlefield } from "./combat-battlefield";
 import { CombatTargetPrompts } from "./combat-target-prompts";
-import { RewriteGuide } from "./RewriteGuide";
 import { RewritePanel } from "./RewritePanel";
-import { useRewriteGuide } from "./use-rewrite-guide";
 import { useCombatVisualEffects } from "./use-combat-visual-effects";
 import { useFirstCombatTutorial } from "./use-first-combat-tutorial";
 import { useCombatInteractions } from "./use-combat-interactions";
@@ -38,15 +37,14 @@ import {
   getArchivistEffectiveUpgradeState,
 } from "@/game/engine/archivist";
 import { useTranslation } from "react-i18next";
-import { localizeEnemyName } from "@/lib/i18n/entity-text";
-import { useGame } from "@/app/game/_providers/game-provider";
-import { GAME_CONSTANTS } from "@/game/constants";
-import { useWakeLock } from "@/app/game/_hooks/use-wake-lock";
 import {
-  getFirstInkedCardInHand,
-  getInkedCardTotalInkCost,
-} from "@/game/engine/first-combat-tutorial";
-import { canRewriteAnAttack } from "@/game/engine/intent-rewrite";
+  localizeEnemyName,
+  localizeUsableItemName,
+} from "@/lib/i18n/entity-text";
+import { useGame } from "@/app/game/_providers/game-provider";
+import { useWakeLock } from "@/app/game/_hooks/use-wake-lock";
+import { useWideLayout } from "@/app/game/_hooks/use-media-query";
+import { REWRITE_COSTS } from "@/game/engine/intent-rewrite";
 import { scaleCombatDelay } from "@/lib/combat-speed";
 import { useForecastVisible } from "@/lib/forecast-preference";
 
@@ -193,85 +191,45 @@ export function CombatView({
     !isDiscarding &&
     !isResolvingHandOverflow;
 
-  const {
-    firstCombatTutorialStepIndex,
-    furthestFirstCombatTutorialStepIndex,
-    firstCombatTutorialCurrentStep,
-    firstCombatTutorialTotalSteps,
-    isFirstCombatTutorialVisible,
-    isLastFirstCombatTutorialStep,
-    isArmorTutorialStep,
-    isCardsTutorialStep,
-    isEnergyTutorialStep,
-    isIncomingDamageTutorialStep,
-    isInkTutorialStep,
-    isInkPowersTutorialStep,
-    isInkedCardTutorialStep,
-    isDeckCycleTutorialStep,
-    isEndTurnTutorialStep,
-    dismissFirstCombatTutorial,
-    handleFirstCombatTutorialNext,
-    handleFirstCombatTutorialPrevious,
-  } = useFirstCombatTutorial({
-    showFirstCombatTutorial,
-    onDismissFirstCombatTutorial,
-    completedPower:
-      combat.inkPowerUsedThisTurn ||
-      Object.values(combat.analyticsInkPowerUses ?? {}).some(
-        (count) => count > 0
-      ),
-    completedInkedCard: (combat.analyticsInkedCardsPlayed ?? 0) > 0,
-    completedTurn: combat.turnNumber > 1,
+  const tutorialInkPower = unlockedInkPowers?.[0] ?? null;
+  const { tutorial, dismissTutorial } = useFirstCombatTutorial({
+    combat,
+    cardDefs,
+    inkPower: tutorialInkPower,
+    show: showFirstCombatTutorial,
+    onDismiss: onDismissFirstCombatTutorial,
   });
+  const tutorialStep = tutorial?.step ?? null;
+  // A card takes a moment to land: what it may do is checked at that moment.
+  const latestTutorial = useRef(tutorial);
+  useEffect(() => {
+    latestTutorial.current = tutorial;
+  }, [tutorial]);
 
-  const tutorialInkedCard = useMemo(
-    () => getFirstInkedCardInHand(combat, cardDefs),
-    [combat, cardDefs]
-  );
-  const tutorialInkedCardId = tutorialInkedCard?.instanceId ?? null;
-  const tutorialInkedCardInkCost = useMemo(
-    () =>
-      tutorialInkedCard
-        ? getInkedCardTotalInkCost(tutorialInkedCard, cardDefs)
-        : 0,
-    [tutorialInkedCard, cardDefs]
-  );
-  const tutorialPrimaryInkPower = unlockedInkPowers?.[0] ?? null;
-  const interactionCanAct =
-    canAct &&
-    (!isFirstCombatTutorialVisible ||
-      isInkPowersTutorialStep ||
-      isInkedCardTutorialStep);
-  const disableCardInteractions =
-    isFirstCombatTutorialVisible && !isInkedCardTutorialStep;
-  const allowedInkPowers = !isFirstCombatTutorialVisible
-    ? null
-    : isInkPowersTutorialStep && tutorialPrimaryInkPower
-      ? [tutorialPrimaryInkPower]
-      : [];
-  const canUseItems = canAct && !isFirstCombatTutorialVisible;
-  const canEndTurn =
-    canAct && (!isFirstCombatTutorialVisible || isEndTurnTutorialStep);
-  const hasAlreadyAdvancedPastCurrentTutorialStep =
-    firstCombatTutorialStepIndex < furthestFirstCombatTutorialStepIndex;
-  const isFirstCombatTutorialNextDisabled =
-    (isInkPowersTutorialStep ||
-      isInkedCardTutorialStep ||
-      isEndTurnTutorialStep) &&
-    !hasAlreadyAdvancedPastCurrentTutorialStep;
-
-  const canPlayFreely = canAct && !isFirstCombatTutorialVisible;
-  const rewriteGuide = useRewriteGuide(
-    canPlayFreely && canRewriteAnAttack(combat, enemyDefs)
-  );
+  const canPlayFreely = canAct && !tutorial;
+  const { help, closeHelp, markRewriteSeen, markItemsSeen } = useFirstTimeHelp({
+    combat,
+    enemyDefs,
+    hasItems: usableItems.length > 0,
+    canPlayFreely,
+  });
+  const isWide = useWideLayout();
   const [rewritePage, setRewritePage] = useState<"closed" | "open" | "guided">(
     "closed"
   );
 
   const handleTutorialPlayCard = useCallback(
     (instanceId: string, targetId: string | null, useInked: boolean) => {
-      // Detect AOE card and trigger staggered hit flash before state update
       const cardInst = combat.hand.find((c) => c.instanceId === instanceId);
+      const guided = latestTutorial.current;
+      if (
+        guided &&
+        (guided.card?.definitionId !== cardInst?.definitionId ||
+          useInked !== (guided.step === "inkedCard"))
+      )
+        return;
+
+      // Detect AOE card and trigger staggered hit flash before state update
       const rawDef = cardInst ? cardDefs.get(cardInst.definitionId) : undefined;
       const effectiveDef =
         cardInst && rawDef
@@ -300,63 +258,36 @@ export function CombatView({
         }
       }
 
-      if (!isFirstCombatTutorialVisible) {
-        onPlayCard(instanceId, targetId, useInked);
-        return;
-      }
-
-      if (!isInkedCardTutorialStep) return;
-      if (!useInked) return;
-      if (tutorialInkedCardId && instanceId !== tutorialInkedCardId) return;
-
-      onPlayCard(instanceId, targetId, true);
-      handleFirstCombatTutorialNext();
+      onPlayCard(instanceId, targetId, useInked);
     },
-    [
-      combat,
-      cardDefs,
-      isFirstCombatTutorialVisible,
-      isInkedCardTutorialStep,
-      tutorialInkedCardId,
-      onPlayCard,
-      handleFirstCombatTutorialNext,
-    ]
+    [combat, cardDefs, onPlayCard]
   );
 
   const handleTutorialUseInkPower = useCallback(
     (power: InkPowerType, targetId: string | null) => {
-      if (!isFirstCombatTutorialVisible) {
-        onUseInkPower(power, targetId);
+      if (
+        tutorialStep &&
+        (tutorialStep !== "inkPowers" || power !== tutorialInkPower)
+      )
         return;
-      }
-
-      if (!isInkPowersTutorialStep) return;
-      if (!tutorialPrimaryInkPower || power !== tutorialPrimaryInkPower) return;
-
       onUseInkPower(power, targetId);
-      handleFirstCombatTutorialNext();
     },
-    [
-      isFirstCombatTutorialVisible,
-      isInkPowersTutorialStep,
-      tutorialPrimaryInkPower,
-      onUseInkPower,
-      handleFirstCombatTutorialNext,
-    ]
+    [tutorialStep, tutorialInkPower, onUseInkPower]
   );
 
   const handleTutorialEndTurn = useCallback(() => {
-    if (isFirstCombatTutorialVisible && !isEndTurnTutorialStep) return;
-    if (isFirstCombatTutorialVisible) {
-      dismissFirstCombatTutorial();
-    }
+    if (tutorialStep && tutorialStep !== "endTurn") return;
+    if (tutorialStep) dismissTutorial();
     onEndTurn();
-  }, [
-    isFirstCombatTutorialVisible,
-    isEndTurnTutorialStep,
-    dismissFirstCombatTutorial,
-    onEndTurn,
-  ]);
+  }, [tutorialStep, dismissTutorial, onEndTurn]);
+
+  const handleUseItem = useCallback(
+    (itemInstanceId: string, targetId: string | null) => {
+      markItemsSeen();
+      onUseItem(itemInstanceId, targetId);
+    },
+    [markItemsSeen, onUseItem]
+  );
 
   const {
     selectedCardId,
@@ -410,45 +341,25 @@ export function CombatView({
     usableItems,
     usableItemDefs,
     onPlayCard: handleTutorialPlayCard,
-    onUseItem,
+    onUseItem: handleUseItem,
     onUseInkPower: handleTutorialUseInkPower,
     onCheatKillEnemy,
-    canAct: interactionCanAct,
+    canAct: canAct && tutorialStep !== "endTurn",
   });
 
+  // Each gesture starts from a clean table, with what it needs in hand.
   useEffect(() => {
-    if (!isFirstCombatTutorialVisible) return;
-
+    if (!tutorialStep) return;
     dispatch({
       type: "SYNC_FIRST_COMBAT_TUTORIAL_STATE",
-      payload: {
-        ensureInkedCardInHand: true,
-        minimumInkCurrent: isInkPowersTutorialStep
-          ? tutorialPrimaryInkPower
-            ? GAME_CONSTANTS.INK_POWER_COSTS[tutorialPrimaryInkPower]
-            : 0
-          : isInkedCardTutorialStep
-            ? tutorialInkedCardInkCost
-            : undefined,
-      },
+      payload: { inkPower: tutorialInkPower },
     });
-  }, [
-    dispatch,
-    isFirstCombatTutorialVisible,
-    isInkPowersTutorialStep,
-    tutorialPrimaryInkPower,
-    isInkedCardTutorialStep,
-    tutorialInkedCardInkCost,
-  ]);
+    resetInteractionState();
+  }, [tutorialStep, tutorialInkPower, dispatch, resetInteractionState]);
 
   useEffect(() => {
-    if (!isFirstCombatTutorialVisible) return;
-    resetInteractionState();
-  }, [
-    isFirstCombatTutorialVisible,
-    firstCombatTutorialCurrentStep,
-    resetInteractionState,
-  ]);
+    if (mobileInventoryPanelOpen) markItemsSeen();
+  }, [mobileInventoryPanelOpen, markItemsSeen]);
 
   const incomingDamageByEnemyId = useMemo(() => {
     if (!selectedDef || !selectedCardId) return new Map<string, number>();
@@ -511,7 +422,7 @@ export function CombatView({
     [combat, hasMarginTabs, isPlayerTurn, runState.relicIds]
   );
   // The player may prefer to do the math; the tutorial still points at it.
-  const forecastVisible = useForecastVisible() || isIncomingDamageTutorialStep;
+  const forecastVisible = useForecastVisible() || tutorialStep === "defend";
   const incomingDamage = useMemo(
     () =>
       combat.phase === "PLAYER_TURN" && forecastVisible
@@ -556,6 +467,15 @@ export function CombatView({
     getEnemyDisplayName,
   });
 
+  const allowedInkPowers = !tutorial
+    ? null
+    : tutorialStep === "inkPowers" && tutorialInkPower
+      ? [tutorialInkPower]
+      : [];
+  const firstItem = usableItems[0]
+    ? usableItemDefs.get(usableItems[0].definitionId)
+    : undefined;
+
   let turnBadgeClass = "bg-slate-700 text-slate-400";
   if (isPlayerTurn) turnBadgeClass = "bg-emerald-900/80 text-emerald-300";
   else if (combat.phase === "ALLIES_ENEMIES_TURN")
@@ -576,89 +496,45 @@ export function CombatView({
 
   return (
     <div
-      data-tutorial-step={
-        isFirstCombatTutorialVisible
-          ? firstCombatTutorialCurrentStep
-          : undefined
-      }
+      data-tutorial-step={tutorialStep ?? undefined}
+      data-help={help ?? undefined}
       className="combat-view relative flex h-full min-h-0 flex-col overflow-hidden"
       onClick={handleGlobalClick}
     >
-      <FirstCombatTutorialOverlay
-        isVisible={isFirstCombatTutorialVisible}
-        currentStep={firstCombatTutorialCurrentStep}
-        stepIndex={firstCombatTutorialStepIndex}
-        totalSteps={firstCombatTutorialTotalSteps}
-        isLastStep={isLastFirstCombatTutorialStep}
-        isNextDisabled={isFirstCombatTutorialNextDisabled}
-        explanationValues={{
-          power: tutorialPrimaryInkPower
-            ? t(`inkGauge.powers.${tutorialPrimaryInkPower}.label`)
-            : "",
-          card:
-            tutorialInkedCard && cardDefs.get(tutorialInkedCard.definitionId)
-              ? localizeCardName(
-                  cardDefs.get(tutorialInkedCard.definitionId)!,
-                  t
-                )
+      {tutorial && (
+        <FirstCombatTutorialOverlay
+          step={tutorial.step}
+          card={tutorial.card}
+          cardDefs={cardDefs}
+          inkPower={tutorialInkPower}
+          enemyName={
+            combat.enemies[0] ? getEnemyDisplayName(combat.enemies[0]) : ""
+          }
+          announcedDamage={incomingDamage.player.total}
+          energyMax={combat.player.energyMax}
+          onQuit={dismissTutorial}
+        />
+      )}
+      {help && (
+        <FirstTimeHelp
+          textKey={help}
+          values={{
+            cost: Math.min(...Object.values(REWRITE_COSTS)),
+            ink: combat.player.inkCurrent,
+            item: firstItem
+              ? localizeUsableItemName(firstItem.id, firstItem.name)
               : "",
-        }}
-        actionLabel={
-          isInkPowersTutorialStep
-            ? t("combat.firstCombatTutorial.openPowers")
-            : isInkedCardTutorialStep
-              ? t("combat.firstCombatTutorial.findCard")
-              : isEndTurnTutorialStep
-                ? t("combat.endTurn")
-                : undefined
-        }
-        onAction={
-          isInkPowersTutorialStep
-            ? () => {
-                if (window.matchMedia("(max-width: 1023px)").matches)
-                  window.dispatchEvent(
-                    new CustomEvent("game:mobile-combat-action", {
-                      detail: { action: "open-ink" },
-                    })
-                  );
-                else
-                  document
-                    .querySelector<HTMLElement>("[data-tutorial-power]")
-                    ?.focus();
-              }
-            : isInkedCardTutorialStep
-              ? () => {
-                  const card = Array.from(
-                    document.querySelectorAll<HTMLElement>(
-                      '[data-tutorial-ink-card="true"]'
-                    )
-                  ).find((el) => el.getBoundingClientRect().width > 0);
-                  card?.scrollIntoView({
-                    block: "nearest",
-                    inline: "center",
-                    behavior: "instant",
-                  });
-                  card
-                    ?.querySelector<HTMLButtonElement>(
-                      ".mobile-card-actions button:last-child"
-                    )
-                    ?.focus({ preventScroll: true });
-                }
-              : isEndTurnTutorialStep
-                ? handleTutorialEndTurn
-                : undefined
-        }
-        onSkip={dismissFirstCombatTutorial}
-        onPrevious={handleFirstCombatTutorialPrevious}
-        onNext={handleFirstCombatTutorialNext}
-      />
-      {rewriteGuide.isVisible && (
-        <RewriteGuide
-          onLater={rewriteGuide.markSeen}
-          onTry={() => {
-            rewriteGuide.markSeen();
-            setRewritePage("guided");
+            place: t(isWide ? "combat.inventory" : "layout.items"),
           }}
+          onClose={closeHelp}
+          onTry={
+            help === "rewrite.guide"
+              ? () => {
+                  closeHelp();
+                  setRewritePage("guided");
+                }
+              : undefined
+          }
         />
       )}
       <CombatFeedbackLayer combat={combat} />
@@ -696,21 +572,20 @@ export function CombatView({
         onPlayerClick={handlePlayerClick}
         getEnemyDisplayName={getEnemyDisplayName}
         markEnemyArtFailure={markEnemyArtFailure}
-        isArmorTutorialStep={isArmorTutorialStep}
+        isDefendTutorialStep={tutorialStep === "defend"}
         allySlots={allySlots}
         enemySlots={enemySlots}
         incomingDamage={incomingDamage}
         incomingDamageByEnemyId={incomingDamageByEnemyId}
         onAllyClick={handleAllyClick}
         onEnemyClick={handleEnemyClick}
-        isIncomingDamageTutorialStep={isIncomingDamageTutorialStep}
         aoeFlashMap={aoeFlashMap}
       >
         <RewritePanel
           open={rewritePage !== "closed"}
           guided={rewritePage === "guided"}
           onOpenChange={(open) => {
-            if (open) rewriteGuide.markSeen();
+            if (open) markRewriteSeen();
             setRewritePage(open ? "open" : "closed");
           }}
           combat={combat}
@@ -755,13 +630,7 @@ export function CombatView({
         drawBtnRef={drawBtnRef}
         discardBtnRef={discardBtnRef}
         enemyRowRef={enemyRowRef}
-        isInkTutorialStep={isInkTutorialStep}
-        isInkPowersTutorialStep={isInkPowersTutorialStep}
-        isInkedCardTutorialStep={isInkedCardTutorialStep}
-        isEnergyTutorialStep={isEnergyTutorialStep}
-        isCardsTutorialStep={isCardsTutorialStep}
-        isEndTurnTutorialStep={isEndTurnTutorialStep}
-        isDeckCycleTutorialStep={isDeckCycleTutorialStep}
+        tutorial={tutorial}
         reshuffleFx={reshuffleFx}
         unlockedInkPowers={unlockedInkPowers}
         allowedInkPowers={allowedInkPowers}
@@ -772,12 +641,8 @@ export function CombatView({
         usableItems={usableItems}
         usableItemDefs={usableItemDefs}
         selectedUsableItemId={selectedUsableItemId}
-        disableCardInteractions={disableCardInteractions}
-        tutorialPlayableInkedCardId={
-          isInkedCardTutorialStep ? tutorialInkedCardId : null
-        }
-        canUseItems={canUseItems}
-        canEndTurn={canEndTurn}
+        canUseItems={canPlayFreely}
+        canEndTurn={canPlayFreely || (canAct && tutorialStep === "endTurn")}
         onUseItemClick={handleUseItemClick}
         onEndTurn={handleTutorialEndTurn}
         showCheatKillButton={Boolean(onCheatKillEnemy)}
@@ -818,7 +683,7 @@ export function CombatView({
         usableItems={usableItems}
         usableItemDefs={usableItemDefs}
         selectedUsableItemId={selectedUsableItemId}
-        canAct={canUseItems}
+        canAct={canPlayFreely}
         onUseItem={handleMobileInventoryItemUse}
         onClose={closeMobileInventoryPanel}
       />

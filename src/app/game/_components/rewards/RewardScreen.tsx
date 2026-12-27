@@ -16,11 +16,14 @@ import {
   localizeAllyName,
   localizeRelicDescription,
   localizeRelicName,
+  localizeUsableItemDescription,
+  localizeUsableItemName,
 } from "@/lib/i18n/entity-text";
 import { localizeBuffName } from "@/lib/i18n/card-text";
 import { GameCard } from "../combat/GameCard";
 import { CardActionModal } from "../shared/CardActionModal";
 import { ConfirmModal } from "../shared/ConfirmModal";
+import { GuideNote } from "../shared/GuideNote";
 import { NewBestiaryEntries } from "../shared/NewBestiaryEntries";
 import { useOpenAtTop } from "../shared/use-open-at-top";
 import { RewardCardOption } from "./RewardCardOption";
@@ -38,6 +41,8 @@ interface RewardScreenProps {
   isElite?: boolean;
   /** Enemies this fight added to the Bestiary. */
   newBestiaryNames?: string[];
+  /** The item found in the fight, already in the bag. */
+  foundItemId?: string | null;
   onPickCard: (definitionId: string) => void;
   onPickRelic: (relicId: string) => void;
   onPickAlly: (allyId: string) => void;
@@ -67,6 +72,7 @@ export function RewardScreen({
   isBoss = false,
   isElite = false,
   newBestiaryNames = [],
+  foundItemId = null,
   onPickCard,
   onPickRelic,
   onPickAlly,
@@ -226,9 +232,12 @@ export function RewardScreen({
 
         {resourceEntries.length > 0 && (
           <div
-            className="flex animate-reward-enter flex-wrap justify-center gap-2"
+            className="flex animate-reward-enter flex-wrap items-center justify-center gap-2"
             style={{ animationDelay: "110ms" }}
           >
+            <span className="text-xs text-slate-200">
+              {t("reward.forLibrary")}
+            </span>
             {resourceEntries.map(([key, val]) => (
               <RogueTag
                 key={key}
@@ -240,32 +249,21 @@ export function RewardScreen({
             ))}
           </div>
         )}
+        {foundItemId && (
+          <p className="max-w-xl animate-reward-enter rounded-lg border border-cyan-500/50 bg-cyan-950/60 px-3 py-1.5 text-center text-sm text-cyan-50">
+            {t("reward.foundItem")}{" "}
+            <strong>{localizeUsableItemName(foundItemId, foundItemId)}</strong>
+            {" · "}
+            {localizeUsableItemDescription(foundItemId, "")}
+          </p>
+        )}
         <NewBestiaryEntries names={newBestiaryNames} />
       </div>
       {showFirstRewardTutorial && (
-        <div className="w-full max-w-3xl rounded-xl border border-cyan-400/45 bg-slate-950/90 p-4 shadow-[0_16px_50px_rgba(8,145,178,0.2)]">
-          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-cyan-300/85">
-            {t("reward.firstRewardTutorial.kicker")}
-          </p>
-          <h3 className="mt-1 text-sm font-black uppercase tracking-[0.08em] text-cyan-100">
-            {t("reward.firstRewardTutorial.title")}
-          </h3>
-          <p className="mt-1.5 text-xs text-slate-200/90">
-            {t("reward.firstRewardTutorial.description")}
-          </p>
-          <p className="mt-1.5 text-xs text-cyan-100/85">
-            {t("reward.firstRewardTutorial.tip")}
-          </p>
-          <div className="mt-3 flex justify-end">
-            <RogueButton
-              type="text"
-              className="!h-auto !rounded-md !border !border-cyan-500/65 !bg-cyan-700/25 !px-3 !py-1.5 !text-[10px] !font-bold !uppercase !tracking-[0.1em] !text-cyan-100 hover:!bg-cyan-600/35"
-              onClick={() => onDismissFirstRewardTutorial?.()}
-            >
-              {t("reward.firstRewardTutorial.gotIt")}
-            </RogueButton>
-          </div>
-        </div>
+        <GuideNote
+          textKey="reward.firstRewardTutorial"
+          onClose={() => onDismissFirstRewardTutorial?.()}
+        />
       )}
 
       {isBoss && (
@@ -380,7 +378,6 @@ export function RewardScreen({
       )}
       {pending?.kind === "card" && (
         <CardActionModal
-          mode="pick"
           card={pending.card}
           actionLabel={t("reward.pickThisCard")}
           onAction={claimPending}

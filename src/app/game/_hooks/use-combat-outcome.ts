@@ -21,6 +21,7 @@ import { getRunConditionById } from "@/game/engine/run-conditions";
 import { getFloorFormat, guardianHoldsRelic } from "@/game/engine/floor-format";
 import { computeEnemyKillUnlockedRelicIds } from "@/game/engine/difficulty";
 import { isFinalBossRoom } from "@/game/engine/run";
+import { resolveItemDrop } from "@/game/engine/items";
 import { createRNG } from "@/game/engine/rng";
 import { playSound } from "@/lib/sound";
 import { enemyDefinitions } from "@/game/data/enemies";
@@ -162,7 +163,7 @@ export function useCombatOutcome({
         holdsRelic: guardianHoldsRelic(state),
         floorFormat: getFloorFormat(state.map),
       };
-      const combatRewards = generateCombatRewards(
+      const generatedRewards = generateCombatRewards(
         state.floor,
         state.currentRoom,
         isBoss,
@@ -191,6 +192,15 @@ export function useCombatOutcome({
         recentCardIds,
         encounterRules
       );
+      const combatRewards = {
+        ...generatedRewards,
+        // Settled here so that the reward screen can name what was found.
+        usableItemDropDefinitionId: resolveItemDrop(
+          state,
+          generatedRewards.usableItemDropDefinitionId,
+          combatRng
+        ),
+      };
       const finishCombat = () => {
         playSound("VICTORY", 0.8);
         dispatch({

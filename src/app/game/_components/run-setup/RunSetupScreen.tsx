@@ -53,6 +53,8 @@ import {
 import { characterDefinitions } from "@/game/data/characters";
 import { CharacterPortrait } from "../shared/CharacterPortrait";
 import { useOpenAtTop } from "../shared/use-open-at-top";
+import { usePointerContext } from "../../_hooks/use-media-query";
+import { keepFrenchSpacing } from "@/lib/i18n/french-spacing";
 import { relicDefinitions } from "@/game/data/relics";
 import { buildNormalConditionChoices } from "./run-condition-choices";
 
@@ -140,6 +142,7 @@ export function RunSetupScreen({
   onContinue,
 }: RunSetupScreenProps) {
   const { t } = useTranslation();
+  const pointerContext = usePointerContext();
   const [introStepIndex, setIntroStepIndex] = useState(0);
   const [introCompleted, setIntroCompleted] = useState(false);
 
@@ -621,7 +624,13 @@ export function RunSetupScreen({
                   <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-sky-200/40 bg-sky-300/20 text-[0.68rem] font-bold text-sky-100">
                     {index + 1}
                   </span>
-                  <span>{t(`runSetup.firstRunTutorial.steps.${stepKey}`)}</span>
+                  <span>
+                    {keepFrenchSpacing(
+                      t(`runSetup.firstRunTutorial.steps.${stepKey}`, {
+                        context: pointerContext,
+                      })
+                    )}
+                  </span>
                 </li>
               ))}
             </ol>

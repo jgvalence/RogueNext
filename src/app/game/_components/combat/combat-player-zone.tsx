@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils/cn";
 import type { CombatState } from "@/game/schemas/combat-state";
 import type { CardDefinition } from "@/game/schemas/cards";
 import type { InkPowerType, BiomeType } from "@/game/schemas/enums";
+import type { FirstCombatTutorial } from "@/game/engine/first-combat-tutorial";
 import type {
   UsableItemDefinition,
   UsableItemInstance,
@@ -44,13 +45,7 @@ interface CombatPlayerZoneProps {
   drawBtnRef: RefObject<HTMLButtonElement | null>;
   discardBtnRef: RefObject<HTMLButtonElement | null>;
   enemyRowRef: RefObject<HTMLDivElement | null>;
-  isInkTutorialStep: boolean;
-  isInkPowersTutorialStep: boolean;
-  isInkedCardTutorialStep: boolean;
-  isEnergyTutorialStep: boolean;
-  isCardsTutorialStep: boolean;
-  isEndTurnTutorialStep: boolean;
-  isDeckCycleTutorialStep: boolean;
+  tutorial: FirstCombatTutorial | null;
   reshuffleFx: boolean;
   unlockedInkPowers?: InkPowerType[];
   allowedInkPowers?: InkPowerType[] | null;
@@ -61,8 +56,6 @@ interface CombatPlayerZoneProps {
   usableItems: UsableItemInstance[];
   usableItemDefs: Map<string, UsableItemDefinition>;
   selectedUsableItemId: string | null;
-  disableCardInteractions?: boolean;
-  tutorialPlayableInkedCardId?: string | null;
   canUseItems: boolean;
   canEndTurn: boolean;
   onUseItemClick: (itemInstanceId: string) => void;
@@ -87,13 +80,7 @@ export function CombatPlayerZone({
   drawBtnRef,
   discardBtnRef,
   enemyRowRef,
-  isInkTutorialStep,
-  isInkPowersTutorialStep,
-  isInkedCardTutorialStep,
-  isEnergyTutorialStep,
-  isCardsTutorialStep,
-  isEndTurnTutorialStep,
-  isDeckCycleTutorialStep,
+  tutorial,
   reshuffleFx,
   unlockedInkPowers,
   allowedInkPowers = null,
@@ -104,8 +91,6 @@ export function CombatPlayerZone({
   usableItems,
   usableItemDefs,
   selectedUsableItemId,
-  disableCardInteractions = false,
-  tutorialPlayableInkedCardId = null,
   canUseItems,
   canEndTurn,
   onUseItemClick,
@@ -139,12 +124,17 @@ export function CombatPlayerZone({
         {marginTabsBlock !== null && (
           <MarginTabsStatus combat={combat} block={marginTabsBlock} />
         )}
-        <ScribeOpeningStatus combat={combat} cardDefs={cardDefs} />
-        <PassiveReadyStatus
-          combat={combat}
-          cardDefs={cardDefs}
-          unlockedPowers={unlockedInkPowers}
-        />
+        {/* One lesson at a time: the hero's own power waits for the guide. */}
+        {!tutorial && (
+          <>
+            <ScribeOpeningStatus combat={combat} cardDefs={cardDefs} />
+            <PassiveReadyStatus
+              combat={combat}
+              cardDefs={cardDefs}
+              unlockedPowers={unlockedInkPowers}
+            />
+          </>
+        )}
         <RefrainStatus
           combatState={combat}
           unlockedPowers={unlockedInkPowers}
@@ -203,10 +193,8 @@ export function CombatPlayerZone({
             type="text"
             className={cn(
               "!h-auto !shrink-0 !rounded-lg !px-3 !py-2 !text-[11px] !font-black !uppercase !tracking-wide !transition-all",
-              isEndTurnTutorialStep &&
+              tutorial?.step === "endTurn" &&
                 "!ring-2 !ring-emerald-300/85 !ring-offset-2 !ring-offset-slate-950",
-              isInkedCardTutorialStep &&
-                "!opacity-60 !ring-1 !ring-slate-700 !ring-offset-2 !ring-offset-slate-950",
               endTurnClass
             )}
             disabled={!canEndTurn}
@@ -217,19 +205,11 @@ export function CombatPlayerZone({
         </div>
 
         <div className="flex items-start gap-2 lg:gap-4">
-          <div
-            className={cn(
-              "combat-resources hidden w-40 flex-shrink-0 flex-col gap-2 lg:flex",
-              (isInkTutorialStep || isInkPowersTutorialStep) &&
-                "rounded-2xl border border-cyan-400/60 bg-cyan-950/15 p-1"
-            )}
-          >
+          <div className="combat-resources hidden w-40 flex-shrink-0 flex-col gap-2 lg:flex">
             <div
               className={cn(
                 "combat-energy-panel rounded-xl p-2",
-                theme.sidePanelShell,
-                isEnergyTutorialStep &&
-                  "ring-2 ring-yellow-300/85 ring-offset-2 ring-offset-slate-950"
+                theme.sidePanelShell
               )}
             >
               <p
@@ -250,10 +230,8 @@ export function CombatPlayerZone({
             <div
               className={cn(
                 "rounded-xl",
-                isInkTutorialStep &&
-                  "ring-2 ring-cyan-300/85 ring-offset-2 ring-offset-slate-950",
-                isInkPowersTutorialStep &&
-                  "ring-2 ring-violet-300/85 ring-offset-2 ring-offset-slate-950"
+                tutorial?.step === "inkPowers" &&
+                  "ring-2 ring-cyan-300/85 ring-offset-2 ring-offset-slate-950"
               )}
             >
               <InkGauge
@@ -274,8 +252,6 @@ export function CombatPlayerZone({
               className={cn(
                 "flex h-12 flex-col items-center justify-center gap-0.5 rounded-lg border transition",
                 theme.pileButton,
-                isDeckCycleTutorialStep &&
-                  "ring-2 ring-indigo-300/85 ring-offset-2 ring-offset-slate-950",
                 reshuffleFx &&
                   "animate-pulse border-cyan-300 shadow-[0_0_22px_rgba(34,211,238,0.45)]"
               )}
@@ -304,13 +280,7 @@ export function CombatPlayerZone({
             )}
           </div>
 
-          <div
-            className={cn(
-              "min-w-0 flex-1",
-              isCardsTutorialStep &&
-                "rounded-2xl border border-cyan-300/65 bg-cyan-950/10 p-1 ring-2 ring-cyan-300/85 ring-offset-2 ring-offset-slate-950"
-            )}
-          >
+          <div className="min-w-0 flex-1">
             <HandArea
               hand={combat.hand}
               combatState={combat}
@@ -320,8 +290,7 @@ export function CombatPlayerZone({
               attackBonus={attackBonus}
               onPlayCard={onPlayCard}
               onDoublePlayCard={onDoublePlayCard}
-              disableCardInteractions={disableCardInteractions}
-              tutorialPlayableInkedCardId={tutorialPlayableInkedCardId}
+              tutorial={tutorial}
               isDiscarding={isDiscarding}
               discardBtnRef={discardBtnRef}
               playingCardId={playingCardId}
@@ -400,10 +369,8 @@ export function CombatPlayerZone({
               type="text"
               className={cn(
                 "!h-12 !rounded-lg !px-3 !py-2 !text-[10px] !font-black !uppercase !tracking-wide !transition-all lg:!text-sm",
-                isEndTurnTutorialStep &&
+                tutorial?.step === "endTurn" &&
                   "!ring-2 !ring-emerald-300/85 !ring-offset-2 !ring-offset-slate-950",
-                isInkedCardTutorialStep &&
-                  "!opacity-60 !ring-1 !ring-slate-700 !ring-offset-2 !ring-offset-slate-950",
                 endTurnClass
               )}
               disabled={!canEndTurn}
@@ -417,8 +384,6 @@ export function CombatPlayerZone({
               className={cn(
                 "flex h-12 flex-col items-center justify-center gap-0.5 rounded-lg border transition",
                 theme.pileButton,
-                isDeckCycleTutorialStep &&
-                  "ring-2 ring-indigo-300/85 ring-offset-2 ring-offset-slate-950",
                 reshuffleFx &&
                   "animate-pulse border-cyan-300 shadow-[0_0_22px_rgba(34,211,238,0.45)]"
               )}
@@ -443,9 +408,7 @@ export function CombatPlayerZone({
                 type="text"
                 className={cn(
                   "!flex !h-12 !flex-col !items-center !justify-center !gap-0.5 !rounded-lg !border !transition",
-                  theme.pileButton,
-                  isDeckCycleTutorialStep &&
-                    "!ring-2 !ring-indigo-300/85 !ring-offset-2 !ring-offset-slate-950"
+                  theme.pileButton
                 )}
                 onClick={onOpenExhaustPile}
               >

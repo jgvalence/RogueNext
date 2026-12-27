@@ -1,7 +1,8 @@
 import type { TFunction } from "i18next";
-import type { CardDefinition } from "@/game/schemas/cards";
+import type { CardDefinition, CardUpgradeBranch } from "@/game/schemas/cards";
 import type { CombatState } from "@/game/schemas/combat-state";
 import { DEFAULT_BLEED_DURATION, getBuffStacks } from "@/game/engine/buffs";
+import { buildUpgradedCardDefinition } from "@/game/engine/card-upgrades";
 import { getCardDefinitionById } from "@/game/data";
 import {
   calculateDamage,
@@ -386,30 +387,38 @@ function buildFromEffects(
     return agreeInNumber(text);
   });
 
-  // Keep gameplay flags present in legacy text when missing in effect array.
-  if (/unplayable/i.test(baseDescription)) {
-    parts.push(t("gameCard.effect.unplayable"));
-  }
-  // Only cards that really leave the combat at end of turn: "Exhaust pile" or
-  // "per exhausted card" in a description does not mean the card exhausts.
-  if (/exhaust at end of turn/i.test(baseDescription)) {
-    parts.push(t("gameCard.effect.exhaustAtEndOfTurn"));
-  }
+  parts.push(...describeFlags(baseDescription, t));
 
   if (parts.length === 0) {
     return baseDescription;
   }
 
   const baseText = `${parts.join(". ")}.`;
-  if (onRandomDiscardEffects.length === 0) {
-    return baseText;
+  const discardText = describeRandomDiscard(onRandomDiscardEffects, t);
+  return discardText ? `${baseText} ${discardText}.` : baseText;
+}
+
+/** Gameplay flags kept in the catalogue text when missing in the effects. */
+function describeFlags(baseDescription: string, t: TFunction): string[] {
+  const flags: string[] = [];
+  if (/unplayable/i.test(baseDescription)) {
+    flags.push(t("gameCard.effect.unplayable"));
   }
-  const onRandomDiscardText = onRandomDiscardEffects
-    .map((effect) => agreeInNumber(formatEffect(effect, "SELF", t)))
-    .join(". ");
-  return `${baseText} ${t("gameCard.effect.whenRandomlyDiscarded", {
-    effects: onRandomDiscardText,
-  })}.`;
+  // Only cards that really leave the combat at end of turn: "Exhaust pile" or
+  // "per exhausted card" in a description does not mean the card exhausts.
+  if (/exhaust at end of turn/i.test(baseDescription)) {
+    flags.push(t("gameCard.effect.exhaustAtEndOfTurn"));
+  }
+  return flags;
+}
+
+function describeRandomDiscard(effects: Effect[], t: TFunction): string | null {
+  if (effects.length === 0) return null;
+  return t("gameCard.effect.whenRandomlyDiscarded", {
+    effects: effects
+      .map((effect) => agreeInNumber(formatEffect(effect, "SELF", t)))
+      .join(". "),
+  });
 }
 
 function applyAttackBonusToEffects(
@@ -545,4 +554,118 @@ export function localizeInkedDescription(
     combat,
     definition.inkCost + definition.inkedVariant.inkMarkCost > 0
   );
+}
+
+/** One rule of a card. Two rules with the same key only differ by a number. */
+interface RuleLine {
+  key: string;
+  text: string;
+}
+
+function listRules(
+  effects: Effect[],
+  targeting: Targeting,
+  description: string,
+  onRandomDiscardEffects: Effect[],
+  t: TFunction
+): RuleLine[] {
+  const discardText = describeRandomDiscard(onRandomDiscardEffects, t);
+  return [
+    ...effects.map((effect) => {
+      const { value: _value, duration: _duration, ...identity } = effect;
+      return {
+        key: JSON.stringify(identity),
+        text: agreeInNumber(formatEffect(effect, targeting, t)),
+      };
+    }),
+    ...describeFlags(description, t).map((text) => ({ key: text, text })),
+    ...(discardText ? [{ key: "RANDOM_DISCARD", text: discardText }] : []),
+  ];
+}
+
+/** "Pioche 1 carte" and "Pioche 2 cartes" -> "Pioche 1 → 2 cartes". */
+function mergeNumbers(before: string, after: string): string {
+  const from = before.split(/(\d+)/);
+  const to = after.split(/(\d+)/);
+  const singular = (words: string) => words.replace(/s\b/g, "");
+  const sameWords =
+    from.length === to.length &&
+    to.every((part, i) => i % 2 === 1 || singular(part) === singular(from[i]!));
+  if (!sameWords) return `${before} → ${after}`;
+  return to
+    .map((part, i) =>
+      i % 2 === 1 && part !== from[i] ? `${from[i]} → ${part}` : part
+    )
+    .join("");
+}
+
+function compareRules(
+  before: RuleLine[],
+  after: RuleLine[],
+  t: TFunction
+): string[] {
+  const left = [...before];
+  const changes = after.flatMap(({ key, text }) => {
+    const index = left.findIndex((rule) => rule.key === key);
+    if (index < 0) return [t("gameCard.upgradeChange.added", { text })];
+    const [previous] = left.splice(index, 1);
+    return previous!.text === text ? [] : [mergeNumbers(previous!.text, text)];
+  });
+  changes.push(
+    ...left.map(({ text }) => t("gameCard.upgradeChange.removed", { text }))
+  );
+  // A card that strikes twice says once what changes for both blows.
+  return [...new Set(changes)].map((change) => {
+    const count = changes.filter((other) => other === change).length;
+    return count > 1 ? `${change} (×${count})` : change;
+  });
+}
+
+/**
+ * What an upgrade changes, one short line per change: "Inflige 8 → 12 dégâts".
+ * The inked version takes one line, the last one, since both upgrades boost it.
+ */
+export function describeUpgradeChanges(
+  definition: CardDefinition,
+  branch: CardUpgradeBranch,
+  t: TFunction
+): string[] {
+  const upgraded = buildUpgradedCardDefinition(definition, branch);
+  const rulesOf = (card: CardDefinition) =>
+    listRules(
+      card.effects,
+      card.targeting,
+      card.description,
+      card.onRandomDiscardEffects ?? [],
+      t
+    );
+  const inkedRulesOf = ({ inkedVariant, targeting }: CardDefinition) =>
+    inkedVariant
+      ? listRules(
+          inkedVariant.effects,
+          inkedVariant.targeting ?? targeting,
+          inkedVariant.description,
+          [],
+          t
+        )
+      : [];
+  const changes = compareRules(rulesOf(definition), rulesOf(upgraded), t);
+  if (upgraded.energyCost !== definition.energyCost)
+    changes.unshift(
+      t("gameCard.upgradeChange.cost", {
+        from: definition.energyCost,
+        to: upgraded.energyCost,
+      })
+    );
+  const inkedChanges = compareRules(
+    inkedRulesOf(definition),
+    inkedRulesOf(upgraded),
+    t
+  ).filter((change) => !changes.includes(change));
+  return inkedChanges.length > 0
+    ? [
+        ...changes,
+        t("gameCard.upgradeChange.inked", { text: inkedChanges.join(" · ") }),
+      ]
+    : changes;
 }

@@ -39,16 +39,13 @@ import {
   getDifficultyModifiers,
   getPostFloorCapEscalation,
 } from "./difficulty";
-import {
-  createUsableItemInstance,
-  pickRandomUsableItemDefinitionId,
-} from "./items";
+import { createUsableItemInstance, resolveItemDrop } from "./items";
 import {
   deriveEncounteredEnemyType,
   mergeEncounteredEnemies,
   type EncounteredEnemyType,
 } from "./bestiary";
-import { addRelicToRunState, POTION_REWARD_RELIC_ID } from "./relics";
+import { addRelicToRunState } from "./relics";
 import { getNextCanopicProgress } from "./rewards";
 import {
   createFirstRunScriptedMap,
@@ -2505,20 +2502,15 @@ export function completeCombat(
   );
   const usableItemCapacity =
     runState.usableItemCapacity ?? GAME_CONSTANTS.MAX_USABLE_ITEMS;
-  const hasUsableItemSlot =
-    (runState.usableItems?.length ?? 0) < usableItemCapacity;
-  const effectiveUsableItemDropDefinitionId =
-    usableItemDropDefinitionId ??
-    (activeRelicIds.includes(POTION_REWARD_RELIC_ID)
-      ? pickRandomUsableItemDefinitionId(rng)
-      : null);
-  const nextUsableItems =
-    effectiveUsableItemDropDefinitionId && hasUsableItemSlot
-      ? [
-          ...(runState.usableItems ?? []),
-          createUsableItemInstance(effectiveUsableItemDropDefinitionId),
-        ]
-      : (runState.usableItems ?? []);
+  const foundItemId = resolveItemDrop(
+    runState,
+    usableItemDropDefinitionId,
+    rng,
+    activeRelicIds
+  );
+  const nextUsableItems = foundItemId
+    ? [...(runState.usableItems ?? []), createUsableItemInstance(foundItemId)]
+    : (runState.usableItems ?? []);
   const nextGold = runState.gold + goldReward + skaldGoldBonus;
   const currentPersistentStats = runState.relicPersistentStats ?? {
     strength: 0,

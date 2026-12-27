@@ -7,8 +7,6 @@ import { RogueButton, RogueModal } from "@/components/ui/rogue";
 interface ConfirmModalProps {
   /** Names the action: it is both the title and the confirmation button. */
   title: string;
-  confirmLabel?: string;
-  confirmDisabled?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
   children: ReactNode;
@@ -17,8 +15,6 @@ interface ConfirmModalProps {
 /** Shows what is about to be taken; nothing happens before the confirmation. */
 export function ConfirmModal({
   title,
-  confirmLabel = title,
-  confirmDisabled = false,
   onConfirm,
   onCancel,
   children,
@@ -36,12 +32,8 @@ export function ConfirmModal({
       footer={
         <div className="card-action-footer">
           <RogueButton onClick={onCancel}>{t("common.back")}</RogueButton>
-          <RogueButton
-            type="primary"
-            disabled={confirmDisabled}
-            onClick={onConfirm}
-          >
-            {confirmLabel}
+          <RogueButton type="primary" onClick={() => onConfirm()}>
+            {title}
           </RogueButton>
         </div>
       }

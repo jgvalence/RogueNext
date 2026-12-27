@@ -15,6 +15,7 @@ import { BIOME_RESOURCE } from "@/game/engine/meta";
 import { localizeEnemyName } from "@/lib/i18n/entity-text";
 import { cn } from "@/lib/utils/cn";
 import { RogueButton, RogueTag } from "@/components/ui/rogue";
+import { GuideNote } from "../shared/GuideNote";
 import { RoomArtwork } from "../shared/RoomArtwork";
 import { EnemyArtwork } from "../shared/EnemyArtwork";
 
@@ -763,35 +764,11 @@ export function FloorMap({
         </h2>
 
         {showFirstMapTutorial && !tutorialDismissed && (
-          <div className="w-full max-w-3xl rounded-xl border border-cyan-400/45 bg-slate-950/90 p-4 text-left shadow-[0_16px_50px_rgba(8,145,178,0.2)]">
-            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-cyan-300/85">
-              {t("map.firstMapTutorial.kicker")}
-            </p>
-            <h3 className="mt-1 text-sm font-black uppercase tracking-[0.08em] text-cyan-100">
-              {t("map.firstMapTutorial.title")}
-            </h3>
-            <p className="mt-1.5 text-xs text-slate-200/90">
-              {t("map.firstMapTutorial.description")}
-            </p>
-            <p className="mt-1.5 text-xs text-cyan-100/85">
-              {t("map.firstMapTutorial.tip", { ink: PRACTICE_COMBAT_INK })}
-            </p>
-            {forcedChoiceIndex == null ? (
-              <div className="mt-3 flex justify-end">
-                <RogueButton
-                  type="text"
-                  className="!h-auto !rounded-md !border !border-cyan-500/65 !bg-cyan-700/25 !px-3 !py-1.5 !text-[10px] !font-bold !uppercase !tracking-[0.1em] !text-cyan-100 hover:!bg-cyan-600/35"
-                  onClick={() => setTutorialDismissed(true)}
-                >
-                  {t("map.firstMapTutorial.gotIt")}
-                </RogueButton>
-              </div>
-            ) : (
-              <p className="mt-3 text-[10px] font-bold uppercase tracking-[0.14em] text-cyan-200/90">
-                {t("map.firstMapTutorial.forcedChoice")}
-              </p>
-            )}
-          </div>
+          <GuideNote
+            textKey="map.firstMapTutorial"
+            values={{ ink: PRACTICE_COMBAT_INK }}
+            onClose={() => setTutorialDismissed(true)}
+          />
         )}
 
         <p className="text-center text-xs uppercase tracking-[0.35em] text-amber-100/35">
@@ -848,7 +825,7 @@ export function FloorMap({
 
       <div className="w-full max-w-[60rem] overflow-x-auto pb-4 sm:overflow-visible">
         <div
-          className="border-amber-100/14 relative mx-auto overflow-hidden rounded-3xl border bg-[radial-gradient(circle_at_top,_rgba(15,23,42,0.96),_rgba(2,6,23,0.97)_58%,_rgba(1,3,10,1)_100%)] shadow-[0_30px_90px_rgba(0,0,0,0.42)]"
+          className="relative mx-auto overflow-hidden rounded-3xl border border-amber-100/14 bg-[radial-gradient(circle_at_top,_rgba(15,23,42,0.96),_rgba(2,6,23,0.97)_58%,_rgba(1,3,10,1)_100%)] shadow-[0_30px_90px_rgba(0,0,0,0.42)]"
           style={{
             width: `${mapWidth + 2 * layout.frame + 2}px`,
             padding: `${layout.frame}px`,
@@ -1128,10 +1105,10 @@ export function FloorMap({
                 type="text"
                 disabled={isLockedByTutorial}
                 className={cn(
-                  "!border-amber-100/12 !bg-slate-950/82 !flex !h-auto !w-[19rem] !flex-col !items-start !gap-4 !whitespace-normal !rounded-2xl !border !p-5 !text-left !transition-all !duration-150",
+                  "!flex !h-auto !w-[19rem] !flex-col !items-start !gap-4 !whitespace-normal !rounded-2xl !border !border-amber-100/12 !bg-slate-950/82 !p-5 !text-left !transition-all !duration-150",
                   isForcedChoice &&
                     "!border-cyan-300/75 !ring-2 !ring-cyan-300/75 !ring-offset-2 !ring-offset-slate-950",
-                  "hover:!bg-slate-900/92 hover:!border-amber-300/35"
+                  "hover:!border-amber-300/35 hover:!bg-slate-900/92"
                 )}
                 onClick={() => onSelectRoom(choiceIndex)}
               >

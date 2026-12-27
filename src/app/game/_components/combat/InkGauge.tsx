@@ -23,6 +23,7 @@ import type { CombatState } from "@/game/schemas/combat-state";
 import { GAME_CONSTANTS } from "@/game/constants";
 import { useTranslation } from "react-i18next";
 import { RogueButton, RogueTooltip } from "@/components/ui/rogue";
+import { keepFrenchSpacing } from "@/lib/i18n/french-spacing";
 
 interface InkGaugeProps {
   player: PlayerState;
@@ -420,19 +421,26 @@ export function InkGauge({
         >
           {t("inkGauge.ink")}
         </span>
-        <div className="relative h-2.5 flex-1 rounded bg-slate-700 lg:h-3">
-          <div
-            className={cn(
-              "h-full rounded bg-cyan-500 transition-all duration-300",
-              fillClassName
-            )}
-            style={{ width: `${percent}%` }}
-          />
-          <span className="absolute inset-0 flex items-center justify-center text-[10px] font-bold text-white drop-shadow lg:text-xs">
-            {player.inkCurrent}/{player.inkMax}
-          </span>
-        </div>
+        <RogueTooltip title={showDescriptions ? undefined : t("inkGauge.help")}>
+          <div className="relative h-2.5 flex-1 rounded bg-slate-700 lg:h-3">
+            <div
+              className={cn(
+                "h-full rounded bg-cyan-500 transition-all duration-300",
+                fillClassName
+              )}
+              style={{ width: `${percent}%` }}
+            />
+            <span className="absolute inset-0 flex items-center justify-center text-[10px] font-bold text-white drop-shadow lg:text-xs">
+              {player.inkCurrent}/{player.inkMax}
+            </span>
+          </div>
+        </RogueTooltip>
       </div>
+      {showDescriptions && (
+        <p className="px-0.5 text-xs leading-snug text-slate-200">
+          {keepFrenchSpacing(t("inkGauge.help"))}
+        </p>
+      )}
 
       {/* Ink powers */}
       <div
@@ -460,7 +468,8 @@ export function InkGauge({
           return (
             <RogueTooltip
               key={power.type}
-              title={tooltip}
+              // The window already says it, and the bubble would cover the help.
+              title={showDescriptions ? undefined : tooltip}
               className="!block !min-w-0"
             >
               <RogueButton

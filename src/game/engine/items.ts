@@ -8,7 +8,7 @@ import { resolveEffects } from "./effects";
 import { checkCombatEnd } from "./combat";
 import type { RNG } from "./rng";
 import { GAME_CONSTANTS } from "../constants";
-import { POTION_DOUBLE_RELIC_ID } from "./relics";
+import { POTION_DOUBLE_RELIC_ID, POTION_REWARD_RELIC_ID } from "./relics";
 
 const POTION_EFFECT_MULTIPLIER = 2;
 
@@ -126,6 +126,24 @@ export function canGainUsableItem(state: RunState): boolean {
 
 export function pickRandomUsableItemDefinitionId(rng: RNG): string {
   return rng.pick(usableItemDefinitions).id;
+}
+
+/**
+ * The item a won fight adds to the bag: the one that dropped, or the one a
+ * relic guarantees. None when the bag is full.
+ */
+export function resolveItemDrop(
+  state: RunState,
+  droppedItemId: string | null | undefined,
+  rng: RNG,
+  relicIds: string[] = state.relicIds
+): string | null {
+  const itemId =
+    droppedItemId ??
+    (relicIds.includes(POTION_REWARD_RELIC_ID)
+      ? pickRandomUsableItemDefinitionId(rng)
+      : null);
+  return canGainUsableItem(state) ? itemId : null;
 }
 
 function getEffectiveItemEffects(state: RunState, def: UsableItemDefinition) {

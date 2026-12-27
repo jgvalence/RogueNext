@@ -7,6 +7,7 @@ import { makeTestCombat } from "@/test/factories/game-state";
 import {
   agreeInNumber,
   applyAttackBonusToCardDefinition,
+  describeUpgradeChanges,
   localizeCardDescription,
   localizeInkedDescription,
 } from "./card-text";
@@ -191,6 +192,55 @@ describe("localized card descriptions", () => {
     expect(upgradedInkedDescription).toContain(
       "Add 2 unupgraded copies of this card to your draw pile"
     );
+  });
+});
+
+describe("what an upgrade changes", () => {
+  const changesOf = (id: string, branch: "A" | "B") =>
+    describeUpgradeChanges(getCardDefinitionById(id)!, branch, i18n.t);
+
+  it.each(["fr", "en"])("is said for every card (%s)", async (locale) => {
+    await i18n.changeLanguage(locale);
+    for (const card of allCardDefinitions) {
+      if (card.type === "STATUS" || card.type === "CURSE") continue;
+      for (const branch of ["A", "B"] as const) {
+        const changes = describeUpgradeChanges(card, branch, i18n.t);
+        expect(changes, `${card.id} ${branch}`).not.toEqual([]);
+        expect(new Set(changes).size, card.id).toBe(changes.length);
+        for (const change of changes)
+          expect(change, `${card.id} ${branch}`).not.toMatch(
+            /undefined|NaN|\{\{|gameCard|[A-Z]_[A-Z]/
+          );
+        // The comparison would stay silent about a new Ink price.
+        const upgraded = buildUpgradedCardDefinition(card, branch);
+        expect(upgraded.inkCost, card.id).toBe(card.inkCost);
+        expect(upgraded.inkedVariant?.inkMarkCost, card.id).toBe(
+          card.inkedVariant?.inkMarkCost
+        );
+      }
+    }
+    await i18n.changeLanguage("fr");
+  });
+
+  it("puts the old and the new number side by side", () => {
+    expect(changesOf("strike", "A")).toEqual([
+      "Inflige 8 → 12 dégâts",
+      "+ Gagne 1 encre",
+    ]);
+  });
+
+  it("names a rule the card loses", () => {
+    expect(changesOf("concentration_totale", "A")).toContain(
+      "N’a plus : Épuisement"
+    );
+  });
+
+  it("keeps the inked version on one last line", () => {
+    const changes = changesOf("rituel_interdit", "A");
+    expect(changes.filter((line) => line.startsWith("Encre : "))).toHaveLength(
+      1
+    );
+    expect(changes.at(-1)).toMatch(/^Encre : .*12 → 13.* · .*7 → 8/);
   });
 });
 

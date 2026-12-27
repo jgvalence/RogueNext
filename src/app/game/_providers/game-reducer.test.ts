@@ -17,10 +17,15 @@ import {
 import { getCharacterById } from "@/game/data/characters";
 import {
   createFirstRunScriptedMap,
+  isFirstRewardOfRun,
   shouldShowFirstRunMapTutorial,
 } from "@/game/engine/first-run-script";
 import { RunStateSchema } from "@/game/schemas/run-state";
 import { canPlayCardInked } from "@/game/engine/cards";
+import {
+  FIRST_COMBAT_TUTORIAL_STEPS,
+  getFirstCombatTutorialStep,
+} from "@/game/engine/first-combat-tutorial";
 import { canUseInkPower } from "@/game/engine/ink";
 import { SCRIBE_SCENE_IDS } from "@/game/engine/scribe-memory";
 import { makeTestCombat, makeTestRunState } from "@/test/factories/game-state";
@@ -199,6 +204,97 @@ describe("gameReducer", () => {
       expect(regular.combat!.player.inkCurrent).toBe(0);
     }
   );
+
+  it.each(["scribe", "bibliothecaire"])(
+    "lets %s play the whole first guide, whatever the draw",
+    (hero) => {
+      const cardDefs = buildCardDefsMap();
+      const inkPower = getCharacterById(hero).powers[0];
+      for (let draw = 0; draw < 25; draw++) {
+        const rng = createRNG(`guide-${draw}`);
+        const reducer = createGameReducer({
+          cardDefs,
+          enemyDefs: buildEnemyDefsMap(),
+          allyDefs: buildAllyDefsMap(),
+          rng,
+        });
+        const run = createNewRun(
+          "guide",
+          rng.seed,
+          getStarterCards(cardDefs, hero),
+          rng
+        );
+        const map = createFirstRunScriptedMap(run.map);
+        let state = reducer(
+          {
+            ...run,
+            map,
+            selectedDifficultyLevel: 0,
+            firstRunScript: { enabled: true, step: "FIRST_COMBAT" as const },
+          },
+          {
+            type: "START_COMBAT",
+            payload: { enemyIds: map[0]![0]!.enemyIds! },
+          }
+        );
+        const asked: string[] = [];
+        for (const _ of FIRST_COMBAT_TUTORIAL_STEPS) {
+          state = reducer(state, {
+            type: "SYNC_FIRST_COMBAT_TUTORIAL_STATE",
+            payload: { inkPower: inkPower! },
+          });
+          const { step, card } = getFirstCombatTutorialStep(
+            state.combat!,
+            cardDefs,
+            inkPower!
+          )!;
+          asked.push(step);
+          const enemyId = state.combat!.enemies[0]!.instanceId;
+          if (step === "endTurn") break;
+          state = card
+            ? reducer(state, {
+                type: "PLAY_CARD",
+                payload: {
+                  instanceId: card.instanceId,
+                  targetId: step === "attack" ? enemyId : null,
+                  useInked: step === "inkedCard",
+                },
+              })
+            : reducer(state, {
+                type: "USE_INK_POWER",
+                payload: { power: inkPower!, targetId: null },
+              });
+          // The lesson must not end the fight before its last gesture.
+          expect(state.combat!.phase).toBe("PLAYER_TURN");
+          expect(state.combat!.enemies[0]!.currentHp).toBeGreaterThan(0);
+        }
+        expect(asked).toEqual([...FIRST_COMBAT_TUTORIAL_STEPS]);
+        expect(() =>
+          RunStateSchema.strict().parse(JSON.parse(JSON.stringify(state)))
+        ).not.toThrow();
+      }
+    }
+  );
+
+  it("recognizes the first reward once its fight is counted", () => {
+    const reducer = createGameReducer({
+      cardDefs: buildCardDefsMap(),
+      enemyDefs: buildEnemyDefsMap(),
+      allyDefs: buildAllyDefsMap(),
+      rng: createRNG("first-reward"),
+    });
+    const win = (currentRoom: number) =>
+      reducer(
+        makeTestRunState({
+          floor: 1,
+          currentRoom,
+          combat: makeTestCombat({ phase: "COMBAT_WON" }),
+        }),
+        { type: "COMPLETE_COMBAT", payload: { goldReward: 0 } }
+      );
+    expect(isFirstRewardOfRun(win(0))).toBe(true);
+    expect(isFirstRewardOfRun(win(1))).toBe(false);
+  });
 
   it("adds a combat reward as a base card, without a free upgrade", () => {
     const cardDefs = buildCardDefsMap();

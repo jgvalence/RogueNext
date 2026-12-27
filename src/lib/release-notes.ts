@@ -44,6 +44,54 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    id: "2026-12-27.2",
+    date: "2026-12-27",
+    title: {
+      fr: "Un premier combat plus clair, des améliorations faciles à comparer",
+      en: "A clearer first fight, upgrades that are easy to compare",
+    },
+    sections: [
+      {
+        kind: "interface",
+        items: [
+          {
+            fr: "Le guide du premier combat tient en cinq gestes : attaquer, vous protéger, utiliser un pouvoir, jouer une carte avec l’Encre, finir le tour. Chaque geste dit quoi faire, puis à quoi cela sert.",
+            en: "The first fight’s guide takes five moves: attack, protect yourself, use a power, play a card with Ink, end your turn. Each one says what to do, then what it is for.",
+          },
+          {
+            fr: "Pour améliorer une carte, vous voyez les deux améliorations ensemble, avec ce que chacune change : « Inflige 8 → 12 dégâts ».",
+            en: "When you upgrade a card, you see both upgrades together, with what each one changes: “Deal 8 → 12 damage”.",
+          },
+          {
+            fr: "« Réécrire » est expliqué dès que son bouton apparaît, même sans assez d’Encre. Votre premier objet l’est aussi.",
+            en: "“Rewrite” is explained as soon as its button appears, even without enough Ink. So is your first item.",
+          },
+          {
+            fr: "L’écran de récompense nomme l’objet trouvé pendant le combat.",
+            en: "The reward screen names the item found during the fight.",
+          },
+          {
+            fr: "Les consignes disent « Cliquez » avec une souris et « Touchez » avec un doigt.",
+            en: "Instructions say “Click” with a mouse and “Tap” with a finger.",
+          },
+        ],
+      },
+      {
+        kind: "fixes",
+        items: [
+          {
+            fr: "« Élixir d’élan » annonçait 2 Énergie mais en donne 1 : le texte est corrigé.",
+            en: "“Momentum Elixir” announced 2 Energy but gives 1: its text is corrected.",
+          },
+          {
+            fr: "L’explication prévue pour la première récompense s’affiche enfin.",
+            en: "The explanation planned for the first reward now appears.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "2026-12-27.1",
     date: "2026-12-27",
     rulesVersion: "2026-12-27.1",

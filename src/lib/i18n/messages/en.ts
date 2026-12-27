@@ -638,9 +638,11 @@ export const en = {
           "The first difficulty level, “Archivist”, is already chosen.",
         pickMode: "Pick Normal for a standard 3-floor expedition.",
         planRoute:
-          "Tap “Start Expedition”, then “Fight” on the map to enter a battle.",
+          "Tap “Start Expedition”. On the map, tap “Start” to enter a battle.",
+        planRoute_mouse:
+          "Click “Start Expedition”. On the map, click “Start” to enter a battle.",
         combatFlow:
-          "The guide shows you your cards, enemy attacks, and which buttons to use.",
+          "In five moves, the guide walks you through your first turn: attack, protect yourself, use Ink.",
         endOfRun:
           "After a victory, choose a card to add to your deck, or skip if you do not want any of them.",
       },
@@ -810,12 +812,11 @@ export const en = {
       maxHp: "Max HP",
     },
     firstMapTutorial: {
-      kicker: "Map tutorial",
+      kicker: "New",
       title: "Choose your path",
       description:
         "Explore an event, visit the merchant or fight an elite for a chance to earn a relic.",
-      tip: "You’ll start your next fight with at least {{ink}} Ink. Choose how to spend it on a power or an inked card.",
-      forcedChoice: "Choose your next room freely.",
+      tip: "You’ll start your next fight with at least {{ink}} Ink: a power or the “Ink” version of a card, your choice.",
       gotIt: "Got it",
     },
   },
@@ -1297,7 +1298,7 @@ export const en = {
     },
     potion_energy: {
       name: "Momentum Elixir",
-      description: "Gain 2 Energy.",
+      description: "Gain 1 Energy.",
     },
     potion_poison: {
       name: "Venom Vial",
@@ -1329,6 +1330,12 @@ export const en = {
       POWER: "Power",
       STATUS: "Status",
       CURSE: "Curse",
+    },
+    upgradeChange: {
+      cost: "Energy cost {{from}} → {{to}}",
+      added: "+ {{text}}",
+      removed: "No longer: {{text}}",
+      inked: "Ink: {{text}}",
     },
     rarity: {
       STARTER: "Starter",
@@ -1560,13 +1567,15 @@ export const en = {
     maxHpDescription: "Increase your maximum health permanently",
     ally: "Ally",
     firstRewardTutorial: {
-      kicker: "Reward tutorial",
-      title: "Strengthen your deck",
+      kicker: "First victory",
+      title: "Choose a card, or skip",
       description:
-        "After combat, pick a reward that fits your plan: card, relic, or ally depending on choices.",
-      tip: "Early on, prioritize simple and reliable cards over highly situational effects.",
+        "The card joins your deck for the whole expedition. “Skip” is a good choice too: a small deck draws its best cards more often.",
+      tip: "Pages are spent in the Library, between expeditions, on permanent bonuses.",
       gotIt: "Got it",
     },
+    foundItem: "Item found:",
+    forLibrary: "For the Library:",
     target: {
       allEnemies: "all enemies",
       lowestHpEnemy: "lowest HP enemy",
@@ -1914,6 +1923,7 @@ export const en = {
       "Requires {{cost}} Ink capacity. Find a relic that increases capacity.",
     hpAfterPayment: "HP after payment: {{hp}}. This power cannot kill you.",
     ink: "INK",
+    help: "Ink pays for powers, for the “Ink” version of cards and for “Rewrite”. Some cards give you more. It stays with you from turn to turn, not from fight to fight.",
     powerTooltip: "{{description}} ({{cost}} ink)",
     powers: {
       // Scribe
@@ -2008,15 +2018,22 @@ export const en = {
     done: "You have already rewritten an attack this fight.",
     helpTwo: "Blank Margin: change one word in two attacks this fight.",
     helpLast: "Blank Margin: you have one rewriting left this fight.",
+    // Shown the first time the button appears, before the Ink to use it.
+    intro: {
+      title: "“Rewrite” changes an enemy’s attack",
+      description:
+        "Once per fight, change one word of the announced attack: its number, its verb or its target. It takes at least {{cost}} Ink, and you have {{ink}}. We will let you know when you can try it.",
+    },
     guide: {
-      kicker: "New",
       title: "Rewrite an enemy’s attack",
       description:
-        "With Ink, change one word of what an enemy is about to do. The simplest: lower its number, the attack loses half its strength. Only once per fight.",
+        "You have enough Ink to change one word of what an enemy is about to do. The simplest: lower its number, the attack loses half its strength. Only once per fight.",
       try: "Try it",
       later: "Later",
       inPanel:
         "To start, tap a circled sentence: the attack loses half its strength.",
+      inPanel_mouse:
+        "To start, click a circled sentence: the attack loses half its strength.",
     },
     ink: "Ink: {{current}}/{{max}}",
     hero: "your hero",
@@ -2059,6 +2076,7 @@ export const en = {
     mobileEnemies: "Enemies · intents",
     mobileBrowseEnemies: "scroll to see all",
     mobileTapCardAgain: "Tap the card again to play it",
+    mobileTapCardAgain_mouse: "Click the card again to play it",
     mobileNextMove: "Next move",
     playOnTargetCta: "Play on this target",
     mobileOffscreenEnemies: "{{count}} off screen",
@@ -2093,9 +2111,13 @@ export const en = {
     chooseAllyFor: "Choose an ally for ",
     chooseTargetFor: "Choose a target for ",
     tapSelfOrAlly:
-      "Tap the card again or click your hero to play it, or click an ally to target them",
-    tapSelfOrHero: "Tap the card again or click your hero to play it",
-    tapToPlay: "Tap the selected card again to play it",
+      "Tap the card again or your hero to play it, or an ally to aim at them",
+    tapSelfOrAlly_mouse:
+      "Click the card again or your hero to play it, or an ally to aim at them",
+    tapSelfOrHero: "Tap the card again or your hero to play it",
+    tapSelfOrHero_mouse: "Click the card again or your hero to play it",
+    tapToPlay: "Tap the card again to play it",
+    tapToPlay_mouse: "Click the card again to play it",
     playCardCta: "Play",
     selectCardCta: "Select",
     chooseTargetCta: "Choose target",
@@ -2134,55 +2156,44 @@ export const en = {
     allEnemies: "All enemies",
     allAllies: "All allies",
     ally: "Ally",
+    firstTime: "New",
+    gotIt: "Got it",
+    // Keys ending in "_mouse" replace the plain one on a computer with a mouse.
+    itemsGuide: {
+      title: "You have an item: {{item}}",
+      description:
+        "An item works once, during your turn, and costs neither energy nor Ink. Yours is waiting in “{{place}}”.",
+    },
     firstCombatTutorial: {
-      kicker: "First battle",
-      actionRequired: "Your turn",
-      stepCounter: "Step {{current}} / {{total}}",
-      previous: "Previous step",
-      next: "Got it",
-      done: "Play",
+      kicker: "First battle · {{current}}/{{total}}",
       skip: "Leave guide",
-      openPowers: "Open powers",
-      findCard: "Show the card",
       steps: {
-        cards: {
-          title: "Your goal: defeat the enemies",
-          description:
-            "Your HP is next to your hero. Your cards are at the bottom: tap “Read” to inspect their effects without playing them. Swipe your hand to see the other cards.",
+        attack: {
+          action: "Tap “{{card}}”, then the {{enemy}}.",
+          action_mouse: "Click “{{card}}”, then the {{enemy}}.",
+          why: "The round number at the top of a card is its energy cost. You have {{energy}} energy each turn.",
         },
-        energy: {
-          title: "How to play a card",
-          description:
-            "The round number is its energy cost. Tap the card, then the enemy to target. For a card without a target, tap it again to play it. Actions unlock as you follow this guide.",
-        },
-        incomingDamage: {
-          title: "Prepare for the next attack",
-          description:
-            "“DMG 5” under an enemy means it will deal 5 damage on its turn. Your Armor absorbs damage before HP: with 3 Armor, you lose 2 HP. A Defend card grants Armor.",
-        },
-        ink: {
-          title: "Ink: a second resource",
-          description:
-            "Energy pays for cards. Ink powers your hero’s abilities and the “Ink” button on some cards. Both uses spend the same blue reserve.",
+        defend: {
+          action: "Tap “{{card}}” twice.",
+          action_mouse: "Click “{{card}}” twice.",
+          why: "“{{announced}}”: on its turn, the {{enemy}} will deal {{damage}} damage to you. Your Block takes it before your HP.",
         },
         inkPowers: {
-          title: "Try your power",
-          description:
-            "The guide supplies Ink for this exercise. Open powers, read “{{power}}”, then tap its button.",
-          action: "Use “{{power}}”. The guide will continue automatically.",
+          action: "Tap “Powers”, then “{{power}}”.",
+          action_mouse: "Click “Powers”, then “{{power}}”.",
+          actionWide: "Tap “{{power}}”, under the Ink gauge.",
+          actionWide_mouse: "Click “{{power}}”, under the Ink gauge.",
+          why: "Ink is your second reserve: it pays for your hero’s powers. Here are {{ink}} to try one. {{power}}: {{effect}}.",
         },
         inkedCard: {
-          title: "Try a card with Ink",
-          description:
-            "“{{card}}” is outlined in blue. Its “Ink” button plays its variant, at a cost in both energy and Ink.",
-          action:
-            "Tap “Ink” on this card, then the requested target, or tap “Ink” again if no target is needed.",
+          action: "Tap “Ink” twice on “{{card}}”.",
+          action_mouse: "Click “Ink” twice, at the bottom of “{{card}}”.",
+          why: "Ink also pays for the stronger version of some cards. Here are the {{ink}} this one needs: {{effect}}",
         },
         endTurn: {
-          title: "Then let the enemies act",
-          description:
-            "“End turn” lets the enemies act. Your energy refills and you draw new cards on your next turn. After this guide, you can play several cards before ending your turn.",
-          action: "Tap “End turn” to finish this exercise and play freely.",
+          action: "Tap “End turn”.",
+          action_mouse: "Click “End turn”.",
+          why: "The enemy attacks, then your energy comes back and you draw new cards. Ink stays with you from turn to turn. After that, the win is up to you!",
         },
       },
     },

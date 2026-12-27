@@ -1,95 +1,207 @@
-import { fireEvent, render, renderHook, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import {
+  act,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+} from "@testing-library/react";
+import { I18nextProvider } from "react-i18next";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { buildCardDefsMap } from "@/game/data";
+import {
+  FIRST_COMBAT_TUTORIAL_STEPS,
+  type FirstCombatTutorialStep,
+} from "@/game/engine/first-combat-tutorial";
+import { i18n } from "@/lib/i18n";
+import { makeTestCombat } from "@/test/factories/game-state";
 import { FirstCombatTutorialOverlay } from "./first-combat-tutorial";
 import { useFirstCombatTutorial } from "./use-first-combat-tutorial";
 
-vi.mock("react-i18next", () => ({
-  useTranslation: () => ({
-    t: (key: string) => key,
-  }),
-}));
+const cardDefs = buildCardDefsMap();
+const STEP_CARDS: Partial<Record<FirstCombatTutorialStep, string>> = {
+  attack: "strike",
+  defend: "defend",
+  inkedCard: "parchemin_de_soin",
+};
+const MOUSE = "(hover: hover) and (pointer: fine)";
+const WIDE = "(min-width: 1024px)";
+
+/** Pretends to be a device: only these media queries match. */
+function pretendDevice(...matching: string[]) {
+  vi.stubGlobal("matchMedia", (query: string) => ({
+    matches: matching.includes(query),
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  }));
+}
+
+async function renderStep(
+  step: FirstCombatTutorialStep,
+  locale: string,
+  onQuit = vi.fn()
+) {
+  await i18n.changeLanguage(locale);
+  const cardId = STEP_CARDS[step];
+  const { unmount } = render(
+    <I18nextProvider i18n={i18n}>
+      <FirstCombatTutorialOverlay
+        step={step}
+        card={
+          cardId
+            ? { instanceId: "c", definitionId: cardId, upgraded: false }
+            : null
+        }
+        cardDefs={cardDefs}
+        inkPower="CALLIGRAPHIE"
+        enemyName="Gélatine d’Encre"
+        announcedDamage={4}
+        energyMax={3}
+        onQuit={onQuit}
+      />
+    </I18nextProvider>
+  );
+  const heading = screen.getByRole("heading");
+  const plain = (element: Element) =>
+    element.textContent!.replace(/\u00a0/g, " ");
+  return {
+    action: plain(heading),
+    why: plain(heading.nextElementSibling!),
+    unmount,
+  };
+}
+
+afterEach(async () => {
+  vi.unstubAllGlobals();
+  await i18n.changeLanguage("fr");
+});
 
 describe("FirstCombatTutorialOverlay", () => {
-  it("resumes after an already used power instead of requiring it twice", () => {
-    const { result } = renderHook(() =>
+  it.each([
+    ["fr", /^Touchez /, /^Cliquez /],
+    ["en", /^Tap /, /^Click /],
+  ])(
+    "says what to do first, then why, in the words of the device (%s)",
+    async (locale, finger, mouse) => {
+      for (const step of FIRST_COMBAT_TUTORIAL_STEPS)
+        for (const [queries, verb] of [
+          [[], finger],
+          [[MOUSE, WIDE], mouse],
+        ] as const) {
+          pretendDevice(...queries);
+          const { action, why, unmount } = await renderStep(step, locale);
+          expect(action, step).toMatch(verb);
+          expect(why.length, step).toBeGreaterThan(30);
+          expect(action + why, step).not.toMatch(/\{\{|undefined|«\s*»|“”/);
+          unmount();
+        }
+    }
+  );
+
+  it("starts with an attack on the enemy in view", async () => {
+    const { action } = await renderStep("attack", "fr");
+    expect(action).toBe("Touchez « Frappe », puis la Gélatine d’Encre.");
+    expect(screen.getByText(/1\/5/)).toBeInTheDocument();
+  });
+
+  it("explains Block with the attack really announced", async () => {
+    const { why } = await renderStep("defend", "fr");
+    expect(why).toContain("« DÉG 4 »");
+    expect(why).toContain("4 dégâts");
+  });
+
+  it.each(["fr", "en"])(
+    "calls each button by the name it bears (%s)",
+    async (locale) => {
+      await i18n.changeLanguage(locale);
+      const { t } = i18n;
+      const labels = {
+        inkPowers: [
+          t("visual.powers"),
+          t("inkGauge.powers.CALLIGRAPHIE.label"),
+        ],
+        inkedCard: [t("gameCard.labels.ink")],
+        endTurn: [t("combat.endTurn")],
+      };
+      for (const [step, names] of Object.entries(labels)) {
+        const { action, unmount } = await renderStep(
+          step as FirstCombatTutorialStep,
+          locale
+        );
+        for (const name of names) expect(action).toContain(name);
+        unmount();
+      }
+      // The setup screen announces the first room of the map.
+      for (const key of ["planRoute", "planRoute_mouse"]) {
+        const text = t(`runSetup.firstRunTutorial.steps.${key}`);
+        expect(text).toContain(t("runSetup.continue").replace("'", "’"));
+        expect(text).toContain(t("map.short.START"));
+      }
+    }
+  );
+
+  it("points at the powers in view on a computer, at their window on a phone", async () => {
+    const phone = await renderStep("inkPowers", "fr");
+    expect(phone.action).toContain("« Pouvoirs »");
+    phone.unmount();
+    pretendDevice(MOUSE, WIDE);
+    const computer = await renderStep("inkPowers", "fr");
+    expect(computer.action).toBe(
+      "Cliquez sur « Calligraphie », sous la jauge d’Encre."
+    );
+  });
+
+  it("never leaves a quotation mark alone at the end of a line", async () => {
+    for (const step of FIRST_COMBAT_TUTORIAL_STEPS) {
+      const { unmount } = await renderStep(step, "fr");
+      expect(screen.getByRole("complementary").textContent).not.toMatch(
+        /« | [»:!?]/
+      );
+      unmount();
+    }
+  });
+
+  it("can be left at any time", async () => {
+    const onQuit = vi.fn();
+    await renderStep("attack", "fr", onQuit);
+    fireEvent.click(screen.getByRole("button", { name: "Quitter l’aide" }));
+    expect(onQuit).toHaveBeenCalledOnce();
+  });
+});
+
+describe("useFirstCombatTutorial", () => {
+  const hand = Object.values(STEP_CARDS).map((definitionId, index) => ({
+    instanceId: `c${index}`,
+    definitionId,
+    upgraded: false,
+  }));
+  const mount = (
+    params: Partial<Parameters<typeof useFirstCombatTutorial>[0]> = {}
+  ) =>
+    renderHook(() =>
       useFirstCombatTutorial({
-        showFirstCombatTutorial: true,
-        completedPower: true,
+        combat: makeTestCombat({ hand }),
+        cardDefs,
+        inkPower: "CALLIGRAPHIE",
+        show: true,
+        ...params,
       })
-    );
-    expect(result.current.firstCombatTutorialCurrentStep).toBe("inkedCard");
-  });
+    ).result;
 
-  it("resumes at end turn after the inked card was saved", () => {
-    const { result } = renderHook(() =>
-      useFirstCombatTutorial({
-        showFirstCombatTutorial: true,
-        completedPower: true,
-        completedInkedCard: true,
-      })
-    );
-    expect(result.current.firstCombatTutorialCurrentStep).toBe("endTurn");
-  });
-
-  it("keeps the guide dismissed when reloading after the first turn", () => {
-    const { result } = renderHook(() =>
-      useFirstCombatTutorial({
-        showFirstCombatTutorial: true,
-        completedTurn: true,
-      })
-    );
-    expect(result.current.isFirstCombatTutorialVisible).toBe(false);
-  });
-  it("shows progress and an explicit action when the player must interact", () => {
-    const onAction = vi.fn();
-    const onNext = vi.fn();
-    render(
-      <FirstCombatTutorialOverlay
-        isVisible
-        currentStep="inkPowers"
-        stepIndex={4}
-        totalSteps={7}
-        isLastStep={false}
-        isNextDisabled
-        onAction={onAction}
-        actionLabel="Open powers"
-        onSkip={vi.fn()}
-        onPrevious={vi.fn()}
-        onNext={onNext}
-      />
-    );
-
-    expect(screen.getByText("5/7")).toBeInTheDocument();
+  it("only guides the first fight, during the player's turn", () => {
+    expect(mount().current.tutorial?.step).toBe("attack");
+    expect(mount({ show: false }).current.tutorial).toBeNull();
     expect(
-      screen.getByText(/combat.firstCombatTutorial.actionRequired/)
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText("combat.firstCombatTutorial.steps.inkPowers.action")
-    ).toBeInTheDocument();
-    expect(
-      screen.queryByRole("button", {
-        name: "combat.firstCombatTutorial.next",
-      })
-    ).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Open powers" }));
-    expect(onAction).toHaveBeenCalledOnce();
-    expect(onNext).not.toHaveBeenCalled();
+      mount({
+        combat: makeTestCombat({ hand, phase: "ALLIES_ENEMIES_TURN" }),
+      }).current.tutorial
+    ).toBeNull();
   });
 
-  it("does not render outside the guided combat", () => {
-    const { container } = render(
-      <FirstCombatTutorialOverlay
-        isVisible={false}
-        currentStep="cards"
-        stepIndex={0}
-        totalSteps={9}
-        isLastStep={false}
-        onSkip={vi.fn()}
-        onPrevious={vi.fn()}
-        onNext={vi.fn()}
-      />
-    );
-
-    expect(container).toBeEmptyDOMElement();
+  it("stays closed once the player left it", () => {
+    const onDismiss = vi.fn();
+    const result = mount({ onDismiss });
+    act(() => result.current.dismissTutorial());
+    expect(result.current.tutorial).toBeNull();
+    expect(onDismiss).toHaveBeenCalledOnce();
   });
 });

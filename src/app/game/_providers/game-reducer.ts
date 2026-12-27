@@ -85,8 +85,10 @@ import { applyUsableItem } from "@/game/engine/items";
 import { matchesCardCharacter } from "@/game/engine/card-filters";
 import { characterDefinitions, getCharacterById } from "@/game/data/characters";
 import {
+  dealFirstCombatTutorialCards,
   ensureFirstCombatTutorialInkedCardInHand,
   ensureTutorialInk,
+  prepareFirstCombatTutorial,
   PRACTICE_COMBAT_INK,
 } from "@/game/engine/first-combat-tutorial";
 import {
@@ -138,10 +140,7 @@ export type GameAction =
   | { type: "END_TURN" }
   | {
       type: "SYNC_FIRST_COMBAT_TUTORIAL_STATE";
-      payload: {
-        ensureInkedCardInHand?: boolean;
-        minimumInkCurrent?: number;
-      };
+      payload: { inkPower: InkPowerType | null };
     }
   | {
       type: "RESOLVE_HAND_OVERFLOW_EXHAUST";
@@ -319,6 +318,7 @@ export function createGameReducer(deps: ReducerDeps) {
           state.currentRoom === 0
         ) {
           combat = applyFirstRunOpeningCombatAdvantage(combat);
+          combat = dealFirstCombatTutorialCards(combat, cardDefs);
         } else if (
           state.firstRunScript?.enabled &&
           state.selectedDifficultyLevel === 0 &&
@@ -421,19 +421,12 @@ export function createGameReducer(deps: ReducerDeps) {
 
       case "SYNC_FIRST_COMBAT_TUTORIAL_STATE": {
         if (!state.combat) return state;
-
-        let combat = state.combat;
-
-        if (action.payload.ensureInkedCardInHand) {
-          combat = ensureFirstCombatTutorialInkedCardInHand(combat, cardDefs);
-        }
-
-        if (action.payload.minimumInkCurrent != null) {
-          combat = ensureTutorialInk(combat, action.payload.minimumInkCurrent);
-        }
-
-        if (combat === state.combat) return state;
-        return { ...state, combat };
+        const combat = prepareFirstCombatTutorial(
+          state.combat,
+          cardDefs,
+          action.payload.inkPower
+        );
+        return combat === state.combat ? state : { ...state, combat };
       }
 
       case "USE_USABLE_ITEM": {

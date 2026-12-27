@@ -13,6 +13,7 @@ import type {
   CombatState,
 } from "@/game/schemas/combat-state";
 import { canPlayCard, canPlayCardInked } from "@/game/engine/cards";
+import type { FirstCombatTutorial } from "@/game/engine/first-combat-tutorial";
 import {
   getArchivistCardCostModifier,
   getArchivistEffectiveCardDefinition,
@@ -42,8 +43,8 @@ interface HandAreaProps {
   attackBonus?: number;
   onPlayCard: (instanceId: string, useInked: boolean) => void;
   onDoublePlayCard?: (instanceId: string, useInked: boolean) => void;
-  disableCardInteractions?: boolean;
-  tutorialPlayableInkedCardId?: string | null;
+  /** While the first guide is open, only the card it asks for can be played. */
+  tutorial?: FirstCombatTutorial | null;
   isDiscarding?: boolean;
   discardBtnRef?: RefObject<HTMLButtonElement | null>;
   playingCardId?: string | null;
@@ -371,8 +372,7 @@ export function HandArea({
   attackBonus = 0,
   onPlayCard,
   onDoublePlayCard,
-  disableCardInteractions = false,
-  tutorialPlayableInkedCardId = null,
+  tutorial = null,
   isDiscarding = false,
   discardBtnRef,
   playingCardId = null,
@@ -432,9 +432,39 @@ export function HandArea({
   const mobilePreviewNeedsTarget =
     mobilePreviewTargeting === "SINGLE_ENEMY" ||
     mobilePreviewTargeting === "SINGLE_ALLY";
-  const mobilePreviewCanInked = mobilePreviewCard
-    ? canPlayCardInked(combatState, mobilePreviewCard.instanceId, cardDefs)
-    : false;
+  const isTutorialCard = (card: CardInstance) =>
+    tutorial?.card?.definitionId === card.definitionId;
+  /** What the player may do with a card now: the rules, then the guide. */
+  const getPlayability = (card: CardInstance) => {
+    const canPlay = canPlayCard(combatState, card.instanceId, cardDefs);
+    const canPlayInked = canPlayCardInked(
+      combatState,
+      card.instanceId,
+      cardDefs
+    );
+    if (!tutorial) return { canPlay, canPlayInked };
+    const inked = tutorial.step === "inkedCard";
+    // Once "Ink" is chosen, a second press anywhere on the card plays it.
+    const inkChosen = pendingInked && selectedCardId === card.instanceId;
+    return {
+      canPlay: canPlay && isTutorialCard(card) && (!inked || inkChosen),
+      canPlayInked: canPlayInked && isTutorialCard(card) && inked,
+    };
+  };
+
+  // On a phone the card to play may be off screen: bring it to the middle.
+  const tutorialCardId = tutorial?.card?.definitionId;
+  useEffect(() => {
+    const slot = mobileWrapperRefs.current.find(
+      (el) => el?.dataset.tutorialCard
+    );
+    const rail = slot?.closest(".mobile-hand-scroll");
+    if (!tutorialCardId || !slot || !rail) return;
+    const slotRect = slot.getBoundingClientRect();
+    const railRect = rail.getBoundingClientRect();
+    rail.scrollLeft +=
+      slotRect.left + slotRect.width / 2 - (railRect.left + railRect.width / 2);
+  }, [tutorialCardId]);
 
   useEffect(() => {
     if (
@@ -515,6 +545,10 @@ export function HandArea({
     el.style.setProperty("--ty", `${enemyCy - cardCy}px`);
   }, [playingCardId, enemyRowRef, hand]);
 
+  const mobilePreviewPlayability = mobilePreviewCard
+    ? getPlayability(mobilePreviewCard)
+    : { canPlay: false, canPlayInked: false };
+
   // The Scribe's passive waits for an inked card: its button calls for it.
   const inkPrompt = combatState.openingTrait === "SCRIBE_INK" || undefined;
 
@@ -553,15 +587,9 @@ export function HandArea({
                 <RogueButton
                   type="primary"
                   disabled={
-                    disableCardInteractions ||
-                    tutorialPlayableInkedCardId !== null ||
                     !(mobilePreviewInked
-                      ? mobilePreviewCanInked
-                      : canPlayCard(
-                          combatState,
-                          mobilePreviewCard.instanceId,
-                          cardDefs
-                        ))
+                      ? mobilePreviewPlayability.canPlayInked
+                      : mobilePreviewPlayability.canPlay)
                   }
                   onClick={() => {
                     onPlayCard(
@@ -600,12 +628,7 @@ export function HandArea({
               combatState={combatState}
               attackBonus={attackBonus}
               canPlay
-              canPlayInked={
-                mobilePreviewCanInked &&
-                !disableCardInteractions &&
-                (tutorialPlayableInkedCardId === null ||
-                  tutorialPlayableInkedCardId === mobilePreviewCard.instanceId)
-              }
+              canPlayInked={mobilePreviewPlayability.canPlayInked}
               isPetrified={
                 getCardPetrifiedCostBonus(
                   combatState,
@@ -637,28 +660,7 @@ export function HandArea({
               if (!def) return null;
               const display = getDisplayedCardState(combatState, card, def);
 
-              const canPlay = canPlayCard(
-                combatState,
-                card.instanceId,
-                cardDefs
-              );
-              const canInked = canPlayCardInked(
-                combatState,
-                card.instanceId,
-                cardDefs
-              );
-              const isTutorialPlayableInkedCard =
-                tutorialPlayableInkedCardId === card.instanceId;
-              const cardInteractionsBlocked =
-                disableCardInteractions ||
-                (tutorialPlayableInkedCardId !== null &&
-                  !isTutorialPlayableInkedCard);
-              const displayedCanPlay =
-                tutorialPlayableInkedCardId !== null
-                  ? false
-                  : !cardInteractionsBlocked && canPlay;
-              const displayedCanPlayInked =
-                !cardInteractionsBlocked && canInked;
+              const { canPlay, canPlayInked } = getPlayability(card);
               const isFrozen = (
                 combatState.playerDisruption?.frozenHandCardIds ?? []
               ).includes(card.instanceId);
@@ -683,9 +685,7 @@ export function HandArea({
               return (
                 <div
                   key={`mobile-card-${card.instanceId}`}
-                  data-tutorial-ink-card={
-                    isTutorialPlayableInkedCard || undefined
-                  }
+                  data-tutorial-card={isTutorialCard(card) || undefined}
                   data-resting={!isPlaying && !isDiscarding}
                   ref={(el) => {
                     mobileWrapperRefs.current[index] = el;
@@ -726,8 +726,8 @@ export function HandArea({
                     isPetrified={petrifiedCostBonus > 0}
                     isWebbed={isWebbed}
                     redactionTypes={display.redactionTypes}
-                    canPlay={displayedCanPlay}
-                    canPlayInked={displayedCanPlayInked}
+                    canPlay={canPlay}
+                    canPlayInked={canPlayInked}
                     onOpenPreview={() => {
                       setMobilePreviewCardId(card.instanceId);
                     }}
@@ -740,9 +740,6 @@ export function HandArea({
                       onPlayCard(card.instanceId, true);
                     }}
                   />
-                  {isTutorialPlayableInkedCard && (
-                    <div className="pointer-events-none absolute inset-0 rounded-[18px] ring-2 ring-cyan-300/85 ring-offset-2 ring-offset-slate-950" />
-                  )}
                 </div>
               );
             })}
@@ -765,23 +762,7 @@ export function HandArea({
           if (!def) return null;
           const display = getDisplayedCardState(combatState, card, def);
 
-          const canPlay = canPlayCard(combatState, card.instanceId, cardDefs);
-          const canInked = canPlayCardInked(
-            combatState,
-            card.instanceId,
-            cardDefs
-          );
-          const isTutorialPlayableInkedCard =
-            tutorialPlayableInkedCardId === card.instanceId;
-          const cardInteractionsBlocked =
-            disableCardInteractions ||
-            (tutorialPlayableInkedCardId !== null &&
-              !isTutorialPlayableInkedCard);
-          const displayedCanPlay =
-            tutorialPlayableInkedCardId !== null
-              ? false
-              : !cardInteractionsBlocked && canPlay;
-          const displayedCanPlayInked = !cardInteractionsBlocked && canInked;
+          const { canPlay, canPlayInked } = getPlayability(card);
           const isFrozen = (
             combatState.playerDisruption?.frozenHandCardIds ?? []
           ).includes(card.instanceId);
@@ -826,7 +807,7 @@ export function HandArea({
           return (
             <div
               key={card.instanceId}
-              data-tutorial-ink-card={isTutorialPlayableInkedCard || undefined}
+              data-tutorial-card={isTutorialCard(card) || undefined}
               ref={(el) => {
                 wrapperRefs.current[index] = el;
               }}
@@ -892,9 +873,9 @@ export function HandArea({
                   redactionTypes={display.redactionTypes}
                   attackBonus={attackBonus}
                   combatState={combatState}
-                  canPlay={displayedCanPlay}
-                  canPlayInked={displayedCanPlayInked}
-                  dimmed={!canPlay && !canInked}
+                  canPlay={canPlay}
+                  canPlayInked={canPlayInked}
+                  dimmed={!canPlay && !canPlayInked}
                   isSelected={isSelected}
                   isPendingInked={isSelected && pendingInked}
                   isFrozen={isFrozen}
@@ -907,7 +888,7 @@ export function HandArea({
                   upgradeBranch={display.upgradeBranch}
                   detailMode={isHovered || isSelected ? "full" : "condensed"}
                   className={
-                    isTutorialPlayableInkedCard
+                    isTutorialCard(card)
                       ? "ring-2 ring-cyan-300/85 ring-offset-2 ring-offset-slate-950"
                       : undefined
                   }

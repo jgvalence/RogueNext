@@ -29,6 +29,7 @@ import type { IncomingDamagePreview } from "@/game/engine/incoming-damage";
 import { MobileIncomingDamage } from "./combat-badges";
 import type { MobileInfoPanelState } from "./combat-view-types";
 import { useLongPress } from "../shared/use-long-press";
+import { usePointerContext } from "../../_hooks/use-media-query";
 import { getEnemyImageSrc } from "@/lib/assets";
 import { EnemyArtwork } from "../shared/EnemyArtwork";
 import { localizeAllyName } from "@/lib/i18n/entity-text";
@@ -167,7 +168,7 @@ interface CombatMobileGridProps {
   canTargetPlayer?: boolean;
   getEnemyDisplayName: (enemy: CombatState["enemies"][number]) => string;
   markEnemyArtFailure: (enemyDefinitionId: string) => void;
-  isArmorTutorialStep: boolean;
+  isDefendTutorialStep: boolean;
   aoeFlashMap: Map<string, { delay: number; color: string }>;
   incomingDamage: IncomingDamagePreview;
   incomingDamageByEnemyId: Map<string, number>;
@@ -243,7 +244,7 @@ interface MobileEnemyPortraitProps {
   cardRounding: string;
   aoeFlashMap: Map<string, { delay: number; color: string }>;
   incomingDamage: number;
-  isArmorTutorialStep: boolean;
+  isDefendTutorialStep: boolean;
   markEnemyArtFailure: (id: string) => void;
   onClick: () => void;
   onInspect: () => void;
@@ -267,7 +268,7 @@ function MobileEnemyPortrait({
   cardRounding,
   aoeFlashMap,
   incomingDamage,
-  isArmorTutorialStep,
+  isDefendTutorialStep,
   markEnemyArtFailure,
   onClick,
   onInspect,
@@ -423,7 +424,7 @@ function MobileEnemyPortrait({
             <span
               className={cn(
                 "mobile-armor",
-                isArmorTutorialStep && "ring-1 ring-cyan-300"
+                isDefendTutorialStep && "ring-1 ring-cyan-300"
               )}
             >
               {t("combat.block")} {enemy.block}
@@ -517,7 +518,7 @@ interface MobilePlayerBarProps {
   player: CombatState["player"];
   incomingDamage: IncomingDamagePreview;
   playerHit: boolean;
-  isArmorTutorialStep: boolean;
+  isDefendTutorialStep: boolean;
   onOpenPlayerInfo: () => void;
   onInspect: () => void;
   canTargetPlayer?: boolean;
@@ -528,7 +529,7 @@ function MobilePlayerBar({
   player,
   incomingDamage,
   playerHit,
-  isArmorTutorialStep,
+  isDefendTutorialStep,
   onOpenPlayerInfo,
   onInspect,
   canTargetPlayer = false,
@@ -558,7 +559,7 @@ function MobilePlayerBar({
         playerHit
           ? "border-red-400/40 bg-[linear-gradient(90deg,rgba(127,29,29,0.28),rgba(2,6,23,0.85))] shadow-[0_0_14px_rgba(248,113,113,0.18)]"
           : "border-indigo-400/30 bg-[linear-gradient(90deg,rgba(79,70,229,0.18),rgba(2,6,23,0.85))]",
-        isArmorTutorialStep && "ring-1 ring-cyan-300/60",
+        isDefendTutorialStep && "ring-1 ring-cyan-300/60",
         canTargetPlayer &&
           "border-cyan-300 shadow-[0_0_16px_rgba(34,211,238,0.28)] ring-1 ring-cyan-300/70"
       )}
@@ -628,12 +629,13 @@ export function CombatMobileGrid({
   canTargetPlayer = false,
   getEnemyDisplayName,
   markEnemyArtFailure,
-  isArmorTutorialStep,
+  isDefendTutorialStep,
   aoeFlashMap,
   incomingDamage,
   incomingDamageByEnemyId,
 }: CombatMobileGridProps) {
   const { t } = useTranslation();
+  const context = usePointerContext();
 
   const railEnemies = useMobileRailEnemies(combat.enemies);
   const enemyCount = railEnemies.length;
@@ -648,7 +650,7 @@ export function CombatMobileGrid({
             {selectingEnemyTarget || isSelectingCheatKillTarget
               ? t("combat.chooseTargetCta")
               : tapCardAgain
-                ? t("combat.mobileTapCardAgain")
+                ? t("combat.mobileTapCardAgain", { context })
                 : t("combat.mobileEnemies")}
           </span>
           <span>
@@ -742,7 +744,7 @@ export function CombatMobileGrid({
                   cardRounding={cardRounding}
                   aoeFlashMap={aoeFlashMap}
                   incomingDamage={incomingDmg}
-                  isArmorTutorialStep={isArmorTutorialStep}
+                  isDefendTutorialStep={isDefendTutorialStep}
                   markEnemyArtFailure={markEnemyArtFailure}
                   onClick={() => {
                     if (!isDead) onMobileEnemyPress(enemy.instanceId);
@@ -805,7 +807,7 @@ export function CombatMobileGrid({
                 <span
                   className={cn(
                     "shrink-0 text-[9px] font-black",
-                    isArmorTutorialStep ? "text-cyan-200" : "text-cyan-300/70"
+                    isDefendTutorialStep ? "text-cyan-200" : "text-cyan-300/70"
                   )}
                 >
                   {allyHpLoss > 0 && (
@@ -836,7 +838,7 @@ export function CombatMobileGrid({
           player={combat.player}
           incomingDamage={incomingDamage}
           playerHit={playerHit}
-          isArmorTutorialStep={isArmorTutorialStep}
+          isDefendTutorialStep={isDefendTutorialStep}
           onOpenPlayerInfo={onOpenPlayerInfo}
           onInspect={() => onInspect({ type: "player" })}
           canTargetPlayer={canTargetPlayer && !actingEnemyId}

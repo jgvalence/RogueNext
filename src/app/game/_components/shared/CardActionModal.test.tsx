@@ -23,13 +23,9 @@ vi.mock("@/components/ui/rogue", async (importOriginal) => ({
   ),
 }));
 vi.mock("../combat/GameCard", () => ({
-  GameCard: ({
-    upgraded,
-    upgradeBranch,
-  }: {
-    upgraded: boolean;
-    upgradeBranch: string;
-  }) => <div data-testid="preview">{upgraded ? upgradeBranch : "base"}</div>,
+  GameCard: ({ upgraded }: { upgraded?: boolean }) => (
+    <div data-testid="preview">{upgraded ? "upgraded" : "base"}</div>
+  ),
 }));
 
 afterEach(cleanup);
@@ -40,7 +36,6 @@ describe("card confirmation semantics", () => {
     const onAction = vi.fn();
     render(
       <CardActionModal
-        mode="pick"
         card={card}
         actionLabel="Choisir"
         onAction={onAction}
@@ -59,7 +54,6 @@ describe("card confirmation semantics", () => {
       onCancel = vi.fn();
     render(
       <CardActionModal
-        mode="pick"
         card={card}
         actionLabel="Choisir"
         onAction={onAction}
@@ -69,32 +63,5 @@ describe("card confirmation semantics", () => {
     fireEvent.click(screen.getByRole("button", { name: "common.back" }));
     expect(onCancel).toHaveBeenCalledOnce();
     expect(onAction).not.toHaveBeenCalled();
-  });
-
-  it("keeps both real upgrade branches and disables claiming the current card", () => {
-    const onAction = vi.fn();
-    render(
-      <CardActionModal
-        mode="upgrade"
-        card={card}
-        actionLabel="Améliorer"
-        onAction={onAction}
-        onCancel={vi.fn()}
-      />
-    );
-    expect(screen.getByTestId("preview").textContent).toBe("A");
-    fireEvent.click(
-      screen.getByRole("button", { name: "gameCard.labels.current" })
-    );
-    expect(
-      screen.getByRole("button", { name: "Améliorer" }).hasAttribute("disabled")
-    ).toBe(true);
-    fireEvent.click(
-      screen.getByRole("button", { name: "gameCard.labels.upgraded B" })
-    );
-    expect(screen.getByTestId("preview").textContent).toBe("B");
-    fireEvent.click(screen.getByRole("button", { name: "Améliorer B" }));
-    expect(onAction).toHaveBeenCalledOnce();
-    expect(onAction).toHaveBeenCalledWith("B");
   });
 });

@@ -162,7 +162,7 @@ function gridElement(
       onInspect={vi.fn()}
       getEnemyDisplayName={(enemy) => enemy.name}
       markEnemyArtFailure={vi.fn()}
-      isArmorTutorialStep={false}
+      isDefendTutorialStep={false}
       aoeFlashMap={new Map()}
       incomingDamage={{
         player: { total: 0, hpLoss: 0 },

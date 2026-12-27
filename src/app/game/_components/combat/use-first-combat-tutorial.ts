@@ -1,133 +1,40 @@
 "use client";
 
-import { useCallback, useState } from "react";
-
-const FIRST_COMBAT_TUTORIAL_STEPS = [
-  "cards",
-  "energy",
-  "incomingDamage",
-  "ink",
-  "inkPowers",
-  "inkedCard",
-  "endTurn",
-] as const;
-
-type FirstCombatTutorialStep = (typeof FIRST_COMBAT_TUTORIAL_STEPS)[number];
+import { useCallback, useMemo, useState } from "react";
+import type { CardDefinition } from "@/game/schemas/cards";
+import type { CombatState } from "@/game/schemas/combat-state";
+import type { InkPowerType } from "@/game/schemas/enums";
+import { getFirstCombatTutorialStep } from "@/game/engine/first-combat-tutorial";
 
 interface UseFirstCombatTutorialParams {
-  showFirstCombatTutorial: boolean;
-  onDismissFirstCombatTutorial?: () => void;
-  completedPower?: boolean;
-  completedInkedCard?: boolean;
-  completedTurn?: boolean;
+  combat: CombatState;
+  cardDefs: Map<string, CardDefinition>;
+  inkPower: InkPowerType | null;
+  show: boolean;
+  onDismiss?: () => void;
 }
 
+/**
+ * The gesture the guide asks for, null once it is over. The fight itself says
+ * how far the player went: nothing to keep in step, and a reload resumes there.
+ */
 export function useFirstCombatTutorial({
-  showFirstCombatTutorial,
-  onDismissFirstCombatTutorial,
-  completedPower = false,
-  completedInkedCard = false,
-  completedTurn = false,
+  combat,
+  cardDefs,
+  inkPower,
+  show,
+  onDismiss,
 }: UseFirstCombatTutorialParams) {
-  // The saved combat is the source of truth after a reload, including old runs.
-  const initialStep = completedInkedCard
-    ? FIRST_COMBAT_TUTORIAL_STEPS.indexOf("endTurn")
-    : completedPower
-      ? FIRST_COMBAT_TUTORIAL_STEPS.indexOf("inkedCard")
-      : 0;
-  const [firstCombatTutorialStepIndex, setFirstCombatTutorialStepIndex] =
-    useState(initialStep);
-  const [
-    furthestFirstCombatTutorialStepIndex,
-    setFurthestFirstCombatTutorialStepIndex,
-  ] = useState(initialStep);
-  const [firstCombatTutorialHidden, setFirstCombatTutorialHidden] =
-    useState(completedTurn);
-
-  const isFirstCombatTutorialVisible =
-    showFirstCombatTutorial && !firstCombatTutorialHidden;
-  const firstCombatTutorialCurrentStep: FirstCombatTutorialStep =
-    FIRST_COMBAT_TUTORIAL_STEPS[
-      Math.min(
-        firstCombatTutorialStepIndex,
-        FIRST_COMBAT_TUTORIAL_STEPS.length - 1
-      )
-    ] ?? "cards";
-
-  const isArmorTutorialStep =
-    isFirstCombatTutorialVisible &&
-    firstCombatTutorialCurrentStep === "incomingDamage";
-  const isCardsTutorialStep =
-    isFirstCombatTutorialVisible && firstCombatTutorialCurrentStep === "cards";
-  const isEnergyTutorialStep =
-    isFirstCombatTutorialVisible && firstCombatTutorialCurrentStep === "energy";
-  const isIncomingDamageTutorialStep =
-    isFirstCombatTutorialVisible &&
-    firstCombatTutorialCurrentStep === "incomingDamage";
-  const isInkTutorialStep =
-    isFirstCombatTutorialVisible && firstCombatTutorialCurrentStep === "ink";
-  const isInkPowersTutorialStep =
-    isFirstCombatTutorialVisible &&
-    firstCombatTutorialCurrentStep === "inkPowers";
-  const isInkedCardTutorialStep =
-    isFirstCombatTutorialVisible &&
-    firstCombatTutorialCurrentStep === "inkedCard";
-  const isDeckCycleTutorialStep =
-    isFirstCombatTutorialVisible &&
-    firstCombatTutorialCurrentStep === "endTurn";
-  const isEndTurnTutorialStep =
-    isFirstCombatTutorialVisible &&
-    firstCombatTutorialCurrentStep === "endTurn";
-  const isLastFirstCombatTutorialStep =
-    firstCombatTutorialStepIndex >= FIRST_COMBAT_TUTORIAL_STEPS.length - 1;
-
-  const dismissFirstCombatTutorial = useCallback(() => {
-    if (firstCombatTutorialHidden) return;
-    setFirstCombatTutorialHidden(true);
-    onDismissFirstCombatTutorial?.();
-  }, [firstCombatTutorialHidden, onDismissFirstCombatTutorial]);
-
-  const handleFirstCombatTutorialNext = useCallback(() => {
-    if (isLastFirstCombatTutorialStep) {
-      dismissFirstCombatTutorial();
-      return;
-    }
-    const nextStepIndex = Math.min(
-      FIRST_COMBAT_TUTORIAL_STEPS.length - 1,
-      firstCombatTutorialStepIndex + 1
-    );
-    setFirstCombatTutorialStepIndex(nextStepIndex);
-    setFurthestFirstCombatTutorialStepIndex((current) =>
-      Math.max(current, nextStepIndex)
-    );
-  }, [
-    dismissFirstCombatTutorial,
-    firstCombatTutorialStepIndex,
-    isLastFirstCombatTutorialStep,
-  ]);
-
-  const handleFirstCombatTutorialPrevious = useCallback(() => {
-    setFirstCombatTutorialStepIndex((prev) => Math.max(0, prev - 1));
-  }, []);
-
-  return {
-    firstCombatTutorialStepIndex,
-    furthestFirstCombatTutorialStepIndex,
-    firstCombatTutorialCurrentStep,
-    firstCombatTutorialTotalSteps: FIRST_COMBAT_TUTORIAL_STEPS.length,
-    isFirstCombatTutorialVisible,
-    isLastFirstCombatTutorialStep,
-    isArmorTutorialStep,
-    isCardsTutorialStep,
-    isEnergyTutorialStep,
-    isIncomingDamageTutorialStep,
-    isInkTutorialStep,
-    isInkPowersTutorialStep,
-    isInkedCardTutorialStep,
-    isDeckCycleTutorialStep,
-    isEndTurnTutorialStep,
-    dismissFirstCombatTutorial,
-    handleFirstCombatTutorialNext,
-    handleFirstCombatTutorialPrevious,
-  };
+  const [dismissed, setDismissed] = useState(false);
+  const isActive = show && !dismissed && combat.phase === "PLAYER_TURN";
+  const tutorial = useMemo(
+    () =>
+      isActive ? getFirstCombatTutorialStep(combat, cardDefs, inkPower) : null,
+    [isActive, combat, cardDefs, inkPower]
+  );
+  const dismissTutorial = useCallback(() => {
+    setDismissed(true);
+    onDismiss?.();
+  }, [onDismiss]);
+  return { tutorial, dismissTutorial };
 }

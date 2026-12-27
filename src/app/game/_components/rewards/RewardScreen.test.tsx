@@ -287,3 +287,37 @@ describe("new Bestiary entries", () => {
     expect(document.querySelector(".reward-summary p")).toBeNull();
   });
 });
+
+describe("what the fight already gave", () => {
+  const renderGains = (props: {
+    foundItemId?: string | null;
+    biomeResources: Record<string, number>;
+  }) =>
+    render(
+      <RewardScreen
+        gold={14}
+        cardChoices={choices}
+        relicChoices={[]}
+        allyChoices={[]}
+        onPickCard={vi.fn()}
+        onPickRelic={vi.fn()}
+        onPickAlly={vi.fn()}
+        onSkip={vi.fn()}
+        {...props}
+      />
+    );
+
+  it("names the item found and says where resources go", () => {
+    renderGains({ foundItemId: "potion_energy", biomeResources: { PAGES: 2 } });
+    const line = screen.getByText(/reward\.foundItem/);
+    expect(line.textContent).toContain("Élixir d'élan");
+    expect(line.textContent).toContain("Gagne 1 Énergie");
+    expect(screen.getByText("reward.forLibrary")).toBeInTheDocument();
+  });
+
+  it("stays silent about what was not found", () => {
+    renderGains({ foundItemId: null, biomeResources: {} });
+    expect(screen.queryByText(/reward\.foundItem/)).toBeNull();
+    expect(screen.queryByText("reward.forLibrary")).toBeNull();
+  });
+});

@@ -94,6 +94,11 @@ export function getFirstRunForcedMapChoiceIndex(
   return null;
 }
 
+/** On the reward screen the fight is over: the next room is already current. */
+export function isFirstRewardOfRun(runState: RunState): boolean {
+  return runState.floor === 1 && runState.currentRoom === 1;
+}
+
 export function isFirstRunScriptedEliteRoom(runState: RunState): boolean {
   return (
     isFirstRunScriptEnabled(runState) &&

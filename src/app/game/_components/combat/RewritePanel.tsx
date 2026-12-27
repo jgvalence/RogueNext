@@ -22,6 +22,8 @@ import {
 import { SECOND_REWRITE_FLAG } from "@/game/engine/relics";
 import { RogueButton, RogueModal } from "@/components/ui/rogue";
 import { cn } from "@/lib/utils/cn";
+import { keepFrenchSpacing } from "@/lib/i18n/french-spacing";
+import { usePointerContext } from "../../_hooks/use-media-query";
 import {
   computeEnemyEffectDamagePreview,
   renderEnemyIntentEffects,
@@ -96,6 +98,7 @@ export function RewritePanel({
   onRewrite,
 }: RewritePanelProps) {
   const { t } = useTranslation();
+  const context = usePointerContext();
   const pageRef = useRef<HTMLDivElement>(null);
   if (!combat.rewritingEnabled) return null;
 
@@ -195,7 +198,7 @@ export function RewritePanel({
           </p>
           {isGuiding && (
             <p className="rounded-lg border border-cyan-400/60 bg-cyan-950/60 px-3 py-2 text-sm text-cyan-50">
-              {t("rewrite.guide.inPanel")}
+              {keepFrenchSpacing(t("rewrite.guide.inPanel", { context }))}
             </p>
           )}
           {living.map((enemy) => {

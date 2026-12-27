@@ -54,14 +54,13 @@ interface CombatBattlefieldProps {
   onPlayerClick: () => void;
   getEnemyDisplayName: (enemy: CombatState["enemies"][number]) => string;
   markEnemyArtFailure: (enemyDefinitionId: string) => void;
-  isArmorTutorialStep: boolean;
+  isDefendTutorialStep: boolean;
   allySlots: Array<CombatState["allies"][number] | null>;
   enemySlots: Array<CombatState["enemies"][number] | null>;
   incomingDamage: IncomingDamagePreview;
   incomingDamageByEnemyId: Map<string, number>;
   onAllyClick: (allyInstanceId: string) => void;
   onEnemyClick: (enemyInstanceId: string) => void;
-  isIncomingDamageTutorialStep: boolean;
   aoeFlashMap: Map<string, { delay: number; color: string }>;
   children?: ReactNode;
 }
@@ -100,14 +99,13 @@ export function CombatBattlefield({
   onPlayerClick,
   getEnemyDisplayName,
   markEnemyArtFailure,
-  isArmorTutorialStep,
+  isDefendTutorialStep,
   allySlots,
   enemySlots,
   incomingDamage,
   incomingDamageByEnemyId,
   onAllyClick,
   onEnemyClick,
-  isIncomingDamageTutorialStep,
   aoeFlashMap,
   children,
 }: CombatBattlefieldProps) {
@@ -218,7 +216,7 @@ export function CombatBattlefield({
       />
       <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-white/8" />
 
-      <div className="relative z-10 flex items-center gap-1.5 self-start lg:gap-2 [@media(max-height:540px)]:hidden">
+      <div className="combat-turn-chips relative z-10 flex items-center gap-1.5 self-start lg:gap-2 [@media(max-height:540px)]:hidden">
         <span
           className={cn(
             "rounded-full px-1.5 py-0.5 text-[10px] font-medium lg:px-2 lg:text-xs",
@@ -281,7 +279,7 @@ export function CombatBattlefield({
           canTargetPlayer={canTargetPlayer}
           getEnemyDisplayName={getEnemyDisplayName}
           markEnemyArtFailure={markEnemyArtFailure}
-          isArmorTutorialStep={isArmorTutorialStep}
+          isDefendTutorialStep={isDefendTutorialStep}
           aoeFlashMap={aoeFlashMap}
           incomingDamage={incomingDamage}
           incomingDamageByEnemyId={incomingDamageByEnemyId}
@@ -315,8 +313,7 @@ export function CombatBattlefield({
           getEnemyDisplayName={getEnemyDisplayName}
           onAllyClick={onAllyClick}
           onEnemyClick={onEnemyClick}
-          isArmorTutorialStep={isArmorTutorialStep}
-          isIncomingDamageTutorialStep={isIncomingDamageTutorialStep}
+          isDefendTutorialStep={isDefendTutorialStep}
           aoeFlashMap={aoeFlashMap}
         />
       </div>

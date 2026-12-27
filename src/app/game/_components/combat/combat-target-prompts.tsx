@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslation } from "react-i18next";
+import { usePointerContext } from "../../_hooks/use-media-query";
 import type { CardDefinition } from "@/game/schemas/cards";
 import type { UsableItemDefinition } from "@/game/schemas/items";
 import type { InkPowerType } from "@/game/schemas/enums";
@@ -33,6 +34,7 @@ export function CombatTargetPrompts({
   isSelectingCheatKillTarget,
 }: CombatTargetPromptsProps) {
   const { t } = useTranslation();
+  const context = usePointerContext();
 
   return (
     <>
@@ -48,11 +50,14 @@ export function CombatTargetPrompts({
       )}
       {!needsTarget && selectedCardId && (
         <div className="relative z-10 hidden pb-1 text-[10px] font-semibold text-cyan-300 lg:block lg:text-xs">
-          {selfCanRetargetToAlly
-            ? t("combat.tapSelfOrAlly")
-            : canTargetPlayer
-              ? t("combat.tapSelfOrHero")
-              : t("combat.tapToPlay")}
+          {t(
+            selfCanRetargetToAlly
+              ? "combat.tapSelfOrAlly"
+              : canTargetPlayer
+                ? "combat.tapSelfOrHero"
+                : "combat.tapToPlay",
+            { context }
+          )}
         </div>
       )}
       {needsItemEnemyTarget && selectedUsableItemDef && (

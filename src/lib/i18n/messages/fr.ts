@@ -649,9 +649,11 @@ export const fr = {
         pickMode:
           "Sélectionnez Normal pour une expédition classique en 3 étages.",
         planRoute:
-          "Touchez « Lancer l’expédition », puis « Affrontement » sur la carte pour entrer en combat.",
+          "Touchez « Lancer l’expédition ». Sur la carte, touchez ensuite « Départ » pour entrer en combat.",
+        planRoute_mouse:
+          "Cliquez sur « Lancer l’expédition ». Sur la carte, cliquez ensuite sur « Départ » pour entrer en combat.",
         combatFlow:
-          "Le guide vous montre vos cartes, les attaques ennemies et les boutons à utiliser.",
+          "En cinq gestes, le guide vous fait jouer votre premier tour : attaquer, vous protéger, utiliser l’Encre.",
         endOfRun:
           "Après une victoire, choisissez une carte à ajouter à votre deck, ou passez si vous n’en voulez aucune.",
       },
@@ -822,12 +824,11 @@ export const fr = {
       maxHp: "PV max",
     },
     firstMapTutorial: {
-      kicker: "Tutoriel carte",
+      kicker: "Nouveau",
       title: "Choisissez votre chemin",
       description:
         "Explorez un événement, rendez visite au marchand ou affrontez une élite pour tenter de gagner une relique.",
-      tip: "Vous commencerez le prochain combat avec au moins {{ink}} points d’Encre. À vous de choisir entre un pouvoir et une carte encrée.",
-      forcedChoice: "Choisissez librement la prochaine salle.",
+      tip: "Vous commencerez le prochain combat avec au moins {{ink}} Encre : un pouvoir ou la version « Encre » d’une carte, à vous de choisir.",
       gotIt: "Compris",
     },
   },
@@ -1130,7 +1131,7 @@ export const fr = {
     },
     potion_energy: {
       name: "Élixir d'élan",
-      description: "Gagne 2 Énergie.",
+      description: "Gagne 1 Énergie.",
     },
     potion_poison: {
       name: "Fiole de venin",
@@ -1162,6 +1163,12 @@ export const fr = {
       POWER: "Pouvoir",
       STATUS: "Statut",
       CURSE: "Malédiction",
+    },
+    upgradeChange: {
+      cost: "Coût en énergie {{from}} → {{to}}",
+      added: "+ {{text}}",
+      removed: "N’a plus : {{text}}",
+      inked: "Encre : {{text}}",
     },
     rarity: {
       STARTER: "Départ",
@@ -1401,13 +1408,15 @@ export const fr = {
     maxHpDescription: "Augmente votre santé maximale de façon permanente",
     ally: "Allié",
     firstRewardTutorial: {
-      kicker: "Tutoriel récompense",
-      title: "Renforcer votre deck",
+      kicker: "Première victoire",
+      title: "Choisissez une carte, ou passez",
       description:
-        "Après un combat, choisissez une récompense qui sert votre plan : carte, relique ou allié selon les options.",
-      tip: "Au début, privilégiez les cartes simples et efficaces plutôt que les effets trop situationnels.",
+        "La carte rejoint votre deck pour toute l’expédition. « Passer » est aussi un bon choix : un petit deck pioche plus souvent ses meilleures cartes.",
+      tip: "Les Pages se dépensent dans la Bibliothèque, entre deux expéditions, contre des bonus permanents.",
       gotIt: "Compris",
     },
+    foundItem: "Objet trouvé :",
+    forLibrary: "Pour la Bibliothèque :",
     target: {
       allEnemies: "tous les ennemis",
       lowestHpEnemy: "ennemi avec le moins de PV",
@@ -1772,6 +1781,7 @@ export const fr = {
     hpAfterPayment:
       "PV après paiement : {{hp}}. Ce pouvoir ne peut pas vous tuer.",
     ink: "ENCRE",
+    help: "L’Encre paie les pouvoirs, la version « Encre » des cartes et « Réécrire ». Certaines cartes en donnent. Elle se garde d’un tour à l’autre, pas d’un combat à l’autre.",
     powerTooltip: "{{description}} ({{cost}} encre)",
     powers: {
       // Scribe
@@ -1867,15 +1877,22 @@ export const fr = {
     helpTwo:
       "Marge blanche : changez un mot dans deux attaques pendant ce combat.",
     helpLast: "Marge blanche : il vous reste une réécriture dans ce combat.",
+    // Shown the first time the button appears, before the Ink to use it.
+    intro: {
+      title: "« Réécrire » change l’attaque d’un ennemi",
+      description:
+        "Une fois par combat, changez un mot de l’attaque annoncée : son nombre, son verbe ou sa cible. Il faut au moins {{cost}} Encre, et vous en avez {{ink}}. Nous vous ferons signe quand vous pourrez essayer.",
+    },
     guide: {
-      kicker: "Nouveau",
       title: "Réécrivez l’attaque d’un ennemi",
       description:
-        "Avec de l’Encre, changez un mot de ce qu’un ennemi va faire. Le plus simple : réduisez son nombre, l’attaque perd la moitié de sa force. Une seule fois par combat.",
+        "Vous avez assez d’Encre pour changer un mot de ce qu’un ennemi va faire. Le plus simple : réduisez son nombre, l’attaque perd la moitié de sa force. Une seule fois par combat.",
       try: "Essayer",
       later: "Plus tard",
       inPanel:
         "Pour commencer, touchez une phrase entourée : l’attaque perd la moitié de sa force.",
+      inPanel_mouse:
+        "Pour commencer, cliquez sur une phrase entourée : l’attaque perd la moitié de sa force.",
     },
     ink: "Encre : {{current}}/{{max}}",
     hero: "votre héros",
@@ -1917,7 +1934,8 @@ export const fr = {
     enemyOverview: "Tous les ennemis et leurs menaces",
     mobileEnemies: "Ennemis · intentions",
     mobileBrowseEnemies: "faire défiler",
-    mobileTapCardAgain: "Retapez la carte pour la jouer",
+    mobileTapCardAgain: "Touchez encore la carte pour la jouer",
+    mobileTapCardAgain_mouse: "Cliquez encore sur la carte pour la jouer",
     mobileNextMove: "Prochain coup",
     playOnTargetCta: "Jouer sur cette cible",
     mobileOffscreenEnemies: "{{count}} hors écran",
@@ -1952,9 +1970,14 @@ export const fr = {
     chooseAllyFor: "Choisissez un allié pour ",
     chooseTargetFor: "Choisissez une cible pour ",
     tapSelfOrAlly:
-      "Retapez la carte ou cliquez votre héros pour la jouer, ou cliquez un allié pour le cibler",
-    tapSelfOrHero: "Retapez la carte ou cliquez votre héros pour la jouer",
-    tapToPlay: "Retapez la carte sélectionnée pour la jouer",
+      "Touchez encore la carte ou votre héros pour la jouer, ou un allié pour le viser",
+    tapSelfOrAlly_mouse:
+      "Cliquez encore sur la carte ou sur votre héros pour la jouer, ou sur un allié pour le viser",
+    tapSelfOrHero: "Touchez encore la carte ou votre héros pour la jouer",
+    tapSelfOrHero_mouse:
+      "Cliquez encore sur la carte ou sur votre héros pour la jouer",
+    tapToPlay: "Touchez encore la carte pour la jouer",
+    tapToPlay_mouse: "Cliquez encore sur la carte pour la jouer",
     playCardCta: "Jouer",
     selectCardCta: "Sélectionner",
     chooseTargetCta: "Choisir une cible",
@@ -1994,57 +2017,45 @@ export const fr = {
     allEnemies: "Tous les ennemis",
     allAllies: "Tous les alliés",
     ally: "Allié",
+    firstTime: "Nouveau",
+    gotIt: "Compris",
+    // Keys ending in "_mouse" replace the plain one on a computer with a mouse.
+    itemsGuide: {
+      title: "Vous avez un objet : {{item}}",
+      description:
+        "Un objet sert une seule fois, pendant votre tour, sans coûter ni énergie ni Encre. Le vôtre vous attend dans « {{place}} ».",
+    },
     firstCombatTutorial: {
-      kicker: "Premier combat",
-      actionRequired: "À vous de jouer",
-      stepCounter: "Étape {{current}} / {{total}}",
-      previous: "Étape précédente",
-      next: "Compris",
-      done: "Jouer",
+      kicker: "Premier combat · {{current}}/{{total}}",
       skip: "Quitter l’aide",
-      openPowers: "Ouvrir les pouvoirs",
-      findCard: "Montrer la carte",
       steps: {
-        cards: {
-          title: "Votre but : battre les ennemis",
-          description:
-            "Vos PV sont près de votre héros. Vos cartes sont en bas : touchez « Lire » pour voir leurs effets sans les jouer. Faites glisser la main pour voir les autres cartes.",
+        attack: {
+          action: "Touchez « {{card}} », puis la {{enemy}}.",
+          action_mouse: "Cliquez sur « {{card}} », puis sur la {{enemy}}.",
+          why: "Le chiffre rond en haut d’une carte est son prix en énergie. Vous avez {{energy}} points d’énergie par tour.",
         },
-        energy: {
-          title: "Comment jouer une carte",
-          description:
-            "Le chiffre rond est son coût en énergie. Touchez la carte, puis l’ennemi à viser. Pour une carte sans cible, touchez-la une seconde fois pour la jouer. Les actions se débloquent au fil de ce guide.",
-        },
-        incomingDamage: {
-          title: "Préparez la prochaine attaque",
-          description:
-            "« DEG 5 » sous un ennemi annonce 5 dégâts à son tour. Votre Armure les absorbe avant vos PV : avec 3 Armure, vous perdez 2 PV. Une carte Défense donne de l’Armure.",
-        },
-        ink: {
-          title: "L’Encre : une deuxième ressource",
-          description:
-            "L’énergie paie les cartes. L’Encre sert aux pouvoirs de votre héros et au bouton « Encre » de certaines cartes. Ces deux usages dépensent la même réserve bleue.",
+        defend: {
+          action: "Touchez deux fois « {{card}} ».",
+          action_mouse: "Cliquez deux fois sur « {{card}} ».",
+          why: "« {{announced}} » : à son tour, la {{enemy}} vous infligera {{damage}} dégâts. Votre Armure les encaisse avant vos PV.",
         },
         inkPowers: {
-          title: "Essayez votre pouvoir",
-          description:
-            "Pour cet essai, le guide vous fournit de l’Encre. Ouvrez les pouvoirs, lisez « {{power}} », puis touchez son bouton.",
-          action:
-            "Utilisez « {{power}} ». Le guide continuera automatiquement.",
+          action: "Touchez « Pouvoirs », puis « {{power}} ».",
+          action_mouse: "Cliquez sur « Pouvoirs », puis sur « {{power}} ».",
+          actionWide: "Touchez « {{power}} », sous la jauge d’Encre.",
+          actionWide_mouse: "Cliquez sur « {{power}} », sous la jauge d’Encre.",
+          why: "L’Encre est votre deuxième réserve : elle paie les pouvoirs de votre héros. En voici {{ink}} pour essayer. {{power}} : {{effect}}.",
         },
         inkedCard: {
-          title: "Essayez une carte avec Encre",
-          description:
-            "« {{card}} » est entourée en bleu. Son bouton « Encre » joue sa variante, avec un coût en énergie et en encre.",
-          action:
-            "Touchez « Encre » sur cette carte, puis la cible demandée ou une seconde fois « Encre » si elle n’a pas de cible.",
+          action: "Touchez deux fois « Encre » sur « {{card}} ».",
+          action_mouse:
+            "Cliquez deux fois sur « Encre », en bas de « {{card}} ».",
+          why: "L’Encre paie aussi la version forte de certaines cartes. Voici les {{ink}} qu’il faut pour celle-ci : {{effect}}",
         },
         endTurn: {
-          title: "Puis laissez jouer les ennemis",
-          description:
-            "« Fin du tour » fait agir les ennemis. Au tour suivant, votre énergie revient et vous piochez de nouvelles cartes. Après ce guide, vous pourrez jouer plusieurs cartes avant de finir votre tour.",
-          action:
-            "Touchez « Fin du tour » pour terminer cet essai et jouer librement.",
+          action: "Touchez « Fin du tour ».",
+          action_mouse: "Cliquez sur « Fin du tour ».",
+          why: "L’ennemi attaque, puis votre énergie revient et vous piochez de nouvelles cartes. L’Encre, elle, se garde d’un tour à l’autre. Ensuite, à vous de gagner !",
         },
       },
     },

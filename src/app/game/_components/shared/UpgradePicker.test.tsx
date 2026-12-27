@@ -8,7 +8,7 @@ import { UpgradePicker } from "./UpgradePicker";
 
 afterEach(cleanup);
 
-it("opens the comparison from one tap and upgrades with the chosen branch", () => {
+it("shows both upgrades from one tap and upgrades from the next", () => {
   const onUpgrade = vi.fn();
   const { container } = render(
     <I18nextProvider i18n={i18n}>
@@ -28,7 +28,6 @@ it("opens the comparison from one tap and upgrades with the chosen branch", () =
   expect(cards).toHaveLength(1);
   fireEvent.click(cards[0]!);
   expect(onUpgrade).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole("button", { name: / B$/ }));
   fireEvent.click(screen.getByRole("button", { name: "Parfaire B" }));
   expect(onUpgrade.mock.calls).toEqual([["a", "B"]]);
 });

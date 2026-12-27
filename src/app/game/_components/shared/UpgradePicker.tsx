@@ -8,7 +8,7 @@ import type {
   CardUpgradeBranch,
 } from "@/game/schemas/cards";
 import { GameCard } from "../combat/GameCard";
-import { CardActionModal } from "./CardActionModal";
+import { CardUpgradeModal } from "./CardUpgradeModal";
 import {
   UpgradePreviewPortal,
   type UpgradePreviewHoverInfo,
@@ -93,11 +93,10 @@ export function UpgradePicker({
       </div>
       <UpgradePreviewPortal info={hoverInfo} />
       {pending && (
-        <CardActionModal
-          mode="upgrade"
+        <CardUpgradeModal
           card={pending.definition}
           actionLabel={actionLabel}
-          onAction={(branch) => {
+          onUpgrade={(branch) => {
             onUpgrade(pending.instanceId, branch);
             setPending(null);
           }}

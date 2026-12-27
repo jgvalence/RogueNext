@@ -26,7 +26,6 @@ it("lets the player choose upgrade B at the start of an expedition", async () =>
     </I18nextProvider>
   );
   fireEvent.click(document.querySelector("[data-card-reading]")!);
-  fireEvent.click(screen.getByRole("button", { name: /^\S+ B$/ }));
   fireEvent.click(
     screen.getByRole("button", {
       name: `${i18n.t("special.upgradeAction")} B`,

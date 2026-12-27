@@ -76,6 +76,7 @@ import {
 import { localizeEnemyName } from "@/lib/i18n/entity-text";
 import {
   getFirstRunForcedMapChoiceIndex,
+  isFirstRewardOfRun,
   isFirstRunScriptedEliteRoom,
   shouldShowFirstRunMapTutorial,
 } from "@/game/engine/first-run-script";
@@ -916,11 +917,11 @@ function GameContent({
             isBoss={isBossRewards}
             isElite={isEliteRewards}
             newBestiaryNames={newBestiaryEntryNames}
+            foundItemId={rewards.usableItemDropDefinitionId}
             showFirstRewardTutorial={
               isFirstRun &&
               !firstRewardTutorialDismissed &&
-              state.floor === 1 &&
-              state.currentRoom === 0
+              isFirstRewardOfRun(state)
             }
             onDismissFirstRewardTutorial={() =>
               setFirstRewardTutorialDismissed(true)

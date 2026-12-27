@@ -69,8 +69,7 @@ interface CombatDesktopGridProps {
   getEnemyDisplayName: (enemy: CombatState["enemies"][number]) => string;
   onAllyClick: (allyInstanceId: string) => void;
   onEnemyClick: (enemyInstanceId: string) => void;
-  isArmorTutorialStep: boolean;
-  isIncomingDamageTutorialStep: boolean;
+  isDefendTutorialStep: boolean;
   aoeFlashMap: Map<string, { delay: number; color: string }>;
 }
 
@@ -100,8 +99,7 @@ export function CombatDesktopGrid({
   getEnemyDisplayName,
   onAllyClick,
   onEnemyClick,
-  isArmorTutorialStep,
-  isIncomingDamageTutorialStep,
+  isDefendTutorialStep,
   aoeFlashMap,
 }: CombatDesktopGridProps) {
   const { t } = useTranslation();
@@ -204,7 +202,7 @@ export function CombatDesktopGrid({
                 (incomingDamage.allies[ally.instanceId]?.total ?? 0) > 0 && (
                   <IncomingDamageBadge
                     incoming={incomingDamage.allies[ally.instanceId]!}
-                    highlight={isIncomingDamageTutorialStep}
+                    highlight={isDefendTutorialStep}
                   />
                 )}
               <div className="mb-2 flex h-40 items-center justify-center rounded-[1.75rem_1.75rem_0.65rem_0.65rem] border border-cyan-700/20 bg-[radial-gradient(ellipse_at_bottom,rgba(8,145,178,0.24),transparent_68%)] text-5xl text-cyan-200/70 xl:h-44">
@@ -227,7 +225,7 @@ export function CombatDesktopGrid({
                 {Math.max(0, ally.currentHp)}/{ally.maxHp}
                 {ally.block > 0 ? ` | ${t("combat.block")} ${ally.block}` : ""}
               </p>
-              <ArmorBadge block={ally.block} highlight={isArmorTutorialStep} />
+              <ArmorBadge block={ally.block} highlight={isDefendTutorialStep} />
             </button>
           </Tooltip>
         );
@@ -276,9 +274,7 @@ export function CombatDesktopGrid({
           className={cn(
             "relative h-72 min-w-0 max-w-[230px] flex-1 rounded-[2rem_2rem_1rem_1rem] border bg-gradient-to-b from-indigo-950/5 via-indigo-950/20 to-slate-950/92 p-2 shadow-[0_22px_48px_rgba(30,27,75,0.28)] before:pointer-events-none before:absolute before:-bottom-4 before:left-[8%] before:h-5 before:w-[84%] before:rounded-[50%] before:opacity-80 before:blur-md xl:h-80",
             contactShadowClass,
-            isArmorTutorialStep &&
-              "ring-2 ring-cyan-300/80 ring-offset-2 ring-offset-slate-950",
-            isIncomingDamageTutorialStep &&
+            isDefendTutorialStep &&
               "ring-2 ring-rose-300/70 ring-offset-2 ring-offset-slate-950",
             playerHit
               ? "border-red-400 shadow-[0_0_22px_rgba(248,113,113,0.4)]"
@@ -315,11 +311,11 @@ export function CombatDesktopGrid({
             incoming={incomingDamage.player}
             blockGain={incomingDamage.playerBlockGain}
             uncertain={incomingDamage.hasHiddenIntent}
-            highlight={isIncomingDamageTutorialStep}
+            highlight={isDefendTutorialStep}
           />
           <ArmorBadge
             block={combat.player.block}
-            highlight={isArmorTutorialStep}
+            highlight={isDefendTutorialStep}
           />
         </div>
       </Tooltip>
@@ -428,7 +424,7 @@ export function CombatDesktopGrid({
               className={cn(
                 "relative flex h-72 min-w-0 max-w-[230px] flex-1 flex-col items-stretch rounded-[2rem_2rem_1rem_1rem] border bg-gradient-to-b from-rose-950/5 via-rose-950/18 to-slate-950/94 p-2 text-left shadow-[0_22px_48px_rgba(76,5,25,0.25)] transition-all before:pointer-events-none before:absolute before:-bottom-4 before:left-[8%] before:h-5 before:w-[84%] before:rounded-[50%] before:opacity-80 before:blur-md xl:h-80",
                 contactShadowClass,
-                isIncomingDamageTutorialStep &&
+                isDefendTutorialStep &&
                   "ring-2 ring-rose-300/80 ring-offset-2 ring-offset-slate-950",
                 isDead
                   ? "border-slate-800 opacity-45 grayscale"
@@ -494,7 +490,7 @@ export function CombatDesktopGrid({
                     key={`${enemy.instanceId}-desktop-intent-${chipIndex}`}
                     className={cn(
                       "block max-w-full rounded border border-rose-700/60 bg-rose-950/65 px-1.5 py-0.5 text-[9px] font-semibold leading-tight text-rose-100",
-                      isIncomingDamageTutorialStep &&
+                      isDefendTutorialStep &&
                         "border-rose-300/80 bg-rose-800/70 text-rose-50"
                     )}
                     style={{
@@ -525,7 +521,10 @@ export function CombatDesktopGrid({
                   ? ` | ${t("combat.block")} ${enemy.block}`
                   : ""}
               </p>
-              <ArmorBadge block={enemy.block} highlight={isArmorTutorialStep} />
+              <ArmorBadge
+                block={enemy.block}
+                highlight={isDefendTutorialStep}
+              />
               {aoeFlashMap.has(enemy.instanceId) && (
                 <div
                   aria-hidden="true"
