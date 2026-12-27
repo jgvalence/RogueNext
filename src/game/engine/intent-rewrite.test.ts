@@ -321,6 +321,8 @@ describe("rewriting an announced attack", () => {
       const combat = initCombat(
         {
           ...makeTestRunState(),
+          // Past the two rooms that the guided run sets by hand.
+          currentRoom: 3,
           selectedDifficultyLevel: level,
           winsByDifficultySnapshot: { "0": wins },
           rewriting: on

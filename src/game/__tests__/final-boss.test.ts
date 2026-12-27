@@ -65,10 +65,9 @@ describe("final boss opening", () => {
       expect(infinite.enemyDamageScale).toBe(earlier.enemyDamageScale);
       const boss = finale.enemies.find((e) => e.isBoss)!;
       const base = defs.get(boss.definitionId)!.maxHp;
-      // Third 8-room floor: +9% HP per floor, and bosses have 15% less.
+      // Third 8-room floor: +9% HP per floor.
       const floorScale =
         1.18 *
-        0.85 *
         getDifficultyModifiers(level).enemyHpMultiplier *
         getExpeditionStrength(level).enemyHpMultiplier *
         getDifficultyFloorRamp(level, 3).enemyHpMultiplier;
@@ -81,8 +80,8 @@ describe("final boss opening", () => {
           .map((enemy) => enemy.maxHp);
       expect(escortHp(finale)).toHaveLength(2);
       expect(escortHp(finale)).toEqual(escortHp(earlier));
-      // Only a boss fight deals 15% less damage.
-      expect(open("ink_slime", options).enemyDamageScale! * 0.85).toBeCloseTo(
+      // Only a boss fight deals 20% less damage.
+      expect(open("ink_slime", options).enemyDamageScale! * 0.8).toBeCloseTo(
         earlier.enemyDamageScale!
       );
     }

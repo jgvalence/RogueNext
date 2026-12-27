@@ -71,9 +71,12 @@ describe("D0 opening forgiveness", () => {
         { index, type: "COMBAT" as const, isElite: false, completed: false },
       ]);
       for (const room of [0, length - 2, length - 1]) {
-        for (const id of ["ink_slime", "tome_colossus", "the_archivist"]) {
-          // On an 8-room floor, the first boss has less HP and hits less hard.
-          const isSoftBoss = length === 8 && id === "the_archivist";
+        for (const [id, hpShare, damageShare] of [
+          ["ink_slime", 1, 0.95],
+          ["tome_colossus", 0.7, 1],
+          ["the_archivist", 0.56 * 0.75, 0.85],
+        ] as const) {
+          const isShortFloor = length === 8;
           const combat = initCombat(
             { ...run, map, currentRoom: room },
             [id],
@@ -85,10 +88,10 @@ describe("D0 opening forgiveness", () => {
           expect(combat.enemyDamageScale).toBeCloseTo(
             0.65 *
               (0.875 + (0.075 * room) / (length - 1)) *
-              (isSoftBoss ? 0.85 : 1)
+              (isShortFloor ? damageShare : 1)
           );
           expect(combat.enemies[0]!.maxHp).toBe(
-            Math.round(enemies.get(id)!.maxHp * 0.56 * (isSoftBoss ? 0.75 : 1))
+            Math.round(enemies.get(id)!.maxHp * (isShortFloor ? hpShare : 0.56))
           );
         }
       }
@@ -121,8 +124,8 @@ describe("D0 opening forgiveness", () => {
       createRNG("d0-opening")
     );
     combat.player.block = 0;
-    expect(combat.enemyDamageScale).toBeCloseTo(0.65 * 0.875);
-    expect(combat.enemies[0]!.maxHp).toBe(Math.round(definition.maxHp * 0.56));
+    expect(combat.enemyDamageScale).toBeCloseTo(0.65 * 0.875 * 0.95);
+    expect(combat.enemies[0]!.maxHp).toBe(definition.maxHp);
     const preview = computeIncomingDamage(combat, enemies);
     const next = executeOneEnemyTurn(
       combat,

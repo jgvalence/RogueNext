@@ -1,0 +1,104 @@
+# Retours sur une partie D0 : défauts, carte et équilibrage
+
+27 décembre 2026 · Règles `2026-12-27.3` · 3 012 parties simulées par version
+
+Une partie complète en D0 sur les étages de 8 salles a donné 18 remarques. Huit défauts sont corrigés, la carte ne propose plus de faux choix, et trois réglages d'équilibrage sont repris. Les victoires restent proches de la version précédente (règles `2026-12-27.1`) ; les boss des étages 2 et 3 durent plus longtemps.
+
+Ce sont des parties jouées par un pilote automatique : elles comparent deux versions, elles ne prévoient pas le taux de victoire d'une personne.
+
+## La carte
+
+Un embranchement sur deux menait à la même sorte de salle des deux côtés. Les règles de `short-floor.ts` interdisent maintenant deux salles identiques à un même choix. Mesuré sur 1 500 cartes et 9 000 trajets par version :
+
+| Par trajet                                      | Avant | Nouvelle version |
+| ----------------------------------------------- | :---: | :--------------: |
+| Embranchements                                  |  2,2  |       2,1        |
+| Embranchements entre salles identiques          | 58 %  |       0 %        |
+| Vrais choix                                     |  0,9  |       2,1        |
+| Trajets sans aucun vrai choix                   | 31 %  |       0 %        |
+| Combats ordinaires avant l'antichambre          |  1,7  |       1,7        |
+| Élites                                          |  0,6  |       0,6        |
+| Événements, forges et repos                     |  1,6  |       1,6        |
+| Trajets du premier étage par la relique scellée | 66 %  |       57 %       |
+
+Un étage déjà commencé garde sa carte.
+
+## L'équilibrage
+
+Les valeurs sont dans `src/game/engine/floor-format.ts`. Elles ne touchent que les étages de 8 salles : une partie commencée sur 16 salles garde les siennes.
+
+| Réglage                                   | Avant              | Nouvelle version                                                  |
+| ----------------------------------------- | ------------------ | ----------------------------------------------------------------- |
+| Boss des étages 2 et 3, part des PV       | 0,85               | 0,95 puis 1, avec un minimum en D0                                |
+| Boss des étages 2 et 3, part des dégâts   | 0,85               | 0,80                                                              |
+| Ennemis ordinaires                        | 56 % des PV en D0  | Jamais moins que leurs propres PV ; dégâts −5 % aux étages 1 et 2 |
+| Élites en D0, part de leurs PV, par étage | 0,56 / 0,74 / 0,94 | 0,70 / 0,85 / 1,05 ; dégâts −5 % aux étages 2 et 3                |
+| Gardien renforcé, PV                      | ×1,8               | ×1,4                                                              |
+| Gardien renforcé, relique                 | Souvent commune    | Peu commune ou rare                                               |
+
+Exemples en D0 : Baba Yaga passe de 77 à 100 PV, Tezcatlipoca de 122 à 160, le Slime d'encre de 10 à 18. En D3 : 134 à 150, 206 à 243, 18 à 18.
+
+Ne changent pas : le boss du premier étage, les ennemis qui accompagnent un boss, et les deux premières salles de la toute première partie, réglées à la main.
+
+### Résultats
+
+| Version                              | Étage passé (%) | Tours par combat ordinaire | Tours par élite | Tours par boss  | Boss tué au tour 1-2 (%) | Phase 2 vue (%) | PV perdus    | Tours par partie gagnée |
+| ------------------------------------ | --------------- | -------------------------- | --------------- | --------------- | ------------------------ | --------------- | ------------ | ----------------------- |
+| Avant, toutes difficultés            | 83 / 67 / 46    | 2,9 / 3,0 / 3,2            | 3,8 / 3,1 / 2,9 | 5,8 / 5,1 / 4,6 | 7 / 9 / 9                | 94 / 92 / 89    | 40 / 41 / 50 | 50                      |
+| Nouvelle version, toutes difficultés | 84 / 71 / 49    | 3,1 / 3,2 / 3,3            | 4,0 / 3,2 / 3,0 | 5,7 / 5,5 / 5,2 | 6 / 6 / 6                | 94 / 96 / 92    | 39 / 41 / 52 | 52                      |
+| D0, avant                            | 100 / 98 / 91   | 1,2 / 2,3 / 2,9            | 2,3 / 2,5 / 2,6 | 5,3 / 4,5 / 4,6 | 10 / 14 / 13             | 87 / 89 / 87    | 10 / 21 / 36 | 44                      |
+| D0, nouvelle version                 | 100 / 97 / 91   | 1,7 / 2,7 / 3,0            | 2,7 / 2,8 / 2,8 | 5,4 / 5,2 / 5,1 | 7 / 6 / 8                | 87 / 93 / 92    | 11 / 23 / 33 | 49                      |
+| D1, avant                            | 91 / 84 / 67    | 1,5 / 2,5 / 3,2            | 3,7 / 3,2 / 3,2 | 5,9 / 5,3 / 5,0 | 5 / 5 / 7                | 98 / 94 / 93    | 33 / 35 / 50 | 51                      |
+| D1, nouvelle version                 | 90 / 85 / 69    | 1,8 / 2,6 / 3,2            | 3,8 / 3,2 / 3,2 | 5,9 / 6,0 / 5,5 | 5 / 3 / 4                | 96 / 98 / 95    | 30 / 37 / 51 | 52                      |
+| D2, avant                            | 89 / 81 / 60    | 2,3 / 3,1 / 3,5            | 3,6 / 3,2 / 2,9 | 6,1 / 5,3 / 4,6 | 8 / 10 / 8               | 95 / 95 / 93    | 32 / 40 / 56 | 54                      |
+| D2, nouvelle version                 | 92 / 84 / 61    | 2,4 / 3,1 / 3,5            | 3,7 / 3,0 / 2,8 | 5,8 / 5,6 / 5,2 | 6 / 6 / 7                | 94 / 96 / 94    | 32 / 40 / 58 | 53                      |
+| D3, avant                            | 81 / 61 / 33    | 3,1 / 3,4 / 3,4            | 4,1 / 3,2 / 3,1 | 5,8 / 5,1 / 4,4 | 6 / 10 / 13              | 93 / 93 / 91    | 45 / 52 / 65 | 54                      |
+| D3, nouvelle version                 | 83 / 69 / 39    | 3,2 / 3,4 / 3,5            | 4,2 / 3,3 / 3,0 | 5,6 / 5,2 / 4,9 | 8 / 8 / 7                | 95 / 96 / 94    | 44 / 49 / 66 | 56                      |
+| D4, avant                            | 74 / 45 / 15    | 4,4 / 3,7 / 3,4            | 4,4 / 3,5 / 2,8 | 5,7 / 5,0 / 4,7 | 8 / 9 / 5                | 94 / 93 / 88    | 59 / 57 / 71 | 59                      |
+| D4, nouvelle version                 | 77 / 53 / 23    | 4,5 / 3,8 / 3,4            | 4,7 / 3,6 / 3,1 | 5,8 / 5,5 / 5,5 | 7 / 6 / 1                | 96 / 97 / 93    | 59 / 54 / 70 | 57                      |
+| D5, avant                            | 64 / 33 / 8     | 5,1 / 3,8 / 3,3            | 4,8 / 3,6 / 3,3 | 5,9 / 5,4 / 4,0 | 5 / 7 / 1                | 94 / 94 / 70    | 77 / 71 / 82 | 54                      |
+| D5, nouvelle version                 | 63 / 36 / 12    | 5,2 / 3,8 / 3,4            | 5,3 / 3,6 / 3,6 | 5,9 / 5,6 / 5,2 | 4 / 4 / 3                | 96 / 97 / 71    | 79 / 68 / 94 | 61                      |
+
+Victoires par difficulté, deck encre / deck ordinaire, en % :
+
+| Version          | D0      | D1      | D2      | D3      | D4      | D5     | Ensemble |
+| ---------------- | ------- | ------- | ------- | ------- | ------- | ------ | -------- |
+| Avant            | 88 / 95 | 56 / 79 | 54 / 67 | 25 / 40 | 8 / 21  | 2 / 13 | 46       |
+| Nouvelle version | 86 / 95 | 61 / 77 | 54 / 68 | 30 / 48 | 12 / 35 | 4 / 19 | 49       |
+
+Un premier essai donnait +30 % de PV aux boss à toutes les difficultés. Il allait bien en D0, mais les boss duraient environ 7 tours dès la D2 : l'augmentation est donc plus forte en D0 qu'ailleurs.
+
+Avec ×1,8, le gardien renforcé avait plus de PV que le boss suivant dans 44 % des rencontres possibles des étages 2 et 3. Avec ×1,4, ce n'est presque plus le cas. Au premier étage, le Colosse du Tome renforcé dépasse encore le boss en D0 : 77 PV contre 60 ou 63.
+
+## Les remarques, une par une
+
+| Remarque                                                          | Suite                                                                                   |
+| ----------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Boss trop courts                                                  | Réglé, étages 2 et 3                                                                    |
+| Relique du gardien renforcé décevante                             | Réglé : jamais commune                                                                  |
+| Élites du premier étage trop faibles                              | Réglé en D0 ; le Colosse de la première partie ne change pas                            |
+| Recliquer une carte encrée retire l'Encre                         | Corrigé ; une carte qui touche tous les ennemis se joue aussi en choisissant l'un d'eux |
+| En-tête trop large vers 1040 px                                   | Corrigé ; noms de ressources traduits et accordés                                       |
+| Purge payée avant le choix de la carte                            | Corrigé, avec « Annuler »                                                               |
+| Reflet de Tezcatlipoca, dégâts annoncés faux                      | Corrigé : le chiffre est celui que le joueur subira                                     |
+| Or reçu différent de l'or annoncé                                 | Corrigé : la carte affiche une fourchette                                               |
+| Boss annoncé avec « Allié » et « PV max »                         | Corrigé : carte rare et relique au choix                                                |
+| Une seule carte rare proposée par le premier boss                 | Corrigé : toujours deux cartes                                                          |
+| Pas de « Passer » après une élite ou un gardien                   | Corrigé                                                                                 |
+| Salles identiques côte à côte                                     | Corrigé, voir la carte                                                                  |
+| Plafonner l'armure du Scribe                                      | Pas fait : son deck encre gagne déjà le moins souvent                                   |
+| Encensoir des Tombes                                              | Pas fait : il fait ce que son texte dit                                                 |
+| Cinq combats au moins par chemin                                  | Pas fait : cela rallongerait la partie                                                  |
+| Confirmer l'achat d'une relique, badges « +1 », bilan de victoire | À voir plus tard                                                                        |
+
+### Trouvé en vérifiant
+
+Sur ordinateur, la souris faisait disparaître le bouton « + Encre » : la carte survolée passait en version longue et le bouton glissait sous son bord. Mesuré sur 43 cartes et trois tailles de fenêtre : caché sur 31, coupé sur les 12 autres. Viser directement ce bouton faisait aussi monter et descendre la carte sans fin, et le clic choisissait la carte sans Encre. Le défaut datait de mars.
+
+Le bouton reste maintenant au pied de la carte, et l'image cède la hauteur que le texte demande. Sur un grand écran, une seule des cartes mesurées demande encore de faire défiler son texte, « Prophétie Écrite ». Une carte survolée qui grandit, comme le propose l'audit, reste à faire.
+
+## Limites
+
+- Aucune personne n'a encore joué cette version.
+- Le pilote automatique joue mal contre Tezcatlipoca quand il connaît les vrais dégâts du reflet : il se défend sans fin. Les deux versions ont donc été comparées avec l'ancienne estimation.
+- Le Boss Rush n'est pas simulé.

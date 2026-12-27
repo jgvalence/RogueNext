@@ -44,6 +44,89 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    id: "2026-12-27.3",
+    date: "2026-12-27",
+    rulesVersion: "2026-12-27.3",
+    title: {
+      fr: "De vrais choix sur la carte, des boss qui résistent",
+      en: "Real choices on the map, bosses that hold out",
+    },
+    sections: [
+      {
+        kind: "gameplay",
+        items: [
+          {
+            fr: "Dans les nouveaux étages, chaque embranchement propose au moins deux sortes de salles.",
+            en: "On new floors, every fork offers at least two kinds of rooms.",
+          },
+          {
+            fr: "Un boss propose toujours deux cartes, même quand vous n’avez débloqué qu’une carte rare.",
+            en: "A boss always offers two cards, even when you have unlocked a single rare card.",
+          },
+          {
+            fr: "Vous pouvez passer la récompense d’une élite ou d’un gardien.",
+            en: "You can skip the reward of an elite or a guardian.",
+          },
+        ],
+      },
+      {
+        kind: "balance",
+        items: [
+          {
+            fr: "Les boss des étages 2 et 3 ont plus de PV, surtout en D0, et frappent un peu moins fort.",
+            en: "Bosses on floors 2 and 3 have more HP, especially on D0, and hit a little less hard.",
+          },
+          {
+            fr: "Aux premières difficultés, les ennemis ordinaires ont plus de PV. En D0, les élites aussi.",
+            en: "On the first difficulties, ordinary enemies have more HP. On D0, so do elites.",
+          },
+          {
+            fr: "Le gardien particulièrement fort de l’antichambre a moins de PV. Sa relique n’est plus jamais commune.",
+            en: "The antechamber’s unusually strong guardian has less HP. Its relic is never a common one any more.",
+          },
+        ],
+      },
+      {
+        kind: "interface",
+        items: [
+          {
+            fr: "La carte annonce tout l’or d’un combat, et ce que donne vraiment un boss : une carte rare et une relique au choix.",
+            en: "The map shows all the gold a fight pays, and what a boss really gives: a rare card and a relic of your choice.",
+          },
+          {
+            fr: "Chez le marchand, une purge se paie au moment où vous choisissez la carte. Avant, vous pouvez annuler.",
+            en: "At the merchant, a purge is paid when you pick the card. Until then, you can cancel.",
+          },
+          {
+            fr: "Une carte qui touche tous les ennemis se joue aussi en choisissant l’un d’eux.",
+            en: "A card that hits every enemy can also be played by choosing one of them.",
+          },
+        ],
+      },
+      {
+        kind: "fixes",
+        items: [
+          {
+            fr: "Une carte choisie avec l’Encre la garde quand vous la choisissez de nouveau pour la jouer.",
+            en: "A card chosen with Ink keeps it when you choose it again to play it.",
+          },
+          {
+            fr: "Sur ordinateur, le bouton « + Encre » ne se cache plus quand la souris passe sur une carte.",
+            en: "On a computer, the “+ Ink” button no longer hides when the mouse is over a card.",
+          },
+          {
+            fr: "Le reflet de Tezcatlipoca annonce les dégâts qu’il inflige vraiment.",
+            en: "Tezcatlipoca’s reflection announces the damage it really deals.",
+          },
+          {
+            fr: "Le bouton Menu ne sort plus de l’écran dans une fenêtre étroite.",
+            en: "The Menu button no longer leaves the screen in a narrow window.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "2026-12-27.2",
     date: "2026-12-27",
     title: {

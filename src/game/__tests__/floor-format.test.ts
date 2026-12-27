@@ -152,7 +152,7 @@ describe("antechamber guardian", () => {
   });
 
   it.each([0, 2, 5])(
-    "has 80%% more HP and hits 30%% harder when it is tough in D%i, escort included",
+    "has 40%% more HP and hits 30%% harder when it is tough in D%i, escort included",
     (selectedDifficultyLevel) => {
       const calm = open(
         makeGuardianRun(false, { selectedDifficultyLevel }),
@@ -165,8 +165,8 @@ describe("antechamber guardian", () => {
       expect(tough.enemies).toHaveLength(calm.enemies.length);
       tough.enemies.forEach((enemy, index) => {
         const ratio = enemy.maxHp / calm.enemies[index]!.maxHp;
-        expect(ratio).toBeGreaterThan(1.72);
-        expect(ratio).toBeLessThan(1.88);
+        expect(ratio).toBeGreaterThan(1.35);
+        expect(ratio).toBeLessThan(1.45);
       });
       expect(tough.enemyDamageScale).toBeCloseTo(calm.enemyDamageScale! * 1.3);
     }
@@ -178,9 +178,12 @@ describe("antechamber guardian", () => {
       const tough = makeGuardianRun(true, { selectedDifficultyLevel });
       const calm = makeGuardianRun(false, { selectedDifficultyLevel });
       for (let index = 0; index < 40; index += 1) {
-        expect(guardianRewards(tough, `t${index}`).relicChoices).toHaveLength(
-          1
-        );
+        const [relic, ...others] = guardianRewards(
+          tough,
+          `t${index}`
+        ).relicChoices;
+        expect(others).toEqual([]);
+        expect(["UNCOMMON", "RARE"]).toContain(relic?.rarity);
         const reward = guardianRewards(calm, `c${index}`);
         expect(reward.relicChoices).toEqual([]);
         expect(reward.cardChoices).toHaveLength(2);
@@ -192,12 +195,12 @@ describe("antechamber guardian", () => {
 
 describe("bosses and enemies of an 8-room floor", () => {
   it.each([
-    [1, 1, 0.75],
-    [2, 1.09, 0.85],
-    [3, 1.18, 0.85],
+    [1, 1, 0.75, 0.85],
+    [2, 1.09, 0.95, 0.8],
+    [3, 1.18, 1, 0.8],
   ])(
     "softens the growth and the boss of floor %i",
-    (floor, growth, bossHpShare) => {
+    (floor, growth, bossHpShare, bossDamageShare) => {
       // The infinite mode keeps the campaign finale out of this check.
       const at = (rooms: 8 | 16, currentRoom: number) =>
         makeRun(rooms, {
@@ -216,7 +219,7 @@ describe("bosses and enemies of an 8-room floor", () => {
         1
       );
       expect(boss.enemyDamageScale! / oldBoss.enemyDamageScale!).toBeCloseTo(
-        (damage * 0.85) / oldDamage
+        (damage * bossDamageShare) / oldDamage
       );
 
       const fight = open(at(8, 3), "tome_colossus");
@@ -226,10 +229,70 @@ describe("bosses and enemies of an 8-room floor", () => {
         1
       );
       expect(fight.enemyDamageScale! / oldFight.enemyDamageScale!).toBeCloseTo(
-        damage / oldDamage
+        (damage * (floor === 1 ? 1 : 0.95)) / oldDamage
       );
     }
   );
+
+  it.each([0, 1, 2, 3, 4, 5])(
+    "keeps ordinary enemies at their own HP or above in D%i",
+    (selectedDifficultyLevel) => {
+      for (const floor of [1, 2, 3]) {
+        const run = makeRun(8, {
+          floor,
+          currentRoom: 3,
+          selectedDifficultyLevel,
+        });
+        for (const id of ["ink_slime", "scroll_serpent"]) {
+          expect(open(run, id).enemies[0]!.maxHp).toBeGreaterThanOrEqual(
+            enemyDefs.get(id)!.maxHp
+          );
+        }
+      }
+    }
+  );
+
+  it.each([
+    [1, "ink_archon", "the_archivist"],
+    [2, "koschei_herald", "baba_yaga_hut"],
+    [3, "quetzal_harbinger", "tezcatlipoca_echo"],
+  ])(
+    "keeps the tough guardian of floor %i below its boss",
+    (floor, elite, boss) => {
+      for (const selectedDifficultyLevel of [0, 1, 2, 3, 4, 5]) {
+        const options = { floor, selectedDifficultyLevel };
+        const guardian = open(makeGuardianRun(true, options), elite);
+        const last = open(makeRun(8, { ...options, currentRoom: 7 }), boss);
+        expect(guardian.enemies[0]!.maxHp).toBeLessThan(last.enemies[0]!.maxHp);
+      }
+    }
+  );
+
+  it("leaves a boss's companions and the guided first rooms as they were", () => {
+    const gentle = { selectedDifficultyLevel: 0, winsByDifficultySnapshot: {} };
+    const inkwells = (rooms: 8 | 16) =>
+      open(
+        makeRun(rooms, { ...gentle, currentRoom: rooms - 1 }),
+        "the_archivist"
+      )
+        .enemies.slice(1)
+        .map((enemy) => enemy.maxHp);
+    expect(inkwells(8)).toHaveLength(2);
+    expect(inkwells(8)).toEqual(inkwells(16));
+
+    const guided = (rooms: 8 | 16, currentRoom: number) =>
+      open(
+        makeRun(rooms, {
+          ...gentle,
+          currentRoom,
+          firstRunScript: { enabled: true, step: "FIRST_COMBAT" },
+        }),
+        currentRoom === 1 ? "tome_colossus" : "ink_slime"
+      ).enemies[0]!.maxHp;
+    expect(guided(8, 0)).toBe(guided(16, 0));
+    expect(guided(8, 1)).toBe(guided(16, 1));
+    expect(guided(8, 2)).toBeGreaterThan(guided(16, 2));
+  });
 
   it("limits hits on the Chapter Guardian to 14, then 12 in phase 2", () => {
     const [guardian] = open(makeRun(8), "chapter_guardian").enemies;
@@ -368,6 +431,10 @@ describe("runs started with 16-room floors", () => {
     const boss = open({ ...run, currentRoom: 15 }, "the_archivist");
     const soft = open(makeRun(8, { currentRoom: 7 }), "the_archivist");
     expect(soft.enemies[0]!.maxHp / boss.enemies[0]!.maxHp).toBeCloseTo(0.75);
+    const slime = open({ ...run, selectedDifficultyLevel: 0 }, "ink_slime");
+    expect(slime.enemies[0]!.maxHp).toBeLessThan(
+      enemyDefs.get("ink_slime")!.maxHp
+    );
 
     const first = buyShopItem(run, relicOffer(0))!;
     expect(buyShopItem(first, relicOffer(1))).not.toBeNull();

@@ -599,7 +599,11 @@ export function generateCombatRewards(
   } else if (isElite) {
     const drawnRelic = eliteCanDropRelic(selectedDifficultyLevel, rng.next());
     if (holdsRelic ?? drawnRelic) {
-      const pool = availableRelics.filter((r) => r.rarity !== "BOSS");
+      const relics = availableRelics.filter((r) => r.rarity !== "BOSS");
+      const betterRelics = relics.filter((r) => r.rarity !== "COMMON");
+      // The tough guardian of the antechamber is worth more than an elite.
+      const pool =
+        holdsRelic && betterRelics.length > 0 ? betterRelics : relics;
       relicChoices = sampleRelicsByRarity(
         pool.length > 0 ? pool : availableRelics,
         1,

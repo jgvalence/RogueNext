@@ -76,6 +76,17 @@ export function isFirstRunScriptEnabled(runState: RunState): boolean {
   return Boolean(runState.firstRunScript?.enabled);
 }
 
+/** The first two rooms of the guided run are set by hand. */
+export function isFirstRunGuidedRoom(
+  runState: Pick<RunState, "floor" | "currentRoom" | "firstRunScript">
+): boolean {
+  return (
+    Boolean(runState.firstRunScript?.enabled) &&
+    runState.floor === 1 &&
+    runState.currentRoom <= FIRST_RUN_SCRIPT_MAP_ROOM_INDEX
+  );
+}
+
 export function shouldShowFirstRunMapTutorial(runState: RunState): boolean {
   return (
     isFirstRunScriptEnabled(runState) &&

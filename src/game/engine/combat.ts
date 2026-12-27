@@ -120,10 +120,13 @@ import {
 } from "./run-conditions";
 import type { RNG } from "./rng";
 import {
+  BASE_STRENGTH,
   getFloorFormat,
+  getFloorStrength,
   isToughGuardian,
   TOUGH_GUARDIAN_DAMAGE_MULTIPLIER,
   TOUGH_GUARDIAN_HP_MULTIPLIER,
+  type EnemyKind,
 } from "./floor-format";
 import { nanoid } from "nanoid";
 
@@ -243,17 +246,17 @@ export function initCombat(
     runState.floor,
     isInfinite
   );
-  const isChallenge = (id: string) => {
+  const getKind = (id: string): EnemyKind => {
     const def = enemyDefs.get(id);
-    return Boolean(def?.isBoss || def?.isElite);
+    return def?.isBoss ? "boss" : def?.isElite ? "elite" : "normal";
   };
+  const kinds = enemyIds.map(getKind);
+  const fightKind =
+    (["boss", "elite"] as const).find((kind) => kinds.includes(kind)) ??
+    "normal";
   const challenge = getEliteAndBossMultipliers(difficultyLevel);
   const diff0Ramp = getDifficultyFloorRamp(difficultyLevel, runState.floor);
   const floorFormat = getFloorFormat(runState.map);
-  const bossHpMultiplier =
-    runState.floor === 1
-      ? floorFormat.firstBossHpMultiplier
-      : floorFormat.bossHpMultiplier;
   // A tough guardian brings its whole escort with it.
   const isTough = isToughGuardian(runState);
   const floorEnemyHpMultiplier =
@@ -261,8 +264,20 @@ export function initCombat(
     difficultyMods.enemyHpMultiplier *
     expeditionStrength.enemyHpMultiplier *
     postFloorEscalation.enemyHpMultiplier *
-    diff0Ramp.enemyHpMultiplier *
-    (isTough ? TOUGH_GUARDIAN_HP_MULTIPLIER : 1);
+    diff0Ramp.enemyHpMultiplier;
+  const fightStrength = getFloorStrength(runState, fightKind);
+  const getHpMultiplier = (id: string) => {
+    const kind = getKind(id);
+    // The companions of a boss or an elite keep the HP set by the difficulty.
+    const { hpShare, minimumHp } =
+      kind === fightKind ? fightStrength : BASE_STRENGTH;
+    return (
+      Math.max(minimumHp, floorEnemyHpMultiplier * hpShare) *
+      (kind === "boss" ? finaleMultiplier : 1) *
+      (kind === "normal" ? 1 : challenge.enemyHpMultiplier) *
+      (isTough ? TOUGH_GUARDIAN_HP_MULTIPLIER : 1)
+    );
+  };
   const enemyDamageScale =
     finaleMultiplier *
     (1 + (runState.floor - 1) * floorFormat.enemyDamagePerFloor) *
@@ -270,10 +285,8 @@ export function initCombat(
     expeditionStrength.enemyDamageMultiplier *
     postFloorEscalation.enemyDamageMultiplier *
     diff0Ramp.enemyDamageMultiplier *
-    (enemyIds.some(isChallenge) ? challenge.enemyDamageMultiplier : 1) *
-    (enemyIds.some((id) => enemyDefs.get(id)?.isBoss)
-      ? floorFormat.bossDamageMultiplier
-      : 1) *
+    (fightKind === "normal" ? 1 : challenge.enemyDamageMultiplier) *
+    fightStrength.damageShare *
     (isTough ? TOUGH_GUARDIAN_DAMAGE_MULTIPLIER : 1) *
     getOpeningDamageMultiplier(
       difficultyLevel,
@@ -302,15 +315,7 @@ export function initCombat(
     const abilityCount = Math.max(1, def.abilities.length);
     // Desync identical enemies so they don't mirror the exact same opening intent.
     const initialIntentIndex = spawnedCount % abilityCount;
-    const scaledHp = Math.max(
-      1,
-      Math.round(
-        def.maxHp *
-          floorEnemyHpMultiplier *
-          (def.isBoss ? finaleMultiplier * bossHpMultiplier : 1) *
-          (isChallenge(id) ? challenge.enemyHpMultiplier : 1)
-      )
-    );
+    const scaledHp = Math.max(1, Math.round(def.maxHp * getHpMultiplier(id)));
     const startingBlock = getEnemyStartingBlock(
       difficultyLevel,
       runState.floor,

@@ -1,6 +1,12 @@
 import { GAME_CONSTANTS } from "../constants";
 import type { RoomNode, RunState } from "../schemas/run-state";
+import { isFirstRunGuidedRoom } from "./first-run-script";
 import { createRNG } from "./rng";
+
+/** Floors 1, 2 and 3. The next ones (infinite mode) keep the last value. */
+type ByFloor = readonly [number, number, number];
+export type EnemyKind = "normal" | "elite" | "boss";
+type ByKind<T> = Readonly<Record<EnemyKind, T>>;
 
 /** Numbers that depend on how long a floor is. */
 export interface FloorFormat {
@@ -8,10 +14,15 @@ export interface FloorFormat {
   /** Enemy HP and damage gained on each floor after the first. */
   enemyHpPerFloor: number;
   enemyDamagePerFloor: number;
-  /** Boss HP on the first floor, then on every later one. */
-  firstBossHpMultiplier: number;
-  bossHpMultiplier: number;
-  bossDamageMultiplier: number;
+  /** Share of the HP set by the difficulty, for each kind of enemy. */
+  hpShare: ByKind<ByFloor>;
+  /**
+   * Whatever the difficulty, an enemy keeps this share of its own HP. D0 lowers
+   * them so much that a fight could end before the enemy did anything.
+   */
+  minimumHp: ByKind<ByFloor>;
+  /** Share of the damage, for a fight named after its strongest enemy. */
+  damageShare: ByKind<ByFloor>;
   /** Permanent resources paid by a boss, from D0 to D5. */
   resourcesPerBoss: readonly number[];
   /** The antechamber's guardian can be tougher, and only then holds a relic. */
@@ -24,9 +35,21 @@ export const SHORT_FLOOR: FloorFormat = {
   rooms: GAME_CONSTANTS.ROOMS_PER_FLOOR,
   enemyHpPerFloor: 0.09,
   enemyDamagePerFloor: 0.108,
-  firstBossHpMultiplier: 0.75,
-  bossHpMultiplier: 0.85,
-  bossDamageMultiplier: 0.85,
+  hpShare: {
+    normal: [1, 1, 1],
+    elite: [1, 1, 1],
+    boss: [0.75, 0.95, 1],
+  },
+  minimumHp: {
+    normal: [1, 1, 1],
+    elite: [0.7, 0.85, 1.05],
+    boss: [0, 0.82, 1.05],
+  },
+  damageShare: {
+    normal: [0.95, 0.95, 1],
+    elite: [1, 0.95, 0.95],
+    boss: [0.85, 0.8, 0.8],
+  },
   resourcesPerBoss: [2, 3, 4, 5, 6, 7],
   hasToughGuardians: true,
   oneRelicPerMerchantVisit: true,
@@ -37,9 +60,9 @@ export const LONG_FLOOR: FloorFormat = {
   rooms: 16,
   enemyHpPerFloor: 0.15,
   enemyDamagePerFloor: 0.18,
-  firstBossHpMultiplier: 1,
-  bossHpMultiplier: 1,
-  bossDamageMultiplier: 1,
+  hpShare: { normal: [1, 1, 1], elite: [1, 1, 1], boss: [1, 1, 1] },
+  minimumHp: { normal: [0, 0, 0], elite: [0, 0, 0], boss: [0, 0, 0] },
+  damageShare: { normal: [1, 1, 1], elite: [1, 1, 1], boss: [1, 1, 1] },
   resourcesPerBoss: [4, 6, 8, 9, 11, 13],
   hasToughGuardians: false,
   oneRelicPerMerchantVisit: false,
@@ -50,7 +73,36 @@ export function getFloorFormat(map: readonly RoomNode[][]): FloorFormat {
   return map.length > SHORT_FLOOR.rooms ? LONG_FLOOR : SHORT_FLOOR;
 }
 
-export const TOUGH_GUARDIAN_HP_MULTIPLIER = 1.8;
+/** What an enemy, or a whole fight for the damage, gets on this floor. */
+export interface FloorStrength {
+  hpShare: number;
+  minimumHp: number;
+  damageShare: number;
+}
+
+export const BASE_STRENGTH: FloorStrength = {
+  hpShare: 1,
+  minimumHp: 0,
+  damageShare: 1,
+};
+
+/** The two rooms that teach the game to a new player keep their base values. */
+export function getFloorStrength(
+  runState: Pick<RunState, "floor" | "currentRoom" | "map" | "firstRunScript">,
+  kind: EnemyKind
+): FloorStrength {
+  if (isFirstRunGuidedRoom(runState)) return BASE_STRENGTH;
+  const { hpShare, minimumHp, damageShare } = getFloorFormat(runState.map);
+  const at = (values: ByKind<ByFloor>) =>
+    values[kind][Math.min(runState.floor, 3) - 1] ?? values[kind][0];
+  return {
+    hpShare: at(hpShare),
+    minimumHp: at(minimumHp),
+    damageShare: at(damageShare),
+  };
+}
+
+export const TOUGH_GUARDIAN_HP_MULTIPLIER = 1.4;
 export const TOUGH_GUARDIAN_DAMAGE_MULTIPLIER = 1.3;
 
 type GuardianRoomState = Pick<
