@@ -8,6 +8,12 @@ type ByFloor = readonly [number, number, number];
 export type EnemyKind = "normal" | "elite" | "boss";
 type ByKind<T> = Readonly<Record<EnemyKind, T>>;
 
+/** Multiplies the HP and the damage of one kind of fight, floor by floor. */
+interface FightTuning {
+  hp: ByFloor;
+  damage: ByFloor;
+}
+
 /** Numbers that depend on how long a floor is. */
 export interface FloorFormat {
   rooms: number;
@@ -24,11 +30,14 @@ export interface FloorFormat {
   /** Share of the damage, for a fight named after its strongest enemy. */
   damageShare: ByKind<ByFloor>;
   /**
-   * HP and damage of the ordinary fights of the first floor, from D0 to D5.
-   * Most of them ended on turn 1 on the first difficulties. D3 and above need
-   * nothing: their groups are larger. The guided first floor is left alone.
+   * What one difficulty changes on top of the shares above. On D0, D1 and D2,
+   * most ordinary fights of the first floor ended on turn 1. On D1 and D2,
+   * elites, guardians and bosses hurt less and less from floor to floor. The
+   * guided first floor is left alone.
    */
-  firstFloorFights: { hp: readonly number[]; damage: readonly number[] };
+  tuningByDifficulty: Readonly<
+    Record<number, Partial<Record<EnemyKind, FightTuning>>>
+  >;
   /** Permanent resources paid by a boss, from D0 to D5. */
   resourcesPerBoss: readonly number[];
   /** The antechamber's guardian can be tougher, and only then holds a relic. */
@@ -56,9 +65,18 @@ export const SHORT_FLOOR: FloorFormat = {
     elite: [1, 0.95, 0.95],
     boss: [0.85, 0.8, 0.8],
   },
-  firstFloorFights: {
-    hp: [1.6, 1.5, 1.25, 1, 1, 1],
-    damage: [1.5, 1.2, 1.1, 1, 1, 1],
+  tuningByDifficulty: {
+    0: { normal: { hp: [1.6, 1, 1], damage: [1.5, 1, 1] } },
+    1: {
+      normal: { hp: [1.5, 1, 1], damage: [1.2, 1, 1] },
+      elite: { hp: [1, 1, 1], damage: [0.9, 1.1, 1.15] },
+      boss: { hp: [0.95, 1, 1], damage: [0.85, 1, 1] },
+    },
+    2: {
+      normal: { hp: [1.25, 1, 1], damage: [1.1, 1, 1] },
+      elite: { hp: [1, 1.05, 1.08], damage: [0.95, 1.1, 1.12] },
+      boss: { hp: [1, 1, 1.05], damage: [0.95, 1.05, 1.08] },
+    },
   },
   resourcesPerBoss: [2, 3, 4, 5, 6, 7],
   hasToughGuardians: true,
@@ -73,7 +91,7 @@ export const LONG_FLOOR: FloorFormat = {
   hpShare: { normal: [1, 1, 1], elite: [1, 1, 1], boss: [1, 1, 1] },
   minimumHp: { normal: [0, 0, 0], elite: [0, 0, 0], boss: [0, 0, 0] },
   damageShare: { normal: [1, 1, 1], elite: [1, 1, 1], boss: [1, 1, 1] },
-  firstFloorFights: { hp: [1, 1, 1, 1, 1, 1], damage: [1, 1, 1, 1, 1, 1] },
+  tuningByDifficulty: {},
   resourcesPerBoss: [4, 6, 8, 9, 11, 13],
   hasToughGuardians: false,
   oneRelicPerMerchantVisit: false,
@@ -110,24 +128,21 @@ export function getFloorStrength(
   kind: EnemyKind
 ): FloorStrength {
   if (isFirstRunGuidedRoom(runState)) return BASE_STRENGTH;
-  const { hpShare, minimumHp, damageShare, firstFloorFights } = getFloorFormat(
-    runState.map
-  );
-  const at = (values: ByKind<ByFloor>) =>
-    values[kind][Math.min(runState.floor, 3) - 1] ?? values[kind][0];
-  const isFirstFloorFight =
-    kind === "normal" &&
-    runState.floor === 1 &&
-    !runState.firstRunScript?.enabled;
-  const level = runState.selectedDifficultyLevel ?? 0;
-  const hpBoost = isFirstFloorFight ? (firstFloorFights.hp[level] ?? 1) : 1;
-  const damageBoost = isFirstFloorFight
-    ? (firstFloorFights.damage[level] ?? 1)
-    : 1;
+  const { hpShare, minimumHp, damageShare, tuningByDifficulty } =
+    getFloorFormat(runState.map);
+  const at = (values: ByFloor) =>
+    values[Math.min(runState.floor, 3) - 1] ?? values[0];
+  const isGuidedFloor =
+    runState.floor === 1 && Boolean(runState.firstRunScript?.enabled);
+  const tuning = isGuidedFloor
+    ? undefined
+    : tuningByDifficulty[runState.selectedDifficultyLevel ?? 0]?.[kind];
+  const hp = tuning ? at(tuning.hp) : 1;
+  const damage = tuning ? at(tuning.damage) : 1;
   return {
-    hpShare: at(hpShare) * hpBoost,
-    minimumHp: at(minimumHp) * hpBoost,
-    damageShare: at(damageShare) * damageBoost,
+    hpShare: at(hpShare[kind]) * hp,
+    minimumHp: at(minimumHp[kind]) * hp,
+    damageShare: at(damageShare[kind]) * damage,
   };
 }
 

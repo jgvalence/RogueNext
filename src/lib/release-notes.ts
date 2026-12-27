@@ -44,6 +44,34 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    id: "2026-12-27.5",
+    date: "2026-12-27",
+    rulesVersion: "2026-12-27.5",
+    title: {
+      fr: "Une difficulté qui monte d’étage en étage",
+      en: "A challenge that grows floor by floor",
+    },
+    sections: [
+      {
+        kind: "balance",
+        items: [
+          {
+            fr: "En D1 et D2, les élites et les gardiens des étages 2 et 3 frappent plus fort. En D2, ils ont aussi un peu plus de PV.",
+            en: "On D1 and D2, elites and guardians on floors 2 and 3 hit harder. On D2, they also have a little more HP.",
+          },
+          {
+            fr: "En D2, les boss des étages 2 et 3 frappent un peu plus fort, et celui de l’étage 3 a un peu plus de PV.",
+            en: "On D2, the bosses of floors 2 and 3 hit a little harder, and the one on floor 3 has a little more HP.",
+          },
+          {
+            fr: "En échange, les élites, le gardien et le boss de l’étage 1 frappent un peu moins fort en D1 et D2. En D1, ce boss a aussi un peu moins de PV.",
+            en: "In return, the elites, guardian and boss of floor 1 hit a little less hard on D1 and D2. On D1, that boss also has a little less HP.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "2026-12-27.4",
     date: "2026-12-27",
     rulesVersion: "2026-12-27.4",

@@ -109,7 +109,7 @@ Règles `2026-12-27.4`. Le joueur a donné les premières rencontres de Slay the
 | D2, règles `.3` / `.4` |    33 / 42     |      1,4 / 1,8       |        11,5 / 12,6        |
 | D3, inchangée          |       51       |         2,1          |           18,4            |
 
-Les combats ordinaires du premier étage ont donc plus de PV (×1,6 en D0, ×1,5 en D1, ×1,25 en D2) et infligent plus de dégâts (×1,5, ×1,2, ×1,1). Les valeurs sont dans `firstFloorFights`, `src/game/engine/floor-format.ts`. Ne changent pas : le premier étage de la partie guidée, les élites, les boss, les étages 2 et 3, les parties à 16 salles.
+Les combats ordinaires du premier étage ont donc plus de PV (×1,6 en D0, ×1,5 en D1, ×1,25 en D2) et infligent plus de dégâts (×1,5, ×1,2, ×1,1). Les valeurs sont dans `tuningByDifficulty`, `src/game/engine/floor-format.ts`. Ne changent pas : le premier étage de la partie guidée, les élites, les boss, les étages 2 et 3, les parties à 16 salles.
 
 Mêmes départs avant et après, quatre héros, deck libre. En D1 et D2, huit comptes reconstruits avec les gains permanents actuels :
 
@@ -134,11 +134,33 @@ Les comptes du 22 décembre, utilisés jusqu'ici, datent d'avant la baisse des g
 
 Avec les gains actuels et les règles `.4`, victoires de la D0 à la D5 pour un compte qui vient d'arriver au niveau : 95, 56, 54, 46, 33 et 23 %. Un compte de 34 histoires qui rejoue en D1 gagne 94 % des parties, et 88 % en D2.
 
-Dans une même partie, en D1 et D2, les élites et les gardiens coûtent de moins en moins de PV d'un étage à l'autre (10,2 / 7,6 / 7,8 en D1, 9,1 / 7,6 / 5,3 en D2). En D1, les boss aussi (22,5 / 19,4 / 14,3). Les parties perdues en route ne comptent plus aux étages suivants, ce qui explique une partie de la baisse.
+Dans une même partie, en D1 et D2, les élites et les gardiens coûtent de moins en moins de PV d'un étage à l'autre. C'est l'objet des règles `.5`, ci-dessous.
 
 Refaire des comptes à jour prend une minute : `simulate.ts` avec `--save-climb`.
 
 Les règles `.4` retirent aussi le durcissement de la D0 après sa première victoire. Les deux colonnes sont mesurées sans lui.
+
+## Suite : une difficulté qui monte d'étage en étage
+
+Règles `2026-12-27.5`, en D1 et D2 seulement. Un joueur trouvait le jeu de plus en plus facile. Multiplicateurs ajoutés, étages 1 / 2 / 3 :
+
+| Niveau | Élites et gardiens, PV | Élites et gardiens, dégâts |   Boss, PV   |    Boss, dégâts    |
+| ------ | :--------------------: | :------------------------: | :----------: | :----------------: |
+| D1     |       1 / 1 / 1        |      0,9 / 1,1 / 1,15      | 0,95 / 1 / 1 |    0,85 / 1 / 1    |
+| D2     |    1 / 1,05 / 1,08     |     0,95 / 1,1 / 1,12      | 1 / 1 / 1,05 | 0,95 / 1,05 / 1,08 |
+
+Quatre réglages ont été essayés sur 160 parties chacun. Le retenu a été rejoué sur 480 départs neufs par niveau et par version, avec les comptes aux gains actuels. PV perdus, étages 1 / 2 / 3 :
+
+| Version         | Élites et gardiens, par combat |        Boss        | Étage entier | Morts au boss (%) | Victoires (%) |
+| --------------- | :----------------------------: | :----------------: | :----------: | :---------------: | :-----------: |
+| D1, règles `.4` |        10,0 / 7,6 / 6,9        | 20,5 / 19,8 / 20,0 | 40 / 33 / 43 |    10 / 8 / 8     |     52,5      |
+| D1, règles `.5` |        7,6 / 9,8 / 10,1        | 14,0 / 20,7 / 19,2 | 31 / 39 / 44 |    3 / 13 / 11    |     53,3      |
+| D2, règles `.4` |        9,1 / 7,2 / 5,1         | 20,4 / 20,3 / 20,8 | 42 / 41 / 52 |     6 / 5 / 6     |     54,4      |
+| D2, règles `.5` |        7,9 / 9,9 / 8,4         | 19,4 / 20,9 / 21,6 | 39 / 45 / 56 |    5 / 7 / 12     |     52,7      |
+
+Les victoires ne changent pas de façon mesurable (± 5 points en D1, ± 4 en D2). Écartés, car ils coûtaient 14 à 23 points de victoires : +10 à 20 % de PV et +15 à 30 % de dégâts aux étages 2 et 3.
+
+Reste : le Scribe gagne le moins souvent en D1 (30 %), et le passage de la D0 (95 %) à la D1 (53 %) est une grosse marche. Un compte très avancé qui reste en D1 la trouvera toujours facile.
 
 ## Limites
 

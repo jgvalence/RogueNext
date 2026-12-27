@@ -12,8 +12,10 @@ import { getChapterGuardianDamageCap } from "../engine/chapter-guardian";
 import { initCombat } from "../engine/combat";
 import {
   getFloorFormat,
+  getFloorStrength,
   guardianHoldsRelic,
   isToughGuardian,
+  SHORT_FLOOR,
 } from "../engine/floor-format";
 import {
   buyShopItem,
@@ -202,6 +204,8 @@ describe("bosses and enemies of an 8-room floor", () => {
         makeRun(rooms, {
           floor,
           currentRoom,
+          // D3 has no tuning of its own: only the floor counts here.
+          selectedDifficultyLevel: 3,
           selectedRunConditionId: "infinite_mode",
         });
       const oldGrowth = 1 + (floor - 1) * 0.15;
@@ -287,48 +291,120 @@ describe("bosses and enemies of an 8-room floor", () => {
     expect(guided(8, 2)).toBeGreaterThan(guided(16, 2));
   });
 
-  it.each([
-    [0, 1.6, 1.5],
-    [1, 1.5, 1.2],
-    [2, 1.25, 1.1],
-    [3, 1, 1],
-    [4, 1, 1],
-    [5, 1, 1],
-  ])(
-    "makes the ordinary fights of the first floor last longer in D%i",
-    (selectedDifficultyLevel, hp, damage) => {
-      const fight = (id: string, overrides: Partial<RunState> = {}) => {
-        const combat = open(
-          makeRun(8, { currentRoom: 3, selectedDifficultyLevel, ...overrides }),
-          id
-        );
-        return {
-          hp: combat.enemies[0]!.maxHp,
-          damage: combat.enemyDamageScale!,
-        };
+  describe("tuning of one difficulty", () => {
+    const enemyOf = {
+      normal: "scroll_serpent",
+      elite: "tome_colossus",
+      boss: "the_archivist",
+    };
+    type Kind = keyof typeof enemyOf;
+    const fight = (
+      kind: Kind,
+      rooms: 8 | 16,
+      overrides: Partial<RunState> = {}
+    ) => {
+      const combat = open(
+        makeRun(rooms, {
+          currentRoom: kind === "boss" ? rooms - 1 : 3,
+          ...overrides,
+        }),
+        enemyOf[kind]
+      );
+      return {
+        hp: combat.enemies[0]!.maxHp,
+        damage: combat.enemyDamageScale!,
       };
-      // The guided first floor is the reference: it never gets the boost.
+    };
+
+    /** HP then damage, on floors 1, 2 and 3, against what the floor gives. */
+    const untouched = [
+      [1, 1, 1],
+      [1, 1, 1],
+    ];
+    it.each<[number, Record<Kind, number[][]>]>([
+      [
+        0,
+        {
+          normal: [
+            [1.6, 1, 1],
+            [1.5, 1, 1],
+          ],
+          elite: untouched,
+          boss: untouched,
+        },
+      ],
+      [
+        1,
+        {
+          normal: [
+            [1.5, 1, 1],
+            [1.2, 1, 1],
+          ],
+          elite: [
+            [1, 1, 1],
+            [0.9, 1.1, 1.15],
+          ],
+          boss: [
+            [0.95, 1, 1],
+            [0.85, 1, 1],
+          ],
+        },
+      ],
+      [
+        2,
+        {
+          normal: [
+            [1.25, 1, 1],
+            [1.1, 1, 1],
+          ],
+          elite: [
+            [1, 1.05, 1.08],
+            [0.95, 1.1, 1.12],
+          ],
+          boss: [
+            [1, 1, 1.05],
+            [0.95, 1.05, 1.08],
+          ],
+        },
+      ],
+      [3, { normal: untouched, elite: untouched, boss: untouched }],
+      [4, { normal: untouched, elite: untouched, boss: untouched }],
+      [5, { normal: untouched, elite: untouched, boss: untouched }],
+    ])("follows the table in D%i", (selectedDifficultyLevel, expected) => {
+      for (const kind of ["normal", "elite", "boss"] as const) {
+        for (const floor of [1, 2, 3]) {
+          const options = { floor, selectedDifficultyLevel };
+          const { hpShare, minimumHp, damageShare } = SHORT_FLOOR;
+          const strength = getFloorStrength(makeRun(8, options), kind);
+          const [hp, damage] = expected[kind].map((row) => row[floor - 1]!);
+          const share = (values: typeof hpShare) => values[kind][floor - 1]!;
+          expect(strength.hpShare).toBeCloseTo(share(hpShare) * hp!);
+          expect(strength.minimumHp).toBeCloseTo(share(minimumHp) * hp!);
+          expect(strength.damageShare).toBeCloseTo(
+            share(damageShare) * damage!
+          );
+        }
+      }
+    });
+
+    it("reaches the fight itself", () => {
+      const at = (kind: Kind, floor: number, selectedDifficultyLevel: number) =>
+        fight(kind, 8, { floor, selectedDifficultyLevel });
       const guided = {
         firstRunScript: { enabled: true, step: "FORCED_ELITE" as const },
+        selectedDifficultyLevel: 0,
       };
-      const usual = fight("scroll_serpent", guided);
-      const boosted = fight("scroll_serpent");
-      expect(Math.abs(boosted.hp - usual.hp * hp)).toBeLessThan(1.5);
-      expect(boosted.damage / usual.damage).toBeCloseTo(damage);
-
-      // Neither the elites, nor the boss, nor the next floors change.
-      expect(fight("tome_colossus")).toEqual(fight("tome_colossus", guided));
-      const bossRoom = { currentRoom: 7 };
-      expect(fight("the_archivist", bossRoom)).toEqual(
-        fight("the_archivist", { ...bossRoom, ...guided })
+      // The guided first floor never gets the tuning: it is the reference.
+      const usual = fight("normal", 8, guided);
+      const tuned = at("normal", 1, 0);
+      expect(Math.abs(tuned.hp - usual.hp * 1.6)).toBeLessThan(1.5);
+      expect(tuned.damage / usual.damage).toBeCloseTo(1.5);
+      // On D1, the elites of floor 2 now hit harder than those of floor 1.
+      expect(at("elite", 2, 1).damage).toBeGreaterThan(
+        at("elite", 1, 1).damage
       );
-      for (const floor of [2, 3]) {
-        expect(fight("scroll_serpent", { floor })).toEqual(
-          fight("scroll_serpent", { floor, ...guided })
-        );
-      }
-    }
-  );
+    });
+  });
 
   it("keeps the first floor of a 16-room run as it was", () => {
     const fight = (firstRunScript: RunState["firstRunScript"]) => {
