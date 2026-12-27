@@ -577,12 +577,24 @@ describe("runs started with 16-room floors", () => {
     const wounded = { playerCurrentHp: 20, playerMaxHp: 80 };
     const walk = (run: RunState) =>
       advanceFloor(run, "VIKING", createRNG("walk")).playerCurrentHp;
-    const share = getFloorFormat(makeRun(8).map).healBetweenFloors;
+    const shares = getFloorFormat(makeRun(8).map).healBetweenFloors;
+    const share = shares[0]!;
     expect(share).toBeGreaterThan(0);
     expect(walk(makeRun(8, { ...wounded, currentRoom: 7 }))).toBe(
       20 + Math.round(60 * share)
     );
     expect(walk(makeRun(16, { ...wounded, currentRoom: 15 }))).toBe(20);
+    // From D4 on, nothing is given back.
+    expect(shares).toHaveLength(6);
+    for (const [level, expected] of shares.entries()) {
+      const selectedDifficultyLevel = level;
+      expect(
+        walk(
+          makeRun(8, { ...wounded, currentRoom: 7, selectedDifficultyLevel })
+        )
+      ).toBe(20 + Math.round(60 * expected));
+      expect(expected > 0).toBe(level < 4);
+    }
     // Choosing the first realm is not a walk between two floors.
     const opening = makeRun(8, {
       ...wounded,

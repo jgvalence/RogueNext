@@ -1,6 +1,6 @@
 # Panlibrarium · Liste de travail
 
-**Mise à jour du 27 décembre 2026** · Règles en ligne `2026-12-27.9` · [État du jeu](ETAT_DU_JEU.md) · [Passe du 22/12](passe-nuit-2026-12-22/README.md) · [Derniers résultats](courbe-2026-12-22/README.md) · [Ancien suivi](TODO-HISTORIQUE.md)
+**Mise à jour du 27 décembre 2026** · Règles en ligne `2026-12-27.10` · [État du jeu](ETAT_DU_JEU.md) · [Passe du 22/12](passe-nuit-2026-12-22/README.md) · [Derniers résultats](courbe-2026-12-22/README.md) · [Ancien suivi](TODO-HISTORIQUE.md)
 
 ## Reprendre ici
 

@@ -5,7 +5,8 @@ import { relicDefinitions, type RelicDefinitionData } from "../data/relics";
 import { createRNG, type RNG } from "./rng";
 import { nanoid } from "nanoid";
 import { getTotalLootLuck, sampleRelicsByRarity } from "./loot";
-import { addRelicToRunState } from "./relics";
+import { addRelicToRunState, canRelicStillServe } from "./relics";
+import { isInfiniteRunConditionId } from "./run-conditions";
 import { markCardAcquiredForRunConditionUnlock } from "./rewards";
 import {
   canOfferScribeScene,
@@ -24,7 +25,7 @@ export interface GameEvent {
   flavorText?: string;
   description: string;
   biome?: BiomeType;
-  /** If true, this event can only appear once per run (tracked via RunState.seenEventIds) */
+  /** Never twice in a run. The others may come back once all have been seen. */
   once?: boolean;
   choices: EventChoice[];
   condition?: (state: RunState) => boolean;
@@ -115,7 +116,12 @@ function getEligibleEventRelics(state: RunState): RelicDefinitionData[] {
       ? state.unlockedRelicIds
       : nonBossPool.map((r) => r.id)
   );
-  return available.filter((r) => unlockedRelicIds.has(r.id));
+  const isInfiniteMode = isInfiniteRunConditionId(state.selectedRunConditionId);
+  return available.filter(
+    (r) =>
+      unlockedRelicIds.has(r.id) &&
+      canRelicStillServe(r.id, { floor: state.floor, isInfiniteMode })
+  );
 }
 
 const VAULT_RELIC_OFFERS = 3;
@@ -304,6 +310,8 @@ export const EVENTS: GameEvent[] = [
   },
   {
     id: "ink_fountain",
+    // One of its two choices heals.
+    condition: (state) => state.playerCurrentHp < state.playerMaxHp,
     title: "events.ink_fountain.title",
     flavorText: "events.ink_fountain.flavorText",
     description: "events.ink_fountain.description",
@@ -1980,12 +1988,18 @@ export function pickEvent(
     ? undefined
     : safeState && eligible.find((event) => isScribeSceneId(event.id));
   if (scribeScene) return withScribeRecall(scribeScene, safeState);
+  // The same event does not come back while the run has others to offer.
+  const fresh = eligible.filter(
+    (event) => !safeState?.seenEventIds.includes(event.id)
+  );
   // Fallback when nothing is eligible: never a Scribe scene outside its
   // conditions, or a remembered scene could be offered again.
   const pool =
-    eligible.length > 0
-      ? eligible
-      : EVENTS.filter((event) => !isScribeSceneId(event.id));
+    fresh.length > 0
+      ? fresh
+      : eligible.length > 0
+        ? eligible
+        : EVENTS.filter((event) => !isScribeSceneId(event.id));
   const riskyPool = pool.filter((event) => RISKY_EVENT_IDS.has(event.id));
   const safePool = pool.filter((event) => !RISKY_EVENT_IDS.has(event.id));
   const riskWeight =
@@ -2043,13 +2057,10 @@ export function applyEventChoice(
     ? { ...applied, pendingEventPurge: true }
     : applied;
 
-  // Mark once-per-run events as seen
-  const withSeen = event.once
-    ? {
-        ...newState,
-        seenEventIds: [...(newState.seenEventIds ?? []), event.id],
-      }
-    : newState;
+  const seenEventIds = newState.seenEventIds ?? [];
+  const withSeen = seenEventIds.includes(event.id)
+    ? newState
+    : { ...newState, seenEventIds: [...seenEventIds, event.id] };
 
   // For Scribe events: record the individual attitude delta (-1/0/+1) per encounter
   if (isScribeScene) {

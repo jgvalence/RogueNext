@@ -725,7 +725,7 @@ export const en = {
         subtitle: "Last chance",
         name: "Abyssal",
         description:
-          "D3 rules apply. Events are riskier. 3% of attack damage bypasses Block. In the final battle, the boss has 15% more HP and enemies deal 15% more base damage.",
+          "D3 rules apply. Events are riskier. 3% of attack damage bypasses Block. You no longer recover HP between floors. In the final battle, the boss has 15% more HP and enemies deal 15% more base damage.",
       },
       5: {
         chapter: "Chapter VI — The Abyss",

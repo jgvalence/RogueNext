@@ -15,7 +15,7 @@ import { GAME_CONSTANTS } from "../constants";
 import { matchesCardCharacter } from "./card-filters";
 import { weightedSampleCardsForOffers } from "./card-offers";
 import { getTotalLootLuck, sampleRelicsByRarity } from "./loot";
-import { addRelicToRunState } from "./relics";
+import { addRelicToRunState, canRelicStillServe } from "./relics";
 import { markCardAcquiredForRunConditionUnlock } from "./rewards";
 import { getFloorFormat } from "./floor-format";
 
@@ -357,6 +357,7 @@ export function generateShopInventory(
       !ownedRelicIds.includes(r.id) &&
       r.id !== GOLD_PAYING_RELIC_ID &&
       getShopRelicRarity(r.id) !== "BOSS" &&
+      canRelicStillServe(r.id, { floor }) &&
       (!unlockedRelicIds || unlockedRelicIds.includes(r.id))
   );
   if (availableRelics.length > 0) {

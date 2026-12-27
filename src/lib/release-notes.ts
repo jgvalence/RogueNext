@@ -44,6 +44,89 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    id: "2026-12-27.10",
+    date: "2026-12-27",
+    rulesVersion: "2026-12-27.10",
+    title: {
+      fr: "Des étages plus variés, des écrans plus clairs",
+      en: "More varied floors, clearer screens",
+    },
+    sections: [
+      {
+        kind: "gameplay",
+        items: [
+          {
+            fr: "Vous ne retrouvez plus le même groupe d’ennemis dans deux combats ordinaires de suite, ni le même élite comme gardien d’un étage où il vous attend déjà.",
+            en: "You no longer meet the same group of enemies in two ordinary fights in a row, nor an elite as the guardian of a floor where it already awaits you.",
+          },
+          {
+            fr: "Un événement déjà vu ne revient plus dans la même partie, tant qu’il en reste d’autres.",
+            en: "An event you have already seen does not come back in the same run, as long as others remain.",
+          },
+          {
+            fr: "En difficultés 4 et 5, vous ne récupérez plus de PV entre les étages. Le choix de la difficulté l’annonce.",
+            en: "On difficulties 4 and 5, you no longer recover HP between floors. The difficulty screen says so.",
+          },
+        ],
+      },
+      {
+        kind: "balance",
+        items: [
+          {
+            fr: "« Griffe d’ours » jouée avec Encre ne compte plus deux fois son bonus contre une cible Faible : 22 dégâts au lieu de 31, et 29 au lieu de 39 une fois améliorée.",
+            en: "“Bear Claw” played with Ink no longer counts its bonus against a Weak target twice: 22 damage instead of 31, and 29 instead of 39 once upgraded.",
+          },
+          {
+            fr: "L’amélioration B d’« Offrande de sang », de « Soif de puissance » et d’« Adrénaline pure » donne 2 Énergie au lieu de 1 quand votre Encre est vide.",
+            en: "Upgrade B of “Blood Offering”, “Thirst for Power” and “Pure Adrenaline” gives 2 Energy instead of 1 when your Ink is empty.",
+          },
+        ],
+      },
+      {
+        kind: "interface",
+        items: [
+          {
+            fr: "Une carte qui copie la dernière carte jouée dit maintenant laquelle.",
+            en: "A card that copies the last card played now says which one.",
+          },
+          {
+            fr: "La carte de l’étage indique combien de PV coûte le retrait d’une carte à la halte de repos.",
+            en: "The floor map says how much HP it costs to remove a card at a rest site.",
+          },
+          {
+            fr: "Au choix du royaume, chaque royaume nomme ses deux boss possibles.",
+            en: "When you choose a realm, each one names its two possible bosses.",
+          },
+          {
+            fr: "Sur ordinateur, l’image d’une carte se réduit pour laisser voir un texte long en entier.",
+            en: "On a computer, the picture of a card shrinks to show a long text in full.",
+          },
+          {
+            fr: "À la Bibliothèque, le nombre d’histoires à votre portée compte aussi celles que l’échange de ressources permet d’obtenir.",
+            en: "In the Library, the number of stories within your reach also counts those you can get by exchanging resources.",
+          },
+          {
+            fr: "La halte de repos et la forge gardent le même nom sur la carte et dans la salle.",
+            en: "The rest site and the forge keep the same name on the map and in the room.",
+          },
+        ],
+      },
+      {
+        kind: "fixes",
+        items: [
+          {
+            fr: "La « Boussole des présages » n’est plus proposée quand il ne reste plus de récompense de boss à venir, ni la Fontaine d’Encre quand vous avez tous vos PV.",
+            en: "The “Omen's Compass” is no longer offered when no boss reward remains, nor the Ink Fountain when you have all your HP.",
+          },
+          {
+            fr: "Dans le Bestiaire, la règle d’un boss n’est plus écrite deux fois.",
+            en: "In the Bestiary, a boss’s rule is no longer written twice.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "2026-12-27.9",
     date: "2026-12-27",
     rulesVersion: "2026-12-27.9",

@@ -22,6 +22,7 @@ import {
   type EventChoice,
   type GameEvent,
 } from "@/game/engine/run";
+import { canRelicStillServe } from "@/game/engine/relics";
 import {
   getEventChoiceBlock,
   previewEventChoice,
@@ -499,6 +500,7 @@ function generateBazaarOffers(
     (r) =>
       !ownedIds.has(r.id) &&
       r.rarity !== "BOSS" &&
+      (!runState || canRelicStillServe(r.id, runState)) &&
       (!runState?.unlockedRelicIds || runState.unlockedRelicIds.includes(r.id))
   );
   return sampleRelicsByRarity(pool, BAZAAR_OFFER_COUNT, rng, 0);

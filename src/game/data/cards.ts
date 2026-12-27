@@ -8812,10 +8812,17 @@ const TRANSFORMATIVE_INK_FIRST = new Set(["mythic_blow", "eye_of_ra"]);
 function applyTransformativeInk(card: CardDefinition): CardDefinition {
   const extra = TRANSFORMATIVE_INK_EFFECTS[card.id];
   if (!extra || !card.inkedVariant) return card;
-  const withExtra = (effects: Effect[]) =>
-    TRANSFORMATIVE_INK_FIRST.has(card.id)
-      ? [extra, ...effects]
-      : [...effects, extra];
+  // The Ink version of a conditional hit is stronger; it does not strike twice.
+  const isWeakerCopy = (effect: Effect) =>
+    effect.type === "DAMAGE_IF_TARGET_HAS_DEBUFF" &&
+    effect.type === extra.type &&
+    effect.buff === extra.buff;
+  const withExtra = (effects: Effect[]) => {
+    const others = effects.filter((effect) => !isWeakerCopy(effect));
+    return TRANSFORMATIVE_INK_FIRST.has(card.id)
+      ? [extra, ...others]
+      : [...others, extra];
+  };
   return {
     ...card,
     inkedVariant: {
@@ -8954,7 +8961,7 @@ function inkSpecializationCandidates(card: CardDefinition): Array<{
  * a new role. Existing authored transformations always win.
  */
 function applyCreativeInkSpecialization(card: CardDefinition): CardDefinition {
-  if (!card.inkedVariant) return card;
+  if (!card.inkedVariant || TRANSFORMATIVE_INK_EFFECTS[card.id]) return card;
   if (effectPattern(card.effects) !== effectPattern(card.inkedVariant.effects))
     return card;
   if (card.rarity === "COMMON" && stableCardParity(card.id) !== 0) return card;

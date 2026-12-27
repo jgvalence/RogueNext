@@ -29,6 +29,26 @@ export const HUNTERS_SIGNET_USED_FLAG = "hunters_signet_used";
 export const POTION_CAPACITY_RELIC_ID = "alchemists_bandolier";
 export const POTION_REWARD_RELIC_ID = "quartermaster_cork";
 export const POTION_DOUBLE_RELIC_ID = "distillers_prism";
+const OMENS_COMPASS_RELIC_ID = "omens_compass";
+
+/**
+ * Whether a relic found now can still do something in this run. Omen's Compass
+ * adds to the rewards of the bosses to come, and the last boss gives none.
+ */
+export function canRelicStillServe(
+  relicId: string,
+  {
+    floor,
+    isBossReward = false,
+    isInfiniteMode = false,
+  }: { floor: number; isBossReward?: boolean; isInfiniteMode?: boolean }
+): boolean {
+  // Only Infinite mode goes past the last floor.
+  const lastFloor = GAME_CONSTANTS.MAX_FLOORS;
+  if (relicId !== OMENS_COMPASS_RELIC_ID) return true;
+  if (isInfiniteMode || floor > lastFloor) return true;
+  return isBossReward ? floor < lastFloor - 1 : floor < lastFloor;
+}
 const MENDERS_INKWELL_FLAG = "menders_inkwell_owned";
 const ECHOING_INKSTONE_FLAG = "echoing_inkstone_owned";
 /** Blank Margin: true while the extra rewriting of this fight is unspent. */

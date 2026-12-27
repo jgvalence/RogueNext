@@ -320,22 +320,32 @@ function buildAlternativeUpgrade(def: CardDefinition): CardUpgrade {
   const gainsInk = def.effects.some(
     ({ type }) => type === "GAIN_INK" || type === "RHYTHM_REWARD"
   );
+  const upgradeA = getCardUpgrade(def, "A").effects;
+  const getEnergyGain = (effects: Effect[]) =>
+    effects.find(({ type }) => type === "GAIN_ENERGY")?.value ?? 0;
+  const energyFromA = getEnergyGain(upgradeA) - getEnergyGain(def.effects);
   const candidates = [
     ...getUpgradeDirections(def),
     ...identityCandidates,
     ...genericCandidates,
-  ].filter(
-    (effect) =>
-      isCompatibleUpgradeEffect(effect, def.targeting) &&
-      // A Power is neither an Attack nor a Skill: it always breaks the Refrain.
-      !(effect.type === "RHYTHM_REWARD" && def.type === "POWER") &&
-      // The card fills the Ink first, so "if your Ink is empty" never happens.
-      !(effect.type === "EXACT_INK_REWARD" && gainsInk)
-  );
-  const existingTypes = new Set(
-    [...def.effects, ...getCardUpgrade(def, "A").effects].map(
-      (effect) => effect.type
+  ]
+    // When upgrade A already gives this Energy, whatever the Ink, the same bonus
+    // under condition would never be worth taking.
+    .map((effect) =>
+      effect.type === "EXACT_INK_REWARD" && energyFromA > 0
+        ? { ...effect, value: energyFromA + 1 }
+        : effect
     )
+    .filter(
+      (effect) =>
+        isCompatibleUpgradeEffect(effect, def.targeting) &&
+        // A Power is neither an Attack nor a Skill: it always breaks the Refrain.
+        !(effect.type === "RHYTHM_REWARD" && def.type === "POWER") &&
+        // The card fills the Ink first, so "if your Ink is empty" never happens.
+        !(effect.type === "EXACT_INK_REWARD" && gainsInk)
+    );
+  const existingTypes = new Set(
+    [...def.effects, ...upgradeA].map((effect) => effect.type)
   );
   const bonusEffect =
     candidates.find((candidate) => !existingTypes.has(candidate.type)) ??

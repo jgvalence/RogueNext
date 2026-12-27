@@ -48,10 +48,11 @@ export interface FloorFormat {
   /** Relics follow the pace of the rooms: a visit sells one at most. */
   oneRelicPerMerchantVisit: boolean;
   /**
-   * Share of the missing HP given back on the way to the next floor. A floor
-   * opens with fights: entered half dead, it was lost before the first stop.
+   * Share of the missing HP given back on the way to the next floor, from D0 to
+   * D5. A floor opens with fights: entered half dead, it was lost before the
+   * first stop. From D4 on, looking after one's HP is part of the challenge.
    */
-  healBetweenFloors: number;
+  healBetweenFloors: readonly number[];
 }
 
 export const SHORT_FLOOR: FloorFormat = {
@@ -93,7 +94,7 @@ export const SHORT_FLOOR: FloorFormat = {
   resourcesPerBoss: [2, 3, 4, 5, 6, 7],
   hasToughGuardians: true,
   oneRelicPerMerchantVisit: true,
-  healBetweenFloors: 0.3,
+  healBetweenFloors: [0.3, 0.3, 0.3, 0.3, 0, 0],
 };
 
 /** Runs started before the 8-room floors keep these rules until they end. */
@@ -108,7 +109,7 @@ export const LONG_FLOOR: FloorFormat = {
   resourcesPerBoss: [4, 6, 8, 9, 11, 13],
   hasToughGuardians: false,
   oneRelicPerMerchantVisit: false,
-  healBetweenFloors: 0,
+  healBetweenFloors: [0, 0, 0, 0, 0, 0],
 };
 
 /** The length of the saved map is what tells the two formats apart. */

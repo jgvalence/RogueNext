@@ -18,6 +18,7 @@ import {
 } from "./card-offers";
 import { pickRandomUsableItemDefinitionId } from "./items";
 import { getTotalLootLuck, sampleRelicsByRarity } from "./loot";
+import { canRelicStillServe } from "./relics";
 import { getRunConditionCardLootUnlockResourceKey } from "./run-conditions";
 import {
   getCardArchetypeTags,
@@ -549,7 +550,13 @@ export function generateCombatRewards(
   const availableRelics = relicDefinitions.filter(
     (r) =>
       !currentRelicIds.includes(r.id) &&
-      (!unlockedRelicIds || unlockedRelicIds.includes(r.id))
+      (!unlockedRelicIds || unlockedRelicIds.includes(r.id)) &&
+      canRelicStillServe(r.id, {
+        floor,
+        isBossReward: isBoss,
+        // Infinite mode is the one that gives no resources.
+        isInfiniteMode: disableBiomeResourceRewards,
+      })
   );
   let relicChoices: RelicDefinitionData[] = [];
 

@@ -274,7 +274,7 @@ En D0, l'écart est réel (−10 ± 7 points). En D1 et en D2, il ne l'est pas.
 
 Règles `2026-12-27.9`. Deux parties en D1 arrivaient trop blessées à l'étage 2, sans halte avant la salle 5. Quatre réglages :
 
-- **Repos entre deux étages** : 30 % des PV manquants. Pas au choix du premier royaume, ni dans une partie sur 16 salles.
+- **Repos entre deux étages** : 30 % des PV manquants (retiré en D4 et D5 par la version `.10`). Pas au choix du premier royaume, ni dans une partie sur 16 salles.
 - **Halte garantie** : aux étages 2 et 3, une route passe par un repos en salle 3. Un marchand ou un repos reste joignable avant la salle 5 à tous les étages.
 - **D0, étages 2 et 3** : dégâts ×1,5 et ×1,15 pour les ennemis ordinaires (avant : ×1,4 et ×1,05), ×1,35 et ×1,3 pour les élites (×1,25 et ×1,2), ×1,4 et ×1,35 pour les boss (×1,3 et ×1,25). Chaque combat reste sous sa force de D1.
 - **D2** : dégâts ×1,06 pour les ennemis ordinaires aux étages 2 et 3, boss un peu plus forts, surtout à l'étage 1 (dégâts ×1,05, avant ×0,95).
@@ -314,8 +314,38 @@ Une ressource manquante peut être payée avec deux ressources d'autres royaumes
 
 En D0, le deuxième achat arrive après 2,4 parties au lieu de 4,8, et 51 % des dix premières parties se terminent sans achat possible, au lieu de 77 %. À la longue, le total est presque le même : l'échange avance les premiers achats, il ne rend pas les comptes beaucoup plus forts.
 
+## Suite : des étages plus variés
+
+Règles `2026-12-27.10`, d'après une victoire en D1 avec le Scribe (14 combats, 19 min).
+
+- **Griffe d'ours** avec Encre : un seul bonus contre une cible Faible, 22 dégâts et 29 améliorée (avant : 31 et 39). La carte avait servi dans 8 des 14 combats.
+- **Améliorations B** d'Offrande de sang, Soif de puissance et Adrénaline pure : 2 Énergie si l'Encre est vide (avant : 1, toujours moins bien que l'amélioration A).
+- **Repos entre deux étages** : retiré en D4 et D5. Il reste à 30 % des PV manquants de D0 à D3.
+- **Répétitions**, sur 300 cartes par cas, en D0 et D3 :
+
+| Répétition                                        |   Avant   | Après |
+| ------------------------------------------------- | :-------: | :---: |
+| Même groupe ordinaire deux fois de suite, étage 1 |   24 %    |  0 %  |
+| Même groupe ordinaire, étages 2 et 3              |    8 %    |  0 %  |
+| Gardien déjà présent comme élite de l'étage       | 41 à 50 % |  0 %  |
+
+Un même événement revenait dans 13 % des parties à trois événements. Il ne revient plus tant qu'il en reste d'autres.
+
+Courbe mesurée sur les règles publiées, victoires (%) :
+
+|                                |      D0      |      D1      |      D2      |      D3      |      D4      |      D5      |
+| ------------------------------ | :----------: | :----------: | :----------: | :----------: | :----------: | :----------: |
+| Règles `.9`                    |      75      |      56      |      49      |      41      |      37      |      19      |
+| Règles `.10`                   |      73      |      56      |      48      |      42      |      30      |      17      |
+| Scribe, règles `.10`           |      53      |      30      |      35      |      18      |      19      |      6       |
+| PV perdus par étage, 1 / 2 / 3 | 30 / 44 / 46 | 34 / 43 / 53 | 47 / 51 / 62 | 57 / 55 / 69 | 71 / 51 / 73 | 83 / 59 / 76 |
+| Parties simulées, règles `.10` |     240      |     320      |     320      |     320      |     320      |     320      |
+
+Marge : 6 à 7 points. Seul l'écart de la D4 la dépasse, et il est voulu. Les chiffres `.9` de D4 et D5 portent ici sur 320 parties, contre 160 dans le tableau précédent.
+
 ## Limites
 
 - Aucune personne n'a encore joué cette version.
 - Le pilote automatique joue mal contre Tezcatlipoca quand il connaît les vrais dégâts du reflet : il se défend sans fin. Les deux versions ont donc été comparées avec l'ancienne estimation.
+- Le pilote automatique ne cherche pas à jouer Griffe d'ours avec Encre sur une cible Faible : la courbe ne montre pas l'effet de cette baisse.
 - Le Boss Rush n'est pas simulé.

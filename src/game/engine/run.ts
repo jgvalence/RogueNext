@@ -1329,21 +1329,19 @@ function buildRoomNode(
   };
 }
 
-function pickPreBossEnemyId(
+/** The antechamber holds an elite, or a boss when a rule wants only bosses. */
+function pickGuardianId(
   floor: number,
   biome: BiomeType,
   rng: RNG,
   bossOnlyCombats: boolean
 ): string {
-  const pool = bossOnlyCombats
-    ? enemyDefinitions.filter((enemy) => enemy.isBoss && enemy.biome === biome)
-    : enemyDefinitions.filter(
-        (enemy) =>
-          enemy.isElite && !enemy.isScriptedOnly && enemy.biome === biome
-      );
-  if (pool.length === 0) {
-    return bossOnlyCombats ? "chapter_guardian" : "ink_archon";
-  }
+  if (!bossOnlyCombats)
+    return pickEliteEnemyId(floor, biome, rng) ?? "ink_archon";
+  const pool = enemyDefinitions.filter(
+    (enemy) => enemy.isBoss && enemy.biome === biome
+  );
+  if (pool.length === 0) return "chapter_guardian";
   return weightedPick(
     pool,
     (enemy) => getEnemySelectionWeight(enemy, floor, biome),
@@ -1354,11 +1352,15 @@ function pickPreBossEnemyId(
 function pickEliteEnemyId(
   floor: number,
   biome: BiomeType,
-  rng: RNG
+  rng: RNG,
+  guardianId?: string
 ): string | null {
-  const pool = enemyDefinitions.filter(
+  const elites = enemyDefinitions.filter(
     (enemy) => enemy.isElite && !enemy.isScriptedOnly && enemy.biome === biome
   );
+  // The elites of a floor are not its guardian, when the biome has another.
+  const others = elites.filter(({ id }) => id !== guardianId);
+  const pool = others.length > 0 ? others : elites;
   if (pool.length === 0) return null;
   return weightedPick(
     pool,
@@ -1366,6 +1368,13 @@ function pickEliteEnemyId(
     rng
   ).id;
 }
+
+/** Draws allowed to avoid the group that a route has just fought. */
+const MAX_GROUP_REDRAWS = 12;
+
+/** Two groups are the same whatever the order of their enemies. */
+const getGroupKey = (enemyIds: readonly string[]) =>
+  [...enemyIds].sort().join("+");
 
 function buildFloorMapCandidate(
   floor: number,
@@ -1385,9 +1394,25 @@ function buildFloorMapCandidate(
   );
   // Separate stream so a smaller group never rerolls the next room or boss.
   const formationRng = createRNG(`${rng.seed}-formations-${biome}-${floor}`);
+  const guardianId = pickGuardianId(
+    floor,
+    biome,
+    rng,
+    mapRules.bossOnlyCombats ?? false
+  );
+  /** For each room, the ordinary groups a route may have just met there. */
+  const latestGroups = new Map<string, ReadonlySet<string>>();
+  const getGroupsBefore = (key: string, depthIndex: number) =>
+    new Set(
+      (template[depthIndex - 1] ?? [])
+        .filter(({ nextKeys }) => nextKeys.includes(key))
+        .flatMap((node) => [...(latestGroups.get(node.key) ?? [])])
+    );
 
   return template.map((depthNodes, depthIndex) =>
     depthNodes.map((node) => {
+      const groupsBefore = getGroupsBefore(node.key, depthIndex);
+      latestGroups.set(node.key, groupsBefore);
       if (node.type === "MERCHANT" || node.type === "SPECIAL") {
         // The sealed reliquary replaces any special room at its depth: the map
         // must not promise a rest or an upgrade there.
@@ -1414,14 +1439,7 @@ function buildFloorMapCandidate(
           node.key,
           "PRE_BOSS",
           true,
-          [
-            pickPreBossEnemyId(
-              floor,
-              biome,
-              rng,
-              mapRules.bossOnlyCombats ?? false
-            ),
-          ],
+          [guardianId],
           undefined,
           node.nextKeys
         );
@@ -1478,7 +1496,7 @@ function buildFloorMapCandidate(
       }
 
       if (node.isElite) {
-        const eliteEnemyId = pickEliteEnemyId(floor, biome, rng);
+        const eliteEnemyId = pickEliteEnemyId(floor, biome, rng, guardianId);
         return buildRoomNode(
           depthIndex,
           node.lane,
@@ -1491,12 +1509,8 @@ function buildFloorMapCandidate(
         );
       }
 
-      return buildRoomNode(
-        depthIndex,
-        node.lane,
-        node.key,
-        "COMBAT",
-        false,
+      const formationRoll = formationRng.next();
+      const drawGroup = () =>
         generateRoomEnemies(
           floor,
           depthIndex,
@@ -1508,10 +1522,27 @@ function buildFloorMapCandidate(
           false,
           false,
           isInfiniteMode,
-          formationRng.next(),
+          formationRoll,
           undefined,
           rooms
-        ).enemyIds,
+        ).enemyIds;
+      let enemyIds = drawGroup();
+      for (
+        let redraw = 0;
+        redraw < MAX_GROUP_REDRAWS && groupsBefore.has(getGroupKey(enemyIds));
+        redraw += 1
+      ) {
+        enemyIds = drawGroup();
+      }
+      latestGroups.set(node.key, new Set([getGroupKey(enemyIds)]));
+
+      return buildRoomNode(
+        depthIndex,
+        node.lane,
+        node.key,
+        "COMBAT",
+        false,
+        enemyIds,
         undefined,
         node.nextKeys
       );
@@ -2557,13 +2588,15 @@ export function addEncounteredEnemies(
 
 /** HP once on the next floor, shared by the rule and by the screen showing it. */
 export function getHpOnNextFloor(
-  state: Pick<RunState, "playerCurrentHp" | "playerMaxHp" | "map">
+  state: Pick<
+    RunState,
+    "playerCurrentHp" | "playerMaxHp" | "map" | "selectedDifficultyLevel"
+  >
 ): number {
   const missing = Math.max(0, state.playerMaxHp - state.playerCurrentHp);
-  return (
-    state.playerCurrentHp +
-    Math.round(missing * getFloorFormat(state.map).healBetweenFloors)
-  );
+  const { healBetweenFloors } = getFloorFormat(state.map);
+  const share = healBetweenFloors[state.selectedDifficultyLevel ?? 0] ?? 0;
+  return state.playerCurrentHp + Math.round(missing * share);
 }
 
 /**
