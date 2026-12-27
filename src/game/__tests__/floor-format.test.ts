@@ -326,11 +326,17 @@ describe("bosses and enemies of an 8-room floor", () => {
         0,
         {
           normal: [
-            [1.6, 1, 1],
-            [1.5, 1, 1],
+            [1.6, 1.1, 1],
+            [1.5, 1.2, 1.05],
           ],
-          elite: untouched,
-          boss: untouched,
+          elite: [
+            [1.1, 1.2, 1.2],
+            [1.15, 1.25, 1.2],
+          ],
+          boss: [
+            [1.15, 1.25, 1.25],
+            [1.2, 1.3, 1.25],
+          ],
         },
       ],
       [

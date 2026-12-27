@@ -69,6 +69,10 @@ export const RELEASE_NOTES: readonly ReleaseNote[] = [
         kind: "balance",
         items: [
           {
+            fr: "En D0, les élites, les gardiens et les boss ont plus de PV et frappent plus fort, surtout aux étages 2 et 3. Les ennemis ordinaires de l’étage 2 sont aussi un peu plus forts.",
+            en: "On D0, elites, guardians and bosses have more HP and hit harder, mostly on floors 2 and 3. The ordinary enemies of floor 2 are a little stronger too.",
+          },
+          {
             fr: "La toute première expédition n’est plus adoucie : après deux salles d’apprentissage, ses ennemis ont la force normale de la D0.",
             en: "The very first expedition is no longer softened: after two learning rooms, its enemies have the normal strength of D0.",
           },

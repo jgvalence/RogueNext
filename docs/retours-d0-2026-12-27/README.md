@@ -162,6 +162,68 @@ Les victoires ne changent pas de façon mesurable (± 5 points en D1, ± 4 en D2
 
 Reste : le Scribe gagne le moins souvent en D1 (30 %), et le passage de la D0 (95 %) à la D1 (53 %) est une grosse marche. Un compte très avancé qui reste en D1 la trouvera toujours facile.
 
+## Suite : une première partie à la vraie force, et des choix jusqu'au boss
+
+Règles `2026-12-27.6`, d'après une partie guidée complète en D0 : victoire en 28 minutes, 17 combats, 39 / 23 / 37 PV perdus aux étages 1 / 2 / 3.
+
+| Sujet                                     | Avant                                           | Nouvelle version                                     |
+| ----------------------------------------- | ----------------------------------------------- | ---------------------------------------------------- |
+| Premier étage de la partie guidée         | Ennemis ordinaires à leur force de base         | Force normale de la D0 dès la salle 3                |
+| Même élite deux fois à cet étage          | Possible                                        | Jamais                                               |
+| Trajets sans aucun choix après la salle 3 | 38 à 42 %                                       | 0 %                                                  |
+| « Dégâts doublés »                        | Perdus sur une carte sans dégâts                | Attendent une carte qui en inflige                   |
+| Charge berserker A, améliorée et encrée   | 30 dégâts, 3 Force, prochain coup doublé        | 26 dégâts, 2 Force, prochain coup doublé             |
+| Charge berserker B, sans Encre            | 14 dégâts, +1 par carte épuisée                 | 18 dégâts, 1 Force, +2 par carte épuisée             |
+| Archonte d'encre, PV de base              | 52                                              | 58                                                   |
+| « Bloque l'encre REWRITE » (Afrique)      | Sans effet : le pouvoir visé n'existe plus      | Bloque un tour les pouvoirs d'Encre et la réécriture |
+| Vers de Soundiata interrompu              | L'interruption se perdait au passage en phase 2 | Conservée                                            |
+
+Avant le durcissement de la D0 décrit plus bas, sur 240 départs identiques par version : 94,2 → 95,4 % de victoires (± 3,9), 60 → 56 PV perdus par partie. En D1 et D2, sur 160 départs : 51,9 → 49,4 % et 51,3 → 46,3 % (± 11). Aucun écart n'est prouvé. Ces parties ne suivent pas le script de la première partie. Le blocage d'Encre, mesuré à part en D1 sur trois étages africains : 49,4 → 50,0 % (± 4,4).
+
+### Essayé, pas retenu ou pas décidé
+
+Baba Yaga, trois étages russes, 80 parties par essai en D0 et 160 en D1 :
+
+| Essai                                                   | Phase 2 vue, D0 / D1 | Finie en 2 tours, D0 / D1 | Tours, D0 / D1 | PV perdus, D0 / D1 |
+| ------------------------------------------------------- | :------------------: | :-----------------------: | :------------: | :----------------: |
+| Règles `.6`                                             |      85 / 85 %       |         17 / 16 %         |   3,7 / 4,4    |     3,6 / 6,0      |
+| Le coup qui passe la moitié des PV s'arrête à la moitié |      83 / 87 %       |         16 / 11 %         |   4,0 / 4,6    |     3,7 / 6,4      |
+| Plus aucun dégât sous la moitié avant son tour          |     100 / 100 %      |          3 / 2 %          |   4,5 / 5,1    |     5,2 / 8,0      |
+| Une face par action dès la phase 1                      |      85 / 84 %       |         17 / 17 %         |   3,8 / 4,4    |     3,8 / 6,3      |
+
+Élites et gardiens de l'étage 3 en D0, +30 % de PV : 3,0 → 3,5 tours, 5,0 → 5,7 PV perdus, 98,8 → 97,5 % de victoires (± 2,4), 80 parties par version.
+
+Quarante améliorations de cartes ajoutent une pile de Faible ou de Vulnérable. Cette pile ne change rien à l'effet, seule la durée compte. Aucune de ces améliorations ne repose sur elle seule.
+
+### Une D0 plus dure : cinq réglages essayés
+
+Le joueur trouvait la D0 trop facile à 95 % de victoires pour le pilote. Quatre héros, 240 départs identiques par réglage, compte vierge, sans le script de la première partie. **Le réglage 4 est retenu et codé** dans les règles `.6`, avec l'accord du joueur.
+
+| Réglage                            | Victoires (%) | Scribe / Bibliothécaire / Griot / Fou (%) | Défaites : ordinaires / élites / boss | PV perdus par boss, étages 1 / 2 / 3 |
+| ---------------------------------- | :-----------: | :---------------------------------------: | :-----------------------------------: | :----------------------------------: |
+| Avant réglage                      |    95 ± 3     |            88 / 100 / 97 / 97             |               7 / 1 / 3               |           4,7 / 7,1 / 9,2            |
+| 1 : dégâts partout, un peu         |    85 ± 5     |             70 / 97 / 83 / 92             |              29 / 1 / 5               |          6,1 / 10,7 / 12,5           |
+| 2 : dégâts partout, plus           |    73 ± 6     |             53 / 88 / 67 / 85             |              46 / 4 / 14              |          7,1 / 11,8 / 13,9           |
+| 3 : dégâts et PV partout           |    53 ± 6     |             28 / 65 / 47 / 73             |              77 / 8 / 27              |          9,3 / 17,9 / 19,8           |
+| 4 : surtout les élites et les boss |    81 ± 5     |             52 / 97 / 83 / 93             |              22 / 4 / 19              |          7,9 / 15,4 / 14,5           |
+| 5 : comme 4, un cran plus haut     |    73 ± 6     |             48 / 87 / 63 / 92             |              26 / 6 / 34              |          9,6 / 18,1 / 21,7           |
+
+Multiplicateurs du réglage 4, étages 1 / 2 / 3. Ordinaires : PV 1,6 / 1,1 / 1, dégâts 1,5 / 1,2 / 1,05. Élites et gardiens : PV 1,1 / 1,2 / 1,2, dégâts 1,15 / 1,25 / 1,2. Boss : PV 1,15 / 1,25 / 1,25, dégâts 1,2 / 1,3 / 1,25.
+
+La courbe de D0 à D5, avec le moteur final et les comptes aux gains actuels. 240 parties en D0, 160 aux autres niveaux :
+
+| Niveau                                         |      D0      |      D1      |      D2      |      D3      |      D4      |      D5      |
+| ---------------------------------------------- | :----------: | :----------: | :----------: | :----------: | :----------: | :----------: |
+| Victoires (%)                                  |    81 ± 5    |    49 ± 8    |    46 ± 8    |    41 ± 8    |    29 ± 7    |    18 ± 6    |
+| PV perdus par étage, 1 / 2 / 3                 | 16 / 31 / 33 | 32 / 44 / 46 | 39 / 48 / 61 | 58 / 48 / 64 | 64 / 54 / 70 | 78 / 51 / 86 |
+| Dégâts d'un élite, étages 1 / 2 / 3 (× base)   | 0,7/0,9/1,1  | 1,0/1,5/1,9  | 1,2/1,6/2,0  | 1,3/1,5/1,9  | 1,4/1,6/2,0  | 1,4/1,6/2,0  |
+| Dégâts d'un boss, étages 1 / 2 / 3 (× base)    | 0,6/0,8/1,0  | 0,8/1,1/1,4  | 1,0/1,3/1,6  | 1,1/1,3/1,6  | 1,2/1,3/1,9  | 1,2/1,4/2,1  |
+| PV du premier combat / dégâts annoncés, tour 1 |   30 / 5,3   |   34 / 8,3   |  43 / 12,7   |  51 / 18,7   |  74 / 25,2   |  94 / 30,1   |
+
+En D0, les élites et les boss restent sous leur force de D1 à chaque étage, en PV comme en dégâts. Reste ouvert : au premier combat de la D0, aucun des quatre premiers tours ne dépasse une Défense (6 Armure). On peut donc tout bloquer avec une énergie et attaquer avec les deux autres.
+
+En D0, le compte est toujours vierge : deux comptes du même héros rejouent les mêmes parties. Il faut changer de tirage, pas de compte.
+
 ## Limites
 
 - Aucune personne n'a encore joué cette version.
