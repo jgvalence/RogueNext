@@ -416,6 +416,107 @@ Trois réglages mesurés, **aucun appliqué**. Victoires en D1 (%), 320 parties 
 
 Avec A ou B, la D1 passerait sous la D2 et la D3 (74 et 75 avec le pilote qui prépare ses tours) : il faudrait les durcir aussi. Avec C, elles tombent à 52 et 53. Dans tous les cas, un joueur moins précis perdrait deux parties de D1 sur trois, et presque neuf sur dix avec le Scribe.
 
+## Suite : des cartes rares variées, un Griot lisible
+
+Règles `2026-12-28.3`, d'après une défaite en D2 avec le Scribe et une victoire en D0 avec le Griot.
+
+### Cartes rares
+
+La même carte rare revenait d'une partie à l'autre : un compte neuf n'avait qu'une rare avec le Scribe et deux avec le Griot, alors qu'un boss en propose deux. Quand le royaume n'avait qu'une rare débloquée (Œil de Râ en Égypte), elle avait en plus une place réservée à chaque fois.
+
+- Cinq rares au moins dès la première partie : Scribe 5, Griot 5, Bibliothécaire 6, Fou 13 (avant : 1, 2, 4 et 11).
+- Une rare déjà proposée ne revient pas dans la même partie tant qu'il en reste d'autres.
+- La place réservée au royaume demande au moins deux cartes de ce royaume.
+- La Collection ne montre plus comme bloquées les cartes d'ouverture d'un héros.
+
+Parties gagnées par le pilote qui prépare ses tours, 214 à 257 par case. Le dernier boss ne donne pas de carte, il est donc exclu :
+
+| Par partie gagnée                               | D0 avant | D0 après | D1 avant | D1 après | D2 avant | D2 après |
+| ----------------------------------------------- | :------: | :------: | :------: | :------: | :------: | :------: |
+| Rares prises                                    |   2,5    |   2,0    |   2,2    |   2,0    |   1,9    |   1,9    |
+| dont boss                                       |   1,6    |   1,3    |   1,5    |   1,4    |   1,3    |   1,3    |
+| dont gardien d'antichambre                      |   0,7    |   0,5    |   0,4    |   0,4    |   0,4    |   0,3    |
+| Parties où une même rare est proposée deux fois |   90 %   |   18 %   |   63 %   |   0 %    |   58 %   |   0 %    |
+
+Le deck final compte 21 cartes : une sur dix est rare. Le passage aux étages de 8 salles n'a pas augmenté leur nombre (1,8 rare en 16 salles, 1,9 en 8, sur de vraies parties), mais il a raccourci le deck. Le gardien d'antichambre reste facultatif et coûte des PV : rien n'est retiré.
+
+### Règles et annonces
+
+- **Refrain** : le troisième temps donne 1 carte et 1 Énergie, avec une carte ou avec un pouvoir (avant : 1 Encre avec un pouvoir). Une carte Rythme sans rien à alterner est neutre ; elle remettait le compte à zéro.
+- **Attaque Rythme** : proposée au Griot en dernière carte des récompenses ordinaires tant qu'il n'en a pas vu.
+- **Attaque arrêtée en entier** : aucun de ses effets ne s'applique, quel que soit l'effet. Avant, seuls les états et la perte d'Encre étaient annulés, et seul le dernier coup comptait. Les pouvoirs de boss ne font pas partie de l'attaque.
+- **Annonces** : voir plus bas, le nombre affiché est maintenant celui du coup.
+- **Hydre** : une tête repoussée pendant la fin du tour n'agit qu'au tour suivant, comme à l'écran.
+
+### Cartes et relique
+
+| Élément                                            | Avant           | Après                             |
+| -------------------------------------------------- | --------------- | --------------------------------- |
+| Armure par Poison ou Saignement, toutes les cartes | sans limite     | 10 au plus, 15 avec Encre         |
+| Écho de Mjolnir                                    | 10 dégâts       | 14 dégâts et 1 Vulnérable, à tous |
+| Inscription Maudite                                | 5 et 3 Poison   | 9 dégâts et 5 Poison              |
+| Registre du Skalde                                 | 1 or par ennemi | 4 or par ennemi, 12 au plus       |
+
+Les dégâts par Poison ou Saignement restent sans limite (Invocation Ancestrale : 116 vus en partie). Une carte rare qui termine un combat préparé est une récompense ; une Armure sans limite supprimait le danger.
+
+### Les annonces, comparées aux coups réels
+
+`announced-damage.test.ts` compare les dégâts annoncés et infligés pour chaque capacité de chaque ennemi, dans neuf situations : seul, avec l'échelle d'une difficulté, héros qui saigne, héros Vulnérable, relique, deux alliés, changement de phase, Force, Refrain du Griot. Un dernier essai couvre les attaques qui comptent l'Armure. Le même contrôle a tourné sur environ 1 400 tours de parties simulées. Écarts corrigés :
+
+- bonus de boss mal arrondi, ou absent du total quand l'Armure couvrait tout ;
+- bonus de Chasse de Fenrir sur un héros que l'attaque vient de rendre Vulnérable (22 annoncés, 25 infligés) ;
+- attaques « +1 par 2 Armure » d'un boss qui a aussi un bonus (22 annoncés, 25 infligés) ;
+- « Représailles alliées » : 3 dégâts par allié et Vulnérable, jamais annoncés ; trois autres attaques frappent aussi les alliés ;
+- boss qui passe en phase 2 : il frappe déjà avec ses bonus de phase 2.
+
+Les quatre attaques liées aux alliés ont une seule définition (`counterplay.ts`), lue par le moteur et par l'affichage.
+
+Reste un écart, sans effet sur les PV annoncés : quand l'Armure arrête tout le coup, Vulnérable ne passe pas et le bonus du boss est un peu plus faible que le nombre affiché (37 affichés, 34 infligés). La prévision de PV perdus est jouée par le moteur, elle est exacte.
+
+### Victoires
+
+Mêmes comptes et mêmes départs, 240 parties en D0, 320 ensuite (marge de 6 à 7 points par case) :
+
+| Pilote (%)                 | Règles | D0  | D1  | D2  | D3  | D4  | D5  |
+| -------------------------- | ------ | :-: | :-: | :-: | :-: | :-: | :-: |
+| Une carte à la fois        | `28.1` | 72  | 54  | 49  | 40  | 24  | 15  |
+| Une carte à la fois        | `28.3` | 77  | 56  | 55  | 44  | 31  | 14  |
+| Tour entier                | `28.1` | 89  | 80  | 74  | 75  | 56  | 45  |
+| Tour entier                | `28.3` | 90  | 81  | 76  | 74  | 59  | 45  |
+| Une carte à la fois, Griot | `28.1` | 72  | 65  | 59  | 69  | 43  | 24  |
+| Une carte à la fois, Griot | `28.3` | 82  | 73  | 68  | 64  | 51  | 28  |
+| Tour entier, Griot         | `28.1` | 90  | 93  | 84  | 91  | 78  | 66  |
+| Tour entier, Griot         | `28.3` | 97  | 90  | 89  | 89  | 76  | 64  |
+
+La courbe ne bouge pas pour un joueur qui prépare ses tours. Elle monte d'environ 4 points en moyenne pour un joueur qui joue carte par carte : une attaque arrêtée ne laisse plus rien derrière elle, et le Refrain se casse moins souvent. Les cases du Griot portent sur 60 à 80 parties (marge de 11 à 13 points).
+
+Ces séries datent d'avant les dernières corrections d'annonces, qui ne changent pas les coups. Elles datent aussi d'avant le réglage du premier tour en D2, décrit plus bas : avec lui, la D2 donne 53 % (une carte à la fois) et 80 % (tour entier).
+
+### Le premier tour en D2
+
+Le robot trouve que l'étage 3 de la D2 frappe trop fort dès le premier tour. C'était exact : il annonçait plus que la D3, car la règle « un ennemi se protège d'abord » dans les groupes de quatre ne commençait qu'en D3.
+
+| Combats ordinaires de l'étage 3             | D0  | D1  | D2  | D3  | D4  |
+| ------------------------------------------- | :-: | :-: | :-: | :-: | :-: |
+| Dégâts annoncés au premier tour, en moyenne | 26  | 36  | 54  | 51  | 55  |
+
+Trois réglages essayés en D2. **Le réglage B est appliqué**, en D2 seulement ; la D3 et la suite gardent leur règle :
+
+| Réglage en D2                                              | Annoncés | PV perdus au tour 1 | Victoires, une carte à la fois | Victoires, tour entier |
+| ---------------------------------------------------------- | :------: | :-----------------: | :----------------------------: | :--------------------: |
+| Avant                                                      |    54    |        10,5         |              55 %              |          76 %          |
+| A. Même règle qu'en D3 (groupes de quatre)                 |    50    |         9,1         |              55 %              |          75 %          |
+| B. Groupes de trois et quatre, le plus faible se protège   |    41    |         5,4         |              53 %              |          80 %          |
+| C. Groupes de trois et quatre, les plus forts se protègent |    38    |         4,4         |              56 %              |          85 %          |
+
+Pourquoi B : la montée devient régulière (26, 36, 41, 51, 55) et les victoires restent dans la marge. C rend la D2 plus facile que la D1 pour un joueur qui prépare ses tours.
+
+### Limites de cette version
+
+- Aucune vraie personne n'a encore joué cette version. Depuis le 24 décembre, les vraies parties se comptent sur une main.
+- Sur un écran de 1280 × 720, les longs textes de carte restent coupés dans la main ; le texte entier est dans la bulle.
+- Non touchés : la force du Scribe, le combat de Hel et celui du Gardien du chapitre.
+
 ## Limites
 
 - Aucune personne n'a encore joué cette version.

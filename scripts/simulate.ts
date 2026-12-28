@@ -113,6 +113,7 @@ import {
   getBossRoomIndexForMap,
 } from "../src/game/engine/run";
 import { initCombat, checkCombatEnd } from "../src/game/engine/combat";
+import { computeIncomingDamage } from "../src/game/engine/incoming-damage";
 import { getCombatUnlocks } from "../src/game/engine/combat-unlocks";
 import {
   generateCombatRewards,
@@ -464,6 +465,8 @@ function simulateCombat(
   turns: number;
   runState: RunState;
   counter?: CounterTrace;
+  /** First turn: damage announced to the hero before any card, and HP lost. */
+  opening: { announced: number; lost: number };
 } {
   let combat = initCombat(
     runState,
@@ -500,6 +503,11 @@ function simulateCombat(
   };
   let turns = 0;
   let counter: CounterTrace | undefined;
+  const opening = {
+    announced: computeIncomingDamage(combat, enemyDefs).player.total,
+    lost: 0,
+  };
+  const openingHp = combat.player.currentHp;
 
   while (
     combat.phase !== "COMBAT_WON" &&
@@ -507,6 +515,7 @@ function simulateCombat(
     turns < config.maxTurnsPerCombat
   ) {
     turns++;
+    if (turns === 2) opening.lost = openingHp - combat.player.currentHp;
     if (combat.turnNumber === 2 && combat.finalBossChallenge?.counterGuard) {
       counter = { guard: combat.finalBossChallenge.counterGuard };
     }
@@ -683,6 +692,7 @@ function simulateCombat(
   return {
     combat,
     turns,
+    opening,
     counter,
     runState: { ...liveRun, combat, usableItems },
   };
@@ -777,10 +787,21 @@ interface SimRunResult {
     pre: boolean;
     ids: string[];
     t: number;
+    /** First turn: damage announced to the hero, HP lost. */
+    a1: number;
+    l1: number;
     lost: number;
     dead: boolean;
     max: number;
   }[];
+  /** Rare cards of each reward: the fight that paid it, those shown and the one taken. */
+  rares: {
+    f: number;
+    k: "boss" | "guardian" | "elite" | "ordinary";
+    shown: string[];
+    taken?: string;
+  }[];
+  raresAtEnd: number;
   cardsAdded: number;
   relicsGained: number;
   deckSizeAtEnd: number;
@@ -821,6 +842,8 @@ function simulateRun(
     bossesDefeated: 0,
     resourceFights: [],
     fights: [],
+    rares: [],
+    raresAtEnd: 0,
     cardsAdded: 0,
     relicsGained: 0,
     deckSizeAtEnd: 0,
@@ -929,6 +952,7 @@ function simulateRun(
     let safetyLimit = 600;
     // The two last card rewards, which the next one never repeats.
     let recentRewardCards: string[][] = [];
+    const offeredCardIds = new Set<string>();
 
     while (run.status === "IN_PROGRESS" && safetyLimit-- > 0) {
       if (process.argv.includes("--validate-checkpoints")) {
@@ -997,6 +1021,7 @@ function simulateRun(
           combat,
           turns,
           counter,
+          opening,
           runState: runAfterCombat,
         } = simulateCombat(run, enemyIds, rng, isBoss, config.buildType);
         result.rewrites = runAfterCombat.rewriting;
@@ -1019,6 +1044,8 @@ function simulateRun(
           pre: room.type === "PRE_BOSS",
           ids: enemyIds,
           t: turns,
+          a1: opening.announced,
+          l1: turns === 1 ? startHp - result.lastCombat.endHp : opening.lost,
           lost: startHp - result.lastCombat.endHp,
           dead: result.lastCombat.endHp <= 0,
           max: run.playerMaxHp,
@@ -1086,8 +1113,10 @@ function simulateRun(
             holdsRelic: guardianHoldsRelic(run),
             floorFormat: getFloorFormat(run.map),
             usableItems: run.usableItems ?? [],
+            offeredCardIds: [...offeredCardIds],
           }
         );
+        for (const card of rewards.cardChoices) offeredCardIds.add(card.id);
         if (rewards.cardChoices.length > 0)
           recentRewardCards = [
             ...recentRewardCards.slice(-1),
@@ -1111,6 +1140,21 @@ function simulateRun(
         for (const choice of rewards.cardChoices) {
           (draftStats[choice.id] ??= { offered: 0, picked: 0 }).offered++;
         }
+        const shownRares = rewards.cardChoices.filter(
+          (card) => card.rarity === "RARE"
+        );
+        if (shownRares.length > 0)
+          result.rares.push({
+            f: run.floor,
+            k: isBoss
+              ? "boss"
+              : !room.isElite
+                ? "ordinary"
+                : guardianHoldsRelic(run) === undefined
+                  ? "elite"
+                  : "guardian",
+            shown: shownRares.map((card) => card.id),
+          });
         // Pick card reward — score by build type, take best
         const choosesEliteRelic =
           !isBoss && room.isElite && rewards.relicChoices.length > 0;
@@ -1128,6 +1172,8 @@ function simulateRun(
               scoreCardForPilot(run, cardDefs.get("strike"));
           if (isWorthIt) {
             draftStats[best.id]!.picked++;
+            if (best.rarity === "RARE")
+              result.rares[result.rares.length - 1]!.taken = best.id;
             run = addCardToRunDeck(run, best.id);
             result.cardsAdded++;
           }
@@ -1361,6 +1407,9 @@ function simulateRun(
     result.finalGold = run.gold;
     onComplete?.(run);
     result.deckSizeAtEnd = run.deck.length;
+    result.raresAtEnd = run.deck.filter(
+      (card) => cardDefs.get(card.definitionId)?.rarity === "RARE"
+    ).length;
     result.finalDeck = run.deck.map((c) => ({
       id: c.definitionId,
       upgraded: c.upgraded,
