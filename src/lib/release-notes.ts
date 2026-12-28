@@ -76,6 +76,10 @@ export const RELEASE_NOTES: readonly ReleaseNote[] = [
             fr: "Masque de Bois, amélioration A : 10 Armure et 2 Faible à tous les ennemis, toujours pour 0 énergie. Il ne reprend plus de carte dans la défausse.",
             en: "Wooden Mask, upgrade A: 10 Block and 2 Weak to all enemies, still for 0 Energy. It no longer returns a card from the discard pile.",
           },
+          {
+            fr: "Difficulté 2, étage 1 : les élites et le boss frappent environ 10 % plus fort, et le boss a environ 6 % de PV en plus. Les étages 2 et 3 ne changent pas.",
+            en: "Difficulty 2, floor 1: elites and the boss hit about 10% harder, and the boss has about 6% more HP. Floors 2 and 3 are unchanged.",
+          },
         ],
       },
       {

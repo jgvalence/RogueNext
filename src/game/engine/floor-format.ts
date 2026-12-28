@@ -87,8 +87,8 @@ export const SHORT_FLOOR: FloorFormat = {
     },
     2: {
       normal: { hp: [1.25, 1, 1], damage: [1.1, 1.06, 1.06] },
-      elite: { hp: [1, 1.05, 1.08], damage: [0.95, 1.1, 1.12] },
-      boss: { hp: [1.02, 1.02, 1.05], damage: [1.05, 1.06, 1.08] },
+      elite: { hp: [1, 1.05, 1.08], damage: [1.05, 1.1, 1.12] },
+      boss: { hp: [1.08, 1.02, 1.05], damage: [1.15, 1.06, 1.08] },
     },
   },
   resourcesPerBoss: [2, 3, 4, 5, 6, 7],

@@ -564,7 +564,7 @@ Réglage A essayé : gardiens de D1 à +25 % de PV et +10 % de dégâts ; à l'�
 | PV perdus à l'étage 1, tour entier     |    24    |    28    |    32    |    39    |
 | Morts à l'étage 1, une carte à la fois |   4 %    |   8 %    |   8 %    |   12 %   |
 
-En D2 seulement, il redonne une pente régulière à un joueur qui prépare ses tours (D1 83, D2 78, D3 74 en règles `28.3`) ; aujourd'hui la D2 n'est pas plus dure que la D1. Appliqué aussi en D1, il remet les deux difficultés au même niveau et pèse surtout sur le Scribe.
+En D2 seulement, il redonne une pente régulière à un joueur qui prépare ses tours (D1 83, D2 78, D3 74 en règles `28.3`) ; sans lui, la D2 n'était pas plus dure que la D1. **Il est appliqué en D2 seulement.** Appliqué aussi en D1, il remettrait les deux difficultés au même niveau et pèserait surtout sur le Scribe.
 
 ## Limites
 
