@@ -24,6 +24,9 @@
  *   --no-armor-payoffs   Decline base armor payoff rewards and never play armor damage/thorns card forms
  *   --cards id1,id2     Pre-add card IDs to starting deck (build testing)
  *   --validate-checkpoints Round-trip every room through the persisted state schema
+ *   --pilot RULE        step (default: weighs one card at a time) | turn (plans the whole turn, such as
+ *                       Vulnerable then the big attack; drafts by what a card really does, so it
+ *                       ignores --build and --no-armor-payoffs)
  *   --routes RULE       random (default) | careful (seeks rest when wounded, elites when healthy)
  *   --biomes RULE       game (default: same offers as the game, Library possible at D1-D5 and
  *                       on floor 2; see simulation-biomes.ts) | legacy (replays series made
@@ -83,6 +86,12 @@ import {
   parseRouteRule,
   type RouteRule,
 } from "./simulation-routes";
+import {
+  measureCard,
+  planNextAction,
+  type TurnPlannerData,
+} from "./simulation-turn-planner";
+import { buildUpgradedCardDefinition } from "../src/game/engine/card-upgrades";
 import { computeMetaBonuses } from "../src/game/engine/meta";
 import { matchesCardCharacter } from "../src/game/engine/card-filters";
 import {
@@ -140,6 +149,10 @@ import type { RunState } from "../src/game/schemas/run-state";
 import { RunStateSchema } from "../src/game/schemas/run-state";
 import type { CombatState } from "../src/game/schemas/combat-state";
 import type { BiomeType } from "../src/game/schemas/enums";
+import type {
+  CardDefinition,
+  CardUpgradeBranch,
+} from "../src/game/schemas/cards";
 import {
   ComputedMetaBonusesSchema,
   type ComputedMetaBonuses,
@@ -173,6 +186,7 @@ for (let index = 0; index < args.length; index++) {
       "--climb",
       "--biomes",
       "--routes",
+      "--pilot",
     ].includes(arg) &&
     args[index + 1] &&
     !args[index + 1]!.startsWith("--")
@@ -192,6 +206,7 @@ for (const name of [
   "--climb",
   "--biomes",
   "--routes",
+  "--pilot",
 ]) {
   if (flags.has(name)) throw new Error(`${name} requires a value`);
 }
@@ -221,6 +236,12 @@ if (!["mixed", ...BUILD_PATHS].includes(RAW_BUILD))
 const draftStats: Record<string, { offered: number; picked: number }> = {};
 const upgradeStats = { A: 0, B: 0 };
 
+function parsePilot(value: string | null): "step" | "turn" {
+  if (value === null || value === "step") return "step";
+  if (value === "turn") return "turn";
+  throw new Error(`Unknown pilot: ${value}`);
+}
+
 interface SimConfig {
   numRuns: number;
   difficulty: number;
@@ -238,6 +259,8 @@ interface SimConfig {
   extraStartCards: string[];
   biomeRule: BiomeRule;
   routeRule: RouteRule;
+  /** "step" weighs one card at a time, "turn" plans the whole turn. */
+  pilot: "step" | "turn";
 }
 
 const config: SimConfig = {
@@ -260,6 +283,7 @@ const config: SimConfig = {
     .filter(Boolean),
   biomeRule: parseBiomeRule(getFlagValue("biomes")),
   routeRule: parseRouteRule(getFlagValue("routes")),
+  pilot: parsePilot(getFlagValue("pilot")),
 };
 
 // ─── Static data (loaded once) ────────────────────────────────────────────────
@@ -573,6 +597,29 @@ function simulateCombat(
       cardsThisTurn < 30
     ) {
       resolveOverflow();
+      if (config.pilot === "turn") {
+        const planned = planNextAction(combat, {
+          cards: cardDefs,
+          enemies: enemyDefs,
+          allies: allyDefs,
+          powers: availablePowers,
+          relicIds: runState.relicIds,
+        });
+        if (!planned) break;
+        const { kind, ...payload } = planned;
+        act({
+          type:
+            kind === "card"
+              ? "PLAY_CARD"
+              : kind === "power"
+                ? "USE_INK_POWER"
+                : "REWRITE_INTENT",
+          payload,
+        } as GameAction);
+        combat = checkCombatEnd(combat);
+        cardsThisTurn++;
+        continue;
+      }
       const pick = chooseCombatCard(
         combat,
         cardDefs,
@@ -641,6 +688,64 @@ function simulateCombat(
   };
 }
 
+// ─── Draft of the pilot that plans its turns ─────────────────────────────────
+
+let draftSample: { combat: CombatState; data: TurnPlannerData } | undefined;
+
+/** Two ordinary enemies in front of the hero: enough to read a card. */
+function getDraftSample(run: RunState) {
+  draftSample ??= {
+    combat: initCombat(
+      { ...run, floor: 1, currentRoom: 0, relicIds: [] },
+      ["ink_slime", "ink_slime"],
+      enemyDefs,
+      allyDefs,
+      cardDefs,
+      createRNG("draft")
+    ),
+    data: {
+      cards: cardDefs,
+      enemies: enemyDefs,
+      allies: allyDefs,
+      powers: [],
+      relicIds: [],
+    },
+  };
+  return draftSample;
+}
+
+function scoreCardForPilot(
+  run: RunState,
+  card: CardDefinition | undefined,
+  branch?: CardUpgradeBranch
+): number {
+  if (config.pilot === "step" || !card)
+    return scoreCardForBuild(card, config.buildType);
+  const { combat, data } = getDraftSample(run);
+  return measureCard(
+    branch ? buildUpgradedCardDefinition(card, branch) : card,
+    combat,
+    data,
+    branch
+  );
+}
+
+/** The upgrade that adds the most, all cards and both branches compared. */
+function chooseMeasuredUpgrade(run: RunState) {
+  return run.deck
+    .filter((card) => !card.upgraded && cardDefs.has(card.definitionId))
+    .flatMap((card) => {
+      const def = cardDefs.get(card.definitionId)!;
+      const before = scoreCardForPilot(run, def);
+      return (["A", "B"] as const).map((branch) => ({
+        card,
+        branch,
+        gain: scoreCardForPilot(run, def, branch) - before,
+      }));
+    })
+    .sort((a, b) => b.gain - a.gain)[0];
+}
+
 // ─── Run simulation ───────────────────────────────────────────────────────────
 
 interface SimRunResult {
@@ -663,6 +768,18 @@ interface SimRunResult {
     kind: "normal" | "elite" | "boss";
     biome: BiomeType;
     amount: number;
+  }[];
+  /** Each fight: floor, room, kind, enemies, turns and HP lost. */
+  fights: {
+    f: number;
+    r: number;
+    k: "boss" | "elite" | "ordinary";
+    pre: boolean;
+    ids: string[];
+    t: number;
+    lost: number;
+    dead: boolean;
+    max: number;
   }[];
   cardsAdded: number;
   relicsGained: number;
@@ -703,6 +820,7 @@ function simulateRun(
     combats: 0,
     bossesDefeated: 0,
     resourceFights: [],
+    fights: [],
     cardsAdded: 0,
     relicsGained: 0,
     deckSizeAtEnd: 0,
@@ -894,6 +1012,17 @@ function simulateRun(
           maxHp: run.playerMaxHp,
           endHp: Math.max(0, combat.player.currentHp),
         };
+        result.fights.push({
+          f: run.floor,
+          r: run.currentRoom,
+          k: result.lastCombat.kind,
+          pre: room.type === "PRE_BOSS",
+          ids: enemyIds,
+          t: turns,
+          lost: startHp - result.lastCombat.endHp,
+          dead: result.lastCombat.endHp <= 0,
+          max: run.playerMaxHp,
+        });
         result.totalTurns += turns;
         result.combats++;
         result.damageTaken += Math.max(0, startHp - result.lastCombat.endHp);
@@ -956,6 +1085,7 @@ function simulateRun(
           {
             holdsRelic: guardianHoldsRelic(run),
             floorFormat: getFloorFormat(run.map),
+            usableItems: run.usableItems ?? [],
           }
         );
         if (rewards.cardChoices.length > 0)
@@ -989,14 +1119,18 @@ function simulateRun(
           : rewards.cardChoices;
         if (eligibleChoices.length > 0 && !choosesEliteRelic) {
           const best = eligibleChoices.reduce((a, b) =>
-            scoreCardForBuild(a, config.buildType) >=
-            scoreCardForBuild(b, config.buildType)
-              ? a
-              : b
+            scoreCardForPilot(run, a) >= scoreCardForPilot(run, b) ? a : b
           );
-          draftStats[best.id]!.picked++;
-          run = addCardToRunDeck(run, best.id);
-          result.cardsAdded++;
+          // A card no better than a Strike only makes the deck heavier.
+          const isWorthIt =
+            config.pilot === "step" ||
+            scoreCardForPilot(run, best) >
+              scoreCardForPilot(run, cardDefs.get("strike"));
+          if (isWorthIt) {
+            draftStats[best.id]!.picked++;
+            run = addCardToRunDeck(run, best.id);
+            result.cardsAdded++;
+          }
         }
 
         // Boss: count + pick best relic for build type
@@ -1058,16 +1192,18 @@ function simulateRun(
       } else if (room.type === "SPECIAL" && room.specialType === "HEAL") {
         run = applyHealRoom(run);
       } else if (room.type === "SPECIAL" && room.specialType === "UPGRADE") {
-        const candidate = chooseUpgradeCard(
-          run.deck,
-          cardDefs,
-          config.buildType
-        );
+        const measured =
+          config.pilot === "turn" ? chooseMeasuredUpgrade(run) : undefined;
+        const candidate =
+          measured?.card ??
+          chooseUpgradeCard(run.deck, cardDefs, config.buildType);
         if (candidate) {
-          const branch = chooseUpgradeBranch(
-            cardDefs.get(candidate.definitionId)!,
-            config.buildType
-          );
+          const branch =
+            measured?.branch ??
+            chooseUpgradeBranch(
+              cardDefs.get(candidate.definitionId)!,
+              config.buildType
+            );
           upgradeStats[branch]++;
           run = upgradeCardInDeck(run, candidate.instanceId, branch); // also advances currentRoom
         } else {
@@ -1177,10 +1313,17 @@ function simulateRun(
         }
 
         // Priority 5: purge STATUS/CURSE cards from deck (max 1 purge per merchant)
-        const badCards = run.deck.filter((c) => {
+        const cursedCards = run.deck.filter((c) => {
           const def = cardDefs.get(c.definitionId);
           return def && (def.type === "STATUS" || def.type === "CURSE");
         });
+        // As players do, the planning pilot also thins out its Strikes.
+        const badCards =
+          cursedCards.length > 0 || config.pilot === "step"
+            ? cursedCards
+            : run.deck.filter(
+                (c) => c.definitionId === "strike" && !c.upgraded
+              );
         if (badCards.length > 0) {
           const purgeOffer = shopItems.find(
             (i) => i.type === "purge" && run.gold >= i.price

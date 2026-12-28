@@ -343,9 +343,82 @@ Courbe mesurée sur les règles publiées, victoires (%) :
 
 Marge : 6 à 7 points. Seul l'écart de la D4 la dépasse, et il est voulu. Les chiffres `.9` de D4 et D5 portent ici sur 320 parties, contre 160 dans le tableau précédent.
 
+## Suite : un pilote qui prépare ses tours
+
+Règles `2026-12-28.1`, d'après une victoire en D1 avec le Scribe, sans Griffe d'ours (15 combats en 33 tours, 62 PV sur 68 à la fin).
+
+### Le pilote
+
+Le pilote automatique choisissait ses cartes une par une. Il ne voyait jamais « Vulnérable, puis Armure ou Force, puis grosse attaque avec Encre ». Le nouveau cherche le meilleur tour entier avant de jouer la première carte (`scripts/simulation-turn-planner.ts`, option `--pilot turn`). Il choisit aussi ses cartes et ses améliorations d'après leur effet réel, refuse celles qui ne valent pas une Frappe et paie pour retirer ses Frappes. Il ne lit ni les intentions cachées ni l'ordre de la pioche.
+
+Victoires (%), sur les mêmes comptes et les mêmes départs :
+
+| Pilote              | Règles | D0  | D1  | D2  | D3  | D4  | D5  |
+| ------------------- | ------ | :-: | :-: | :-: | :-: | :-: | :-: |
+| Une carte à la fois | `.10`  | 73  | 56  | 48  | 42  | 30  | 17  |
+| Une carte à la fois | `28.1` | 72  | 54  | 49  | 40  | 24  | 15  |
+| Tour entier         | `.10`  | 86  | 81  | 74  | 75  | 58  | 48  |
+| Tour entier         | `28.1` | 89  | 80  | 74  | 75  | 56  | 45  |
+| Tour entier, Scribe | `.10`  | 70  | 69  | 66  | 59  | 39  | 21  |
+| Tour entier, Scribe | `28.1` | 78  | 56  | 65  | 68  | 38  | 11  |
+
+240 parties par case en D0, 320 ensuite (marge de 6 à 7 points) ; 60 et 80 pour le Scribe (marge de 11 à 13 points). Un joueur qui prépare ses tours gagne donc trois parties sur quatre jusqu'en D3. Les règles `28.1` ne changent pas la courbe : elles corrigent des excès isolés.
+
+### Ce qui change
+
+**Coup de Pierre à Encre.** Trois réglages mesurés sur la version améliorée A, jouée avec Encre. Situation préparée : cible Vulnérable, 6 Force, 20 Armure, une autre carte améliorée en main.
+
+| Réglage                                 | Une cible | Trois cibles | Victoires du Scribe en D1 avec deux copies au départ |
+| --------------------------------------- | :-------: | :----------: | :--------------------------------------------------: |
+| Avant : zone, 27, plus l'Armure         |    97     |     291      |                         70 %                         |
+| **1. Zone, 22, sans l'Armure (retenu)** |    51     |     153      |                         63 %                         |
+| 2. Une cible, 27, plus l'Armure         |    97     |      97      |                         64 %                         |
+| 3. Zone, 22, plus la moitié de l'Armure |    75     |     225      |                         64 %                         |
+
+Le réglage 1 place cette carte commune au niveau de la meilleure carte de zone peu commune (Tempête Runique, 159 sur trois cibles). Les trois réglages se valent en victoires ; seul le premier supprime les coups à plus de 90 dégâts.
+
+**Autres cartes du même genre.** Une seule dépassait nettement les autres : Dossier : Guerrière au bouclier, amélioration A (90 dégâts pour 1 Énergie, sans Encre). Elle donne 8 Armure et inflige l'Armure une fois au lieu de deux : 51. Restent en tête des cartes rares à 3 Encre ou plus, comme Chapitre Légendaire (121).
+
+**Gardiens**, avec le pilote qui prépare ses tours, en D1, environ 450 combats par case :
+
+| Gardien | Changement                                                                                                          | PV perdus   | Défaites      |
+| ------- | ------------------------------------------------------------------------------------------------------------------- | ----------- | ------------- |
+| Osiris  | Son verdict suit l'écart : +5 à +14 dégâts (avant +8), +8 à +18 en phase 2 (avant +12). L'écart habituel est de 29. | 12,8 → 13,9 | 1,1 % → 1,9 % |
+| Hydre   | La carte qui tranche une tête ne la cautérise plus : il faut toucher le corps ensuite, avec une autre carte.        | 11,2 → 15,2 | 2,2 % → 5,1 % |
+
+Les autres gardiens coûtent 9, 17 puis 18 PV selon l'étage, avec 1 à 6 % de défaites.
+
+**Œil de Maât.** Victoires en D1 quand la relique est donnée dès le départ, 160 parties par case (81 % sans relique) :
+
+| Relique                                                    | Victoires  |
+| ---------------------------------------------------------- | :--------: |
+| Œil de Maât, avant : +1 Énergie par tour et Faible à tous  |    99 %    |
+| Os de l'immortel, Disque solaire : +1 Énergie par tour     | 94 et 93 % |
+| **Œil de Maât, maintenant : 5 Armure, ou 5 dégâts à tous** |    87 %    |
+| Tambour Masqué, Aiguille de Kochtcheï (proposées avec lui) |    83 %    |
+
+**Annonces.** Un ennemi de soutien resté seul (Apprenti druide, par exemple) attaquait même quand il annonçait une protection. Son intention est maintenant choisie parmi ses attaques, donc annoncée. Sa force ne change pas.
+
+**Faible et Vulnérable.** Presque toutes les cartes posent 2 tours, quel que soit leur chiffre. La carte le dit quand le chiffre est différent. Deux potions duraient tout le combat sans le dire : 3 tours maintenant.
+
+**Reliques de potions.** Bandoulière d'alchimiste demande 2 potions transportées pour être proposée, Prisme du distillateur 1. Le marchand, qui vend des potions, les garde.
+
+### Faut-il durcir la D1 ?
+
+Trois réglages mesurés, **aucun appliqué**. Victoires en D1 (%), 320 parties par case, 160 pour la dernière case du réglage C :
+
+| Réglage                                              | Une carte à la fois | dont Scribe | Tour entier | dont Scribe |
+| ---------------------------------------------------- | :-----------------: | :---------: | :---------: | :---------: |
+| Règles `28.1`                                        |         54          |     28      |     80      |     56      |
+| A. Élites et gardiens : PV +8 %, dégâts +15 %        |         36          |     11      |     64      |     35      |
+| B. Tous les ennemis : PV +6 %, dégâts +10 %          |          —          |      —      |     65      |     31      |
+| C. Tous les ennemis, de D1 à D5 : PV et dégâts +10 % |         38          |     13      |     57      |     35      |
+
+Avec A ou B, la D1 passerait sous la D2 et la D3 (74 et 75 avec le pilote qui prépare ses tours) : il faudrait les durcir aussi. Avec C, elles tombent à 52 et 53. Dans tous les cas, un joueur moins précis perdrait deux parties de D1 sur trois, et presque neuf sur dix avec le Scribe.
+
 ## Limites
 
 - Aucune personne n'a encore joué cette version.
 - Le pilote automatique joue mal contre Tezcatlipoca quand il connaît les vrais dégâts du reflet : il se défend sans fin. Les deux versions ont donc été comparées avec l'ancienne estimation.
-- Le pilote automatique ne cherche pas à jouer Griffe d'ours avec Encre sur une cible Faible : la courbe ne montre pas l'effet de cette baisse.
+- Le pilote qui joue une carte à la fois ne cherche pas à jouer Griffe d'ours avec Encre sur une cible Faible ; celui qui prépare ses tours le fait.
 - Le Boss Rush n'est pas simulé.
