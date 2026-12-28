@@ -49,7 +49,7 @@ export const en = {
     availableState: "Ready to restore",
     resourceState: "Missing fragments",
     exchangeState: "Within reach by exchange",
-    prerequisiteState: "Missing prerequisite",
+    prerequisiteState: "After: {{list}}",
     inspect: "Inspect tome",
     effectiveBonus: "For your next expeditions",
     viewPrerequisite: "View this prerequisite",
@@ -307,7 +307,10 @@ export const en = {
       extraHp: "+{{value}} max HP",
       extraHandAtStart: "+{{value}} cards in opening hand",
       attackBonus: "+{{value}} attack card damage",
-      allySlots: "+{{value}} ally slot(s)",
+      allySlots_one: "+{{count}} ally slot",
+      allySlots_other: "+{{count}} ally slots",
+      unlockAllies_one: "Unlocks allies ({{count}} slot)",
+      unlockAllies_other: "Unlocks allies ({{count}} slots)",
       startingGold: "+{{value}} starting gold each expedition",
       extraCardRewardChoices: "+{{value}} card reward choices",
       relicDiscount: "{{value}}% relic discount",
@@ -2851,6 +2854,12 @@ export const en = {
         "Remove 1 card from your deck. Each purge you buy makes the next ones dearer.",
       bloodPurge:
         "Remove 1 card from your deck by sacrificing {{amount}} HP. Each purge you buy makes the next ones dearer.",
+    },
+    lockedAlly: {
+      title: "Closed slot",
+      description:
+        "The story “{{story}}” ({{realm}}) lets you recruit a companion for your fights.",
+      where: "In the Library",
     },
     energyCost: "{{cost}} energy",
     sold: "SOLD",

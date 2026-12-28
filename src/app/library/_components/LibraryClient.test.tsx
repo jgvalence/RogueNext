@@ -42,8 +42,11 @@ function show(overrides: Partial<MetaProgress> = {}) {
     </I18nextProvider>
   );
 }
+// By title: a locked tile also names the stories to restore first.
 const tile = (name: string) =>
-  screen.getByRole("button", { name: new RegExp(`^Palier.*${name}`) });
+  screen
+    .getByText(name, { selector: ".story-tome-title" })
+    .closest<HTMLElement>("button")!;
 
 describe("LibraryClient", () => {
   beforeEach(async () => {

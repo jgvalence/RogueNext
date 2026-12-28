@@ -44,6 +44,29 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    id: "2026-12-28.2",
+    date: "2026-12-28",
+    title: {
+      fr: "Comment obtenir un allié",
+      en: "How to get an ally",
+    },
+    sections: [
+      {
+        kind: "interface",
+        items: [
+          {
+            fr: "Le marchand montre une place d’allié fermée tant que vous n’en avez aucune, et nomme l’histoire qui l’ouvre : l’Épopée de Soundiata, dans les Savanes Africaines.",
+            en: "The merchant shows a closed ally slot as long as you have none, and names the story that opens it: the Epic of Sundiata, in the African Savannas.",
+          },
+          {
+            fr: "Dans la Bibliothèque, une histoire bloquée nomme celle qu’il faut restaurer d’abord, sans avoir à l’ouvrir.",
+            en: "In the Library, a locked story names the one to restore first, without having to open it.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "2026-12-28.1",
     date: "2026-12-28",
     rulesVersion: "2026-12-28.1",

@@ -588,6 +588,11 @@ export const histoireDefinitions: Histoire[] = [
   },
 ];
 
+/** The only ally story open from the start: it is what brings allies in. */
+export const FIRST_ALLY_STORY = histoireDefinitions.find(
+  (h) => h.bonus.type === "ALLY_SLOTS" && h.prerequis.length === 0
+)!;
+
 export function buildHistoireDefsMap(): Map<string, Histoire> {
   return new Map(histoireDefinitions.map((h) => [h.id, h]));
 }

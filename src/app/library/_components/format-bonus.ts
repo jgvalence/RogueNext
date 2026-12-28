@@ -1,10 +1,21 @@
-import type { MetaBonus } from "@/game/schemas/meta";
+import { FIRST_ALLY_STORY } from "@/game/data/histoires";
+import type { Histoire, MetaBonus } from "@/game/schemas/meta";
+
+type Translate = (key: string, options?: Record<string, unknown>) => string;
+
+/** The bonus of a story, named after what it opens when it is the first one. */
+export function formatStoryBonus(
+  story: Histoire,
+  bonus: MetaBonus,
+  t: Translate
+): string {
+  return story.id === FIRST_ALLY_STORY.id && bonus.type === "ALLY_SLOTS"
+    ? t("library.bonus.unlockAllies", { count: bonus.value })
+    : formatBonus(bonus, t);
+}
 
 /** Short text of a permanent story bonus, e.g. "+15 max HP". */
-export function formatBonus(
-  bonus: MetaBonus,
-  t: (key: string, options?: Record<string, unknown>) => string
-): string {
+export function formatBonus(bonus: MetaBonus, t: Translate): string {
   switch (bonus.type) {
     case "EXTRA_DRAW":
       return t("library.bonus.extraDraw", { value: bonus.value });
@@ -35,7 +46,7 @@ export function formatBonus(
     case "ATTACK_BONUS":
       return t("library.bonus.attackBonus", { value: bonus.value });
     case "ALLY_SLOTS":
-      return t("library.bonus.allySlots", { value: bonus.value });
+      return t("library.bonus.allySlots", { count: bonus.value });
     case "STARTING_GOLD":
       return t("library.bonus.startingGold", { value: bonus.value });
     case "EXTRA_CARD_REWARD_CHOICES":

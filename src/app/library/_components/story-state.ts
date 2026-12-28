@@ -20,6 +20,19 @@ export function getSlotState(
     : "LOCKED_RESOURCES";
 }
 
+/** The stories to restore first, those already restored left out. */
+export function getMissingPrerequisites(
+  histoire: Histoire,
+  progression: MetaProgress,
+  histoires: Histoire[]
+): Histoire[] {
+  return histoires.filter(
+    ({ id }) =>
+      histoire.prerequis.includes(id) &&
+      !progression.unlockedStoryIds.includes(id)
+  );
+}
+
 export function getMissingResources(
   histoire: Histoire,
   progression: MetaProgress

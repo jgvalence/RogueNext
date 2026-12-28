@@ -50,7 +50,7 @@ export const fr = {
     availableState: "À restaurer",
     resourceState: "Fragments manquants",
     exchangeState: "À portée par échange",
-    prerequisiteState: "Prérequis manquant",
+    prerequisiteState: "Après : {{list}}",
     inspect: "Consulter le tome",
     effectiveBonus: "Pour vos prochaines expéditions",
     viewPrerequisite: "Consulter ce prérequis",
@@ -312,7 +312,10 @@ export const fr = {
       extraHp: "+{{value}} PV max",
       extraHandAtStart: "+{{value}} carte en main de départ",
       attackBonus: "+{{value}} dégâts des cartes Attaque",
-      allySlots: "+{{value}} emplacement(s) allié",
+      allySlots_one: "+{{count}} place d’allié",
+      allySlots_other: "+{{count}} places d’allié",
+      unlockAllies_one: "Débloque les alliés ({{count}} place)",
+      unlockAllies_other: "Débloque les alliés ({{count}} places)",
       startingGold: "+{{value}} or de départ à chaque expédition",
       extraCardRewardChoices: "+{{value}} choix de carte en récompense",
       relicDiscount: "{{value}}% de réduction sur les reliques",
@@ -2726,6 +2729,12 @@ export const fr = {
         "Retire 1 carte de votre deck. Chaque purge achetée rend les suivantes plus chères.",
       bloodPurge:
         "Retire 1 carte de votre deck en sacrifiant {{amount}} PV. Chaque purge achetée rend les suivantes plus chères.",
+    },
+    lockedAlly: {
+      title: "Place fermée",
+      description:
+        "L’histoire « {{story}} » ({{realm}}) permet de recruter un compagnon de combat.",
+      where: "À la Bibliothèque",
     },
     energyCost: "{{cost}} énergie",
     sold: "VENDU",

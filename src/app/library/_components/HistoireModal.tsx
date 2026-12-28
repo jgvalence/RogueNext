@@ -11,7 +11,7 @@ import {
   RogueTag,
 } from "@/components/ui/rogue";
 import { BIOME_THEMES, VISUEL_ICONS, TIER_LABELS } from "./constants";
-import { formatBonus } from "./format-bonus";
+import { formatStoryBonus } from "./format-bonus";
 import type { SlotState } from "./constants";
 import {
   getMissingResources,
@@ -171,7 +171,9 @@ export function HistoireModal({
             {t("menu.effectiveBonus")}
           </p>
           <p className={`!mb-0 text-sm font-semibold ${theme.accent}`}>
-            {gain ? formatBonus(gain, t) : t("library.noBonusGain")}
+            {gain
+              ? formatStoryBonus(histoire, gain, t)
+              : t("library.noBonusGain")}
           </p>
         </div>
 

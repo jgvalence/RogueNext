@@ -26,7 +26,10 @@ import { CardPickerModal } from "../shared/CardPickerModal";
 import { GameCard } from "../combat/GameCard";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
+import { keepFrenchSpacing } from "@/lib/i18n/french-spacing";
+import { localizeStoryTitle } from "@/lib/i18n/stories";
 import { allyDefinitions } from "@/game/data/allies";
+import { FIRST_ALLY_STORY } from "@/game/data/histoires";
 import { playSound } from "@/lib/sound";
 import { RoomArtwork } from "../shared/RoomArtwork";
 
@@ -643,6 +646,7 @@ export function ShopView({
                 </button>
               );
             })}
+            {allySlots === 0 && <LockedAllyTile />}
             <div className="pointer-events-none absolute inset-x-0 bottom-0 h-7 rounded-b-2xl border-t border-amber-700/20 bg-gradient-to-b from-amber-950/75 to-black/70" />
           </div>
 
@@ -700,6 +704,41 @@ export function ShopView({
           }
         />
       )}
+    </div>
+  );
+}
+
+/** Nobody is for sale before the first ally story: says what opens the place. */
+function LockedAllyTile() {
+  const { t } = useTranslation();
+  return (
+    <div
+      data-ally-locked
+      className="shop-tile relative flex flex-col items-stretch overflow-hidden rounded-xl border border-dashed border-teal-500/40 bg-slate-950/70 text-left"
+    >
+      <div className="relative flex h-[72px] shrink-0 items-center justify-center overflow-hidden bg-gradient-to-b from-teal-950/50 to-slate-950">
+        <ShopItemIcon type="ally" className="h-12 w-12 text-teal-400/25" />
+        <span className="absolute left-2 top-2 text-[8px] font-black uppercase tracking-widest text-teal-300">
+          {t("shop.itemName.ally")}
+        </span>
+      </div>
+      <div className="flex flex-1 flex-col gap-1 px-2.5 pb-2 pt-2">
+        <p className="text-[11px] font-black leading-tight text-white">
+          {t("shop.lockedAlly.title")}
+        </p>
+        <p className="text-[10px] leading-relaxed text-slate-300 [overflow-wrap:anywhere]">
+          {keepFrenchSpacing(
+            t("shop.lockedAlly.description", {
+              story: localizeStoryTitle(FIRST_ALLY_STORY, t),
+              realm: t(`biome.${FIRST_ALLY_STORY.biome}`),
+            })
+          )}
+        </p>
+      </div>
+      <p className="border-t border-white/8 bg-black/25 px-2.5 py-1.5 text-[11px] font-bold text-teal-200">
+        <span aria-hidden="true">🔒 </span>
+        {t("shop.lockedAlly.where")}
+      </p>
     </div>
   );
 }
