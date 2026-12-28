@@ -88,12 +88,38 @@ export function getOsirisThreshold(enemy: EnemyState): number {
   return isOsirisPhaseTwo(enemy) ? 5 : 8;
 }
 
+/** Verdict bonuses: from the lightest gap to a cap, 1 more per GAP_STEP. */
+const VERDICT_DAMAGE = { min: 5, max: 14 };
+const VERDICT_BLOCK = { min: 8, max: 20 };
+const PHASE_TWO_DAMAGE = { min: 8, max: 18 };
+const PHASE_TWO_BLOCK = { min: 13, max: 26 };
+const GAP_STEP = 4;
+
+/** The verdict weighs as much as the gap between damage dealt and Block. */
+function weighGap(
+  enemy: EnemyState,
+  { min, max }: { min: number; max: number }
+): number {
+  const flags = withDefaultMechanicFlags(enemy.mechanicFlags);
+  const gap = Math.abs(
+    (flags[TURN_DAMAGE_KEY] ?? 0) - (flags[TURN_BLOCK_KEY] ?? 0)
+  );
+  const excess = Math.max(0, gap - getOsirisThreshold(enemy));
+  return Math.min(max, min + Math.floor(excess / GAP_STEP));
+}
+
 export function getOsirisDamageBonus(enemy: EnemyState): number {
-  return isOsirisPhaseTwo(enemy) ? 12 : 8;
+  return weighGap(
+    enemy,
+    isOsirisPhaseTwo(enemy) ? PHASE_TWO_DAMAGE : VERDICT_DAMAGE
+  );
 }
 
 export function getOsirisBlockBonus(enemy: EnemyState): number {
-  return isOsirisPhaseTwo(enemy) ? 18 : 12;
+  return weighGap(
+    enemy,
+    isOsirisPhaseTwo(enemy) ? PHASE_TWO_BLOCK : VERDICT_BLOCK
+  );
 }
 
 export function getOsirisWeakValue(enemy: EnemyState): number {

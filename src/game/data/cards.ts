@@ -41,8 +41,11 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     description: "Deal 12 damage.",
     effects: [{ type: "DAMAGE", value: 12 }],
     inkedVariant: {
-      description: "Deal 18 damage.",
+      description: "Deal 18 damage to ALL enemies.",
+      targeting: "ALL_ENEMIES",
       effects: [{ type: "DAMAGE", value: 18 }],
+      upgradedDescription: "Deal 22 damage to ALL enemies.",
+      upgradedEffects: [{ type: "DAMAGE", value: 22 }],
       inkMarkCost: 2,
     },
     upgrade: {
@@ -7307,10 +7310,10 @@ const BESTIARY_NORMAL_CARD_OVERRIDES: Record<string, BestiaryCardTemplate> = {
       { type: "DAMAGE_EQUAL_BLOCK", value: 1 },
     ],
     upgrade: {
-      description: "Gain 7 block. Deal double your Block as damage.",
+      description: "Gain 8 block. Deal damage equal to your Block.",
       effects: [
-        { type: "BLOCK", value: 7 },
-        { type: "DAMAGE_EQUAL_BLOCK", value: 2 },
+        { type: "BLOCK", value: 8 },
+        { type: "DAMAGE_EQUAL_BLOCK", value: 1 },
       ],
     },
   }),
@@ -8770,7 +8773,6 @@ function applyDistinctiveMechanics(card: CardDefinition): CardDefinition {
 const TRANSFORMATIVE_INK_EFFECTS: Record<string, Effect> = {
   ink_flow: { type: "UPGRADE_RANDOM_CARD_IN_HAND", value: 1 },
   frost_rune_shield: { type: "APPLY_BUFF", value: 1, buff: "WARD" },
-  heavy_strike: { type: "DAMAGE_EQUAL_BLOCK", value: 1 },
   mythic_blow: { type: "DAMAGE_PER_TARGET_BLOCK", value: 1 },
   fortify: { type: "DRAW_CARDS", value: 1 },
   healing_script: { type: "GAIN_INK", value: 2 },
@@ -8801,7 +8803,6 @@ const TRANSFORMATIVE_INK_TARGETING: Record<
   string,
   CardDefinition["targeting"]
 > = {
-  heavy_strike: "ALL_ENEMIES",
   fortify: "ALL_ALLIES",
 };
 
@@ -8962,6 +8963,8 @@ function inkSpecializationCandidates(card: CardDefinition): Array<{
  */
 function applyCreativeInkSpecialization(card: CardDefinition): CardDefinition {
   if (!card.inkedVariant || TRANSFORMATIVE_INK_EFFECTS[card.id]) return card;
+  // Striking every enemy is already a new role.
+  if (card.id === "heavy_strike") return card;
   if (effectPattern(card.effects) !== effectPattern(card.inkedVariant.effects))
     return card;
   if (card.rarity === "COMMON" && stableCardParity(card.id) !== 0) return card;

@@ -894,7 +894,7 @@ describe("Card playing", () => {
     expect(result.player.inkCurrent).toBe(5 - 2 + 1);
   });
 
-  it("playCard upgraded also boosts inked variant effects", () => {
+  it("Inkstone Blow keeps its area but not the hero's Block when inked", () => {
     const rng = createRNG("inked-upgraded-test");
     const state = makeMinimalCombat({
       hand: [
@@ -903,13 +903,25 @@ describe("Card playing", () => {
       player: {
         ...makeMinimalCombat().player,
         inkCurrent: 5,
+        block: 30,
       },
     });
-    const result = playCard(state, "c1", "e1", true, cardDefs, rng);
+    const other = { ...state.enemies[0]!, instanceId: "e2" };
+    const result = playCard(
+      { ...state, enemies: [...state.enemies, other] },
+      "c1",
+      "e1",
+      true,
+      cardDefs,
+      rng
+    );
 
-    // Heavy Strike inked is 18; upgraded inked uses boosted effects => 27.
-    // The played card does not count as the other upgraded card it asks for.
-    expect(result.enemies[0]?.currentHp).toBe(14 - 27);
+    // 22 for the upgraded inked version, whatever the Block. The played card
+    // does not count as the other upgraded card it asks for.
+    expect(result.enemies.map((enemy) => enemy.currentHp)).toEqual([
+      14 - 22,
+      14 - 22,
+    ]);
   });
 
   it("book_of_the_dead spends ink for a zero-energy setup swing", () => {
@@ -7528,12 +7540,18 @@ describe("Relics", () => {
   });
 
   it("Maat and Quetzal reward committing the first card type", () => {
-    const maat = applyRelicsOnCardPlayed(
-      makeMinimalCombat(),
-      ["eye_of_maat"],
-      "ATTACK"
+    const before = makeMinimalCombat();
+    const maat = (cardType: "ATTACK" | "SKILL") =>
+      applyRelicsOnCardPlayed(before, ["eye_of_maat"], cardType);
+    expect(maat("ATTACK").player.block).toBe(before.player.block + 5);
+    expect(maat("ATTACK").enemies).toEqual(before.enemies);
+    expect(maat("SKILL").player.block).toBe(before.player.block);
+    expect(maat("SKILL").enemies[0]!.currentHp).toBe(
+      before.enemies[0]!.currentHp - 5
     );
-    expect(getBuffStacks(maat.enemies[0]?.buffs ?? [], "WEAK")).toBe(1);
+    expect(
+      applyRelicsOnCombatStart(before, ["eye_of_maat"]).player.energyMax
+    ).toBe(before.player.energyMax);
 
     const quetzal = applyRelicsOnCardPlayed(
       makeMinimalCombat({
@@ -8021,54 +8039,6 @@ describe("Combat disruption effects", () => {
 
     expect(afterDraw.hand).toHaveLength(0);
     expect(afterDraw.discardPile.map((c) => c.instanceId)).toContain("c1");
-  });
-
-  it("support enemies use offensive fallback when alone", () => {
-    const supportDef = Array.from(enemyDefs.values()).find((def) => {
-      if (def.role !== "SUPPORT") return false;
-      const hasSupportAbility = def.abilities.some(
-        (a) => !a.effects.some((e) => e.type === "DAMAGE")
-      );
-      const hasDamageAbility = def.abilities.some((a) =>
-        a.effects.some((e) => e.type === "DAMAGE")
-      );
-      return hasSupportAbility && hasDamageAbility;
-    });
-    expect(supportDef).toBeDefined();
-    if (!supportDef) return;
-
-    const supportAbilityIndex = supportDef.abilities.findIndex(
-      (a) => !a.effects.some((e) => e.type === "DAMAGE")
-    );
-    expect(supportAbilityIndex).toBeGreaterThanOrEqual(0);
-    if (supportAbilityIndex < 0) return;
-
-    const enemy = {
-      instanceId: "support-1",
-      definitionId: supportDef.id,
-      name: supportDef.name,
-      currentHp: supportDef.maxHp,
-      maxHp: supportDef.maxHp,
-      block: 0,
-      speed: supportDef.speed,
-      buffs: [],
-      intentIndex: supportAbilityIndex,
-    };
-    const state = makeMinimalCombat({
-      player: { ...makeMinimalCombat().player, currentHp: 80, maxHp: 80 },
-      enemies: [enemy],
-      allies: [],
-    });
-
-    const result = executeOneEnemyTurn(
-      state,
-      enemy,
-      supportDef,
-      createRNG("support-alone-fallback"),
-      enemyDefs
-    );
-
-    expect(result.player.currentHp).toBeLessThan(80);
   });
 });
 

@@ -18,6 +18,7 @@ import { drawCards, discardHand, shuffleDeck } from "./deck";
 import {
   executeAlliesTurn,
   executeEnemiesTurn,
+  getLoneSupportIntentIndexes,
   staggerOpeningAttacks,
 } from "./enemies";
 import { applyMetaBonusesToCombat } from "./meta";
@@ -306,9 +307,13 @@ export function initCombat(
     if (!def) throw new Error(`Unknown enemy definition: ${id}`);
     const spawnedCount = enemySpawnCountByDef[id] ?? 0;
     enemySpawnCountByDef[id] = spawnedCount + 1;
-    const abilityCount = Math.max(1, def.abilities.length);
+    const openingIntents =
+      encounterEnemyIds.length === 1
+        ? getLoneSupportIntentIndexes(def)
+        : def.abilities.map((_, index) => index);
     // Desync identical enemies so they don't mirror the exact same opening intent.
-    const initialIntentIndex = spawnedCount % abilityCount;
+    const initialIntentIndex =
+      openingIntents[spawnedCount % Math.max(1, openingIntents.length)] ?? 0;
     const scaledHp = Math.max(1, Math.round(def.maxHp * getHpMultiplier(id)));
     const startingBlock = getEnemyStartingBlock(
       difficultyLevel,

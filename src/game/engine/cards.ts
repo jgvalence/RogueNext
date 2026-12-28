@@ -45,7 +45,7 @@ import {
   releasePetrifiedCard,
   synchronizeMedusaCombatState,
 } from "./medusa";
-import { synchronizeHydraCombatState } from "./hydra";
+import { beginHydraPlayerAction, synchronizeHydraCombatState } from "./hydra";
 import { synchronizeKoscheiCombatState } from "./koschei";
 import { synchronizeOsirisCombatState } from "./osiris-judgment";
 import { synchronizeQuetzalcoatlCombatState } from "./quetzalcoatl";
@@ -263,7 +263,7 @@ export function playCard(
 
   // Deduct costs
   let current: CombatState = {
-    ...state,
+    ...beginHydraPlayerAction(state),
     analyticsInkSpent: (state.analyticsInkSpent ?? 0) + inkCost,
     analyticsInkedCardsPlayed:
       (state.analyticsInkedCardsPlayed ?? 0) + (isUsingInkedVariant ? 1 : 0),

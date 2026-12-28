@@ -143,6 +143,7 @@ export function useCombatOutcome({
       const encounterRules = {
         holdsRelic: guardianHoldsRelic(state),
         floorFormat: getFloorFormat(state.map),
+        usableItems: state.usableItems ?? [],
       };
       const generatedRewards = generateCombatRewards(
         state.floor,

@@ -31,6 +31,12 @@ export const POTION_REWARD_RELIC_ID = "quartermaster_cork";
 export const POTION_DOUBLE_RELIC_ID = "distillers_prism";
 const OMENS_COMPASS_RELIC_ID = "omens_compass";
 
+/** Potions to carry before a relic about potions is worth a choice. */
+const POTIONS_NEEDED: Partial<Record<string, number>> = {
+  [POTION_CAPACITY_RELIC_ID]: 2,
+  [POTION_DOUBLE_RELIC_ID]: 1,
+};
+
 /**
  * Whether a relic found now can still do something in this run. Omen's Compass
  * adds to the rewards of the bosses to come, and the last boss gives none.
@@ -41,8 +47,24 @@ export function canRelicStillServe(
     floor,
     isBossReward = false,
     isInfiniteMode = false,
-  }: { floor: number; isBossReward?: boolean; isInfiniteMode?: boolean }
+    usableItems,
+    relicIds = [],
+  }: {
+    floor: number;
+    isBossReward?: boolean;
+    isInfiniteMode?: boolean;
+    /** Potions carried, when the offer should take them into account. */
+    usableItems?: readonly unknown[];
+    relicIds?: readonly string[];
+  }
 ): boolean {
+  const potionsNeeded = POTIONS_NEEDED[relicId];
+  if (
+    potionsNeeded !== undefined &&
+    usableItems !== undefined &&
+    usableItems.length < potionsNeeded
+  )
+    return relicIds.includes(POTION_REWARD_RELIC_ID);
   // Only Infinite mode goes past the last floor.
   const lastFloor = GAME_CONSTANTS.MAX_FLOORS;
   if (relicId !== OMENS_COMPASS_RELIC_ID) return true;
@@ -808,17 +830,6 @@ export function applyRelicsOnCombatStart(
         break;
 
       case "solar_disc":
-        current = {
-          ...current,
-          player: {
-            ...current.player,
-            energyMax: current.player.energyMax + 1,
-            energyCurrent: current.player.energyCurrent + 1,
-          },
-        };
-        break;
-
-      case "eye_of_maat":
         current = {
           ...current,
           player: {
@@ -2171,8 +2182,9 @@ export function applyRelicsOnCardPlayed(
 
       case "eye_of_maat":
         if (getCounter(current, "turn_cards_played") === 1) {
-          if (cardType === "ATTACK") applyDebuffToAllEnemies("WEAK");
-          if (cardType === "SKILL") {
+          // The scales give back what was not played.
+          if (cardType === "SKILL") applyDamageToAllEnemies(5);
+          if (cardType === "ATTACK") {
             current = {
               ...current,
               player: { ...current.player, block: current.player.block + 5 },

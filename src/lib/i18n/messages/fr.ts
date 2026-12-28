@@ -1153,11 +1153,11 @@ export const fr = {
     },
     potion_weakness: {
       name: "Brume pâle",
-      description: "Applique 2 Faible à un ennemi.",
+      description: "Applique 3 Faible à un ennemi.",
     },
     potion_vulnerable: {
       name: "Solvant de marge",
-      description: "Applique 2 Vulnérable à un ennemi.",
+      description: "Applique 3 Vulnérable à un ennemi.",
     },
     potion_guardian: {
       name: "Baume de garde",
@@ -1257,7 +1257,8 @@ export const fr = {
       gainStrength: "Gagne {{value}} Force",
       gainFocus: "Gagne {{value}} Concentration",
       applyDebuff: "Applique {{value}} {{buff}}",
-      forTurns: "{{text}} ({{count}} tours)",
+      forTurns_one: "{{text}} ({{count}} tour)",
+      forTurns_other: "{{text}} ({{count}} tours)",
       applyDebuffAll: "Applique {{value}} {{buff}} à tous les ennemis",
       applyBuff: "Gagne {{value}} {{buff}}",
       nextCardDoubleDamage:
@@ -1341,11 +1342,13 @@ export const fr = {
     },
     WEAK: {
       label: "Faible",
-      description: "Réduit les dégâts infligés de 25%.",
+      description:
+        "Réduit les dégâts infligés de 25 %, quel que soit le nombre : seule la durée compte.",
     },
     VULNERABLE: {
       label: "Vulnérable",
-      description: "Augmente les dégâts subis de 50%.",
+      description:
+        "Augmente les dégâts subis de 50 %, quel que soit le nombre : seule la durée compte.",
     },
     STUN: {
       label: "Étourdi",
@@ -2245,17 +2248,17 @@ export const fr = {
       attackVerdictCompact: "Trop offensif",
       blockVerdictCompact: "Trop défensif",
       balancedDetail:
-        "Ce tour : {{damage}} dégâts infligés contre {{block}} Armure gagnée. Gardez un écart de moins de {{threshold}} pour éviter un verdict.",
+        "Ce tour : {{damage}} dégâts infligés contre {{block}} Armure gagnée. Gardez un écart de moins de {{threshold}} pour éviter un verdict : plus l'écart est grand, plus il est dur.",
       attackVerdictLabel: "Verdict : trop offensif",
       attackVerdictShort:
         "Sa prochaine action : +{{bonus}} dégâts et {{weak}} Faible",
       attackVerdictDetail:
-        "{{damage}} dégâts contre {{block}} Armure : trop offensif. Sa prochaine action gagne +{{bonus}} dégâts et vous applique {{weak}} Faible.",
+        "{{damage}} dégâts contre {{block}} Armure : trop offensif. Sa prochaine action gagne +{{bonus}} dégâts (plus l'écart est grand, plus il frappe fort) et vous applique {{weak}} Faible.",
       blockVerdictLabel: "Verdict : trop défensif",
       blockVerdictShort:
         "Sa prochaine action : +{{bonus}} Armure et {{vulnerable}} Vulnérable",
       blockVerdictDetail:
-        "{{damage}} dégâts contre {{block}} Armure : trop défensif. Sa prochaine action gagne +{{bonus}} Armure et vous applique {{vulnerable}} Vulnérable.",
+        "{{damage}} dégâts contre {{block}} Armure : trop défensif. Sa prochaine action gagne +{{bonus}} Armure (plus l'écart est grand, plus il en gagne) et vous applique {{vulnerable}} Vulnérable.",
     },
     nyarlathotep: {
       prophecyLabel: "Prophétie noire",
@@ -2423,10 +2426,10 @@ export const fr = {
       regrowCompact: "Repousse {{count}}",
       cauterizedCompact: "Cautérisées {{count}}",
       headsDetail:
-        "{{alive}}/{{total}} têtes actives. Tuez une tête puis frappez le corps dans le même tour pour la cautériser.",
+        "{{alive}}/{{total}} têtes actives. Tranchez une tête, puis frappez le corps avec une autre carte dans le même tour pour la cautériser.",
       regrowLabel: "Repousse",
       regrowDetail:
-        "{{count}} tête(s) repousseront au début du tour ennemi si le corps n'est pas touché ce tour.",
+        "{{count}} tête(s) repousseront au début du tour ennemi si une autre carte ne touche pas le corps ce tour.",
       cauterizedLabel: "Cautérisées",
       cauterizedDetail:
         "{{count}} tête(s) cautérisée(s) : elles ne repousseront plus.",
@@ -2922,12 +2925,13 @@ export const fr = {
           },
           {
             effect: "Vulnérable",
-            impact: "La cible subit 50 % de dégâts en plus.",
+            impact:
+              "La cible subit 50 % de dégâts en plus, que la carte en pose 1 ou 4. Le chiffre affiché sur elle compte les tours restants.",
           },
           {
             effect: "Faible",
             impact:
-              "La cible inflige 25 % de dégâts en moins avec ses attaques.",
+              "La cible inflige 25 % de dégâts en moins avec ses attaques, que la carte en pose 1 ou 4. Le chiffre affiché sur elle compte les tours restants.",
           },
           {
             effect: "Poison",

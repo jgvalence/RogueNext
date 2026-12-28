@@ -529,7 +529,7 @@ export const relicDefinitions: RelicDefinitionData[] = [
     id: "eye_of_maat",
     name: "Eye of Maat",
     description:
-      "+1 max Energy. Your first card each turn grants a boon based on its type.",
+      "Your first card each turn grants what it is not: Block for an Attack, damage for a Skill.",
     rarity: "BOSS",
     sourceBossId: "osiris_judgment",
   },

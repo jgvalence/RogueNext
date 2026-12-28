@@ -160,6 +160,40 @@ function getEffectiveWeight(
   return Math.max(0.01, weight);
 }
 
+function hasOffensivePressure(ability: EnemyAbility): boolean {
+  return ability.effects.some(
+    (e) =>
+      e.type === "DAMAGE" ||
+      e.type === "DAMAGE_PER_TARGET_BLOCK" ||
+      e.type === "DRAIN_INK" ||
+      e.type === "APPLY_DEBUFF"
+  );
+}
+
+function hasOtherLivingEnemies(
+  state: CombatState,
+  selfInstanceId: string
+): boolean {
+  return state.enemies.some(
+    (e) => e.instanceId !== selfInstanceId && e.currentHp > 0
+  );
+}
+
+/**
+ * A support enemy left alone no longer helps anyone: it only prepares attacks.
+ * Decided when the intent is chosen, so that what is announced is what is played.
+ */
+export function getLoneSupportIntentIndexes(
+  enemyDef: EnemyDefinition
+): number[] {
+  const all = enemyDef.abilities.map((_, index) => index);
+  if (enemyDef.role !== "SUPPORT") return all;
+  const offensive = all.filter((index) =>
+    hasOffensivePressure(enemyDef.abilities[index]!)
+  );
+  return offensive.length > 0 ? offensive : all;
+}
+
 /**
  * Determine which ability an enemy will use next.
  * Uses ability weights with a soft anti-repeat penalty.
@@ -173,14 +207,15 @@ export function getNextIntentIndex(
 ): number {
   const abilities = enemyDef.abilities;
   if (abilities.length === 0) return 0;
-  const selectableIndexes = abilities
-    .map((_, index) => index)
-    .filter((index) =>
-      enemyDef.id === "chapter_guardian" &&
-      !isChapterGuardianRebindPending(enemy)
-        ? index !== CHAPTER_GUARDIAN_REBIND_INTENT_INDEX
-        : true
-    );
+  const allowedIndexes =
+    state && !hasOtherLivingEnemies(state, enemy.instanceId)
+      ? getLoneSupportIntentIndexes(enemyDef)
+      : abilities.map((_, index) => index);
+  const selectableIndexes = allowedIndexes.filter((index) =>
+    enemyDef.id === "chapter_guardian" && !isChapterGuardianRebindPending(enemy)
+      ? index !== CHAPTER_GUARDIAN_REBIND_INTENT_INDEX
+      : true
+  );
   if (selectableIndexes.length === 0) return 0;
   if (selectableIndexes.length === 1) return selectableIndexes[0]!;
 
@@ -249,13 +284,12 @@ export function executeOneEnemyTurn(
     };
   }
 
-  const { ability: definedAbility, usedIntentIndex } =
-    forcedChapterGuardianRebind
-      ? {
-          ability: forcedChapterGuardianRebind,
-          usedIntentIndex: CHAPTER_GUARDIAN_REBIND_INTENT_INDEX,
-        }
-      : pickAbilityForEnemyTurn(state, enemy, enemyDef);
+  const usedIntentIndex = forcedChapterGuardianRebind
+    ? CHAPTER_GUARDIAN_REBIND_INTENT_INDEX
+    : enemy.intentIndex;
+  // The announced ability is always the one played.
+  const definedAbility =
+    forcedChapterGuardianRebind ?? enemyDef.abilities[usedIntentIndex];
   if (!definedAbility) return state;
   const ability = applyRewriteToAbility(enemy, definedAbility);
 
@@ -349,61 +383,6 @@ export function executeOneEnemyTurn(
       )
     )
   );
-}
-
-function hasOffensivePressure(ability: EnemyAbility): boolean {
-  return ability.effects.some(
-    (e) =>
-      e.type === "DAMAGE" ||
-      e.type === "DAMAGE_PER_TARGET_BLOCK" ||
-      e.type === "DRAIN_INK" ||
-      e.type === "APPLY_DEBUFF"
-  );
-}
-
-function hasOtherLivingEnemies(
-  state: CombatState,
-  selfInstanceId: string
-): boolean {
-  return state.enemies.some(
-    (e) => e.instanceId !== selfInstanceId && e.currentHp > 0
-  );
-}
-
-function pickAbilityForEnemyTurn(
-  state: CombatState,
-  enemy: EnemyState,
-  enemyDef: EnemyDefinition
-): { ability: EnemyAbility | null; usedIntentIndex: number } {
-  const defaultAbility = enemyDef.abilities[enemy.intentIndex] ?? null;
-  if (!defaultAbility) {
-    return { ability: null, usedIntentIndex: enemy.intentIndex };
-  }
-
-  // A guard shown to the player stays a guard even if all its allies die.
-  if (
-    enemyDef.role !== "SUPPORT" ||
-    enemy.mechanicFlags?.deferredStrike != null
-  ) {
-    return { ability: defaultAbility, usedIntentIndex: enemy.intentIndex };
-  }
-
-  if (hasOtherLivingEnemies(state, enemy.instanceId)) {
-    return { ability: defaultAbility, usedIntentIndex: enemy.intentIndex };
-  }
-
-  if (hasOffensivePressure(defaultAbility)) {
-    return { ability: defaultAbility, usedIntentIndex: enemy.intentIndex };
-  }
-
-  const fallbackIndex = enemyDef.abilities.findIndex(hasOffensivePressure);
-  if (fallbackIndex < 0) {
-    return { ability: defaultAbility, usedIntentIndex: enemy.intentIndex };
-  }
-  return {
-    ability: enemyDef.abilities[fallbackIndex] ?? defaultAbility,
-    usedIntentIndex: fallbackIndex,
-  };
 }
 
 /**

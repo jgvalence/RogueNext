@@ -120,7 +120,12 @@ function getEligibleEventRelics(state: RunState): RelicDefinitionData[] {
   return available.filter(
     (r) =>
       unlockedRelicIds.has(r.id) &&
-      canRelicStillServe(r.id, { floor: state.floor, isInfiniteMode })
+      canRelicStillServe(r.id, {
+        floor: state.floor,
+        isInfiniteMode,
+        usableItems: state.usableItems ?? [],
+        relicIds: state.relicIds,
+      })
   );
 }
 

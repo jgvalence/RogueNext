@@ -21,16 +21,16 @@ export const bossGuides: Record<string, { fr: string; en: string }> = {
     en: "Each turn, Medusa forbids a 2-card sequence (two in phase 2). Playing it petrifies the 2nd card: +1 cost (+2 in phase 2) until you play it again. Any non-Attack card counts as a Skill.",
   },
   hydra_aspect: {
-    fr: "Tuez une tête et touchez le corps de l’Hydre dans le même tour pour la cautériser définitivement ; sinon elle repousse à la fin de votre tour. En phase 2, une troisième tête apparaît.",
-    en: "Kill a head and hit the Hydra’s body in the same turn to cauterize it for good; otherwise it regrows at the end of your turn. In phase 2, a third head appears.",
+    fr: "Tranchez une tête, puis touchez le corps de l’Hydre avec une autre carte dans le même tour pour la cautériser définitivement ; sinon elle repousse à la fin de votre tour. Une attaque sur tous les ennemis peut trancher plusieurs têtes, mais ne les cautérise pas elle-même. En phase 2, une troisième tête apparaît.",
+    en: "Cut off a head, then hit the Hydra’s body with another card in the same turn to cauterize it for good; otherwise it regrows at the end of your turn. An attack on all enemies can cut off several heads, but does not cauterize them itself. In phase 2, a third head appears.",
   },
   ra_avatar: {
     fr: "Dépensez votre Encre avant de finir le tour : chaque tour fini avec de l’Encre charge le Soleil de Râ (+2 en phase 2). À 3 charges, sa Brûlure divine vide votre Encre et frappe plus fort. Briser entièrement son Armure retire 1 charge.",
     en: "Spend your Ink before ending your turn: each turn ended with Ink charges Ra’s Sun (+2 in phase 2). At 3 charges, his Divine Scorch drains your Ink and hits harder. Fully breaking his Block removes 1 charge.",
   },
   osiris_judgment: {
-    fr: "Équilibrez chaque tour dégâts infligés et Armure gagnée : un écart de 8 ou plus (5 en phase 2) déclenche un verdict qui renforce sa prochaine action. Trop de dégâts : il frappe plus fort et vous rend Faible ; trop d’Armure : il gagne de l’Armure et vous rend Vulnérable.",
-    en: "Balance damage dealt and Block gained each turn: a gap of 8 or more (5 in phase 2) triggers a verdict that empowers his next action. Too much damage: he hits harder and makes you Weak; too much Block: he gains Block and makes you Vulnerable.",
+    fr: "Équilibrez chaque tour dégâts infligés et Armure gagnée : un écart de 8 ou plus (5 en phase 2) déclenche un verdict qui renforce sa prochaine action, d’autant plus que l’écart est grand. Trop de dégâts : il frappe plus fort et vous rend Faible ; trop d’Armure : il gagne de l’Armure et vous rend Vulnérable.",
+    en: "Balance damage dealt and Block gained each turn: a gap of 8 or more (5 in phase 2) triggers a verdict that empowers his next action, more so as the gap widens. Too much damage: he hits harder and makes you Weak; too much Block: he gains Block and makes you Vulnerable.",
   },
   nyarlathotep_shard: {
     fr: "Chaque tour, une prophétie interdit une action (piocher via un effet, dépenser de l’Encre, jouer une Attaque ou une Compétence). La première infraction ajoute une carte néfaste à votre Pioche. Deux tabous en phase 2.",

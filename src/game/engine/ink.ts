@@ -16,7 +16,11 @@ import { applyBuff } from "./buffs";
 import { registerBossBlockGain, registerBossInkSpent } from "./boss-progress";
 import { triggerInkRage } from "./ink-rage";
 import { triggerExhaustDamage } from "./lasting-power-triggers";
-import { registerHydraDamage, synchronizeHydraCombatState } from "./hydra";
+import {
+  beginHydraPlayerAction,
+  registerHydraDamage,
+  synchronizeHydraCombatState,
+} from "./hydra";
 import { synchronizeKoscheiCombatState } from "./koschei";
 import { synchronizeMedusaCombatState } from "./medusa";
 import { synchronizeAnansiCombatState } from "./anansi-weaver";
@@ -205,14 +209,15 @@ export function applyInkPower(
   cardDefs: Map<string, CardDefinition>,
   rng: RNG
 ): CombatState {
+  const start = beginHydraPlayerAction(state);
   const next = applyInkPowerInternal(
-    state,
+    start,
     power,
     targetInstanceId,
     cardDefs,
     rng
   );
-  if (next === state) return state;
+  if (next === start) return state;
   const target = state.enemies.some((e) => e.instanceId === targetInstanceId)
     ? targetInstanceId!
     : "player";

@@ -626,11 +626,11 @@ export const RELIC_TEXTS: Record<
   eye_of_maat: {
     fr: [
       "Œil de Maât",
-      "+1 Énergie max. Première carte de chaque tour : une Attaque applique 1 Faible à tous les ennemis, une Compétence donne 5 Armure, un Pouvoir donne 1 Concentration.",
+      "Première carte de chaque tour : une Attaque donne 5 Armure, une Compétence inflige 5 dégâts à tous les ennemis, un Pouvoir donne 1 Concentration.",
     ],
     en: [
       "Eye of Maat",
-      "+1 max Energy. First card each turn: an Attack applies 1 Weak to all enemies, a Skill grants 5 Block, a Power grants 1 Focus.",
+      "First card each turn: an Attack grants 5 Block, a Skill deals 5 damage to all enemies, a Power grants 1 Focus.",
     ],
   },
   griot_drum: {

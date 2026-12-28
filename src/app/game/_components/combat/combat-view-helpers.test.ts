@@ -763,7 +763,7 @@ describe("enemy intent previews", () => {
     expect(markers.map((marker) => marker.compactLabel)).toContain(
       "Too aggressive"
     );
-    expect(chips.some((chip) => chip.includes("+8 bonus"))).toBe(true);
+    expect(chips.some((chip) => chip.includes("+5 bonus"))).toBe(true);
     expect(chips.some((chip) => chip.includes("Weak"))).toBe(true);
   });
 

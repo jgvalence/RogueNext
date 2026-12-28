@@ -222,11 +222,19 @@ function formatEffect(
           : "gameCard.effect.applyDebuff",
         { value: effect.value, buff: buffLabel }
       );
-      return effect.buff === "BLEED"
-        ? t("gameCard.effect.forTurns", {
-            text,
-            count: effect.duration ?? DEFAULT_BLEED_DURATION,
-          })
+      if (effect.buff === "BLEED")
+        return t("gameCard.effect.forTurns", {
+          text,
+          count: effect.duration ?? DEFAULT_BLEED_DURATION,
+        });
+      // Their number is not their duration: "3 Vulnerable" would read as 3
+      // turns when it lasts 2.
+      const isMisleading =
+        (effect.buff === "WEAK" || effect.buff === "VULNERABLE") &&
+        effect.duration !== undefined &&
+        effect.duration !== effect.value;
+      return isMisleading
+        ? t("gameCard.effect.forTurns", { text, count: effect.duration })
         : text;
     }
     case "APPLY_BUFF":

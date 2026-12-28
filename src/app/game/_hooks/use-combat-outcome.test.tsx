@@ -274,7 +274,7 @@ describe("useCombatOutcome", () => {
       expect.any(Number),
       expect.any(Number),
       expect.any(Array),
-      { holdsRelic: undefined, floorFormat: SHORT_FLOOR }
+      { holdsRelic: undefined, floorFormat: SHORT_FLOOR, usableItems: [] }
     );
     expect(params.setIsBossRewards).toHaveBeenCalledWith(true);
   });

@@ -9,6 +9,7 @@ import { applyBuff } from "../engine/buffs";
 import { initCombat } from "../engine/combat";
 import { resolveEffect } from "../engine/effects";
 import { finalizeEnemyRound } from "../engine/enemies";
+import { usableItemDefinitions } from "../engine/items";
 import { applyRelicsOnTurnStart } from "../engine/relics";
 import { createRNG } from "../engine/rng";
 import type { CombatState } from "../schemas/combat-state";
@@ -126,5 +127,27 @@ describe("bleed", () => {
     expect(next.enemies[1]!.buffs).toEqual([
       { type: "BLEED", stacks: 3, duration: 2 },
     ]);
+  });
+});
+
+describe("Weak and Vulnerable", () => {
+  it.each(["WEAK", "VULNERABLE"] as const)(
+    "%s is never shortened by a new one",
+    (type) => {
+      const long = applyBuff([], type, 1, 3);
+      expect(applyBuff(long, type, 2, 1)).toEqual([
+        { type, stacks: 3, duration: 3 },
+      ]);
+      expect(applyBuff(long, type, 1, 4)[0]!.duration).toBe(4);
+      const lasting = applyBuff([], type, 1);
+      expect(applyBuff(lasting, type, 1, 2)[0]!.duration).toBeUndefined();
+    }
+  );
+
+  it("last as long as the potions say", () => {
+    for (const potion of usableItemDefinitions)
+      for (const effect of potion.effects)
+        if (effect.buff === "WEAK" || effect.buff === "VULNERABLE")
+          expect(effect.duration, potion.id).toBe(effect.value);
   });
 });

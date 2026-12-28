@@ -36,6 +36,26 @@ const makeAttackCard = (): CardDefinition => ({
   biome: "LIBRARY",
 });
 
+describe("Weak and Vulnerable", () => {
+  const describeDebuff = (value: number, duration: number) =>
+    localizeCardDescription(
+      {
+        ...makeAttackCard(),
+        effects: [
+          { type: "APPLY_DEBUFF", value, buff: "VULNERABLE", duration },
+        ],
+      },
+      i18n.t
+    );
+
+  it("says how long they last whenever the number would mislead", async () => {
+    await i18n.changeLanguage("fr");
+    expect(describeDebuff(3, 2)).toContain("3 Vulnérable (2 tours)");
+    expect(describeDebuff(2, 1)).toContain("2 Vulnérable (1 tour)");
+    expect(describeDebuff(2, 2)).not.toContain("tour");
+  });
+});
+
 describe("bleed", () => {
   it("says how many turns it lasts on every card that applies it", () => {
     for (const card of allCardDefinitions)

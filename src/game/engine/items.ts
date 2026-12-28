@@ -1,3 +1,4 @@
+import { beginHydraPlayerAction } from "./hydra";
 import { nanoid } from "nanoid";
 import type { RunState } from "../schemas/run-state";
 import type {
@@ -79,16 +80,18 @@ export const usableItemDefinitions: UsableItemDefinition[] = [
   {
     id: "potion_weakness",
     name: "Brume pale",
-    description: "Applique 2 Faiblesse a un ennemi.",
+    description: "Applique 3 Faiblesse a un ennemi.",
     targeting: "SINGLE_ENEMY",
-    effects: [{ type: "APPLY_DEBUFF", value: 2, buff: "WEAK" }],
+    effects: [{ type: "APPLY_DEBUFF", value: 3, buff: "WEAK", duration: 3 }],
   },
   {
     id: "potion_vulnerable",
     name: "Solvant de marge",
-    description: "Applique 2 Vulnerable a un ennemi.",
+    description: "Applique 3 Vulnerable a un ennemi.",
     targeting: "SINGLE_ENEMY",
-    effects: [{ type: "APPLY_DEBUFF", value: 2, buff: "VULNERABLE" }],
+    effects: [
+      { type: "APPLY_DEBUFF", value: 3, buff: "VULNERABLE", duration: 3 },
+    ],
   },
   {
     id: "potion_guardian",
@@ -181,7 +184,7 @@ export function applyUsableItem(
     if (!targetEnemy || targetEnemy.currentHp <= 0) return state;
 
     const combatAfterEffects = resolveEffects(
-      state.combat,
+      beginHydraPlayerAction(state.combat),
       getEffectiveItemEffects(state, def),
       { source: "player", target: { type: "enemy", instanceId: targetId } },
       rng
@@ -196,7 +199,7 @@ export function applyUsableItem(
   }
 
   const combatAfterEffects = resolveEffects(
-    state.combat,
+    beginHydraPlayerAction(state.combat),
     getEffectiveItemEffects(state, def),
     { source: "player", target: "player" },
     rng

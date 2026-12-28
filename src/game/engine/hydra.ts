@@ -5,7 +5,6 @@ import type { EnemyState } from "../schemas/entities";
 import type { EffectSource } from "./effects";
 
 const FLAG_PREFIX = "hydra_heads";
-const BODY_HIT_KEY = `${FLAG_PREFIX}_body_hit_this_turn`;
 const LEFT_HEAD_KEY = `${FLAG_PREFIX}_left`;
 const RIGHT_HEAD_KEY = `${FLAG_PREFIX}_right`;
 const CENTER_HEAD_KEY = `${FLAG_PREFIX}_center`;
@@ -14,12 +13,15 @@ const HEAD_STATE_ALIVE = 0;
 const HEAD_STATE_PENDING = 1;
 const HEAD_STATE_CAUTERIZED = 2;
 const HEAD_STATE_DORMANT = 3;
+/** Cut by the card being played: only a later action can seal it. */
+const HEAD_STATE_JUST_CUT = 4;
 
 type HydraHeadState =
   | typeof HEAD_STATE_ALIVE
   | typeof HEAD_STATE_PENDING
   | typeof HEAD_STATE_CAUTERIZED
-  | typeof HEAD_STATE_DORMANT;
+  | typeof HEAD_STATE_DORMANT
+  | typeof HEAD_STATE_JUST_CUT;
 
 type HydraHeadKey = "LEFT" | "RIGHT" | "CENTER";
 
@@ -92,6 +94,7 @@ function clampHeadState(value: number): HydraHeadState {
   if (value === HEAD_STATE_PENDING) return HEAD_STATE_PENDING;
   if (value === HEAD_STATE_CAUTERIZED) return HEAD_STATE_CAUTERIZED;
   if (value === HEAD_STATE_DORMANT) return HEAD_STATE_DORMANT;
+  if (value === HEAD_STATE_JUST_CUT) return HEAD_STATE_JUST_CUT;
   return HEAD_STATE_ALIVE;
 }
 
@@ -100,7 +103,6 @@ function withDefaultMechanicFlags(
 ): Record<string, number> {
   return {
     ...(flags ?? {}),
-    [BODY_HIT_KEY]: sanitizeFlag(flags?.[BODY_HIT_KEY], 0),
     [LEFT_HEAD_KEY]: clampHeadState(
       sanitizeFlag(flags?.[LEFT_HEAD_KEY], HEAD_STATE_ALIVE)
     ),
@@ -122,12 +124,7 @@ function setFlag(enemy: EnemyState, key: string, value: number): EnemyState {
     ...enemy,
     mechanicFlags: {
       ...withDefaultMechanicFlags(enemy.mechanicFlags),
-      [key]:
-        key === LEFT_HEAD_KEY ||
-        key === RIGHT_HEAD_KEY ||
-        key === CENTER_HEAD_KEY
-          ? clampHeadState(value)
-          : sanitizeFlag(value, 0),
+      [key]: clampHeadState(value),
     },
   };
 }
@@ -205,17 +202,11 @@ function reconcileMissingHydraHeads(state: CombatState): CombatState {
 
   return updateHydra(state, (enemy) => {
     let next = enemy;
-    const bodyHitThisTurn = getFlag(next, BODY_HIT_KEY) > 0;
-
     for (const head of HYDRA_HEADS) {
       if (getHeadState(next, head) !== HEAD_STATE_ALIVE) continue;
       if (findLivingEnemyByDefinitionId(state, head.definitionId)) continue;
 
-      next = setHeadState(
-        next,
-        head,
-        bodyHitThisTurn ? HEAD_STATE_CAUTERIZED : HEAD_STATE_PENDING
-      );
+      next = setHeadState(next, head, HEAD_STATE_JUST_CUT);
     }
 
     return next;
@@ -289,10 +280,32 @@ export function resetHydraTurnState(state: CombatState): CombatState {
   const hydra = getHydraEnemy(state);
   if (!hydra) return state;
 
-  const current = updateHydra(state, (enemy) =>
-    setFlag(enemy, BODY_HIT_KEY, 0)
+  return ensureHydraHeads(state);
+}
+
+/**
+ * Starts a card, a power or an item: the heads cut by the previous one can now
+ * be sealed. One wide blow never cuts a head and seals it by itself.
+ */
+export function beginHydraPlayerAction(state: CombatState): CombatState {
+  const hydra = getHydraEnemy(state);
+  if (
+    !hydra ||
+    !HYDRA_HEADS.some(
+      (head) => getHeadState(hydra, head) === HEAD_STATE_JUST_CUT
+    )
+  )
+    return state;
+
+  return updateHydra(state, (enemy) =>
+    HYDRA_HEADS.reduce(
+      (next, head) =>
+        getHeadState(next, head) === HEAD_STATE_JUST_CUT
+          ? setHeadState(next, head, HEAD_STATE_PENDING)
+          : next,
+      enemy
+    )
   );
-  return ensureHydraHeads(current);
 }
 
 export function finalizeHydraPlayerTurn(state: CombatState): CombatState {
@@ -300,10 +313,12 @@ export function finalizeHydraPlayerTurn(state: CombatState): CombatState {
   if (!hydra) return state;
 
   let current = updateHydra(state, (enemy) => {
-    let next = setFlag(enemy, BODY_HIT_KEY, 0);
+    let next = enemy;
 
     for (const head of HYDRA_HEADS) {
-      if (getHeadState(next, head) !== HEAD_STATE_PENDING) continue;
+      const headState = getHeadState(next, head);
+      if (headState !== HEAD_STATE_PENDING && headState !== HEAD_STATE_JUST_CUT)
+        continue;
       next = setHeadState(next, head, HEAD_STATE_ALIVE);
     }
 
@@ -361,10 +376,15 @@ export function registerHydraDamage(
 
   if (targetEnemy.definitionId === "hydra_aspect") {
     let current = updateHydra(state, (enemy) => {
-      let next = setFlag(enemy, BODY_HIT_KEY, 1);
+      let next = enemy;
 
       for (const head of HYDRA_HEADS) {
-        if (getHeadState(next, head) !== HEAD_STATE_PENDING) continue;
+        const headState = getHeadState(next, head);
+        const canSeal =
+          headState === HEAD_STATE_PENDING ||
+          // Allies act on their own: their blow counts as a later action.
+          (headState === HEAD_STATE_JUST_CUT && source !== "player");
+        if (!canSeal) continue;
         next = setHeadState(next, head, HEAD_STATE_CAUTERIZED);
       }
 
@@ -379,13 +399,7 @@ export function registerHydraDamage(
   if (!headConfig || targetEnemy.currentHp > 0) return state;
 
   let current = updateHydra(state, (enemy) =>
-    setHeadState(
-      enemy,
-      headConfig,
-      getFlag(enemy, BODY_HIT_KEY) > 0
-        ? HEAD_STATE_CAUTERIZED
-        : HEAD_STATE_PENDING
-    )
+    setHeadState(enemy, headConfig, HEAD_STATE_JUST_CUT)
   );
 
   current = pruneDeadHydraHeads(current);
@@ -402,9 +416,10 @@ export function getHydraPendingHeadDefinitionIds(
   };
   if (!isHydraEnemy(hydra)) return [];
 
-  return HYDRA_HEADS.filter(
-    (head) => getHeadState(hydra, head) === HEAD_STATE_PENDING
-  ).map((head) => head.definitionId);
+  return HYDRA_HEADS.filter((head) => {
+    const state = getHeadState(hydra, head);
+    return state === HEAD_STATE_PENDING || state === HEAD_STATE_JUST_CUT;
+  }).map((head) => head.definitionId);
 }
 
 export function getHydraUiState(
@@ -424,7 +439,7 @@ export function getHydraUiState(
       key: head.key,
       definitionId: head.definitionId,
       state:
-        state === HEAD_STATE_PENDING
+        state === HEAD_STATE_PENDING || state === HEAD_STATE_JUST_CUT
           ? "PENDING"
           : state === HEAD_STATE_CAUTERIZED
             ? "CAUTERIZED"

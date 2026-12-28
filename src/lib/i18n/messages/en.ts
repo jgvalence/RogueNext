@@ -1320,11 +1320,11 @@ export const en = {
     },
     potion_weakness: {
       name: "Pale Mist",
-      description: "Apply 2 Weak to one enemy.",
+      description: "Apply 3 Weak to one enemy.",
     },
     potion_vulnerable: {
       name: "Margin Solvent",
-      description: "Apply 2 Vulnerable to one enemy.",
+      description: "Apply 3 Vulnerable to one enemy.",
     },
     potion_guardian: {
       name: "Guardian Balm",
@@ -1422,7 +1422,8 @@ export const en = {
       gainStrength: "Gain {{value}} Strength",
       gainFocus: "Gain {{value}} Focus",
       applyDebuff: "Apply {{value}} {{buff}}",
-      forTurns: "{{text}} ({{count}} turns)",
+      forTurns_one: "{{text}} ({{count}} turn)",
+      forTurns_other: "{{text}} ({{count}} turns)",
       applyDebuffAll: "Apply {{value}} {{buff}} to all enemies",
       applyBuff: "Gain {{value}} {{buff}}",
       nextCardDoubleDamage:
@@ -1500,11 +1501,13 @@ export const en = {
     },
     WEAK: {
       label: "Weak",
-      description: "Reduces damage dealt by 25%.",
+      description:
+        "Reduces damage dealt by 25%, whatever the number: only the duration matters.",
     },
     VULNERABLE: {
       label: "Vulnerable",
-      description: "Increases damage taken by 50%.",
+      description:
+        "Increases damage taken by 50%, whatever the number: only the duration matters.",
     },
     STUN: {
       label: "Stunned",
@@ -2378,17 +2381,17 @@ export const en = {
       attackVerdictCompact: "Too aggressive",
       blockVerdictCompact: "Too defensive",
       balancedDetail:
-        "This turn: {{damage}} damage dealt vs {{block}} Block gained. Keep the gap under {{threshold}} to avoid a verdict.",
+        "This turn: {{damage}} damage dealt vs {{block}} Block gained. Keep the gap under {{threshold}} to avoid a verdict: the wider the gap, the harsher it is.",
       attackVerdictLabel: "Verdict: too aggressive",
       attackVerdictShort:
         "His next action: +{{bonus}} damage and {{weak}} Weak",
       attackVerdictDetail:
-        "{{damage}} damage vs {{block}} Block: too aggressive. His next action gains +{{bonus}} damage and applies {{weak}} Weak to you.",
+        "{{damage}} damage vs {{block}} Block: too aggressive. His next action gains +{{bonus}} damage (the wider the gap, the harder he hits) and applies {{weak}} Weak to you.",
       blockVerdictLabel: "Verdict: too defensive",
       blockVerdictShort:
         "His next action: +{{bonus}} Block and {{vulnerable}} Vulnerable",
       blockVerdictDetail:
-        "{{damage}} damage vs {{block}} Block: too defensive. His next action gains +{{bonus}} Block and applies {{vulnerable}} Vulnerable to you.",
+        "{{damage}} damage vs {{block}} Block: too defensive. His next action gains +{{bonus}} Block (the wider the gap, the more he gains) and applies {{vulnerable}} Vulnerable to you.",
     },
     nyarlathotep: {
       prophecyLabel: "Black Prophecy",
@@ -2555,10 +2558,10 @@ export const en = {
       regrowCompact: "Regrow {{count}}",
       cauterizedCompact: "Seared {{count}}",
       headsDetail:
-        "{{alive}}/{{total}} heads active. Kill a head and hit the body in the same turn to cauterize it.",
+        "{{alive}}/{{total}} heads active. Cut off a head, then hit the body with another card in the same turn to cauterize it.",
       regrowLabel: "Regrowth",
       regrowDetail:
-        "{{count}} head(s) will regrow when the enemy turn begins unless the body is hit this turn.",
+        "{{count}} head(s) will regrow when the enemy turn begins unless another card hits the body this turn.",
       cauterizedLabel: "Cauterized",
       cauterizedDetail: "{{count}} head(s) cauterized: they will not regrow.",
     },
@@ -3040,11 +3043,13 @@ export const en = {
           },
           {
             effect: "Vulnerable",
-            impact: "The target takes 50% more damage.",
+            impact:
+              "The target takes 50% more damage, whether the card applies 1 or 4. The number shown on it counts the turns left.",
           },
           {
             effect: "Weak",
-            impact: "The target deals 25% less damage with its attacks.",
+            impact:
+              "The target deals 25% less damage with its attacks, whether the card applies 1 or 4. The number shown on it counts the turns left.",
           },
           {
             effect: "Poison",

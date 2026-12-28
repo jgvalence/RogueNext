@@ -1,3 +1,4 @@
+import type { CardDefinition } from "../schemas/cards";
 import { describe, expect, it } from "vitest";
 import { allCardDefinitions } from "../data";
 import { lootableCardDefinitions } from "../data/cards";
@@ -51,6 +52,23 @@ describe("divergent card upgrades", () => {
     const branchA = buildUpgradedCardDefinition(card, "A");
     const branchB = buildUpgradedCardDefinition(card, "B");
     expect(branchA.effects).not.toEqual(branchB.effects);
+  });
+
+  it("also strengthens inked versions that do not say how", () => {
+    const damage = (card: CardDefinition) =>
+      card.inkedVariant!.effects.find(({ type }) => type === "DAMAGE")!.value;
+    const silent = collectibleCards.filter(
+      ({ inkedVariant }) =>
+        inkedVariant?.effects.some(({ type }) => type === "DAMAGE") &&
+        !inkedVariant.upgradedEffects
+    );
+    expect(silent.length).toBeGreaterThan(10);
+    for (const card of silent)
+      for (const branch of ["A", "B"] as const)
+        expect(
+          damage(buildUpgradedCardDefinition(card, branch)),
+          `${card.id}:${branch}`
+        ).toBeGreaterThan(damage(card));
   });
 
   it("keeps exactly 39 owned cards per character", () => {

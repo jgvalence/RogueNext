@@ -407,10 +407,12 @@ export function generateCombatRewards(
   {
     holdsRelic,
     floorFormat = SHORT_FLOOR,
+    usableItems,
   }: {
     /** Known in advance for an antechamber guardian, drawn for other elites. */
     holdsRelic?: boolean;
     floorFormat?: FloorFormat;
+    usableItems?: readonly unknown[];
   } = {}
 ): CombatRewards {
   const lootLuck = getTotalLootLuck(currentRelicIds, metaLootLuckBonus);
@@ -556,6 +558,8 @@ export function generateCombatRewards(
         isBossReward: isBoss,
         // Infinite mode is the one that gives no resources.
         isInfiniteMode: disableBiomeResourceRewards,
+        usableItems,
+        relicIds: currentRelicIds,
       })
   );
   let relicChoices: RelicDefinitionData[] = [];

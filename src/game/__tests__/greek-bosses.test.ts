@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { buildCardDefsMap, buildEnemyDefsMap } from "../data";
 import { playCard } from "../engine/cards";
 import {
+  beginHydraPlayerAction,
   finalizeHydraPlayerTurn,
   getHydraUiState,
   initializeHydraCombat,
@@ -247,6 +248,7 @@ describe("greek bosses", () => {
 
     state = setEnemyHpByInstanceId(state, leftHeadId!, 0);
     state = registerHydraDamage(state, leftHeadId!, "player");
+    state = beginHydraPlayerAction(state);
     state = registerHydraDamage(state, hydraId, "player");
     state = finalizeHydraPlayerTurn(state);
 
@@ -260,6 +262,62 @@ describe("greek bosses", () => {
           enemy.definitionId === "hydra_head_left" && enemy.currentHp > 0
       )
     ).toBe(false);
+  });
+
+  it("one wide attack cuts the heads, only a later card seals them", () => {
+    const start = initializeHydraCombat(
+      makeCombatState([makeEnemyState("hydra_aspect")])
+    );
+    const inHand = ["rune_storm", "strike"].map((definitionId) => ({
+      instanceId: definitionId,
+      definitionId,
+      upgraded: false,
+    }));
+    const weakHeads: CombatState = {
+      ...start,
+      player: { ...start.player, energyCurrent: 9, inkCurrent: 9 },
+      hand: inHand,
+      enemies: start.enemies.map((enemy) =>
+        enemy.isBoss ? enemy : { ...enemy, currentHp: 1 }
+      ),
+    };
+    const read = (state: CombatState) =>
+      getHydraUiState(state.enemies.find((enemy) => enemy.isBoss));
+    const play = (state: CombatState, id: string, inked: boolean) =>
+      playCard(
+        state,
+        id,
+        state.enemies[0]!.instanceId,
+        inked,
+        cardDefs,
+        createRNG("hydra-wide")
+      );
+
+    const cut = play(weakHeads, "rune_storm", true);
+    expect(cut.enemies[0]!.currentHp).toBeLessThan(
+      weakHeads.enemies[0]!.currentHp
+    );
+    expect(read(cut)).toMatchObject({ pendingHeads: 2, cauterizedHeads: 0 });
+    expect(read(finalizeHydraPlayerTurn(cut))?.aliveHeads).toBe(2);
+
+    const sealed = play(cut, "strike", false);
+    expect(read(sealed)).toMatchObject({ pendingHeads: 0, cauterizedHeads: 2 });
+    expect(read(finalizeHydraPlayerTurn(sealed))?.aliveHeads).toBe(0);
+  });
+
+  it("hitting the body before the head does not seal it", () => {
+    let state = initializeHydraCombat(
+      makeCombatState([makeEnemyState("hydra_aspect")])
+    );
+    const [hydra, head] = state.enemies;
+    state = registerHydraDamage(state, hydra!.instanceId, "player");
+    state = beginHydraPlayerAction(state);
+    state = setEnemyHpByInstanceId(state, head!.instanceId, 0);
+    state = registerHydraDamage(state, head!.instanceId, "player");
+    expect(getHydraUiState(state.enemies[0])).toMatchObject({
+      pendingHeads: 1,
+      cauterizedHeads: 0,
+    });
   });
 
   it("hydra phase 2 adds the center head", () => {

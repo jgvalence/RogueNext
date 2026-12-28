@@ -44,6 +44,77 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    id: "2026-12-28.1",
+    date: "2026-12-28",
+    rulesVersion: "2026-12-28.1",
+    title: {
+      fr: "Des annonces fiables, des gardiens plus exigeants",
+      en: "Reliable intents, more demanding guardians",
+    },
+    sections: [
+      {
+        kind: "gameplay",
+        items: [
+          {
+            fr: "L’Hydre : la carte qui tranche une tête ne la cautérise plus. Touchez ensuite le corps avec une autre carte, dans le même tour.",
+            en: "The Hydra: the card that cuts off a head no longer cauterizes it. Hit the body with another card afterwards, in the same turn.",
+          },
+          {
+            fr: "Osiris : son verdict suit l’écart entre vos dégâts et votre Armure. Un petit écart coûte moins qu’avant, un grand coûte plus.",
+            en: "Osiris: his verdict follows the gap between your damage and your Block. A small gap costs less than before, a wide one costs more.",
+          },
+        ],
+      },
+      {
+        kind: "balance",
+        items: [
+          {
+            fr: "Coup de Pierre à Encre : la version encrée frappe toujours tous les ennemis, mais n’ajoute plus votre Armure à ses dégâts. Améliorée, elle inflige 22 dégâts au lieu de 27.",
+            en: "Inkstone Blow: the inked version still hits every enemy, but no longer adds your Block to its damage. Upgraded, it deals 22 damage instead of 27.",
+          },
+          {
+            fr: "Dossier : Guerrière au bouclier. L’amélioration A donne 8 Armure au lieu de 7, et inflige votre Armure une fois au lieu de deux.",
+            en: "Shield Maiden Dossier: upgrade A grants 8 Block instead of 7, and deals your Block as damage once instead of twice.",
+          },
+          {
+            fr: "Œil de Maât ne donne plus d’Énergie et n’affaiblit plus tous les ennemis. Votre première carte de chaque tour donne 5 Armure si c’est une Attaque, inflige 5 dégâts à tous les ennemis si c’est une Compétence.",
+            en: "Eye of Maat no longer grants Energy nor weakens every enemy. Your first card each turn grants 5 Block if it is an Attack, or deals 5 damage to all enemies if it is a Skill.",
+          },
+          {
+            fr: "Brume pâle et Solvant de marge : 3 tours de Faible ou de Vulnérable. L’effet durait tout le combat sans le dire.",
+            en: "Pale Mist and Margin Solvent: 3 turns of Weak or Vulnerable. The effect used to last the whole combat without saying so.",
+          },
+          {
+            fr: "Bandoulière d’alchimiste et Prisme du distillateur ne sont plus proposés après un combat ou dans un événement si vous n’avez pas de potion.",
+            en: "Alchemist’s Bandolier and Distiller’s Prism are no longer offered after a fight or in an event when you carry no potion.",
+          },
+        ],
+      },
+      {
+        kind: "interface",
+        items: [
+          {
+            fr: "Les cartes disent combien de tours durent Faible et Vulnérable quand ce n’est pas leur chiffre : « 3 Vulnérable (2 tours) ».",
+            en: "Cards say how many turns Weak and Vulnerable last when it differs from their number: “3 Vulnerable (2 turns)”.",
+          },
+        ],
+      },
+      {
+        kind: "fixes",
+        items: [
+          {
+            fr: "Un ennemi de soutien resté seul, comme l’Apprenti druide, pouvait annoncer une protection puis attaquer. Il joue maintenant ce qu’il annonce.",
+            en: "A support enemy left alone, such as the Druid Apprentice, could announce a guard and then attack. It now plays what it announces.",
+          },
+          {
+            fr: "Appliquer Faible ou Vulnérable à un ennemi qui l’a déjà ne raccourcit plus jamais l’effet.",
+            en: "Applying Weak or Vulnerable to an enemy that already has it never shortens the effect anymore.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "2026-12-27.10",
     date: "2026-12-27",
     rulesVersion: "2026-12-27.10",

@@ -27,6 +27,12 @@ export function applyBuff(
   }
 
   const existing = buffs.find((b) => b.type === type);
+  // Only their duration matters: a new Weak or Vulnerable never shortens it.
+  if (existing && (type === "WEAK" || type === "VULNERABLE"))
+    duration =
+      existing.duration === undefined || duration === undefined
+        ? undefined
+        : Math.max(existing.duration, duration);
 
   if (existing) {
     return buffs.map((b) =>
@@ -34,7 +40,10 @@ export function applyBuff(
         ? {
             ...b,
             stacks: b.stacks + stacks,
-            duration: type === "POISON" ? undefined : (duration ?? b.duration),
+            duration:
+              type === "POISON" || type === "WEAK" || type === "VULNERABLE"
+                ? duration
+                : (duration ?? b.duration),
           }
         : b
     );

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { resolveItemDrop } from "@/game/engine/items";
 import { createRNG } from "@/game/engine/rng";
+import { canRelicStillServe } from "@/game/engine/relics";
 import { completeCombat } from "@/game/engine/run";
 import { makeTestCombat, makeTestRunState } from "@/test/factories/game-state";
 
@@ -49,5 +50,30 @@ describe("the item found after a fight", () => {
     expect(after.usableItems.map((item) => item.definitionId)).toEqual([
       announced,
     ]);
+  });
+});
+
+describe("relics about potions", () => {
+  const serves = (relicId: string, carried?: number, relicIds?: string[]) =>
+    canRelicStillServe(relicId, {
+      floor: 1,
+      usableItems: carried === undefined ? undefined : bag(carried),
+      relicIds,
+    });
+
+  it("are only offered to a hero who carries potions", () => {
+    expect(serves("alchemists_bandolier", 0)).toBe(false);
+    expect(serves("alchemists_bandolier", 1)).toBe(false);
+    expect(serves("alchemists_bandolier", 2)).toBe(true);
+    expect(serves("distillers_prism", 0)).toBe(false);
+    expect(serves("distillers_prism", 1)).toBe(true);
+  });
+
+  it("stay on offer with the cork, which fills the bag, and at the merchant", () => {
+    expect(serves("alchemists_bandolier", 0, [CORK])).toBe(true);
+    expect(serves("distillers_prism", 0, [CORK])).toBe(true);
+    // The merchant sells potions: he does not look into the bag.
+    expect(serves("alchemists_bandolier")).toBe(true);
+    expect(serves("phoenix_ash", 0)).toBe(true);
   });
 });

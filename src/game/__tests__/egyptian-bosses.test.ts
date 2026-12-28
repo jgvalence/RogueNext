@@ -222,7 +222,8 @@ describe("egyptian bosses", () => {
       enemyDefs
     );
 
-    expect(state.player.currentHp).toBe(57);
+    // 15 printed, and 5 for a gap of 10.
+    expect(state.player.currentHp).toBe(60);
     expect(
       state.player.buffs.find((buff) => buff.type === "WEAK")?.stacks
     ).toBe(4);
@@ -251,10 +252,48 @@ describe("egyptian bosses", () => {
       enemyDefs
     );
 
-    expect(state.enemies[0]?.block).toBe(32);
+    // 20 printed, and 9 for a gap of 12.
+    expect(state.enemies[0]?.block).toBe(29);
     expect(
       state.player.buffs.find((buff) => buff.type === "VULNERABLE")?.stacks
     ).toBe(2);
+  });
+
+  it("osiris judges a wide gap more harshly than a narrow one", () => {
+    const start = initializeOsirisCombat(
+      makeCombatState([makeEnemyState("osiris_judgment")])
+    );
+    const verdictOn = (damage: number, block: number, phaseTwo = false) => {
+      const state = phaseTwo
+        ? {
+            ...start,
+            enemies: start.enemies.map((enemy) => ({
+              ...enemy,
+              mechanicFlags: {
+                ...enemy.mechanicFlags,
+                osiris_judgment_phase2: 1,
+              },
+            })),
+          }
+        : start;
+      return getOsirisUiState(
+        registerOsirisBlockGain(
+          registerOsirisDamageDealt(state, damage, "player"),
+          block
+        ).enemies[0]
+      )!;
+    };
+
+    expect(verdictOn(7, 0).verdict).toBe("BALANCED");
+    expect(verdictOn(8, 0).damageBonus).toBe(5);
+    expect(verdictOn(41, 0).damageBonus).toBe(13);
+    expect(verdictOn(41, 20).damageBonus).toBe(8);
+    expect(verdictOn(200, 0).damageBonus).toBe(14);
+    expect(verdictOn(0, 8).blockBonus).toBe(8);
+    expect(verdictOn(0, 28).blockBonus).toBe(13);
+    expect(verdictOn(0, 200).blockBonus).toBe(20);
+    expect(verdictOn(5, 0, true).damageBonus).toBe(8);
+    expect(verdictOn(200, 0, true).damageBonus).toBe(18);
   });
 
   it("osiris phase 2 lowers the verdict threshold and strengthens the punishment", () => {
@@ -284,7 +323,7 @@ describe("egyptian bosses", () => {
     );
 
     expect(getOsirisUiState(state.enemies[0])?.threshold).toBe(5);
-    expect(state.player.currentHp).toBe(53);
+    expect(state.player.currentHp).toBe(57);
     expect(
       state.player.buffs.find((buff) => buff.type === "WEAK")?.stacks
     ).toBe(5);
