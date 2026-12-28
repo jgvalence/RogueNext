@@ -221,20 +221,20 @@ describe("final boss counter", () => {
       second.enemies[0]!.block = remaining;
       expect(getFinalBossChallenge(second)?.counterDamage).toBe(bonus);
       const preview = computeIncomingDamage(second, defs).player;
-      expect(preview.total).toBe(24 + bonus);
-      // Fenrir's Hunt is a separate hit in the intent panel. It must not
-      // receive the counter bonus again. This fixture has no armor or scaling.
+      // Fenrir's Hunt is a separate hit: it must not receive the counter bonus
+      // again. This fixture has no armor or scaling.
       const boss = second.enemies[0]!;
       const move = defs.get(boss.definitionId)!.abilities[boss.intentIndex]!;
       const hunt = getEnemyIntentActiveDamageBonusTotal(second, boss, move);
       expect(hunt).toBe(6);
+      expect(preview.total).toBe(24 + bonus + hunt);
       const saved = makeTestRunState({ combat: endPlayerTurn(second) });
       const restored = RunStateSchema.parse(
         JSON.parse(JSON.stringify(saved))
       ).combat!;
       const after = executeAlliesEnemiesTurn(restored, defs, allies, rng);
       expect(second.player.currentHp - after.player.currentHp).toBe(
-        preview.hpLoss + hunt
+        preview.hpLoss
       );
     }
   );

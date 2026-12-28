@@ -2064,10 +2064,7 @@ const baseEnemyDefinitions: RawEnemyDefinition[] = [
       {
         name: "Storm Talon",
         weight: 1,
-        effects: [
-          { type: "DAMAGE", value: 6 },
-          { type: "APPLY_DEBUFF", value: 1, buff: "WEAK", duration: 1 },
-        ],
+        effects: [{ type: "DAMAGE", value: 6 }],
       },
     ],
     isBoss: false,
@@ -2240,10 +2237,7 @@ function makeFallbackAbilityByBiome(
         name: "Cold Snap",
         weight: 1,
         target: "PLAYER",
-        effects: [
-          { type: "DAMAGE", value: 5 },
-          { type: "APPLY_DEBUFF", value: 1, buff: "WEAK", duration: 1 },
-        ],
+        effects: [{ type: "DAMAGE", value: 5 }],
       };
     case "AFRICAN":
       return {
@@ -2465,10 +2459,7 @@ function makePredatorFormationAbility(): EnemyAbility {
     name: PREDATOR_FORMATION_NAME,
     weight: 1,
     target: "PLAYER",
-    effects: [
-      { type: "DAMAGE", value: 11 },
-      { type: "APPLY_DEBUFF", value: 1, buff: "WEAK", duration: 1 },
-    ],
+    effects: [{ type: "DAMAGE", value: 11 }],
   };
 }
 

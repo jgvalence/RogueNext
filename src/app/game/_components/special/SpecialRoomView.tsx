@@ -784,6 +784,8 @@ export function buildChoiceSignals(
   if (preview.hp < 0) {
     const amount = -preview.hp;
     if (preview.hpAfter === null) add("cost", "hpCostOnly", { amount });
+    else if (preview.fullHpCost !== null)
+      add("cost", "hpCostCapped", { amount, full: preview.fullHpCost });
     else add("cost", "hpCost", { amount, left: preview.hpAfter });
   }
   for (const { definitionId, count } of preview.addedCards) {
@@ -1059,17 +1061,17 @@ export function EventRoom({
   const displayedChoices = event.choices.map((choice, index) => {
     const preview = runState ? previewEventChoice(runState, choice) : null;
     const block = runState ? getEventChoiceBlock(runState, choice) : "other";
+    const offeredCards = archetypeRewardChoicesByIndex.get(index)?.length ?? 0;
+    const hasNoCards =
+      Boolean(choice.rewardArchetypeTag || choice.rewardAllCards) &&
+      offeredCards === 0;
+    const hasNoRelics =
+      Boolean(choice.requiresRelicChoice) && vaultRelics.length === 0;
     return {
       choice,
       index,
       signals: preview
-        ? buildChoiceSignals(
-            choice,
-            preview,
-            cardDefs,
-            archetypeRewardChoicesByIndex.get(index)?.length ?? 0,
-            t
-          )
+        ? buildChoiceSignals(choice, preview, cardDefs, offeredCards, t)
         : [],
       addedCards: (preview?.addedCards ?? [])
         .map(({ definitionId }) => cardDefs.get(definitionId))
@@ -1077,14 +1079,12 @@ export function EventRoom({
       unavailableReason:
         block && block !== "other"
           ? t(`shop.unavailable.${block}`)
-          : t("special.choiceUnavailable"),
-      isUnavailable:
-        block !== null ||
-        (Boolean(choice.rewardArchetypeTag) &&
-          (archetypeRewardChoicesByIndex.get(index)?.length ?? 0) === 0) ||
-        (Boolean(choice.rewardAllCards) &&
-          (archetypeRewardChoicesByIndex.get(index)?.length ?? 0) === 0) ||
-        (Boolean(choice.requiresRelicChoice) && vaultRelics.length === 0),
+          : hasNoCards
+            ? t("special.choiceNoCards")
+            : hasNoRelics
+              ? t("special.choiceNoRelics")
+              : t("special.choiceUnavailable"),
+      isUnavailable: block !== null || hasNoCards || hasNoRelics,
     };
   });
   const showOutcome = (choiceIndex: number) => {

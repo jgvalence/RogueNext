@@ -3,7 +3,7 @@ import type { CombatState } from "../schemas/combat-state";
 import type { CardDefinition } from "../schemas/cards";
 import type { Effect } from "../schemas/effects";
 import { GAME_CONSTANTS } from "../constants";
-import { advanceRefrain, nextRhythmCardType, REFRAIN_LENGTH } from "./rhythm";
+import { advanceRefrain, nextRhythmCardType } from "./rhythm";
 import {
   addEnergyDebt,
   getArchiveOpeningBlock,
@@ -2341,21 +2341,22 @@ function resolveEffectInternal(
       const sourceDefinition = sourceCard
         ? ctx.cardDefs?.get(sourceCard.definitionId)
         : undefined;
-      const alternates =
-        sourceDefinition?.type === nextRhythmCardType(state.lastPlayedCardType);
-      if (!alternates) return { ...state, rhythmStreak: 0 };
-      const beat = advanceRefrain(state);
-      let next = resolveEffect(
-        beat,
-        { type: "GAIN_INK", value: Math.max(1, effect.value) },
-        ctx,
-        rng
+      const awaited = nextRhythmCardType(state.lastPlayedCardType);
+      // Nothing to alternate with: the card neither counts nor breaks a beat
+      // already gained with a power.
+      if (awaited === null) return state;
+      if (sourceDefinition?.type !== awaited)
+        return { ...state, rhythmStreak: 0 };
+      return advanceRefrain(
+        resolveEffect(
+          state,
+          { type: "GAIN_INK", value: Math.max(1, effect.value) },
+          ctx,
+          rng
+        ),
+        rng,
+        "RHYTHM_REFRAIN"
       );
-      if (beat.rhythmStreak % REFRAIN_LENGTH === 0) {
-        next = drawCards(next, 1, rng, "PLAYER", "RHYTHM_REFRAIN");
-        next = resolveEffect(next, { type: "GAIN_ENERGY", value: 1 }, ctx, rng);
-      }
-      return next;
     }
 
     case "TAKE_ENERGY_DEBT":
@@ -2591,6 +2592,39 @@ function holdsAnotherUpgradedCard(
   );
 }
 
+/** What an enemy attack may bring along with its damage. */
+const ATTACK_SIDE_EFFECTS: ReadonlySet<Effect["type"]> = new Set([
+  "APPLY_DEBUFF",
+  "DRAIN_INK",
+  "FREEZE_HAND_CARDS",
+  "ADD_CARD_TO_DRAW",
+  "ADD_CARD_TO_DISCARD",
+  "NEXT_DRAW_TO_DISCARD_THIS_TURN",
+  "DISABLE_INK_POWER_THIS_TURN",
+  "INCREASE_CARD_COST_THIS_TURN",
+  "INCREASE_CARD_COST_NEXT_TURN",
+  "REDUCE_DRAW_THIS_TURN",
+  "REDUCE_DRAW_NEXT_TURN",
+  "FORCE_DISCARD_RANDOM",
+]);
+
+const isEnemyHit = (effect: Effect) =>
+  effect.type === "DAMAGE" || effect.type === "DAMAGE_PER_TARGET_BLOCK";
+
+/**
+ * One rule for every enemy attack: when it costs the hero no HP, nothing it
+ * brings along applies. The powers of a boss are not part of its attack.
+ */
+export function isCancelledByFullBlock(
+  effect: Effect,
+  attackEffects: Effect[]
+): boolean {
+  return (
+    ATTACK_SIDE_EFFECTS.has(effect.type) &&
+    attackEffects.slice(0, attackEffects.indexOf(effect)).some(isEnemyHit)
+  );
+}
+
 export function resolveEffects(
   state: CombatState,
   effects: Effect[],
@@ -2624,7 +2658,8 @@ export function resolveEffects(
   if (bonusForNextHit)
     effectsToResolve = effectsToResolve.filter((e) => e !== bonusForNextHit);
 
-  let damageFullyBlocked = false;
+  // Null until the attack strikes. A single hit that gets through is enough.
+  let damageFullyBlocked: boolean | null = null;
   const sourceEnemyId =
     typeof ctx.source === "object" && ctx.source.type === "enemy"
       ? ctx.source.instanceId
@@ -2645,15 +2680,13 @@ export function resolveEffects(
       bonusForNextHit = undefined;
     }
 
-    // When an enemy attacks the player and damage was fully blocked,
-    // skip debuffs and ink drain — they only apply if damage gets through
     if (
-      damageFullyBlocked &&
+      damageFullyBlocked === true &&
       !sourceDebuffsBypassBlock &&
       ctx.target === "player" &&
       typeof ctx.source === "object" &&
       ctx.source.type === "enemy" &&
-      (effect.type === "APPLY_DEBUFF" || effect.type === "DRAIN_INK")
+      ATTACK_SIDE_EFFECTS.has(effect.type)
     ) {
       continue;
     }
@@ -2666,7 +2699,8 @@ export function resolveEffects(
       const hpBefore = current.player.currentHp;
       const thorns = getBuffStacks(current.player.buffs, "THORNS");
       current = resolveEffect(current, effect, ctx, rng);
-      damageFullyBlocked = current.player.currentHp >= hpBefore;
+      damageFullyBlocked =
+        damageFullyBlocked !== false && current.player.currentHp >= hpBefore;
 
       // Thorns retaliates when enemies hit the player.
       if (

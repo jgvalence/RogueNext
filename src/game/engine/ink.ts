@@ -4,7 +4,7 @@ import type { InkPowerType } from "../schemas/enums";
 import type { CardDefinition } from "../schemas/cards";
 import { GAME_CONSTANTS } from "../constants";
 import { addEnergyDebt } from "./opening-traits";
-import { advanceRefrain, REFRAIN_LENGTH } from "./rhythm";
+import { advanceRefrain } from "./rhythm";
 import {
   drawCards,
   isClogCardDefinitionId,
@@ -85,15 +85,7 @@ function synchronizeBossStates(state: CombatState): CombatState {
 }
 
 function advanceGriotRefrain(state: CombatState, rng: RNG): CombatState {
-  const beat = advanceRefrain(state);
-  if (beat.rhythmStreak % REFRAIN_LENGTH !== 0) return beat;
-  return drawCards(
-    gainInk(beat, 1),
-    1,
-    rng,
-    "PLAYER",
-    "INK_POWER:GRIOT_REFRAIN"
-  );
+  return advanceRefrain(state, rng, "INK_POWER:GRIOT_REFRAIN");
 }
 
 export function gainInk(state: CombatState, amount: number): CombatState {

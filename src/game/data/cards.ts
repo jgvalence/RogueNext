@@ -970,17 +970,23 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     inkCost: 0,
     targeting: "ALL_ENEMIES",
     rarity: "RARE",
-    description: "Deal 10 damage to ALL enemies.",
-    effects: [{ type: "DAMAGE", value: 10 }],
+    description: "Deal 14 damage to ALL enemies. Apply 1 Vulnerable to ALL.",
+    effects: [
+      { type: "DAMAGE", value: 14 },
+      { type: "APPLY_DEBUFF", value: 1, buff: "VULNERABLE", duration: 2 },
+    ],
     inkedVariant: {
-      description: "Deal 15 damage to ALL enemies.",
-      effects: [{ type: "DAMAGE", value: 15 }],
+      description: "Deal 20 damage to ALL enemies. Apply 1 Vulnerable to ALL.",
+      effects: [
+        { type: "DAMAGE", value: 20 },
+        { type: "APPLY_DEBUFF", value: 1, buff: "VULNERABLE", duration: 2 },
+      ],
       inkMarkCost: 3,
     },
     upgrade: {
-      description: "Deal 14 damage to ALL enemies. Apply 1 Vulnerable to ALL.",
+      description: "Deal 19 damage to ALL enemies. Apply 1 Vulnerable to ALL.",
       effects: [
-        { type: "DAMAGE", value: 14 },
+        { type: "DAMAGE", value: 19 },
         { type: "APPLY_DEBUFF", value: 1, buff: "VULNERABLE", duration: 2 },
       ],
     },
@@ -3260,28 +3266,28 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     targeting: "SINGLE_ENEMY",
     rarity: "COMMON",
     description:
-      "Deal 5 damage. Apply 3 Poison. Add 1 Dazed to your discard pile.",
+      "Deal 9 damage. Apply 5 Poison. Add 1 Dazed to your discard pile.",
     effects: [
-      { type: "DAMAGE", value: 5 },
-      { type: "APPLY_DEBUFF", value: 3, buff: "POISON" },
+      { type: "DAMAGE", value: 9 },
+      { type: "APPLY_DEBUFF", value: 5, buff: "POISON" },
       { type: "ADD_CARD_TO_DISCARD", value: 1, cardId: "dazed" },
     ],
     inkedVariant: {
       description:
-        "Deal 7 damage. Apply 4 Poison. Add 1 Dazed to your discard pile.",
+        "Deal 12 damage. Apply 7 Poison. Add 1 Dazed to your discard pile.",
       effects: [
-        { type: "DAMAGE", value: 7 },
-        { type: "APPLY_DEBUFF", value: 4, buff: "POISON" },
+        { type: "DAMAGE", value: 12 },
+        { type: "APPLY_DEBUFF", value: 7, buff: "POISON" },
         { type: "ADD_CARD_TO_DISCARD", value: 1, cardId: "dazed" },
       ],
       inkMarkCost: 2,
     },
     upgrade: {
       description:
-        "Deal 7 damage. Apply 3 Poison. Add 1 Dazed to your discard pile.",
+        "Deal 12 damage. Apply 5 Poison. Add 1 Dazed to your discard pile.",
       effects: [
-        { type: "DAMAGE", value: 7 },
-        { type: "APPLY_DEBUFF", value: 3, buff: "POISON" },
+        { type: "DAMAGE", value: 12 },
+        { type: "APPLY_DEBUFF", value: 5, buff: "POISON" },
         { type: "ADD_CARD_TO_DISCARD", value: 1, cardId: "dazed" },
       ],
     },
@@ -8656,6 +8662,44 @@ function applyCharacterPoolRebalance(card: CardDefinition): CardDefinition {
   return card;
 }
 
+/**
+ * Poison and Bleed keep growing during a fight: without a limit, one of these
+ * cards alone could stop every hit. The Ink version may give more.
+ */
+const DOT_BLOCK_LIMIT = 10;
+const INKED_DOT_BLOCK_LIMIT = 15;
+
+function limitDotBlock(effects: Effect[], limit: number): Effect[] {
+  return effects.map((effect) =>
+    effect.type === "BLOCK_PER_DEBUFF" &&
+    (effect.buff === "POISON" || effect.buff === "BLEED")
+      ? { ...effect, limit: effect.limit ?? limit }
+      : effect
+  );
+}
+
+function applyDotBlockLimit(card: CardDefinition): CardDefinition {
+  return {
+    ...card,
+    effects: limitDotBlock(card.effects, DOT_BLOCK_LIMIT),
+    upgrade: card.upgrade && {
+      ...card.upgrade,
+      effects: limitDotBlock(card.upgrade.effects, DOT_BLOCK_LIMIT),
+    },
+    upgradeBranches: card.upgradeBranches?.map((branch) => ({
+      ...branch,
+      effects: limitDotBlock(branch.effects, DOT_BLOCK_LIMIT),
+    })) as CardDefinition["upgradeBranches"],
+    inkedVariant: card.inkedVariant && {
+      ...card.inkedVariant,
+      effects: limitDotBlock(card.inkedVariant.effects, INKED_DOT_BLOCK_LIMIT),
+      upgradedEffects:
+        card.inkedVariant.upgradedEffects &&
+        limitDotBlock(card.inkedVariant.upgradedEffects, INKED_DOT_BLOCK_LIMIT),
+    },
+  };
+}
+
 /** A bonus to the hit reads right after it; anything else closes the card. */
 function withSignature(effects: Effect[], signature: Effect): Effect[] {
   const hit = effects.findIndex((entry) => entry.type === "DAMAGE");
@@ -9004,4 +9048,5 @@ export const lootableCardDefinitions: CardDefinition[] = [
   .map(applyCharacterPoolRebalance)
   .map(applyDistinctiveMechanics)
   .map(applyTransformativeInk)
-  .map(applyCreativeInkSpecialization);
+  .map(applyCreativeInkSpecialization)
+  .map(applyDotBlockLimit);

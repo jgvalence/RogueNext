@@ -1266,8 +1266,10 @@ export const fr = {
       applyBuff: "Gagne {{value}} {{buff}}",
       nextCardDoubleDamage:
         "Double les dégâts de la prochaine carte qui en inflige",
-      rhythmReward:
-        "Alterne Attaque et Compétence pour gagner {{value}} Encre et avancer le Refrain, sinon il repart à zéro. Au 3e temps, pioche 1 carte et gagne 1 Énergie",
+      rhythmRewardAttack:
+        "Rythme (juste après une Compétence) : {{value}} Encre, Refrain +1",
+      rhythmRewardSkill:
+        "Rythme (juste après une Attaque) : {{value}} Encre, Refrain +1",
       takeEnergyDebt:
         "Emprunte {{value}} Énergie maintenant ; rembourse-la au début des prochains tours",
       copyLastCardToHand:
@@ -1789,7 +1791,7 @@ export const fr = {
       title: "Pouvoir du Griot",
       name: "Premier temps",
       description:
-        "Une fois par combat, au premier temps du Refrain, les ennemis frappent moins fort ce tour : −1 dégât de base par coup pour chaque charge de Poison (2 au maximum) ou de Saignement, 3 en tout.",
+        "Une fois par combat, dès que vous gagnez un temps du Refrain, les ennemis frappent moins fort ce tour : −1 dégât de base par coup pour chaque charge de Poison (2 au maximum) ou de Saignement, 3 en tout. Un temps se gagne avec un pouvoir d’Encre, ou avec une carte « Rythme » jouée juste après une carte de l’autre type (Attaque ou Compétence).",
     },
   },
   inkGauge: {
@@ -1807,19 +1809,20 @@ export const fr = {
       "Pour passer à {{min}} : jouez une carte qui pioche ou archive sans donner d’Armure.",
     marginTabsReady: "Minimum de {{min}} activé.",
     firstBeat:
-      "Pouvoir du Griot · Au 1er temps, les ennemis frappent moins fort ce tour : Poison seul jusqu’à −{{poison}} par coup, avec Saignement jusqu’à −{{max}}.",
+      "Pouvoir du Griot · 1er temps : Poison et Saignement affaiblissent les coups ennemis ce tour (−{{max}} au plus).",
     beatActive:
       "Ce tour · −1 dégât par charge de Poison ({{poison}} max.) ou de Saignement (max. {{max}} par coup).",
+    refrainName: "Refrain",
     refrain: "Refrain {{beat}}/{{total}}",
-    nextRhythmAttack: "Attaque Rythme ou pouvoir",
-    nextRhythmSkill: "Compétence Rythme ou pouvoir",
-    startRhythm: "Alterner les cartes ou jouer un pouvoir",
-    refrainReward:
-      "Au 3e temps : 1 carte, et 1 Énergie (carte) ou 1 Encre (pouvoir).",
-    refrainBreakAttack: "Une Attaque Rythme ramènerait à 0.",
-    refrainBreakSkill: "Une Compétence Rythme ramènerait à 0.",
-    refrainBreakAny: "Une carte Rythme jouée en premier ramènerait à 0.",
-    refrainPower: "Au 3e temps, le pouvoir rend 1 Encre et pioche 1 carte.",
+    nextRhythmAttack: "Suite : Attaque Rythme ou pouvoir.",
+    nextRhythmSkill: "Suite : Compétence Rythme ou pouvoir.",
+    startRhythm: "Suite : pouvoir, ou Attaque puis Compétence Rythme.",
+    refrainReward: "Au 3e temps : 1 carte et 1 Énergie.",
+    refrainBreakAttack: "Attaque Rythme : retour à 0.",
+    refrainBreakSkill: "Compétence Rythme : retour à 0.",
+    refrainPower: "Au 3e temps, piochez 1 carte et gagnez 1 Énergie.",
+    refrainHelp:
+      "Un temps se gagne avec un pouvoir d’Encre, ou avec une carte « Rythme » jouée juste après une carte de l’autre type : une Attaque après une Compétence, ou l’inverse. Tous les 3 temps, vous piochez 1 carte et gagnez 1 Énergie. Une carte « Rythme » jouée après une carte du même type remet le Refrain à 0. Le compte continue d’un tour à l’autre.",
     capacityRequired:
       "Capacité requise : {{cost}} Encre. Cherchez une relique qui augmente la capacité.",
     hpAfterPayment:
@@ -1905,7 +1908,7 @@ export const fr = {
     griot: {
       name: "Le Griot",
       description:
-        "Au premier temps du Refrain, chaque charge de Poison ou de Saignement retire 1 dégât de base par coup ce tour. Le Poison compte pour 2 au maximum, le total est limité à 3. Une fois par combat.",
+        "Empoisonne et fait saigner. Alterne Attaques et Compétences « Rythme », ou joue ses pouvoirs : tous les 3 temps, le Refrain lui donne une carte et de l’Énergie.",
     },
     fou: {
       name: "Le Fou",
@@ -2131,6 +2134,12 @@ export const fr = {
     boss: "Boss",
     elite: "Élite",
     acting: "Agit",
+    turnRank: "Ordre d’action : {{rank}} sur {{total}}.",
+    fullyBlocked:
+      "Votre Armure arrête tout le coup : les effets barrés ne s’appliqueront pas.",
+    timedDebuff_one: "{{buff}} {{count}} tour",
+    timedDebuff_other: "{{buff}} {{count}} tours",
+    debuffThisTurn: "{{buff}} pour la fin du tour",
     blk: "ARM",
     dmg: "DÉG",
     dmgPerTargetBlock: "DÉG {{damage}}, +1 par {{value}} Armure",
@@ -2142,6 +2151,8 @@ export const fr = {
     incoming: "Dégâts entrants",
     intentHidden: "Intention cachée",
     deferredStrike: "Puis attaque",
+    strikeForAllies: "Pour vos alliés : +{{value}} dégâts",
+    strikeOnAllies: "Vos alliés : DÉG {{value}}",
     freeze: "Gèle",
     nextDrawDiscard: "Prochaine pioche en défausse",
     lockInk: "Bloque vos pouvoirs d’Encre un tour",
@@ -2502,7 +2513,7 @@ export const fr = {
       inkwellsLabel: "Encriers de l'Archiviste",
       inkwellsCompact: "Encriers {{count}}/2",
       inkwellsDetail:
-        "{{count}}/2 encrier(s) en vie. L'encrier noir corrompt vos cartes (+1 coût, {{cost}} carte(s) touchée(s)) ; l'encrier pâle les censure (amélioration et version encrée perdues, {{text}} carte(s) touchée(s)). Détruire un encrier lève ses effets, mais son Index corrompu peut en rappeler un. Vaincre l'Archiviste lève tout.",
+        "{{count}}/2 encrier(s) en vie. L'encrier noir corrompt vos cartes (+1 coût, {{cost}} carte(s) touchée(s)) ; l'encrier pâle les censure (amélioration et version encrée perdues, {{text}} carte(s) touchée(s)). Détruire un encrier lève ses effets, mais son Index corrompu peut en rappeler un. Vaincre l'Archiviste détruit aussi ses encriers.",
       costLabel: "Coûts corrompus",
       costCompact: "+1 coût ×{{count}}",
       costDetail:
@@ -2622,7 +2633,10 @@ export const fr = {
       owned: "Vos reliques",
       exchange: "Échanger",
     },
-    choiceUnavailable: "Conditions non réunies ou aucune récompense disponible",
+    choiceUnavailable: "Choix impossible pour le moment",
+    choiceNoCards:
+      "Vous n’avez pas encore débloqué assez de cartes de ce type pour ce personnage",
+    choiceNoRelics: "Plus aucune relique à proposer",
     healTitle: "Halte de repos",
     healDesc:
       "Entre deux rangées de grimoires, une vasque de pierre affleure le sol. L'eau qui s'en écoule porte l'odeur de l'encre et du vieux parchemin. On dit que les mots des livres détruits s'y sont dissous — et qu'en boire, c'est laisser quelque chose d'écrit vous recoudre de l'intérieur.",
@@ -2641,6 +2655,7 @@ export const fr = {
       goldCost: "-{{amount}} or",
       hpCost: "-{{amount}} PV (reste {{left}})",
       hpCostOnly: "-{{amount}} PV",
+      hpCostCapped: "-{{amount}} PV au lieu de {{full}} (vous gardez 1 PV)",
       maxHpGain: "+{{amount}} PV max",
       ally: "Nouvel allié",
       hpGain: "+{{amount}} PV",

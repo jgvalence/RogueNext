@@ -1431,8 +1431,10 @@ export const en = {
       applyBuff: "Gain {{value}} {{buff}}",
       nextCardDoubleDamage:
         "Double the damage of your next card that deals any",
-      rhythmReward:
-        "Alternate Attack and Skill to gain {{value}} Ink and advance the Refrain, otherwise it resets. On the third beat, draw 1 card and gain 1 Energy",
+      rhythmRewardAttack:
+        "Rhythm (right after a Skill): {{value}} Ink, Refrain +1",
+      rhythmRewardSkill:
+        "Rhythm (right after an Attack): {{value}} Ink, Refrain +1",
       takeEnergyDebt:
         "Borrow {{value}} Energy now; repay it at the start of upcoming turns",
       copyLastCardToHand:
@@ -1933,7 +1935,7 @@ export const en = {
       title: "Griot’s power",
       name: "First Beat",
       description:
-        "Once per fight, on the first beat of the Refrain, enemies hit softer this turn: −1 base damage per hit for each stack of Poison (2 at most) or Bleed, 3 in total.",
+        "Once per fight, as soon as you gain a beat of the Refrain, enemies hit softer this turn: −1 base damage per hit for each stack of Poison (2 at most) or Bleed, 3 in total. You gain a beat with an Ink power, or with a “Rhythm” card played right after a card of the other type (Attack or Skill).",
     },
   },
   inkGauge: {
@@ -1950,19 +1952,20 @@ export const en = {
       "To reach {{min}}: play a card that draws or archives without granting Block.",
     marginTabsReady: "Minimum of {{min}} active.",
     firstBeat:
-      "Griot’s power · On the first beat, enemies hit softer this turn: Poison alone up to −{{poison}} per hit, with Bleed up to −{{max}}.",
+      "Griot’s power · First beat: Poison and Bleed weaken enemy hits this turn (−{{max}} at most).",
     beatActive:
       "This turn · −1 damage per stack of Poison (up to {{poison}}) or Bleed (max. {{max}} per hit).",
+    refrainName: "Refrain",
     refrain: "Refrain {{beat}}/{{total}}",
-    nextRhythmAttack: "Rhythm Attack or power",
-    nextRhythmSkill: "Rhythm Skill or power",
-    startRhythm: "Alternate cards or use a power",
-    refrainReward: "Third beat: 1 card, plus 1 Energy (card) or 1 Ink (power).",
-    refrainBreakAttack: "A Rhythm Attack would reset it to 0.",
-    refrainBreakSkill: "A Rhythm Skill would reset it to 0.",
-    refrainBreakAny: "A Rhythm card played first would reset it to 0.",
-    refrainPower:
-      "On the third beat, the power refunds 1 Ink and draws 1 card.",
+    nextRhythmAttack: "Next: Rhythm Attack or power.",
+    nextRhythmSkill: "Next: Rhythm Skill or power.",
+    startRhythm: "Next: power, or an Attack then a Rhythm Skill.",
+    refrainReward: "Third beat: 1 card and 1 Energy.",
+    refrainBreakAttack: "Rhythm Attack: back to 0.",
+    refrainBreakSkill: "Rhythm Skill: back to 0.",
+    refrainPower: "On the third beat, draw 1 card and gain 1 Energy.",
+    refrainHelp:
+      "You gain a beat with an Ink power, or with a “Rhythm” card played right after a card of the other type: an Attack after a Skill, or the reverse. Every 3 beats, you draw 1 card and gain 1 Energy. A “Rhythm” card played after a card of the same type sets the Refrain back to 0. The count carries over from turn to turn.",
     capacityRequired:
       "Requires {{cost}} Ink capacity. Find a relic that increases capacity.",
     hpAfterPayment: "HP after payment: {{hp}}. This power cannot kill you.",
@@ -2047,7 +2050,7 @@ export const en = {
     griot: {
       name: "The Griot",
       description:
-        "On the first beat of each combat, each stack of Poison or Bleed reduces the enemy’s base damage by 1 for the turn. Poison contributes up to 2, with a combined limit of 3 per hit.",
+        "Poisons and bleeds enemies. Alternates “Rhythm” Attacks and Skills, or plays ink powers: every 3 beats, the Refrain gives a card and Energy.",
     },
     fou: {
       name: "The Fool",
@@ -2268,6 +2271,12 @@ export const en = {
     boss: "Boss",
     elite: "Elite",
     acting: "Acting",
+    turnRank: "Turn order: {{rank}} of {{total}}.",
+    fullyBlocked:
+      "Your Block stops the whole hit: the struck-out effects will not apply.",
+    timedDebuff_one: "{{buff}} {{count}} turn",
+    timedDebuff_other: "{{buff}} {{count}} turns",
+    debuffThisTurn: "{{buff}} until the turn ends",
     blk: "BLK",
     dmg: "DMG",
     dmgPerTargetBlock: "DMG {{damage}}, +1 per {{value}} Block",
@@ -2279,6 +2288,8 @@ export const en = {
     incoming: "Incoming",
     intentHidden: "Intent Hidden",
     deferredStrike: "Attacks next",
+    strikeForAllies: "For your allies: +{{value}} damage",
+    strikeOnAllies: "Your allies: DMG {{value}}",
     freeze: "Freeze",
     nextDrawDiscard: "Next draw discarded",
     lockInk: "Locks your Ink powers for a turn",
@@ -2632,7 +2643,7 @@ export const en = {
       inkwellsLabel: "Archivist's Inkwells",
       inkwellsCompact: "Inkwells {{count}}/2",
       inkwellsDetail:
-        "{{count}}/2 inkwell(s) alive. The black inkwell corrupts your cards (+1 cost, {{cost}} card(s) affected); the pale inkwell redacts them (upgrade and inked version lost, {{text}} card(s) affected). Destroying an inkwell lifts its effects, but his Corrupted Index can bring one back. Defeating the Archivist lifts everything.",
+        "{{count}}/2 inkwell(s) alive. The black inkwell corrupts your cards (+1 cost, {{cost}} card(s) affected); the pale inkwell redacts them (upgrade and inked version lost, {{text}} card(s) affected). Destroying an inkwell lifts its effects, but his Corrupted Index can bring one back. Defeating the Archivist destroys his inkwells too.",
       costLabel: "Corrupted Costs",
       costCompact: "+1 cost ×{{count}}",
       costDetail:
@@ -2749,7 +2760,10 @@ export const en = {
       owned: "Your relics",
       exchange: "Trade",
     },
-    choiceUnavailable: "Requirements not met or no reward available",
+    choiceUnavailable: "This choice is not possible right now",
+    choiceNoCards:
+      "You have not unlocked enough cards of this kind for this character yet",
+    choiceNoRelics: "No relic left to offer",
     healTitle: "Rest Site",
     healDesc:
       "Between two rows of grimoires, a stone basin rests flush with the floor. The water flowing from it smells of ink and old parchment. They say the words of destroyed books dissolved within — and that to drink is to let something written mend you from the inside.",
@@ -2768,6 +2782,7 @@ export const en = {
       goldCost: "-{{amount}} gold",
       hpCost: "-{{amount}} HP ({{left}} left)",
       hpCostOnly: "-{{amount}} HP",
+      hpCostCapped: "-{{amount}} HP instead of {{full}} (you keep 1 HP)",
       maxHpGain: "+{{amount}} max HP",
       ally: "New ally",
       hpGain: "+{{amount}} HP",

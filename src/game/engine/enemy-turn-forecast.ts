@@ -1,11 +1,15 @@
 import type { CombatState } from "../schemas/combat-state";
 import type { AllyDefinition, EnemyDefinition } from "../schemas/entities";
 import { endPlayerTurn } from "./combat";
+import { isCancelledByFullBlock, resolveEffects } from "./effects";
 import {
   executeAlliesTurn,
   executeOneEnemyTurn,
   finalizeEnemyRound,
+  getEnemyTurnOrder,
+  resolveEnemyAbilityTarget,
 } from "./enemies";
+import { getAnnouncedAbility } from "./intent-rewrite";
 import {
   computeIncomingDamage,
   type IncomingDamagePreview,
@@ -19,6 +23,35 @@ interface EnemyTurnForecastInput {
   allyDefs: Map<string, AllyDefinition>;
   /** Intents the player may not read: those enemies are left out. */
   isIntentHidden?: (enemy: CombatState["enemies"][number]) => boolean;
+}
+
+/** The attack stops on the hero's Armor: nothing it brings along applies. */
+function isFullyBlocked(
+  state: CombatState,
+  enemy: CombatState["enemies"][number],
+  def: EnemyDefinition
+): boolean {
+  const ability = getAnnouncedAbility(enemy, def);
+  if (
+    !ability?.effects.some((effect) =>
+      isCancelledByFullBlock(effect, ability.effects)
+    ) ||
+    resolveEnemyAbilityTarget(state, enemy, ability) !== "player"
+  )
+    return false;
+  const hits = ability.effects.filter(
+    ({ type }) => type === "DAMAGE" || type === "DAMAGE_PER_TARGET_BLOCK"
+  );
+  const struck = resolveEffects(
+    state,
+    hits,
+    {
+      source: { type: "enemy", instanceId: enemy.instanceId },
+      target: "player",
+    },
+    createRNG("enemy-turn-forecast")
+  );
+  return struck.player.currentHp >= state.player.currentHp;
 }
 
 /**
@@ -51,16 +84,16 @@ export function forecastEnemyTurn({
     rng
   );
   const playerBlockGain = Math.max(0, after.player.block - combat.player.block);
+  const blockedAttackerIds: string[] = [];
   const won = after.enemies.every((enemy) => enemy.currentHp <= 0);
   if (!won) {
-    const order = after.enemies
-      .filter((enemy) => enemy.currentHp > 0)
-      .sort((a, b) => b.speed - a.speed);
-    for (const { instanceId } of order) {
+    for (const instanceId of getEnemyTurnOrder(combat)) {
       if (hidden.has(instanceId)) continue;
       const enemy = after.enemies.find((e) => e.instanceId === instanceId);
       const def = enemy && enemyDefs.get(enemy.definitionId);
       if (!enemy || !def || enemy.currentHp <= 0) continue;
+      if (isFullyBlocked(after, enemy, def))
+        blockedAttackerIds.push(instanceId);
       after = executeOneEnemyTurn(after, enemy, def, rng, enemyDefs);
     }
     after = finalizeEnemyRound(after);
@@ -93,6 +126,7 @@ export function forecastEnemyTurn({
         ])
     ),
     playerBlockGain,
+    blockedAttackerIds,
     hasHiddenIntent: hidden.size > 0,
   };
 }

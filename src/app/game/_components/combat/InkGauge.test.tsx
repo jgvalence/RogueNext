@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { I18nextProvider } from "react-i18next";
 import { describe, expect, it } from "vitest";
 import { i18n } from "@/lib/i18n";
@@ -147,9 +147,10 @@ describe("character opening hints", () => {
     const { rerender } = render(view("GRIOT_REFRAIN"));
     expect(screen.getByRole("status")).toHaveTextContent("1er temps");
     expect(screen.getByRole("status")).toHaveTextContent(
-      "Poison seul jusqu’à −2"
+      "Poison et Saignement affaiblissent les coups ennemis ce tour (−3 au plus)"
     );
     rerender(view("GRIOT_REFRAIN_ACTIVE"));
+    expect(screen.getByRole("status")).toHaveTextContent("Poison (2 max.)");
     expect(screen.getByRole("status")).toHaveTextContent("max. 3 par coup");
     rerender(view());
     expect(screen.getByRole("status")).toHaveTextContent("Refrain");
@@ -175,12 +176,20 @@ describe("RefrainStatus", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Compétence Rythme");
     expect(screen.getByRole("status")).toHaveTextContent("Au 3e temps");
     expect(screen.getByRole("status")).toHaveTextContent(
-      "Une Attaque Rythme ramènerait à 0"
+      "Attaque Rythme : retour à 0"
     );
     rerender(view(3, "SKILL"));
-    expect(screen.getByRole("status")).not.toHaveTextContent("ramènerait");
+    expect(screen.getByRole("status")).not.toHaveTextContent("retour à 0");
     expect(screen.getByRole("status")).toHaveTextContent("Refrain 0/3");
     expect(screen.getByRole("status")).toHaveTextContent("Attaque Rythme");
+    // The reward is told from the first beat on.
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Au 3e temps : 1 carte et 1 Énergie"
+    );
+    fireEvent.focus(screen.getByText("Refrain 0/3"));
+    expect(
+      screen.getByText(/Un temps se gagne avec un pouvoir d’Encre/)
+    ).toBeInTheDocument();
   });
 
   it("keeps the counter hidden for other characters", () => {

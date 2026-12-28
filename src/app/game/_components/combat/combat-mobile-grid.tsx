@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Fragment,
   type ComponentProps,
   type RefObject,
   useEffect,
@@ -22,13 +23,22 @@ import {
   buildInkLockedMarker,
   formatBuffChipCounter,
   buildEnemyMechanicMarkers,
-  buildMobileEnemyIntentChips,
+  buildEnemyIntentChips,
+  CANCELLED_INTENT_CLASS,
+  type EnemyIntentChip,
 } from "./combat-view-helpers";
-import { resolveEnemyAbilityTarget } from "@/game/engine/enemies";
+import {
+  getEnemyTurnOrder,
+  resolveEnemyAbilityTarget,
+} from "@/game/engine/enemies";
 import { getAnnouncedAbility } from "@/game/engine/intent-rewrite";
 import { shouldHideEnemyIntent } from "@/game/engine/difficulty";
 import type { IncomingDamagePreview } from "@/game/engine/incoming-damage";
-import { MobileIncomingDamage } from "./combat-badges";
+import {
+  getTurnRank,
+  MobileIncomingDamage,
+  TurnRankBadge,
+} from "./combat-badges";
 import type { MobileInfoPanelState } from "./combat-view-types";
 import { useLongPress } from "../shared/use-long-press";
 import { usePointerContext } from "../../_hooks/use-media-query";
@@ -235,7 +245,8 @@ interface MobileEnemyPortraitProps {
   def: EnemyDefinition;
   name: string;
   roleLabel: string | null;
-  firstIntent: string | null;
+  intents: EnemyIntentChip[];
+  turnRank: ReturnType<typeof getTurnRank>;
   isDead: boolean;
   isTargetable: boolean;
   isCheatSelectable: boolean;
@@ -259,7 +270,8 @@ function MobileEnemyPortrait({
   def,
   name,
   roleLabel,
-  firstIntent,
+  intents,
+  turnRank,
   isDead,
   isTargetable,
   isCheatSelectable,
@@ -364,7 +376,7 @@ function MobileEnemyPortrait({
         isActing || attackingEnemyId === enemy.instanceId || undefined
       }
       disabled={isDead}
-      aria-label={`${name} · ${Math.max(0, enemy.currentHp)}/${enemy.maxHp} ${t("combat.hp")} · ${firstIntent ?? ""}`}
+      aria-label={`${name} · ${Math.max(0, enemy.currentHp)}/${enemy.maxHp} ${t("combat.hp")} · ${isDead ? "" : intents.map(({ label }) => label).join(" · ")}`}
       type="button"
       data-keep-selection="true"
       onClick={onClick}
@@ -418,7 +430,10 @@ function MobileEnemyPortrait({
         )}
       </div>
       <div className="mobile-enemy-details">
-        <p className="mobile-enemy-name">{name}</p>
+        <p className="mobile-enemy-name">
+          {turnRank && <TurnRankBadge {...turnRank} />}
+          {name}
+        </p>
         <div className="mobile-vitals">
           <span>
             {Math.max(0, enemy.currentHp)}/{enemy.maxHp} {t("combat.hp")}
@@ -439,8 +454,17 @@ function MobileEnemyPortrait({
           max={enemy.maxHp}
           className="mobile-hp-track"
         />
-        {firstIntent && !isDead && (
-          <span className="mobile-enemy-intent">{firstIntent}</span>
+        {intents.length > 0 && !isDead && (
+          <span className="mobile-enemy-intent">
+            {intents.map(({ label, cancelled }, index) => (
+              <Fragment key={index}>
+                {index > 0 && " · "}
+                <span className={cn(cancelled && CANCELLED_INTENT_CLASS)}>
+                  {label}
+                </span>
+              </Fragment>
+            ))}
+          </span>
         )}
         {(mechanicMarkers.length > 0 || visibleBuffs.length > 0) && (
           <div className="mobile-status-chips">
@@ -654,6 +678,7 @@ export function CombatMobileGrid({
   const { t } = useTranslation();
   const context = usePointerContext();
 
+  const turnOrder = getEnemyTurnOrder(combat);
   const railEnemies = useMobileRailEnemies(combat.enemies);
   const enemyCount = railEnemies.length;
   const railRef = useRef<HTMLDivElement>(null);
@@ -710,16 +735,15 @@ export function CombatMobileGrid({
                 enemy,
                 { playerHand: combat.hand }
               );
-              const intentLabels = buildMobileEnemyIntentChips(
+              const intents = buildEnemyIntentChips(
                 combat,
                 enemy,
                 resolvedTarget,
                 ability,
                 hideIntent,
-                t
+                t,
+                incomingDamage.blockedAttackerIds?.includes(enemy.instanceId)
               );
-              const firstIntent =
-                enemy.currentHp > 0 ? intentLabels.join(" · ") || null : null;
 
               const isDead = enemy.currentHp <= 0;
               const isTargetable =
@@ -754,7 +778,8 @@ export function CombatMobileGrid({
                   def={def}
                   name={name}
                   roleLabel={roleLabel}
-                  firstIntent={firstIntent}
+                  intents={intents}
+                  turnRank={getTurnRank(turnOrder, enemy.instanceId)}
                   isDead={isDead}
                   isTargetable={isTargetable}
                   isCheatSelectable={isCheatSelectable}

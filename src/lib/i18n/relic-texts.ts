@@ -924,11 +924,11 @@ export const RELIC_TEXTS: Record<
   viking_skald_ledger: {
     fr: [
       "Registre du Skalde",
-      "Après un combat, gagnez 1 or par ennemi vaincu (max 30).",
+      "Après un combat, gagnez 4 or par ennemi vaincu (max 12).",
     ],
     en: [
       "Skald Ledger",
-      "After combat, gain 1 gold per enemy defeated (max 30).",
+      "After combat, gain 4 gold per enemy defeated (max 12).",
     ],
   },
   viking_longship_standard: {

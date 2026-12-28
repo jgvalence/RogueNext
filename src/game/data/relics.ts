@@ -775,7 +775,7 @@ export const relicDefinitions: RelicDefinitionData[] = [
   {
     id: "viking_skald_ledger",
     name: "Registre du Skalde",
-    description: "Gagne +1 or par ennemi tue en combat (cap 30).",
+    description: "Gagne +4 or par ennemi tue en combat (cap 12).",
     rarity: "UNCOMMON",
   },
   {

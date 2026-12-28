@@ -14,6 +14,7 @@ import {
 import { useCombatFeedbackSettled } from "./use-combat-feedback-settled";
 import {
   generateCombatRewards,
+  getOfferedCardIds,
   getRecentRewardCardIds,
   type CombatRewards,
 } from "@/game/engine/rewards";
@@ -144,6 +145,11 @@ export function useCombatOutcome({
         holdsRelic: guardianHoldsRelic(state),
         floorFormat: getFloorFormat(state.map),
         usableItems: state.usableItems ?? [],
+        offeredCardIds: getOfferedCardIds(
+          state.analytics.rewardOffers,
+          state.floor,
+          state.currentRoom
+        ),
       };
       const generatedRewards = generateCombatRewards(
         state.floor,

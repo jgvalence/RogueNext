@@ -2406,7 +2406,7 @@ export function completeCombat(
   const effectiveHealPct = (healPct + encounterHealPct) * healPctMultiplier;
   const enemyCount = combatResult.enemies.length;
   const skaldGoldBonus = activeRelicIds.includes("viking_skald_ledger")
-    ? Math.min(30, enemyCount)
+    ? Math.min(12, enemyCount * 4)
     : 0;
   const tombLedgerHeal = activeRelicIds.includes("egypt_tomb_ledger")
     ? isEliteRoom || isBossRoom

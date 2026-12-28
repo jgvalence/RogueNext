@@ -22,6 +22,7 @@ import {
   executeAlliesTurn,
   executeOneEnemyTurn,
   finalizeEnemyRound,
+  getEnemyTurnOrder,
 } from "@/game/engine/enemies";
 import { applyInkPower } from "@/game/engine/ink";
 import { rewriteIntent } from "@/game/engine/rewrite-action";
@@ -453,7 +454,13 @@ export function createGameReducer(deps: ReducerDeps) {
         if (!state.combat || state.combat.phase !== "PLAYER_TURN") return state;
         if ((state.combat.pendingHandOverflowExhaust ?? 0) > 0) return state;
         let combat = endPlayerTurn(state.combat, state.relicIds);
-        combat = executeAlliesEnemiesTurn(combat, enemyDefs, allyDefs, rng);
+        combat = executeAlliesEnemiesTurn(
+          combat,
+          enemyDefs,
+          allyDefs,
+          rng,
+          getEnemyTurnOrder(state.combat)
+        );
 
         if (combat.phase !== "COMBAT_WON" && combat.phase !== "COMBAT_LOST") {
           combat = startPlayerTurn(combat, rng, state.relicIds);

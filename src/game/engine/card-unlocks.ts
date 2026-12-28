@@ -37,7 +37,8 @@ export interface CardUnlockDetail {
 
 /**
  * Cards a character has from the first run although their rule below still has
- * to be met by the others. The Griot needs none: its opening cards are ALWAYS.
+ * to be met by the others. Every hero starts with at least 5 rare cards: a boss
+ * offers 2 of them, and fewer made the same ones come back in every run.
  */
 export const INITIAL_REWARD_POOL_CARD_IDS: Record<string, readonly string[]> = {
   scribe: [
@@ -47,7 +48,10 @@ export const INITIAL_REWARD_POOL_CARD_IDS: Record<string, readonly string[]> = {
     "ares_verse",
     "sacred_ink_burst",
     "necrotic_words",
+    "celtic_illumination",
+    "folk_epic",
   ],
+  griot: ["koschei_strike"],
   bibliothecaire: [
     "apollos_archive",
     "necronomicon_page",
@@ -120,7 +124,7 @@ type BiomeProgressField =
 // Explicit unlock rules by card id.
 // Any non-LIBRARY collectible card must appear here.
 // LIBRARY cards may also appear here to create meta progression inside the base biome.
-// A new account starts with 40 to 51 reward cards per hero. Entering a universe
+// A new account starts with 40 to 54 reward cards per hero. Entering a universe
 // unlocks nothing by itself: its elites, its boss and its creatures do.
 // LIBRARY progression curve:
 // - Early: fast unlocks (first stories)
@@ -318,7 +322,7 @@ const EXPLICIT_CARD_UNLOCK_RULES: Record<string, CardUnlockRule> = {
   blood_offering: { type: "ALWAYS" },
   jaguar_pounce: { type: "BIOME_BOSS_KILLS", biome: "AZTEC", count: 1 },
   jaguars_blood: { type: "BIOME_BOSS_KILLS", biome: "AZTEC", count: 2 },
-  eclipse_vow: { type: "BIOME_RUNS_COMPLETED", biome: "AZTEC", count: 2 },
+  eclipse_vow: { type: "ALWAYS" },
   // AZTEC — Scribe (new)
   obsidian_quill: { type: "ALWAYS" },
   codex_strike: { type: "ALWAYS" },
@@ -389,7 +393,7 @@ const EXPLICIT_CARD_UNLOCK_RULES: Record<string, CardUnlockRule> = {
   spirit_drum: { type: "BIOME_ELITE_KILLS", biome: "AFRICAN", count: 1 },
   trickster_snare: { type: "BIOME_BOSS_KILLS", biome: "AFRICAN", count: 1 },
   anansis_web: { type: "BIOME_BOSS_KILLS", biome: "AFRICAN", count: 2 },
-  griot_legacy: { type: "BIOME_RUNS_COMPLETED", biome: "AFRICAN", count: 2 },
+  griot_legacy: { type: "ALWAYS" },
   // AFRICAN — Scribe (new)
   drum_strike: { type: "ALWAYS" },
   war_dance: { type: "ALWAYS" },
@@ -858,11 +862,18 @@ export function getCardUnlockDetails(
   enemyKillCounts: Record<string, number> = {}
 ): Record<string, CardUnlockDetail> {
   const ruleByCardId = getRuleByCardId(allCards);
+  const openingCardIds = new Set(
+    Object.values(INITIAL_REWARD_POOL_CARD_IDS).flat()
+  );
   const result: Record<string, CardUnlockDetail> = {};
 
   for (const card of allCards) {
     if (card.isStarterCard || card.isCollectible === false) continue;
-    const rule = ruleByCardId.get(card.id) ?? { type: "ALWAYS" as const };
+    // A hero's opening cards are in its rewards from the first run.
+    const ownRule = openingCardIds.has(card.id)
+      ? undefined
+      : ruleByCardId.get(card.id);
+    const rule = ownRule ?? { type: "ALWAYS" as const };
     const unlocked = isRuleUnlocked(
       rule,
       card,

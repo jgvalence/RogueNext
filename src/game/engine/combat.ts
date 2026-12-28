@@ -687,7 +687,8 @@ export function executeAlliesEnemiesTurn(
   state: CombatState,
   enemyDefs: Map<string, EnemyDefinition>,
   allyDefs: Map<string, AllyDefinition>,
-  rng: RNG
+  rng: RNG,
+  actingIds?: string[]
 ): CombatState {
   // Reset enemy blocks at start of their turn
   let current: CombatState = {
@@ -696,7 +697,7 @@ export function executeAlliesEnemiesTurn(
   };
 
   current = executeAlliesTurn(current, allyDefs, rng);
-  current = executeEnemiesTurn(current, enemyDefs, rng);
+  current = executeEnemiesTurn(current, enemyDefs, rng, actingIds);
   return checkCombatEnd(synchronizeArchivistCombatState(current));
 }
 

@@ -9,7 +9,10 @@ import type {
   PlayerState,
 } from "@/game/schemas/entities";
 import type { Effect } from "@/game/schemas/effects";
-import type { EffectTarget } from "@/game/engine/effects";
+import {
+  isCancelledByFullBlock,
+  type EffectTarget,
+} from "@/game/engine/effects";
 import { buffMeta } from "../shared/buff-meta";
 import {
   calculateDamage,
@@ -18,9 +21,9 @@ import {
 } from "@/game/engine/damage";
 import {
   getEnemyIntentAbilityExtraEffects,
-  getEnemyIntentActiveDamageBonusTotal,
   getEnemyIntentDamageBonuses,
   getEnemyIntentPendingPhaseExtraEffects,
+  getEnemyIntentBonusHit,
   getEnemyIntentStrength,
   getTezcatlipocaEchoes,
   type EnemyIntentDamageBonus,
@@ -31,6 +34,7 @@ import {
   getBabaYagaPunishmentValues,
   getBabaYagaUiState,
 } from "@/game/engine/baba-yaga";
+import { getCounterplayStrike } from "@/game/engine/counterplay";
 import { getChapterGuardianUiState } from "@/game/engine/chapter-guardian";
 import { getFenrirUiState } from "@/game/engine/fenrir";
 import {
@@ -1539,9 +1543,10 @@ export function buildEnemyStatusMarkers(
   enemy: CombatState["enemies"][number],
   context?: CombatState
 ): StatusMarker[] {
+  // Its states first: the counters of a boss have a panel of their own.
   return [
-    ...buildEnemyMechanicMarkers(enemy, context),
     ...buildBuffStatusMarkers(enemy.buffs),
+    ...buildEnemyMechanicMarkers(enemy, context),
   ];
 }
 
@@ -1715,7 +1720,33 @@ type EnemyIntentEntry = {
   key: string;
   label: string;
   colorClass: string;
+  /** The hero's Armor stops the attack: this part of it will not apply. */
+  cancelled?: boolean;
 };
+
+type Translate = (key: string, options?: Record<string, unknown>) => string;
+
+/**
+ * Only the duration of Weak and Vulnerable matters, and an enemy applies them
+ * at the end of the turn, which already uses one: announce the turns that the
+ * player will really feel.
+ */
+function describeAnnouncedDebuff(
+  buff: string | undefined,
+  value: number,
+  duration: number | undefined,
+  t: Translate
+): string {
+  const label = buffMeta[buff ?? ""]?.label() ?? buff ?? "status";
+  if ((buff === "WEAK" || buff === "VULNERABLE") && duration !== undefined)
+    return duration > 1
+      ? t("enemyCard.timedDebuff", { buff: label, count: duration - 1 })
+      : t("enemyCard.debuffThisTurn", { buff: label });
+  const text = `${label} ${value}`;
+  return buff === "BLEED" && duration
+    ? t("gameCard.effect.forTurns", { text, count: duration })
+    : text;
+}
 
 function formatIntentFallbackLabel(id: string): string {
   return id
@@ -1883,10 +1914,12 @@ function buildEffectIntentEntry(
       colorClass = "bg-amber-900/70 text-amber-200";
       break;
     case "APPLY_DEBUFF":
-      label = t("reward.effect.applyDebuff", {
-        buff: buffMeta[effect.buff ?? ""]?.label() ?? effect.buff ?? "status",
-        value: effect.value,
-      });
+      label = describeAnnouncedDebuff(
+        effect.buff,
+        effect.value,
+        effect.duration,
+        t
+      );
       colorClass = "bg-purple-900/70 text-purple-200";
       break;
     case "DRAIN_INK":
@@ -2116,19 +2149,15 @@ function buildExtraIntentEntry(
       label = `${t("playerStats.block")} +${extra.value}`;
       colorClass = "bg-blue-950/80 text-blue-100";
       break;
-    case "APPLY_DEBUFF_TO_PLAYER": {
-      const buffLabel = buffMeta[extra.buff]?.label() ?? extra.buff;
-      const durationText =
-        typeof extra.duration === "number" && extra.duration > 0
-          ? ` (${extra.duration}t)`
-          : "";
-      label = `${t("reward.effect.applyDebuff", {
-        buff: buffLabel,
-        value: extra.value,
-      })}${durationText}`;
+    case "APPLY_DEBUFF_TO_PLAYER":
+      label = describeAnnouncedDebuff(
+        extra.buff,
+        extra.value,
+        extra.duration,
+        t
+      );
       colorClass = "bg-purple-900/70 text-purple-200";
       break;
-    }
     case "FREEZE_HAND":
       label = t("reward.effect.freezeHandCards", { value: extra.value });
       colorClass = "bg-cyan-950/80 text-cyan-200";
@@ -2337,6 +2366,21 @@ function buildExtraIntentEntry(
   };
 }
 
+const HERO_EXTRA_EFFECTS: ReadonlySet<EnemyIntentExtraEffect["type"]> = new Set(
+  [
+    "ADD_CARD_TO_DRAW",
+    "ADD_CARD_TO_DISCARD",
+    "APPLY_DEBUFF_TO_PLAYER",
+    "CASH_OUT_PLAYER_BLEED",
+    "DRAIN_ALL_INK",
+    "FREEZE_HAND",
+    "INCREASE_CARD_COST_NEXT_TURN",
+    "REDACT_CARD",
+  ]
+);
+const strikesHero = (extra: EnemyIntentExtraEffect) =>
+  HERO_EXTRA_EFFECTS.has(extra.type);
+
 function buildEnemyIntentEntries(
   combat: CombatState,
   enemy: CombatState["enemies"][number],
@@ -2347,7 +2391,8 @@ function buildEnemyIntentEntries(
     | { type: "enemy"; instanceId: string }
     | { type: "ally"; instanceId: string },
   ability: EnemyAbility,
-  t: (key: string, options?: Record<string, unknown>) => string
+  t: (key: string, options?: Record<string, unknown>) => string,
+  isFullyBlocked = false
 ): EnemyIntentEntry[] {
   const blockBreak = ability.effects.find(
     (effect) => effect.type === "DAMAGE_PER_TARGET_BLOCK"
@@ -2365,15 +2410,19 @@ function buildEnemyIntentEntries(
     // One attack, one number: the Block it breaks is told inside the first hit.
     .filter((effect) => !(firstHit && effect === blockBreak))
     .map((effect, index) => {
-      const entry = buildEffectIntentEntry(
-        effect,
-        index,
-        t,
-        combat,
-        enemy,
-        ability,
-        resolvedTarget
-      );
+      const entry = {
+        ...buildEffectIntentEntry(
+          effect,
+          index,
+          t,
+          combat,
+          enemy,
+          ability,
+          resolvedTarget
+        ),
+        cancelled:
+          isFullyBlocked && isCancelledByFullBlock(effect, ability.effects),
+      };
       if (!blockBreak || (effect !== firstHit && effect !== blockBreak))
         return entry;
       const fromBlock = preview(blockBreak);
@@ -2408,7 +2457,41 @@ function buildEnemyIntentEntries(
       resolvedTarget
     ),
     ...getEnemyIntentPendingPhaseExtraEffects(combat, enemy),
-  ].map((extra, index) => buildExtraIntentEntry(extra, index, t));
+  ]
+    // What the hero will suffer comes before what the enemy gives itself.
+    .sort((a, b) => Number(strikesHero(b)) - Number(strikesHero(a)))
+    .map((extra, index) => buildExtraIntentEntry(extra, index, t));
+
+  const strike = getCounterplayStrike(
+    ability.name,
+    combat.allies.filter((ally) => ally.currentHp > 0).length
+  );
+  // Part of the attack itself: it reads before the powers of a boss.
+  extraEntries.unshift(
+    ...(strike?.effects ?? []).map((effect, index) => ({
+      key: `counterplay-${index}`,
+      label:
+        effect.type === "DAMAGE"
+          ? t(
+              strike!.target === "player"
+                ? "enemyCard.strikeForAllies"
+                : "enemyCard.strikeOnAllies",
+              {
+                value: computeHit(combat, enemy, strike!.target, effect.value),
+              }
+            )
+          : describeAnnouncedDebuff(
+              effect.buff,
+              effect.value,
+              effect.duration,
+              t
+            ),
+      colorClass:
+        effect.type === "DAMAGE"
+          ? "bg-red-900/70 text-red-200"
+          : "bg-purple-900/70 text-purple-200",
+    }))
+  );
 
   if (enemy.mechanicFlags?.deferredStrike != null) {
     extraEntries.push({
@@ -2418,10 +2501,14 @@ function buildEnemyIntentEntries(
     });
   }
 
-  return [...baseEntries, ...bonusEntries, ...extraEntries].filter(
+  // The bonus is already in the damage: its detail can wait behind the rest.
+  return [...baseEntries, ...extraEntries, ...bonusEntries].filter(
     (entry) => entry.label.length > 0
   );
 }
+
+/** Struck out: the hero's Armor stops the attack that carries this effect. */
+export const CANCELLED_INTENT_CLASS = "line-through opacity-60";
 
 export function renderEnemyIntentEffects(
   effects: Effect[],
@@ -2434,7 +2521,8 @@ export function renderEnemyIntentEffects(
     | "all_enemies"
     | "all_allies"
     | { type: "enemy"; instanceId: string }
-    | { type: "ally"; instanceId: string }
+    | { type: "ally"; instanceId: string },
+  isFullyBlocked = false
 ): ReactNode[] {
   const effectiveAbility = ability ?? {
     name: "",
@@ -2447,13 +2535,15 @@ export function renderEnemyIntentEffects(
     enemy,
     resolvedTarget,
     effectiveAbility,
-    t
+    t,
+    isFullyBlocked
   ).map((entry) => (
     <span
       key={entry.key}
       className={cn(
         "rounded px-1.5 py-0.5 text-[10px] font-bold",
-        entry.colorClass
+        entry.colorClass,
+        entry.cancelled && CANCELLED_INTENT_CLASS
       )}
     >
       {entry.label}
@@ -2578,51 +2668,54 @@ export function formatAllyIntent(
   return `${targetLabel}: ${effects.join(", ")}`;
 }
 
-export function buildMobileEnemyIntentChips(
+export interface EnemyIntentChip {
+  label: string;
+  cancelled: boolean;
+}
+
+export function buildEnemyIntentChips(
   combat: CombatState,
   enemy: CombatState["enemies"][number],
-  resolvedTarget:
-    | "player"
-    | "all_enemies"
-    | "all_allies"
-    | { type: "enemy"; instanceId: string }
-    | { type: "ally"; instanceId: string },
+  resolvedTarget: Parameters<typeof buildEnemyIntentEntries>[2],
   ability: EnemyAbility | undefined,
   hideIntent: boolean,
-  t?: (key: string, options?: Record<string, unknown>) => string
-): string[] {
-  const translate = typeof t === "function" ? t : (key: string) => key;
-  if (!ability || hideIntent) return [translate("enemyCard.intentHidden")];
+  t: Translate,
+  isFullyBlocked = false
+): EnemyIntentChip[] {
+  if (!ability || hideIntent)
+    return [{ label: t("enemyCard.intentHidden"), cancelled: false }];
 
-  const labels = buildEnemyIntentEntries(
+  const chips = buildEnemyIntentEntries(
     combat,
     enemy,
     resolvedTarget,
     ability,
-    translate
-  ).map((entry) => entry.label);
+    t,
+    isFullyBlocked
+  ).map(({ label, cancelled = false }) => ({ label, cancelled }));
   // Show that the player changed this attack, and whom it now hits.
-  if (enemy.rewrite?.intentIndex === enemy.intentIndex && labels.length > 0) {
-    labels[0] =
+  const first = chips[0];
+  if (first && enemy.rewrite?.intentIndex === enemy.intentIndex) {
+    first.label =
       enemy.rewrite.word === "TARGET"
-        ? `✒ ${labels[0]} → ${resolveEnemyIntentTargetLabel(combat, resolvedTarget, translate)}`
-        : `✒ ${labels[0]}`;
+        ? `✒ ${first.label} → ${resolveEnemyIntentTargetLabel(combat, resolvedTarget, t)}`
+        : `✒ ${first.label}`;
   }
-  return labels;
+  return chips;
 }
 
-export function summarizeEnemyIntentLabels(
-  labels: string[],
+export function summarizeEnemyIntentChips(
+  chips: EnemyIntentChip[],
   maxVisible: number
 ): {
-  visibleLabels: string[];
+  visibleChips: EnemyIntentChip[];
   remaining: number;
 } {
   const safeMaxVisible = Math.max(1, Math.floor(maxVisible));
 
   return {
-    visibleLabels: labels.slice(0, safeMaxVisible),
-    remaining: Math.max(0, labels.length - safeMaxVisible),
+    visibleChips: chips.slice(0, safeMaxVisible),
+    remaining: Math.max(0, chips.length - safeMaxVisible),
   };
 }
 
@@ -2638,29 +2731,47 @@ export function computeEnemyDamagePreview(
   baseDamage: number,
   ability?: EnemyAbility
 ): number {
-  let effectiveBaseDamage = baseDamage;
+  let bonusDamage = 0;
   const strikesAlly =
     typeof resolvedTarget === "object" && resolvedTarget.type === "ally";
   if (ability && (resolvedTarget === "player" || strikesAlly)) {
-    effectiveBaseDamage += getEnemyIntentActiveDamageBonusTotal(
+    bonusDamage = getEnemyIntentBonusHit(
       combat,
       enemy,
       ability,
+      {
+        buffs: resolveEnemyIntentTargetBuffs(combat, resolvedTarget),
+        vulnerableMultiplier: getVulnerableMultiplier(combat, resolvedTarget),
+      },
       strikesAlly
     );
   }
 
-  const scaledBaseDamage = scaleEnemyDamage(
-    effectiveBaseDamage,
-    combat.enemyDamageScale
-  );
-  const targetBuffs = resolveEnemyIntentTargetBuffs(combat, resolvedTarget);
+  return computeHit(combat, enemy, resolvedTarget, baseDamage) + bonusDamage;
+}
+
+function computeHit(
+  combat: CombatState,
+  enemy: CombatState["enemies"][number],
+  resolvedTarget: Parameters<typeof resolveEnemyIntentTargetBuffs>[1],
+  baseDamage: number
+): number {
   return calculateDamage(
-    scaledBaseDamage,
+    scaleEnemyDamage(baseDamage, combat.enemyDamageScale),
     { strength: getEnemyIntentStrength(combat, enemy), buffs: enemy.buffs },
-    { buffs: targetBuffs }
+    { buffs: resolveEnemyIntentTargetBuffs(combat, resolvedTarget) },
+    { vulnerableMultiplier: getVulnerableMultiplier(combat, resolvedTarget) }
   );
 }
+
+/** A relic may soften what Vulnerable adds, for the hero only. */
+const getVulnerableMultiplier = (
+  combat: CombatState,
+  resolvedTarget: Parameters<typeof resolveEnemyIntentTargetBuffs>[1]
+) =>
+  resolvedTarget === "player"
+    ? combat.relicModifiers?.playerVulnerableDamageMultiplier
+    : undefined;
 
 function resolveEnemyIntentTargetBlock(
   combat: CombatState,
@@ -2722,29 +2833,19 @@ export function computeEnemyEffectDamagePreview(
     return 0;
   }
 
-  // The first hit eats into the Block before this part counts it.
+  // The first hit eats into the Block before this part counts it. The bonus of
+  // a boss strikes last, so it takes nothing away here.
   const firstHit = ability?.effects.find((entry) => entry.type === "DAMAGE");
   const targetBlock = Math.max(
     0,
     resolveEnemyIntentTargetBlock(combat, resolvedTarget) -
-      (firstHit
-        ? computeEnemyDamagePreview(
-            combat,
-            enemy,
-            resolvedTarget,
-            firstHit.value,
-            ability
-          )
-        : 0)
+      (firstHit ? computeHit(combat, enemy, resolvedTarget, firstHit.value) : 0)
   );
-  const targetBuffs = resolveEnemyIntentTargetBuffs(combat, resolvedTarget);
-  return calculateDamage(
-    scaleEnemyDamage(
-      computeDamageFromTargetBlock(targetBlock, effect.value),
-      combat.enemyDamageScale
-    ),
-    { strength: getEnemyIntentStrength(combat, enemy), buffs: enemy.buffs },
-    { buffs: targetBuffs }
+  return computeHit(
+    combat,
+    enemy,
+    resolvedTarget,
+    computeDamageFromTargetBlock(targetBlock, effect.value)
   );
 }
 

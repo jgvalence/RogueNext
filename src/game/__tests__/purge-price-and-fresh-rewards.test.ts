@@ -2,7 +2,11 @@
 import { describe, expect, it } from "vitest";
 import { allCardDefinitions, buildCardDefsMap } from "@/game/data";
 import { relicDefinitions } from "@/game/data/relics";
-import { getCharacterById } from "@/game/data/characters";
+import { characterDefinitions, getCharacterById } from "@/game/data/characters";
+import {
+  addInitialCharacterCardUnlocks,
+  computeUnlockedCardIds,
+} from "@/game/engine/card-unlocks";
 import {
   buyShopItem,
   generateShopInventory,
@@ -220,5 +224,112 @@ describe("card rewards without repeats", () => {
   it("still fills the reward when the collection is too small", () => {
     const unlocked = ["heavy_strike", "ink_flow", "iron_will", "ink_surge"];
     expect(reward(unlocked, unlocked, "small")).toHaveLength(3);
+  });
+});
+
+describe("rare cards of a new account", () => {
+  const openingPool = (hero: string) => {
+    const progress = {
+      enteredBiomes: { LIBRARY: 1 },
+      biomeRunsCompleted: {},
+      eliteKillsByBiome: {},
+      bossKillsByBiome: {},
+      byCharacter: {},
+    };
+    const unlocked = new Set(
+      addInitialCharacterCardUnlocks(
+        computeUnlockedCardIds(allCardDefinitions, progress, []),
+        hero
+      )
+    );
+    return allCardDefinitions.filter(
+      (card) =>
+        unlocked.has(card.id) &&
+        !card.isStarterCard &&
+        card.isCollectible !== false &&
+        (!card.characterId || card.characterId === hero)
+    );
+  };
+  const isRare = (id: string) => cards.get(id)?.rarity === "RARE";
+  const reward = (
+    kind: "boss" | "elite" | "ordinary",
+    hero: string,
+    seed: string,
+    offered: string[] = [],
+    biome: "EGYPTIAN" | "LIBRARY" = "EGYPTIAN"
+  ) =>
+    generateCombatRewards(
+      1,
+      3,
+      kind === "boss",
+      kind === "elite",
+      1,
+      allCardDefinitions,
+      createRNG(seed),
+      biome,
+      [],
+      openingPool(hero).map((card) => card.id),
+      [],
+      0,
+      0,
+      undefined,
+      0,
+      0,
+      0,
+      undefined,
+      1,
+      false,
+      hero,
+      [],
+      undefined,
+      undefined,
+      0,
+      [],
+      { holdsRelic: false, offeredCardIds: offered }
+    ).cardChoices.map((card) => card.id);
+
+  it("gives every hero at least five rare cards from the first run", () => {
+    for (const { id } of characterDefinitions)
+      expect(
+        openingPool(id).filter((card) => card.rarity === "RARE").length,
+        id
+      ).toBeGreaterThanOrEqual(5);
+  });
+
+  it("does not bring back the only rare of a realm at every boss", () => {
+    const shown = Array.from({ length: 60 }, (_, i) =>
+      reward("boss", "scribe", `boss-${i}`)
+    );
+    const eye = shown.filter((ids) => ids.includes("eye_of_ra")).length;
+    const counts = new Map<string, number>();
+    for (const id of shown.flat()) counts.set(id, (counts.get(id) ?? 0) + 1);
+    expect(shown.every((ids) => ids.every(isRare))).toBe(true);
+    expect(Math.max(...counts.values())).toBeLessThan(shown.length);
+    expect(eye).toBeLessThan(shown.length);
+  });
+
+  it("shows no rare twice in a run while others are waiting", () => {
+    for (let i = 0; i < 20; i += 1) {
+      const offered = reward("boss", "griot", `first-${i}`);
+      const guardian = reward("elite", "griot", `second-${i}`, offered);
+      const rares = guardian.filter(isRare);
+      expect(rares.length).toBeGreaterThan(0);
+      expect(rares.filter((id) => offered.includes(id))).toEqual([]);
+    }
+  });
+
+  it("still gives a rare once all of them have been shown", () => {
+    const all = openingPool("griot").map((card) => card.id);
+    expect(reward("boss", "griot", "all-seen", all).every(isRare)).toBe(true);
+  });
+
+  it("shows the Griot a Rhythm Attack until one has been offered", () => {
+    const rhythmAttacks = ["codex_strike", "drum_strike"];
+    const has = (ids: string[]) => ids.some((id) => rhythmAttacks.includes(id));
+    const seeds = Array.from({ length: 20 }, (_, i) => `rhythm-${i}`);
+    expect(seeds.every((s) => has(reward("ordinary", "griot", s)))).toBe(true);
+    expect(
+      seeds.every((s) => has(reward("ordinary", "griot", s, rhythmAttacks)))
+    ).toBe(false);
   });
 });

@@ -1,3 +1,4 @@
+import { getCounterplayStrike } from "./counterplay";
 import type { CombatState } from "../schemas/combat-state";
 import type { Effect } from "../schemas/effects";
 import type {
@@ -47,13 +48,6 @@ export interface RewriteOption {
 const ATTACK_EFFECTS = new Set<Effect["type"]>([
   "DAMAGE",
   "DAMAGE_PER_TARGET_BLOCK",
-]);
-/** These also strike the player's allies: their sentence hides a second one. */
-const COUNTERPLAY_ABILITIES = new Set([
-  "Split Assault",
-  "Predator Formation",
-  "Dominion Sweep",
-  "Ally Reckoning",
 ]);
 /** What follows the attack when it is turned against another enemy. */
 const REDIRECTED_EFFECTS = new Set<Effect["type"]>([
@@ -215,7 +209,8 @@ export function getRewriteOptions(
   // weakened but never sent to somebody else.
   const engraved =
     Boolean(def?.isBoss) ||
-    COUNTERPLAY_ABILITIES.has(ability.name) ||
+    // A second blow comes with it as soon as the hero has an ally.
+    getCounterplayStrike(ability.name, 1) !== null ||
     getEnemyIntentAbilityExtraEffects(state, enemy, ability).length > 0 ||
     getEnemyIntentDamageBonuses(state, enemy, ability).length > 0;
   const targetIds = getOtherLivingEnemyIds(state, enemy);

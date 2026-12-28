@@ -131,7 +131,10 @@ export const UPGRADE_DIRECTIONS: Record<string, readonly UpgradeDirection[]> = {
     opensWounds,
     {
       fits: (card) => inflicts(card, "POISON") && !hitsOne(card),
-      bonus: giveByReach("BLOCK_PER_DEBUFF", "POISON"),
+      bonus: (card) => ({
+        ...giveByReach("BLOCK_PER_DEBUFF", "POISON")(card),
+        limit: 10,
+      }),
     },
     {
       fits: (card) => isAttack(card) && strikesTheWeak.fits(card),

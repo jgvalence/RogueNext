@@ -80,7 +80,8 @@ function formatEffect(
   targeting: Targeting,
   t: TFunction,
   combat?: CombatState,
-  hasInkCost = false
+  hasInkCost = false,
+  cardType?: CardDefinition["type"]
 ): string {
   const allEnemies = effectHasAllEnemyTarget(targeting);
   const buffLabel = localizeBuffName(effect.buff, t);
@@ -321,7 +322,12 @@ function formatEffect(
     case "NEXT_CARD_DOUBLE_DAMAGE":
       return t("gameCard.effect.nextCardDoubleDamage");
     case "RHYTHM_REWARD":
-      return t("gameCard.effect.rhythmReward", { value: effect.value });
+      return t(
+        cardType === "ATTACK"
+          ? "gameCard.effect.rhythmRewardAttack"
+          : "gameCard.effect.rhythmRewardSkill",
+        { value: effect.value }
+      );
     case "TAKE_ENERGY_DEBT":
       return t("gameCard.effect.takeEnergyDebt", { value: effect.value });
     case "COPY_LAST_CARD_TO_HAND": {
@@ -395,11 +401,19 @@ function buildFromEffects(
   onRandomDiscardEffects: Effect[],
   t: TFunction,
   combat?: CombatState,
-  hasInkCost = false
+  hasInkCost = false,
+  cardType?: CardDefinition["type"]
 ): string {
   let current = combat;
   const parts = effects.map((effect) => {
-    const text = formatEffect(effect, targeting, t, current, hasInkCost);
+    const text = formatEffect(
+      effect,
+      targeting,
+      t,
+      current,
+      hasInkCost,
+      cardType
+    );
     current = current && withGainedStats(current, effect);
     return agreeInNumber(text);
   });
@@ -543,7 +557,8 @@ export function localizeCardDescription(
     definition.onRandomDiscardEffects ?? [],
     t,
     combat,
-    definition.inkCost > 0
+    definition.inkCost > 0,
+    definition.type
   );
   // Statuses and curses act from the draw engine: they have no listed effect.
   const rule = i18n.getResource(
@@ -569,7 +584,8 @@ export function localizeInkedDescription(
     definition.onRandomDiscardEffects ?? [],
     t,
     combat,
-    definition.inkCost + definition.inkedVariant.inkMarkCost > 0
+    definition.inkCost + definition.inkedVariant.inkMarkCost > 0,
+    definition.type
   );
 }
 
@@ -584,7 +600,8 @@ function listRules(
   targeting: Targeting,
   description: string,
   onRandomDiscardEffects: Effect[],
-  t: TFunction
+  t: TFunction,
+  cardType: CardDefinition["type"]
 ): RuleLine[] {
   const discardText = describeRandomDiscard(onRandomDiscardEffects, t);
   return [
@@ -592,7 +609,9 @@ function listRules(
       const { value: _value, duration: _duration, ...identity } = effect;
       return {
         key: JSON.stringify(identity),
-        text: agreeInNumber(formatEffect(effect, targeting, t)),
+        text: agreeInNumber(
+          formatEffect(effect, targeting, t, undefined, false, cardType)
+        ),
       };
     }),
     ...describeFlags(description, t).map((text) => ({ key: text, text })),
@@ -654,16 +673,18 @@ export function describeUpgradeChanges(
       card.targeting,
       card.description,
       card.onRandomDiscardEffects ?? [],
-      t
+      t,
+      card.type
     );
-  const inkedRulesOf = ({ inkedVariant, targeting }: CardDefinition) =>
+  const inkedRulesOf = ({ inkedVariant, targeting, type }: CardDefinition) =>
     inkedVariant
       ? listRules(
           inkedVariant.effects,
           inkedVariant.targeting ?? targeting,
           inkedVariant.description,
           [],
-          t
+          t,
+          type
         )
       : [];
   const changes = compareRules(rulesOf(definition), rulesOf(upgraded), t);

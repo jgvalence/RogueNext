@@ -1,6 +1,38 @@
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils/cn";
 
+interface TurnRank {
+  rank: number;
+  total: number;
+}
+
+/** Null when a single enemy is left: there is no order to show. */
+export function getTurnRank(
+  turnOrder: string[],
+  instanceId: string
+): TurnRank | null {
+  const index = turnOrder.indexOf(instanceId);
+  return turnOrder.length > 1 && index >= 0
+    ? { rank: index + 1, total: turnOrder.length }
+    : null;
+}
+
+export function TurnRankBadge(turnRank: TurnRank) {
+  const { t } = useTranslation();
+  const label = t("enemyCard.turnRank", { ...turnRank });
+  return (
+    <span
+      data-turn-rank
+      role="img"
+      aria-label={label}
+      title={label}
+      className="mr-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-slate-100 px-1 align-text-bottom text-[11px] font-black leading-none text-slate-950"
+    >
+      {turnRank.rank}
+    </span>
+  );
+}
+
 /**
  * Small badge showing incoming damage for the next enemy turn.
  * Red   = net damage after current block (block < damage).

@@ -6,13 +6,13 @@ import type { CombatState, TurnDisruption } from "@/game/schemas/combat-state";
 import type { EnemyState, PlayerState } from "@/game/schemas/entities";
 import {
   buildEnemyStatusMarkers,
-  buildMobileEnemyIntentChips,
+  buildEnemyIntentChips,
   buildPlayerStatusMarkers,
   computeEnemyEffectDamagePreview,
   getAnnouncedTarget,
   localizeCardStepPattern,
   resolveEnemyIntentTargetLabel,
-  summarizeEnemyIntentLabels,
+  summarizeEnemyIntentChips,
 } from "./combat-view-helpers";
 
 const emptyDisruption = (): TurnDisruption => ({
@@ -44,6 +44,9 @@ const basePlayer = (): PlayerState => ({
 });
 
 const enemyDefs = buildEnemyDefsMap();
+
+const readIntents = (...args: Parameters<typeof buildEnemyIntentChips>) =>
+  buildEnemyIntentChips(...args).map(({ label }) => label);
 
 function buildEnemyState(
   definitionId: string,
@@ -243,7 +246,7 @@ describe("enemy intent previews", () => {
       mechanicFlags: { deferredStrike: 0 },
     });
     const chips = (hidden: boolean) =>
-      buildMobileEnemyIntentChips(
+      readIntents(
         buildCombatState(enemy),
         enemy,
         { type: "enemy", instanceId: enemy.instanceId },
@@ -258,16 +261,15 @@ describe("enemy intent previews", () => {
   });
 
   it("summarizes overflowing intent labels for compact cards", () => {
-    const summary = summarizeEnemyIntentLabels(
-      ["DMG 10", "Binding Curse", "Restores Black Inkwell", "Redact +1 cost"],
-      3
-    );
-
-    expect(summary.visibleLabels).toEqual([
+    const chips = [
       "DMG 10",
       "Binding Curse",
       "Restores Black Inkwell",
-    ]);
+      "Redact +1 cost",
+    ].map((label) => ({ label, cancelled: false }));
+    const summary = summarizeEnemyIntentChips(chips, 3);
+
+    expect(summary.visibleChips).toEqual(chips.slice(0, 3));
     expect(summary.remaining).toBe(1);
   });
 
@@ -289,7 +291,7 @@ describe("enemy intent previews", () => {
     expect(ability).toBeDefined();
 
     const markers = buildEnemyStatusMarkers(enemy, combat);
-    const chips = buildMobileEnemyIntentChips(
+    const chips = readIntents(
       combat,
       enemy,
       "player",
@@ -322,7 +324,7 @@ describe("enemy intent previews", () => {
       buildEnemyStatusMarkers(enemy, harder).map((m) => m.compactLabel)
     ).toContain("Echo 12 dmg");
     expect(
-      buildMobileEnemyIntentChips(
+      readIntents(
         harder,
         enemy,
         "player",
@@ -358,7 +360,7 @@ describe("enemy intent previews", () => {
     expect(ability).toBeDefined();
 
     const markers = buildEnemyStatusMarkers(enemy);
-    const chips = buildMobileEnemyIntentChips(
+    const chips = readIntents(
       combat,
       enemy,
       "player",
@@ -386,7 +388,7 @@ describe("enemy intent previews", () => {
     expect(ability).toBeDefined();
 
     const markers = buildEnemyStatusMarkers(enemy);
-    const chips = buildMobileEnemyIntentChips(
+    const chips = readIntents(
       combat,
       enemy,
       "player",
@@ -426,7 +428,7 @@ describe("enemy intent previews", () => {
 
     expect(ability).toBeDefined();
 
-    const chips = buildMobileEnemyIntentChips(
+    const chips = readIntents(
       combat,
       enemy,
       "player",
@@ -454,7 +456,7 @@ describe("enemy intent previews", () => {
 
     expect(ability).toBeDefined();
 
-    const chips = buildMobileEnemyIntentChips(
+    const chips = readIntents(
       combat,
       enemy,
       "player",
@@ -476,7 +478,7 @@ describe("enemy intent previews", () => {
 
     expect(ability).toBeDefined();
 
-    const chips = buildMobileEnemyIntentChips(
+    const chips = readIntents(
       combat,
       enemy,
       "player",
@@ -503,7 +505,7 @@ describe("enemy intent previews", () => {
     expect(ability).toBeDefined();
 
     const markers = buildEnemyStatusMarkers(enemy);
-    const chips = buildMobileEnemyIntentChips(
+    const chips = readIntents(
       combat,
       enemy,
       "player",
@@ -547,7 +549,7 @@ describe("enemy intent previews", () => {
     expect(ability).toBeDefined();
 
     const markers = buildEnemyStatusMarkers(enemy);
-    const chips = buildMobileEnemyIntentChips(
+    const chips = readIntents(
       combat,
       enemy,
       "player",
@@ -586,7 +588,7 @@ describe("enemy intent previews", () => {
     expect(ability).toBeDefined();
 
     const markers = buildEnemyStatusMarkers(enemy);
-    const chips = buildMobileEnemyIntentChips(
+    const chips = readIntents(
       combat,
       enemy,
       "player",
@@ -635,7 +637,7 @@ describe("enemy intent previews", () => {
     expect(ability).toBeDefined();
 
     const markers = buildEnemyStatusMarkers(phaseTwoEnemy);
-    const chips = buildMobileEnemyIntentChips(
+    const chips = readIntents(
       previewCombat,
       previewEnemy,
       "player",
@@ -670,7 +672,7 @@ describe("enemy intent previews", () => {
     expect(ability).toBeDefined();
 
     const markers = buildEnemyStatusMarkers(enemy);
-    const chips = buildMobileEnemyIntentChips(
+    const chips = readIntents(
       combat,
       enemy,
       { type: "enemy", instanceId: enemy.instanceId },
@@ -709,7 +711,7 @@ describe("enemy intent previews", () => {
 
     expect(ability).toBeDefined();
 
-    const chips = buildMobileEnemyIntentChips(
+    const chips = readIntents(
       combat,
       enemy,
       "player",
@@ -748,7 +750,7 @@ describe("enemy intent previews", () => {
     expect(ability).toBeDefined();
 
     const markers = buildEnemyStatusMarkers(enemy);
-    const chips = buildMobileEnemyIntentChips(
+    const chips = readIntents(
       combat,
       enemy,
       "player",
@@ -778,7 +780,7 @@ describe("enemy intent previews", () => {
 
     expect(ability).toBeDefined();
 
-    const chips = buildMobileEnemyIntentChips(
+    const chips = readIntents(
       combat,
       enemy,
       "player",
@@ -813,7 +815,7 @@ describe("enemy intent previews", () => {
     expect(ability).toBeDefined();
 
     const markers = buildEnemyStatusMarkers(enemy);
-    const chips = buildMobileEnemyIntentChips(
+    const chips = readIntents(
       combat,
       enemy,
       "player",
@@ -852,7 +854,7 @@ describe("enemy intent previews", () => {
       .get("tome_colossus")!
       .abilities.find((entry) => entry.name === "Armor Shatter");
     const chips = (block: number) =>
-      buildMobileEnemyIntentChips(
+      readIntents(
         buildCombatState(enemy, { player: { ...basePlayer(), block } }),
         enemy,
         "player",
@@ -883,7 +885,7 @@ describe("enemy intent previews", () => {
     expect(ability).toBeDefined();
 
     const markers = buildEnemyStatusMarkers(enemy);
-    const chips = buildMobileEnemyIntentChips(
+    const chips = readIntents(
       combat,
       enemy,
       "player",
@@ -928,7 +930,7 @@ describe("enemy intent previews", () => {
 
     const bossMarkers = buildEnemyStatusMarkers(enemy);
     const nestMarkers = buildEnemyStatusMarkers(nest);
-    const chips = buildMobileEnemyIntentChips(
+    const chips = readIntents(
       combat,
       enemy,
       "player",
@@ -965,7 +967,7 @@ describe("enemy intent previews", () => {
     expect(ability).toBeDefined();
 
     const markers = buildEnemyStatusMarkers(enemy);
-    const chips = buildMobileEnemyIntentChips(
+    const chips = readIntents(
       combat,
       enemy,
       "player",
@@ -1003,7 +1005,7 @@ describe("enemy intent previews", () => {
     expect(ability).toBeDefined();
 
     const markers = buildEnemyStatusMarkers(enemy);
-    const chips = buildMobileEnemyIntentChips(
+    const chips = readIntents(
       combat,
       enemy,
       "player",
@@ -1040,7 +1042,7 @@ describe("enemy intent previews", () => {
     expect(ability).toBeDefined();
 
     const markers = buildEnemyStatusMarkers(phaseTwoEnemy);
-    const chips = buildMobileEnemyIntentChips(
+    const chips = readIntents(
       previewCombat,
       previewEnemy,
       "player",
@@ -1076,7 +1078,7 @@ describe("enemy intent previews", () => {
     expect(ability).toBeDefined();
 
     const markers = buildEnemyStatusMarkers(enemy);
-    const chips = buildMobileEnemyIntentChips(
+    const chips = readIntents(
       combat,
       enemy,
       "player",
@@ -1179,7 +1181,7 @@ describe("enemy intent previews", () => {
 
     expect(ability).toBeDefined();
 
-    const chips = buildMobileEnemyIntentChips(
+    const chips = readIntents(
       combat,
       archivist,
       "player",
@@ -1200,7 +1202,7 @@ describe("enemy intent previews", () => {
 
     expect(ability).toBeDefined();
 
-    const chips = buildMobileEnemyIntentChips(
+    const chips = readIntents(
       combat,
       blackInkwell,
       "player",
@@ -1229,7 +1231,7 @@ describe("enemy intent previews", () => {
 
     expect(ability).toBeDefined();
 
-    const chips = buildMobileEnemyIntentChips(
+    const chips = readIntents(
       combat,
       archivist,
       "player",
@@ -1263,7 +1265,7 @@ describe("enemy intent previews", () => {
 
     expect(ability).toBeDefined();
 
-    const chips = buildMobileEnemyIntentChips(
+    const chips = readIntents(
       combat,
       archivist,
       "player",

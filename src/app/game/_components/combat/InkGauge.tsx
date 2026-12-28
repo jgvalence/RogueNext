@@ -25,6 +25,7 @@ import { GAME_CONSTANTS } from "@/game/constants";
 import { useTranslation } from "react-i18next";
 import { RogueButton, RogueTooltip } from "@/components/ui/rogue";
 import { keepFrenchSpacing } from "@/lib/i18n/french-spacing";
+import { Tooltip } from "../shared/Tooltip";
 
 interface InkGaugeProps {
   player: PlayerState;
@@ -245,16 +246,25 @@ export function RefrainStatus({
   return (
     <div
       role="status"
-      className="mb-1 flex flex-wrap items-center justify-center gap-x-2 text-xs leading-4 text-slate-200"
+      // Raised cards reach over the end of the zone above them: keep clear.
+      className="mb-1 flex flex-wrap items-center justify-center gap-x-2 text-xs leading-4 text-slate-200 lg:-mt-1.5 lg:mb-2.5"
     >
-      <strong
-        className={cn(
-          "tabular-nums",
-          beat === REFRAIN_LENGTH - 1 ? "text-amber-300" : "text-cyan-200"
-        )}
+      <Tooltip
+        content={t("inkGauge.refrainHelp")}
+        contentClassName="w-72 max-w-[90vw] whitespace-normal"
       >
-        {t("inkGauge.refrain", { beat, total: REFRAIN_LENGTH })}
-      </strong>
+        <strong
+          // A tap gives it the focus, which opens the explanation on a phone.
+          tabIndex={0}
+          className={cn(
+            "cursor-help tabular-nums underline decoration-dotted underline-offset-2",
+            beat === REFRAIN_LENGTH - 1 ? "text-amber-300" : "text-cyan-200"
+          )}
+        >
+          {t("inkGauge.refrain", { beat, total: REFRAIN_LENGTH })}
+        </strong>
+      </Tooltip>
+      <span className="text-amber-100">{t("inkGauge.refrainReward")}</span>
       <span>
         {nextType === "ATTACK"
           ? t("inkGauge.nextRhythmAttack")
@@ -262,14 +272,13 @@ export function RefrainStatus({
             ? t("inkGauge.nextRhythmSkill")
             : t("inkGauge.startRhythm")}
       </span>
-      {beat > 0 && (
+      {beat > 0 && nextType && (
         <span className="text-center text-slate-300">
-          {beat === REFRAIN_LENGTH - 1 && `${t("inkGauge.refrainReward")} `}
-          {nextType === "ATTACK"
-            ? t("inkGauge.refrainBreakSkill")
-            : nextType === "SKILL"
-              ? t("inkGauge.refrainBreakAttack")
-              : t("inkGauge.refrainBreakAny")}
+          {t(
+            nextType === "ATTACK"
+              ? "inkGauge.refrainBreakSkill"
+              : "inkGauge.refrainBreakAttack"
+          )}
         </span>
       )}
       {(ready || active) && (

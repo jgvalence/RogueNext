@@ -44,6 +44,101 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    id: "2026-12-28.3",
+    date: "2026-12-28",
+    rulesVersion: "2026-12-28.3",
+    title: {
+      fr: "Des cartes rares plus variées, un Griot plus clair",
+      en: "More varied rare cards, a clearer Griot",
+    },
+    sections: [
+      {
+        kind: "gameplay",
+        items: [
+          {
+            fr: "Dès la première partie, le Scribe et le Griot peuvent trouver cinq cartes rares différentes, la Bibliothécaire six, le Fou treize. Il n’y en avait qu’une pour le Scribe.",
+            en: "From the very first run, the Scribe and the Griot can find five different rare cards, the Librarian six, the Fool thirteen. The Scribe used to have only one.",
+          },
+          {
+            fr: "Une carte rare déjà proposée ne revient plus dans la même partie, tant qu’il en reste d’autres.",
+            en: "A rare card you have already been offered does not come back in the same run, as long as others remain.",
+          },
+          {
+            fr: "Griot : le troisième temps du Refrain donne toujours 1 carte et 1 Énergie, que vous le gagniez avec une carte ou avec un pouvoir. Une carte « Rythme » jouée en premier ne le remet plus à zéro.",
+            en: "Griot: the third beat of the Refrain always gives 1 card and 1 Energy, whether you earn it with a card or a power. A “Rhythm” card played first no longer resets it.",
+          },
+          {
+            fr: "Griot : une Attaque « Rythme » vous est proposée dès les premières récompenses.",
+            en: "Griot: a “Rhythm” Attack is offered in your very first rewards.",
+          },
+          {
+            fr: "Une attaque ennemie arrêtée en entier par votre Armure n’applique plus aucun de ses effets. La règle est la même pour tous les ennemis, et ces effets sont barrés dans l’annonce.",
+            en: "An enemy attack fully stopped by your Block no longer applies any of its effects. The rule is the same for every enemy, and those effects are struck out in the intent.",
+          },
+        ],
+      },
+      {
+        kind: "balance",
+        items: [
+          {
+            fr: "Les cartes qui donnent de l’Armure par Poison ou par Saignement, comme Papyrus Sacré et Rune de Givre, en donnent au plus 10 ainsi, et 15 avec Encre.",
+            en: "Cards that grant Block per Poison or per Bleed, such as Sacred Papyrus and Frost Rune Shield, now grant at most 10 that way, and 15 with Ink.",
+          },
+          {
+            fr: "Écho de Mjolnir inflige 14 dégâts au lieu de 10 et applique 1 Vulnérable à tous les ennemis.",
+            en: "Mjolnir’s Echo deals 14 damage instead of 10 and applies 1 Vulnerable to all enemies.",
+          },
+          {
+            fr: "Inscription Maudite inflige 9 dégâts au lieu de 5 et applique 5 Poison au lieu de 3.",
+            en: "Cursed Inscription deals 9 damage instead of 5 and applies 5 Poison instead of 3.",
+          },
+          {
+            fr: "Registre du Skalde donne 4 or par ennemi vaincu au lieu de 1, jusqu’à 12 par combat.",
+            en: "Skald Ledger gives 4 gold per enemy defeated instead of 1, up to 12 per fight.",
+          },
+        ],
+      },
+      {
+        kind: "interface",
+        items: [
+          {
+            fr: "Les ennemis montrent l’ordre dans lequel ils vont agir.",
+            en: "Enemies show the order in which they will act.",
+          },
+          {
+            fr: "Les états d’un boss passent avant ses compteurs, et les effets qui vous visent avant ceux qu’il se donne.",
+            en: "A boss’s states come before its counters, and the effects aimed at you before those it gives itself.",
+          },
+          {
+            fr: "Le Refrain du Griot affiche toujours sa récompense, et s’explique quand vous le touchez ou le survolez.",
+            en: "The Griot’s Refrain always shows its reward, and explains itself when you tap it or hover over it.",
+          },
+          {
+            fr: "Dans un événement, un choix grisé dit ce qui manque, et un coût en PV réduit pour vous laisser en vie l’indique.",
+            en: "In an event, a greyed-out choice says what is missing, and an HP cost lowered to keep you alive says so.",
+          },
+        ],
+      },
+      {
+        kind: "fixes",
+        items: [
+          {
+            fr: "Les dégâts annoncés par les boss qui frappent plus fort selon la situation, comme Fenrir ou Hel, sont maintenant ceux que vous recevez.",
+            en: "The damage announced by bosses that hit harder depending on the situation, such as Fenrir or Hel, is now the damage you take.",
+          },
+          {
+            fr: "Quand vous avez un allié, certaines attaques le frappent aussi ou vous blessent davantage. L’annonce le dit maintenant.",
+            en: "When you have an ally, some attacks also hit them or hurt you more. The intent now says so.",
+          },
+          {
+            fr: "L’annonce de Faible et de Vulnérable donne le nombre de tours que vous allez vraiment subir.",
+            en: "Announced Weak and Vulnerable now give the number of turns you will really suffer.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "2026-12-28.2",
     date: "2026-12-28",
     title: {

@@ -334,8 +334,41 @@ describe("character identity mechanics", () => {
       createRNG("griot-ink-refrain")
     );
     expect(result.rhythmStreak).toBe(3);
+    // The third beat pays the same from a power and from a card.
     expect(result.hand).toHaveLength(1);
-    expect(result.player.inkCurrent).toBe(1);
+    expect(result.player.inkCurrent).toBe(0);
+    expect(result.player.energyCurrent).toBe(
+      makeCombat().player.energyCurrent + 1
+    );
+  });
+
+  it("keeps the beat of a power when a Rhythm card opens the fight", () => {
+    const definitions = new Map(
+      allCardDefinitions.map((card) => [card.id, card] as const)
+    );
+    const play = (lastPlayedCardType?: "ATTACK" | "SKILL" | "POWER") =>
+      playCard(
+        makeCombat({
+          rhythmStreak: 1,
+          lastPlayedCardType,
+          hand: [
+            {
+              instanceId: "beat",
+              definitionId: "rythme_mortel",
+              upgraded: false,
+            },
+          ],
+        }),
+        "beat",
+        null,
+        false,
+        definitions,
+        createRNG("griot-first-rhythm")
+      ).rhythmStreak;
+    expect(play()).toBe(1);
+    expect(play("POWER")).toBe(1);
+    expect(play("ATTACK")).toBe(2);
+    expect(play("SKILL")).toBe(0);
   });
 
   it("makes the Fool's Double Down create future debt", () => {

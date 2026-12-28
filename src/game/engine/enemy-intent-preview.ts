@@ -1,5 +1,7 @@
 import type { CombatState } from "../schemas/combat-state";
-import { calculateDamage } from "./damage";
+import { calculateDamage, scaleEnemyDamage } from "./damage";
+import { maybeTriggerBossPhase } from "./boss-mechanics";
+import { getCounterplayStrike } from "./counterplay";
 import type { EffectTarget } from "./effects";
 import { getEnemyHitModifier } from "./opening-traits";
 import type {
@@ -479,15 +481,32 @@ function abilityHasDamageEffect(ability: EnemyAbility): boolean {
   );
 }
 
+/** A boss at half HP changes phase just before it strikes: read it as it will be. */
+function afterPendingPhase(
+  state: CombatState,
+  enemy: EnemyState
+): { state: CombatState; enemy: EnemyState } {
+  if (!shouldPreviewEnemyPhaseTwo(enemy)) return { state, enemy };
+  const next = maybeTriggerBossPhase(state, enemy);
+  return {
+    state: next,
+    enemy:
+      next.enemies.find((entry) => entry.instanceId === enemy.instanceId) ??
+      enemy,
+  };
+}
+
 export function getEnemyIntentDamageBonuses(
   state: CombatState,
   enemy: EnemyState,
   ability: EnemyAbility
 ): EnemyIntentDamageBonus[] {
-  return listDamageBonuses(state, enemy, ability).map((bonus) =>
-    "totalBonus" in bonus
-      ? { ...bonus, totalBonus: halveIfRewritten(enemy, bonus.totalBonus) }
-      : { ...bonus, value: halveIfRewritten(enemy, bonus.value) }
+  const striking = afterPendingPhase(state, enemy);
+  return listDamageBonuses(striking.state, striking.enemy, ability).map(
+    (bonus) =>
+      "totalBonus" in bonus
+        ? { ...bonus, totalBonus: halveIfRewritten(enemy, bonus.totalBonus) }
+        : { ...bonus, value: halveIfRewritten(enemy, bonus.value) }
   );
 }
 
@@ -637,6 +656,44 @@ export function getEnemyIntentActiveDamageBonusTotal(
       }
     },
     0
+  );
+}
+
+/**
+ * The bonus of a boss is a hit of its own, without its Strength. It comes last,
+ * on a target that the ability may just have made Vulnerable.
+ */
+export function getEnemyIntentBonusHit(
+  state: CombatState,
+  enemy: EnemyState,
+  ability: EnemyAbility,
+  target: { buffs: BuffInstance[]; vulnerableMultiplier?: number },
+  strikesAlly = false
+): number {
+  const bonus = getEnemyIntentActiveDamageBonusTotal(
+    state,
+    enemy,
+    ability,
+    strikesAlly
+  );
+  if (bonus <= 0) return 0;
+  const strike = getCounterplayStrike(
+    ability.name,
+    state.allies.filter((ally) => ally.currentHp > 0).length
+  );
+  const makesVulnerable = [
+    ...ability.effects,
+    ...(strike?.target === "player" ? strike.effects : []),
+  ].some(({ type, buff }) => type === "APPLY_DEBUFF" && buff === "VULNERABLE");
+  return calculateDamage(
+    scaleEnemyDamage(bonus, state.enemyDamageScale),
+    { strength: 0, buffs: enemy.buffs },
+    {
+      buffs: makesVulnerable
+        ? [...target.buffs, { type: "VULNERABLE", stacks: 1 }]
+        : target.buffs,
+    },
+    { vulnerableMultiplier: target.vulnerableMultiplier }
   );
 }
 
@@ -1234,12 +1291,8 @@ export function getEnemyIntentStrength(
   state: CombatState,
   enemy: EnemyState
 ): number {
-  // Both Library bosses gain Strength before resolving their phase-change hit.
-  const pending =
-    (enemy.definitionId === "chapter_guardian" ||
-      enemy.definitionId === "the_archivist") &&
-    shouldPreviewEnemyPhaseTwo(enemy);
-  return getEnemyHitModifier(state, enemy) + (pending ? 2 : 0);
+  const striking = afterPendingPhase(state, enemy);
+  return getEnemyHitModifier(striking.state, striking.enemy);
 }
 
 export function shouldPreviewEnemyPhaseTwo(enemy: EnemyState): boolean {

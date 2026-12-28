@@ -9,6 +9,7 @@ import {
   moveFromDiscardToHand,
   exhaustCardFromHandForOverflow,
 } from "../engine/deck";
+import { buildUpgradedCardDefinition } from "../engine/card-upgrades";
 import { calculateDamage, applyDamage, applyBlock } from "../engine/damage";
 import {
   applyBuff,
@@ -3017,6 +3018,26 @@ describe("Card playing", () => {
     expect(getBuffStacks(result.enemies[1]?.buffs ?? [], "POISON")).toBe(3);
   });
 
+  it("limits the block that any card gains from Poison or Bleed", () => {
+    const unlimited = [...cardDefs.values()].flatMap((card) =>
+      [
+        card.effects,
+        card.inkedVariant?.effects ?? [],
+        buildUpgradedCardDefinition(card, "A").effects,
+        buildUpgradedCardDefinition(card, "B").effects,
+      ]
+        .flat()
+        .filter(
+          (effect) =>
+            effect.type === "BLOCK_PER_DEBUFF" &&
+            (effect.buff === "POISON" || effect.buff === "BLEED") &&
+            !(effect.limit! <= 15)
+        )
+        .map(() => card.id)
+    );
+    expect(unlimited).toEqual([]);
+  });
+
   it("iron_samovar gains at most 10 block from Poison, before Focus", () => {
     const base = makeMinimalCombat();
     const state = makeMinimalCombat({
@@ -5634,7 +5655,7 @@ describe("Bestiary lore milestones", () => {
 });
 
 describe("Card unlock rules", () => {
-  it("starts every character with 11 deck cards and 40 to 51 reward cards", () => {
+  it("starts every character with 11 deck cards and 40 to 54 reward cards", () => {
     const allCards = [...cardDefs.values()];
     const progress = {
       enteredBiomes: { LIBRARY: 1 },
@@ -5659,7 +5680,7 @@ describe("Card unlock rules", () => {
 
       expect(character.starterDeckIds, character.id).toHaveLength(11);
       expect(rewardPool.length, character.id).toBeGreaterThanOrEqual(40);
-      expect(rewardPool.length, character.id).toBeLessThanOrEqual(51);
+      expect(rewardPool.length, character.id).toBeLessThanOrEqual(54);
     }
   });
 
@@ -5721,6 +5742,8 @@ describe("Card unlock rules", () => {
     expect(details["norn_prophecy"]?.missingCondition).toContain(
       "avec Bibliothecaire"
     );
+    // In the Scribe's rewards from the first run: not shown as locked.
+    expect(details["celtic_illumination"]?.unlocked).toBe(true);
   });
 
   it("unlocks bestiary enemy cards from per-enemy kill thresholds", () => {
@@ -5775,13 +5798,13 @@ describe("Card unlock rules", () => {
       enteredBiomes: { LIBRARY: 1 },
       biomeRunsCompleted: { LIBRARY: 1 },
       eliteKillsByBiome: { LIBRARY: 1 },
-      bossKillsByBiome: { LIBRARY: 0 },
+      bossKillsByBiome: { LIBRARY: 1 },
       byCharacter: {},
     };
     const details = getCardUnlockDetails(allCards, progress, []);
-    expect(details["forbidden_appendix"]?.unlocked).toBe(false);
-    expect(details["forbidden_appendix"]?.progress).toBe("0/2 objectifs");
-    expect(details["forbidden_appendix"]?.missingCondition).toContain(
+    expect(details["venom_echo"]?.unlocked).toBe(false);
+    expect(details["venom_echo"]?.progress).toBe("1/2 objectifs");
+    expect(details["venom_echo"]?.missingCondition).toContain(
       "grimoire_des_index"
     );
   });
@@ -8121,6 +8144,49 @@ describe("Debuff blocked by armor", () => {
     ];
     const result = resolveEffects(withInk, effects, enemyCtx, rng);
     expect(result.player.inkCurrent).toBe(5); // ink NOT drained
+  });
+
+  it("cancels everything a fully blocked attack brings along", () => {
+    const effects: Effect[] = [
+      { type: "DAMAGE", value: 4 },
+      { type: "FREEZE_HAND_CARDS", value: 2 },
+      { type: "ADD_CARD_TO_DISCARD", value: 1, cardId: "dazed" },
+      { type: "INCREASE_CARD_COST_NEXT_TURN", value: 1 },
+    ];
+    const blocked = resolveEffects(
+      makeStateWithBlock(10),
+      effects,
+      enemyCtx,
+      rng
+    );
+    expect(blocked.discardPile).toHaveLength(0);
+    expect(blocked.nextPlayerDisruption.extraCardCost).toBe(0);
+    expect(blocked.playerDisruption.freezeNextDrawsRemaining ?? 0).toBe(0);
+    const through = resolveEffects(
+      makeStateWithBlock(1),
+      effects,
+      enemyCtx,
+      rng
+    );
+    expect(through.discardPile).toHaveLength(1);
+    expect(through.nextPlayerDisruption.extraCardCost).toBe(1);
+  });
+
+  it("applies the effects when only the first of two hits gets through", () => {
+    const state = makeStateWithBlock(3);
+    const result = resolveEffects(
+      state,
+      [
+        { type: "DAMAGE", value: 5 },
+        // No Block is left to break: this part deals nothing.
+        { type: "DAMAGE_PER_TARGET_BLOCK", value: 2 },
+        { type: "APPLY_DEBUFF", value: 1, buff: "WEAK", duration: 2 },
+      ],
+      enemyCtx,
+      rng
+    );
+    expect(result.player.currentHp).toBe(state.player.currentHp - 2);
+    expect(getBuffStacks(result.player.buffs, "WEAK")).toBe(1);
   });
 
   it("debuffs still apply when source is player (not blocked)", () => {

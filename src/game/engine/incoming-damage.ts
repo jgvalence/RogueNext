@@ -5,9 +5,11 @@ import {
   computeDamageFromTargetBlock,
   scaleEnemyDamage,
 } from "./damage";
+import { getCounterplayStrike } from "./counterplay";
 import { resolveEnemyAbilityTarget } from "./enemies";
 import { getAnnouncedAbility } from "./intent-rewrite";
 import {
+  getEnemyIntentBonusHit,
   getEnemyIntentStrength,
   getTezcatlipocaEchoes,
 } from "./enemy-intent-preview";
@@ -24,6 +26,8 @@ export interface IncomingDamagePreview {
   player: IncomingDamageEntry;
   /** Block the player still gains before enemies act, if the turn ends now. */
   playerBlockGain?: number;
+  /** Enemies whose attack would stop entirely on the hero's Armor. */
+  blockedAttackerIds?: string[];
   /** Total incoming pressure and expected HP loss per living ally. */
   allies: Record<string, IncomingDamageEntry>;
   /** A living enemy keeps its intent secret: the totals leave it out. */
@@ -181,6 +185,40 @@ export function computeIncomingDamage(
         }
       }
     }
+
+    const hero = {
+      buffs: state.player.buffs,
+      vulnerableMultiplier:
+        state.relicModifiers?.playerVulnerableDamageMultiplier,
+    };
+    // After the ability: the second blow that allies draw, the bonus of a boss.
+    const strike = getCounterplayStrike(
+      ability.name,
+      state.allies.filter((ally) => ally.currentHp > 0).length
+    );
+    for (const effect of strike?.effects ?? []) {
+      if (effect.type !== "DAMAGE") continue;
+      const damage = scaleEnemyDamage(effect.value, state.enemyDamageScale);
+      if (strike!.target === "player") {
+        addPlayerIncoming(
+          calculateDamage(damage, sourceStats, hero, hero),
+          true
+        );
+        continue;
+      }
+      for (const ally of state.allies)
+        if (ally.currentHp > 0)
+          addAllyIncoming(
+            ally.instanceId,
+            calculateDamage(damage, sourceStats, ally),
+            true
+          );
+    }
+    if (target === "player")
+      addPlayerIncoming(
+        getEnemyIntentBonusHit(state, enemy, ability, hero),
+        true
+      );
 
     // The mirror strikes after the ability, even when that one deals no damage.
     for (const echo of getTezcatlipocaEchoes(state, enemy, ability, target)) {

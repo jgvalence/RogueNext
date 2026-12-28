@@ -25,6 +25,36 @@ import {
   getDeckArchetypeCounts,
 } from "./card-archetypes";
 
+const isRhythmAttack = (card: CardDefinition | undefined) =>
+  card?.type === "ATTACK" &&
+  card.effects.some((effect) => effect.type === "RHYTHM_REWARD");
+
+/**
+ * The Griot starts with Rhythm Skills only. Until a reward has shown the Attack
+ * that alternates with them, the last card on offer is one of those.
+ */
+function showRhythmAttack(
+  choices: CardDefinition[],
+  pool: CardDefinition[],
+  offeredCardIds: readonly string[],
+  deck: CardInstance[],
+  rng: RNG
+): CardDefinition[] {
+  const attacks = pool.filter(isRhythmAttack);
+  const known = new Set([
+    ...choices.map((card) => card.id),
+    ...offeredCardIds,
+    ...deck.map((card) => card.definitionId),
+  ]);
+  if (
+    choices.length === 0 ||
+    attacks.length === 0 ||
+    attacks.some((card) => known.has(card.id))
+  )
+    return choices;
+  return [...choices.slice(0, -1), rng.pick(attacks)];
+}
+
 export interface CombatRewards {
   gold: number;
   cardChoices: CardDefinition[];
@@ -111,11 +141,12 @@ function drawMixedCardChoices(
     }
   };
 
-  addPicks(sameBiomePool, 1);
-  addPicks(
-    offBiomePool.filter((card) => !pickedIds.has(card.id)),
-    count - picks.length
-  );
+  // The only card of its realm in the pool gets no reserved slot: it would come
+  // back in every reward of that realm.
+  if (sameBiomePool.length > 1) {
+    addPicks(sameBiomePool, 1);
+    addPicks(offBiomePool, count - picks.length);
+  }
   addPicks(
     cards.filter((card) => !pickedIds.has(card.id)),
     count - picks.length
@@ -349,6 +380,21 @@ export function getRecentRewardCardIds(
   return [...cardIds];
 }
 
+/** Cards shown by every card reward of the run, the current room left aside. */
+export function getOfferedCardIds(
+  offers: RunState["analytics"]["rewardOffers"],
+  floor: number,
+  room: number
+): string[] {
+  return [
+    ...new Set(
+      (offers ?? [])
+        .filter((offer) => offer.floor !== floor || offer.room !== room)
+        .flatMap((offer) => offer.cards)
+    ),
+  ];
+}
+
 /** Leaves recent cards out, unless too few would remain to fill the reward. */
 function withoutRecentCards(
   cards: CardDefinition[],
@@ -408,11 +454,14 @@ export function generateCombatRewards(
     holdsRelic,
     floorFormat = SHORT_FLOOR,
     usableItems,
+    offeredCardIds = [],
   }: {
     /** Known in advance for an antechamber guardian, drawn for other elites. */
     holdsRelic?: boolean;
     floorFormat?: FloorFormat;
     usableItems?: readonly unknown[];
+    /** Every card this run has offered: a rare is shown once while others wait. */
+    offeredCardIds?: readonly string[];
   } = {}
 ): CombatRewards {
   const lootLuck = getTotalLootLuck(currentRelicIds, metaLootLuckBonus);
@@ -474,29 +523,49 @@ export function generateCombatRewards(
     (hasOracleDrachma ? 1 : 0) +
     (hasVoidCompass ? 1 : 0) +
     (isElite && hasGriotArchive ? 1 : 0);
+  const rareCards = unlockedRewardCards.filter(
+    (card) => card.rarity === "RARE"
+  );
+  const freshRares = rareCards.filter(
+    (card) => !offeredCardIds.includes(card.id)
+  );
   const rewardEligibleCards = withoutRecentCards(
-    unlockedRewardCards,
+    freshRares.length > 0
+      ? unlockedRewardCards.filter(
+          (card) => card.rarity !== "RARE" || freshRares.includes(card)
+        )
+      : unlockedRewardCards,
     recentCardIds,
     GAME_CONSTANTS.CARD_REWARD_CHOICES + extraChoices
   );
-  const rareRewardCards = withoutRecentCards(
-    unlockedRewardCards.filter((card) => card.rarity === "RARE"),
-    recentCardIds,
-    BOSS_CARD_CHOICES
-  );
+  /** Rares never shown in this run, then those of older rewards, then the rest. */
+  const drawRareCards = (
+    count: number,
+    source: CardOfferSource,
+    excluded: readonly CardDefinition[] = []
+  ): CardDefinition[] => {
+    const older = rareCards.filter((card) => !recentCardIds.includes(card.id));
+    const picks: CardDefinition[] = [];
+    for (const group of [freshRares, older, rareCards]) {
+      picks.push(
+        ...drawMixedCardChoices(
+          group.filter(
+            (card) => !picks.includes(card) && !excluded.includes(card)
+          ),
+          biome,
+          count - picks.length,
+          rng,
+          lootLuck,
+          source,
+          offerContext
+        )
+      );
+    }
+    return picks;
+  };
   let cardChoices: CardDefinition[];
   if (isBoss) {
-    const drawBossCards = (pool: CardDefinition[], count: number) =>
-      drawMixedCardChoices(
-        pool,
-        biome,
-        count,
-        rng,
-        lootLuck,
-        "NORMAL_REWARD",
-        offerContext
-      );
-    cardChoices = drawBossCards(rareRewardCards, BOSS_CARD_CHOICES);
+    cardChoices = drawRareCards(BOSS_CARD_CHOICES, "NORMAL_REWARD");
     if (cardChoices.length < BOSS_CARD_CHOICES) {
       const others = rewardEligibleCards.filter(
         (card) => card.rarity !== "RARE"
@@ -504,9 +573,14 @@ export function generateCombatRewards(
       const uncommon = others.filter((card) => card.rarity === "UNCOMMON");
       cardChoices = [
         ...cardChoices,
-        ...drawBossCards(
+        ...drawMixedCardChoices(
           uncommon.length > 0 ? uncommon : others,
-          BOSS_CARD_CHOICES - cardChoices.length
+          biome,
+          BOSS_CARD_CHOICES - cardChoices.length,
+          rng,
+          lootLuck,
+          "NORMAL_REWARD",
+          offerContext
         ),
       ];
     }
@@ -532,6 +606,14 @@ export function generateCombatRewards(
           offerContext
         )
       : [];
+    if (characterId === "griot")
+      cardChoices = showRhythmAttack(
+        cardChoices,
+        unlockedRewardCards,
+        offeredCardIds,
+        currentDeck,
+        rng
+      );
   }
 
   // Combat resources come from the encounter biome.
@@ -626,23 +708,18 @@ export function generateCombatRewards(
       relicChoices = [];
     }
     if (relicChoices.length === 0) {
-      const existingCardIds = new Set(cardChoices.map((c) => c.id));
-      const remainingRareRewardCards = rareRewardCards.filter(
-        (card) => !existingCardIds.has(card.id)
-      );
-      const extraRarePool =
-        remainingRareRewardCards.length > 0
-          ? remainingRareRewardCards
-          : rewardEligibleCards.filter((card) => !existingCardIds.has(card.id));
-      const extraRare = drawMixedCardChoices(
-        extraRarePool,
-        biome,
-        1,
-        rng,
-        lootLuck,
-        "ELITE_REWARD",
-        offerContext
-      )[0];
+      const shown = cardChoices;
+      const extraRare =
+        drawRareCards(1, "ELITE_REWARD", shown)[0] ??
+        drawMixedCardChoices(
+          rewardEligibleCards.filter((card) => !shown.includes(card)),
+          biome,
+          1,
+          rng,
+          lootLuck,
+          "ELITE_REWARD",
+          offerContext
+        )[0];
       if (extraRare) {
         cardChoices = [...cardChoices, extraRare];
       }

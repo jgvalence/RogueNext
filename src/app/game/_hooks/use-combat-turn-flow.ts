@@ -5,6 +5,7 @@ import {
   useState,
   type MutableRefObject,
 } from "react";
+import { getEnemyTurnOrder } from "@/game/engine/enemies";
 import type { RunState } from "@/game/schemas/run-state";
 import type { GameAction } from "../_providers/game-reducer";
 import {
@@ -65,26 +66,24 @@ export function useCombatTurnFlow({
         setIsDiscarding(false);
       }
 
-      const sortedEnemies = [...combat.enemies]
-        .filter((enemy) => enemy.currentHp > 0)
-        .sort((a, b) => b.speed - a.speed);
+      const actingIds = getEnemyTurnOrder(combat);
 
       enemyTurnCancelledRef.current = false;
       dispatch({ type: "BEGIN_ENEMY_TURN" });
       await sleep(150);
 
-      for (const enemy of sortedEnemies) {
+      for (const instanceId of actingIds) {
         if (enemyTurnCancelledRef.current) break;
 
-        setActingEnemyId(enemy.instanceId);
+        setActingEnemyId(instanceId);
         await sleep(350);
 
         if (enemyTurnCancelledRef.current) break;
 
-        setAttackingEnemyId(enemy.instanceId);
+        setAttackingEnemyId(instanceId);
         dispatch({
           type: "EXECUTE_ENEMY_STEP",
-          payload: { enemyInstanceId: enemy.instanceId },
+          payload: { enemyInstanceId: instanceId },
         });
         await sleep(300);
 

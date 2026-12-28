@@ -12,10 +12,13 @@ import {
   ArmorBadge,
   IncomingDamageBadge,
   PlayerForecast,
+  getTurnRank,
+  TurnRankBadge,
 } from "./combat-badges";
 import {
   buildEnemyStatusMarkers,
-  buildMobileEnemyIntentChips,
+  buildEnemyIntentChips,
+  CANCELLED_INTENT_CLASS,
   buildPlayerStatusMarkers,
   formatAllyIntent,
   getAnnouncedTarget,
@@ -27,9 +30,12 @@ import {
   renderCompactStatusMarkersForPlayer,
   renderStatusMarkerDetailsForPlayer,
   resolveEnemyIntentTargetLabel,
-  summarizeEnemyIntentLabels,
+  summarizeEnemyIntentChips,
 } from "./combat-view-helpers";
-import { resolveEnemyAbilityTarget } from "@/game/engine/enemies";
+import {
+  getEnemyTurnOrder,
+  resolveEnemyAbilityTarget,
+} from "@/game/engine/enemies";
 import { getAnnouncedAbility } from "@/game/engine/intent-rewrite";
 import { shouldHideEnemyIntent } from "@/game/engine/difficulty";
 import { getEnemyImageSrc } from "@/lib/assets";
@@ -115,6 +121,8 @@ export function CombatDesktopGrid({
     attackBonus,
     combat
   );
+
+  const turnOrder = getEnemyTurnOrder(combat);
 
   return (
     <div className="combat-desktop-grid hidden w-full max-w-[1500px] items-end justify-center gap-5 px-4 lg:flex xl:gap-8">
@@ -354,17 +362,22 @@ export function CombatDesktopGrid({
         const enemyStatusMarkers = isDead
           ? []
           : buildEnemyStatusMarkers(enemy, combat);
+        const isFullyBlocked =
+          incomingDamage.blockedAttackerIds?.includes(enemy.instanceId) ??
+          false;
+        const turnRank = getTurnRank(turnOrder, enemy.instanceId);
         const intentChips = isDead
           ? []
-          : buildMobileEnemyIntentChips(
+          : buildEnemyIntentChips(
               combat,
               enemy,
               resolvedTarget,
               ability,
               hideIntent,
-              t
+              t,
+              isFullyBlocked
             );
-        const { visibleLabels, remaining } = summarizeEnemyIntentLabels(
+        const { visibleChips, remaining } = summarizeEnemyIntentChips(
           intentChips,
           MAX_VISIBLE_INTENTS
         );
@@ -404,9 +417,20 @@ export function CombatDesktopGrid({
                         combat,
                         enemy,
                         ability,
-                        resolvedTarget
+                        resolvedTarget,
+                        isFullyBlocked
                       )}
                     </div>
+                    {isFullyBlocked && (
+                      <p className="mt-1 text-cyan-200">
+                        {t("enemyCard.fullyBlocked")}
+                      </p>
+                    )}
+                    {turnRank && (
+                      <p className="mt-1 text-slate-300">
+                        {t("enemyCard.turnRank", { ...turnRank })}
+                      </p>
+                    )}
                   </div>
                 ) : (
                   !isDead && (
@@ -506,19 +530,24 @@ export function CombatDesktopGrid({
                 ) : null}
               </div>
               <p className="shrink-0 truncate px-1 text-sm font-bold text-rose-100">
+                {turnRank && <TurnRankBadge {...turnRank} />}
                 {getEnemyDisplayName(enemy)}
               </p>
               <div
                 data-enemy-intents
-                className="mt-1 flex max-h-[4.25rem] min-h-[2.4rem] shrink-0 flex-wrap content-start gap-1 overflow-hidden px-1"
+                className={cn(
+                  "relative mt-1 flex max-h-[5.75rem] min-h-[2.4rem] shrink-0 flex-wrap content-start gap-1 overflow-hidden px-1",
+                  remaining > 0 && "pr-9"
+                )}
               >
-                {visibleLabels.map((chip, chipIndex) => (
+                {visibleChips.map((chip, chipIndex) => (
                   <span
                     key={`${enemy.instanceId}-desktop-intent-${chipIndex}`}
                     className={cn(
                       "block max-w-full rounded border border-rose-700/60 bg-rose-950/65 px-1.5 py-0.5 text-[13px] font-semibold leading-tight text-rose-100",
                       isDefendTutorialStep &&
-                        "border-rose-300/80 bg-rose-800/70 text-rose-50"
+                        "border-rose-300/80 bg-rose-800/70 text-rose-50",
+                      chip.cancelled && CANCELLED_INTENT_CLASS
                     )}
                     style={{
                       display: "-webkit-box",
@@ -527,11 +556,12 @@ export function CombatDesktopGrid({
                       overflow: "hidden",
                     }}
                   >
-                    {chip}
+                    {chip.label}
                   </span>
                 ))}
                 {remaining > 0 && (
-                  <span className="inline-flex items-center rounded border border-slate-600/80 bg-slate-900/80 px-1 py-0.5 text-xs font-black text-slate-100">
+                  // Its own corner: long effects can never push it out of sight.
+                  <span className="absolute right-1 top-0 inline-flex items-center rounded border border-slate-600/80 bg-slate-900/80 px-1 py-0.5 text-xs font-black text-slate-100">
                     +{remaining}
                   </span>
                 )}

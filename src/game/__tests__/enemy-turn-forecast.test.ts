@@ -5,6 +5,8 @@ import { makeTestCombat } from "@/test/factories/game-state";
 import type { CombatState } from "../schemas/combat-state";
 import { endPlayerTurn, executeAlliesEnemiesTurn } from "../engine/combat";
 import { forecastEnemyTurn } from "../engine/enemy-turn-forecast";
+import { getEnemyTurnOrder } from "../engine/enemies";
+import { initializeHydraCombat, registerHydraDamage } from "../engine/hydra";
 import { createRNG } from "../engine/rng";
 
 const enemyDefs = buildEnemyDefsMap();
@@ -62,7 +64,9 @@ function played(combat: CombatState, relicIds: string[], seed: string) {
     endPlayerTurn(combat, relicIds),
     enemyDefs,
     allyDefs,
-    createRNG(seed)
+    createRNG(seed),
+    // As the game does: a head that grows back tonight only strikes tomorrow.
+    getEnemyTurnOrder(combat)
   );
   return [
     combat.player.currentHp - after.player.currentHp,
@@ -136,6 +140,46 @@ describe("forecastEnemyTurn", () => {
       scene([["scroll_serpent", intent("scroll_serpent", "Venomous Bite")]])
     );
     expect(player.hpLoss).toBe(8);
+  });
+
+  it("names the attackers that the Armor stops entirely", () => {
+    const venom = enemyDefs
+      .get("gorgon")!
+      .abilities.findIndex(({ effects }) =>
+        effects.some((effect) => effect.type === "APPLY_DEBUFF")
+      );
+    const combat = scene([["gorgon", venom]]);
+    expect(forecast(combat).blockedAttackerIds).toEqual([]);
+    combat.player.block = 60;
+    expect(forecast(combat).blockedAttackerIds).toEqual(["e1"]);
+  });
+
+  it("does not count a Hydra head that grows back as the turn ends", () => {
+    const combat = initializeHydraCombat(scene([["hydra_aspect", 0]]));
+    const cut = combat.enemies.find((e) => e.definitionId !== "hydra_aspect")!;
+    const beheaded = registerHydraDamage(
+      {
+        ...combat,
+        enemies: combat.enemies.map((enemy) =>
+          enemy === cut ? { ...enemy, currentHp: 0 } : enemy
+        ),
+      },
+      cut.instanceId,
+      "player"
+    );
+    const standing = getEnemyTurnOrder(beheaded);
+    const ended = endPlayerTurn(beheaded);
+    expect(getEnemyTurnOrder(ended).length).toBeGreaterThan(standing.length);
+    const after = executeAlliesEnemiesTurn(
+      ended,
+      enemyDefs,
+      allyDefs,
+      createRNG("hydra"),
+      standing
+    );
+    expect(forecast(beheaded).player.hpLoss).toBe(
+      beheaded.player.currentHp - after.player.currentHp
+    );
   });
 
   it("counts Block granted by a relic at the end of the turn", () => {

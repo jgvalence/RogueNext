@@ -70,6 +70,12 @@ export const buffMeta: Record<string, BuffMetaEntry> = {
     description: (stacks) =>
       i18n.t("buff.POISON_BURST.description", { stacks }),
   },
+  // Not a status, but a word of the cards that needs the same explanation.
+  REFRAIN: {
+    color: "bg-cyan-950 text-cyan-200",
+    label: () => i18n.t("inkGauge.refrainName"),
+    description: () => i18n.t("inkGauge.refrainHelp"),
+  },
   STONEBOUND: {
     color: "bg-stone-800 text-stone-100",
     label: () => i18n.t("buff.STONEBOUND.label"),

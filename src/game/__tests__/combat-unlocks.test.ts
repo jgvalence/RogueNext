@@ -9,7 +9,7 @@ import { makeTestCombat, makeTestRunState } from "@/test/factories/game-state";
 
 const BOSS_UNLOCK = "rage_of_ages";
 
-/** A Scribe on a new account, whose collection holds a single rare card. */
+/** A Scribe on a new account. */
 function atTheFirstBoss(): RunState {
   const run = makeTestRunState({ characterId: "scribe" });
   const { unlockedCardIds } = getCombatUnlocks(
@@ -76,9 +76,18 @@ describe("cards unlocked by the fight just won", () => {
   });
 
   it("leave a real choice after a boss, even with a single rare card", () => {
-    const state = atTheFirstBoss();
+    const rares = allCardDefinitions
+      .filter((card) => card.rarity === "RARE")
+      .map((card) => card.id);
+    const [onlyRare, ...otherRares] = atTheFirstBoss().unlockedCardIds.filter(
+      (id) => rares.includes(id)
+    );
+    expect(onlyRare).toBeDefined();
+    const unlocked = atTheFirstBoss().unlockedCardIds.filter(
+      (id) => !otherRares.includes(id)
+    );
     for (let i = 0; i < 40; i++) {
-      const cards = bossCards(state.unlockedCardIds, `seed-${i}`);
+      const cards = bossCards(unlocked, `seed-${i}`);
       expect(new Set(cards.map((card) => card.id)).size).toBe(2);
       expect(cards.map((card) => card.rarity)).toEqual(["RARE", "UNCOMMON"]);
     }

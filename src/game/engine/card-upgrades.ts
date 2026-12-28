@@ -339,7 +339,7 @@ function buildAlternativeUpgrade(def: CardDefinition): CardUpgrade {
     .filter(
       (effect) =>
         isCompatibleUpgradeEffect(effect, def.targeting) &&
-        // A Power is neither an Attack nor a Skill: it always breaks the Refrain.
+        // A Power is neither an Attack nor a Skill: it never adds a beat.
         !(effect.type === "RHYTHM_REWARD" && def.type === "POWER") &&
         // The card fills the Ink first, so "if your Ink is empty" never happens.
         !(effect.type === "EXACT_INK_REWARD" && gainsInk)
