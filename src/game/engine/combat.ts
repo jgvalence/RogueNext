@@ -339,10 +339,9 @@ export function initCombat(
     };
   });
 
-  const enemies =
-    difficultyLevel >= 3 && !isInfinite
-      ? staggerOpeningAttacks(spawnedEnemies, enemyDefs)
-      : spawnedEnemies;
+  const enemies = isInfinite
+    ? spawnedEnemies
+    : staggerOpeningAttacks(spawnedEnemies, enemyDefs, difficultyLevel);
 
   // Create allied instances from run recruits (capped by unlocked slots)
   const maxAllies = Math.min(

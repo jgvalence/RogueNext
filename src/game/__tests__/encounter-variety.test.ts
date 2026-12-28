@@ -138,10 +138,21 @@ describe("staggered opening intents", () => {
     expect(skipped.block).toBe(enemy.block);
   });
 
+  it.each([3, 4])("makes one of %i enemies guard first in D2", (size) => {
+    const { combat } = openFight(group.slice(4 - size), 2);
+    const guarding = combat.enemies.filter(
+      (e) => e.mechanicFlags?.deferredStrike != null
+    );
+    expect(combat.enemies).toHaveLength(size);
+    expect(guarding.map((e) => e.definitionId)).toEqual(["einherjar"]);
+  });
+
   it("leaves lower difficulties, smaller groups, elites and infinite mode alone", () => {
     for (const run of [
-      openFight(group, 2),
+      openFight(group, 1),
+      openFight(group.slice(0, 3), 3),
       openFight(group.slice(0, 3)),
+      openFight(group.slice(1, 3), 2),
       openFight(["tome_colossus", ...group.slice(0, 3)]),
       openFight(group, 5, INFINITE_RUN_CONDITION_ID),
     ]) {

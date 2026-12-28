@@ -96,6 +96,10 @@ export const RELEASE_NOTES: readonly ReleaseNote[] = [
             fr: "Registre du Skalde donne 4 or par ennemi vaincu au lieu de 1, jusqu’à 12 par combat.",
             en: "Skald Ledger gives 4 gold per enemy defeated instead of 1, up to 12 per fight.",
           },
+          {
+            fr: "En D2, quand trois ou quatre ennemis vous attaquent ensemble dès le premier tour, l’un d’eux se met d’abord en garde et frappe au tour suivant. Le dernier étage s’ouvrait plus durement qu’en D3.",
+            en: "In D2, when three or four enemies would all attack on the first turn, one of them guards first and strikes on the next. The last floor used to open harder than in D3.",
+          },
         ],
       },
       {

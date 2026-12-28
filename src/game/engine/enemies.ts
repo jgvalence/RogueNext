@@ -51,13 +51,16 @@ import { synchronizeShubCombatState } from "./shub-spawn";
 import { synchronizeSoundiataCombatState } from "./soundiata-spirit";
 import { synchronizeTezcatlipocaCombatState } from "./tezcatlipoca";
 
-// For a full group about to attack in unison, one combatant guards first
-// and telegraphs its deferred strike on the following turn.
+// For a group about to attack in unison, one combatant guards first and
+// telegraphs its deferred strike on the following turn. From D3 on it takes a
+// full group. In D2 three are enough: its third floor opened harder than D3's.
 export function staggerOpeningAttacks(
   enemies: EnemyState[],
-  definitions: Map<string, EnemyDefinition>
+  definitions: Map<string, EnemyDefinition>,
+  difficultyLevel: number
 ): EnemyState[] {
-  if (enemies.length !== 4) return enemies;
+  if (difficultyLevel < 2) return enemies;
+  if (enemies.length < (difficultyLevel === 2 ? 3 : 4)) return enemies;
   const attacks = (ability: EnemyAbility) =>
     ability.effects.some(
       (effect) =>
