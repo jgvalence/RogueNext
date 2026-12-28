@@ -39,12 +39,13 @@ export const fr = {
     libraryIntro:
       "Restaurez les histoires oubliées. Chaque tome retrouvé ouvre de nouvelles voies pour vos prochaines expéditions.",
     restored: "histoires restaurées",
-    available: "histoires à restaurer",
+    available: "à votre portée",
+    remaining: "restantes",
     chapters: "mondes à explorer",
     chooseChapter: "Parcourir les rayonnages",
     resources: "Vos fragments d’histoires",
     chapterProgress: "{{count}} / {{total}} histoires restaurées",
-    availableCount: "{{count}} à restaurer",
+    availableCount: "{{count}} à votre portée",
     storyRestored: "Histoire restaurée : {{title}}",
     restoredState: "Restaurée",
     availableState: "À restaurer",
@@ -245,6 +246,7 @@ export const fr = {
   },
   library: {
     bonusCapShort: "Plafond de bonus atteint",
+    bonusReducedByCap: "{{bonus}} au lieu de {{full}} : plafond atteint",
     noBonusGain: "Aucun bonus supplémentaire",
     stillOpensNext: "Elle reste utile pour ouvrir l’histoire suivante.",
     bonusCapReached:
@@ -306,7 +308,8 @@ export const fr = {
       startingInk: "Commencez chaque combat avec +{{value}} Encre",
       startingBlock: "+{{value}} armure au début du combat",
       startingStrength: "+{{value}} force au début du combat",
-      startingFocus: "+{{value}} Concentration au début du combat",
+      startingFocus:
+        "+{{value}} Concentration au début du combat (+{{value}} à chaque gain d’Armure)",
       startingRegen: "Récupérez {{value}} PV au début du tour",
       firstHitDamageReduction: "Premier coup subi : -{{value}}% dégâts",
       extraHp: "+{{value}} PV max",
@@ -1286,6 +1289,8 @@ export const fr = {
       emptyDrawPileBlock: "Si votre pioche est vide, gagne {{value}} Armure",
       propagateDotOne:
         "Les autres ennemis ont au moins autant de Poison et de Saignement que la cible",
+      propagateDotHalf:
+        "Les autres ennemis ont au moins la moitié du Poison et du Saignement de la cible",
       propagateDot:
         "Porte le Poison et le Saignement des autres ennemis à au moins {{value}} fois ceux de la cible, sans additionner les charges existantes",
       exactEnergyReward:
@@ -1335,6 +1340,7 @@ export const fr = {
       whenRandomlyDiscarded:
         "Si cette carte est défaussée aléatoirement : {{effects}}",
       upgradeRandomCardInHand: "Améliore une carte aléatoire en main",
+      upgradeRandomCardsInHand: "Améliore {{value}} cartes aléatoires en main",
     },
   },
   buff: {
@@ -1398,6 +1404,12 @@ export const fr = {
       label: "Pétrifié",
       description: "Ne peut pas gagner d'armure.",
     },
+  },
+  ally: {
+    stats: "{{hp}} PV · Vitesse {{speed}}",
+    persistence:
+      "Un allié garde ses blessures d’un combat à l’autre. S’il meurt, vous le perdez pour cette expédition.",
+    lost: "Allié mort : {{name}} quitte votre expédition.",
   },
   reward: {
     victory: "Victoire!",
@@ -1474,7 +1486,8 @@ export const fr = {
       doublePoison: "double le poison",
       gainInk: "gagne {{value}} encre",
       gainEnergy: "gagne {{value}} énergie",
-      gainFocus: "gagne {{value}} concentration",
+      gainFocus:
+        "gagne {{value}} Concentration (+{{value}} à chaque gain d’Armure)",
       gainStrength: "gagne {{value}} force",
       applyBuff: "+{{value}} {{buff}}",
       applyDebuff: "applique {{value}} {{buff}}",
@@ -1978,6 +1991,8 @@ export const fr = {
     },
   },
   combat: {
+    creaturesFallWithBoss:
+      "Quand le boss tombe, ses créatures tombent avec lui.",
     feedback: {
       hit: "Coup",
       poison: "Poison appliqué",
@@ -2142,7 +2157,7 @@ export const fr = {
     debuffThisTurn: "{{buff}} pour la fin du tour",
     blk: "ARM",
     dmg: "DÉG",
-    dmgPerTargetBlock: "DÉG {{damage}}, +1 par {{value}} Armure",
+    dmgPerTargetBlock: "DÉG {{damage}}, +1 par {{value}} Armure restante",
     dmgWithBlock: "DÉG {{damage}}, dont {{bonus}} à cause de l’Armure",
     damagePerTargetBlockShort: "+1 DÉG / {{value}} ARM",
     damagePerTargetBlockTooltip:
@@ -2617,6 +2632,8 @@ export const fr = {
       "Un adversaire veille à l'entrée. Le vaincre libère un fragment de relique perdue.",
     huntOdds:
       "Une fois sur deux, ce gardien est particulièrement fort. Il garde alors une relique ; sinon, une carte rare.",
+    huntLibrary:
+      "Au dernier étage, il rapporte plus de ressources pour la Bibliothèque : {{resources}}.",
     healSignal: "+{{amount}} PV ({{after}}/{{max}})",
     upgradeSignal: "Améliorer 1 carte",
     huntSignal: "Affronter le gardien",

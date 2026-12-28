@@ -88,6 +88,9 @@ export function BossMechanicsPanel({
           </summary>
           <div className="max-h-44 space-y-2 overflow-y-auto py-2 text-sm leading-relaxed lg:max-h-[55dvh]">
             <p>{bossGuides[enemy.definitionId]![french ? "fr" : "en"]}</p>
+            {combat.enemies.some(
+              (other) => !other.isBoss && other.currentHp > 0
+            ) && <p>{t("combat.creaturesFallWithBoss")}</p>}
             {/* Opened by itself, it keeps to the rule: it lies over the fight. */}
             {asked[enemy.instanceId] &&
               renderEnemyStatusMarkerDetails(

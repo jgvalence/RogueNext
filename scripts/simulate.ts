@@ -122,6 +122,7 @@ import {
 import {
   getFloorFormat,
   guardianHoldsRelic,
+  isLastGuardian,
 } from "../src/game/engine/floor-format";
 import {
   addRelicToRunState,
@@ -1111,8 +1112,10 @@ function simulateRun(
           recentRewardCards.flat(),
           {
             holdsRelic: guardianHoldsRelic(run),
+            isLastGuardian: isLastGuardian(run),
             floorFormat: getFloorFormat(run.map),
             usableItems: run.usableItems ?? [],
+            metaBonuses: run.metaBonuses ?? {},
             offeredCardIds: [...offeredCardIds],
           }
         );

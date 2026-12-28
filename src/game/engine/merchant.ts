@@ -15,7 +15,11 @@ import { GAME_CONSTANTS } from "../constants";
 import { matchesCardCharacter } from "./card-filters";
 import { weightedSampleCardsForOffers } from "./card-offers";
 import { getTotalLootLuck, sampleRelicsByRarity } from "./loot";
-import { addRelicToRunState, canRelicStillServe } from "./relics";
+import {
+  addRelicToRunState,
+  canRelicStillServe,
+  type PercentHeals,
+} from "./relics";
 import { markCardAcquiredForRunConditionUnlock } from "./rewards";
 import { getFloorFormat } from "./floor-format";
 
@@ -311,7 +315,8 @@ export function generateShopInventory(
   currentAllyIds: string[] = [],
   allySlots = 0,
   characterId?: string,
-  purgesBought = 0
+  purgesBought = 0,
+  metaBonuses?: PercentHeals
 ): ShopItem[] {
   const items: ShopItem[] = [];
   const lootLuck = getTotalLootLuck(ownedRelicIds);
@@ -357,7 +362,7 @@ export function generateShopInventory(
       !ownedRelicIds.includes(r.id) &&
       r.id !== GOLD_PAYING_RELIC_ID &&
       getShopRelicRarity(r.id) !== "BOSS" &&
-      canRelicStillServe(r.id, { floor }) &&
+      canRelicStillServe(r.id, { floor, metaBonuses }) &&
       (!unlockedRelicIds || unlockedRelicIds.includes(r.id))
   );
   if (availableRelics.length > 0) {
@@ -1069,6 +1074,10 @@ export function generateStartMerchantOffers(
     (r) =>
       !runState.relicIds.includes(r.id) &&
       getShopRelicRarity(r.id) !== "BOSS" &&
+      canRelicStillServe(r.id, {
+        floor: runState.floor,
+        metaBonuses: runState.metaBonuses ?? {},
+      }) &&
       ((runState.unlockedRelicIds?.length ?? 0) === 0 ||
         runState.unlockedRelicIds.includes(r.id))
   );

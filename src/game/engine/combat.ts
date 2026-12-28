@@ -596,10 +596,7 @@ export function startPlayerTurn(
   );
   const drawn = current;
   current = triggerExhaustDamage(beforeDraw, drawn);
-  if (
-    current !== drawn &&
-    current.enemies.every((enemy) => enemy.currentHp <= 0)
-  ) {
+  if (current !== drawn && isCombatWon(current)) {
     return checkCombatEnd(current);
   }
   return synchronizeKoscheiCombatState(
@@ -696,8 +693,23 @@ export function executeAlliesEnemiesTurn(
   };
 
   current = executeAlliesTurn(current, allyDefs, rng);
-  current = executeEnemiesTurn(current, enemyDefs, rng, actingIds);
+  current = executeEnemiesTurn(current, enemyDefs, rng, actingIds, isCombatWon);
   return checkCombatEnd(synchronizeArchivistCombatState(current));
+}
+
+/** Whether the fight ends here, won, before anyone else acts. */
+export function isCombatWon(state: CombatState): boolean {
+  return checkCombatEnd(state).phase === "COMBAT_WON";
+}
+
+/** What a boss summoned falls with it: only bosses summon in a boss fight. */
+function fellWithBoss(enemies: EnemyState[]): EnemyState[] {
+  const bosses = enemies.filter((enemy) => enemy.isBoss);
+  if (bosses.length === 0 || bosses.some((boss) => boss.currentHp > 0))
+    return enemies;
+  return enemies.map((enemy) =>
+    enemy.currentHp > 0 ? { ...enemy, currentHp: 0, block: 0 } : enemy
+  );
 }
 
 /**
@@ -748,9 +760,9 @@ export function checkCombatEnd(state: CombatState): CombatState {
     return { ...current, phase: "COMBAT_LOST" };
   }
 
-  const allEnemiesDead = current.enemies.every((e) => e.currentHp <= 0);
-  if (allEnemiesDead) {
-    return { ...current, phase: "COMBAT_WON" };
+  const enemies = fellWithBoss(current.enemies);
+  if (enemies.every((e) => e.currentHp <= 0)) {
+    return { ...current, enemies, phase: "COMBAT_WON" };
   }
 
   return current;

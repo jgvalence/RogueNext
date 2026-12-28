@@ -101,6 +101,14 @@ export function localizeAllyName(
   );
 }
 
+/** "20 HP · Speed 7", then the rule that an ally does not heal by itself. */
+export function describeAlly(
+  ally: { maxHp: number; speed: number },
+  t: (key: string, options?: Record<string, unknown>) => string
+): string {
+  return `${t("ally.stats", { hp: ally.maxHp, speed: ally.speed })}. ${t("ally.persistence")}`;
+}
+
 export function localizeAllyAbilityName(
   allyId: string | undefined,
   abilityName: string | undefined

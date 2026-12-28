@@ -41,8 +41,8 @@ export const bossGuides: Record<string, { fr: string; en: string }> = {
     en: "Destroy the nests (18 HP): each hatches into a Shoggoth Spawn after 2 of Shub’s actions, and its Eldritch Veil devours one to heal and poison you. In phase 2, up to two nests can be in play.",
   },
   tezcatlipoca_echo: {
-    fr: "Le miroir retient votre carte la plus forte du tour et la renvoie à sa prochaine action (12 max) : Attaque = dégâts en plus, Armure = Armure pour lui, Encre = Brûlures d’encre dans votre Pioche, autres effets = cartes plus chères au tour suivant. En phase 2, il garde les deux plus fortes : préférez plusieurs petites cartes à une énorme.",
-    en: "The mirror keeps your strongest card of the turn and returns it on his next action (12 max): Attack = extra damage, Block = Block for him, Ink = Ink Burns in your draw pile, other effects = pricier cards next turn. In phase 2, it keeps the two strongest: favor several small cards over one huge one.",
+    fr: "Le miroir retient votre carte la plus forte du tour et la renvoie à sa prochaine action, à 12 au plus (la difficulté, Faible et Vulnérable changent ensuite les dégâts) : Attaque = dégâts en plus, Armure = Armure pour lui, Encre = Brûlures d’encre dans votre Pioche, autres effets = cartes plus chères au tour suivant. En phase 2, il garde les deux plus fortes : préférez plusieurs petites cartes à une énorme.",
+    en: "The mirror keeps your strongest card of the turn and returns it on his next action, at 12 at most (difficulty, Weak and Vulnerable then change the damage): Attack = extra damage, Block = Block for him, Ink = Ink Burns in your draw pile, other effects = pricier cards next turn. In phase 2, it keeps the two strongest: favor several small cards over one huge one.",
   },
   quetzalcoatl_wrath: {
     fr: "En vol, vos coups sont limités à 14 dégâts. Portez 3 coups dans le même tour (2 en phase 2) pour le faire tomber : il subit +50 % de dégâts jusqu’à sa prochaine action, une Plongée solaire. En phase 2, finir le tour sans le faire tomber inflige 2 Saignement.",

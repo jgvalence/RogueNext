@@ -38,12 +38,13 @@ export const en = {
     libraryIntro:
       "Restore forgotten stories. Every recovered tome opens new paths for your next expeditions.",
     restored: "stories restored",
-    available: "stories ready to restore",
+    available: "within your reach",
+    remaining: "still to restore",
     chapters: "worlds to explore",
     chooseChapter: "Browse the shelves",
     resources: "Your story fragments",
     chapterProgress: "{{count}} / {{total}} stories restored",
-    availableCount: "{{count}} ready to restore",
+    availableCount: "{{count}} within your reach",
     storyRestored: "Story restored: {{title}}",
     restoredState: "Restored",
     availableState: "Ready to restore",
@@ -241,6 +242,7 @@ export const en = {
   },
   library: {
     bonusCapShort: "Bonus cap reached",
+    bonusReducedByCap: "{{bonus}} instead of {{full}}: cap reached",
     noBonusGain: "No further bonus",
     stillOpensNext: "It is still needed to open the next story.",
     bonusCapReached:
@@ -301,7 +303,8 @@ export const en = {
       startingInk: "Start combat with +{{value}} ink",
       startingBlock: "+{{value}} block at combat start",
       startingStrength: "+{{value}} strength at combat start",
-      startingFocus: "+{{value}} focus at combat start",
+      startingFocus:
+        "+{{value}} Focus at combat start (+{{value}} to every Block gain)",
       startingRegen: "Recover +{{value}} HP at turn start",
       firstHitDamageReduction: "First hit taken: -{{value}}% damage",
       extraHp: "+{{value}} max HP",
@@ -1450,6 +1453,8 @@ export const en = {
       emptyDrawPileBlock: "If your draw pile is empty, gain {{value}} Block",
       propagateDotOne:
         "Other enemies end up with at least as much Poison and Bleed as the target",
+      propagateDotHalf:
+        "Other enemies end up with at least half the target's Poison and Bleed",
       propagateDot:
         "Raise other enemies' Poison and Bleed to at least {{value}} times the target's stacks, without adding to existing stacks",
       exactEnergyReward:
@@ -1494,6 +1499,7 @@ export const en = {
       forceDiscardRandom: "Discard {{value}} random card(s)",
       whenRandomlyDiscarded: "If randomly discarded: {{effects}}",
       upgradeRandomCardInHand: "Upgrade a random card in hand",
+      upgradeRandomCardsInHand: "Upgrade {{value}} random cards in hand",
     },
   },
   buff: {
@@ -1556,6 +1562,12 @@ export const en = {
       label: "Stonebound",
       description: "Cannot gain Block.",
     },
+  },
+  ally: {
+    stats: "{{hp}} HP · Speed {{speed}}",
+    persistence:
+      "An ally keeps their wounds from one fight to the next. If they die, you lose them for this run.",
+    lost: "Ally down: {{name}} leaves your run.",
   },
   reward: {
     victory: "Victory!",
@@ -1632,7 +1644,7 @@ export const en = {
       doublePoison: "double poison",
       gainInk: "gain {{value}} ink",
       gainEnergy: "gain {{value}} energy",
-      gainFocus: "gain {{value}} focus",
+      gainFocus: "gain {{value}} Focus (+{{value}} to every Block gain)",
       gainStrength: "gain {{value}} strength",
       applyBuff: "+{{value}} {{buff}}",
       applyDebuff: "apply {{value}} {{buff}}",
@@ -2119,6 +2131,7 @@ export const en = {
     },
   },
   combat: {
+    creaturesFallWithBoss: "When the boss falls, its creatures fall with it.",
     feedback: {
       hit: "Hit",
       poison: "Poison applied",
@@ -2279,7 +2292,7 @@ export const en = {
     debuffThisTurn: "{{buff}} until the turn ends",
     blk: "BLK",
     dmg: "DMG",
-    dmgPerTargetBlock: "DMG {{damage}}, +1 per {{value}} Block",
+    dmgPerTargetBlock: "DMG {{damage}}, +1 per {{value}} Block left",
     dmgWithBlock: "DMG {{damage}}, incl. {{bonus}} from Block",
     damagePerTargetBlockShort: "+1 DMG / {{value}} BLK",
     damagePerTargetBlockTooltip:
@@ -2744,6 +2757,8 @@ export const en = {
       "An adversary stands watch at the threshold. Defeat them to recover a fragment of a lost relic.",
     huntOdds:
       "Half the time, this guardian is unusually strong. It then holds a relic; otherwise, a rare card.",
+    huntLibrary:
+      "On the last floor, it yields more resources for the Library: {{resources}}.",
     healSignal: "+{{amount}} HP ({{after}}/{{max}})",
     upgradeSignal: "Upgrade 1 card",
     huntSignal: "Face the guardian",

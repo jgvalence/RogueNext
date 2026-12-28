@@ -5,7 +5,7 @@ import { i18n } from "@/lib/i18n";
 import { histoireDefinitions } from "@/game/data/histoires";
 import { computeMetaBonuses, getStoryBonusGain } from "@/game/engine/meta";
 import { MetaProgressSchema } from "@/game/schemas/meta";
-import { formatBonus, formatStoryBonus } from "./format-bonus";
+import { formatBonus, formatStoryBonus, formatStoryGain } from "./format-bonus";
 import { HistoireSlot } from "./HistoireSlot";
 import { getMissingPrerequisites, getSlotState } from "./story-state";
 
@@ -23,6 +23,18 @@ describe("library stories", () => {
     expect(
       getStoryBonusGain(["edda_des_berserkers"], story("byliny_de_ilya"))
     ).toBeNull();
+  });
+
+  it("says so when a cap reduces the bonus", async () => {
+    await i18n.changeLanguage("fr");
+    const t = i18n.t.bind(i18n) as unknown as Parameters<typeof formatBonus>[1];
+    const ilya = story("byliny_de_ilya");
+    const read = (owned: string[]) =>
+      formatStoryGain(ilya, getStoryBonusGain(owned, ilya)!, t);
+    expect(read([])).toBe("+12 PV max");
+    expect(read(["livre_des_morts"])).toBe(
+      "+5 PV max au lieu de 12 : plafond atteint"
+    );
   });
 
   it("agrees with the engine for every story on a full account", () => {

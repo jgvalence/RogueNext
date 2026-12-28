@@ -18,7 +18,7 @@ import {
 } from "./card-offers";
 import { pickRandomUsableItemDefinitionId } from "./items";
 import { getTotalLootLuck, sampleRelicsByRarity } from "./loot";
-import { canRelicStillServe } from "./relics";
+import { canRelicStillServe, type PercentHeals } from "./relics";
 import { getRunConditionCardLootUnlockResourceKey } from "./run-conditions";
 import {
   getCardArchetypeTags,
@@ -333,10 +333,20 @@ export function getCombatBiomeResources(
   relicIds: string[] = [],
   combatRewardMultiplier = 1,
   canopicProgress = 0,
-  floorFormat: FloorFormat = SHORT_FLOOR
+  floorFormat: FloorFormat = SHORT_FLOOR,
+  isLastGuardian = false
 ): Partial<Record<BiomeResource, number>> {
   const multiplier = Math.max(1, combatRewardMultiplier);
   const hasCanopic = relicIds.includes(GOLDEN_CANOPIC_RELIC_ID);
+  const bossAmounts = isLastGuardian
+    ? getResourcesForCombat(
+        biome,
+        false,
+        true,
+        difficultyLevel,
+        floorFormat.resourcesPerBoss
+      )
+    : {};
   return Object.fromEntries(
     Object.entries(
       getResourcesForCombat(
@@ -347,7 +357,8 @@ export function getCombatBiomeResources(
         floorFormat.resourcesPerBoss
       )
     ).map(([resource, amount]) => {
-      const base = Math.round(amount * multiplier);
+      const extra = bossAmounts[resource as BiomeResource] ?? 0;
+      const base = Math.round((amount + extra) * multiplier);
       const bonus = hasCanopic
         ? Math.floor((canopicProgress + base) / GOLDEN_CANOPIC_STEP)
         : 0;
@@ -455,6 +466,8 @@ export function generateCombatRewards(
     floorFormat = SHORT_FLOOR,
     usableItems,
     offeredCardIds = [],
+    metaBonuses,
+    isLastGuardian = false,
   }: {
     /** Known in advance for an antechamber guardian, drawn for other elites. */
     holdsRelic?: boolean;
@@ -462,6 +475,9 @@ export function generateCombatRewards(
     usableItems?: readonly unknown[];
     /** Every card this run has offered: a rare is shown once while others wait. */
     offeredCardIds?: readonly string[];
+    metaBonuses?: PercentHeals;
+    /** The guardian of the last floor also pays what a boss pays. */
+    isLastGuardian?: boolean;
   } = {}
 ): CombatRewards {
   const lootLuck = getTotalLootLuck(currentRelicIds, metaLootLuckBonus);
@@ -627,7 +643,8 @@ export function generateCombatRewards(
         currentRelicIds,
         combatRewardMultiplier,
         canopicProgress,
-        floorFormat
+        floorFormat,
+        isLastGuardian
       );
 
   // Relic choices
@@ -642,6 +659,7 @@ export function generateCombatRewards(
         isInfiniteMode: disableBiomeResourceRewards,
         usableItems,
         relicIds: currentRelicIds,
+        metaBonuses,
       })
   );
   let relicChoices: RelicDefinitionData[] = [];

@@ -517,6 +517,55 @@ Pourquoi B : la montée devient régulière (26, 36, 41, 51, 55) et les victoire
 - Sur un écran de 1280 × 720, les longs textes de carte restent coupés dans la main ; le texte entier est dans la bulle.
 - Non touchés : la force du Scribe, le combat de Hel et celui du Gardien du chapitre.
 
+## Suite : des annonces complètes, des alliés expliqués
+
+Règles `2026-12-28.4`, d'après deux victoires avec le Griot, en D1 (18 min) et en D2 (22 min).
+
+### Annonces
+
+- **Ligne cachée** : le reflet de Tezcatlipoca pouvait se retrouver derrière « +1 ». Une ligne qui ajoute des dégâts n'est plus jamais repliée, le titre donne les deux coups (« DÉG 14 + 10 ») et les effets barrés passent en dernier.
+- **Hydre, « DÉG 11 » pour 2 PV perdus** : la formule était juste, l'Armure lue ne l'était pas. Les têtes, plus rapides, entament l'Armure avant que le corps frappe. L'annonce prend maintenant l'Armure restante au moment du coup, calculée par la prévision. Même calcul pour Déchire-armure de Fenrir.
+
+### Règles
+
+| Élément                              | Avant                                  | Après                                         |
+| ------------------------------------ | -------------------------------------- | --------------------------------------------- |
+| Mort d'un boss                       | ses créatures continuent le combat     | elles tombent avec lui, combat gagné          |
+| Gardien du dernier étage, ressources | celles d'une élite (1, 2, 2, 3, 3, 4)  | en plus, celles d'un boss (3, 5, 6, 8, 9, 11) |
+| Masque de Bois, amélioration A       | 10 Armure, 2 Faible, reprend une carte | 10 Armure, 2 Faible                           |
+| Charme du guérisseur sans soin en %  | proposé, sans effet                    | jamais proposé                                |
+
+Le gardien du dernier étage donnait de l'or, une carte ou une relique qui ne servaient plus qu'à un combat. Les ressources de Bibliothèque servent toujours, et ne rendent pas le boss suivant plus facile.
+
+### Victoires
+
+Mêmes comptes et mêmes départs, 320 parties par case (marge de 5 points environ) :
+
+| Pilote (%)          | Règles | D1  | D2  |
+| ------------------- | ------ | :-: | :-: |
+| Une carte à la fois | `28.3` | 56  | 53  |
+| Une carte à la fois | `28.4` | 58  | 55  |
+| Tour entier         | `28.3` | 81  | 80  |
+| Tour entier         | `28.4` | 83  | 84  |
+
+Les autres difficultés n'ont pas été rejouées.
+
+### Gardiens tués en un ou deux tours
+
+Le constat est juste, et il ne concerne pas que la D1 : un joueur qui prépare ses tours tue le gardien d'antichambre en deux tours au plus dans 47 à 56 % des cas en D1, 43 à 52 % en D2, et 25 à 47 % en D5.
+
+Réglage A essayé : gardiens de D1 à +25 % de PV et +10 % de dégâts ; à l'étage 1 de la D2, élites à +10 % de dégâts environ, boss à +6 % de PV et +10 % de dégâts environ. Le réglage B (gardiens à +50 % de PV et +20 % de dégâts) a été abandonné après 160 parties : la D1 tombait de 81 à 68 %.
+
+| Réglage A                              | D1 avant | D1 après | D2 avant | D2 après |
+| -------------------------------------- | :------: | :------: | :------: | :------: |
+| Victoires, une carte à la fois         |   58 %   |   53 %   |   55 %   |   53 %   |
+| Victoires, tour entier                 |   83 %   |   78 %   |   84 %   |   78 %   |
+| Scribe, une carte à la fois            |   36 %   |   25 %   |   35 %   |   43 %   |
+| PV perdus à l'étage 1, tour entier     |    24    |    28    |    32    |    39    |
+| Morts à l'étage 1, une carte à la fois |   4 %    |   8 %    |   8 %    |   12 %   |
+
+En D2 seulement, il redonne une pente régulière à un joueur qui prépare ses tours (D1 83, D2 78, D3 74 en règles `28.3`) ; aujourd'hui la D2 n'est pas plus dure que la D1. Appliqué aussi en D1, il remet les deux difficultés au même niveau et pèse surtout sur le Scribe.
+
 ## Limites
 
 - Aucune personne n'a encore joué cette version.

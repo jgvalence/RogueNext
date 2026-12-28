@@ -454,6 +454,7 @@ export function CombatView({
   const {
     newlySummonedIds,
     summonAnnouncement,
+    fallenAllyAnnouncement,
     reshuffleFx,
     reshuffleCards,
     playerHit,
@@ -556,6 +557,7 @@ export function CombatView({
         turnBadgeClass={turnBadgeClass}
         turnLabel={turnLabel}
         summonAnnouncement={summonAnnouncement}
+        fallenAllyAnnouncement={fallenAllyAnnouncement}
         enemyRowRef={enemyRowRef}
         combat={combat}
         enemyKillCounts={runState.enemyKillCounts}
@@ -684,6 +686,7 @@ export function CombatView({
         selectedCardId={selectedCardId}
         actingEnemyId={actingEnemyId}
         attackBonus={attackBonus}
+        incomingDamage={incomingDamage}
         getEnemyDisplayName={getEnemyDisplayName}
         onEnemyTarget={handleEnemyClick}
         onAllyTarget={handleAllyClick}

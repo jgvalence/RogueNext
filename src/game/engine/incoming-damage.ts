@@ -6,7 +6,7 @@ import {
   scaleEnemyDamage,
 } from "./damage";
 import { getCounterplayStrike } from "./counterplay";
-import { resolveEnemyAbilityTarget } from "./enemies";
+import { getEnemyTurnOrder, resolveEnemyAbilityTarget } from "./enemies";
 import { getAnnouncedAbility } from "./intent-rewrite";
 import {
   getEnemyIntentBonusHit,
@@ -28,6 +28,8 @@ export interface IncomingDamagePreview {
   playerBlockGain?: number;
   /** Enemies whose attack would stop entirely on the hero's Armor. */
   blockedAttackerIds?: string[];
+  /** Block the hero has left when each enemy strikes, the fastest ones first. */
+  playerBlockWhenStruck?: Record<string, number>;
   /** Total incoming pressure and expected HP loss per living ally. */
   allies: Record<string, IncomingDamageEntry>;
   /** A living enemy keeps its intent secret: the totals leave it out. */
@@ -102,8 +104,9 @@ export function computeIncomingDamage(
     result.allies[allyInstanceId] = existing;
   };
 
-  for (const enemy of state.enemies) {
-    if (enemy.currentHp <= 0) continue;
+  // The fastest enemy eats into the Block that the next ones will count.
+  for (const instanceId of getEnemyTurnOrder(state)) {
+    const enemy = state.enemies.find((e) => e.instanceId === instanceId)!;
     if (isIntentHidden?.(enemy)) {
       result.hasHiddenIntent = true;
       continue;

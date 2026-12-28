@@ -18,6 +18,7 @@ import {
 import {
   buildEnemyStatusMarkers,
   buildEnemyIntentChips,
+  getAttackOutcome,
   CANCELLED_INTENT_CLASS,
   buildPlayerStatusMarkers,
   formatAllyIntent,
@@ -163,6 +164,7 @@ export function CombatDesktopGrid({
                 <p>
                   {t("combat.spd")} {ally.speed}
                 </p>
+                <p className="text-slate-300">{t("ally.persistence")}</p>
                 {intent ? (
                   <p className="text-cyan-100">
                     {localizedAllyIntentName}: {formatAllyIntent(intent, t)}
@@ -362,9 +364,7 @@ export function CombatDesktopGrid({
         const enemyStatusMarkers = isDead
           ? []
           : buildEnemyStatusMarkers(enemy, combat);
-        const isFullyBlocked =
-          incomingDamage.blockedAttackerIds?.includes(enemy.instanceId) ??
-          false;
+        const outcome = getAttackOutcome(incomingDamage, enemy.instanceId);
         const turnRank = getTurnRank(turnOrder, enemy.instanceId);
         const intentChips = isDead
           ? []
@@ -375,7 +375,7 @@ export function CombatDesktopGrid({
               ability,
               hideIntent,
               t,
-              isFullyBlocked
+              outcome
             );
         const { visibleChips, remaining } = summarizeEnemyIntentChips(
           intentChips,
@@ -418,10 +418,10 @@ export function CombatDesktopGrid({
                         enemy,
                         ability,
                         resolvedTarget,
-                        isFullyBlocked
+                        outcome
                       )}
                     </div>
-                    {isFullyBlocked && (
+                    {outcome.isFullyBlocked && (
                       <p className="mt-1 text-cyan-200">
                         {t("enemyCard.fullyBlocked")}
                       </p>

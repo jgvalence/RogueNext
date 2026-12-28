@@ -276,9 +276,11 @@ describe("useCombatOutcome", () => {
       expect.any(Array),
       {
         holdsRelic: undefined,
+        isLastGuardian: false,
         floorFormat: SHORT_FLOOR,
         usableItems: [],
         offeredCardIds: [],
+        metaBonuses: expect.any(Object),
       }
     );
     expect(params.setIsBossRewards).toHaveBeenCalledWith(true);

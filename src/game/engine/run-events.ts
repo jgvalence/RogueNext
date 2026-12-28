@@ -125,6 +125,7 @@ function getEligibleEventRelics(state: RunState): RelicDefinitionData[] {
         isInfiniteMode,
         usableItems: state.usableItems ?? [],
         relicIds: state.relicIds,
+        metaBonuses: state.metaBonuses ?? {},
       })
   );
 }

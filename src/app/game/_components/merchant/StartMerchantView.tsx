@@ -12,6 +12,7 @@ import {
   localizeCardName,
 } from "@/lib/i18n/card-text";
 import {
+  describeAlly,
   localizeAllyName,
   localizeRelicDescription,
   localizeRelicName,
@@ -126,9 +127,7 @@ export function StartMerchantView({
         );
       case "ALLY": {
         const ally = offer.allyId ? allyDefs.get(offer.allyId) : undefined;
-        return ally
-          ? `${ally.maxHp} ${t("combat.hp")} - ${ally.speed} ${t("combat.spd")}`
-          : offer.description;
+        return ally ? describeAlly(ally, t) : offer.description;
       }
       case "BONUS_GOLD":
         return t("startMerchant.bonusGoldDescription", {

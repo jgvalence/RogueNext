@@ -3,6 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 import { buildAllyDefsMap, buildCardDefsMap } from "@/game/data";
 import { recordCharacterDifficultyVictory } from "@/game/engine/difficulty";
 import { computeMetaBonuses } from "@/game/engine/meta";
+import { i18n } from "@/lib/i18n";
+import { localizeAllyName } from "@/lib/i18n/entity-text";
 import type { RunState } from "@/game/schemas/run-state";
 import { makeTestRunState } from "@/test/factories/game-state";
 import { RunSetupScreen, type RunSetupDraft } from "./RunSetupScreen";
@@ -163,5 +165,26 @@ describe("RunSetupScreen modifiers", () => {
 
     expect(within(lastCard).getByText("runSetup.selected")).toBeInTheDocument();
     expect(modifierCardNames()).toEqual(before);
+  });
+});
+
+describe("RunSetupScreen starting offers", () => {
+  it("names an ally in the player's language and says that wounds stay", async () => {
+    await i18n.changeLanguage("fr");
+    renderSetup({
+      seed: "ally-offer",
+      allyIds: [],
+      metaBonuses: { ...computeMetaBonuses([]), allySlots: 1 },
+      startMerchantResourcePool: { PAGES: 90, RUNES: 90, GLYPHES: 90 },
+    });
+    const rule = screen.getByText("ally.stats. ally.persistence");
+    const offer = rule.closest("button") ?? rule.parentElement!;
+    const names = [...buildAllyDefsMap().values()];
+    expect(
+      names.some((ally) =>
+        offer.textContent!.includes(localizeAllyName(ally.id, ally.name))
+      )
+    ).toBe(true);
+    expect(offer.textContent).not.toMatch(/SPD|\bHP\b/);
   });
 });

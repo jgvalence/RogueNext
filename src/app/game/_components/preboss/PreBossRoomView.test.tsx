@@ -56,3 +56,29 @@ it.each([
     expect(screen.getByText(text)).toBeInTheDocument();
   }
 );
+
+it("says what the guardian of the last floor brings to the Library", async () => {
+  await i18n.changeLanguage("fr");
+  const view = (guardianResources?: string) => (
+    <I18nextProvider i18n={i18n}>
+      <PreBossRoomView
+        playerCurrentHp={80}
+        playerMaxHp={80}
+        relicIds={[]}
+        deck={[]}
+        cardDefs={new Map()}
+        hasToughGuardians
+        guardianResources={guardianResources}
+        onHeal={vi.fn()}
+        onUpgrade={vi.fn()}
+        onFight={vi.fn()}
+      />
+    </I18nextProvider>
+  );
+  const { rerender } = render(view("5 Runes"));
+  expect(
+    screen.getByText(/pour la Bibliothèque : 5 Runes\./)
+  ).toHaveTextContent(/Une fois sur deux/);
+  rerender(view());
+  expect(screen.queryByText(/Bibliothèque/)).toBeNull();
+});

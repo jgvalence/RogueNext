@@ -1,4 +1,5 @@
 import type { CombatState } from "../schemas/combat-state";
+import type { ComputedMetaBonuses } from "../schemas/meta";
 import type { RunState } from "../schemas/run-state";
 import type { Effect } from "../schemas/effects";
 import type { BuffInstance } from "../schemas/entities";
@@ -30,6 +31,7 @@ export const POTION_CAPACITY_RELIC_ID = "alchemists_bandolier";
 export const POTION_REWARD_RELIC_ID = "quartermaster_cork";
 export const POTION_DOUBLE_RELIC_ID = "distillers_prism";
 const OMENS_COMPASS_RELIC_ID = "omens_compass";
+const PERCENT_HEAL_RELIC_ID = "menders_charm";
 
 /** Potions to carry before a relic about potions is worth a choice. */
 const POTIONS_NEEDED: Partial<Record<string, number>> = {
@@ -37,9 +39,15 @@ const POTIONS_NEEDED: Partial<Record<string, number>> = {
   [POTION_DOUBLE_RELIC_ID]: 1,
 };
 
+/** The heals in %, as the bonuses of a run give them. */
+export type PercentHeals = Partial<
+  Pick<ComputedMetaBonuses, "healAfterCombat" | "healAfterEliteOrBoss">
+>;
+
 /**
  * Whether a relic found now can still do something in this run. Omen's Compass
  * adds to the rewards of the bosses to come, and the last boss gives none.
+ * Mender's Charm multiplies the heals in % only: without one, it does nothing.
  */
 export function canRelicStillServe(
   relicId: string,
@@ -49,6 +57,7 @@ export function canRelicStillServe(
     isInfiniteMode = false,
     usableItems,
     relicIds = [],
+    metaBonuses,
   }: {
     floor: number;
     isBossReward?: boolean;
@@ -56,8 +65,16 @@ export function canRelicStillServe(
     /** Potions carried, when the offer should take them into account. */
     usableItems?: readonly unknown[];
     relicIds?: readonly string[];
+    /** Bonuses of the run, when the offer should take them into account. */
+    metaBonuses?: PercentHeals;
   }
 ): boolean {
+  if (relicId === PERCENT_HEAL_RELIC_ID && metaBonuses !== undefined)
+    return (
+      (metaBonuses.healAfterCombat ?? 0) +
+        (metaBonuses.healAfterEliteOrBoss ?? 0) >
+      0
+    );
   const potionsNeeded = POTIONS_NEEDED[relicId];
   if (
     potionsNeeded !== undefined &&

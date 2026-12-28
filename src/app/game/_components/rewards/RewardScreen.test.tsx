@@ -314,6 +314,7 @@ describe("what the fight already gave", () => {
   const renderGains = (props: {
     foundItemId?: string | null;
     biomeResources: Record<string, number>;
+    fallenAllyNames?: string[];
   }) =>
     render(
       <RewardScreen
@@ -337,9 +338,15 @@ describe("what the fight already gave", () => {
     expect(screen.getByText("reward.forLibrary")).toBeInTheDocument();
   });
 
+  it("reminds that an ally died in this fight", () => {
+    renderGains({ biomeResources: {}, fallenAllyNames: ["Momie copiste"] });
+    expect(screen.getByText("ally.lost")).toBeInTheDocument();
+  });
+
   it("stays silent about what was not found", () => {
     renderGains({ foundItemId: null, biomeResources: {} });
     expect(screen.queryByText(/reward\.foundItem/)).toBeNull();
     expect(screen.queryByText("reward.forLibrary")).toBeNull();
+    expect(screen.queryByText("ally.lost")).toBeNull();
   });
 });

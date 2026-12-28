@@ -266,7 +266,7 @@ describe("enemy intent previews", () => {
       "Binding Curse",
       "Restores Black Inkwell",
       "Redact +1 cost",
-    ].map((label) => ({ label, cancelled: false }));
+    ].map((label) => ({ label, cancelled: false, isDamage: false }));
     const summary = summarizeEnemyIntentChips(chips, 3);
 
     expect(summary.visibleChips).toEqual(chips.slice(0, 3));
@@ -862,7 +862,7 @@ describe("enemy intent previews", () => {
         false,
         i18n.t.bind(i18n)
       );
-    expect(chips(0)).toContain("DÉG 2, +1 par 3 Armure");
+    expect(chips(0)).toContain("DÉG 2, +1 par 3 Armure restante");
     expect(chips(11)).toContain("DÉG 5, dont 3 à cause de l’Armure");
     expect(chips(0).join(" ")).not.toContain("DÉG 0");
   });

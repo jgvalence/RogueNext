@@ -2,6 +2,7 @@
 import { cn } from "@/lib/utils/cn";
 import { getInkRage } from "@/game/engine/ink-rage";
 import { getLastingPower, LASTING_POWERS } from "@/game/engine/lasting-powers";
+import type { IncomingDamagePreview } from "@/game/engine/incoming-damage";
 import type { CombatState } from "@/game/schemas/combat-state";
 import type {
   EnemyAbility,
@@ -1722,6 +1723,8 @@ type EnemyIntentEntry = {
   colorClass: string;
   /** The hero's Armor stops the attack: this part of it will not apply. */
   cancelled?: boolean;
+  /** Damage of its own, never folded away. */
+  isDamage?: boolean;
 };
 
 type Translate = (key: string, options?: Record<string, unknown>) => string;
@@ -2381,8 +2384,23 @@ const HERO_EXTRA_EFFECTS: ReadonlySet<EnemyIntentExtraEffect["type"]> = new Set(
 const strikesHero = (extra: EnemyIntentExtraEffect) =>
   HERO_EXTRA_EFFECTS.has(extra.type);
 
+/** What the end-of-turn forecast knows about one enemy's attack. */
+export interface AttackOutcome {
+  isFullyBlocked?: boolean;
+  /** Block the hero still has when this enemy strikes. */
+  heroBlock?: number;
+}
+
+export const getAttackOutcome = (
+  { blockedAttackerIds, playerBlockWhenStruck }: IncomingDamagePreview,
+  enemyId: string
+): AttackOutcome => ({
+  isFullyBlocked: blockedAttackerIds?.includes(enemyId) ?? false,
+  heroBlock: playerBlockWhenStruck?.[enemyId],
+});
+
 function buildEnemyIntentEntries(
-  combat: CombatState,
+  current: CombatState,
   enemy: CombatState["enemies"][number],
   resolvedTarget:
     | "player"
@@ -2392,8 +2410,12 @@ function buildEnemyIntentEntries(
     | { type: "ally"; instanceId: string },
   ability: EnemyAbility,
   t: (key: string, options?: Record<string, unknown>) => string,
-  isFullyBlocked = false
+  { isFullyBlocked = false, heroBlock = current.player.block }: AttackOutcome
 ): EnemyIntentEntry[] {
+  const combat = {
+    ...current,
+    player: { ...current.player, block: heroBlock },
+  };
   const blockBreak = ability.effects.find(
     (effect) => effect.type === "DAMAGE_PER_TARGET_BLOCK"
   );
@@ -2406,7 +2428,24 @@ function buildEnemyIntentEntries(
       effect,
       ability
     );
-  const baseEntries = ability.effects
+  // Second hits on the same target: they add up in the first number.
+  const strike = getCounterplayStrike(
+    ability.name,
+    combat.allies.filter((ally) => ally.currentHp > 0).length
+  );
+  const secondHits =
+    resolvedTarget === "player"
+      ? [
+          ...(strike?.target === "player" ? strike.effects : [])
+            .filter(({ type }) => type === "DAMAGE")
+            .map(({ value }) => computeHit(combat, enemy, "player", value)),
+          ...getTezcatlipocaEchoes(combat, enemy, ability, resolvedTarget)
+            .filter(({ family }) => family === "ATTACK")
+            .map(({ value }) => value),
+        ]
+      : [];
+  const firstNumber = (damage: number) => [damage, ...secondHits].join(" + ");
+  const baseEntries: EnemyIntentEntry[] = ability.effects
     // One attack, one number: the Block it breaks is told inside the first hit.
     .filter((effect) => !(firstHit && effect === blockBreak))
     .map((effect, index) => {
@@ -2422,9 +2461,15 @@ function buildEnemyIntentEntries(
         ),
         cancelled:
           isFullyBlocked && isCancelledByFullBlock(effect, ability.effects),
+        isDamage:
+          effect.type === "DAMAGE" || effect.type === "DAMAGE_PER_TARGET_BLOCK",
       };
-      if (!blockBreak || (effect !== firstHit && effect !== blockBreak))
-        return entry;
+      if (effect !== firstHit && effect !== blockBreak) return entry;
+      if (!blockBreak)
+        return {
+          ...entry,
+          label: `${t("enemyCard.dmg")} ${firstNumber(preview(effect))}`,
+        };
       const fromBlock = preview(blockBreak);
       return {
         ...entry,
@@ -2433,7 +2478,7 @@ function buildEnemyIntentEntries(
             ? "enemyCard.dmgWithBlock"
             : "enemyCard.dmgPerTargetBlock",
           {
-            damage: (firstHit ? preview(firstHit) : 0) + fromBlock,
+            damage: firstNumber((firstHit ? preview(firstHit) : 0) + fromBlock),
             bonus: fromBlock,
             value: blockBreak.value,
           }
@@ -2449,7 +2494,7 @@ function buildEnemyIntentEntries(
         typeof resolvedTarget === "object" && resolvedTarget.type === "ally"
       )
   );
-  const extraEntries = [
+  const extraEntries: EnemyIntentEntry[] = [
     ...getEnemyIntentAbilityExtraEffects(
       combat,
       enemy,
@@ -2460,12 +2505,12 @@ function buildEnemyIntentEntries(
   ]
     // What the hero will suffer comes before what the enemy gives itself.
     .sort((a, b) => Number(strikesHero(b)) - Number(strikesHero(a)))
-    .map((extra, index) => buildExtraIntentEntry(extra, index, t));
+    .map((extra, index) => ({
+      ...buildExtraIntentEntry(extra, index, t),
+      isDamage:
+        extra.type === "TEZCATLIPOCA_MIRROR_ECHO" && extra.family === "ATTACK",
+    }));
 
-  const strike = getCounterplayStrike(
-    ability.name,
-    combat.allies.filter((ally) => ally.currentHp > 0).length
-  );
   // Part of the attack itself: it reads before the powers of a boss.
   extraEntries.unshift(
     ...(strike?.effects ?? []).map((effect, index) => ({
@@ -2490,6 +2535,7 @@ function buildEnemyIntentEntries(
         effect.type === "DAMAGE"
           ? "bg-red-900/70 text-red-200"
           : "bg-purple-900/70 text-purple-200",
+      isDamage: effect.type === "DAMAGE",
     }))
   );
 
@@ -2502,9 +2548,12 @@ function buildEnemyIntentEntries(
   }
 
   // The bonus is already in the damage: its detail can wait behind the rest.
-  return [...baseEntries, ...extraEntries, ...bonusEntries].filter(
-    (entry) => entry.label.length > 0
-  );
+  // Every line that deals damage comes first, what the Armor cancels last.
+  const rank = ({ isDamage, cancelled }: EnemyIntentEntry) =>
+    isDamage ? 0 : cancelled ? 2 : 1;
+  return [...baseEntries, ...extraEntries, ...bonusEntries]
+    .filter((entry) => entry.label.length > 0)
+    .sort((a, b) => rank(a) - rank(b));
 }
 
 /** Struck out: the hero's Armor stops the attack that carries this effect. */
@@ -2522,7 +2571,7 @@ export function renderEnemyIntentEffects(
     | "all_allies"
     | { type: "enemy"; instanceId: string }
     | { type: "ally"; instanceId: string },
-  isFullyBlocked = false
+  outcome: AttackOutcome = {}
 ): ReactNode[] {
   const effectiveAbility = ability ?? {
     name: "",
@@ -2536,7 +2585,7 @@ export function renderEnemyIntentEffects(
     resolvedTarget,
     effectiveAbility,
     t,
-    isFullyBlocked
+    outcome
   ).map((entry) => (
     <span
       key={entry.key}
@@ -2671,6 +2720,8 @@ export function formatAllyIntent(
 export interface EnemyIntentChip {
   label: string;
   cancelled: boolean;
+  /** Damage the player must see: it never hides behind "+1". */
+  isDamage: boolean;
 }
 
 export function buildEnemyIntentChips(
@@ -2680,10 +2731,16 @@ export function buildEnemyIntentChips(
   ability: EnemyAbility | undefined,
   hideIntent: boolean,
   t: Translate,
-  isFullyBlocked = false
+  outcome: AttackOutcome = {}
 ): EnemyIntentChip[] {
   if (!ability || hideIntent)
-    return [{ label: t("enemyCard.intentHidden"), cancelled: false }];
+    return [
+      {
+        label: t("enemyCard.intentHidden"),
+        cancelled: false,
+        isDamage: false,
+      },
+    ];
 
   const chips = buildEnemyIntentEntries(
     combat,
@@ -2691,8 +2748,12 @@ export function buildEnemyIntentChips(
     resolvedTarget,
     ability,
     t,
-    isFullyBlocked
-  ).map(({ label, cancelled = false }) => ({ label, cancelled }));
+    outcome
+  ).map(({ label, cancelled = false, isDamage = false }) => ({
+    label,
+    cancelled,
+    isDamage,
+  }));
   // Show that the player changed this attack, and whom it now hits.
   const first = chips[0];
   if (first && enemy.rewrite?.intentIndex === enemy.intentIndex) {
@@ -2711,7 +2772,11 @@ export function summarizeEnemyIntentChips(
   visibleChips: EnemyIntentChip[];
   remaining: number;
 } {
-  const safeMaxVisible = Math.max(1, Math.floor(maxVisible));
+  const safeMaxVisible = Math.max(
+    1,
+    Math.floor(maxVisible),
+    chips.filter(({ isDamage }) => isDamage).length
+  );
 
   return {
     visibleChips: chips.slice(0, safeMaxVisible),

@@ -14,6 +14,7 @@ import {
   getFloorFormat,
   getFloorStrength,
   guardianHoldsRelic,
+  isLastGuardian,
   isToughGuardian,
   SHORT_FLOOR,
 } from "../engine/floor-format";
@@ -113,6 +114,7 @@ function guardianRewards(run: RunState, seed = "guardian-rewards") {
     [],
     {
       holdsRelic: guardianHoldsRelic(run),
+      isLastGuardian: isLastGuardian(run),
       floorFormat: getFloorFormat(run.map),
     }
   );
@@ -139,6 +141,35 @@ describe("antechamber guardian", () => {
     }
     expect(tough / 2000).toBeGreaterThan(0.46);
     expect(tough / 2000).toBeLessThan(0.54);
+  });
+
+  it.each([
+    [0, 1, 3],
+    [2, 2, 6],
+    [5, 4, 11],
+  ])(
+    "pays what a boss pays on top of its own on the last floor (D%i)",
+    (selectedDifficultyLevel, usual, last) => {
+      const paid = (floor: number) =>
+        Object.values(
+          guardianRewards(
+            makeGuardianRun(false, { selectedDifficultyLevel, floor })
+          ).biomeResources
+        );
+      expect(paid(1)).toEqual([usual]);
+      expect(paid(2)).toEqual([usual]);
+      expect(paid(3)).toEqual([last]);
+    }
+  );
+
+  it("is only the last guardian in the antechamber of the last floor", () => {
+    const run = makeRun(8, { currentRoom: antechamber(8), floor: 3 });
+    expect(isLastGuardian(run)).toBe(true);
+    expect(isLastGuardian({ ...run, floor: 2 })).toBe(false);
+    expect(isLastGuardian({ ...run, currentRoom: 3 })).toBe(false);
+    expect(
+      isLastGuardian(makeRun(16, { currentRoom: antechamber(16), floor: 3 }))
+    ).toBe(false);
   });
 
   it("is only looked for in the antechamber", () => {

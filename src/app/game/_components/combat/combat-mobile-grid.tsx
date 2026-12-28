@@ -24,6 +24,7 @@ import {
   formatBuffChipCounter,
   buildEnemyMechanicMarkers,
   buildEnemyIntentChips,
+  getAttackOutcome,
   CANCELLED_INTENT_CLASS,
   type EnemyIntentChip,
 } from "./combat-view-helpers";
@@ -742,7 +743,7 @@ export function CombatMobileGrid({
                 ability,
                 hideIntent,
                 t,
-                incomingDamage.blockedAttackerIds?.includes(enemy.instanceId)
+                getAttackOutcome(incomingDamage, enemy.instanceId)
               );
 
               const isDead = enemy.currentHp <= 0;

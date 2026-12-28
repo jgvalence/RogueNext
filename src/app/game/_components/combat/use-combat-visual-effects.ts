@@ -11,6 +11,10 @@ import { useTranslation } from "react-i18next";
 import type { CombatState } from "@/game/schemas/combat-state";
 import type { ReshuffleCardFx } from "./combat-view-types";
 import { scaleCombatDelay } from "@/lib/combat-speed";
+import { localizeAllyName } from "@/lib/i18n/entity-text";
+
+/** Long enough to read two lines, whatever the speed of the fights. */
+const FALLEN_ALLY_MESSAGE_MS = 5000;
 
 interface UseCombatVisualEffectsParams {
   combat: CombatState;
@@ -28,6 +32,10 @@ export function useCombatVisualEffects({
   getEnemyDisplayName,
 }: UseCombatVisualEffectsParams) {
   const { t } = useTranslation();
+  const livingAllies = combat.allies
+    .filter((ally) => ally.currentHp > 0)
+    .map((ally) => ally.instanceId)
+    .join();
 
   const [newlySummonedIds, setNewlySummonedIds] = useState<Set<string>>(
     new Set()
@@ -35,6 +43,9 @@ export function useCombatVisualEffects({
   const [summonAnnouncement, setSummonAnnouncement] = useState<string | null>(
     null
   );
+  const [fallenAllyAnnouncement, setFallenAllyAnnouncement] = useState<
+    string | null
+  >(null);
   const [reshuffleFx, setReshuffleFx] = useState(false);
   const [reshuffleCards, setReshuffleCards] = useState<ReshuffleCardFx[]>([]);
   const [playerHit, setPlayerHit] = useState(false);
@@ -47,6 +58,7 @@ export function useCombatVisualEffects({
   const prevEnemyIdsRef = useRef<string[]>(
     combat.enemies.map((enemy) => enemy.instanceId)
   );
+  const livingAlliesRef = useRef(livingAllies);
   const prevPlayerHp = useRef(combat.player.currentHp);
   const prevDrawCountRef = useRef(combat.drawPile.length);
   const prevDiscardCountRef = useRef(combat.discardPile.length);
@@ -68,10 +80,7 @@ export function useCombatVisualEffects({
     prevPlayerHp.current = combat.player.currentHp;
     if (combat.player.currentHp >= prev) return undefined;
     setPlayerHit(true);
-    const timer = setTimeout(
-      () => setPlayerHit(false),
-      scaleCombatDelay(500)
-    );
+    const timer = setTimeout(() => setPlayerHit(false), scaleCombatDelay(500));
     return () => clearTimeout(timer);
   }, [combat.player.currentHp]);
 
@@ -121,6 +130,32 @@ export function useCombatVisualEffects({
       scaleCombatDelay(1200)
     );
   }, [combat.enemies, actingEnemyId, t, getEnemyDisplayName]);
+
+  // An ally who dies leaves the run: the player must not miss it.
+  useEffect(() => {
+    const before = livingAlliesRef.current.split(",");
+    livingAlliesRef.current = livingAllies;
+    const fallen = combat.allies.filter(
+      (ally) => ally.currentHp <= 0 && before.includes(ally.instanceId)
+    );
+    if (fallen.length === 0) return undefined;
+    setFallenAllyAnnouncement(
+      fallen
+        .map((ally) =>
+          t("ally.lost", {
+            name: localizeAllyName(ally.definitionId, ally.name),
+          })
+        )
+        .join(" ")
+    );
+    const timer = setTimeout(
+      () => setFallenAllyAnnouncement(null),
+      FALLEN_ALLY_MESSAGE_MS
+    );
+    return () => clearTimeout(timer);
+    // Only a change among the living restarts it, not every played card.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [livingAllies]);
 
   useEffect(() => {
     const spawnTimers = spawnClearTimersRef.current;
@@ -191,6 +226,7 @@ export function useCombatVisualEffects({
   return {
     newlySummonedIds,
     summonAnnouncement,
+    fallenAllyAnnouncement,
     reshuffleFx,
     reshuffleCards,
     playerHit,

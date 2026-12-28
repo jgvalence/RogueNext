@@ -11,7 +11,8 @@ import {
   RogueTag,
 } from "@/components/ui/rogue";
 import { BIOME_THEMES, VISUEL_ICONS, TIER_LABELS } from "./constants";
-import { formatStoryBonus } from "./format-bonus";
+import { formatStoryGain } from "./format-bonus";
+import { keepFrenchSpacing } from "@/lib/i18n/french-spacing";
 import type { SlotState } from "./constants";
 import {
   getMissingResources,
@@ -172,7 +173,7 @@ export function HistoireModal({
           </p>
           <p className={`!mb-0 text-sm font-semibold ${theme.accent}`}>
             {gain
-              ? formatStoryBonus(histoire, gain, t)
+              ? keepFrenchSpacing(formatStoryGain(histoire, gain, t))
               : t("library.noBonusGain")}
           </p>
         </div>

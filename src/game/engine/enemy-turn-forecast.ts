@@ -1,6 +1,6 @@
 import type { CombatState } from "../schemas/combat-state";
 import type { AllyDefinition, EnemyDefinition } from "../schemas/entities";
-import { endPlayerTurn } from "./combat";
+import { endPlayerTurn, isCombatWon } from "./combat";
 import { isCancelledByFullBlock, resolveEffects } from "./effects";
 import {
   executeAlliesTurn,
@@ -85,18 +85,22 @@ export function forecastEnemyTurn({
   );
   const playerBlockGain = Math.max(0, after.player.block - combat.player.block);
   const blockedAttackerIds: string[] = [];
-  const won = after.enemies.every((enemy) => enemy.currentHp <= 0);
+  const playerBlockWhenStruck: Record<string, number> = {};
+  let won = isCombatWon(after);
   if (!won) {
     for (const instanceId of getEnemyTurnOrder(combat)) {
       if (hidden.has(instanceId)) continue;
       const enemy = after.enemies.find((e) => e.instanceId === instanceId);
       const def = enemy && enemyDefs.get(enemy.definitionId);
       if (!enemy || !def || enemy.currentHp <= 0) continue;
+      playerBlockWhenStruck[instanceId] = after.player.block;
       if (isFullyBlocked(after, enemy, def))
         blockedAttackerIds.push(instanceId);
       after = executeOneEnemyTurn(after, enemy, def, rng, enemyDefs);
+      won = isCombatWon(after);
+      if (won) break;
     }
-    after = finalizeEnemyRound(after);
+    if (!won) after = finalizeEnemyRound(after);
   }
 
   const announced = computeIncomingDamage(combat, enemyDefs, {
@@ -127,6 +131,7 @@ export function forecastEnemyTurn({
     ),
     playerBlockGain,
     blockedAttackerIds,
+    playerBlockWhenStruck,
     hasHiddenIntent: hidden.size > 0,
   };
 }

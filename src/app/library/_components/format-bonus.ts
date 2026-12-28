@@ -1,4 +1,5 @@
 import { FIRST_ALLY_STORY } from "@/game/data/histoires";
+import { isReducedByCap } from "@/game/engine/meta";
 import type { Histoire, MetaBonus } from "@/game/schemas/meta";
 
 type Translate = (key: string, options?: Record<string, unknown>) => string;
@@ -12,6 +13,21 @@ export function formatStoryBonus(
   return story.id === FIRST_ALLY_STORY.id && bonus.type === "ALLY_SLOTS"
     ? t("library.bonus.unlockAllies", { count: bonus.value })
     : formatBonus(bonus, t);
+}
+
+/**
+ * What a story would really give, and the full bonus when a cap reduces it:
+ * "+1 HP after each combat instead of 3: cap reached".
+ */
+export function formatStoryGain(
+  story: Histoire,
+  gain: MetaBonus,
+  t: Translate
+): string {
+  const text = formatStoryBonus(story, gain, t);
+  return isReducedByCap(story, gain) && "value" in story.bonus
+    ? t("library.bonusReducedByCap", { bonus: text, full: story.bonus.value })
+    : text;
 }
 
 /** Short text of a permanent story bonus, e.g. "+15 max HP". */

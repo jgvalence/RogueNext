@@ -398,16 +398,19 @@ export function getEnemyTurnOrder(state: CombatState): string[] {
 /**
  * Execute all enemies' turns in order of speed (highest first).
  * Also applies end-of-round effects (poison, buff ticks).
+ * `isOver` stops the round as soon as an enemy's own attack ends the fight.
  */
 export function executeEnemiesTurn(
   state: CombatState,
   enemyDefs: Map<string, EnemyDefinition>,
   rng: RNG,
-  actingIds: string[] = getEnemyTurnOrder(state)
+  actingIds: string[] = getEnemyTurnOrder(state),
+  isOver: (state: CombatState) => boolean = () => false
 ): CombatState {
   let current = state;
 
   for (const instanceId of actingIds) {
+    if (isOver(current)) return current;
     const enemy = current.enemies.find((e) => e.instanceId === instanceId);
     const def = enemy && enemyDefs.get(enemy.definitionId);
     if (!enemy || !def || enemy.currentHp <= 0) continue;

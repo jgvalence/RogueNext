@@ -23,6 +23,8 @@ interface PreBossRoomViewProps {
   cardDefs: Map<string, CardDefinition>;
   /** One guardian out of two is much stronger: the odds are all we tell. */
   hasToughGuardians: boolean;
+  /** Library resources of the guardian of the last floor, already written out. */
+  guardianResources?: string;
   onHeal: () => void;
   onUpgrade: (cardInstanceId: string, branch: CardUpgradeBranch) => void;
   onFight: () => void;
@@ -46,6 +48,7 @@ export function PreBossRoomView({
   deck,
   cardDefs,
   hasToughGuardians,
+  guardianResources,
   onHeal,
   onUpgrade,
   onFight,
@@ -105,7 +108,13 @@ export function PreBossRoomView({
       key: "hunt",
       icon: "⚔",
       title: t("preBoss.huntTitle"),
-      desc: t(hasToughGuardians ? "preBoss.huntOdds" : "preBoss.huntDesc"),
+      desc: [
+        t(hasToughGuardians ? "preBoss.huntOdds" : "preBoss.huntDesc"),
+        guardianResources &&
+          t("preBoss.huntLibrary", { resources: guardianResources }),
+      ]
+        .filter(Boolean)
+        .join(" "),
       signal: t("preBoss.huntSignal"),
       disabled: false,
       tone: "border-rose-400/30 from-rose-950/50 hover:!border-rose-300/60",

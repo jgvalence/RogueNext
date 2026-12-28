@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils/cn";
+import type { IncomingDamagePreview } from "@/game/engine/incoming-damage";
 import type { CombatState } from "@/game/schemas/combat-state";
 import type { EnemyDefinition, AllyDefinition } from "@/game/schemas/entities";
 import { useTranslation } from "react-i18next";
@@ -12,6 +13,7 @@ import {
   getAnnouncedTarget,
   renderBuffTooltipDetails,
   renderEnemyStatusMarkerDetails,
+  getAttackOutcome,
   renderEnemyIntentEffects,
   renderStatusMarkerDetailsForPlayer,
   resolveEnemyIntentTargetLabel,
@@ -38,6 +40,7 @@ interface CombatMobileInfoPanelProps {
   selectedCardId: string | null;
   actingEnemyId: string | null;
   attackBonus: number;
+  incomingDamage: IncomingDamagePreview;
   getEnemyDisplayName: (enemy: CombatState["enemies"][number]) => string;
   onEnemyTarget: (enemyInstanceId: string) => void;
   onAllyTarget: (allyInstanceId: string) => void;
@@ -56,6 +59,7 @@ export function CombatMobileInfoPanel({
   selectedCardId,
   actingEnemyId,
   attackBonus,
+  incomingDamage,
   getEnemyDisplayName,
   onEnemyTarget,
   onAllyTarget,
@@ -198,7 +202,8 @@ export function CombatMobileInfoPanel({
                             combat,
                             enemy,
                             ability,
-                            resolvedTarget
+                            resolvedTarget,
+                            getAttackOutcome(incomingDamage, enemy.instanceId)
                           )}
                         </div>
                       </div>
@@ -422,6 +427,9 @@ export function CombatMobileInfoPanel({
                             style={{ width: `${hpRatio * 100}%` }}
                           />
                         </div>
+                        <p className="mt-2 text-xs text-slate-300">
+                          {t("ally.persistence")}
+                        </p>
                       </div>
                     </div>
                     {ally.block > 0 && (

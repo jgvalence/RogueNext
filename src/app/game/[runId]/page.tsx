@@ -63,7 +63,8 @@ import {
 } from "@/game/engine/run-conditions";
 import { BIOME_RESOURCE } from "@/game/engine/meta";
 import { isVisitRelicSold } from "@/game/engine/merchant";
-import { getFloorFormat } from "@/game/engine/floor-format";
+import { getFloorFormat, isLastGuardian } from "@/game/engine/floor-format";
+import { formatResourceAmount } from "@/lib/i18n/resource-text";
 import {
   getCombatBiomeResources,
   getCombatGoldRange,
@@ -79,7 +80,7 @@ import {
   isFinalBossRoom,
   isGuaranteedRelicRoom,
 } from "@/game/engine/run";
-import { localizeEnemyName } from "@/lib/i18n/entity-text";
+import { localizeAllyName, localizeEnemyName } from "@/lib/i18n/entity-text";
 import {
   getFirstRunForcedMapChoiceIndex,
   isFirstRewardOfRun,
@@ -692,6 +693,25 @@ function GameContent({
     enemyDefs,
   });
 
+  /** Library resources of a fight of this floor, as its victory pays them. */
+  const getFightResources = (
+    isElite: boolean,
+    isBoss: boolean,
+    isGuardian = false
+  ) =>
+    getCombatBiomeResources(
+      state.currentBiome,
+      isElite,
+      isBoss,
+      state.selectedDifficultyLevel ?? 0,
+      state.relicIds,
+      getRunConditionById(state.selectedRunConditionId)?.effects
+        .combatRewardMultiplier,
+      state.canopicProgress,
+      getFloorFormat(state.map),
+      isGuardian
+    )[BIOME_RESOURCE[state.currentBiome]] ?? 0;
+
   return (
     <GameLayout
       elapsedMs={elapsedMs}
@@ -803,22 +823,7 @@ function GameContent({
               hpAfterRest={getHpAfterHealRoom(state)}
               playerCurrentHp={state.playerCurrentHp}
               playerMaxHp={state.playerMaxHp}
-              getResourceReward={
-                isInfiniteMode
-                  ? undefined
-                  : (isElite, isBoss) =>
-                      getCombatBiomeResources(
-                        state.currentBiome,
-                        isElite,
-                        isBoss,
-                        state.selectedDifficultyLevel ?? 0,
-                        state.relicIds,
-                        getRunConditionById(state.selectedRunConditionId)
-                          ?.effects.combatRewardMultiplier,
-                        state.canopicProgress,
-                        getFloorFormat(state.map)
-                      )[BIOME_RESOURCE[state.currentBiome]] ?? 0
-              }
+              getResourceReward={isInfiniteMode ? undefined : getFightResources}
               getGoldRange={(room, isBoss) =>
                 getCombatGoldRange({
                   floor: state.floor,
@@ -946,6 +951,9 @@ function GameContent({
             isBoss={isBossRewards}
             isElite={isEliteRewards}
             newBestiaryNames={newBestiaryEntryNames}
+            fallenAllyNames={(state.combat?.allies ?? [])
+              .filter((ally) => ally.currentHp <= 0)
+              .map((ally) => localizeAllyName(ally.definitionId, ally.name))}
             foundItemId={rewards.usableItemDropDefinitionId}
             showFirstRewardTutorial={
               isFirstRun &&
@@ -996,6 +1004,7 @@ function GameContent({
             }
             rerollCount={state.merchantRerollCount ?? 0}
             purgesBought={state.merchantPurgesBought ?? 0}
+            metaBonuses={state.metaBonuses}
             allyIds={state.allyIds ?? []}
             allySlots={state.metaBonuses?.allySlots ?? 0}
             oneRelicPerVisit={
@@ -1044,6 +1053,15 @@ function GameContent({
             deck={state.deck}
             cardDefs={cardDefs}
             hasToughGuardians={getFloorFormat(state.map).hasToughGuardians}
+            guardianResources={
+              !isInfiniteMode && isLastGuardian(state)
+                ? formatResourceAmount(
+                    t,
+                    BIOME_RESOURCE[state.currentBiome],
+                    getFightResources(true, false, true)
+                  )
+                : undefined
+            }
             onHeal={handlePreBossHeal}
             onUpgrade={handlePreBossUpgrade}
             onFight={handlePreBossFight}

@@ -2,7 +2,7 @@
 import { useTranslation } from "react-i18next";
 import { TIER_LABELS } from "./constants";
 import type { SlotState } from "./constants";
-import { formatStoryBonus } from "./format-bonus";
+import { formatStoryGain } from "./format-bonus";
 import type { Histoire, MetaBonus } from "@/game/schemas/meta";
 import { formatResourceAmount } from "@/lib/i18n/resource-text";
 import { keepFrenchSpacing } from "@/lib/i18n/french-spacing";
@@ -59,7 +59,7 @@ export function HistoireSlot({
       </strong>
       <span className="story-tome-bonus" data-capped={gain ? undefined : ""}>
         {gain
-          ? formatStoryBonus(histoire, gain, t)
+          ? keepFrenchSpacing(formatStoryGain(histoire, gain, t))
           : t("library.bonusCapShort")}
       </span>
       <span className="story-tome-state">

@@ -4,12 +4,18 @@ import {
   executeOneEnemyTurn,
   resolveEnemyAbilityTarget,
 } from "@/game/engine/enemies";
+import { forecastEnemyTurn } from "@/game/engine/enemy-turn-forecast";
 import { createRNG } from "@/game/engine/rng";
 import type { CombatState } from "@/game/schemas/combat-state";
 import type { BuffInstance, EnemyDefinition } from "@/game/schemas/entities";
 import { i18n } from "@/lib/i18n";
 import { makeTestCombat } from "@/test/factories/game-state";
-import { buildEnemyIntentChips } from "./combat-view-helpers";
+import {
+  buildEnemyIntentChips,
+  getAttackOutcome,
+  summarizeEnemyIntentChips,
+  type AttackOutcome,
+} from "./combat-view-helpers";
 
 const enemyDefs = buildEnemyDefsMap();
 const twoAllies = [...buildAllyDefsMap().values()].slice(0, 2).map((def) => ({
@@ -53,8 +59,11 @@ function scene(
   return combat;
 }
 
-function read(combat: CombatState, isFullyBlocked = false) {
-  const enemy = combat.enemies[0]!;
+function read(
+  combat: CombatState,
+  outcome: AttackOutcome = {},
+  enemy = combat.enemies[0]!
+) {
   const ability = enemyDefs.get(enemy.definitionId)!.abilities[
     enemy.intentIndex
   ]!;
@@ -65,18 +74,26 @@ function read(combat: CombatState, isFullyBlocked = false) {
     ability,
     false,
     i18n.t.bind(i18n),
-    isFullyBlocked
+    outcome
   );
 }
 
-/** "DÉG 21", what allies add to it, and the blow of Tezcatlipoca's mirror. */
-const announced = (combat: CombatState) =>
-  read(combat).reduce((sum, { label }) => {
-    const hit = /^DÉG (\d+)|^(?:Reflet|Pour vos alliés) : \+(\d+) dégâts/.exec(
-      label
-    );
-    return sum + Number(hit?.[1] ?? hit?.[2] ?? 0);
-  }, 0);
+/**
+ * "DÉG 14 + 10": the attack, then what allies or Tezcatlipoca's mirror add. A
+ * move without an attack only shows the blow of the mirror.
+ */
+const announced = (...args: Parameters<typeof read>) => {
+  const labels = read(...args).map(({ label }) => label);
+  const hits = labels.flatMap((label) => /^DÉG ([\d +]+)/.exec(label) ?? []);
+  const numbers =
+    hits.length > 0
+      ? hits
+      : labels.filter((l) => /^Reflet : \+\d+ dégâts/.test(l));
+  return numbers
+    .filter((_, index) => hits.length === 0 || index % 2 === 1)
+    .flatMap((text) => text.match(/\d+/g) ?? [])
+    .reduce((sum, value) => sum + Number(value), 0);
+};
 
 function dealt(combat: CombatState) {
   const after = executeOneEnemyTurn(
@@ -173,6 +190,96 @@ describe("announced damage", () => {
   );
 });
 
+describe("an attack that comes after others", () => {
+  const defs = buildAllyDefsMap();
+  /** The boss and its heads, each with an attack ready. */
+  function hydraFight(block: number) {
+    const def = enemyDefs.get("hydra_aspect")!;
+    const crush = def.abilities.findIndex(({ name }) => name === "Scale Crush");
+    const combat = scene(def, crush, { enemyDamageScale: 1.1 });
+    const [boss] = combat.enemies;
+    const heads = [...enemyDefs.values()]
+      .filter(({ id }) => id.startsWith("hydra_") && id !== def.id)
+      .slice(0, 2)
+      .map((head) => ({
+        ...boss!,
+        instanceId: head.id,
+        definitionId: head.id,
+        name: head.name,
+        isBoss: false,
+        currentHp: head.maxHp,
+        maxHp: head.maxHp,
+        speed: 99,
+        intentIndex: head.abilities.findIndex(({ effects }) =>
+          effects.some(({ type }) => type === "DAMAGE")
+        ),
+      }));
+    combat.enemies = [boss!, ...heads];
+    combat.player.block = block;
+    return combat;
+  }
+
+  it.each([0, 6, 18, 40])(
+    "counts the Block that is left when it strikes, with %i Block",
+    (block) => {
+      const combat = hydraFight(block);
+      const [boss, ...heads] = combat.enemies;
+      expect(heads).toHaveLength(2);
+      const forecast = forecastEnemyTurn({
+        combat,
+        relicIds: [],
+        enemyDefs,
+        allyDefs: defs,
+      });
+      const outcome = getAttackOutcome(forecast, boss!.instanceId);
+      let state = combat;
+      for (const head of heads)
+        state = executeOneEnemyTurn(
+          state,
+          head,
+          enemyDefs.get(head.definitionId)!,
+          createRNG("heads"),
+          enemyDefs
+        );
+      expect(outcome.heroBlock).toBe(state.player.block);
+      expect(announced(combat, outcome, boss)).toBe(dealt(state));
+    }
+  );
+});
+
+describe("what the compact card shows", () => {
+  const mirror = (extra: Record<string, number> = {}, overrides = {}) => {
+    const def = enemyDefs.get("tezcatlipoca_echo")!;
+    const index = def.abilities.findIndex(
+      ({ effects }) =>
+        effects[0]?.type === "DAMAGE" &&
+        effects.some(({ type }) => type === "APPLY_DEBUFF")
+    );
+    const combat = scene(def, index, overrides);
+    combat.enemies[0]!.mechanicFlags = {
+      tezcatlipoca_echo_slot_1_family: 1,
+      tezcatlipoca_echo_slot_1_value: 10,
+      ...extra,
+    };
+    return combat;
+  };
+
+  it("adds the mirror's blow to the attack, and never folds it away", () => {
+    const chips = read(mirror());
+    expect(chips[0]!.label).toMatch(/^DÉG \d+ \+ \d+$/);
+    expect(chips[1]!.label).toMatch(/^Reflet : \+\d+ dégâts$/);
+    const { visibleChips } = summarizeEnemyIntentChips(chips, 1);
+    expect(visibleChips.map(({ isDamage }) => isDamage)).toEqual([true, true]);
+  });
+
+  it("puts what the Armor cancels last", () => {
+    const labels = read(mirror(), { isFullyBlocked: true });
+    const cancelled = labels.map((chip) => chip.cancelled);
+    expect(cancelled).toContain(true);
+    expect(cancelled).toEqual([...cancelled].sort((a, b) => +a - +b));
+  });
+});
+
 describe("announced side effects", () => {
   const troll = (index: number) => scene(enemyDefs.get("valkyrie")!, index);
 
@@ -204,7 +311,7 @@ describe("announced side effects", () => {
     );
     const combat = scene(def, index);
     expect(read(combat).some(({ cancelled }) => cancelled)).toBe(false);
-    const [hit, ...rest] = read(combat, true);
+    const [hit, ...rest] = read(combat, { isFullyBlocked: true });
     expect(hit!.cancelled).toBe(false);
     expect(rest.some(({ cancelled }) => cancelled)).toBe(true);
   });

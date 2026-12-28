@@ -130,4 +130,12 @@ describe("stories affordable after the run", () => {
       )
     ).not.toContain("codex_fejerváry");
   });
+
+  it("does not advertise a story that a cap reduces", () => {
+    const rich = { startMerchantResourcePool: { OBSIDIENNE: 999, RUNES: 999 } };
+    // 10 of the 15 max HP allowed are taken: only 5 of its 10 would count.
+    expect(
+      ids(run({ ...rich, unlockedStoryIdsSnapshot: ["livre_des_morts"] }), 0)
+    ).not.toContain("codex_fejerváry");
+  });
 });

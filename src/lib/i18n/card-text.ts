@@ -318,7 +318,12 @@ function formatEffect(
     case "FORCE_DISCARD_RANDOM":
       return t("gameCard.effect.forceDiscardRandom", { value: effect.value });
     case "UPGRADE_RANDOM_CARD_IN_HAND":
-      return t("gameCard.effect.upgradeRandomCardInHand");
+      return t(
+        effect.value > 1
+          ? "gameCard.effect.upgradeRandomCardsInHand"
+          : "gameCard.effect.upgradeRandomCardInHand",
+        { value: effect.value }
+      );
     case "NEXT_CARD_DOUBLE_DAMAGE":
       return t("gameCard.effect.nextCardDoubleDamage");
     case "RHYTHM_REWARD":
@@ -353,7 +358,9 @@ function formatEffect(
       return t(
         effect.value === 1
           ? "gameCard.effect.propagateDotOne"
-          : "gameCard.effect.propagateDot",
+          : effect.value === 0.5
+            ? "gameCard.effect.propagateDotHalf"
+            : "gameCard.effect.propagateDot",
         { value: effect.value }
       );
     case "EXACT_ENERGY_REWARD":
@@ -394,6 +401,22 @@ function withGainedStats(combat: CombatState, effect: Effect): CombatState {
   };
 }
 
+/** Gains that read better as one: "+1 Strength" twice in a row is +2. */
+const SUMMED_EFFECTS: ReadonlySet<Effect["type"]> = new Set([
+  "GAIN_STRENGTH",
+  "MOVE_RANDOM_NON_CLOG_DISCARD_TO_HAND",
+  "UPGRADE_RANDOM_CARD_IN_HAND",
+]);
+
+function sumRepeatedEffects(effects: Effect[]): Effect[] {
+  return effects.reduce<Effect[]>((merged, effect) => {
+    const last = merged.at(-1);
+    return last?.type === effect.type && SUMMED_EFFECTS.has(effect.type)
+      ? [...merged.slice(0, -1), { ...last, value: last.value + effect.value }]
+      : [...merged, effect];
+  }, []);
+}
+
 function buildFromEffects(
   effects: Effect[],
   targeting: Targeting,
@@ -405,7 +428,7 @@ function buildFromEffects(
   cardType?: CardDefinition["type"]
 ): string {
   let current = combat;
-  const parts = effects.map((effect) => {
+  const parts = sumRepeatedEffects(effects).map((effect) => {
     const text = formatEffect(
       effect,
       targeting,
@@ -605,7 +628,7 @@ function listRules(
 ): RuleLine[] {
   const discardText = describeRandomDiscard(onRandomDiscardEffects, t);
   return [
-    ...effects.map((effect) => {
+    ...sumRepeatedEffects(effects).map((effect) => {
       const { value: _value, duration: _duration, ...identity } = effect;
       return {
         key: JSON.stringify(identity),

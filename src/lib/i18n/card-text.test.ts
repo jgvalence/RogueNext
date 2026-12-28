@@ -299,3 +299,45 @@ describe("generated card texts", () => {
     );
   });
 });
+
+describe("effects written once", () => {
+  const upgraded = (id: string, branch: "A" | "B" = "A") =>
+    buildUpgradedCardDefinition(getCardDefinitionById(id)!, branch);
+
+  it("adds up the same gain given twice in a row", async () => {
+    await i18n.changeLanguage("fr");
+    const sentences = /(Gagne[^.]*Force)\.\s*\1/i;
+    for (const card of allCardDefinitions) {
+      for (const definition of [
+        card,
+        upgraded(card.id, "A"),
+        upgraded(card.id, "B"),
+      ]) {
+        expect(
+          localizeCardDescription(definition, i18n.t),
+          card.id
+        ).not.toMatch(sentences);
+        if (definition.inkedVariant)
+          expect(
+            localizeInkedDescription(definition, i18n.t),
+            card.id
+          ).not.toMatch(sentences);
+      }
+    }
+  });
+
+  it("writes half of the target's Poison in words", async () => {
+    await i18n.changeLanguage("fr");
+    const halves = allCardDefinitions.filter((card) =>
+      card.effects.some(
+        (effect) => effect.type === "PROPAGATE_DOT" && effect.value === 0.5
+      )
+    );
+    expect(halves.length).toBeGreaterThan(0);
+    for (const card of halves) {
+      const text = localizeCardDescription(card, i18n.t);
+      expect(text).toMatch(/la moitié/);
+      expect(text).not.toMatch(/0[.,]5/);
+    }
+  });
+});

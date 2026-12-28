@@ -69,3 +69,24 @@ it("opens on turn 1 of a boss never beaten, and folds as asked", async () => {
   rerender(view(1));
   expect(panel().open).toBe(false);
 });
+
+it("says that the creatures fall with the boss, while some are standing", async () => {
+  await i18n.changeLanguage("fr");
+  const view = (creatureHp: number) => {
+    const combat = makeTestCombat();
+    const enemy = combat.enemies[0]!;
+    combat.enemies = [
+      { ...enemy, definitionId: "fenrir", isBoss: true },
+      { ...enemy, instanceId: "draugr", currentHp: creatureHp, isBoss: false },
+    ];
+    return (
+      <I18nextProvider i18n={i18n}>
+        <BossMechanicsPanel combat={combat} />
+      </I18nextProvider>
+    );
+  };
+  const { rerender } = render(view(10));
+  expect(screen.getByText(/ses créatures tombent avec lui/)).toBeTruthy();
+  rerender(view(0));
+  expect(screen.queryByText(/ses créatures tombent avec lui/)).toBeNull();
+});

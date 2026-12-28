@@ -13,9 +13,11 @@ import {
 import type { CardDefinition, CardInstance } from "@/game/schemas/cards";
 import type { UsableItemInstance } from "@/game/schemas/items";
 import type { RNG } from "@/game/engine/rng";
+import type { PercentHeals } from "@/game/engine/relics";
 import { cn } from "@/lib/utils/cn";
 import {
   localizeAllyAbilityName,
+  describeAlly,
   localizeAllyName,
   localizeRelicDescription,
   localizeRelicName,
@@ -56,6 +58,8 @@ interface ShopViewProps {
   usableItemCapacity: number;
   rerollCount: number;
   purgesBought?: number;
+  /** Bonuses of the run: a relic that could do nothing is not for sale. */
+  metaBonuses?: PercentHeals;
   allyIds: string[];
   allySlots: number;
   /** This merchant sells a single relic, and may have sold it already. */
@@ -109,6 +113,7 @@ export function ShopView({
   usableItemCapacity,
   rerollCount,
   purgesBought = 0,
+  metaBonuses,
   allyIds,
   allySlots,
   oneRelicPerVisit,
@@ -167,7 +172,9 @@ export function ShopView({
         unlockedRelicIds,
         allyIds,
         allySlots,
-        characterId
+        characterId,
+        undefined,
+        metaBonuses
       ),
     [
       initialCheckpoint,
@@ -185,6 +192,7 @@ export function ShopView({
       usableItemCapacity,
       allyIds,
       allySlots,
+      metaBonuses,
     ]
   );
   const [stock, setInventory] = useState<ShopItem[]>(inventorySeed);
@@ -261,7 +269,9 @@ export function ShopView({
         unlockedRelicIds,
         item.allyId ? [...(allyIds ?? []), item.allyId] : allyIds,
         allySlots,
-        characterId
+        characterId,
+        undefined,
+        metaBonuses
       );
       setInventory(nextInventory);
       setSoldIds((prev) => getPersistentSoldIds(inventory, prev));
@@ -305,7 +315,9 @@ export function ShopView({
       unlockedRelicIds,
       allyIds,
       allySlots,
-      characterId
+      characterId,
+      undefined,
+      metaBonuses
     );
     setInventory(nextInventory);
     setSoldIds((prev) => getPersistentSoldIds(inventory, prev));
@@ -377,9 +389,7 @@ export function ShopView({
                     : null;
               const localizedAllySummary =
                 isAlly && allyDef
-                  ? `${allyDef.maxHp} ${t("combat.hp")} - ${allyDef.speed} ${t(
-                      "combat.spd"
-                    )}`
+                  ? describeAlly(allyDef, t)
                   : (item.allyDescription ?? "");
               const unavailable = getShopUnavailableReason(availability, item);
               const canBuyItem = unavailable === null;

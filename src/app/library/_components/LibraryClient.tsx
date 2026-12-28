@@ -158,6 +158,10 @@ export function LibraryClient({
               {t("menu.available")}
             </span>
             <span>
+              <strong>{totalHistoires - totalUnlocked}</strong>
+              {t("menu.remaining")}
+            </span>
+            <span>
               <strong>{BIOME_ORDER.length}</strong>
               {t("menu.chapters")}
             </span>

@@ -182,6 +182,18 @@ export function isToughGuardian(runState: GuardianRoomState): boolean {
   );
 }
 
+/**
+ * The guardian of the last floor: gold and cards have little time left to serve,
+ * so it also pays what a boss pays for the Library.
+ */
+export function isLastGuardian(runState: GuardianRoomState): boolean {
+  return (
+    getFloorFormat(runState.map).hasToughGuardians &&
+    isGuardianRoom(runState) &&
+    runState.floor === GAME_CONSTANTS.MAX_FLOORS
+  );
+}
+
 /** Whether this guardian holds a relic. `undefined`: the usual elite rule. */
 export function guardianHoldsRelic(
   runState: GuardianRoomState

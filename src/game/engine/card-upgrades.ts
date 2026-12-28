@@ -67,11 +67,17 @@ function effectPattern(effects: Effect[]): string {
   );
 }
 
+/** Already strong at 0 Energy: upgrade A raises its numbers and adds nothing. */
+const NUMBERS_ONLY_UPGRADES = new Set(["masque_de_bois"]);
+
 function buildReliableCreativeUpgrade(
   def: CardDefinition,
   upgrade: CardUpgrade
 ): CardUpgrade {
-  if (effectPattern(def.effects) !== effectPattern(upgrade.effects))
+  if (
+    NUMBERS_ONLY_UPGRADES.has(def.id) ||
+    effectPattern(def.effects) !== effectPattern(upgrade.effects)
+  )
     return upgrade;
 
   const candidates: Array<{ effect: Effect; text: string }> =

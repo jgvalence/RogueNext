@@ -158,6 +158,19 @@ export function getStoryBonusGain(
   return { ...histoire.bonus, value: next - previous } as MetaBonus;
 }
 
+/** A cap lets this story give a part of its bonus only. */
+export function isReducedByCap(
+  histoire: Histoire,
+  gain: MetaBonus | null
+): boolean {
+  return (
+    gain !== null &&
+    "value" in gain &&
+    "value" in histoire.bonus &&
+    gain.value < histoire.bonus.value
+  );
+}
+
 function applyBonusToComputed(
   result: ComputedMetaBonuses,
   bonus: MetaBonus,

@@ -19,7 +19,11 @@ import {
   type CombatRewards,
 } from "@/game/engine/rewards";
 import { getRunConditionById } from "@/game/engine/run-conditions";
-import { getFloorFormat, guardianHoldsRelic } from "@/game/engine/floor-format";
+import {
+  getFloorFormat,
+  guardianHoldsRelic,
+  isLastGuardian,
+} from "@/game/engine/floor-format";
 import { getCombatUnlocks } from "@/game/engine/combat-unlocks";
 import { addEncounteredEnemies, isFinalBossRoom } from "@/game/engine/run";
 import { resolveItemDrop } from "@/game/engine/items";
@@ -143,8 +147,10 @@ export function useCombatOutcome({
       );
       const encounterRules = {
         holdsRelic: guardianHoldsRelic(state),
+        isLastGuardian: isLastGuardian(state),
         floorFormat: getFloorFormat(state.map),
         usableItems: state.usableItems ?? [],
+        metaBonuses: state.metaBonuses ?? {},
         offeredCardIds: getOfferedCardIds(
           state.analytics.rewardOffers,
           state.floor,

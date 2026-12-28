@@ -28,6 +28,7 @@ interface CombatBattlefieldProps {
   turnBadgeClass: string;
   turnLabel: string;
   summonAnnouncement: string | null;
+  fallenAllyAnnouncement: string | null;
   enemyRowRef: RefObject<HTMLDivElement | null>;
   combat: CombatState;
   enemyKillCounts?: Record<string, number>;
@@ -77,6 +78,7 @@ export function CombatBattlefield({
   turnBadgeClass,
   turnLabel,
   summonAnnouncement,
+  fallenAllyAnnouncement,
   enemyRowRef,
   combat,
   enemyKillCounts,
@@ -254,6 +256,14 @@ export function CombatBattlefield({
           {summonAnnouncement}
         </div>
       )}
+
+      <div role="status" aria-live="polite">
+        {fallenAllyAnnouncement && (
+          <p className="pointer-events-none absolute left-1/2 top-10 z-20 m-0 w-max max-w-[92%] -translate-x-1/2 rounded-xl border border-rose-300/60 bg-rose-950/95 px-3 py-1.5 text-center text-sm font-semibold text-rose-50">
+            {fallenAllyAnnouncement}
+          </p>
+        )}
+      </div>
 
       <div
         ref={enemyRowRef}

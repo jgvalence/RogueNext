@@ -2,7 +2,7 @@ import { histoireDefinitions } from "../data/histoires";
 import type { Histoire } from "../schemas/meta";
 import type { RunState } from "../schemas/run-state";
 import { getRemainingStartMerchantResources } from "./merchant";
-import { getStoryBonusGain, planStoryPayment } from "./meta";
+import { getStoryBonusGain, isReducedByCap, planStoryPayment } from "./meta";
 
 /** Below this share of max HP, a lost fight was already in danger at the start. */
 const LOW_ENTRY_HP_RATIO = 0.5;
@@ -77,7 +77,7 @@ export interface StoryOutlook {
 
 /**
  * What the account can buy once this run is credited. Stories that would add
- * nothing under the bonus caps are left out.
+ * nothing under the bonus caps, or only a part of their bonus, are left out.
  */
 export function getStoryOutlook(
   state: RunState,
@@ -99,12 +99,17 @@ export function getStoryOutlook(
       .filter(({ amount }) => amount > 0)
       .sort((a, b) => b.amount - a.amount);
 
+  const isWorthIt = (story: Histoire) => {
+    const gain = getStoryBonusGain(owned, story);
+    return gain !== null && !isReducedByCap(story, gain);
+  };
+
   const goals = histoireDefinitions
     .filter(
       (story) =>
         !owned.includes(story.id) &&
         story.prerequis.every((id) => owned.includes(id)) &&
-        getStoryBonusGain(owned, story) !== null
+        isWorthIt(story)
     )
     .map((story) => ({ story, missing: getMissing(story) }));
   const affordable = goals

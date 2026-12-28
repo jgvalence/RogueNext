@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils/cn";
 import { RogueButton, RogueTag } from "@/components/ui/rogue";
 import {
   localizeAllyAbilityName,
+  describeAlly,
   localizeAllyName,
   localizeRelicDescription,
   localizeRelicName,
@@ -42,6 +43,8 @@ interface RewardScreenProps {
   isElite?: boolean;
   /** Enemies this fight added to the Bestiary. */
   newBestiaryNames?: string[];
+  /** Allies who died in this fight: they leave the run. */
+  fallenAllyNames?: string[];
   /** The item found in the fight, already in the bag. */
   foundItemId?: string | null;
   onPickCard: (definitionId: string) => void;
@@ -73,6 +76,7 @@ export function RewardScreen({
   isBoss = false,
   isElite = false,
   newBestiaryNames = [],
+  fallenAllyNames = [],
   foundItemId = null,
   onPickCard,
   onPickRelic,
@@ -258,6 +262,11 @@ export function RewardScreen({
             {localizeUsableItemDescription(foundItemId, "")}
           </p>
         )}
+        {fallenAllyNames.map((name) => (
+          <p key={name} className="m-0 text-[13px] leading-snug text-rose-200">
+            {t("ally.lost", { name })}
+          </p>
+        ))}
         <NewBestiaryEntries names={newBestiaryNames} />
       </div>
       {showFirstRewardTutorial && (
@@ -504,7 +513,7 @@ function AllySummary({ ally, large }: SummaryProps & { ally: AllyDefinition }) {
         {localizeAllyName(ally.id, ally.name)}
       </span>
       <span className={cn("text-cyan-200", large ? "text-sm" : "text-xs")}>
-        {ally.maxHp} {t("combat.hp")} - {ally.speed} {t("combat.spd")}
+        {describeAlly(ally, t)}
       </span>
       <span className="mt-1 block w-full space-y-1 text-left">
         {ally.abilities.map((ability, i) => (

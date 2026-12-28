@@ -44,6 +44,77 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    id: "2026-12-28.4",
+    date: "2026-12-28",
+    rulesVersion: "2026-12-28.4",
+    title: {
+      fr: "Des annonces complètes, des alliés mieux expliqués",
+      en: "Complete announcements, allies better explained",
+    },
+    sections: [
+      {
+        kind: "gameplay",
+        items: [
+          {
+            fr: "Quand un boss tombe, les créatures qui l’accompagnent tombent avec lui, et le combat s’arrête aussitôt.",
+            en: "When a boss falls, the creatures around it fall with it, and the fight ends at once.",
+          },
+          {
+            fr: "Au dernier étage, le gardien de l’Antichambre rapporte, en plus de ses ressources, autant qu’un boss pour la Bibliothèque. L’Antichambre affiche le total avant votre choix.",
+            en: "On the last floor, the guardian of the Antechamber yields as much as a boss for the Library, on top of its own resources. The Antechamber shows the total before you choose.",
+          },
+          {
+            fr: "Le Charme du guérisseur n’est plus proposé quand vous n’avez aucun soin en % : il ne servait alors à rien.",
+            en: "Mender’s Charm is no longer offered when you have no healing in %: it did nothing then.",
+          },
+        ],
+      },
+      {
+        kind: "balance",
+        items: [
+          {
+            fr: "Masque de Bois, amélioration A : 10 Armure et 2 Faible à tous les ennemis, toujours pour 0 énergie. Il ne reprend plus de carte dans la défausse.",
+            en: "Wooden Mask, upgrade A: 10 Block and 2 Weak to all enemies, still for 0 Energy. It no longer returns a card from the discard pile.",
+          },
+        ],
+      },
+      {
+        kind: "interface",
+        items: [
+          {
+            fr: "Une attaque qui frappe deux fois annonce les deux coups, par exemple « DÉG 14 + 10 » contre Tezcatlipoca. Les dégâts ne sont plus jamais repliés derrière « +1 », et les effets annulés passent en dernier.",
+            en: "An attack that strikes twice announces both hits, for instance “DMG 14 + 10” against Tezcatlipoca. Damage is never folded behind “+1” any more, and cancelled effects come last.",
+          },
+          {
+            fr: "Les attaques qui dépendent de votre Armure (Hydre, Fenrir) annoncent les dégâts selon l’Armure qui vous restera à ce moment-là, une fois les ennemis plus rapides passés.",
+            en: "Attacks that depend on your Block (Hydra, Fenrir) announce their damage from the Block you will have left by then, once faster enemies have acted.",
+          },
+          {
+            fr: "Alliés : un message prévient quand l’un d’eux meurt. Leur fiche précise qu’ils gardent leurs blessures d’un combat à l’autre, et qu’un allié mort est perdu pour l’expédition.",
+            en: "Allies: a message warns you when one of them dies. Their sheet says that they keep their wounds from one fight to the next, and that a dead ally is lost for the run.",
+          },
+          {
+            fr: "Bibliothèque : le compteur distingue les histoires à votre portée et celles qui restent. Quand un plafond réduit un bonus, l’histoire l’écrit, et l’écran de fin ne la recommande plus.",
+            en: "Library: the counter tells the stories within your reach from those that remain. When a cap reduces a bonus, the story says so, and the end screen no longer recommends it.",
+          },
+        ],
+      },
+      {
+        kind: "fixes",
+        items: [
+          {
+            fr: "Les alliés proposés au départ d’une expédition ont leur nom et leurs caractéristiques en français.",
+            en: "Allies offered at the start of a run show their stats in full.",
+          },
+          {
+            fr: "Textes : un même gain écrit deux fois de suite est additionné, le Barde de Fer dit « la moitié », la Concentration est expliquée, et la règle du miroir de Tezcatlipoca précise que la difficulté change ses dégâts.",
+            en: "Texts: the same gain written twice in a row is added up, the Iron Bard says “half”, Focus is explained, and the rule of Tezcatlipoca’s mirror says that difficulty changes its damage.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "2026-12-28.3",
     date: "2026-12-28",
     rulesVersion: "2026-12-28.3",
