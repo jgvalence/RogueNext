@@ -394,6 +394,14 @@ export function RewritePanel({
                               ) : (
                                 <>→ {sentence(changed, after)}</>
                               )}
+                              {option.obstacle === "INK" &&
+                                option.cost > combat.player.inkMax && (
+                                  <span className="mt-0.5 block text-xs font-semibold">
+                                    {t("inkGauge.capacityRequired", {
+                                      cost: option.cost,
+                                    })}
+                                  </span>
+                                )}
                               {isLost && (
                                 <span className="mt-0.5 block text-xs font-semibold text-red-800">
                                   {t("rewrite.lost")}

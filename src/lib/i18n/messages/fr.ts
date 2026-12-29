@@ -610,6 +610,7 @@ export const fr = {
     },
   },
   runSetup: {
+    inkReserve: "Réserve d’Encre : {{value}}",
     kicker: "Préparation de l'expédition",
     title: "Configurez votre expédition",
     subtitle:
@@ -1838,7 +1839,7 @@ export const fr = {
     refrainHelp:
       "Un temps se gagne avec un pouvoir d’Encre, ou avec une carte « Rythme » jouée juste après une carte de l’autre type : une Attaque après une Compétence, ou l’inverse. Tous les 3 temps, vous piochez 1 carte et gagnez 1 Énergie. Une carte « Rythme » jouée après une carte du même type remet le Refrain à 0. Le compte continue d’un tour à l’autre.",
     capacityRequired:
-      "Capacité requise : {{cost}} Encre. Cherchez une relique qui augmente la capacité.",
+      "Réserve requise : {{cost}} Encre. Une relique ou une histoire peut agrandir la vôtre.",
     hpAfterPayment:
       "PV après paiement : {{hp}}. Ce pouvoir ne peut pas vous tuer.",
     ink: "ENCRE",
@@ -2851,8 +2852,8 @@ export const fr = {
         title: "L'encre",
         emoji: "🖋️",
         bullets: [
-          "L'encre est la ressource secondaire du combat (max 5 par défaut).",
-          "Ce maximum peut être augmenté via certaines reliques.",
+          "L'encre est la ressource secondaire du combat. La réserve du Scribe est de 5, celle des autres héros de 3.",
+          "Certaines reliques et une histoire de la Bibliothèque agrandissent cette réserve.",
           "Marquer une carte avec de l'encre (coût variable) amplifie son effet.",
           "Vous pouvez utiliser 1 pouvoir d'encre par tour.",
           "Chaque héros a ses propres pouvoirs d'encre. Ceux du Scribe sont ci-dessous.",

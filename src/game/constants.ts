@@ -33,7 +33,6 @@ export const GAME_CONSTANTS = {
 
   STARTING_HP: 68,
   STARTING_ENERGY: 3,
-  STARTING_INK_MAX: 5,
   STARTING_INK_PER_CARD_CHANCE: 0,
   STARTING_INK_PER_CARD_VALUE: 1,
   STARTING_DRAW_COUNT: 5,
@@ -52,7 +51,8 @@ export const GAME_CONSTANTS = {
     // Bibliothécaire
     VISION: 2,
     INDEX: 2,
-    SILENCE: 6,
+    // The Librarian's reserve once the Papyrus of Ani has enlarged it.
+    SILENCE: 4,
     // Griot
     VENIN: 2,
     SAIGNEMENT: 2,

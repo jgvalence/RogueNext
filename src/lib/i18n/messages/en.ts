@@ -599,6 +599,7 @@ export const en = {
     },
   },
   runSetup: {
+    inkReserve: "Ink reserve: {{value}}",
     kicker: "Run Preparation",
     title: "Configure Your Expedition",
     subtitle:
@@ -1979,7 +1980,7 @@ export const en = {
     refrainHelp:
       "You gain a beat with an Ink power, or with a “Rhythm” card played right after a card of the other type: an Attack after a Skill, or the reverse. Every 3 beats, you draw 1 card and gain 1 Energy. A “Rhythm” card played after a card of the same type sets the Refrain back to 0. The count carries over from turn to turn.",
     capacityRequired:
-      "Requires {{cost}} Ink capacity. Find a relic that increases capacity.",
+      "Requires an Ink reserve of {{cost}}. A relic or a story can enlarge yours.",
     hpAfterPayment: "HP after payment: {{hp}}. This power cannot kill you.",
     ink: "INK",
     help: "Ink pays for powers, for the “Ink” version of cards and for “Rewrite”. Some cards give you more. It stays with you from turn to turn, not from fight to fight.",
@@ -2972,8 +2973,8 @@ export const en = {
         title: "Ink",
         emoji: "🖋️",
         bullets: [
-          "Ink is the secondary combat resource (max 5 by default).",
-          "This maximum can be increased through some relics.",
+          "Ink is the secondary combat resource. The Scribe's reserve is 5, the other heroes' is 3.",
+          "Some relics and a Library story enlarge this reserve.",
           "Marking a card with ink (variable cost) amplifies its effect.",
           "You can use 1 ink power per turn.",
           "Each hero has their own ink powers. The Scribe's are below.",

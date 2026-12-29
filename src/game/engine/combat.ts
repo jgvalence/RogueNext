@@ -9,6 +9,7 @@ import type {
 import type { CardDefinition } from "../schemas/cards";
 import type { ComputedMetaBonuses } from "../schemas/meta";
 import { GAME_CONSTANTS } from "../constants";
+import { getCharacterById } from "../data/characters";
 import {
   commitFinalBossChallenge,
   initializeFinalBossChallenge,
@@ -401,7 +402,7 @@ export function initCombat(
       energyMax: GAME_CONSTANTS.STARTING_ENERGY,
       inkCurrent: 0,
       inkMax:
-        GAME_CONSTANTS.STARTING_INK_MAX +
+        getCharacterById(runState.characterId).startingInkMax +
         (runState.relicPersistentStats?.inkMax ?? 0),
       inkPerCardChance: GAME_CONSTANTS.STARTING_INK_PER_CARD_CHANCE,
       inkPerCardValue: GAME_CONSTANTS.STARTING_INK_PER_CARD_VALUE,

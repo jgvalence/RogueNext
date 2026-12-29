@@ -4,6 +4,8 @@ export interface CharacterDefinition {
   id: string;
   /** Clés i18n : characters.<id>.name / .description */
   powers: [InkPowerType, InkPowerType, InkPowerType]; // slot 1, 2, 3
+  /** Ink reserve without any relic or story. Rewriting costs 3 Ink at least. */
+  startingInkMax: number;
   starterDeckIds: string[];
   starterRelicId: string;
   unlockCondition?: { totalRuns: number };
@@ -13,6 +15,7 @@ export const characterDefinitions: CharacterDefinition[] = [
   {
     id: "scribe",
     powers: ["CALLIGRAPHIE", "ENCRE_NOIRE", "SEAL"],
+    startingInkMax: 5,
     starterRelicId: "scribe_opening_glyph",
     starterDeckIds: [
       "strike",
@@ -32,6 +35,7 @@ export const characterDefinitions: CharacterDefinition[] = [
   {
     id: "bibliothecaire",
     powers: ["VISION", "INDEX", "SILENCE"],
+    startingInkMax: 3,
     starterRelicId: "bibliothecaire_margin_tabs",
     starterDeckIds: [
       "strike",
@@ -51,6 +55,7 @@ export const characterDefinitions: CharacterDefinition[] = [
   {
     id: "griot",
     powers: ["VENIN", "SAIGNEMENT", "GRISGRIS"],
+    startingInkMax: 3,
     starterRelicId: "bleeding_thistle",
     starterDeckIds: [
       "strike",
@@ -70,6 +75,7 @@ export const characterDefinitions: CharacterDefinition[] = [
   {
     id: "fou",
     powers: ["DOUBLE_MISE", "PACTE_SANG", "FRENETIQUE"],
+    startingInkMax: 3,
     starterRelicId: "scroll_of_marginalia",
     starterDeckIds: [
       "strike",

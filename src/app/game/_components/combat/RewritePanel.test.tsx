@@ -88,6 +88,27 @@ describe("Rewrite against an action replaced at the end of the turn", () => {
     );
   });
 
+  it("says when the reserve is too small, not only the Ink", () => {
+    const target = (inkMax: number) => {
+      const combat = makeCombat(
+        [
+          makeEnemy("ink_slime"),
+          { ...makeEnemy("ink_slime"), instanceId: "other" },
+        ],
+        { rewritingEnabled: true }
+      );
+      const shown = show({
+        ...combat,
+        player: { ...combat.player, inkCurrent: 3, inkMax },
+      }).word("TARGET")?.textContent;
+      cleanup();
+      return shown;
+    };
+    const tooSmall = i18n.t("inkGauge.capacityRequired", { cost: 4 });
+    expect(target(3)).toContain(tooSmall);
+    expect(target(5)).not.toContain(tooSmall);
+  });
+
   it("stays silent without Ink, or when the action stands", () => {
     expect(show(raFight(SOLAR_BARRIER, 0)).warning).toBeNull();
     cleanup();

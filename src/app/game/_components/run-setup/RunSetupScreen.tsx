@@ -722,7 +722,12 @@ export function RunSetupScreen({
                           </RogueTooltip>
                         );
                       })()}
-                      <div className="mt-3 flex flex-wrap gap-1">
+                      <p className="mt-3 text-xs font-semibold text-cyan-100">
+                        {t("runSetup.inkReserve", {
+                          value: charDef.startingInkMax,
+                        })}
+                      </p>
+                      <div className="mt-1.5 flex flex-wrap gap-1">
                         {charDef.powers.map((power, i) => {
                           const unlocked = slots.includes(i + 1);
                           const powerLabel = t(

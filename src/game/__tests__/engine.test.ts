@@ -3264,7 +3264,7 @@ describe("Ink system", () => {
     const result = applyInkPower(state, "SILENCE", "e1", cardDefs, rng);
     const stunBuff = result.enemies[0]!.buffs.find((b) => b.type === "STUN");
     expect(stunBuff).toBeDefined();
-    expect(result.player.inkCurrent).toBe(1); // 7 - 6
+    expect(result.player.inkCurrent).toBe(3); // 7 - 4
   });
 
   it("applyInkPower SILENCE does not spend ink on an elite already under stun immunity", () => {

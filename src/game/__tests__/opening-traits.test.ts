@@ -1,17 +1,21 @@
 import { describe, expect, it } from "vitest";
 import { makeTestRunState } from "@/test/factories/game-state";
+import { GAME_CONSTANTS } from "../constants";
 import { buildAllyDefsMap, buildCardDefsMap, buildEnemyDefsMap } from "../data";
+import { characterDefinitions } from "../data/characters";
 import { getBuffStacks } from "../engine/buffs";
 import { playCard } from "../engine/cards";
 import { endPlayerTurn, initCombat, startPlayerTurn } from "../engine/combat";
 import { executeEnemiesTurn, finalizeEnemyRound } from "../engine/enemies";
 import { computeIncomingDamage } from "../engine/incoming-damage";
 import { applyInkPower, canUseInkPower, gainInk } from "../engine/ink";
+import { REWRITE_COSTS } from "../engine/intent-rewrite";
 import { computeMetaBonuses } from "../engine/meta";
 import {
   getEnemyHitModifier,
   getScribeOpeningBlock,
 } from "../engine/opening-traits";
+import { applyRelicsOnCombatStart } from "../engine/relics";
 import { createRNG } from "../engine/rng";
 import { CombatStateSchema, type CombatState } from "../schemas/combat-state";
 
@@ -44,6 +48,48 @@ function reload(state: CombatState) {
   return CombatStateSchema.parse(JSON.parse(JSON.stringify(state)));
 }
 
+describe("Ink reserves", () => {
+  it.each([
+    ["scribe", 5],
+    ["bibliothecaire", 3],
+    ["griot", 3],
+    ["fou", 3],
+  ])(
+    "give the %s %i Ink at most, then what relics and stories add",
+    (characterId, reserve) => {
+      const start = (relicIds: string[], stories: string[]) =>
+        applyRelicsOnCombatStart(
+          initCombat(
+            makeTestRunState({
+              characterId,
+              relicIds,
+              metaBonuses: computeMetaBonuses(stories),
+            }),
+            ["ink_slime"],
+            enemies,
+            allies,
+            cards,
+            rng()
+          ),
+          relicIds
+        ).player;
+      expect(start([], [])).toMatchObject({ inkCurrent: 0, inkMax: reserve });
+      expect(start(["ancient_quill"], ["papyrus_d_ani"]).inkMax).toBe(
+        reserve + 3
+      );
+    }
+  );
+
+  it("let every hero use a first power and rewrite an attack from the start", () => {
+    for (const { powers, startingInkMax } of characterDefinitions) {
+      expect(GAME_CONSTANTS.INK_POWER_COSTS[powers[0]]).toBeLessThanOrEqual(
+        startingInkMax
+      );
+      expect(REWRITE_COSTS.NUMBER).toBeLessThanOrEqual(startingInkMax);
+    }
+  });
+});
+
 describe("character openings", () => {
   it("allows saving enough Ink for Silence without filling the gauge at combat start", () => {
     const metaBonuses = computeMetaBonuses([
@@ -67,9 +113,9 @@ describe("character openings", () => {
       cards,
       rng()
     );
-    expect(opening.player).toMatchObject({ inkCurrent: 2, inkMax: 6 });
-    expect(canUseInkPower(gainInk(opening, 3), "SILENCE")).toBe(false);
-    const charged = reload(gainInk(opening, 4));
+    expect(opening.player).toMatchObject({ inkCurrent: 2, inkMax: 4 });
+    expect(canUseInkPower(gainInk(opening, 1), "SILENCE")).toBe(false);
+    const charged = reload(gainInk(opening, 2));
     expect(canUseInkPower(charged, "SILENCE")).toBe(true);
     const silenced = applyInkPower(
       charged,
