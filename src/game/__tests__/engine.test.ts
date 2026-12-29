@@ -7214,7 +7214,7 @@ describe("Relics", () => {
     expect(result.player.block).toBe(0);
   });
 
-  it("recursive_scratch upgraded draws a card and copies itself into the draw pile", () => {
+  it("recursive_scratch upgraded copies itself, not upgraded, into the draw pile", () => {
     const rng = createRNG("recursive-scratch");
     const cardDefs = buildCardDefsMap();
     const state = makeMinimalCombat({
@@ -7244,19 +7244,22 @@ describe("Relics", () => {
       definitionId: "recursive_scratch",
       upgraded: true,
     });
-    expect(result.hand).toHaveLength(1);
-    expect(result.hand[0]).toMatchObject({
-      definitionId: "strike",
-      upgraded: false,
-    });
-    expect(result.drawPile).toHaveLength(1);
-    expect(result.drawPile[0]).toMatchObject({
-      definitionId: "recursive_scratch",
-      upgraded: false,
-    });
+    expect(result.hand).toHaveLength(0);
+    expect(
+      result.drawPile.map(({ definitionId, upgraded }) => [
+        definitionId,
+        upgraded,
+      ])
+    ).toEqual(
+      expect.arrayContaining([
+        ["recursive_scratch", false],
+        ["strike", false],
+      ])
+    );
+    expect(result.drawPile).toHaveLength(2);
   });
 
-  it("recursive_scratch upgraded inked draws a card and adds two copies", () => {
+  it("recursive_scratch upgraded inked adds two copies that are not upgraded", () => {
     const rng = createRNG("recursive-scratch-inked");
     const cardDefs = buildCardDefsMap();
     const state = makeMinimalCombat({
@@ -7289,15 +7292,13 @@ describe("Relics", () => {
       rng
     );
 
-    expect(result.hand).toHaveLength(1);
-    expect(result.hand[0]).toMatchObject({
-      definitionId: "defend",
-      upgraded: true,
-    });
-    expect(result.drawPile).toHaveLength(2);
+    expect(result.hand).toHaveLength(0);
+    expect(result.drawPile).toHaveLength(3);
     expect(
-      result.drawPile.every((card) => card.definitionId === "recursive_scratch")
-    ).toBe(true);
+      result.drawPile.filter(
+        (card) => card.definitionId === "recursive_scratch"
+      )
+    ).toHaveLength(2);
     expect(result.drawPile.some((card) => card.upgraded)).toBe(false);
   });
 

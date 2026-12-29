@@ -5,6 +5,7 @@ import type {
 } from "../schemas/combat-state";
 import type { CardDefinition, CardInstance } from "../schemas/cards";
 import { buildCardDefsMap, buildEnemyDefsMap } from "../data";
+import { getCardUpgrade } from "./card-upgrades";
 import { nanoid } from "nanoid";
 import type { RNG } from "./rng";
 
@@ -120,12 +121,12 @@ function restoreOneMissingArchivistInkwell(
 
 function getEffectiveCardEnergyCostForSelection(
   definition: CardDefinition,
-  upgraded: boolean
+  card: CardInstance
 ): number {
-  if (upgraded && definition.upgrade?.energyCost !== undefined) {
-    return definition.upgrade.energyCost;
-  }
-  return definition.energyCost;
+  const upgrade = card.upgraded
+    ? getCardUpgrade(definition, card.upgradeBranch ?? "A")
+    : null;
+  return upgrade?.energyCost ?? definition.energyCost;
 }
 
 function hasRedactionFromSource(
@@ -207,10 +208,10 @@ function pickRedactionTarget(
     const leftDefinition = cardDefs.get(left.definitionId);
     const rightDefinition = cardDefs.get(right.definitionId);
     const leftCost = leftDefinition
-      ? getEffectiveCardEnergyCostForSelection(leftDefinition, left.upgraded)
+      ? getEffectiveCardEnergyCostForSelection(leftDefinition, left)
       : 0;
     const rightCost = rightDefinition
-      ? getEffectiveCardEnergyCostForSelection(rightDefinition, right.upgraded)
+      ? getEffectiveCardEnergyCostForSelection(rightDefinition, right)
       : 0;
     return rightCost - leftCost;
   })[0]!;

@@ -201,16 +201,14 @@ describe("localized card descriptions", () => {
     expect(baseDescription).toBe(
       "Deal 3 damage. Add 1 unupgraded copy of this card to your draw pile. Exhaust."
     );
-    expect(upgradedDescription).toContain("Draw 1");
-    expect(upgradedDescription).toContain(
-      "Add 1 unupgraded copy of this card to your draw pile"
+    expect(upgradedDescription).toBe(
+      "Deal 5 damage. Add 1 unupgraded copy of this card to your draw pile. Exhaust."
     );
     expect(inkedDescription).toBe(
       "Deal 3 damage. Add 2 unupgraded copies of this card to your draw pile. Exhaust. Upgrade a random card in hand."
     );
-    expect(upgradedInkedDescription).toContain("Draw 1");
-    expect(upgradedInkedDescription).toContain(
-      "Add 2 unupgraded copies of this card to your draw pile"
+    expect(upgradedInkedDescription).toBe(
+      "Deal 5 damage. Add 2 unupgraded copies of this card to your draw pile. Exhaust. Upgrade a random card in hand."
     );
   });
 });

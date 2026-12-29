@@ -857,9 +857,9 @@ export const fr = {
         "Un traité exhaustif consignant les techniques de mémorisation rapide. +1 carte piochée par tour.",
     },
     traite_de_lenergie: {
-      title: "Traité de l'Énergie",
+      title: "Traité de l'Encre",
       description:
-        "Un manuel sur la canalisation vitale. Commencez chaque combat avec 2 Encre.",
+        "Un manuel sur la canalisation de l'encre. Commencez chaque combat avec 2 Encre.",
     },
     le_grand_livre_des_sorts: {
       title: "Le Grand Livre des Sorts",
@@ -1214,6 +1214,7 @@ export const fr = {
       damage: "Inflige {{value}} dégâts",
       damageAll: "Inflige {{value}} dégâts à tous les ennemis",
       damageEqualBlock: "Inflige des dégâts égaux à votre armure",
+      damageTimesBlock: "Inflige {{value}} fois votre armure en dégâts",
       damagePerTargetBlock:
         "Inflige {{value}} dégâts par point d'armure de la cible",
       damagePerDebuff: "Inflige {{value}} dégâts par {{buff}} sur la cible",

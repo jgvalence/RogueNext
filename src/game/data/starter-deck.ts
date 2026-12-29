@@ -119,15 +119,7 @@ export const starterCardDefinitions: CardDefinition[] = [
       { type: "UPGRADE_RANDOM_CARD_IN_HAND", value: 0 },
     ],
     inkedVariant: null,
-    upgrade: {
-      energyCost: 0,
-      description:
-        "Exhaust. Améliorez une carte aléatoire en main jusqu'à la fin du combat.",
-      effects: [
-        { type: "EXHAUST", value: 0 },
-        { type: "UPGRADE_RANDOM_CARD_IN_HAND", value: 0 },
-      ],
-    },
+    upgrade: null,
     isStarterCard: true,
     biome: "LIBRARY",
     characterId: "scribe",

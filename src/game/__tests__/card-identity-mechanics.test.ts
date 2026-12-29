@@ -423,16 +423,15 @@ describe("doubled damage", () => {
 
   it("does not raise an inked Berserker Charge by the usual half", () => {
     const charge = defs.get("berserker_charge")!;
-    for (const branch of ["A", "B"] as const) {
-      const { inkedVariant } = buildUpgradedCardDefinition(charge, branch);
-      expect(inkedVariant!.effects).toEqual(
-        expect.arrayContaining([
-          { type: "DAMAGE", value: 26 },
-          { type: "GAIN_STRENGTH", value: 2 },
-          { type: "NEXT_CARD_DOUBLE_DAMAGE", value: 1 },
-        ])
-      );
-    }
+    const inked = (branch: "A" | "B") =>
+      buildUpgradedCardDefinition(charge, branch).inkedVariant!.effects;
+    expect(inked("A")).toEqual([
+      { type: "DAMAGE", value: 26 },
+      { type: "GAIN_STRENGTH", value: 2 },
+      { type: "NEXT_CARD_DOUBLE_DAMAGE", value: 1 },
+    ]);
+    // Upgrade B only costs less.
+    expect(inked("B")).toEqual(charge.inkedVariant!.effects);
   });
 });
 

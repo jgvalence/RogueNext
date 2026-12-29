@@ -108,7 +108,9 @@ function formatEffect(
       return `${base} (${condition})`;
     }
     case "DAMAGE_EQUAL_BLOCK":
-      return t("gameCard.effect.damageEqualBlock");
+      return effect.value >= 2
+        ? t("gameCard.effect.damageTimesBlock", { value: effect.value })
+        : t("gameCard.effect.damageEqualBlock");
     case "DAMAGE_PER_TARGET_BLOCK":
       return t("gameCard.effect.damagePerTargetBlock", { value: effect.value });
     case "DAMAGE_PER_DEBUFF":

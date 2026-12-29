@@ -23,14 +23,14 @@ export const histoireDefinitions: Histoire[] = [
   },
   {
     id: "traite_de_lenergie",
-    titre: "Traité de l'Énergie",
+    titre: "Traité de l'Encre",
     biome: "LIBRARY",
     tier: 1,
     cout: { PAGES: 16 },
     prerequis: [],
     bonus: { type: "STARTING_INK", value: 2 },
     description:
-      "Un manuel sur la canalisation vitale. Commencez chaque combat avec 2 Encre.",
+      "Un manuel sur la canalisation de l'encre. Commencez chaque combat avec 2 Encre.",
     visuel: "grimoire",
   },
   {

@@ -175,7 +175,7 @@ Venin coûtait 2 Encre pour 4 Poison sur tous les ennemis, soit 10 dégâts par 
 
 ## Suite prévue
 
-1. La même règle pour toutes les autres cartes.
+1. La même règle pour toutes les autres cartes : faite, avec les règles `2026-12-29.3` ([mesures](regle-a-b.md)).
 2. Le retrait des cartes battues ou en double.
 3. Les nouvelles cartes.
 

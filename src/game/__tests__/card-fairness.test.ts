@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { allCardDefinitions } from "../data";
-import {
-  buildUpgradedCardDefinition,
-  hasPlainUpgradeA,
-} from "../engine/card-upgrades";
+import { buildUpgradedCardDefinition } from "../engine/card-upgrades";
 import type { CardDefinition } from "../schemas/cards";
 import type { Effect } from "../schemas/effects";
 
@@ -96,30 +93,6 @@ const BEATEN_CARDS = [
   "vulnerability_hex",
 ];
 
-/** Bonuses that any card could carry: they say nothing of the card itself. */
-const GENERIC_BONUSES = new Set<Effect["type"]>([
-  "GAIN_INK",
-  "DRAW_CARDS",
-  "MOVE_RANDOM_NON_CLOG_DISCARD_TO_HAND",
-]);
-/** Upgrades A not yet reviewed. This number may only go down. */
-const CROWDED_UPGRADES = 203;
-
-function describeUpgradeA(card: CardDefinition) {
-  const upgraded = buildUpgradedCardDefinition(card, "A");
-  const base = new Map(card.effects.map((effect) => [keyOf(effect), effect]));
-  return {
-    isStronger:
-      upgraded.energyCost < card.energyCost ||
-      upgraded.effects.some(
-        (effect) => effect.value > (base.get(keyOf(effect))?.value ?? Infinity)
-      ),
-    genericBonuses: upgraded.effects.filter(
-      (effect) => GENERIC_BONUSES.has(effect.type) && !base.has(keyOf(effect))
-    ),
-  };
-}
-
 describe("every card has a reason to be picked", () => {
   it("no card is beaten on every point by one as common or more", () => {
     const beaten = cards
@@ -129,45 +102,86 @@ describe("every card has a reason to be picked", () => {
   });
 });
 
-describe("upgrade A raises the numbers and adds nothing", () => {
-  it("for the reviewed cards", () => {
-    const reviewed = cards.filter(hasPlainUpgradeA);
-    expect(reviewed.length).toBeGreaterThanOrEqual(20);
-    for (const card of reviewed) {
-      const { isStronger, genericBonuses } = describeUpgradeA(card);
-      expect(isStronger, card.id).toBe(true);
-      expect(genericBonuses, card.id).toEqual([]);
+describe("the two upgrades of a card", () => {
+  const upgrades = cards.map((card) => {
+    const [a, b] = (["A", "B"] as const).map((branch) =>
+      buildUpgradedCardDefinition(card, branch)
+    ) as [CardDefinition, CardDefinition];
+    const gainsOf = (upgraded: CardDefinition) =>
+      card.effects.map((effect, index) => {
+        const other = upgraded.effects[index]!;
+        expect(keyOf(other), card.id).toBe(keyOf(effect));
+        return other.value - effect.value;
+      });
+    const costs = [a.energyCost, b.energyCost];
+    return { card, a, b, gainsA: gainsOf(a), gainsB: gainsOf(b), costs };
+  });
+  const isCheaper = ({ card, costs }: (typeof upgrades)[number]) =>
+    costs.some((cost) => cost < card.energyCost);
+  const usual = upgrades.filter((upgrade) => !isCheaper(upgrade));
+  const cheaper = upgrades.filter(isCheaper);
+
+  it("A raises the numbers and adds nothing", () => {
+    for (const { card, a } of upgrades) {
+      expect(a.effects, card.id).toHaveLength(card.effects.length);
+      expect(a.inkedVariant?.effects.map(keyOf), card.id).toEqual(
+        card.inkedVariant?.effects.map(keyOf)
+      );
     }
+    for (const { card, gainsA } of usual)
+      expect(
+        gainsA.some((gain) => gain !== 0),
+        card.id
+      ).toBe(true);
   });
 
-  it("and no new card adds a generic bonus on top of its numbers", () => {
-    const crowded = cards.filter((card) => {
-      const { isStronger, genericBonuses } = describeUpgradeA(card);
-      return isStronger && genericBonuses.length > 0;
-    });
-    expect(
-      crowded.length,
-      crowded.map(({ id }) => id).join(", ")
-    ).toBeLessThanOrEqual(CROWDED_UPGRADES);
-  });
-});
-
-describe("upgrade B of the starter cards", () => {
-  it("takes half of the gain of upgrade A, and an effect of its own", () => {
-    const starters = cards.filter(({ rarity }) => rarity === "STARTER");
-    expect(starters).toHaveLength(15);
-    for (const card of starters) {
-      const a = buildUpgradedCardDefinition(card, "A");
-      const b = buildUpgradedCardDefinition(card, "B");
-      for (const effect of card.effects) {
-        const inA = a.effects.find((other) => keyOf(other) === keyOf(effect))!;
-        const inB = b.effects.find((other) => keyOf(other) === keyOf(effect))!;
-        expect(inB.value - effect.value, card.id).toBe(
-          Math.trunc((inA.value - effect.value) / 2)
-        );
-      }
+  it("B takes half of that gain, and an effect of its own", () => {
+    for (const { card, b, gainsA, gainsB } of usual) {
+      expect(gainsB, card.id).toEqual(
+        // + 0 turns the -0 of a lost point into 0.
+        gainsA.map((gain) => Math.trunc(gain / 2) + 0)
+      );
       expect(b.effects, card.id).toHaveLength(card.effects.length + 1);
     }
+  });
+
+  it("or one costs 1 Energy less, and the other takes the whole gain", () => {
+    expect(cheaper.length).toBeGreaterThan(40);
+    for (const { card, a, b, gainsA, gainsB, costs } of cheaper) {
+      const [light, strong] =
+        costs[0]! < costs[1]!
+          ? [{ card: a, gains: gainsA }, b]
+          : [{ card: b, gains: gainsB }, a];
+      expect(light.card.energyCost, card.id).toBe(card.energyCost - 1);
+      expect(light.card.effects, card.id).toEqual(card.effects);
+      expect(light.card.inkedVariant, card.id).toEqual(card.inkedVariant);
+      expect(strong.energyCost, card.id).toBe(card.energyCost);
+      expect(strong.effects, card.id).not.toEqual(card.effects);
+    }
+  });
+
+  it("never give more without Ink than with it", () => {
+    const poorer = upgrades.flatMap(({ card, a, b }) =>
+      [card, a, b].flatMap(({ effects, inkedVariant }, index) =>
+        effects
+          .filter((effect) => {
+            const isSame = (other: Effect) => keyOf(other) === keyOf(effect);
+            const inked = inkedVariant?.effects.filter(isSame) ?? [];
+            return (
+              effects.filter(isSame).length === 1 &&
+              inked.length === 1 &&
+              inked[0]!.value < effect.value
+            );
+          })
+          .map(({ type }) => `${card.id}:${["base", "A", "B"][index]} ${type}`)
+      )
+    );
+    expect(poorer).toEqual([]);
+  });
+
+  it("never makes a card that draws or refunds cost nothing", () => {
+    const free = cheaper.filter(({ costs }) => costs.includes(0));
+    expect(free.map(({ card }) => card.id)).toEqual(["annotation"]);
   });
 
   it("of Thirst for Power can still give more than upgrade A", () => {

@@ -44,6 +44,43 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    id: "2026-12-29.3",
+    date: "2026-12-29",
+    rulesVersion: "2026-12-29.3",
+    title: {
+      fr: "Deux vraies améliorations pour chaque carte",
+      en: "Two real upgrades for every card",
+    },
+    sections: [
+      {
+        kind: "balance",
+        items: [
+          {
+            fr: "La règle des cartes de départ vaut maintenant pour toutes les cartes. L’amélioration A augmente leurs chiffres et n’ajoute rien d’autre. L’amélioration B garde environ la moitié de ce gain et ajoute un effet qui lui est propre.",
+            en: "The rule of the starter cards now applies to every card. Upgrade A raises their numbers and adds nothing else. Upgrade B keeps about half of that gain and adds an effect of its own.",
+          },
+          {
+            fr: "48 cartes à 2 Énergie ou plus vous laissent un autre choix : une amélioration coûte 1 Énergie de moins sans rien changer d’autre, l’autre garde le coût et renforce nettement la carte.",
+            en: "48 cards that cost 2 Energy or more offer another choice: one upgrade costs 1 Energy less and changes nothing else, the other keeps the cost and makes the card much stronger.",
+          },
+          {
+            fr: "Transe Vaudou applique 1 Poison avant de doubler celui de la cible.",
+            en: "Vodou Trance applies 1 Poison before doubling the target’s.",
+          },
+        ],
+      },
+      {
+        kind: "fixes",
+        items: [
+          {
+            fr: "L’histoire « Traité de l’Énergie » donne de l’Encre : elle s’appelle maintenant « Traité de l’Encre ».",
+            en: "The story “Treatise of Energy” gives Ink: it is now called “Treatise of Ink”.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "2026-12-29.2",
     date: "2026-12-29",
     rulesVersion: "2026-12-29.2",

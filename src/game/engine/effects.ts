@@ -24,7 +24,7 @@ import {
   scaleEnemyDamage,
 } from "./damage";
 import { applyBuff, getBuffStacks, removeBuff } from "./buffs";
-import { takesCardBack } from "./card-upgrades";
+import { getCardUpgrade, takesCardBack } from "./card-upgrades";
 import {
   drawCards,
   isClogCardDefinitionId,
@@ -1690,11 +1690,12 @@ function forceDiscardRandom(
       },
     };
     const def = ctx?.cardDefs?.get(card.definitionId);
-    const onRandomDiscardEffects = card.upgraded
-      ? (def?.upgrade?.onRandomDiscardEffects ??
-        def?.onRandomDiscardEffects ??
-        [])
-      : (def?.onRandomDiscardEffects ?? []);
+    const upgrade =
+      def && card.upgraded
+        ? getCardUpgrade(def, card.upgradeBranch ?? "A")
+        : null;
+    const onRandomDiscardEffects =
+      upgrade?.onRandomDiscardEffects ?? def?.onRandomDiscardEffects ?? [];
     if (onRandomDiscardEffects.length > 0) {
       current = resolveEffects(
         current,

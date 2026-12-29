@@ -844,9 +844,8 @@ export const en = {
         "A comprehensive treatise on rapid memorization techniques. +1 card drawn per turn.",
     },
     traite_de_lenergie: {
-      title: "Treatise of Energy",
-      description:
-        "A manual on channeling vital energy. Start each combat with 2 Ink.",
+      title: "Treatise of Ink",
+      description: "A manual on channeling ink. Start each combat with 2 Ink.",
     },
     grimoire_des_index: {
       title: "Grimoire of Indexes",
@@ -1380,6 +1379,7 @@ export const en = {
       damage: "Deal {{value}} damage",
       damageAll: "Deal {{value}} damage to all enemies",
       damageEqualBlock: "Deal damage equal to your Block",
+      damageTimesBlock: "Deal damage equal to {{value}} times your Block",
       damagePerTargetBlock: "Deal {{value}} damage per Block on the target",
       damagePerDebuff: "Deal {{value}} damage per {{buff}} on target",
       damageIfTargetHasDebuff:

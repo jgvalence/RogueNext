@@ -6,7 +6,6 @@ import { buildEffectPatternSignature } from "../engine/card-audit";
 import {
   buildUpgradedCardDefinition,
   getCardUpgradeBranches,
-  hasPlainUpgradeA,
 } from "../engine/card-upgrades";
 
 const collectibleCards = lootableCardDefinitions.filter(
@@ -31,20 +30,14 @@ describe("divergent card upgrades", () => {
     }
   });
 
-  it("makes both upgrade branches mechanically transformative", () => {
+  it("makes upgrade B another card, unless one of the two costs less", () => {
     for (const card of collectibleCards) {
-      const [branchA, branchB] = getCardUpgradeBranches(card);
-      const basePattern = buildEffectPatternSignature(card.effects);
-      // A reviewed upgrade A only raises numbers: see card-fairness.test.ts.
-      if (!hasPlainUpgradeA(card))
-        expect(
-          buildEffectPatternSignature(branchA.effects),
-          `${card.id}:A`
-        ).not.toBe(basePattern);
+      const branches = getCardUpgradeBranches(card);
+      if (branches.some(({ energyCost }) => energyCost !== undefined)) continue;
       expect(
-        buildEffectPatternSignature(branchB.effects),
-        `${card.id}:B`
-      ).not.toBe(basePattern);
+        buildEffectPatternSignature(branches[1].effects),
+        card.id
+      ).not.toBe(buildEffectPatternSignature(card.effects));
     }
   });
 
@@ -67,11 +60,15 @@ describe("divergent card upgrades", () => {
     );
     expect(silent.length).toBeGreaterThan(10);
     for (const card of silent)
-      for (const branch of ["A", "B"] as const)
-        expect(
-          damage(buildUpgradedCardDefinition(card, branch)),
-          `${card.id}:${branch}`
-        ).toBeGreaterThan(damage(card));
+      for (const branch of ["A", "B"] as const) {
+        const upgraded = buildUpgradedCardDefinition(card, branch);
+        // The upgrade that costs less changes nothing else.
+        if (upgraded.energyCost < card.energyCost) continue;
+        // Half of a single point is nothing: B then only brings its effect.
+        expect(damage(upgraded), `${card.id}:${branch}`).toBeGreaterThanOrEqual(
+          damage(card) + (branch === "A" ? 1 : 0)
+        );
+      }
   });
 
   it("keeps exactly 39 owned cards per character", () => {
@@ -172,9 +169,9 @@ describe("varied B upgrades", () => {
     const type = (id: string) =>
       bonusOf(allCardDefinitions.find((card) => card.id === id)!)[0]!.type;
     expect(type("poison_quill")).toBe("PROPAGATE_DOT");
-    expect(type("rune_storm")).toBe("DAMAGE_PER_DOT_STACKS");
+    expect(type("hermes_dash")).toBe("DAMAGE_PER_DOT_STACKS");
     expect(type("iron_will")).toBe("RETAIN_CARDS");
     expect(type("chuchotement")).toBe("BLOCK_PER_DEBUFF");
-    expect(type("double_ou_rien")).toBe("EXACT_ENERGY_REWARD");
+    expect(type("eclair_ephemere")).toBe("EXACT_ENERGY_REWARD");
   });
 });

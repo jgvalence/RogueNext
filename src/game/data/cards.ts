@@ -50,7 +50,10 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     },
     upgrade: {
       description: "Deal 18 damage.",
-      effects: [{ type: "DAMAGE", value: 18 }],
+      effects: [
+        { type: "DAMAGE", value: 18 },
+        { type: "DAMAGE_BONUS_IF_UPGRADED_IN_HAND", value: 8 },
+      ],
     },
     isStarterCard: false,
     biome: "LIBRARY",
@@ -163,7 +166,10 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     },
     upgrade: {
       description: "Deal 36 damage.",
-      effects: [{ type: "DAMAGE", value: 36 }],
+      effects: [
+        { type: "DAMAGE", value: 36 },
+        { type: "DAMAGE_BONUS_IF_UPGRADED_IN_HAND", value: 7 },
+      ],
     },
     isStarterCard: false,
     biome: "LIBRARY",
@@ -185,11 +191,8 @@ const baseLootableCardDefinitions: CardDefinition[] = [
       inkMarkCost: 1,
     },
     upgrade: {
-      description: "Deal 4 damage. Draw 1 card.",
-      effects: [
-        { type: "DAMAGE", value: 4 },
-        { type: "DRAW_CARDS", value: 1 },
-      ],
+      description: "Deal 5 damage.",
+      effects: [{ type: "DAMAGE", value: 5 }],
     },
     isStarterCard: false,
     biome: "LIBRARY",
@@ -438,11 +441,10 @@ const baseLootableCardDefinitions: CardDefinition[] = [
       ],
     },
     upgrade: {
-      energyCost: 1,
       description:
-        "Gain 1 Strength. Once per turn, when you spend Ink, gain 1 Strength.",
+        "Gain 2 Strength. Once per turn, when you spend Ink, gain 1 Strength.",
       effects: [
-        { type: "GAIN_STRENGTH", value: 1 },
+        { type: "GAIN_STRENGTH", value: 2 },
         { type: "STRENGTH_ON_INK_SPENT", value: 1 },
       ],
     },
@@ -469,10 +471,10 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     ],
     inkedVariant: null,
     upgrade: {
-      description: "Deal 4 damage. Gain 2 ink.",
+      description: "Deal 5 damage. Gain 1 ink.",
       effects: [
-        { type: "DAMAGE", value: 4 },
-        { type: "GAIN_INK", value: 2 },
+        { type: "DAMAGE", value: 5 },
+        { type: "GAIN_INK", value: 1 },
       ],
     },
     isStarterCard: false,
@@ -526,11 +528,10 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     ],
     inkedVariant: null,
     upgrade: {
-      energyCost: 1,
-      description: "Deal 10 damage. Apply 5 Poison.",
+      description: "Deal 14 damage. Apply 7 Poison.",
       effects: [
-        { type: "DAMAGE", value: 10 },
-        { type: "APPLY_DEBUFF", value: 5, buff: "POISON" },
+        { type: "DAMAGE", value: 14 },
+        { type: "APPLY_DEBUFF", value: 7, buff: "POISON" },
       ],
     },
     isStarterCard: false,
@@ -594,19 +595,16 @@ const baseLootableCardDefinitions: CardDefinition[] = [
         { type: "DRAW_CARDS", value: 1 },
       ],
       inkMarkCost: 2,
-      upgradedDescription:
-        "Apply 3 Vulnerable and 1 Weak to ALL enemies. Draw 1 card.",
+      upgradedDescription: "Apply 4 Vulnerable to ALL enemies. Draw 1 card.",
       upgradedEffects: [
-        { type: "APPLY_DEBUFF", value: 3, buff: "VULNERABLE", duration: 2 },
-        { type: "APPLY_DEBUFF", value: 1, buff: "WEAK", duration: 2 },
+        { type: "APPLY_DEBUFF", value: 4, buff: "VULNERABLE", duration: 2 },
         { type: "DRAW_CARDS", value: 1 },
       ],
     },
     upgrade: {
-      description: "Apply 3 Vulnerable and 1 Weak to ALL enemies.",
+      description: "Apply 3 Vulnerable to ALL enemies.",
       effects: [
         { type: "APPLY_DEBUFF", value: 3, buff: "VULNERABLE", duration: 2 },
-        { type: "APPLY_DEBUFF", value: 1, buff: "WEAK", duration: 2 },
       ],
     },
     isStarterCard: false,
@@ -769,11 +767,11 @@ const baseLootableCardDefinitions: CardDefinition[] = [
       inkMarkCost: 2,
     },
     upgrade: {
-      description: "Gain 2 Ink. Upgrade 1 random card in hand. Draw 2 cards.",
+      description: "Gain 3 Ink. Upgrade 1 random card in hand. Draw 1 card.",
       effects: [
-        { type: "GAIN_INK", value: 2 },
+        { type: "GAIN_INK", value: 3 },
         { type: "UPGRADE_RANDOM_CARD_IN_HAND", value: 1 },
-        { type: "DRAW_CARDS", value: 2 },
+        { type: "DRAW_CARDS", value: 1 },
       ],
     },
     isStarterCard: false,
@@ -877,26 +875,13 @@ const baseLootableCardDefinitions: CardDefinition[] = [
         { type: "GAIN_STRENGTH", value: 2 },
       ],
     },
-    upgrade: null,
-    upgradeBranches: [
-      {
-        description: "Deal 20 damage. Gain 2 Strength. Gain 1 Ink.",
-        effects: [
-          { type: "DAMAGE", value: 20 },
-          { type: "GAIN_STRENGTH", value: 2 },
-          { type: "GAIN_INK", value: 1 },
-        ],
-      },
-      {
-        description:
-          "Deal 18 damage. Gain 1 Strength. Deal 2 damage per exhausted card.",
-        effects: [
-          { type: "DAMAGE", value: 18 },
-          { type: "GAIN_STRENGTH", value: 1 },
-          { type: "DAMAGE_PER_EXHAUSTED_CARD", value: 2 },
-        ],
-      },
-    ],
+    upgrade: {
+      description: "Deal 20 damage. Gain 2 Strength.",
+      effects: [
+        { type: "DAMAGE", value: 20 },
+        { type: "GAIN_STRENGTH", value: 2 },
+      ],
+    },
     isStarterCard: false,
     biome: "VIKING",
   },
@@ -922,9 +907,9 @@ const baseLootableCardDefinitions: CardDefinition[] = [
       inkMarkCost: 2,
     },
     upgrade: {
-      description: "Gain 10 block. Gain 2 block per Weak on enemies.",
+      description: "Gain 11 block. Gain 2 block per Weak on enemies.",
       effects: [
-        { type: "BLOCK", value: 10 },
+        { type: "BLOCK", value: 11 },
         { type: "BLOCK_PER_DEBUFF", value: 2, buff: "WEAK" },
       ],
     },
@@ -1092,9 +1077,9 @@ const baseLootableCardDefinitions: CardDefinition[] = [
       ],
     },
     upgrade: {
-      description: "Gain 8 block. Draw 1 card. Gain 1 Strength.",
+      description: "Gain 9 block. Draw 1 card. Gain 1 Strength.",
       effects: [
-        { type: "BLOCK", value: 8 },
+        { type: "BLOCK", value: 9 },
         { type: "DRAW_CARDS", value: 1 },
         { type: "GAIN_STRENGTH", value: 1 },
       ],
@@ -1129,7 +1114,7 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     },
     upgrade: {
       description:
-        "Deal 7 damage to ALL. Apply 2 Vulnerable to ALL. Draw 1 card.",
+        "Deal 7 damage to ALL enemies. Apply 2 Vulnerable to ALL. Draw 1 card.",
       effects: [
         { type: "DAMAGE", value: 7 },
         { type: "APPLY_DEBUFF", value: 2, buff: "VULNERABLE", duration: 2 },
@@ -1168,11 +1153,10 @@ const baseLootableCardDefinitions: CardDefinition[] = [
       ],
     },
     upgrade: {
-      energyCost: 1,
       description:
-        "Gain 2 Focus. At the start of your turn, keep up to 8 Block.",
+        "Gain 3 Focus. At the start of your turn, keep up to 8 Block.",
       effects: [
-        { type: "GAIN_FOCUS", value: 2 },
+        { type: "GAIN_FOCUS", value: 3 },
         { type: "KEEP_BLOCK", value: 8 },
       ],
     },
@@ -1236,9 +1220,10 @@ const baseLootableCardDefinitions: CardDefinition[] = [
       inkMarkCost: 3,
     },
     upgrade: {
-      description: "Deal 10 damage to ALL. Apply 1 Weak to ALL. Draw 1 card.",
+      description:
+        "Deal 11 damage to ALL enemies. Apply 1 Weak to ALL. Draw 1 card.",
       effects: [
-        { type: "DAMAGE", value: 10 },
+        { type: "DAMAGE", value: 11 },
         { type: "APPLY_DEBUFF", value: 1, buff: "WEAK", duration: 2 },
         { type: "DRAW_CARDS", value: 1 },
       ],
@@ -1274,9 +1259,9 @@ const baseLootableCardDefinitions: CardDefinition[] = [
       inkMarkCost: 3,
     },
     upgrade: {
-      description: "Deal 18 damage. Apply 3 Vulnerable. Gain 2 ink.",
+      description: "Deal 17 damage. Apply 3 Vulnerable. Gain 2 ink.",
       effects: [
-        { type: "DAMAGE", value: 18 },
+        { type: "DAMAGE", value: 17 },
         { type: "APPLY_DEBUFF", value: 3, buff: "VULNERABLE", duration: 2 },
         { type: "GAIN_INK", value: 2 },
       ],
@@ -1300,10 +1285,10 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     ],
     inkedVariant: null,
     upgrade: {
-      description: "Gain 12 block. Gain 3 ink. Add 1 Dazed to your discard.",
+      description: "Gain 13 block. Gain 2 ink. Add 1 Dazed to your discard.",
       effects: [
-        { type: "BLOCK", value: 12 },
-        { type: "GAIN_INK", value: 3 },
+        { type: "BLOCK", value: 13 },
+        { type: "GAIN_INK", value: 2 },
         { type: "ADD_CARD_TO_DISCARD", value: 1, cardId: "dazed" },
       ],
     },
@@ -1463,9 +1448,9 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     },
     upgrade: {
       description:
-        "Deal 6 damage. Apply 4 Vulnerable to target. Add 1 Dazed to your discard pile.",
+        "Deal 7 damage. Apply 4 Vulnerable to target. Add 1 Dazed to your discard pile.",
       effects: [
-        { type: "DAMAGE", value: 6 },
+        { type: "DAMAGE", value: 7 },
         { type: "APPLY_DEBUFF", value: 4, buff: "VULNERABLE", duration: 2 },
         { type: "ADD_CARD_TO_DISCARD", value: 1, cardId: "dazed" },
       ],
@@ -1554,11 +1539,10 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     ],
     inkedVariant: null,
     upgrade: {
-      energyCost: 1,
       description:
-        "Gain 1 Focus. When you draw a Status or a Curse, draw 1 more card.",
+        "Gain 2 Focus. When you draw a Status or a Curse, draw 1 more card.",
       effects: [
-        { type: "GAIN_FOCUS", value: 1 },
+        { type: "GAIN_FOCUS", value: 2 },
         { type: "DRAW_ON_CLOG_DRAWN", value: 1 },
       ],
     },
@@ -1662,8 +1646,7 @@ const baseLootableCardDefinitions: CardDefinition[] = [
         { type: "EXHAUST", value: 0 },
       ],
       upgradedEffects: [
-        { type: "DAMAGE", value: 3 },
-        { type: "DRAW_CARDS", value: 1 },
+        { type: "DAMAGE", value: 5 },
         { type: "ADD_CARD_TO_DRAW", value: 2, copySourceCard: true },
         { type: "EXHAUST", value: 0 },
       ],
@@ -1671,10 +1654,9 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     },
     upgrade: {
       description:
-        "Deal 3 damage. Draw 1 card. Add a copy of this card to your draw pile. Exhaust.",
+        "Deal 5 damage. Add a copy of this card to your draw pile. Exhaust.",
       effects: [
-        { type: "DAMAGE", value: 3 },
-        { type: "DRAW_CARDS", value: 1 },
+        { type: "DAMAGE", value: 5 },
         { type: "ADD_CARD_TO_DRAW", value: 1, copySourceCard: true },
         { type: "EXHAUST", value: 0 },
       ],
@@ -1735,10 +1717,10 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     ],
     inkedVariant: null,
     upgrade: {
-      description: "Gain 10 block. Gain 2 Strength.",
+      description: "Gain 11 block. Gain 1 Strength.",
       effects: [
-        { type: "BLOCK", value: 10 },
-        { type: "GAIN_STRENGTH", value: 2 },
+        { type: "BLOCK", value: 11 },
+        { type: "GAIN_STRENGTH", value: 1 },
       ],
     },
     isStarterCard: false,
@@ -1759,9 +1741,9 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     ],
     inkedVariant: null,
     upgrade: {
-      description: "Lose 3 HP. Gain 3 energy.",
+      description: "Lose 4 HP. Gain 3 energy.",
       effects: [
-        { type: "DAMAGE", value: 3 },
+        { type: "DAMAGE", value: 4 },
         { type: "GAIN_ENERGY", value: 3 },
       ],
     },
@@ -1818,11 +1800,10 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     ],
     inkedVariant: null,
     upgrade: {
-      energyCost: 1,
       description:
-        "Gain 1 Strength. Each exhausted card deals 4 damage to all enemies.",
+        "Gain 2 Strength. Each exhausted card deals 4 damage to all enemies.",
       effects: [
-        { type: "GAIN_STRENGTH", value: 1 },
+        { type: "GAIN_STRENGTH", value: 2 },
         { type: "DAMAGE_ON_EXHAUST", value: 4 },
       ],
     },
@@ -2068,9 +2049,9 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     ],
     inkedVariant: null,
     upgrade: {
-      description: "Deal 9 damage. Deal 3 damage per Weak on target.",
+      description: "Deal 10 damage. Deal 3 damage per Weak on target.",
       effects: [
-        { type: "DAMAGE", value: 9 },
+        { type: "DAMAGE", value: 10 },
         { type: "DAMAGE_PER_DEBUFF", value: 3, buff: "WEAK" },
       ],
     },
@@ -2095,10 +2076,10 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     inkedVariant: null,
     upgrade: {
       description:
-        "Apply 4 Poison to ALL enemies. Gain 11 block. Gain 1 block per Poison on enemies, up to 10.",
+        "Apply 4 Poison to ALL enemies. Gain 12 block. Gain 1 block per Poison on enemies, up to 10.",
       effects: [
         { type: "APPLY_DEBUFF", value: 4, buff: "POISON" },
-        { type: "BLOCK", value: 11 },
+        { type: "BLOCK", value: 12 },
         { type: "BLOCK_PER_DEBUFF", value: 1, buff: "POISON", limit: 10 },
       ],
     },
@@ -2127,10 +2108,10 @@ const baseLootableCardDefinitions: CardDefinition[] = [
       inkMarkCost: 2,
     },
     upgrade: {
-      description: "Deal 11 damage. Gain 2 Strength.",
+      description: "Deal 11 damage. Gain 1 Strength.",
       effects: [
         { type: "DAMAGE", value: 11 },
-        { type: "GAIN_STRENGTH", value: 2 },
+        { type: "GAIN_STRENGTH", value: 1 },
       ],
     },
     isStarterCard: false,
@@ -2187,10 +2168,10 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     ],
     inkedVariant: null,
     upgrade: {
-      description: "Gain 8 block. Gain 2 Focus. Exhaust.",
+      description: "Gain 9 block. Gain 1 Focus. Exhaust.",
       effects: [
-        { type: "BLOCK", value: 8 },
-        { type: "GAIN_FOCUS", value: 2 },
+        { type: "BLOCK", value: 9 },
+        { type: "GAIN_FOCUS", value: 1 },
         { type: "EXHAUST", value: 0 },
       ],
     },
@@ -2247,7 +2228,6 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     effects: [{ type: "THIRD_CARD_REWARD", value: 1 }],
     inkedVariant: null,
     upgrade: {
-      energyCost: 1,
       description:
         "On the 3rd card you play each turn, draw 1 card and gain 1 ink.",
       effects: [{ type: "THIRD_CARD_REWARD", value: 1 }],
@@ -2277,10 +2257,10 @@ const baseLootableCardDefinitions: CardDefinition[] = [
       inkMarkCost: 2,
     },
     upgrade: {
-      description: "Draw 2 cards. Gain 4 block.",
+      description: "Draw 2 cards. Gain 5 block.",
       effects: [
         { type: "DRAW_CARDS", value: 2 },
-        { type: "BLOCK", value: 4 },
+        { type: "BLOCK", value: 5 },
       ],
     },
     isStarterCard: false,
@@ -2514,10 +2494,10 @@ const baseLootableCardDefinitions: CardDefinition[] = [
       inkMarkCost: 2,
     },
     upgrade: {
-      description: "Apply 3 Bleed. Deal 3 damage per Bleed on target.",
+      description: "Apply 3 Bleed. Deal 4 damage per Bleed on target.",
       effects: [
         { type: "APPLY_DEBUFF", value: 3, buff: "BLEED", duration: 4 },
-        { type: "DAMAGE_PER_DEBUFF", value: 3, buff: "BLEED" },
+        { type: "DAMAGE_PER_DEBUFF", value: 4, buff: "BLEED" },
       ],
     },
     isStarterCard: false,
@@ -2546,9 +2526,9 @@ const baseLootableCardDefinitions: CardDefinition[] = [
       inkMarkCost: 2,
     },
     upgrade: {
-      description: "Gain 7 block. Gain 2 block per Bleed on enemies.",
+      description: "Gain 8 block. Gain 2 block per Bleed on enemies.",
       effects: [
-        { type: "BLOCK", value: 7 },
+        { type: "BLOCK", value: 8 },
         { type: "BLOCK_PER_DEBUFF", value: 2, buff: "BLEED" },
       ],
     },
@@ -2586,11 +2566,11 @@ const baseLootableCardDefinitions: CardDefinition[] = [
       ],
     },
     upgrade: {
-      description: "Draw 1 card. Gain 2 Strength. Apply 4 Bleed.",
+      description: "Draw 1 card. Gain 2 Strength. Apply 5 Bleed.",
       effects: [
         { type: "DRAW_CARDS", value: 1 },
         { type: "GAIN_STRENGTH", value: 2 },
-        { type: "APPLY_DEBUFF", value: 4, buff: "BLEED", duration: 4 },
+        { type: "APPLY_DEBUFF", value: 5, buff: "BLEED", duration: 4 },
       ],
     },
     isStarterCard: false,
@@ -2621,10 +2601,10 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     },
     upgrade: {
       description:
-        "Deal 14 damage to ALL enemies. Apply 3 Bleed to ALL enemies.",
+        "Deal 14 damage to ALL enemies. Apply 4 Bleed to ALL enemies.",
       effects: [
         { type: "DAMAGE", value: 14 },
-        { type: "APPLY_DEBUFF", value: 3, buff: "BLEED", duration: 4 },
+        { type: "APPLY_DEBUFF", value: 4, buff: "BLEED", duration: 4 },
       ],
     },
     isStarterCard: false,
@@ -2649,9 +2629,9 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     inkedVariant: null,
     upgrade: {
       description:
-        "Gain 7 block. Gain 3 block per current Ink. Upgrade 1 random card in hand. Drain all Ink.",
+        "Gain 8 block. Gain 3 block per current Ink. Upgrade 1 random card in hand. Drain all Ink.",
       effects: [
-        { type: "BLOCK", value: 7 },
+        { type: "BLOCK", value: 8 },
         { type: "BLOCK_PER_CURRENT_INK", value: 3 },
         { type: "UPGRADE_RANDOM_CARD_IN_HAND", value: 0 },
       ],
@@ -2855,10 +2835,10 @@ const baseLootableCardDefinitions: CardDefinition[] = [
       inkMarkCost: 2,
     },
     upgrade: {
-      description: "Deal 6 damage. Apply 2 Bleed. Gain 1 ink. Exhaust.",
+      description: "Deal 6 damage. Apply 3 Bleed. Gain 1 ink. Exhaust.",
       effects: [
         { type: "DAMAGE", value: 6 },
-        { type: "APPLY_DEBUFF", value: 2, buff: "BLEED", duration: 4 },
+        { type: "APPLY_DEBUFF", value: 3, buff: "BLEED", duration: 4 },
         { type: "GAIN_INK", value: 1 },
         { type: "EXHAUST", value: 0 },
       ],
@@ -2938,10 +2918,10 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     },
     upgrade: {
       description:
-        "Deal 8 damage. Deal 2 damage per Vulnerable on target. Apply 1 Vulnerable.",
+        "Deal 9 damage. Deal 3 damage per Vulnerable on target. Apply 1 Vulnerable.",
       effects: [
-        { type: "DAMAGE", value: 8 },
-        { type: "DAMAGE_PER_DEBUFF", value: 2, buff: "VULNERABLE" },
+        { type: "DAMAGE", value: 9 },
+        { type: "DAMAGE_PER_DEBUFF", value: 3, buff: "VULNERABLE" },
         { type: "APPLY_DEBUFF", value: 1, buff: "VULNERABLE", duration: 2 },
       ],
     },
@@ -2976,9 +2956,9 @@ const baseLootableCardDefinitions: CardDefinition[] = [
       ],
     },
     upgrade: {
-      description: "Gain 8 block. Gain 2 Strength.",
+      description: "Gain 9 block. Gain 2 Strength.",
       effects: [
-        { type: "BLOCK", value: 8 },
+        { type: "BLOCK", value: 9 },
         { type: "GAIN_STRENGTH", value: 2 },
       ],
     },
@@ -3007,12 +2987,12 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     inkedVariant: null,
     upgrade: {
       description:
-        "Draw 4 cards. Upgrade 1 random card in hand. Gain 1 energy. Deal 5 damage. If you have another upgraded card in hand, deal 10 more damage. Exhaust.",
+        "Draw 3 cards. Upgrade 1 random card in hand. Gain 1 energy. Deal 6 damage. If you have another upgraded card in hand, deal 10 more damage. Exhaust.",
       effects: [
-        { type: "DRAW_CARDS", value: 4 },
+        { type: "DRAW_CARDS", value: 3 },
         { type: "UPGRADE_RANDOM_CARD_IN_HAND", value: 1 },
         { type: "GAIN_ENERGY", value: 1 },
-        { type: "DAMAGE", value: 5 },
+        { type: "DAMAGE", value: 6 },
         { type: "DAMAGE_BONUS_IF_UPGRADED_IN_HAND", value: 10 },
         { type: "EXHAUST", value: 0 },
       ],
@@ -3112,10 +3092,10 @@ const baseLootableCardDefinitions: CardDefinition[] = [
       inkMarkCost: 3,
     },
     upgrade: {
-      description: "Deal 15 damage. Apply 4 Poison. Gain 2 ink.",
+      description: "Deal 15 damage. Apply 5 Poison. Gain 2 ink.",
       effects: [
         { type: "DAMAGE", value: 15 },
-        { type: "APPLY_DEBUFF", value: 4, buff: "POISON" },
+        { type: "APPLY_DEBUFF", value: 5, buff: "POISON" },
         { type: "GAIN_INK", value: 2 },
       ],
     },
@@ -3142,11 +3122,11 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     inkedVariant: null,
     upgrade: {
       description:
-        "Gain 2 ink. Draw 2 cards. Apply 2 Vulnerable. Gain 1 Strength.",
+        "Gain 2 ink. Draw 1 card. Apply 3 Vulnerable. Gain 1 Strength.",
       effects: [
         { type: "GAIN_INK", value: 2 },
-        { type: "DRAW_CARDS", value: 2 },
-        { type: "APPLY_DEBUFF", value: 2, buff: "VULNERABLE", duration: 2 },
+        { type: "DRAW_CARDS", value: 1 },
+        { type: "APPLY_DEBUFF", value: 3, buff: "VULNERABLE", duration: 2 },
         { type: "GAIN_STRENGTH", value: 1 },
       ],
     },
@@ -3181,9 +3161,9 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     },
     upgrade: {
       description:
-        "Gain 3 ink. Gain 8 block. Deal 2 damage per Poison on target.",
+        "Gain 4 ink. Gain 8 block. Deal 2 damage per Poison on target.",
       effects: [
-        { type: "GAIN_INK", value: 3 },
+        { type: "GAIN_INK", value: 4 },
         { type: "BLOCK", value: 8 },
         { type: "DAMAGE_PER_DEBUFF", value: 2, buff: "POISON" },
       ],
@@ -3218,10 +3198,10 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     },
     upgrade: {
       description:
-        "Deal 10 damage. Deal 3 damage per Bleed on target. Exhaust.",
+        "Deal 11 damage. Deal 4 damage per Bleed on target. Exhaust.",
       effects: [
-        { type: "DAMAGE", value: 10 },
-        { type: "DAMAGE_PER_DEBUFF", value: 3, buff: "BLEED" },
+        { type: "DAMAGE", value: 11 },
+        { type: "DAMAGE_PER_DEBUFF", value: 4, buff: "BLEED" },
         { type: "EXHAUST", value: 0 },
       ],
     },
@@ -3284,10 +3264,10 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     },
     upgrade: {
       description:
-        "Deal 12 damage. Apply 5 Poison. Add 1 Dazed to your discard pile.",
+        "Deal 12 damage. Apply 6 Poison. Add 1 Dazed to your discard pile.",
       effects: [
         { type: "DAMAGE", value: 12 },
-        { type: "APPLY_DEBUFF", value: 5, buff: "POISON" },
+        { type: "APPLY_DEBUFF", value: 6, buff: "POISON" },
         { type: "ADD_CARD_TO_DISCARD", value: 1, cardId: "dazed" },
       ],
     },
@@ -3379,9 +3359,9 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     inkedVariant: null,
     upgrade: {
       description:
-        "Gain 3 ink. Apply 2 Vulnerable to ALL enemies. Draw 1 card.",
+        "Gain 4 ink. Apply 2 Vulnerable to ALL enemies. Draw 1 card.",
       effects: [
-        { type: "GAIN_INK", value: 3 },
+        { type: "GAIN_INK", value: 4 },
         { type: "APPLY_DEBUFF", value: 2, buff: "VULNERABLE", duration: 2 },
         { type: "DRAW_CARDS", value: 1 },
       ],
@@ -3444,11 +3424,11 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     inkedVariant: null,
     upgrade: {
       description:
-        "Add 1 Haunting Regret to your discard. Draw 3 cards. Deal 5 damage. Deal 6 damage per Status/Curse in your discard. Exhaust.",
+        "Add 1 Haunting Regret to your discard. Draw 3 cards. Deal 6 damage. Deal 6 damage per Status/Curse in your discard. Exhaust.",
       effects: [
         { type: "ADD_CARD_TO_DISCARD", value: 1, cardId: "haunting_regret" },
         { type: "DRAW_CARDS", value: 3 },
-        { type: "DAMAGE", value: 5 },
+        { type: "DAMAGE", value: 6 },
         { type: "DAMAGE_PER_CLOG_IN_DISCARD", value: 6 },
         { type: "EXHAUST", value: 0 },
       ],
@@ -3482,10 +3462,10 @@ const baseLootableCardDefinitions: CardDefinition[] = [
       inkMarkCost: 2,
     },
     upgrade: {
-      description: "Gain 4 ink. Deal 7 damage to target.",
+      description: "Gain 4 ink. Deal 8 damage to target.",
       effects: [
         { type: "GAIN_INK", value: 4 },
-        { type: "DAMAGE", value: 7 },
+        { type: "DAMAGE", value: 8 },
       ],
     },
     isStarterCard: false,
@@ -3514,10 +3494,10 @@ const baseLootableCardDefinitions: CardDefinition[] = [
       inkMarkCost: 2,
     },
     upgrade: {
-      description: "Deal 11 damage. Apply 2 Bleed.",
+      description: "Deal 11 damage. Apply 3 Bleed.",
       effects: [
         { type: "DAMAGE", value: 11 },
-        { type: "APPLY_DEBUFF", value: 2, buff: "BLEED", duration: 4 },
+        { type: "APPLY_DEBUFF", value: 3, buff: "BLEED", duration: 4 },
       ],
     },
     isStarterCard: false,
@@ -3571,9 +3551,9 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     inkedVariant: null,
     upgrade: {
       description:
-        "Gain 11 block. Gain 2 ink. Your next draw goes to discard this turn.",
+        "Gain 12 block. Gain 2 ink. Your next draw goes to discard this turn.",
       effects: [
-        { type: "BLOCK", value: 11 },
+        { type: "BLOCK", value: 12 },
         { type: "GAIN_INK", value: 2 },
         { type: "NEXT_DRAW_TO_DISCARD_THIS_TURN", value: 1 },
       ],
@@ -3700,10 +3680,10 @@ const baseLootableCardDefinitions: CardDefinition[] = [
       inkMarkCost: 2,
     },
     upgrade: {
-      description: "Deal 9 damage. Apply 3 Poison. Draw 1 card.",
+      description: "Deal 9 damage. Apply 4 Poison. Draw 1 card.",
       effects: [
         { type: "DAMAGE", value: 9 },
-        { type: "APPLY_DEBUFF", value: 3, buff: "POISON" },
+        { type: "APPLY_DEBUFF", value: 4, buff: "POISON" },
         { type: "DRAW_CARDS", value: 1 },
       ],
     },
@@ -3727,11 +3707,11 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     ],
     inkedVariant: null,
     upgrade: {
-      description: "Gain 3 ink. Draw 1 card. Apply 4 Poison.",
+      description: "Gain 2 ink. Draw 1 card. Apply 5 Poison.",
       effects: [
-        { type: "GAIN_INK", value: 3 },
+        { type: "GAIN_INK", value: 2 },
         { type: "DRAW_CARDS", value: 1 },
-        { type: "APPLY_DEBUFF", value: 4, buff: "POISON" },
+        { type: "APPLY_DEBUFF", value: 5, buff: "POISON" },
       ],
     },
     isStarterCard: false,
@@ -3762,11 +3742,11 @@ const baseLootableCardDefinitions: CardDefinition[] = [
       inkMarkCost: 2,
     },
     upgrade: {
-      description: "Gain 11 block. Gain 1 ink. Gain 2 Thorns.",
+      description: "Gain 11 block. Gain 1 ink. Gain 3 Thorns.",
       effects: [
         { type: "BLOCK", value: 11 },
         { type: "GAIN_INK", value: 1 },
-        { type: "APPLY_BUFF", value: 2, buff: "THORNS" },
+        { type: "APPLY_BUFF", value: 3, buff: "THORNS" },
       ],
     },
     isStarterCard: false,
@@ -3800,10 +3780,10 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     },
     upgrade: {
       description:
-        "Deal 13 damage. Apply 3 Bleed. Gain 2 Block per Bleed on enemies.",
+        "Deal 13 damage. Apply 4 Bleed. Gain 2 Block per Bleed on enemies.",
       effects: [
         { type: "DAMAGE", value: 13 },
-        { type: "APPLY_DEBUFF", value: 3, buff: "BLEED", duration: 4 },
+        { type: "APPLY_DEBUFF", value: 4, buff: "BLEED", duration: 4 },
         { type: "BLOCK_PER_DEBUFF", value: 2, buff: "BLEED" },
       ],
     },
@@ -3845,10 +3825,10 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     },
     upgrade: {
       description:
-        "Apply 3 Vulnerable to target. Apply 2 Weak to target. Draw 1 card.",
+        "Apply 3 Vulnerable to target. Apply 3 Weak to target. Draw 1 card.",
       effects: [
         { type: "APPLY_DEBUFF", value: 3, buff: "VULNERABLE", duration: 2 },
-        { type: "APPLY_DEBUFF", value: 2, buff: "WEAK", duration: 2 },
+        { type: "APPLY_DEBUFF", value: 3, buff: "WEAK", duration: 2 },
         { type: "DRAW_CARDS", value: 1 },
       ],
     },
@@ -4055,12 +4035,12 @@ const baseLootableCardDefinitions: CardDefinition[] = [
       inkMarkCost: 2,
     },
     upgrade: {
-      description: "Gain 7 block. Gain 1 Thorns per Weak on enemies.",
+      description: "Gain 7 block. Gain 2 Thorns per Weak on enemies.",
       effects: [
         { type: "BLOCK", value: 7 },
         {
           type: "APPLY_BUFF_PER_DEBUFF",
-          value: 1,
+          value: 2,
           buff: "THORNS",
           scalingBuff: "WEAK",
         },
@@ -4124,9 +4104,9 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     ],
     inkedVariant: null,
     upgrade: {
-      description: "Gain 3 ink. Gain 8 block. Gain 1 Strength.",
+      description: "Gain 4 ink. Gain 8 block. Gain 1 Strength.",
       effects: [
-        { type: "GAIN_INK", value: 3 },
+        { type: "GAIN_INK", value: 4 },
         { type: "BLOCK", value: 8 },
         { type: "GAIN_STRENGTH", value: 1 },
       ],
@@ -4151,9 +4131,9 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     ],
     inkedVariant: null,
     upgrade: {
-      description: "Lose 4 HP. Gain 4 ink. Draw 2 cards.",
+      description: "Lose 3 HP. Gain 4 ink. Draw 2 cards.",
       effects: [
-        { type: "DAMAGE", value: 4 },
+        { type: "DAMAGE", value: 3 },
         { type: "GAIN_INK", value: 4 },
         { type: "DRAW_CARDS", value: 2 },
       ],
@@ -4219,9 +4199,9 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     inkedVariant: null,
     upgrade: {
       description:
-        "Gain 8 block. Gain 3 Thorns. Weak attackers trigger your Thorns 1 extra time this combat. Exhaust.",
+        "Gain 9 block. Gain 3 Thorns. Weak attackers trigger your Thorns 1 extra time this combat. Exhaust.",
       effects: [
-        { type: "BLOCK", value: 8 },
+        { type: "BLOCK", value: 9 },
         { type: "APPLY_BUFF", value: 3, buff: "THORNS" },
         { type: "RETRIGGER_THORNS_ON_WEAK_ATTACK", value: 1 },
         { type: "EXHAUST", value: 0 },
@@ -4258,10 +4238,10 @@ const baseLootableCardDefinitions: CardDefinition[] = [
       inkMarkCost: 2,
     },
     upgrade: {
-      description: "Deal 6 damage. Apply 2 Bleed. Draw 1 card.",
+      description: "Deal 7 damage. Apply 3 Bleed. Draw 1 card.",
       effects: [
-        { type: "DAMAGE", value: 6 },
-        { type: "APPLY_DEBUFF", value: 2, buff: "BLEED", duration: 4 },
+        { type: "DAMAGE", value: 7 },
+        { type: "APPLY_DEBUFF", value: 3, buff: "BLEED", duration: 4 },
         { type: "DRAW_CARDS", value: 1 },
       ],
     },
@@ -4325,10 +4305,10 @@ const baseLootableCardDefinitions: CardDefinition[] = [
       inkMarkCost: 2,
     },
     upgrade: {
-      description: "Gain 3 ink. Draw 2 cards. Gain 1 Strength.",
+      description: "Gain 4 ink. Draw 1 card. Gain 1 Strength.",
       effects: [
-        { type: "GAIN_INK", value: 3 },
-        { type: "DRAW_CARDS", value: 2 },
+        { type: "GAIN_INK", value: 4 },
+        { type: "DRAW_CARDS", value: 1 },
         { type: "GAIN_STRENGTH", value: 1 },
       ],
     },
@@ -4352,10 +4332,10 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     ],
     inkedVariant: null,
     upgrade: {
-      description: "Deal 11 damage. Apply 2 Vulnerable. Draw 1 card.",
+      description: "Deal 11 damage. Apply 3 Vulnerable. Draw 1 card.",
       effects: [
         { type: "DAMAGE", value: 11 },
-        { type: "APPLY_DEBUFF", value: 2, buff: "VULNERABLE", duration: 2 },
+        { type: "APPLY_DEBUFF", value: 3, buff: "VULNERABLE", duration: 2 },
         { type: "DRAW_CARDS", value: 1 },
       ],
     },
@@ -4414,10 +4394,10 @@ const baseLootableCardDefinitions: CardDefinition[] = [
       inkMarkCost: 3,
     },
     upgrade: {
-      description: "Deal 15 damage. Apply 2 Bleed. Gain 1 Strength.",
+      description: "Deal 15 damage. Apply 3 Bleed. Gain 1 Strength.",
       effects: [
         { type: "DAMAGE", value: 15 },
-        { type: "APPLY_DEBUFF", value: 2, buff: "BLEED", duration: 4 },
+        { type: "APPLY_DEBUFF", value: 3, buff: "BLEED", duration: 4 },
         { type: "GAIN_STRENGTH", value: 1 },
       ],
     },
@@ -4535,7 +4515,7 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     },
     upgrade: {
       description:
-        "Deal 5 damage to ALL. Apply 1 Weak to ALL. Gain 1 Thorns per Weak on enemies.",
+        "Deal 5 damage to ALL enemies. Apply 1 Weak to ALL. Gain 1 Thorns per Weak on enemies.",
       effects: [
         { type: "DAMAGE", value: 5 },
         { type: "APPLY_DEBUFF", value: 1, buff: "WEAK", duration: 2 },
@@ -4575,10 +4555,10 @@ const baseLootableCardDefinitions: CardDefinition[] = [
       inkMarkCost: 3,
     },
     upgrade: {
-      description: "Gain 10 block. Heal 3. Gain 1 Thorns.",
+      description: "Gain 10 block. Heal 2. Gain 1 Thorns.",
       effects: [
         { type: "BLOCK", value: 10 },
-        { type: "HEAL", value: 3 },
+        { type: "HEAL", value: 2 },
         { type: "APPLY_BUFF", value: 1, buff: "THORNS" },
       ],
     },
@@ -4666,9 +4646,9 @@ const baseLootableCardDefinitions: CardDefinition[] = [
       inkMarkCost: 2,
     },
     upgrade: {
-      description: "Gain 3 ink. Apply 4 Vulnerable to target.",
+      description: "Gain 4 ink. Apply 4 Vulnerable to target.",
       effects: [
-        { type: "GAIN_INK", value: 3 },
+        { type: "GAIN_INK", value: 4 },
         { type: "APPLY_DEBUFF", value: 4, buff: "VULNERABLE", duration: 2 },
       ],
     },
@@ -4705,11 +4685,11 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     },
     upgrade: {
       description:
-        "Draw 3 cards. Gain 1 energy. Apply 1 Vulnerable to ALL enemies. Exhaust.",
+        "Draw 3 cards. Gain 1 energy. Apply 2 Vulnerable to ALL enemies. Exhaust.",
       effects: [
         { type: "DRAW_CARDS", value: 3 },
         { type: "GAIN_ENERGY", value: 1 },
-        { type: "APPLY_DEBUFF", value: 1, buff: "VULNERABLE", duration: 2 },
+        { type: "APPLY_DEBUFF", value: 2, buff: "VULNERABLE", duration: 2 },
         { type: "EXHAUST", value: 0 },
       ],
     },
@@ -4774,9 +4754,9 @@ const baseLootableCardDefinitions: CardDefinition[] = [
       inkMarkCost: 2,
     },
     upgrade: {
-      description: "Gain 15 block. Discard 1 random card.",
+      description: "Gain 16 block. Discard 1 random card.",
       effects: [
-        { type: "BLOCK", value: 15 },
+        { type: "BLOCK", value: 16 },
         { type: "FORCE_DISCARD_RANDOM", value: 1 },
       ],
     },
@@ -4844,15 +4824,11 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     inkedVariant: null,
     upgrade: {
       description:
-        "Draw 3 cards. Gain 1 ink. Discard 1 random card. If this card is randomly discarded, gain 1 energy and draw 2 cards.",
+        "Draw 3 cards. Gain 1 ink. Discard 1 random card. If this card is randomly discarded, gain 1 energy and draw 1 card.",
       effects: [
         { type: "DRAW_CARDS", value: 3 },
         { type: "GAIN_INK", value: 1 },
         { type: "FORCE_DISCARD_RANDOM", value: 1 },
-      ],
-      onRandomDiscardEffects: [
-        { type: "GAIN_ENERGY", value: 1 },
-        { type: "DRAW_CARDS", value: 2 },
       ],
     },
     isStarterCard: false,
@@ -4888,10 +4864,10 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     },
     upgrade: {
       description:
-        "Deal 6 damage to ALL. Apply 2 Vulnerable to ALL. Gain 1 Focus. Exhaust.",
+        "Deal 6 damage to ALL enemies. Apply 3 Vulnerable to ALL. Gain 1 Focus. Exhaust.",
       effects: [
         { type: "DAMAGE", value: 6 },
-        { type: "APPLY_DEBUFF", value: 2, buff: "VULNERABLE", duration: 2 },
+        { type: "APPLY_DEBUFF", value: 3, buff: "VULNERABLE", duration: 2 },
         { type: "GAIN_FOCUS", value: 1 },
         { type: "EXHAUST", value: 0 },
       ],
@@ -5065,10 +5041,10 @@ const baseLootableCardDefinitions: CardDefinition[] = [
       inkMarkCost: 2,
     },
     upgrade: {
-      description: "Heal 8. Apply 2 Weak to target. Draw 1 card.",
+      description: "Heal 9. Apply 1 Weak to target. Draw 1 card.",
       effects: [
-        { type: "HEAL", value: 8 },
-        { type: "APPLY_DEBUFF", value: 2, buff: "WEAK", duration: 2 },
+        { type: "HEAL", value: 9 },
+        { type: "APPLY_DEBUFF", value: 1, buff: "WEAK", duration: 2 },
         { type: "DRAW_CARDS", value: 1 },
       ],
     },
@@ -5098,10 +5074,10 @@ const baseLootableCardDefinitions: CardDefinition[] = [
       inkMarkCost: 2,
     },
     upgrade: {
-      description: "Gain 9 block. Gain 2 Thorns.",
+      description: "Gain 9 block. Gain 3 Thorns.",
       effects: [
         { type: "BLOCK", value: 9 },
-        { type: "APPLY_BUFF", value: 2, buff: "THORNS" },
+        { type: "APPLY_BUFF", value: 3, buff: "THORNS" },
       ],
     },
     isStarterCard: false,
@@ -5161,9 +5137,9 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     ],
     inkedVariant: null,
     upgrade: {
-      description: "Heal 4. Gain 1 ink. Apply 3 Poison to target. Draw 1 card.",
+      description: "Heal 5. Gain 1 ink. Apply 3 Poison to target. Draw 1 card.",
       effects: [
-        { type: "HEAL", value: 4 },
+        { type: "HEAL", value: 5 },
         { type: "GAIN_INK", value: 1 },
         { type: "APPLY_DEBUFF", value: 3, buff: "POISON" },
         { type: "DRAW_CARDS", value: 1 },
@@ -5297,9 +5273,9 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     },
     upgrade: {
       description:
-        "Gain 8 block. Draw 1 card. Gain 2 block per Vulnerable on enemies.",
+        "Gain 9 block. Draw 1 card. Gain 2 block per Vulnerable on enemies.",
       effects: [
-        { type: "BLOCK", value: 8 },
+        { type: "BLOCK", value: 9 },
         { type: "DRAW_CARDS", value: 1 },
         { type: "BLOCK_PER_DEBUFF", value: 2, buff: "VULNERABLE" },
       ],
@@ -5324,8 +5300,8 @@ const baseLootableCardDefinitions: CardDefinition[] = [
       inkMarkCost: 2,
     },
     upgrade: {
-      description: "Apply 4 Poison to target.",
-      effects: [{ type: "APPLY_DEBUFF", value: 4, buff: "POISON" }],
+      description: "Apply 5 Poison to target.",
+      effects: [{ type: "APPLY_DEBUFF", value: 5, buff: "POISON" }],
     },
     isStarterCard: false,
     biome: "AZTEC",
@@ -5532,9 +5508,9 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     },
     upgrade: {
       description:
-        "Gain 10 block. Gain 1 Focus. Add 1 Dazed to your discard pile. Exhaust.",
+        "Gain 11 block. Gain 1 Focus. Add 1 Dazed to your discard pile. Exhaust.",
       effects: [
-        { type: "BLOCK", value: 10 },
+        { type: "BLOCK", value: 11 },
         { type: "GAIN_FOCUS", value: 1 },
         { type: "ADD_CARD_TO_DISCARD", value: 1, cardId: "dazed" },
         { type: "EXHAUST", value: 0 },
@@ -5778,11 +5754,11 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     },
     upgrade: {
       description:
-        "Deal 5 damage. Apply 2 Poison. Deal 2 damage per Poison on target.",
+        "Deal 5 damage. Apply 3 Poison. Deal 1 damage per Poison on target.",
       effects: [
         { type: "DAMAGE", value: 5 },
-        { type: "APPLY_DEBUFF", value: 2, buff: "POISON" },
-        { type: "DAMAGE_PER_DEBUFF", value: 2, buff: "POISON" },
+        { type: "APPLY_DEBUFF", value: 3, buff: "POISON" },
+        { type: "DAMAGE_PER_DEBUFF", value: 1, buff: "POISON" },
       ],
     },
     isStarterCard: false,
@@ -5903,10 +5879,10 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     ],
     inkedVariant: null,
     upgrade: {
-      description: "Heal 7. Apply 3 Vulnerable to target. Draw 1 card.",
+      description: "Heal 8. Apply 2 Vulnerable to target. Draw 1 card.",
       effects: [
-        { type: "HEAL", value: 7 },
-        { type: "APPLY_DEBUFF", value: 3, buff: "VULNERABLE", duration: 2 },
+        { type: "HEAL", value: 8 },
+        { type: "APPLY_DEBUFF", value: 2, buff: "VULNERABLE", duration: 2 },
         { type: "DRAW_CARDS", value: 1 },
       ],
     },
@@ -6012,12 +5988,13 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     inkedVariant: null,
     upgrade: {
       description:
-        "Draw 2 cards. Gain 2 Strength. Apply 3 Vulnerable to ALL enemies. Exhaust.",
+        "Draw 1 card. Gain 2 Strength. Apply 3 Vulnerable to ALL enemies. Exhaust.",
       effects: [
-        { type: "DRAW_CARDS", value: 2 },
+        { type: "DRAW_CARDS", value: 1 },
         { type: "GAIN_STRENGTH", value: 2 },
         { type: "APPLY_DEBUFF", value: 3, buff: "VULNERABLE", duration: 2 },
         { type: "EXHAUST", value: 0 },
+        { type: "EMPTY_DRAW_PILE_BLOCK", value: 14 },
       ],
     },
     isStarterCard: false,
@@ -6050,10 +6027,10 @@ const baseLootableCardDefinitions: CardDefinition[] = [
       inkMarkCost: 2,
     },
     upgrade: {
-      description: "Draw 2 cards. Apply 2 Weak to target.",
+      description: "Draw 2 cards. Apply 3 Weak to target.",
       effects: [
         { type: "DRAW_CARDS", value: 2 },
-        { type: "APPLY_DEBUFF", value: 2, buff: "WEAK", duration: 2 },
+        { type: "APPLY_DEBUFF", value: 3, buff: "WEAK", duration: 2 },
       ],
     },
     isStarterCard: false,
@@ -6145,9 +6122,9 @@ const baseLootableCardDefinitions: CardDefinition[] = [
       inkMarkCost: 2,
     },
     upgrade: {
-      description: "Deal 8 damage. Gain 1 energy. Gain 1 ink.",
+      description: "Deal 9 damage. Gain 1 energy. Gain 1 ink.",
       effects: [
-        archiveDamage(8),
+        archiveDamage(9),
         { type: "GAIN_ENERGY", value: 1 },
         { type: "GAIN_INK", value: 1 },
       ],
@@ -6181,11 +6158,12 @@ const baseLootableCardDefinitions: CardDefinition[] = [
       inkMarkCost: 2,
     },
     upgrade: {
-      description: "Deal 6 damage to ALL. Apply 2 Weak to ALL. Gain 5 Block.",
+      description:
+        "Deal 6 damage to ALL enemies. Apply 2 Weak to ALL. Gain 7 Block.",
       effects: [
         { type: "DAMAGE", value: 6 },
         { type: "APPLY_DEBUFF", value: 2, buff: "WEAK", duration: 2 },
-        { type: "BLOCK", value: 5 },
+        { type: "BLOCK", value: 7 },
       ],
     },
     isStarterCard: false,
@@ -6239,10 +6217,10 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     inkedVariant: null,
     upgrade: {
       description:
-        "Deal 5 damage to ALL enemies. Deal 3 damage per Vulnerable on enemies. Exhaust.",
+        "Deal 5 damage to ALL enemies. Deal 4 damage per Vulnerable on enemies. Exhaust.",
       effects: [
         { type: "DAMAGE", value: 5 },
-        { type: "DAMAGE_PER_DEBUFF", value: 3, buff: "VULNERABLE" },
+        { type: "DAMAGE_PER_DEBUFF", value: 4, buff: "VULNERABLE" },
         { type: "EXHAUST", value: 0 },
       ],
     },
@@ -6423,9 +6401,9 @@ const baseLootableCardDefinitions: CardDefinition[] = [
       inkMarkCost: 3,
     },
     upgrade: {
-      description: "Gain 18 block. Draw 1 card.",
+      description: "Gain 19 block. Draw 1 card.",
       effects: [
-        { type: "BLOCK", value: 18 },
+        { type: "BLOCK", value: 19 },
         { type: "DRAW_CARDS", value: 1 },
       ],
     },
@@ -6806,10 +6784,10 @@ const baseLootableCardDefinitions: CardDefinition[] = [
       inkMarkCost: 2,
     },
     upgrade: {
-      description: "Piochez 3 cartes. Applique 1 Poison à tous les ennemis.",
+      description: "Piochez 2 cartes. Applique 2 Poison à tous les ennemis.",
       effects: [
-        { type: "DRAW_CARDS", value: 3 },
-        { type: "APPLY_DEBUFF", value: 1, buff: "POISON" },
+        { type: "DRAW_CARDS", value: 2 },
+        { type: "APPLY_DEBUFF", value: 2, buff: "POISON" },
       ],
     },
     isStarterCard: false,
@@ -6838,9 +6816,9 @@ const baseLootableCardDefinitions: CardDefinition[] = [
       inkMarkCost: 3,
     },
     upgrade: {
-      description: "Inflige 10 dégâts. Applique 8 Poison.",
+      description: "Inflige 11 dégâts. Applique 8 Poison.",
       effects: [
-        { type: "DAMAGE", value: 10 },
+        { type: "DAMAGE", value: 11 },
         { type: "APPLY_DEBUFF", value: 8, buff: "POISON" },
       ],
     },
@@ -6856,18 +6834,24 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     inkCost: 0,
     targeting: "SINGLE_ENEMY",
     rarity: "UNCOMMON",
-    description: "Double le Poison sur la cible.",
-    effects: [{ type: "DOUBLE_POISON", value: 2 }],
+    description: "Applique 1 Poison, puis double le Poison sur la cible.",
+    effects: [
+      { type: "APPLY_DEBUFF", value: 1, buff: "POISON" },
+      { type: "DOUBLE_POISON", value: 2 },
+    ],
     inkedVariant: {
-      description: "Triple le Poison sur la cible.",
-      effects: [{ type: "DOUBLE_POISON", value: 3 }],
+      description: "Applique 1 Poison, puis triple le Poison sur la cible.",
+      effects: [
+        { type: "APPLY_DEBUFF", value: 1, buff: "POISON" },
+        { type: "DOUBLE_POISON", value: 3 },
+      ],
       inkMarkCost: 2,
     },
     upgrade: {
-      description: "Double le Poison sur la cible. Piochez 1 carte.",
+      description: "Applique 3 Poison, puis double le Poison sur la cible.",
       effects: [
+        { type: "APPLY_DEBUFF", value: 3, buff: "POISON" },
         { type: "DOUBLE_POISON", value: 2 },
-        { type: "DRAW_CARDS", value: 1 },
       ],
     },
     isStarterCard: false,
@@ -6899,9 +6883,9 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     },
     upgrade: {
       description:
-        "Inflige 8 dégâts. Inflige 2 dégâts supplémentaires par débuff sur la cible.",
+        "Inflige 9 dégâts. Inflige 2 dégâts supplémentaires par débuff sur la cible.",
       effects: [
-        { type: "DAMAGE", value: 8 },
+        { type: "DAMAGE", value: 9 },
         { type: "DAMAGE_PER_DEBUFF", value: 2, buff: "POISON" },
       ],
     },
@@ -7083,8 +7067,8 @@ const baseLootableCardDefinitions: CardDefinition[] = [
       inkMarkCost: 3,
     },
     upgrade: {
-      description: "Inflige 28 dégâts.",
-      effects: [{ type: "DAMAGE", value: 28 }],
+      description: "Inflige 29 dégâts.",
+      effects: [{ type: "DAMAGE", value: 29 }],
     },
     isStarterCard: false,
     biome: "LIBRARY",
@@ -7141,8 +7125,8 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     },
     upgrade: {
       description:
-        "Inflige 5 dégâts par encre actuelle à tous les ennemis. Dépense toute l'encre.",
-      effects: [{ type: "DAMAGE_PER_CURRENT_INK", value: 5 }],
+        "Inflige 6 dégâts par encre actuelle à tous les ennemis. Dépense toute l'encre.",
+      effects: [{ type: "DAMAGE_PER_CURRENT_INK", value: 6 }],
     },
     isStarterCard: false,
     biome: "LIBRARY",
@@ -7378,10 +7362,10 @@ const BESTIARY_NORMAL_CARD_OVERRIDES: Record<string, BestiaryCardTemplate> = {
     ],
     upgrade: {
       description:
-        "Deal 8 damage. If you have another upgraded card in hand, deal 8 more damage.",
+        "Deal 8 damage. If you have another upgraded card in hand, deal 9 more damage.",
       effects: [
         { type: "DAMAGE", value: 8 },
-        { type: "DAMAGE_BONUS_IF_UPGRADED_IN_HAND", value: 8 },
+        { type: "DAMAGE_BONUS_IF_UPGRADED_IN_HAND", value: 9 },
       ],
     },
   }),
@@ -7419,10 +7403,10 @@ const BESTIARY_NORMAL_CARD_OVERRIDES: Record<string, BestiaryCardTemplate> = {
     ],
     upgrade: {
       description:
-        "Deal 2 damage to ALL enemies. Apply 2 Poison to ALL enemies. Add 1 Dazed to your discard pile.",
+        "Deal 2 damage to ALL enemies. Apply 3 Poison to ALL enemies. Add 1 Dazed to your discard pile.",
       effects: [
         { type: "DAMAGE", value: 2 },
-        { type: "APPLY_DEBUFF", value: 2, buff: "POISON" },
+        { type: "APPLY_DEBUFF", value: 3, buff: "POISON" },
         { type: "ADD_CARD_TO_DISCARD", value: 1, cardId: "dazed" },
       ],
     },
@@ -7454,9 +7438,9 @@ const BESTIARY_NORMAL_CARD_OVERRIDES: Record<string, BestiaryCardTemplate> = {
       { type: "UPGRADE_RANDOM_CARD_IN_HAND", value: 1 },
     ],
     upgrade: {
-      description: "Gain 8 block. Upgrade a random card in your hand.",
+      description: "Gain 9 block. Upgrade a random card in your hand.",
       effects: [
-        { type: "BLOCK", value: 8 },
+        { type: "BLOCK", value: 9 },
         { type: "UPGRADE_RANDOM_CARD_IN_HAND", value: 1 },
       ],
     },
@@ -7494,9 +7478,9 @@ const BESTIARY_NORMAL_CARD_OVERRIDES: Record<string, BestiaryCardTemplate> = {
     ],
     upgrade: {
       description:
-        "Deal 5 damage. Deal 4 more damage for each time Deep One Dossier was played this combat.",
+        "Deal 6 damage. Deal 4 more damage for each time Deep One Dossier was played this combat.",
       effects: [
-        { type: "DAMAGE", value: 5 },
+        { type: "DAMAGE", value: 6 },
         { type: "DAMAGE_PER_THIS_CARD_PLAYED", value: 4 },
       ],
     },
@@ -7577,9 +7561,9 @@ const BESTIARY_NORMAL_CARD_OVERRIDES: Record<string, BestiaryCardTemplate> = {
       { type: "EXHAUST", value: 0 },
     ],
     upgrade: {
-      description: "Deal 6 damage. Add Sun Dive to your discard pile. Exhaust.",
+      description: "Deal 7 damage. Add Sun Dive to your discard pile. Exhaust.",
       effects: [
-        { type: "DAMAGE", value: 6 },
+        { type: "DAMAGE", value: 7 },
         {
           type: "ADD_CARD_TO_DISCARD",
           value: 1,
@@ -7624,9 +7608,9 @@ const BESTIARY_NORMAL_CARD_OVERRIDES: Record<string, BestiaryCardTemplate> = {
     ],
     upgrade: {
       description:
-        "Deal 7 damage. Return 1 random non-Clog card from discard to hand.",
+        "Deal 8 damage. Return 1 random non-Clog card from discard to hand.",
       effects: [
-        { type: "DAMAGE", value: 7 },
+        { type: "DAMAGE", value: 8 },
         { type: "MOVE_RANDOM_NON_CLOG_DISCARD_TO_HAND", value: 1 },
       ],
     },
@@ -7737,13 +7721,10 @@ const BESTIARY_NORMAL_CARD_OVERRIDES: Record<string, BestiaryCardTemplate> = {
     ],
     upgrade: {
       description:
-        "Gain 6 block. Return 1 random non-Clog card from discard to hand. If this card is randomly discarded, return 2 random non-Clog cards from discard to hand.",
+        "Gain 7 block. Return 1 random non-Clog card from discard to hand. If this card is randomly discarded, return 2 random non-Clog cards from discard to hand.",
       effects: [
-        { type: "BLOCK", value: 6 },
+        { type: "BLOCK", value: 7 },
         { type: "MOVE_RANDOM_NON_CLOG_DISCARD_TO_HAND", value: 1 },
-      ],
-      onRandomDiscardEffects: [
-        { type: "MOVE_RANDOM_NON_CLOG_DISCARD_TO_HAND", value: 2 },
       ],
     },
   }),
@@ -7762,12 +7743,11 @@ const BESTIARY_NORMAL_CARD_OVERRIDES: Record<string, BestiaryCardTemplate> = {
     onRandomDiscardEffects: [{ type: "DRAW_CARDS", value: 2 }],
     upgrade: {
       description:
-        "Deal 6 damage. Discard 1 random card. If this card is randomly discarded, draw 2 cards.",
+        "Deal 7 damage. Discard 1 random card. If this card is randomly discarded, draw 2 cards.",
       effects: [
-        { type: "DAMAGE", value: 6 },
+        { type: "DAMAGE", value: 7 },
         { type: "FORCE_DISCARD_RANDOM", value: 1 },
       ],
-      onRandomDiscardEffects: [{ type: "DRAW_CARDS", value: 2 }],
     },
   }),
   mask_hunter: makeBestiaryCardTemplate({
@@ -7802,9 +7782,9 @@ const BESTIARY_NORMAL_CARD_OVERRIDES: Record<string, BestiaryCardTemplate> = {
     ],
     upgrade: {
       description:
-        "Deal 5 damage. If target already has Poison, deal 5 damage again. Apply 3 Poison.",
+        "Deal 6 damage. If target already has Poison, deal 5 damage again. Apply 3 Poison.",
       effects: [
-        { type: "DAMAGE", value: 5 },
+        { type: "DAMAGE", value: 6 },
         { type: "DAMAGE_IF_TARGET_HAS_DEBUFF", value: 5, buff: "POISON" },
         { type: "APPLY_DEBUFF", value: 3, buff: "POISON" },
       ],
@@ -7830,10 +7810,6 @@ const BESTIARY_NORMAL_CARD_OVERRIDES: Record<string, BestiaryCardTemplate> = {
       effects: [
         { type: "DRAW_CARDS", value: 2 },
         { type: "ADD_CARD_TO_DISCARD", value: 1, cardId: "dazed" },
-      ],
-      onRandomDiscardEffects: [
-        { type: "GAIN_ENERGY", value: 1 },
-        { type: "GAIN_INK", value: 1 },
       ],
     },
   }),
@@ -7874,11 +7850,11 @@ const BESTIARY_ELITE_CARD_OVERRIDES: Record<string, BestiaryCardTemplate> = {
     ],
     upgrade: {
       description:
-        "Double Poison on target. Apply 2 Weak. Gain 8 block. Exhaust.",
+        "Double Poison on target. Apply 2 Weak. Gain 9 block. Exhaust.",
       effects: [
         { type: "DOUBLE_POISON", value: 2 },
         { type: "APPLY_DEBUFF", value: 2, buff: "WEAK", duration: 2 },
-        { type: "BLOCK", value: 8 },
+        { type: "BLOCK", value: 9 },
         { type: "EXHAUST", value: 0 },
       ],
     },
@@ -7899,11 +7875,11 @@ const BESTIARY_ELITE_CARD_OVERRIDES: Record<string, BestiaryCardTemplate> = {
     ],
     upgrade: {
       description:
-        "Deal 10 damage. Deal 3 more per Vulnerable on target. Gain 10 block. Exhaust.",
+        "Deal 11 damage. Deal 3 more per Vulnerable on target. Gain 11 block. Exhaust.",
       effects: [
-        { type: "DAMAGE", value: 10 },
+        { type: "DAMAGE", value: 11 },
         { type: "DAMAGE_PER_DEBUFF", value: 3, buff: "VULNERABLE" },
-        { type: "BLOCK", value: 10 },
+        { type: "BLOCK", value: 11 },
         { type: "EXHAUST", value: 0 },
       ],
     },
@@ -7918,7 +7894,6 @@ const BESTIARY_ELITE_CARD_OVERRIDES: Record<string, BestiaryCardTemplate> = {
       "Gain Venom Rite. Venom Rite: Every time your cards apply 6 Poison, deal 5 damage to ALL enemies.",
     effects: [{ type: "APPLY_BUFF", value: 1, buff: "POISON_BURST" }],
     upgrade: {
-      energyCost: 1,
       description:
         "Gain Venom Rite. Venom Rite: Every time your cards apply 6 Poison, deal 5 damage to ALL enemies.",
       effects: [{ type: "APPLY_BUFF", value: 1, buff: "POISON_BURST" }],
@@ -7936,10 +7911,10 @@ const BESTIARY_ELITE_CARD_OVERRIDES: Record<string, BestiaryCardTemplate> = {
       { type: "EXHAUST", value: 0 },
     ],
     upgrade: {
-      description: "Deal 15 damage. Apply 2 Weak. Gain 2 Strength. Exhaust.",
+      description: "Deal 16 damage. Apply 3 Weak. Gain 2 Strength. Exhaust.",
       effects: [
-        { type: "DAMAGE", value: 15 },
-        { type: "APPLY_DEBUFF", value: 2, buff: "WEAK", duration: 2 },
+        { type: "DAMAGE", value: 16 },
+        { type: "APPLY_DEBUFF", value: 3, buff: "WEAK", duration: 2 },
         { type: "GAIN_STRENGTH", value: 2 },
         { type: "EXHAUST", value: 0 },
       ],
@@ -8009,9 +7984,9 @@ const BESTIARY_ELITE_CARD_OVERRIDES: Record<string, BestiaryCardTemplate> = {
     ],
     upgrade: {
       description:
-        "Deal 13 damage. Apply 6 Bleed. Upgrade a random card in your hand. Exhaust.",
+        "Deal 14 damage. Apply 6 Bleed. Upgrade a random card in your hand. Exhaust.",
       effects: [
-        { type: "DAMAGE", value: 13 },
+        { type: "DAMAGE", value: 14 },
         { type: "APPLY_DEBUFF", value: 6, buff: "BLEED", duration: 6 },
         { type: "UPGRADE_RANDOM_CARD_IN_HAND", value: 1 },
         { type: "EXHAUST", value: 0 },
@@ -8067,9 +8042,9 @@ const BESTIARY_ELITE_CARD_OVERRIDES: Record<string, BestiaryCardTemplate> = {
     ],
     upgrade: {
       description:
-        "Deal 10 damage. Apply 4 Bleed. Deal 4 more damage per Weak on target. Exhaust.",
+        "Deal 11 damage. Apply 4 Bleed. Deal 4 more damage per Weak on target. Exhaust.",
       effects: [
-        { type: "DAMAGE", value: 10 },
+        { type: "DAMAGE", value: 11 },
         { type: "APPLY_DEBUFF", value: 4, buff: "BLEED", duration: 4 },
         { type: "DAMAGE_PER_DEBUFF", value: 4, buff: "WEAK" },
         { type: "EXHAUST", value: 0 },
@@ -8091,9 +8066,9 @@ const BESTIARY_ELITE_CARD_OVERRIDES: Record<string, BestiaryCardTemplate> = {
     ],
     upgrade: {
       description:
-        "Gain 8 block. Return 2 random non-Clog cards from discard to hand. Exhaust.",
+        "Gain 10 block. Return 2 random non-Clog cards from discard to hand. Exhaust.",
       effects: [
-        { type: "BLOCK", value: 8 },
+        { type: "BLOCK", value: 10 },
         { type: "MOVE_RANDOM_NON_CLOG_DISCARD_TO_HAND", value: 2 },
         { type: "EXHAUST", value: 0 },
       ],
@@ -8130,7 +8105,6 @@ const BESTIARY_ELITE_CARD_OVERRIDES: Record<string, BestiaryCardTemplate> = {
       "Gain Ember Flow. Ember Flow: Whenever one of your cards Exhausts, gain 1 energy.",
     effects: [{ type: "APPLY_BUFF", value: 1, buff: "EXHAUST_ENERGY" }],
     upgrade: {
-      energyCost: 1,
       description:
         "Gain Ember Flow. Ember Flow: Whenever one of your cards Exhausts, gain 1 energy.",
       effects: [{ type: "APPLY_BUFF", value: 1, buff: "EXHAUST_ENERGY" }],

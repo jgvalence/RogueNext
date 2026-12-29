@@ -7,6 +7,66 @@ import type { Effect } from "../schemas/effects";
 import type { CardInstance } from "../schemas/cards";
 import { getUpgradeDirections } from "./upgrade-directions";
 
+/*
+ * Upgrade A is the stronger card: its numbers go up and nothing is added.
+ * Upgrade B is another card: half of that gain, and an effect of its own.
+ * Some costly cards make it a choice of cost instead: one upgrade costs 1 Energy
+ * less and changes nothing else, the other one takes the whole gain.
+ */
+
+/** The upgrade that costs 1 Energy less. Never on a card that would cost 0. */
+const CHEAPER_UPGRADE: Readonly<Record<string, CardUpgradeBranch>> = {
+  annotation: "A",
+  mythic_blow: "A",
+  rage_of_ages: "A",
+  curse_word: "A",
+  folk_epic: "A",
+  bestiary_elite_sekhmet_chosen: "A",
+  bestiary_elite_huitzilopochtli_enforcer: "A",
+  bestiary_elite_morrigan_chosen: "A",
+  bestiary_elite_jormungandr_spawn: "A",
+  bestiary_elite_anubis_champion: "A",
+  bestiary_elite_wild_hunt_hound: "A",
+  meditation: "A",
+  frost_witch: "A",
+  cosmic_archive: "A",
+  fates_decree: "A",
+  saga_keeper: "A",
+  bestiary_elite_minotaur: "A",
+  bestiary_elite_koschei_herald: "A",
+  bestiary_elite_legba_emissary: "A",
+  epic_saga: "A",
+  olympian_scripture: "A",
+  blood_codex: "A",
+  green_man_verse: "A",
+  cosmic_spider: "A",
+  tempete_d_encre: "A",
+  bestiary_elite_valkyrie: "A",
+  bestiary_elite_elder_hybrid: "A",
+  bestiary_elite_quetzal_harbinger: "A",
+  labyrinth: "A",
+  starborn_omen: "A",
+  eclipse_vow: "A",
+  ancient_grove: "A",
+  scribes_judgment: "A",
+  griot_legacy: "A",
+  heavy_strike: "B",
+  rune_storm: "B",
+  spell_inscription: "B",
+  iron_bard: "B",
+  venin_du_serpent: "B",
+  ancient_ward: "B",
+  titans_wrath: "B",
+  void_scripture: "B",
+  double_ou_rien: "B",
+  berserker_charge: "B",
+  buffalo_charge: "B",
+  olympian_cleave: "B",
+  anubis_strike: "B",
+  jaguar_pounce: "B",
+  iron_samovar: "B",
+};
+
 export function boostEffectsForUpgrade(effects: Effect[]): Effect[] {
   return effects.map((effect) => {
     switch (effect.type) {
@@ -61,108 +121,17 @@ function replaceValuesInDescription(
   return nextDescription;
 }
 
-function effectPattern(effects: Effect[]): string {
-  return JSON.stringify(
-    effects.map(({ value: _value, duration: _duration, ...effect }) => effect)
-  );
-}
-
-/** Cards that gave back their Energy, or came back every shuffle, once upgraded. */
-const TAMED_CARDS = new Set([
-  "saga_of_blood",
-  "index_of_echoes",
-  "rituel_interdit",
-  "concentration_totale",
-  "curse_word",
-]);
-
-/**
- * The rule every card will follow: upgrade A raises the numbers or lowers the
- * cost and adds nothing, upgrade B takes half of that gain and its own effect.
- * Starter cards come first, the others still add a generic bonus to A.
- */
-const followsUpgradeRule = (def: CardDefinition) => def.rarity === "STARTER";
-export const hasPlainUpgradeA = (def: CardDefinition) =>
-  followsUpgradeRule(def) || TAMED_CARDS.has(def.id);
-
-function buildReliableCreativeUpgrade(
-  def: CardDefinition,
-  upgrade: CardUpgrade
-): CardUpgrade {
-  if (
-    hasPlainUpgradeA(def) ||
-    effectPattern(def.effects) !== effectPattern(upgrade.effects)
-  )
-    return upgrade;
-
-  const candidates: Array<{ effect: Effect; text: string }> =
-    def.type === "ATTACK"
-      ? def.targeting === "SINGLE_ENEMY"
-        ? [
-            {
-              effect: {
-                type: "DAMAGE_IF_TARGET_HAS_DEBUFF",
-                value: 4,
-                buff: "WEAK",
-              },
-              text: " Deal 4 additional damage if the target is Weak.",
-            },
-            { effect: { type: "GAIN_INK", value: 1 }, text: " Gain 1 Ink." },
-            { effect: { type: "DRAW_CARDS", value: 1 }, text: " Draw 1 card." },
-          ]
-        : [
-            { effect: { type: "GAIN_INK", value: 1 }, text: " Gain 1 Ink." },
-            { effect: { type: "BLOCK", value: 4 }, text: " Gain 4 Block." },
-            { effect: { type: "DRAW_CARDS", value: 1 }, text: " Draw 1 card." },
-          ]
-      : [
-          { effect: { type: "DRAW_CARDS", value: 1 }, text: " Draw 1 card." },
-          { effect: { type: "GAIN_INK", value: 2 }, text: " Gain 2 Ink." },
-          {
-            effect: { type: "MOVE_RANDOM_NON_CLOG_DISCARD_TO_HAND", value: 1 },
-            text: " Return a non-Clog card from your discard pile to your hand.",
-          },
-        ];
-  const occupied = new Set([
-    ...def.effects.map((effect) => effect.type),
-    ...getAlternativeEffectTypes(def),
-  ]);
-  const offset = [...def.id].reduce(
-    (sum, character) => sum + character.charCodeAt(0),
-    0
-  );
-  const ordered = candidates.map(
-    (_, index) => candidates[(index + offset) % candidates.length]!
-  );
-  const choice =
-    ordered.find(({ effect }) => !occupied.has(effect.type)) ?? ordered[0]!;
-  return {
-    ...upgrade,
-    description: `${upgrade.description}${choice.text}`,
-    effects: [...upgrade.effects, choice.effect],
-  };
-}
-
-function getAlternativeEffectTypes(def: CardDefinition): string[] {
-  if (def.characterId === "scribe")
-    return ["UPGRADE_RANDOM_CARD_IN_HAND", "COPY_LAST_CARD_TO_HAND"];
-  if (def.characterId === "bibliothecaire")
-    return ["TOPDECK_FROM_DISCARD", "ARCHIVE_AND_DRAW"];
-  if (def.characterId === "griot") return ["RHYTHM_REWARD", "PROPAGATE_DOT"];
-  if (def.characterId === "fou")
-    return ["EXACT_ENERGY_REWARD", "TAKE_ENERGY_DEBT", "EXACT_INK_REWARD"];
-  return [];
-}
-
 export function buildUpgradedCardDefinition(
   def: CardDefinition,
   branch: CardUpgradeBranch = "A"
 ): CardDefinition {
   const selectedUpgrade = getCardUpgrade(def, branch);
   const baseKeys = new Set(def.effects.map(withoutValue));
-  const inkEffects =
-    def.inkedVariant?.upgradedEffects ??
-    boostEffectsForUpgrade(def.inkedVariant?.effects ?? []);
+  const inkEffects = keepRaisedValues(
+    getUpgradedInkedEffects(def, branch),
+    def.effects,
+    selectedUpgrade.effects
+  );
   const inkKeys = new Set(inkEffects.map(withoutValue));
   const inkTarget = def.inkedVariant?.targeting ?? def.targeting;
   const branchSpecificInkedEffects = selectedUpgrade.effects.filter(
@@ -176,11 +145,13 @@ export function buildUpgradedCardDefinition(
         ...def.inkedVariant,
         effects: [...inkEffects, ...branchSpecificInkedEffects],
         description:
-          def.inkedVariant.upgradedDescription ??
+          (branch === "A" && !CHEAPER_UPGRADE[def.id]
+            ? def.inkedVariant.upgradedDescription
+            : undefined) ??
           replaceValuesInDescription(
             def.inkedVariant.description,
             def.inkedVariant.effects,
-            boostEffectsForUpgrade(def.inkedVariant.effects)
+            inkEffects
           ),
       }
     : null;
@@ -219,19 +190,67 @@ function withoutValue({
   return JSON.stringify(effect);
 }
 
-/** The base effects of a card, halfway to what upgrade A makes of them. */
-function takeHalfOfUpgradeA(def: CardDefinition): Effect[] {
-  if (!followsUpgradeRule(def)) return def.effects;
-  const upgraded = getCardUpgrade(def, "A").effects;
-  return def.effects.map((effect) => {
+/** The effects of `base`, raised to `share` of what they become in `upgraded`. */
+function raise(base: Effect[], upgraded: Effect[], share: number): Effect[] {
+  return base.map((effect) => {
     const target = upgraded.find(
       (candidate) => withoutValue(candidate) === withoutValue(effect)
     );
     return target
       ? {
           ...effect,
-          value: effect.value + Math.trunc((target.value - effect.value) / 2),
+          value:
+            effect.value + Math.trunc((target.value - effect.value) * share),
         }
+      : effect;
+  });
+}
+
+/** How much of the full gain an upgrade takes. */
+function getGainShare(def: CardDefinition, branch: CardUpgradeBranch): number {
+  const cheaper = CHEAPER_UPGRADE[def.id];
+  if (cheaper) return cheaper === branch ? 0 : 1;
+  return branch === "A" ? 1 : 0.5;
+}
+
+/** The full gain of a card: what its data says, or the usual raise. */
+function getFullUpgrade(def: CardDefinition): CardUpgrade {
+  return (
+    def.upgrade ?? {
+      description: buildUpgradedDescriptionFromEffects(def),
+      effects: boostEffectsForUpgrade(def.effects),
+      onRandomDiscardEffects: boostEffectsForUpgrade(
+        def.onRandomDiscardEffects ?? []
+      ),
+    }
+  );
+}
+
+function getUpgradedInkedEffects(
+  def: CardDefinition,
+  branch: CardUpgradeBranch
+): Effect[] {
+  if (!def.inkedVariant) return [];
+  const { effects, upgradedEffects } = def.inkedVariant;
+  const full = upgradedEffects ?? boostEffectsForUpgrade(effects);
+  const share = getGainShare(def, branch);
+  return share === 1 ? full : raise(effects, full, share);
+}
+
+/** Spending Ink never gives less than what the upgrade gives without it. */
+function keepRaisedValues(
+  inked: Effect[],
+  base: Effect[],
+  upgraded: Effect[]
+): Effect[] {
+  return inked.map((effect) => {
+    const isSame = (other: Effect) =>
+      withoutValue(other) === withoutValue(effect);
+    const before = base.find(isSame)?.value ?? Infinity;
+    const after = upgraded.find(isSame)?.value ?? 0;
+    // A lower number can also be a gain, such as fewer HP lost.
+    return after > before && after > effect.value
+      ? { ...effect, value: after }
       : effect;
   });
 }
@@ -251,21 +270,17 @@ function buildAlternativeUpgrade(def: CardDefinition): CardUpgrade {
   // class-wide default. Keep their base signatures in both branches.
   const authoredAlternatives: Record<string, { effect: Effect; text: string }> =
     {
-      heavy_strike: {
-        effect: { type: "DAMAGE_PER_EXHAUSTED_CARD", value: 2 },
-        text: " Deal 2 additional damage per exhausted card.",
-      },
       curse_word: {
         effect: { type: "GAIN_INK", value: 2 },
         text: " Gain 2 Ink.",
       },
-      venin_du_serpent: {
-        effect: { type: "PROPAGATE_DOT", value: 1 },
-        text: " Spread the target's Poison and Bleed concentration to other enemies.",
-      },
       plague_of_words: {
         effect: { type: "PROPAGATE_DOT", value: 1 },
         text: " Spread the target's Poison and Bleed concentration to other enemies.",
+      },
+      sealed_tome: {
+        effect: { type: "ARCHIVE_AND_DRAW", value: 1 },
+        text: " Archive a card; it returns upgraded next turn. Draw a card.",
       },
       healing_script: {
         effect: { type: "ARCHIVE_AND_DRAW", value: 1 },
@@ -273,10 +288,17 @@ function buildAlternativeUpgrade(def: CardDefinition): CardUpgrade {
       },
     };
   const authored = authoredAlternatives[def.id];
+  const effects = raise(
+    def.effects,
+    getFullUpgrade(def).effects,
+    getGainShare(def, "B")
+  );
+  const describe = (text: string) =>
+    `${replaceValuesInDescription(def.description, def.effects, effects)}${text}`;
   if (authored && isCompatibleUpgradeEffect(authored.effect, def.targeting)) {
     return {
-      description: `${def.description}${authored.text}`,
-      effects: [...def.effects, authored.effect],
+      description: describe(authored.text),
+      effects: [...effects, authored.effect],
       onRandomDiscardEffects: def.onRandomDiscardEffects,
     };
   }
@@ -429,9 +451,8 @@ function buildAlternativeUpgrade(def: CardDefinition): CardUpgrade {
   };
   const bonusDescription =
     bonusDescriptions[bonusEffect.type] ?? ` Trigger ${bonusEffect.type}.`;
-  const effects = takeHalfOfUpgradeA(def);
   return {
-    description: `${replaceValuesInDescription(def.description, def.effects, effects)}${bonusDescription}`,
+    description: describe(bonusDescription),
     effects: [...effects, bonusEffect],
     onRandomDiscardEffects: def.onRandomDiscardEffects,
   };
@@ -458,15 +479,15 @@ export function getCardUpgrade(
   if (def.upgradeBranches) {
     return def.upgradeBranches[branch === "A" ? 0 : 1];
   }
-  if (branch === "B") return buildAlternativeUpgrade(def);
-  if (def.upgrade) return buildReliableCreativeUpgrade(def, def.upgrade);
-  return buildReliableCreativeUpgrade(def, {
-    description: buildUpgradedDescriptionFromEffects(def),
-    effects: boostEffectsForUpgrade(def.effects),
-    onRandomDiscardEffects: boostEffectsForUpgrade(
-      def.onRandomDiscardEffects ?? []
-    ),
-  });
+  if (CHEAPER_UPGRADE[def.id] === branch) {
+    return {
+      energyCost: def.energyCost - 1,
+      description: def.description,
+      effects: def.effects,
+      onRandomDiscardEffects: def.onRandomDiscardEffects,
+    };
+  }
+  return branch === "B" ? buildAlternativeUpgrade(def) : getFullUpgrade(def);
 }
 
 export function getCardUpgradeBranches(
