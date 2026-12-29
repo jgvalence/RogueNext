@@ -255,7 +255,7 @@ describe("the five gestures of the first fight", () => {
       ).player.inkCurrent;
     const plays = { analyticsCardPlays: { strike: 1, defend: 1 } };
     expect(at({})).toBe(0);
-    expect(at(plays)).toBe(3);
+    expect(at(plays)).toBe(2);
     expect(at({ ...plays, inkPowerUsedThisTurn: true })).toBe(2);
     expect(
       at({

@@ -44,6 +44,59 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    id: "2026-12-29.2",
+    date: "2026-12-29",
+    rulesVersion: "2026-12-29.2",
+    title: {
+      fr: "Une réserve d’Encre par héros, des améliorations plus nettes",
+      en: "An Ink reserve for each hero, clearer upgrades",
+    },
+    sections: [
+      {
+        kind: "balance",
+        items: [
+          {
+            fr: "La réserve d’Encre dépend du héros : 5 pour le Scribe, 3 pour la Bibliothécaire, le Griot et le Fou, au lieu de 5 pour tous. Les reliques et l’histoire qui l’agrandissent comptent donc davantage.",
+            en: "The Ink reserve depends on the hero: 5 for the Scribe, 3 for the Librarian, the Griot and the Fool, instead of 5 for everyone. The relics and the story that enlarge it matter more.",
+          },
+          {
+            fr: "Chhhut, le troisième pouvoir de la Bibliothécaire, coûte 4 Encre au lieu de 6.",
+            en: "Shhh, the Librarian’s third power, costs 4 Ink instead of 6.",
+          },
+          {
+            fr: "Calligraphie, le premier pouvoir du Scribe, coûte 2 Encre au lieu de 3.",
+            en: "Calligraphy, the Scribe’s first power, costs 2 Ink instead of 3.",
+          },
+          {
+            fr: "Venin, le premier pouvoir du Griot, applique 3 Poison à tous les ennemis au lieu de 4.",
+            en: "Venom, the Griot’s first power, applies 3 Poison to all enemies instead of 4.",
+          },
+          {
+            fr: "Cartes de départ : l’amélioration A augmente la carte et n’ajoute rien d’autre. L’amélioration B garde la moitié de ce gain et ajoute un effet qui lui est propre.",
+            en: "Starter cards: upgrade A makes the card stronger and adds nothing else. Upgrade B keeps half of that gain and adds an effect of its own.",
+          },
+          {
+            fr: "Améliorations A revues : Saga du sang (3 cartes piochées, 1 Énergie), Rituel Interdit (11 Poison et 7 Saignement, mais toujours Épuisement), Concentration Totale (4 Force, mais toujours Épuisement). Celles d’Index des échos et de Mot maudit n’ajoutent plus de bonus.",
+            en: "Upgrades A reworked: Saga of Blood (draw 3 cards, 1 Energy), Forbidden Ritual (11 Poison and 7 Bleed, but still Exhaust), Total Focus (4 Strength, but still Exhaust). Those of Index of Echoes and Curse Word no longer add a bonus.",
+          },
+        ],
+      },
+      {
+        kind: "interface",
+        items: [
+          {
+            fr: "Avant le départ, la réserve d’Encre de chaque héros est affichée sur sa carte.",
+            en: "Before a run, each hero’s Ink reserve is shown on their card.",
+          },
+          {
+            fr: "« Réécrire » précise quand votre réserve est trop petite pour changer la cible d’une attaque.",
+            en: "“Rewrite” says when your reserve is too small to change the target of an attack.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "2026-12-29.1",
     date: "2026-12-29",
     rulesVersion: "2026-12-29.1",

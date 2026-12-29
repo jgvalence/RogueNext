@@ -44,7 +44,9 @@ describe("what counts toward a boss's goals", () => {
     const state = fight();
     state.hand = [card("strike")];
     const next = applyInkPower(state, "CALLIGRAPHIE", null, cards, rng());
-    expect(bindings(next).inkActive).toBe(false);
+    expect(bindings(next).inkProgress).toBe(2);
+    // Two Ink are not enough: the goal asks for three in the same turn.
+    expect(bindings(next).inkActive).toBe(true);
     // The first spend of the turn still costs its penalty.
     expect(next.discardPile.map((c) => c.definitionId)).toContain(
       "haunting_regret"

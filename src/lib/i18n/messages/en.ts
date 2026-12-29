@@ -2015,7 +2015,7 @@ export const en = {
       // Griot
       VENIN: {
         label: "Venom",
-        desc: "Apply 4 Poison to all enemies and advance the Refrain.",
+        desc: "Apply 3 Poison to all enemies and advance the Refrain.",
       },
       SAIGNEMENT: {
         label: "Bleed",
@@ -2988,7 +2988,7 @@ export const en = {
         rows: [
           {
             power: "Calligraphy",
-            cost: "3 ink",
+            cost: "2 ink",
             effect: "Upgrade a random card in hand (this combat).",
           },
           {

@@ -45,7 +45,7 @@ export const GAME_CONSTANTS = {
 
   INK_POWER_COSTS: {
     // Scribe
-    CALLIGRAPHIE: 3,
+    CALLIGRAPHIE: 2,
     ENCRE_NOIRE: 4,
     SEAL: 4,
     // Bibliothécaire
@@ -65,7 +65,7 @@ export const GAME_CONSTANTS = {
     REWRITE: 3,
     LOST_CHAPTER: 2,
   },
-  VENIN_POISON_STACKS: 4,
+  VENIN_POISON_STACKS: 3,
   SAIGNEMENT_BLEED_STACKS: 3,
   PACTE_SANG_HP_COST: 6,
   PACTE_SANG_INK_GAIN: 3,

@@ -3198,7 +3198,7 @@ describe("Ink system", () => {
     );
     const upgradedCount = result.hand.filter((c) => c.upgraded).length;
     expect(upgradedCount).toBe(2);
-    expect(result.player.inkCurrent).toBe(2); // 5 - 3
+    expect(result.player.inkCurrent).toBe(3); // 5 - 2
   });
 
   it("cannot use CALLIGRAPHIE when only STATUS cards are in hand", () => {
