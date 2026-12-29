@@ -50,6 +50,8 @@ export interface LeaderboardEntry {
 const LEADERBOARD_SORT_MODES = ["progression", "victory_time"] as const;
 export type LeaderboardSortMode = (typeof LEADERBOARD_SORT_MODES)[number];
 const MAX_LEADERBOARD_TIME_DIFFICULTY = 5;
+/** Test accounts, whose victories were never played. */
+const UNRANKED_USERNAMES = ["ToutDebloque"];
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -308,6 +310,8 @@ export async function getLeaderboardAction(
           role: {
             not: UserRole.ADMIN,
           },
+          // `notIn` alone would also drop the players without a username.
+          OR: [{ username: null }, { username: { notIn: UNRANKED_USERNAMES } }],
         },
       },
       orderBy: [

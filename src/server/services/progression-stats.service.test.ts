@@ -127,4 +127,17 @@ describe("leaderboard by victory time", () => {
     mocks.findMany.mockResolvedValue([player("former", { "2": 20 * MINUTE })]);
     expect(await rank(8)).toEqual([]);
   });
+
+  it("leaves out the test account, not the players without a username", async () => {
+    await rank();
+    expect(mocks.findMany).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          user: expect.objectContaining({
+            OR: [{ username: null }, { username: { notIn: ["ToutDebloque"] } }],
+          }),
+        }),
+      })
+    );
+  });
 });
