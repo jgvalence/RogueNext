@@ -55,6 +55,7 @@ import {
 import { BUILD_PATHS } from "../src/game/engine/build-profile";
 import {
   getPendingHandAction,
+  getUsualCost,
   scoreCardForBuild,
   chooseUpgradeBranch,
   chooseUpgradeCard,
@@ -114,6 +115,7 @@ import {
   getBossRoomIndexForMap,
 } from "../src/game/engine/run";
 import { initCombat, checkCombatEnd } from "../src/game/engine/combat";
+import { getEnergyPerTurn } from "../src/game/engine/energy-per-turn";
 import { computeIncomingDamage } from "../src/game/engine/incoming-damage";
 import { getCombatUnlocks } from "../src/game/engine/combat-unlocks";
 import {
@@ -722,6 +724,8 @@ function scoreCardForPilot(
   card: CardDefinition | undefined,
   branch?: CardUpgradeBranch
 ): number {
+  // A card that no turn can pay for is worth nothing in this deck.
+  if (card && getUsualCost(card) > getEnergyPerTurn(run)) return 0;
   if (config.pilot === "step" || !card)
     return scoreCardForBuild(card, config.buildType);
   const { combat, data } = getDraftSample(run);

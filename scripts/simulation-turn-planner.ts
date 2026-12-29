@@ -22,7 +22,7 @@ import { rewriteIntent } from "../src/game/engine/rewrite-action";
 import { createRNG } from "../src/game/engine/rng";
 import { getObservedCombat } from "./simulation-combat-policy";
 import { scorePowersPlayed } from "./simulation-lasting-powers";
-import { getWorstCard } from "./simulation-policy";
+import { getUsualCost, getWorstCard } from "./simulation-policy";
 
 /**
  * Plays a whole turn in its head before the first card, as a player does:
@@ -391,11 +391,12 @@ export function measureCard(
   const known = measuredCards.get(measuredKey);
   if (known !== undefined) return known;
   const cards = new Map(data.cards).set(card.id, card);
+  const energy = Math.max(SAMPLE_ENERGY, card.energyCost);
   const state: CombatState = {
     ...sample,
     player: {
       ...sample.player,
-      energyCurrent: SAMPLE_ENERGY,
+      energyCurrent: energy,
       inkCurrent: 3,
       block: 6,
       strength: 1,
@@ -428,7 +429,10 @@ export function measureCard(
       scoreBoard(state, after, cards, HP_WEIGHT) -
       hpLoss * HP_WEIGHT +
       Math.max(0, drawn) * 4 -
-      (SAMPLE_ENERGY - after.player.energyCurrent) * 7
+      (energy -
+        after.player.energyCurrent -
+        (card.energyCost - getUsualCost(card))) *
+        7
     );
   };
   const nothing =

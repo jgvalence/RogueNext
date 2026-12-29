@@ -173,11 +173,11 @@ describe("localized card descriptions", () => {
       1
     );
     const apollo = getCardDefinitionById("apollos_archive")!;
-    expect(localizeCardDescription(oral, t, combat)).toContain("6 + 4 damage");
+    expect(localizeCardDescription(oral, t, combat)).toContain("11 + 4 damage");
     expect(localizeInkedDescription(apollo, t, combat)).toContain(
       "8 + 6 damage"
     );
-    expect(localizeCardDescription(oral, t)).toContain("6 damage");
+    expect(localizeCardDescription(oral, t)).toContain("11 damage");
     expect(localizeInkedDescription(apollo, t)).toContain("8 damage");
   });
 
@@ -254,11 +254,11 @@ describe("what an upgrade changes", () => {
   });
 
   it("keeps the inked version on one last line", () => {
-    const changes = changesOf("rituel_interdit", "A");
+    const changes = changesOf("rituel_interdit", "B");
     expect(changes.filter((line) => line.startsWith("Encre : "))).toHaveLength(
       1
     );
-    expect(changes.at(-1)).toMatch(/^Encre : .*12 → 13.* · .*7 → 8/);
+    expect(changes.at(-1)).toMatch(/^Encre : .*18 → 19.* · .*10 → 11/);
   });
 });
 

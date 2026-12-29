@@ -13,6 +13,7 @@ import type {
   CombatState,
 } from "@/game/schemas/combat-state";
 import { canPlayCard, canPlayCardInked } from "@/game/engine/cards";
+import { getCardEnergyCost } from "@/game/engine/card-cost";
 import { getInkCost } from "@/game/engine/creature-effects";
 import type { FirstCombatTutorial } from "@/game/engine/first-combat-tutorial";
 import {
@@ -180,10 +181,13 @@ function MobileHandCard({
   );
   const style = MOBILE_HAND_STYLES[displayDefinition.type];
   const localizedName = localizeCardName(displayDefinition, t);
-  const displayedEnergyCost = Math.max(
-    0,
-    displayDefinition.energyCost + costModifier
+  const energyCost = getCardEnergyCost(
+    combatState,
+    displayDefinition,
+    displayDefinition.energyCost
   );
+  const displayedEnergyCost = Math.max(0, energyCost + costModifier);
+  const hasReducedCost = displayedEnergyCost < displayDefinition.energyCost;
   const hasInkedVariant = Boolean(displayDefinition.inkedVariant);
   const inkMarkCost = getInkCost(
     combatState,
@@ -255,7 +259,10 @@ function MobileHandCard({
         aria-label={`${localizedName}. ${localizeCardDescription(displayDefinition, t, combatState)}`}
       />
       <div className="relative flex h-full flex-col">
-        <div className="card-cost pointer-events-none absolute left-1 top-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/15 bg-black/30 text-[13px] font-black text-slate-50 shadow-[0_8px_18px_rgba(0,0,0,0.35)]">
+        <div
+          className="card-cost pointer-events-none absolute left-1 top-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/15 bg-black/30 text-[13px] font-black text-slate-50 shadow-[0_8px_18px_rgba(0,0,0,0.35)]"
+          data-cost-reduced={hasReducedCost || undefined}
+        >
           {displayedEnergyCost}
         </div>
         {upgraded && (

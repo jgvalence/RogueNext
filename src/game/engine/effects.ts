@@ -3,6 +3,7 @@ import type { CombatState } from "../schemas/combat-state";
 import type { CardDefinition } from "../schemas/cards";
 import type { Effect } from "../schemas/effects";
 import { GAME_CONSTANTS } from "../constants";
+import { countArchiveMoves } from "./card-cost";
 import { advanceRefrain, nextRhythmCardType } from "./rhythm";
 import {
   addEnergyDebt,
@@ -2488,7 +2489,7 @@ function resolveEffectInternal(
       if (candidates.length === 0) return state;
       const picked = rng.pick(candidates);
       return {
-        ...state,
+        ...countArchiveMoves(state, 1),
         discardPile: state.discardPile.filter(
           (card) => card.instanceId !== picked.instanceId
         ),
@@ -2517,7 +2518,7 @@ function resolveEffectInternal(
           ? applyBlockToTarget(state, "player", openingBlock, 0, ctx.source)
           : state;
       const withoutCard: CombatState = {
-        ...protectedState,
+        ...countArchiveMoves(protectedState, 1),
         openingTrait:
           state.openingTrait === "BIBLIOTHECAIRE_ARCHIVE"
             ? undefined

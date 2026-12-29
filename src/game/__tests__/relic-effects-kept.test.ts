@@ -87,6 +87,8 @@ describe("relic effects are not lost", () => {
         [["library_prep_satchel"], 2],
         [["energy_crystal"], -1],
         [["energy_crystal", "bookmark"], 0],
+        [["solar_disc"], -2],
+        [["solar_disc", "bookmark"], -1],
       ] as const) {
         const { combat, deckSize } = openCombat([...relics], extra);
         expect(combat.hand.length, relics.join()).toBe(size + difference);

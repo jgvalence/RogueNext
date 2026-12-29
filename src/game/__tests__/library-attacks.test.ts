@@ -42,26 +42,27 @@ describe("Bibliothécaire attacks", () => {
     next = drawCards(next, 1, rng(), "ENEMY");
     next.playerDisruption.drawsToDiscardRemaining = 1;
     next = drawCards(next, 1, rng(), "PLAYER");
-    expect(damage(next, "oral_history")).toBe(5);
+    expect(damage(next, "oral_history")).toBe(10);
     next.player.inkCurrent = 10;
     next = applyInkPower(next, "VISION", null, defs, rng());
-    expect(damage(next, "oral_history")).toBe(9);
+    expect(damage(next, "oral_history")).toBe(14);
     next = drawCards(next, 3, rng(), "PLAYER");
-    expect(damage(next, "oral_history")).toBe(11);
-    expect(damage(next, "obsidian_ward")).toBe(16);
+    expect(damage(next, "oral_history")).toBe(16);
+    expect(damage(next, "obsidian_ward")).toBe(24);
     expect(damage(next, "strike")).toBe(8);
-    expect(damage(startPlayerTurn(next, rng()), "oral_history")).toBe(5);
+    expect(damage(startPlayerTurn(next, rng()), "oral_history")).toBe(10);
   });
 
   it("hits the whole group once, before the attack itself draws a card", () => {
     const state = makeTestCombat({ hand: [card("oral_history")] });
+    state.enemies[0]!.currentHp = 20;
     state.enemies.push({ ...state.enemies[0]!, instanceId: "e2" });
     state.player.strength = 1;
     const before = drawCards(state, 1, rng(), "PLAYER");
     const after = playCard(before, "oral_history", null, false, defs, rng(), {
       attackBonus: 1,
     });
-    expect(after.enemies.map((e) => e.currentHp)).toEqual([5, 5]);
+    expect(after.enemies.map((e) => e.currentHp)).toEqual([6, 6]);
     expect(after.relicCounters?.turn_player_drawn_count).toBe(2);
   });
 
@@ -76,10 +77,8 @@ describe("Bibliothécaire attacks", () => {
     const loaded = CombatStateSchema.parse(
       JSON.parse(JSON.stringify(returned))
     );
-    expect(damage(loaded, "necronomicon_page")).toBe(18);
-    expect(damage(startPlayerTurn(loaded, rng()), "necronomicon_page")).toBe(
-      12
-    );
+    expect(damage(loaded, "apollos_archive")).toBe(12);
+    expect(damage(startPlayerTurn(loaded, rng()), "apollos_archive")).toBe(6);
     const full = {
       ...archived,
       hand: Array.from({ length: GAME_CONSTANTS.MAX_HAND_SIZE }, (_, i) =>
@@ -111,27 +110,22 @@ describe("Bibliothécaire attacks", () => {
     expect(after.enemies[0]!.currentHp).toBe(2);
   });
 
-  it("cannot use an archive created by its own attack", () => {
-    const state = makeTestCombat({
-      hand: [card("necronomicon_page"), card("defend")],
-    });
-    const after = playCard(
-      state,
-      "necronomicon_page",
-      null,
-      false,
-      defs,
-      rng()
-    );
-    expect(after.enemies[0]!.currentHp).toBe(2);
-    expect(damage(after, "necronomicon_page")).toBe(18);
+  it("pays the full price for an archive created by its own attack", () => {
+    const id = "necronomicon_page";
+    const state = makeTestCombat({ hand: [card(id), card("defend")] });
+    state.player.energyCurrent = 4;
+    state.enemies[0]!.currentHp = 40;
+    const after = playCard(state, id, null, false, defs, rng());
+    expect(after.enemies[0]!.currentHp).toBe(14);
+    expect(after.archivedCards).toHaveLength(1);
+    expect(after.player.energyCurrent).toBe(0);
+    expect(getBuildProfile(defs.get(id)!).archive).toContain("payoff");
   });
 
   it.each([
     ["oral_history", "draw"],
     ["obsidian_ward", "draw"],
     ["apollos_archive", "archive"],
-    ["necronomicon_page", "archive"],
   ] as const)(
     "keeps %s's payoff in both upgrade branches and ink variants",
     (id, path) => {

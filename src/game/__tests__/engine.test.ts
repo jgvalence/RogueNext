@@ -1431,7 +1431,7 @@ describe("Card playing", () => {
 
     const result = playCard(state, "c1", "e1", false, cardDefs, rng);
 
-    expect(result.enemies[0]?.currentHp).toBe(26);
+    expect(result.enemies[0]?.currentHp).toBe(10);
     expect(result.discardPile.map((card) => card.definitionId)).toEqual([
       "dazed",
       "odin_script",
@@ -1678,9 +1678,9 @@ describe("Card playing", () => {
 
     const result = playCard(state, "c1", "e1", false, cardDefs, rng);
 
-    expect(result.player.inkCurrent).toBe(2);
+    expect(result.player.inkCurrent).toBe(4);
     expect(result.hand).toHaveLength(3);
-    expect(getBuffStacks(result.enemies[0]?.buffs ?? [], "VULNERABLE")).toBe(2);
+    expect(getBuffStacks(result.enemies[0]?.buffs ?? [], "VULNERABLE")).toBe(3);
     expect(
       result.hand.some((card) => card.upgraded) ||
         result.discardPile.some(
@@ -1934,8 +1934,8 @@ describe("Card playing", () => {
       enemies: [
         {
           ...base.enemies[0]!,
-          currentHp: 30,
-          maxHp: 30,
+          currentHp: 60,
+          maxHp: 60,
           buffs: [{ type: "BLEED", stacks: 1, duration: 4 }],
         },
       ],
@@ -1943,8 +1943,8 @@ describe("Card playing", () => {
 
     const result = playCard(state, "c1", "e1", false, cardDefs, rng);
 
-    expect(result.enemies[0]?.currentHp).toBe(14);
-    expect(getBuffStacks(result.enemies[0]?.buffs ?? [], "BLEED")).toBe(4);
+    expect(result.enemies[0]?.currentHp).toBe(31);
+    expect(getBuffStacks(result.enemies[0]?.buffs ?? [], "BLEED")).toBe(5);
   });
 
   it("buffalo_charge turns a heavy bleed hit into strength tempo", () => {
@@ -1968,6 +1968,7 @@ describe("Card playing", () => {
     const state = makeMinimalCombat({
       player: {
         ...base.player,
+        inkMax: 10,
         inkPerCardChance: 0,
       },
       hand: [
@@ -1985,9 +1986,9 @@ describe("Card playing", () => {
 
     const result = playCard(state, "c1", "e1", false, cardDefs, rng);
 
-    expect(result.player.inkCurrent).toBe(4);
+    expect(result.player.inkCurrent).toBe(8);
     expect(result.hand).toHaveLength(2);
-    expect(getBuffStacks(result.enemies[0]?.buffs ?? [], "POISON")).toBe(2);
+    expect(getBuffStacks(result.enemies[0]?.buffs ?? [], "POISON")).toBe(4);
     expect(result.exhaustPile[0]?.definitionId).toBe("celtic_illumination");
   });
 
@@ -2048,6 +2049,7 @@ describe("Card playing", () => {
     const state = makeMinimalCombat({
       player: {
         ...base.player,
+        inkMax: 10,
         inkPerCardChance: 0,
       },
       hand: [
@@ -2070,10 +2072,10 @@ describe("Card playing", () => {
 
     const result = playCard(state, "c1", null, false, cardDefs, rng);
 
-    expect(result.player.inkCurrent).toBe(4);
+    expect(result.player.inkCurrent).toBe(8);
     expect(result.hand).toHaveLength(2);
-    expect(getBuffStacks(result.enemies[0]?.buffs ?? [], "WEAK")).toBe(1);
-    expect(getBuffStacks(result.enemies[1]?.buffs ?? [], "WEAK")).toBe(1);
+    expect(getBuffStacks(result.enemies[0]?.buffs ?? [], "WEAK")).toBe(2);
+    expect(getBuffStacks(result.enemies[1]?.buffs ?? [], "WEAK")).toBe(2);
     expect(result.exhaustPile[0]?.definitionId).toBe("embalmed_tome");
   });
 
@@ -2270,10 +2272,10 @@ describe("Card playing", () => {
 
     const result = playCard(state, "c1", null, false, cardDefs, rng);
 
-    expect(result.player.inkCurrent).toBe(2);
-    expect(result.player.block).toBe(7);
-    expect(getBuffStacks(result.enemies[0]?.buffs ?? [], "WEAK")).toBe(2);
-    expect(getBuffStacks(result.enemies[1]?.buffs ?? [], "WEAK")).toBe(2);
+    expect(result.player.inkCurrent).toBe(4);
+    expect(result.player.block).toBe(14);
+    expect(getBuffStacks(result.enemies[0]?.buffs ?? [], "WEAK")).toBe(3);
+    expect(getBuffStacks(result.enemies[1]?.buffs ?? [], "WEAK")).toBe(3);
   });
 
   it("baobab_shield converts sustain into a thorny counter stance", () => {
@@ -2315,8 +2317,8 @@ describe("Card playing", () => {
 
     const result = playCard(state, "c1", null, false, cardDefs, rng);
 
-    expect(result.player.currentHp).toBe(73);
-    expect(result.player.block).toBe(12);
+    expect(result.player.currentHp).toBe(76);
+    expect(result.player.block).toBe(24);
   });
 
   it("gorgons_gaze turns a flat AOE debuff attack into vulnerable setup and draw", () => {
@@ -7546,9 +7548,8 @@ describe("Relics", () => {
     expect(deathless.player.energyMax).toBe(
       makeMinimalCombat().player.energyMax + 1
     );
-    expect(
-      deathless.discardPile.some((card) => card.definitionId === "dazed")
-    ).toBe(true);
+    for (const enemy of deathless.enemies)
+      expect(enemy.buffs).toContainEqual({ type: "STRENGTH", stacks: 1 });
   });
 
   it("stone_pendant rewards opening on an undamaged target", () => {
@@ -8473,7 +8474,7 @@ describe("Debuff blocked by armor", () => {
   it("Stonebound blocks future block gain after Domovoi Titan Trophy", () => {
     const rng = createRNG("stonebound");
     const state = makeMinimalCombat({
-      player: { ...makeMinimalCombat().player, energyCurrent: 2 },
+      player: { ...makeMinimalCombat().player, energyCurrent: 4 },
       hand: [
         {
           instanceId: "domovoi-1",
@@ -8494,8 +8495,8 @@ describe("Debuff blocked by armor", () => {
       rng
     );
 
-    expect(afterPlay.player.block).toBe(30);
+    expect(afterPlay.player.block).toBe(60);
     expect(getBuffStacks(afterPlay.player.buffs, "STONEBOUND")).toBe(1);
-    expect(afterExtraBlock.player.block).toBe(30);
+    expect(afterExtraBlock.player.block).toBe(60);
   });
 });

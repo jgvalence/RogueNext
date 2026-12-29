@@ -1387,6 +1387,12 @@ export const en = {
         TEXT: "Base version",
       },
     },
+    costReduction: {
+      ENEMY_DOT:
+        "Costs 1 Energy less for every {{step}} Poison and Bleed on the most affected enemy (min. 1)",
+      ARCHIVE_MOVE:
+        "Costs 1 Energy less for each card archived or retrieved this turn (min. 1)",
+    },
     effect: {
       damage: "Deal {{value}} damage",
       damageAll: "Deal {{value}} damage to all enemies",
@@ -1599,6 +1605,7 @@ export const en = {
     pickThisRelic: "Pick this relic",
     pickThisAlly: "Pick this ally",
     pickThisBonus: "Pick this bonus",
+    costlyCard: "You have {{energy}} Energy per turn.",
     compact: {
       listLabel: "Offered cards",
       cost: "{{energy}} Energy",

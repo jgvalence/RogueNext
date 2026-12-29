@@ -107,6 +107,28 @@ function filterRewardCards(
   );
 }
 
+/** A choice never holds two cards that 3 Energy cannot pay. */
+const COSTLY_CARD = 4;
+const isCostly = (card: CardDefinition) => card.energyCost >= COSTLY_CARD;
+
+/** Adds the sampled cards to the choice, and swaps a second costly one. */
+function addToChoice(
+  picks: CardDefinition[],
+  sampled: CardDefinition[],
+  pool: CardDefinition[],
+  sampleOne: (cards: CardDefinition[]) => CardDefinition[]
+): void {
+  for (const card of sampled) {
+    const isFree = (other: CardDefinition) =>
+      !picks.some((pick) => pick.id === other.id);
+    const [pick] =
+      isCostly(card) && picks.some(isCostly)
+        ? sampleOne(pool.filter((other) => !isCostly(other) && isFree(other)))
+        : [card];
+    if (pick && isFree(pick)) picks.push(pick);
+  }
+}
+
 function drawMixedCardChoices(
   cards: CardDefinition[],
   biome: BiomeType,
@@ -125,20 +147,18 @@ function drawMixedCardChoices(
 
   const addPicks = (pool: CardDefinition[], amount: number) => {
     if (amount <= 0 || pool.length === 0) return;
-    const sampled = weightedSampleCardsForOffers(
-      pool,
-      amount,
-      rng,
-      lootLuck,
-      source,
-      biome,
-      offerContext
-    );
-    for (const card of sampled) {
-      if (pickedIds.has(card.id)) continue;
-      pickedIds.add(card.id);
-      picks.push(card);
-    }
+    const sample = (from: CardDefinition[], size: number) =>
+      weightedSampleCardsForOffers(
+        from,
+        size,
+        rng,
+        lootLuck,
+        source,
+        biome,
+        offerContext
+      );
+    addToChoice(picks, sample(pool, amount), pool, (from) => sample(from, 1));
+    for (const { id } of picks) pickedIds.add(id);
   };
 
   // The only card of its realm in the pool gets no reserved slot: it would come
@@ -179,20 +199,18 @@ function drawBiomeFocusedCardChoices(
 
   const addPicks = (pool: CardDefinition[], amount: number) => {
     if (amount <= 0 || pool.length === 0) return;
-    const sampled = weightedSampleCardsForOffers(
-      pool,
-      amount,
-      rng,
-      lootLuck,
-      "NORMAL_REWARD",
-      biome,
-      offerContext
-    );
-    for (const card of sampled) {
-      if (pickedIds.has(card.id)) continue;
-      pickedIds.add(card.id);
-      picks.push(card);
-    }
+    const sample = (from: CardDefinition[], size: number) =>
+      weightedSampleCardsForOffers(
+        from,
+        size,
+        rng,
+        lootLuck,
+        "NORMAL_REWARD",
+        biome,
+        offerContext
+      );
+    addToChoice(picks, sample(pool, amount), pool, (from) => sample(from, 1));
+    for (const { id } of picks) pickedIds.add(id);
   };
 
   addPicks(sameBiomePool, Math.min(1, count));

@@ -1222,6 +1222,12 @@ export const fr = {
         TEXT: "Version de base",
       },
     },
+    costReduction: {
+      ENEMY_DOT:
+        "Coûte 1 Énergie de moins par tranche de {{step}} Poison et Saignement sur l’ennemi le plus atteint (min. 1)",
+      ARCHIVE_MOVE:
+        "Coûte 1 Énergie de moins par carte archivée ou récupérée ce tour (min. 1)",
+    },
     effect: {
       damage: "Inflige {{value}} dégâts",
       damageAll: "Inflige {{value}} dégâts à tous les ennemis",
@@ -1441,6 +1447,7 @@ export const fr = {
     pickThisRelic: "Choisir cette relique",
     pickThisAlly: "Choisir cet allié",
     pickThisBonus: "Choisir ce bonus",
+    costlyCard: "Vous avez {{energy}} Énergie par tour.",
     compact: {
       listLabel: "Cartes proposées",
       cost: "{{energy}} Énergie",

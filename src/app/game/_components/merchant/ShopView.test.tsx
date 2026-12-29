@@ -83,6 +83,7 @@ describe("ShopView", () => {
     vi.mocked(getShopRerollPrice).mockReturnValue(25);
     render(
       <ShopView
+        energyPerTurn={3}
         floor={1}
         gold={500}
         playerCurrentHp={60}
@@ -126,6 +127,7 @@ describe("ShopView", () => {
       onCheckpointChange = vi.fn();
     render(
       <ShopView
+        energyPerTurn={3}
         floor={1}
         gold={40}
         playerCurrentHp={60}
@@ -209,6 +211,7 @@ describe("ShopView", () => {
       );
       render(
         <ShopView
+          energyPerTurn={3}
           floor={1}
           gold={999}
           playerCurrentHp={60}
@@ -263,6 +266,7 @@ describe("ShopView", () => {
     const onBuy = vi.fn();
     const shop = (visitRelicSold: boolean) => (
       <ShopView
+        energyPerTurn={3}
         floor={1}
         gold={999}
         playerCurrentHp={60}
@@ -334,6 +338,7 @@ describe("ShopView", () => {
 
     render(
       <ShopView
+        energyPerTurn={3}
         floor={1}
         gold={999}
         playerCurrentHp={60}

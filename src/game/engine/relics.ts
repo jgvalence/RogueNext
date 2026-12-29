@@ -282,6 +282,9 @@ export function getRelicExhaustKeepChance(relicIds: string[]): number {
   return relicIds.includes("love_migo_lantern") ? 50 : 0;
 }
 
+/** Cards missing from the first hand of the fight only. */
+const OPENING_HAND_PENALTY = "opening_hand_penalty";
+
 function getCounter(state: CombatState, key: string): number {
   return Math.max(0, Math.floor(state.relicCounters?.[key] ?? 0));
 }
@@ -348,7 +351,10 @@ export function adjustOpeningHandForRelics(
   drawCountBeforeRelics: number,
   rng: RNG
 ): CombatState {
-  const difference = state.player.drawCount - drawCountBeforeRelics;
+  const difference =
+    state.player.drawCount -
+    drawCountBeforeRelics -
+    getCounter(state, OPENING_HAND_PENALTY);
   if (difference > 0) {
     const room = Math.max(0, GAME_CONSTANTS.MAX_HAND_SIZE - state.hand.length);
     if (room === 0) return state;
@@ -862,6 +868,7 @@ export function applyRelicsOnCombatStart(
             energyCurrent: current.player.energyCurrent + 1,
           },
         };
+        current = incrementCounter(current, OPENING_HAND_PENALTY, 2);
         break;
 
       case "void_shard":
@@ -935,13 +942,10 @@ export function applyRelicsOnCombatStart(
             energyMax: current.player.energyMax + 1,
             energyCurrent: current.player.energyCurrent + 1,
           },
-        };
-        current = {
-          ...current,
-          discardPile: [
-            ...current.discardPile,
-            { instanceId: nanoid(), definitionId: "dazed", upgraded: false },
-          ],
+          enemies: current.enemies.map((enemy) => ({
+            ...enemy,
+            buffs: stackBuff(enemy.buffs, "STRENGTH", 1),
+          })),
         };
         break;
 
@@ -1533,6 +1537,7 @@ export function applyRelicsOnTurnStart(
           ...current,
           player: {
             ...current.player,
+            currentHp: Math.max(1, current.player.currentHp - 1),
             energyCurrent: current.player.energyCurrent + 1,
           },
         };

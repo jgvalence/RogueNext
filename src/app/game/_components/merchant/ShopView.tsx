@@ -25,6 +25,7 @@ import {
   localizeUsableItemName,
 } from "@/lib/i18n/entity-text";
 import { CardPickerModal } from "../shared/CardPickerModal";
+import { CostlyCardNote } from "../shared/CostlyCardNote";
 import { GameCard } from "../combat/GameCard";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
@@ -42,6 +43,8 @@ interface ShopViewProps {
   onCheckpointChange?: (snapshot: MerchantVisit) => void;
   floor: number;
   gold: number;
+  /** To warn about a card this hero cannot pay for. */
+  energyPerTurn: number;
   playerCurrentHp: number;
   playerMaxHp?: number;
   relicIds: string[];
@@ -97,6 +100,7 @@ export function ShopView({
   onCheckpointChange,
   floor,
   gold,
+  energyPerTurn,
   playerCurrentHp,
   playerMaxHp,
   relicIds,
@@ -415,6 +419,10 @@ export function ShopView({
                       size="sm"
                       reading
                       className="!cursor-default"
+                    />
+                    <CostlyCardNote
+                      card={item.cardDef}
+                      energyPerTurn={energyPerTurn}
                     />
                     <RogueButton
                       disabled={isSold || !canBuyItem}

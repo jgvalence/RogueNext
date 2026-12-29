@@ -62,6 +62,7 @@ import {
   isInfiniteRunConditionId,
 } from "@/game/engine/run-conditions";
 import { BIOME_RESOURCE } from "@/game/engine/meta";
+import { getEnergyPerTurn } from "@/game/engine/energy-per-turn";
 import { isVisitRelicSold } from "@/game/engine/merchant";
 import { getFloorFormat, isLastGuardian } from "@/game/engine/floor-format";
 import { formatResourceAmount } from "@/lib/i18n/resource-text";
@@ -949,6 +950,7 @@ function GameContent({
         {phase === "REWARDS" && rewards && (
           <RewardScreen
             gold={rewards.gold}
+            energyPerTurn={getEnergyPerTurn(state)}
             cardChoices={rewards.cardChoices}
             biomeResources={rewards.biomeResources}
             relicChoices={rewards.relicChoices}
@@ -988,6 +990,7 @@ function GameContent({
                 : undefined
             }
             onCheckpointChange={handleMerchantCheckpoint}
+            energyPerTurn={getEnergyPerTurn(state)}
             floor={state.floor}
             gold={state.gold}
             playerCurrentHp={state.playerCurrentHp}

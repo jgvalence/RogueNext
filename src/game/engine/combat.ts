@@ -10,6 +10,7 @@ import type { CardDefinition } from "../schemas/cards";
 import type { ComputedMetaBonuses } from "../schemas/meta";
 import { GAME_CONSTANTS } from "../constants";
 import { getCharacterById } from "../data/characters";
+import { countArchiveMoves } from "./card-cost";
 import {
   commitFinalBossChallenge,
   initializeFinalBossChallenge,
@@ -559,7 +560,7 @@ export function startPlayerTurn(
   const returnedToHand = returningArchive.slice(0, archiveRoom);
   const returnedToDiscard = returningArchive.slice(archiveRoom);
   current = {
-    ...current,
+    ...countArchiveMoves(current, returnedToHand.length),
     hand: [...current.hand, ...returnedToHand],
     discardPile: [...current.discardPile, ...returnedToDiscard],
     relicFlags: {

@@ -13,6 +13,7 @@ import { CardArtwork } from "../shared/CardArtwork";
 import { Tooltip } from "../shared/Tooltip";
 import { parseDescriptionWithTooltips } from "../shared/parse-description";
 import { buildUpgradedCardDefinition } from "@/game/engine/card-upgrades";
+import { getCardEnergyCost } from "@/game/engine/card-cost";
 import { getInkCost } from "@/game/engine/creature-effects";
 import {
   applyAttackBonusToCardDefinition,
@@ -354,15 +355,18 @@ export function GameCard({
     displayDefinition,
     rawAttackBonus
   );
-  const displayedEnergyCost = Math.max(
-    0,
-    displayDefinition.energyCost + costModifier
+  const energyCost = getCardEnergyCost(
+    combatState,
+    displayDefinition,
+    displayDefinition.energyCost
   );
+  const displayedEnergyCost = Math.max(0, energyCost + costModifier);
   const printedInkCost = displayDefinition.inkedVariant?.inkMarkCost ?? 0;
   const displayedInkCost = combatState
     ? getInkCost(combatState, printedInkCost)
     : printedInkCost;
   const hasModifiedCost = costModifier > 0;
+  const hasReducedCost = displayedEnergyCost < displayDefinition.energyCost;
   const hasInteractiveAction = canPlay || canPlayInked;
   const sizeStyle = sizeStyles[size];
   const typeStyle = typeStyles[displayDefinition.type];
@@ -555,6 +559,7 @@ export function GameCard({
             !hasModifiedCost &&
             "border-amber-200/55 bg-gradient-to-br from-amber-100 via-amber-300 to-amber-500 text-slate-950"
         )}
+        data-cost-reduced={hasReducedCost || undefined}
       >
         {displayedEnergyCost}
       </div>

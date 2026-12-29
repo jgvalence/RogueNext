@@ -6,6 +6,7 @@ import {
 } from "./lasting-power-triggers";
 import { rewardReceivedClog } from "./lasting-powers";
 import { getInkCost, spendInkDiscount } from "./creature-effects";
+import { getCardEnergyCost } from "./card-cost";
 import { appendCombatFeedback, collectCombatFeedback } from "./combat-feedback";
 import { applyScribeOpening, getScribeOpeningBlock } from "./opening-traits";
 import type { CombatState } from "../schemas/combat-state";
@@ -101,10 +102,8 @@ function getEffectiveCardEnergyCost(
 ): number {
   const petrifiedCostBonus = getCardPetrifiedCostBonus(state, instanceId);
   const upgrade = upgraded ? getCardUpgrade(definition, upgradeBranch) : null;
-  if (upgrade?.energyCost !== undefined) {
-    return upgrade.energyCost + petrifiedCostBonus;
-  }
-  return definition.energyCost + petrifiedCostBonus;
+  const printed = upgrade?.energyCost ?? definition.energyCost;
+  return getCardEnergyCost(state, definition, printed) + petrifiedCostBonus;
 }
 
 export function canPlayCard(

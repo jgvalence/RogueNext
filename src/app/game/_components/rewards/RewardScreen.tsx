@@ -25,6 +25,7 @@ import { formatResourceAmount } from "@/lib/i18n/resource-text";
 import { GameCard } from "../combat/GameCard";
 import { CardActionModal } from "../shared/CardActionModal";
 import { ConfirmModal } from "../shared/ConfirmModal";
+import { CostlyCardNote } from "../shared/CostlyCardNote";
 import { GuideNote } from "../shared/GuideNote";
 import { NewBestiaryEntries } from "../shared/NewBestiaryEntries";
 import { useOpenAtTop } from "../shared/use-open-at-top";
@@ -33,6 +34,8 @@ import { useCompactRewardLayout } from "./use-compact-reward-layout";
 
 interface RewardScreenProps {
   gold: number;
+  /** To warn about a card this hero cannot pay for. */
+  energyPerTurn: number;
   cardChoices: CardDefinition[];
   biomeResources: Partial<Record<BiomeResource, number>>;
   relicChoices: RelicDefinitionData[];
@@ -68,6 +71,7 @@ type PendingChoice =
 
 export function RewardScreen({
   gold,
+  energyPerTurn,
   cardChoices,
   biomeResources,
   relicChoices,
@@ -139,6 +143,7 @@ export function RewardScreen({
           >
             <RewardCardOption
               card={card}
+              energyPerTurn={energyPerTurn}
               onInspect={() => setPending({ kind: "card", card })}
             />
           </li>
@@ -149,7 +154,7 @@ export function RewardScreen({
         {cardChoices.map((card, i) => (
           <div
             key={card.id}
-            className="animate-reward-enter"
+            className="animate-reward-enter flex-col gap-2 [&>[data-card-reading]]:flex-1"
             style={{ animationDelay: `${200 + i * 55}ms` }}
           >
             <GameCard
@@ -159,6 +164,7 @@ export function RewardScreen({
               size="lg"
               reading
             />
+            <CostlyCardNote card={card} energyPerTurn={energyPerTurn} />
           </div>
         ))}
       </div>
@@ -342,7 +348,7 @@ export function RewardScreen({
               cardChoices.map((card, i) => (
                 <div
                   key={card.id}
-                  className="animate-reward-enter"
+                  className="animate-reward-enter flex-col gap-2 [&>[data-card-reading]]:flex-1"
                   style={{ animationDelay: `${200 + i * 55}ms` }}
                 >
                   <GameCard
@@ -352,6 +358,7 @@ export function RewardScreen({
                     size="lg"
                     reading
                   />
+                  <CostlyCardNote card={card} energyPerTurn={energyPerTurn} />
                 </div>
               ))}
             {renderBonusChoices(200 + cardChoices.length * 55)}

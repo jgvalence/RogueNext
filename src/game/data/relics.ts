@@ -288,7 +288,8 @@ export const relicDefinitions: RelicDefinitionData[] = [
   {
     id: "beast_bog_heart",
     name: "CAur de la BAte des Marais",
-    description: "Gain 1 Energy at the start of each turn.",
+    description:
+      "From turn 2, lose 1 HP and gain 1 Energy at the start of each turn.",
     rarity: "RARE",
   },
   {
@@ -520,7 +521,7 @@ export const relicDefinitions: RelicDefinitionData[] = [
     id: "deathless_bone",
     name: "Deathless Bone",
     description:
-      "+1 max Energy, but add 1 Dazed to your discard pile at combat start.",
+      "+1 max Energy, but enemies start each combat with 1 Strength.",
     rarity: "BOSS",
     archetypeTags: ["BLOCK"],
     sourceBossId: "koschei_deathless",
@@ -607,7 +608,7 @@ export const relicDefinitions: RelicDefinitionData[] = [
     id: "solar_disc",
     name: "Solar Disc",
     description:
-      "+1 max Energy. At turn end, convert up to 2 unspent Energy into Ink.",
+      "+1 max Energy. At turn end, convert up to 2 unspent Energy into Ink. The first hand of each combat has 2 fewer cards.",
     rarity: "BOSS",
     archetypeTags: ["INK"],
     sourceBossId: "ra_avatar",
@@ -861,7 +862,7 @@ export const relicDefinitions: RelicDefinitionData[] = [
     id: "egypt_tomb_censer",
     name: "Encensoir des Tombes",
     description: "La premiere SKILL de chaque tour coute 0 Energy.",
-    rarity: "UNCOMMON",
+    rarity: "RARE",
   },
   {
     id: "egypt_ushabti_ward",

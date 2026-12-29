@@ -69,13 +69,7 @@ function beats(other: CardDefinition, card: CardDefinition): boolean {
 }
 
 /** Known today, to be withdrawn or redone. This list may only get shorter. */
-const BEATEN_CARDS = [
-  "bestiary_normal_scarab_swarm",
-  "brace",
-  "fortify",
-  "iron_will",
-  "labyrinth_trap",
-];
+const BEATEN_CARDS = ["brace", "fortify"];
 
 describe("every card has a reason to be picked", () => {
   it("no card is beaten on every point by one as common or more", () => {

@@ -8,6 +8,7 @@ import {
   isCurseCardDefinitionId,
   shouldExhaustAtEndOfTurn,
 } from "./status-cards";
+import { countArchiveMoves } from "./card-cost";
 import { isCardWebbed, releaseWebbedCard } from "./anansi-weaver";
 import { registerNyarlathotepDrawAction } from "./nyarlathotep";
 import { getLastingPower, rewardClog } from "./lasting-powers";
@@ -384,7 +385,7 @@ export function moveFromDiscardToHand(
 
   const card = state.discardPile[cardIndex]!;
   return {
-    ...state,
+    ...countArchiveMoves(state, 1),
     discardPile: state.discardPile.filter((_, i) => i !== cardIndex),
     hand: [...state.hand, card],
     relicFlags: { ...state.relicFlags, turn_archive_recovered: true },

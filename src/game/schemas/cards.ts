@@ -29,11 +29,18 @@ export type CardUpgrade = z.infer<typeof CardUpgradeSchema>;
 export const CardUpgradeBranchSchema = z.enum(["A", "B"]);
 export type CardUpgradeBranch = z.infer<typeof CardUpgradeBranchSchema>;
 
+/** A card that costs 1 Energy less for every `step` of what `per` counts. */
+export const CostReductionSchema = z.object({
+  per: z.enum(["ENEMY_DOT", "ARCHIVE_MOVE"]),
+  step: z.number().int().min(1),
+});
+
 export const CardDefinitionSchema = z.object({
   id: z.string(),
   name: z.string(),
   type: CardType,
   energyCost: z.number().int().min(0),
+  costReduction: CostReductionSchema.optional(),
   inkCost: z.number().int().min(0).default(0),
   targeting: Targeting,
   rarity: Rarity,
@@ -42,9 +49,7 @@ export const CardDefinitionSchema = z.object({
   onRandomDiscardEffects: z.array(EffectSchema).default([]),
   inkedVariant: InkedVariantSchema.nullable().default(null),
   upgrade: CardUpgradeSchema.nullable().default(null),
-  upgradeBranches: z
-    .tuple([CardUpgradeSchema, CardUpgradeSchema])
-    .optional(),
+  upgradeBranches: z.tuple([CardUpgradeSchema, CardUpgradeSchema]).optional(),
   isStarterCard: z.boolean().default(false),
   isCollectible: z.boolean().default(true),
   isStatusCard: z.boolean().default(false),

@@ -596,13 +596,17 @@ export function localizeCardDescription(
     definition.inkCost > 0,
     definition.type
   );
+  const { costReduction } = definition;
+  const costRule = costReduction
+    ? `${t(`gameCard.costReduction.${costReduction.per}`, { step: costReduction.step })}. `
+    : "";
   // Statuses and curses act from the draw engine: they have no listed effect.
   const rule = i18n.getResource(
     getCurrentLocale(),
     "translation",
     `cards.${definition.id}.rule`
   );
-  return typeof rule === "string" ? `${text} ${rule}` : text;
+  return `${costRule}${text}${typeof rule === "string" ? ` ${rule}` : ""}`;
 }
 
 export function localizeInkedDescription(

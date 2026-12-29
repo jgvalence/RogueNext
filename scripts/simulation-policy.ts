@@ -17,6 +17,14 @@ export type BuildType = "mixed" | BuildPath;
 /** How many turns a power has left once played in an ordinary fight. */
 const ORDINARY_TURNS = 3;
 
+/** A card whose price goes down in a fight is rarely paid in full. */
+export function getUsualCost({
+  energyCost,
+  costReduction,
+}: CardDefinition): number {
+  return costReduction ? Math.max(1, energyCost - 2) : energyCost;
+}
+
 /** A transparent draft heuristic, not an estimate of a human win probability. */
 export function scoreCardForBuild(
   card: CardDefinition | undefined,
@@ -107,7 +115,7 @@ export function scoreCardForBuild(
   const roles = build === "mixed" ? [] : (getBuildProfile(card)[build] ?? []);
   // Both setup and payoff matter; raw rarity and name have no privileged score.
   return (
-    utility / Math.max(1, card.energyCost + card.inkCost / 3) +
+    utility / Math.max(1, getUsualCost(card) + card.inkCost / 3) +
     roles.length * 10
   );
 }

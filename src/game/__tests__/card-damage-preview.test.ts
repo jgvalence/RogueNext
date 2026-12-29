@@ -171,11 +171,11 @@ describe("Librarian synergies read the same everywhere (VIS-06a)", () => {
     const play = { id: "oral_history" };
     const upgraded = { ...play, upgraded: true };
     const base = withCard(play, { armor });
-    expect(hit(base, play)).toBe(5 - armor);
-    expect(text(vision(base), play.id)).toContain("5 + 4");
-    expect(hit(vision(base), play)).toBe(9 - armor);
+    expect(hit(base, play)).toBe(10 - armor);
+    expect(text(vision(base), play.id)).toContain("10 + 4");
+    expect(hit(vision(base), play)).toBe(14 - armor);
     expect(hit(vision(withCard(upgraded, { armor })), upgraded)).toBe(
-      11 - armor
+      14 - armor
     );
   });
 
@@ -196,9 +196,9 @@ describe("Librarian synergies read the same everywhere (VIS-06a)", () => {
       createRNG("draw"),
       "PLAYER"
     );
-    expect(text(drawn, "oral_history")).toContain("5 + 4");
+    expect(text(drawn, "oral_history")).toContain("10 + 4");
     const nextTurn = startPlayerTurn(drawn, createRNG("turn"));
-    expect(text(nextTurn, "oral_history")).not.toContain("5 +");
+    expect(text(nextTurn, "oral_history")).not.toContain("8 +");
     const nextIndexTurn = startPlayerTurn(
       index(withCard({ id: "apollos_archive" })),
       createRNG("turn")

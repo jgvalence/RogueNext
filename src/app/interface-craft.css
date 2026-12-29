@@ -34,6 +34,11 @@
   font-family: Georgia, "Times New Roman", serif;
   font-variant-numeric: tabular-nums;
 }
+[data-card-type] .card-cost[data-cost-reduced] {
+  color: #06281a;
+  border-color: #c9f7d9;
+  background: radial-gradient(circle at 35% 25%, #a9f2c3, #3fbf7a 70%);
+}
 [data-game-card] .card-header h3 { color: #faefd7; text-shadow: 0 2px 3px #0008; }
 [data-game-card] .card-header p { color: var(--card-thread); letter-spacing: .16em; }
 [data-game-card="lg"] .card-header { display: block; }

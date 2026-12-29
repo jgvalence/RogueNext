@@ -315,11 +315,11 @@ export const RELIC_TEXTS: Record<
   beast_bog_heart: {
     fr: [
       "Cœur de la bête des marais",
-      "À partir du tour 2, gagnez 1 Énergie au début de chaque tour.",
+      "À partir du tour 2, perdez 1 PV et gagnez 1 Énergie au début de chaque tour.",
     ],
     en: [
       "Beast Bog Heart",
-      "From turn 2, gain 1 Energy at the start of each turn.",
+      "From turn 2, lose 1 HP and gain 1 Energy at the start of each turn.",
     ],
   },
   berserker_rune_axehead: {
@@ -616,11 +616,11 @@ export const RELIC_TEXTS: Record<
   deathless_bone: {
     fr: [
       "Os de l'immortel",
-      "+1 Énergie max, mais ajoutez 1 Hébété à votre défausse au début du combat.",
+      "+1 Énergie max, mais les ennemis commencent chaque combat avec 1 Force.",
     ],
     en: [
       "Deathless Bone",
-      "+1 max Energy, but add 1 Dazed to your discard pile at combat start.",
+      "+1 max Energy, but enemies start each combat with 1 Strength.",
     ],
   },
   eye_of_maat: {
@@ -716,11 +716,11 @@ export const RELIC_TEXTS: Record<
   solar_disc: {
     fr: [
       "Disque solaire",
-      "+1 Énergie max. À la fin du tour, convertissez jusqu'à 2 Énergie non dépensée en Encre.",
+      "+1 Énergie max. À la fin du tour, convertissez jusqu'à 2 Énergie non dépensée en Encre. Votre première main de chaque combat compte 2 cartes de moins.",
     ],
     en: [
       "Solar Disc",
-      "+1 max Energy. At the end of your turn, convert up to 2 unspent Energy into Ink.",
+      "+1 max Energy. At the end of your turn, convert up to 2 unspent Energy into Ink. Your first hand of each combat has 2 fewer cards.",
     ],
   },
   stone_pendant: {

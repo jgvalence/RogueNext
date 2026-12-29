@@ -153,5 +153,6 @@ export function getBuildProfile(card: CardDefinition): BuildProfile {
       add("ink", "payoff");
   }
   if (card.onRandomDiscardEffects?.length) add("discard", "payoff");
+  if (card.costReduction?.per === "ARCHIVE_MOVE") add("archive", "payoff");
   return profile;
 }

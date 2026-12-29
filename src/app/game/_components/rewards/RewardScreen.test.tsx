@@ -55,13 +55,17 @@ const choices = ["frost_nail", "rune_strike", "trickster_snare"].map(
   (id) => defs.get(id)!
 );
 
-function renderRewards(layout: "compact" | "cards" = "compact") {
+function renderRewards(
+  layout: "compact" | "cards" = "compact",
+  cardChoices = choices
+) {
   const onPickCard = vi.fn();
   const onSkip = vi.fn();
   render(
     <RewardScreen
+      energyPerTurn={3}
       gold={14}
-      cardChoices={choices}
+      cardChoices={cardChoices}
       biomeResources={{}}
       relicChoices={[]}
       allyChoices={[]}
@@ -136,6 +140,14 @@ describe("VIS-04b · compact reward comparison", () => {
     expect(onPickCard).toHaveBeenCalledWith("trickster_snare");
   });
 
+  it.each(["compact", "cards"] as const)(
+    "reminds of the Energy of a turn on a card it cannot pay (%s)",
+    (layout) => {
+      renderRewards(layout, [...choices, defs.get("mjolnir_echo")!]);
+      expect(screen.getAllByText("reward.costlyCard")).toHaveLength(1);
+    }
+  );
+
   it("keeps the full reading cards when the layout is not compact", () => {
     const { onPickCard } = renderRewards("cards");
     expect(document.querySelector("[data-reward-option]")).toBeNull();
@@ -164,6 +176,7 @@ function renderBoss(overrides: Partial<Parameters<typeof RewardScreen>[0]>) {
   const screenFor = (props: typeof overrides) => (
     <div data-game-scroll data-testid="scroller">
       <RewardScreen
+        energyPerTurn={3}
         gold={60}
         cardChoices={rareChoices}
         biomeResources={{}}
@@ -318,6 +331,7 @@ describe("what the fight already gave", () => {
   }) =>
     render(
       <RewardScreen
+        energyPerTurn={3}
         gold={14}
         cardChoices={choices}
         relicChoices={[]}

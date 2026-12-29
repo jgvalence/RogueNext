@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import type { CardDefinition } from "@/game/schemas/cards";
 import { RogueButton } from "@/components/ui/rogue";
 import { cn } from "@/lib/utils/cn";
+import { CostlyCardNote } from "../shared/CostlyCardNote";
 import {
   localizeCardDescription,
   localizeCardName,
@@ -23,9 +24,11 @@ const TYPE_ACCENTS: Record<string, string> = {
  */
 export function RewardCardOption({
   card,
+  energyPerTurn,
   onInspect,
 }: {
   card: CardDefinition;
+  energyPerTurn: number;
   onInspect: () => void;
 }) {
   const { t } = useTranslation();
@@ -103,6 +106,7 @@ export function RewardCardOption({
           {card.inkedVariant ? "◆ " : "◇ "}
           {ink}
         </span>
+        <CostlyCardNote card={card} energyPerTurn={energyPerTurn} />
       </span>
       <span
         aria-hidden="true"

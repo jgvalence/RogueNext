@@ -44,6 +44,60 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    id: "2026-12-29.5",
+    date: "2026-12-29",
+    rulesVersion: "2026-12-29.5",
+    title: {
+      fr: "Des cartes plus chères, et bien plus fortes",
+      en: "Costlier cards, and far stronger ones",
+    },
+    sections: [
+      {
+        kind: "gameplay",
+        items: [
+          {
+            fr: "22 cartes coûtent maintenant 2, 3 ou 4 Énergie et frappent, protègent ou affaiblissent en proportion. À 4 Énergie : Écho de Mjolnir, Invocation Ancestrale, Page du Nécronomicon et Trophée : Titan domovoi.",
+            en: "22 cards now cost 2, 3 or 4 Energy, and hit, protect or weaken in proportion. At 4 Energy: Mjolnir’s Echo, Ancestral Invocation, Necronomicon Page and Domovoi Titan Trophy.",
+          },
+          {
+            fr: "Deux d’entre elles coûtent moins cher selon le combat. Invocation Ancestrale : 1 de moins par tranche de 8 Poison et Saignement sur l’ennemi le plus atteint. Page du Nécronomicon : 1 de moins par carte archivée ou récupérée ce tour.",
+            en: "Two of them get cheaper as the fight goes on. Ancestral Invocation: 1 less for every 8 Poison and Bleed on the most affected enemy. Necronomicon Page: 1 less for each card archived or retrieved this turn.",
+          },
+          {
+            fr: "18 cartes à 2 ou 3 Énergie ont une amélioration qui baisse leur coût de 1. L’autre garde le coût et renforce la carte.",
+            en: "18 cards at 2 or 3 Energy have an upgrade that lowers their cost by 1. The other one keeps the cost and makes the card stronger.",
+          },
+        ],
+      },
+      {
+        kind: "balance",
+        items: [
+          {
+            fr: "Les reliques qui donnent 1 Énergie par tour ont une vraie contrepartie. Os de l’immortel : les ennemis commencent avec 1 Force, l’Hébété disparaît. Cœur de la bête des marais : 1 PV perdu par tour dès le tour 2. Disque solaire : 2 cartes de moins dans votre première main de chaque combat.",
+            en: "Relics that give 1 Energy every turn now have a real downside. Deathless Bone: enemies start with 1 Strength, the Dazed is gone. Beast Bog Heart: lose 1 HP each turn from turn 2. Solar Disc: 2 fewer cards in your first hand of each combat.",
+          },
+          {
+            fr: "Encensoir des Tombes devient une relique rare.",
+            en: "Tomb Censer is now a rare relic.",
+          },
+          {
+            fr: "Tempête Runique inflige 18 dégâts à tous les ennemis au lieu de 10. Venin du Serpent inflige 12 dégâts et 7 Poison au lieu de 8 et 6.",
+            en: "Rune Storm deals 18 damage to all enemies instead of 10. Serpent Venom deals 12 damage and applies 7 Poison instead of 8 and 6.",
+          },
+        ],
+      },
+      {
+        kind: "interface",
+        items: [
+          {
+            fr: "Sous une carte trop chère, le jeu rappelle combien d’Énergie vous avez par tour, dans les récompenses et chez le marchand. Un choix ne propose jamais deux cartes à 4 Énergie.",
+            en: "Under a card you cannot afford, the game reminds you how much Energy you have each turn, in rewards and at the merchant. A choice never offers two cards at 4 Energy.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "2026-12-29.4",
     date: "2026-12-29",
     rulesVersion: "2026-12-29.4",

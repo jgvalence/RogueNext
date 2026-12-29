@@ -12,6 +12,7 @@ function renderShop(allySlots: number) {
   return render(
     <I18nextProvider i18n={i18n}>
       <ShopView
+        energyPerTurn={3}
         floor={1}
         gold={500}
         playerCurrentHp={60}
