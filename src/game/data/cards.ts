@@ -4,6 +4,7 @@ import type { EnemyDefinition } from "../schemas/entities";
 import type { BiomeType } from "../schemas/enums";
 import { enemyDefinitions } from "./enemies";
 import { ENEMIES_WITHOUT_BESTIARY_CARDS_SET } from "./enemy-mastery";
+import { expansionCardDefinitions } from "./expansion-cards";
 
 function drawDamage(value: number): Effect {
   return {
@@ -8983,6 +8984,7 @@ function applyCreativeInkSpecialization(card: CardDefinition): CardDefinition {
 
 export const lootableCardDefinitions: CardDefinition[] = [
   ...baseLootableCardDefinitions,
+  ...expansionCardDefinitions,
   ...generatedEnemyMasteryCards,
 ]
   .map(applyCharacterPoolRebalance)

@@ -6,6 +6,7 @@ import {
   getTurnBonus,
   TURN_BONUSES,
 } from "@/game/engine/creature-effects";
+import { getStains } from "@/game/engine/ink-gambles";
 import { getLastingPower, LASTING_POWERS } from "@/game/engine/lasting-powers";
 import type { IncomingDamagePreview } from "@/game/engine/incoming-damage";
 import type { CombatState } from "@/game/schemas/combat-state";
@@ -1711,7 +1712,10 @@ export function buildPlayerStatusMarkers(
       compactLabel: i18n.t(`turnBonuses.${bonus}.badge`, { value }),
       symbolLabel: i18n.t(`turnBonuses.${bonus}.badge`, { value }),
       detailLabel: i18n.t(`turnBonuses.${bonus}.label`),
-      detailText: i18n.t(`creatureEffects.${bonus}`, { value }),
+      detailText: i18n.t(
+        [`turnBonuses.${bonus}.text`, `creatureEffects.${bonus}`],
+        { value, count: value }
+      ),
     });
   }
 
@@ -2619,6 +2623,17 @@ function buildEnemyIntentEntries(
       key: "sapped",
       label: t("enemyCard.sapped", { value: sapped }),
       colorClass: "bg-teal-950/80 text-teal-100",
+    });
+  }
+
+  for (const { turn, damage } of getStains(enemy)) {
+    extraEntries.push({
+      key: `stain-${turn}`,
+      label: t("enemyCard.stain", {
+        damage,
+        count: Math.max(1, turn - combat.turnNumber),
+      }),
+      colorClass: "bg-slate-900/90 text-cyan-100",
     });
   }
 

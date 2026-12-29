@@ -8,7 +8,8 @@ import { playCard } from "../engine/cards";
 import { endPlayerTurn, initCombat, startPlayerTurn } from "../engine/combat";
 import { executeEnemiesTurn, finalizeEnemyRound } from "../engine/enemies";
 import { computeIncomingDamage } from "../engine/incoming-damage";
-import { applyInkPower, canUseInkPower, gainInk } from "../engine/ink";
+import { applyInkPower, canUseInkPower } from "../engine/ink";
+import { gainInk } from "../engine/ink-gain";
 import { REWRITE_COSTS } from "../engine/intent-rewrite";
 import { computeMetaBonuses } from "../engine/meta";
 import {

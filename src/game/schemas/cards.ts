@@ -31,7 +31,14 @@ export type CardUpgradeBranch = z.infer<typeof CardUpgradeBranchSchema>;
 
 /** A card that costs 1 Energy less for every `step` of what `per` counts. */
 export const CostReductionSchema = z.object({
-  per: z.enum(["ENEMY_DOT", "ARCHIVE_MOVE"]),
+  per: z.enum([
+    "ENEMY_DOT",
+    "ARCHIVE_MOVE",
+    "ALLY",
+    "REFRAIN",
+    "ARCHIVED_TURN",
+    "UPGRADED_IN_HAND",
+  ]),
   step: z.number().int().min(1),
 });
 
@@ -41,6 +48,8 @@ export const CardDefinitionSchema = z.object({
   type: CardType,
   energyCost: z.number().int().min(0),
   costReduction: CostReductionSchema.optional(),
+  /** Can be played without its Energy: what is missing is owed next turn. */
+  energyOnCredit: z.boolean().optional(),
   inkCost: z.number().int().min(0).default(0),
   targeting: Targeting,
   rarity: Rarity,

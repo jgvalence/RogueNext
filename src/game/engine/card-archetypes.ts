@@ -10,6 +10,7 @@ const BLOCK_EFFECT_TYPES = new Set([
   "BLOCK_PER_EXHAUSTED_CARD",
   "EMPTY_DRAW_PILE_BLOCK",
   "EXACT_ENERGY_REWARD",
+  "BLOCK_IF_NO_INK",
 ]);
 
 const INK_EFFECT_TYPES = new Set([
@@ -19,6 +20,12 @@ const INK_EFFECT_TYPES = new Set([
   "DAMAGE_PER_CURRENT_INK",
   "RHYTHM_REWARD",
   "EXACT_INK_REWARD",
+  "INK_STAIN",
+  "INK_ON_ALLY_ACTION",
+  "INK_ON_REFRAIN",
+  "DAMAGE_ON_INK_OVERFLOW",
+  "FREE_INKED_CARD",
+  "BLOCK_IF_NO_INK",
 ]);
 
 const EXHAUST_EFFECT_TYPES = new Set([
@@ -63,6 +70,7 @@ function inferTagFromEffect(effect: Effect, tags: Set<CardArchetypeTag>): void {
     tags.add("POISON");
   if (
     effect.type === "PROPAGATE_DOT" ||
+    effect.type === "DOUBLE_DOT" ||
     effect.type === "DAMAGE_PER_DOT_STACKS"
   ) {
     tags.add("POISON");
@@ -102,6 +110,7 @@ function inferTagFromEffect(effect: Effect, tags: Set<CardArchetypeTag>): void {
 
   if (
     effect.type === "DRAW_CARDS" ||
+    effect.type === "SEND_ALLY_AWAY" ||
     effect.type === "ARCHIVE_AND_DRAW" ||
     effect.damageBonus?.trigger === "PLAYER_DRAW" ||
     effect.type === "DAMAGE_PER_DRAWN_THIS_TURN"

@@ -1127,6 +1127,23 @@ export const fr = {
     trickster_lore: { name: "Sagesse du Filou" },
     ancestor_archive: { name: "Archives Ancestrales" },
     cosmic_spider: { name: "Codex d'Anansi" },
+    written_order: { name: "Ordre écrit" },
+    guard_oath: { name: "Serment du garde" },
+    road_companion: { name: "Compagnon de route" },
+    paper_reinforcement: { name: "Renfort de papier" },
+    common_charge: { name: "Charge commune" },
+    ink_overflow: { name: "Débordement" },
+    palimpsest: { name: "Palimpseste" },
+    great_work: { name: "Le Grand Œuvre" },
+    griot_choir: { name: "Chœur" },
+    last_couplet: { name: "Dernier Couplet" },
+    living_archive: { name: "Archive vivante" },
+    last_page: { name: "Dernière page" },
+    ink_stain: { name: "Tache" },
+    ink_on_credit: { name: "Encre à crédit" },
+    empty_page: { name: "Page blanche" },
+    heads_or_tails: { name: "Pile ou face" },
+    all_or_nothing: { name: "Tout ou rien" },
     strike: { name: "Frappe" },
     defend: { name: "Défense" },
     recursive_scratch: { name: "Griffure Récursive" },
@@ -1227,7 +1244,14 @@ export const fr = {
         "Coûte 1 Énergie de moins par tranche de {{step}} Poison et Saignement sur l’ennemi le plus atteint (min. 1)",
       ARCHIVE_MOVE:
         "Coûte 1 Énergie de moins par carte archivée ou récupérée ce tour (min. 1)",
+      ALLY: "Coûte 1 Énergie de moins avec un allié",
+      REFRAIN: "Coûte 1 Énergie de moins par Refrain fermé ce combat (min. 1)",
+      ARCHIVED_TURN:
+        "Coûte 1 Énergie de moins par tour passé dans les archives (min. 1)",
+      UPGRADED_IN_HAND:
+        "Coûte 1 Énergie de moins par autre carte améliorée en main (min. 1)",
     },
+    energyOnCredit: "L’Énergie manquante est due au prochain tour",
     effect: {
       damage: "Inflige {{value}} dégâts",
       damageAll: "Inflige {{value}} dégâts à tous les ennemis",
@@ -1319,6 +1343,23 @@ export const fr = {
       exactInkReward:
         "Si votre Encre est à 0 à la résolution de cet effet, gagne {{value}} Énergie",
       drainInk: "Retire {{value}} encre",
+      allyActs: "Un allié agit aussitôt",
+      allyActsOrBlock:
+        "Un allié agit aussitôt. Sans allié : {{value}} armure de plus",
+      allyGuard:
+        "Un allié prend le prochain coup à votre place. Sans allié : {{value}} armure de plus",
+      callFamiliar:
+        "Sans allié : appelle un Familier de {{value}} PV pour ce combat. Sinon, soigne {{value}} PV à l’allié le plus blessé",
+      sendAllyAway:
+        "Un allié quitte ce combat : gagne {{value}} énergie et pioche 3 cartes. Sans allié : perd 6 PV et gagne {{alone}} énergie",
+      inkStain:
+        "Verse toute votre encre : dans 2 tours, la cible subit {{value}} dégâts par encre versée",
+      inkDebt: "Au prochain tour, perd {{value}} encre",
+      blockIfNoInk: "Si votre encre est à 0, gagne {{value}} armure de plus",
+      coinFlip:
+        "Une chance sur deux : {{value}} dégâts, ou {{damage}} dégâts et {{energy}} énergie",
+      doubleDot: "Double le Poison et le Saignement de la cible",
+      doubleDotAll: "Double le Poison et le Saignement des ennemis",
       exhaust: "Épuisement",
       exhaustAtEndOfTurn: "S'épuise en fin de tour",
       unplayable: "Injouable",
@@ -1340,9 +1381,9 @@ export const fr = {
       addThisCardToDiscard_other:
         "Ajoute {{count}} copies non améliorées de cette carte à votre défausse",
       moveRandomNonClogDiscardToHandOne:
-        "Remet en main une carte aléatoire de votre défausse (sauf Statuts, Malédictions et cartes ayant ce même effet)",
+        "Reprend en main une carte au hasard de la défausse (sauf Statut, Malédiction ou même effet)",
       moveRandomNonClogDiscardToHand:
-        "Remet en main {{value}} cartes aléatoires de votre défausse (sauf Statuts, Malédictions et cartes ayant ce même effet)",
+        "Reprend en main {{value}} cartes au hasard de la défausse (sauf Statut, Malédiction ou même effet)",
       freezeHandCards: "Gèle {{value}} carte(s)",
       retainCardsOne:
         "Conserve une autre carte aléatoire en main jusqu’au prochain tour",
@@ -1430,6 +1471,7 @@ export const fr = {
     stats: "{{hp}} PV · Vitesse {{speed}}",
     persistence:
       "Un allié garde ses blessures d’un combat à l’autre. S’il meurt, vous le perdez pour cette expédition.",
+    summoned: "Appelé par une carte : il repart à la fin du combat.",
     lost: "Allié mort : {{name}} quitte votre expédition.",
   },
   reward: {
@@ -2194,6 +2236,8 @@ export const fr = {
     intentHidden: "Intention cachée",
     deferredStrike: "Puis attaque",
     sapped: "Prochaine attaque : -{{value}} dégâts par coup",
+    stain_one: "Tache : {{damage}} dégâts au prochain tour",
+    stain_other: "Tache : {{damage}} dégâts dans {{count}} tours",
     strikeForAllies: "Pour vos alliés : +{{value}} dégâts",
     strikeOnAllies: "Vos alliés : DÉG {{value}}",
     freeze: "Gèle",
@@ -2569,6 +2613,8 @@ export const fr = {
     },
   },
   creatureEffects: {
+    FREE_INKED_CARD:
+      "La prochaine carte jouée avec de l’Encre ce tour n’en coûte pas, mais s’épuise",
     NEXT_INK_DISCOUNT:
       "La prochaine carte jouée avec de l’Encre ce tour coûte {{value}} Encre de moins",
     KEEP_BLOCK_NEXT_TURN: "Garde jusqu’à {{value}} armure au prochain tour",
@@ -2592,6 +2638,17 @@ export const fr = {
       "Si vous avez déjà joué une Attaque ce tour, inflige {{value}} dégâts",
   },
   turnBonuses: {
+    FREE_INKED_CARD: {
+      badge: "ENCRE GRATUITE",
+      label: "Palimpseste",
+    },
+    ALLY_GUARD: {
+      badge: "GARDE DU CORPS {{value}}",
+      label: "Serment du garde",
+      text_one: "Un allié prend le prochain coup à votre place ce tour",
+      text_other:
+        "Un allié prend les {{value}} prochains coups à votre place ce tour",
+    },
     NEXT_INK_DISCOUNT: {
       badge: "ENCRE -{{value}}",
       label: "Prêtre du tombeau",
@@ -2606,6 +2663,33 @@ export const fr = {
     },
   },
   lastingPowers: {
+    INK_ON_ALLY_ACTION: {
+      badge: "COMPAGNON {{value}}",
+      label: "Compagnon de route",
+      text: "Quand un allié agit, gagnez {{value}} Encre (2 fois par tour au plus). Sans allié : {{value}} Encre un tour sur deux",
+    },
+    BLOCK_ON_ALLY_ACTION: {
+      badge: "ALLIÉ : ARMURE +{{value}}",
+      label: "Compagnon de route",
+      text: "Un allié qui agit gagne {{value}} Armure",
+    },
+    DAMAGE_ON_INK_OVERFLOW: {
+      badge: "DÉBORDEMENT {{value}}",
+      label: "Débordement",
+      text: "Chaque Encre gagnée au-delà de votre maximum inflige {{value}} dégâts à tous les ennemis",
+    },
+    SHORT_REFRAIN: {
+      badge: "CHŒUR {{value}}/TOUR",
+      label: "Chœur",
+      text_one: "Une fois par tour, le Refrain se ferme dès le 2ᵉ temps",
+      text_other:
+        "{{value}} fois par tour, le Refrain se ferme dès le 2ᵉ temps",
+    },
+    INK_ON_REFRAIN: {
+      badge: "REFRAIN : ENCRE +{{value}}",
+      label: "Chœur",
+      text: "Le premier Refrain fermé de chaque tour donne {{value}} Encre",
+    },
     KEEP_BLOCK: {
       badge: "GARDE {{value}}",
       label: "Labyrinthe",

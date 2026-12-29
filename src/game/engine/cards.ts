@@ -5,16 +5,25 @@ import {
   triggerExhaustPowers,
 } from "./lasting-power-triggers";
 import { rewardReceivedClog } from "./lasting-powers";
-import { getInkCost, spendInkDiscount } from "./creature-effects";
+import {
+  getInkCost,
+  isNextInkFree,
+  spendInkDiscount,
+} from "./creature-effects";
+import { gainInk } from "./ink-gain";
 import { getCardEnergyCost } from "./card-cost";
 import { appendCombatFeedback, collectCombatFeedback } from "./combat-feedback";
-import { applyScribeOpening, getScribeOpeningBlock } from "./opening-traits";
+import {
+  addEnergyDebt,
+  applyScribeOpening,
+  getScribeOpeningBlock,
+} from "./opening-traits";
 import type { CombatState } from "../schemas/combat-state";
 import type { CardDefinition, CardUpgradeBranch } from "../schemas/cards";
 import type { Targeting } from "../schemas/enums";
 import { buildUpgradedCardDefinition, getCardUpgrade } from "./card-upgrades";
 import { moveCardToDiscard, moveCardToExhaust } from "./deck";
-import { getConditionalDamageBonus } from "./damage";
+import { getConditionalDamageBonus, raiseDamage } from "./damage";
 import {
   applyBlockToTarget,
   resolveEffects,
@@ -103,7 +112,10 @@ function getEffectiveCardEnergyCost(
   const petrifiedCostBonus = getCardPetrifiedCostBonus(state, instanceId);
   const upgrade = upgraded ? getCardUpgrade(definition, upgradeBranch) : null;
   const printed = upgrade?.energyCost ?? definition.energyCost;
-  return getCardEnergyCost(state, definition, printed) + petrifiedCostBonus;
+  return (
+    getCardEnergyCost(state, definition, printed, instanceId) +
+    petrifiedCostBonus
+  );
 }
 
 export function canPlayCard(
@@ -139,7 +151,8 @@ export function canPlayCard(
     ) +
     (state.playerDisruption?.extraCardCost ?? 0) +
     getArchivistCardCostModifier(state, instanceId);
-  if (state.player.energyCurrent < effectiveEnergyCost) return false;
+  if (state.player.energyCurrent < effectiveEnergyCost && !def.energyOnCredit)
+    return false;
   if (state.player.inkCurrent < getInkCost(state, def.inkCost)) return false;
 
   return true;
@@ -201,11 +214,12 @@ export function getCardPlayDetails(
   }
   if (definition.type === "ATTACK") {
     effects = effects.map((effect) => {
-      if (effect.type !== "DAMAGE") return effect;
+      if (effect.type !== "DAMAGE" && effect.type !== "COIN_FLIP")
+        return effect;
       const extra =
         Math.max(0, attackBonus) +
         getConditionalDamageBonus(state, effect.damageBonus);
-      return extra ? { ...effect, value: effect.value + extra } : effect;
+      return extra ? raiseDamage(effect, (damage) => damage + extra) : effect;
     });
   }
   return {
@@ -271,7 +285,8 @@ export function playCard(
     return state;
 
   // Validate costs
-  if (state.player.energyCurrent < energyCost) return state;
+  const missingEnergy = Math.max(0, energyCost - state.player.energyCurrent);
+  if (missingEnergy > 0 && !effectiveDefinition.energyOnCredit) return state;
   if (inkCost > 0 && state.player.inkCurrent < inkCost) return state;
 
   // Deduct costs
@@ -293,11 +308,13 @@ export function playCard(
     },
     player: {
       ...state.player,
-      energyCurrent: state.player.energyCurrent - energyCost,
+      energyCurrent: state.player.energyCurrent - energyCost + missingEnergy,
       inkCurrent: state.player.inkCurrent - inkCost,
     },
   };
+  const isPalimpsest = printedInkCost > 0 && isNextInkFree(state);
   current = spendInkDiscount(current, printedInkCost);
+  current = addEnergyDebt(current, missingEnergy);
 
   if (isUsingInkedVariant && current.openingTrait === "SCRIBE_INK") {
     const before = current;
@@ -403,22 +420,7 @@ export function playCard(
         ? current.player.inkPerCardValue
         : 0;
     if (gainedInk > 0) {
-      const actualGain = Math.max(
-        0,
-        Math.min(gainedInk, current.player.inkMax - current.player.inkCurrent)
-      );
-      current = {
-        ...current,
-        analyticsInkGenerated:
-          (current.analyticsInkGenerated ?? 0) + actualGain,
-        player: {
-          ...current.player,
-          inkCurrent: Math.min(
-            current.player.inkMax,
-            current.player.inkCurrent + gainedInk
-          ),
-        },
-      };
+      current = gainInk(current, gainedInk);
     }
   }
 
@@ -430,7 +432,10 @@ export function playCard(
     (effectiveDefinition.type === "STATUS" ||
       effectiveDefinition.type === "CURSE");
   const shouldExhaust =
-    exhaustsAsPower || exhaustsFromEffect || exhaustsFromStatusCurseRule;
+    exhaustsAsPower ||
+    exhaustsFromEffect ||
+    exhaustsFromStatusCurseRule ||
+    isPalimpsest;
   if (shouldExhaust) {
     // Meta exhaust retention applies only to explicit Exhaust cards, not POWERS.
     const keepChance =

@@ -3,7 +3,17 @@ import type { CombatState } from "../schemas/combat-state";
 import type { CardDefinition } from "../schemas/cards";
 import type { Effect } from "../schemas/effects";
 import { GAME_CONSTANTS } from "../constants";
+import {
+  callAllyToAct,
+  callFamiliar,
+  getGuardian,
+  getLivingAllies,
+  sendAllyAway,
+  spendGuard,
+} from "./ally-actions";
 import { countArchiveMoves } from "./card-cost";
+import { borrowInk, stainEnemy } from "./ink-gambles";
+import { gainInk } from "./ink-gain";
 import { advanceRefrain, nextRhythmCardType } from "./rhythm";
 import {
   addEnergyDebt,
@@ -22,6 +32,7 @@ import {
   applyBlock,
   applyDirectDamage,
   computeDamageFromTargetBlock,
+  raiseDamage,
   scaleEnemyDamage,
 } from "./damage";
 import { applyBuff, getBuffStacks, removeBuff } from "./buffs";
@@ -288,9 +299,10 @@ function consumeWard(buffs: BuffInstance[]): BuffInstance[] {
   );
 }
 
-function applyNeutralDamageToAllEnemies(
+function applyNeutralDamage(
   state: CombatState,
-  baseDamage: number
+  baseDamage: number,
+  targetId?: string
 ): CombatState {
   if (baseDamage <= 0) return state;
   const enemyVulnerableMultiplier =
@@ -298,6 +310,7 @@ function applyNeutralDamageToAllEnemies(
   let current = state;
   for (const enemy of state.enemies) {
     if (enemy.currentHp <= 0) continue;
+    if (targetId && enemy.instanceId !== targetId) continue;
     const finalDamage = calculateDamage(
       baseDamage,
       { strength: 0, buffs: [] },
@@ -321,7 +334,22 @@ export function damageAllEnemies(
 ): CombatState {
   return collectCombatFeedback(
     state,
-    applyNeutralDamageToAllEnemies(state, damage),
+    applyNeutralDamage(state, damage),
+    "player",
+    "hit",
+    true
+  );
+}
+
+/** Same blow, for one enemy. */
+export function damageEnemy(
+  state: CombatState,
+  instanceId: string,
+  damage: number
+): CombatState {
+  return collectCombatFeedback(
+    state,
+    applyNeutralDamage(state, damage, instanceId),
     "player",
     "hit",
     true
@@ -353,7 +381,7 @@ function advancePlayerPoisonBurst(
   };
 
   for (let i = 0; i < triggerCount; i += 1) {
-    current = applyNeutralDamageToAllEnemies(current, 5 * poisonBurstStacks);
+    current = applyNeutralDamage(current, 5 * poisonBurstStacks);
   }
 
   return current;
@@ -375,12 +403,26 @@ function applyDamageToTarget(
   );
 }
 
+const isEnemySource = (source: EffectSource) =>
+  source !== "player" && source.type === "enemy";
+
 function applyDamageToTargetInternal(
   state: CombatState,
   target: EffectTarget,
   baseDamage: number,
   source: EffectSource
 ): CombatState {
+  if (target === "player" && isEnemySource(source)) {
+    const guardian = getGuardian(state);
+    if (guardian)
+      return applyDamageToTargetInternal(
+        spendGuard(state),
+        { type: "ally", instanceId: guardian.instanceId },
+        baseDamage,
+        source
+      );
+  }
+
   const sourceStats = getSourceStats(state, source);
   const scaledBaseDamage =
     typeof source === "object" && source.type === "enemy"
@@ -700,6 +742,17 @@ function applyDirectDamageToTarget(
   baseDamage: number,
   source: EffectSource
 ): CombatState {
+  if (target === "player" && isEnemySource(source)) {
+    const guardian = getGuardian(state);
+    if (guardian)
+      return applyDirectDamageToTarget(
+        spendGuard(state),
+        { type: "ally", instanceId: guardian.instanceId },
+        baseDamage,
+        source
+      );
+  }
+
   const sourceStats = getSourceStats(state, source);
   const scaledBaseDamage =
     typeof source === "object" && source.type === "enemy"
@@ -1166,21 +1219,22 @@ function applyHealToTarget(
   return state;
 }
 
-function applyPoisonMultiplierToTarget(
+function multiplyDots(
   state: CombatState,
   target: EffectTarget,
-  multiplier: number
+  multiplier: number,
+  types: readonly string[]
 ): CombatState {
   const factor = Math.max(1, Math.floor(multiplier));
   if (factor <= 1) return state;
 
-  const scalePoisonBuffs = <
+  const scaleBuffs = <
     T extends { type: string; stacks: number; duration?: number },
   >(
     buffs: T[]
   ): T[] =>
     buffs.map((buff) =>
-      buff.type === "POISON"
+      types.includes(buff.type)
         ? ({ ...buff, stacks: Math.max(1, buff.stacks * factor) } as T)
         : buff
     );
@@ -1191,7 +1245,7 @@ function applyPoisonMultiplierToTarget(
       if (enemy.currentHp <= 0) continue;
       current = updateEnemy(current, enemy.instanceId, (e) => ({
         ...e,
-        buffs: scalePoisonBuffs(e.buffs),
+        buffs: scaleBuffs(e.buffs),
       }));
     }
     return current;
@@ -1200,7 +1254,7 @@ function applyPoisonMultiplierToTarget(
   if (typeof target === "object" && target.type === "enemy") {
     return updateEnemy(state, target.instanceId, (enemy) => ({
       ...enemy,
-      buffs: scalePoisonBuffs(enemy.buffs),
+      buffs: scaleBuffs(enemy.buffs),
     }));
   }
 
@@ -1878,10 +1932,61 @@ function resolveEffectInternal(
         : state;
     }
 
+    case "FREE_INKED_CARD":
     case "NEXT_INK_DISCOUNT":
     case "POISON_ON_WEAK_ATTACK":
     case "KEEP_BLOCK_NEXT_TURN":
       return addTurnBonus(state, effect.type, effect.value);
+
+    case "ALLY_ACTS":
+      return callAllyToAct(state, effect.value, rng);
+
+    case "ALLY_GUARD":
+      return getLivingAllies(state).length > 0
+        ? addTurnBonus(state, "ALLY_GUARD", 1)
+        : applyBlockToTarget(state, "player", effect.value, 0, "player");
+
+    case "CALL_FAMILIAR":
+      return callFamiliar(state, effect.value);
+
+    case "SEND_ALLY_AWAY":
+      return sendAllyAway(state, effect.value, rng);
+
+    case "INK_STAIN": {
+      const { target } = ctx;
+      const ink = Math.max(0, state.player.inkCurrent);
+      if (typeof target !== "object" || ink === 0) return state;
+      return registerInkLost(
+        updatePlayer(
+          updateEnemy(state, target.instanceId, (enemy) =>
+            stainEnemy(enemy, ink * effect.value, state.turnNumber)
+          ),
+          (player) => ({ ...player, inkCurrent: 0 })
+        ),
+        ink
+      );
+    }
+
+    case "INK_DEBT":
+      return borrowInk(state, effect.value);
+
+    case "BLOCK_IF_NO_INK":
+      return state.player.inkCurrent <= 0
+        ? applyBlockToTarget(state, "player", effect.value, 0, ctx.source)
+        : state;
+
+    case "COIN_FLIP": {
+      const { damage = 0, energy = 0 } = effect.otherwise ?? {};
+      if (rng.next() < 0.5)
+        return applyDamageToTarget(state, ctx.target, effect.value, ctx.source);
+      return updatePlayer(
+        applyDamageToTarget(state, ctx.target, damage, ctx.source),
+        (player) => ({
+          ...player,
+          energyCurrent: player.energyCurrent + energy,
+        })
+      );
+    }
 
     case "SAP_NEXT_ATTACK":
       return {
@@ -1937,7 +2042,10 @@ function resolveEffectInternal(
     }
 
     case "DOUBLE_POISON":
-      return applyPoisonMultiplierToTarget(state, ctx.target, effect.value);
+      return multiplyDots(state, ctx.target, effect.value, ["POISON"]);
+
+    case "DOUBLE_DOT":
+      return multiplyDots(state, ctx.target, effect.value, ["POISON", "BLEED"]);
 
     case "DAMAGE_PER_DEBUFF":
       return applyDamagePerDebuffToTarget(
@@ -2017,19 +2125,8 @@ function resolveEffectInternal(
         energyCurrent: p.energyCurrent + effect.value,
       }));
 
-    case "GAIN_INK": {
-      const gained = Math.max(
-        0,
-        Math.min(effect.value, state.player.inkMax - state.player.inkCurrent)
-      );
-      return {
-        ...updatePlayer(state, (p) => ({
-          ...p,
-          inkCurrent: Math.min(p.inkMax, p.inkCurrent + effect.value),
-        })),
-        analyticsInkGenerated: (state.analyticsInkGenerated ?? 0) + gained,
-      };
-    }
+    case "GAIN_INK":
+      return gainInk(state, effect.value);
 
     case "GAIN_STRENGTH": {
       if (getFriendlySupportTarget(ctx.source, ctx.target) !== "player") {
@@ -2742,10 +2839,11 @@ export function resolveEffects(
   if (ctx.source === "player" && current.nextCardDoubleDamage === true) {
     const isDoubled = (e: Effect) =>
       (e.type === "DAMAGE" && ctx.target !== "player") ||
+      e.type === "COIN_FLIP" ||
       e.type === "DAMAGE_BONUS_IF_UPGRADED_IN_HAND";
     if (effects.some(isDoubled)) {
       effectsToResolve = effects.map((e) =>
-        isDoubled(e) ? { ...e, value: e.value * 2 } : e
+        isDoubled(e) ? raiseDamage(e, (damage) => damage * 2) : e
       );
       current = { ...current, nextCardDoubleDamage: undefined };
     }

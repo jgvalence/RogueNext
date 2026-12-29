@@ -21,7 +21,8 @@ import {
   getFinalBossCounterDamage,
 } from "../engine/final-boss";
 import { computeIncomingDamage } from "../engine/incoming-damage";
-import { gainInk, spendInk } from "../engine/ink";
+import { spendInk } from "../engine/ink";
+import { gainInk } from "../engine/ink-gain";
 import { createRNG } from "../engine/rng";
 import { INFINITE_RUN_CONDITION_ID } from "../engine/run-conditions";
 import { RunStateSchema, type RunState } from "../schemas/run-state";

@@ -165,6 +165,8 @@
   .combat-view [data-mobile-hand-card] .mobile-card-art { top: 40px; height: 88px; opacity: .55; }
   .combat-view [data-mobile-hand-card] .mobile-card-heading { min-height: 48px; flex: none; }
   .combat-view [data-mobile-hand-card] .mobile-card-heading > p { font-size: 14px; line-height: 1.15; padding-right: 0; }
+  /* Room for the "+" of an upgraded card. */
+  .combat-view [data-mobile-hand-card] span + .mobile-card-heading > p { padding-right: 24px; }
   .combat-view [data-mobile-hand-card] .mobile-card-effect {
     margin: auto 0 6px; padding: 7px; border-radius: 6px;
     background: #07101bef; color: #f5e8cc; font-family: inherit;

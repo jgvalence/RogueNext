@@ -138,6 +138,27 @@ const EXPLICIT_CARD_UNLOCK_RULES: Record<string, CardUnlockRule> = {
     ],
   },
 
+  // Companions: the first two wait for a story that opens a place for one.
+  written_order: { type: "STORY_UNLOCK", storyId: "epopee_de_soundiata" },
+  guard_oath: { type: "STORY_UNLOCK", storyId: "epopee_de_soundiata" },
+  paper_reinforcement: { type: "ALWAYS" },
+  road_companion: { type: "BIOME_ELITE_KILLS", biome: "AFRICAN", count: 1 },
+  common_charge: { type: "BIOME_ELITE_KILLS", biome: "VIKING", count: 1 },
+
+  // Cards of 2026-12-29
+  palimpsest: { type: "ALWAYS" },
+  ink_overflow: { type: "BIOME_ELITE_KILLS", biome: "LIBRARY", count: 1 },
+  great_work: { type: "BIOME_BOSS_KILLS", biome: "LIBRARY", count: 1 },
+  living_archive: { type: "BIOME_BOSS_KILLS", biome: "LIBRARY", count: 1 },
+  griot_choir: { type: "BIOME_ELITE_KILLS", biome: "AFRICAN", count: 1 },
+  last_couplet: { type: "BIOME_BOSS_KILLS", biome: "AFRICAN", count: 1 },
+  ink_on_credit: { type: "ALWAYS" },
+  empty_page: { type: "ALWAYS" },
+  heads_or_tails: { type: "ALWAYS" },
+  ink_stain: { type: "BIOME_ELITE_KILLS", biome: "LIBRARY", count: 1 },
+  last_page: { type: "BIOME_ELITE_KILLS", biome: "LIBRARY", count: 2 },
+  all_or_nothing: { type: "BIOME_BOSS_KILLS", biome: "LIBRARY", count: 1 },
+
   // LIBRARY (mid)
   rage_of_ages: { type: "BIOME_BOSS_KILLS", biome: "LIBRARY", count: 1 },
   meditation: {

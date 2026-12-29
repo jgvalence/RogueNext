@@ -1,5 +1,6 @@
 import type { CombatState } from "../schemas/combat-state";
 import type { EffectType } from "../schemas/enums";
+import { gainInk } from "./ink-gain";
 import { isClogCardDefinitionId } from "./status-cards";
 import { addTurnCounter, getTurnCounter } from "./turn-counters";
 
@@ -19,6 +20,11 @@ export const LASTING_POWERS = [
   "BLOOD_EACH_TURN",
   "THORNS_ON_EXHAUST",
   "STRENGTH_ON_CLOG",
+  "INK_ON_ALLY_ACTION",
+  "BLOCK_ON_ALLY_ACTION",
+  "DAMAGE_ON_INK_OVERFLOW",
+  "SHORT_REFRAIN",
+  "INK_ON_REFRAIN",
 ] as const satisfies readonly EffectType[];
 export type LastingPower = (typeof LASTING_POWERS)[number];
 
@@ -67,17 +73,6 @@ export function takePowerUses(
   return { state: uses ? addTurnCounter(state, power, uses) : state, uses };
 }
 
-/** Ink from a power, never above what the hero can hold. */
-export function gainPowerInk(state: CombatState, amount: number): CombatState {
-  const { player } = state;
-  const ink = Math.max(0, Math.min(amount, player.inkMax - player.inkCurrent));
-  return {
-    ...state,
-    analyticsInkGenerated: (state.analyticsInkGenerated ?? 0) + ink,
-    player: { ...player, inkCurrent: player.inkCurrent + ink },
-  };
-}
-
 /** Anansi's Codex: the first Status or Curse of a turn is worth something. */
 export function rewardClog(state: CombatState): CombatState {
   const strength = getLastingPower(state, "STRENGTH_ON_CLOG");
@@ -89,7 +84,7 @@ export function rewardClog(state: CombatState): CombatState {
     1
   );
   if (uses === 0) return state;
-  return gainPowerInk(
+  return gainInk(
     {
       ...counted,
       player: {

@@ -106,6 +106,7 @@ const MOBILE_HAND_STYLES: Record<
 
 interface MobileHandCardProps {
   combatState: CombatState;
+  instanceId: string;
   definition: CardDefinition;
   upgraded: boolean;
   upgradeBranch?: CardUpgradeBranch | null;
@@ -154,6 +155,7 @@ function getDisplayedCardState(
 
 function MobileHandCard({
   combatState,
+  instanceId,
   definition,
   upgraded,
   upgradeBranch,
@@ -184,7 +186,8 @@ function MobileHandCard({
   const energyCost = getCardEnergyCost(
     combatState,
     displayDefinition,
-    displayDefinition.energyCost
+    displayDefinition.energyCost,
+    instanceId
   );
   const displayedEnergyCost = Math.max(0, energyCost + costModifier);
   const hasReducedCost = displayedEnergyCost < displayDefinition.energyCost;
@@ -619,6 +622,7 @@ export function HandArea({
             }
           >
             <GameCard
+              instanceId={mobilePreviewCard.instanceId}
               definition={mobilePreviewDisplay?.definition ?? mobilePreviewDef}
               upgraded={
                 mobilePreviewDisplay?.upgraded ?? mobilePreviewCard.upgraded
@@ -716,6 +720,7 @@ export function HandArea({
                 >
                   <MobileHandCard
                     combatState={combatState}
+                    instanceId={card.instanceId}
                     attackBonus={attackBonus}
                     definition={display.definition}
                     upgraded={display.upgraded}

@@ -32,6 +32,8 @@ export function getBuildProfile(card: CardDefinition): BuildProfile {
     if (
       type === "GAIN_INK" ||
       type === "RHYTHM_REWARD" ||
+      type === "INK_ON_ALLY_ACTION" ||
+      type === "INK_ON_REFRAIN" ||
       type === "THIRD_CARD_REWARD" ||
       type === "BLOOD_EACH_TURN" ||
       type === "STRENGTH_ON_CLOG"
@@ -65,13 +67,18 @@ export function getBuildProfile(card: CardDefinition): BuildProfile {
         !["APPLY_DEBUFF", "APPLY_BUFF"].includes(type)
       )
         add(path, "payoff");
-      if (type === "PROPAGATE_DOT" || type === "DAMAGE_PER_DOT_STACKS")
+      if (
+        type === "PROPAGATE_DOT" ||
+        type === "DOUBLE_DOT" ||
+        type === "DAMAGE_PER_DOT_STACKS"
+      )
         add(path, "payoff");
     }
     if (type === "DOUBLE_POISON" || effect.buff === "POISON_BURST")
       add("poison", "payoff");
     if (
       type === "DRAW_CARDS" ||
+      type === "SEND_ALLY_AWAY" ||
       type === "ARCHIVE_AND_DRAW" ||
       type === "THIRD_CARD_REWARD" ||
       type === "DRAW_ON_CLOG_DRAWN" ||
@@ -142,17 +149,31 @@ export function getBuildProfile(card: CardDefinition): BuildProfile {
       type === "COPY_LAST_CARD_TO_HAND"
     )
       add("upgrade", "payoff");
+    if (type === "SHORT_REFRAIN" || type === "INK_ON_REFRAIN")
+      add("rhythm", "payoff");
     if (type === "TAKE_ENERGY_DEBT") add("debt", "enabler");
     if (
+      type === "BLOCK_IF_NO_INK" ||
       type === "EXACT_ENERGY_REWARD" ||
       type === "EXACT_INK_REWARD" ||
       type === "NEXT_CARD_DOUBLE_DAMAGE"
     )
       add("debt", "payoff");
-    if (type === "DAMAGE_PER_CURRENT_INK" || type === "BLOCK_PER_CURRENT_INK")
+    if (
+      type === "DAMAGE_PER_CURRENT_INK" ||
+      type === "BLOCK_PER_CURRENT_INK" ||
+      type === "INK_STAIN" ||
+      type === "DAMAGE_ON_INK_OVERFLOW" ||
+      type === "FREE_INKED_CARD"
+    )
       add("ink", "payoff");
   }
   if (card.onRandomDiscardEffects?.length) add("discard", "payoff");
-  if (card.costReduction?.per === "ARCHIVE_MOVE") add("archive", "payoff");
+  const per = card.costReduction?.per;
+  if (per === "ARCHIVE_MOVE" || per === "ARCHIVED_TURN")
+    add("archive", "payoff");
+  if (per === "REFRAIN") add("rhythm", "payoff");
+  if (per === "UPGRADED_IN_HAND") add("upgrade", "payoff");
+  if (card.energyOnCredit) add("debt", "enabler");
   return profile;
 }

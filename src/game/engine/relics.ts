@@ -11,6 +11,7 @@ import { applyBuff, getBuffStacks } from "./buffs";
 import { drawCards } from "./deck";
 import { getKeptBlock, rewardReceivedClog } from "./lasting-powers";
 import { getOpeningBlockSpent } from "./opening-traits";
+import { addInk } from "./ink-gain";
 import { hasWhatRelicNeeds, type HeroKit } from "./relic-needs";
 import type { RNG } from "./rng";
 import {
@@ -1463,16 +1464,7 @@ export function applyRelicsOnTurnStart(
       }
 
       case "spectral_inkwell":
-        current = {
-          ...current,
-          player: {
-            ...current.player,
-            inkCurrent: Math.min(
-              current.player.inkMax,
-              current.player.inkCurrent + 1
-            ),
-          },
-        };
+        current = addInk(current, 1);
         break;
 
       case "fading_grimoire":
@@ -1516,20 +1508,19 @@ export function applyRelicsOnTurnStart(
         break;
 
       case "tendril_star_knot":
-        current = {
-          ...current,
-          player: {
-            ...current.player,
-            inkCurrent: Math.min(
-              current.player.inkMax,
-              current.player.inkCurrent + 1
-            ),
+        current = addInk(
+          {
+            ...current,
+            player: {
+              ...current.player,
+            },
+            discardPile: [
+              ...current.discardPile,
+              { instanceId: nanoid(), definitionId: "dazed", upgraded: false },
+            ],
           },
-          discardPile: [
-            ...current.discardPile,
-            { instanceId: nanoid(), definitionId: "dazed", upgraded: false },
-          ],
-        };
+          1
+        );
         break;
 
       case "beast_bog_heart":
@@ -1607,17 +1598,16 @@ export function applyRelicsOnTurnStart(
         break;
       case "love_nyar_mask":
         if (current.turnNumber % 3 === 0) {
-          current = {
-            ...current,
-            player: {
-              ...current.player,
-              inkCurrent: Math.min(
-                current.player.inkMax,
-                current.player.inkCurrent + 2
-              ),
-              strength: current.player.strength + 1,
+          current = addInk(
+            {
+              ...current,
+              player: {
+                ...current.player,
+                strength: current.player.strength + 1,
+              },
             },
-          };
+            2
+          );
         }
         break;
       case "russian_midwinter_star":
@@ -1678,16 +1668,7 @@ export function applyRelicsOnTurnStart(
         break;
       case "arcane_reservoir":
         if (current.turnNumber % 2 === 1) {
-          current = {
-            ...current,
-            player: {
-              ...current.player,
-              inkCurrent: Math.min(
-                current.player.inkMax,
-                current.player.inkCurrent + 2
-              ),
-            },
-          };
+          current = addInk(current, 2);
         }
         break;
       case "crimson_covenant":
@@ -1719,16 +1700,7 @@ export function applyRelicsOnTurnStart(
         break;
       case "eternal_flow":
         if ((current.turnNumber - 1) % 3 === 0) {
-          current = {
-            ...current,
-            player: {
-              ...current.player,
-              inkCurrent: Math.min(
-                current.player.inkMax,
-                current.player.inkCurrent + 3
-              ),
-            },
-          };
+          current = addInk(current, 3);
         } else if ((current.turnNumber - 1) % 3 === 1) {
           current = {
             ...current,
@@ -1766,17 +1738,16 @@ export function applyRelicsOnTurnEnd(
     switch (relicId) {
       case "solar_disc": {
         const converted = Math.min(2, current.player.energyCurrent);
-        current = {
-          ...current,
-          player: {
-            ...current.player,
-            energyCurrent: current.player.energyCurrent - converted,
-            inkCurrent: Math.min(
-              current.player.inkMax,
-              current.player.inkCurrent + converted
-            ),
+        current = addInk(
+          {
+            ...current,
+            player: {
+              ...current.player,
+              energyCurrent: current.player.energyCurrent - converted,
+            },
           },
-        };
+          converted
+        );
         break;
       }
 
@@ -1815,16 +1786,7 @@ export function applyRelicsOnTurnEnd(
         break;
 
       case "resonant_quill":
-        current = {
-          ...current,
-          player: {
-            ...current.player,
-            inkCurrent: Math.min(
-              current.player.inkMax,
-              current.player.inkCurrent + Math.min(current.hand.length, 3)
-            ),
-          },
-        };
+        current = addInk(current, Math.min(current.hand.length, 3));
         break;
 
       case "ember_seal":
@@ -1860,16 +1822,7 @@ export function applyRelicsOnTurnEnd(
         break;
 
       case "cossack_iron_spur":
-        current = {
-          ...current,
-          player: {
-            ...current.player,
-            inkCurrent: Math.min(
-              current.player.inkMax,
-              current.player.inkCurrent + 1
-            ),
-          },
-        };
+        current = addInk(current, 1);
         break;
 
       case "giant_baobab_seed":
@@ -1922,17 +1875,16 @@ export function applyRelicsOnTurnEnd(
         break;
       case "scribe_warfolio":
         if (getCounter(current, "turn_cards_played") >= 4) {
-          current = {
-            ...current,
-            player: {
-              ...current.player,
-              inkCurrent: Math.min(
-                current.player.inkMax,
-                current.player.inkCurrent + 1
-              ),
-              block: current.player.block + 5,
+          current = addInk(
+            {
+              ...current,
+              player: {
+                ...current.player,
+                block: current.player.block + 5,
+              },
             },
-          };
+            1
+          );
         }
         break;
       case MARGIN_TABS_ID:
@@ -2115,16 +2067,7 @@ export function applyRelicsOnCardPlayed(
   ) {
     current = incrementCounter(current, "turn_exhaust_triggers", 1);
     if (relicIds.includes("spawn_void_ichor")) {
-      current = {
-        ...current,
-        player: {
-          ...current.player,
-          inkCurrent: Math.min(
-            current.player.inkMax,
-            current.player.inkCurrent + 1
-          ),
-        },
-      };
+      current = addInk(current, 1);
     }
     if (relicIds.includes("surgeon_mi_go_tools")) {
       current = {
@@ -2161,16 +2104,7 @@ export function applyRelicsOnCardPlayed(
     current.relicFlags?.turn_first_skill_relic_active
   ) {
     if (relicIds.includes("library_margin_inkpot")) {
-      current = {
-        ...current,
-        player: {
-          ...current.player,
-          inkCurrent: Math.min(
-            current.player.inkMax,
-            current.player.inkCurrent + 1
-          ),
-        },
-      };
+      current = addInk(current, 1);
     }
     if (relicIds.includes("egypt_tomb_censer")) {
       // Approximation: refund 1 energy on first SKILL each turn.
@@ -2237,16 +2171,7 @@ export function applyRelicsOnCardPlayed(
             };
           }
           if (cardType === "SKILL") {
-            current = {
-              ...current,
-              player: {
-                ...current.player,
-                inkCurrent: Math.min(
-                  current.player.inkMax,
-                  current.player.inkCurrent + 2
-                ),
-              },
-            };
+            current = addInk(current, 2);
           }
           if (cardType === "POWER") {
             current = {
@@ -2276,16 +2201,7 @@ export function applyRelicsOnCardPlayed(
               player: { ...current.player, block: current.player.block + 6 },
             };
           } else {
-            current = {
-              ...current,
-              player: {
-                ...current.player,
-                inkCurrent: Math.min(
-                  current.player.inkMax,
-                  current.player.inkCurrent + 2
-                ),
-              },
-            };
+            current = addInk(current, 2);
           }
         }
         break;
@@ -2387,16 +2303,7 @@ export function applyRelicsOnCardPlayed(
 
       case "scholars_stone":
         if (cardType === "ATTACK") {
-          current = {
-            ...current,
-            player: {
-              ...current.player,
-              inkCurrent: Math.min(
-                current.player.inkMax,
-                current.player.inkCurrent + 1
-              ),
-            },
-          };
+          current = addInk(current, 1);
         }
         break;
 
@@ -2432,16 +2339,7 @@ export function applyRelicsOnCardPlayed(
 
       case "library_midnight_press":
         if (getCounter(current, "combat_cards_played") % 10 === 0) {
-          current = {
-            ...current,
-            player: {
-              ...current.player,
-              inkCurrent: Math.min(
-                current.player.inkMax,
-                current.player.inkCurrent + 1
-              ),
-            },
-          };
+          current = addInk(current, 1);
           if (rng) {
             current = drawCards(
               current,
@@ -2633,16 +2531,7 @@ export function applyRelicsOnCardPlayed(
             };
           }
           if (cardType === "SKILL") {
-            current = {
-              ...current,
-              player: {
-                ...current.player,
-                inkCurrent: Math.min(
-                  current.player.inkMax,
-                  current.player.inkCurrent + 1
-                ),
-              },
-            };
+            current = addInk(current, 1);
           }
         }
         break;

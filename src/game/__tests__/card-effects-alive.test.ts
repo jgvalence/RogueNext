@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { makeTestCombat } from "@/test/factories/game-state";
-import { allCardDefinitions, buildCardDefsMap } from "../data";
+import { allCardDefinitions, allyDefinitions, buildCardDefsMap } from "../data";
 import {
   buildUpgradedCardDefinition,
   getCardUpgradeBranches,
@@ -70,6 +70,25 @@ for (const inkCurrent of [0, 3])
           ),
           hand: [card("strike", 7), card("defend", 8), card("defend", 9, true)],
         });
+
+// Cards that make an ally act need one on the board.
+const [allyDef] = allyDefinitions;
+situations.push({
+  ...situations[0]!,
+  allies: [
+    {
+      instanceId: "ally",
+      definitionId: allyDef!.id,
+      name: allyDef!.name,
+      currentHp: allyDef!.maxHp,
+      maxHp: allyDef!.maxHp,
+      block: 0,
+      speed: allyDef!.speed,
+      buffs: [],
+      intentIndex: 0,
+    },
+  ],
+});
 
 /** Instance ids are drawn at random and say nothing about the result. */
 const summary = (state: CombatState) =>

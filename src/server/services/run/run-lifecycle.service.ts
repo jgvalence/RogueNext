@@ -12,6 +12,7 @@ import {
   buildInitialRunStateForUser,
   getActiveRunSnapshotForUser,
 } from "./run-state.service";
+import { countFallenAllies } from "@/game/engine/ally-actions";
 import { deriveRunBuildArchetype } from "@/game/engine/run-analytics";
 import { buildCardDefsMap, buildEnemyDefsMap } from "@/game/data";
 import { DEFAULT_RUN_ANALYTICS } from "@/game/schemas/analytics";
@@ -219,9 +220,7 @@ async function endRunInTransaction(
   // run directly, so its final combat still lives in runState.combat here.
   if (input.status === "DEFEAT" && runState.combat) {
     const combat = runState.combat;
-    runAnalytics.alliesLost += combat.allies.filter(
-      (ally) => ally.currentHp <= 0
-    ).length;
+    runAnalytics.alliesLost += countFallenAllies(combat);
     const damageTaken = Math.max(
       0,
       (combat.analyticsStartHp ?? runState.playerCurrentHp) -

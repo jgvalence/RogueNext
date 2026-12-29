@@ -14,6 +14,7 @@ import { applyDamage } from "./damage";
 import { getBuffStacks } from "./buffs";
 import { applyBuff } from "./buffs";
 import { registerBossBlockGain, registerBossInkSpent } from "./boss-progress";
+import { addInk, gainInk } from "./ink-gain";
 import { triggerInkRage } from "./ink-rage";
 import { triggerExhaustPowers } from "./lasting-power-triggers";
 import {
@@ -86,24 +87,6 @@ function synchronizeBossStates(state: CombatState): CombatState {
 
 function advanceGriotRefrain(state: CombatState, rng: RNG): CombatState {
   return advanceRefrain(state, rng, "INK_POWER:GRIOT_REFRAIN");
-}
-
-export function gainInk(state: CombatState, amount: number): CombatState {
-  const gained = Math.max(
-    0,
-    Math.min(amount, state.player.inkMax - state.player.inkCurrent)
-  );
-  return {
-    ...state,
-    analyticsInkGenerated: (state.analyticsInkGenerated ?? 0) + gained,
-    player: {
-      ...state.player,
-      inkCurrent: Math.min(
-        state.player.inkMax,
-        state.player.inkCurrent + amount
-      ),
-    },
-  };
 }
 
 export function spendInk(
@@ -556,18 +539,14 @@ function applyInkPowerInternal(
         const discarded = current.hand[idx];
         if (discarded) {
           const inkRefund = discarded.upgraded ? 1 : 0;
-          current = {
-            ...current,
-            hand: current.hand.filter((_, i) => i !== idx),
-            discardPile: [...current.discardPile, discarded],
-            player: {
-              ...current.player,
-              inkCurrent: Math.min(
-                current.player.inkMax,
-                current.player.inkCurrent + inkRefund
-              ),
+          current = addInk(
+            {
+              ...current,
+              hand: current.hand.filter((_, i) => i !== idx),
+              discardPile: [...current.discardPile, discarded],
             },
-          };
+            inkRefund
+          );
         }
       }
       return synchronizeBossStates(current);

@@ -5,7 +5,6 @@ import type {
   EnemyDefinition,
   EnemyState,
   AllyDefinition,
-  AllyState,
   EnemyAbility,
   AbilityCondition,
 } from "../schemas/entities";
@@ -17,6 +16,7 @@ import {
   recoverFromSap,
 } from "./creature-effects";
 import type { EffectTarget } from "./effects";
+import { getLivingAllies, makeAllyAct } from "./ally-actions";
 import { getCounterplayStrike } from "./counterplay";
 import {
   applyPoison,
@@ -549,38 +549,6 @@ export function finalizeEnemyRound(state: CombatState): CombatState {
   );
 }
 
-function getNextAllyIntentIndex(
-  ally: AllyState,
-  allyDef: AllyDefinition
-): number {
-  if (allyDef.abilities.length === 0) return 0;
-  return (ally.intentIndex + 1) % allyDef.abilities.length;
-}
-
-function pickLowestHpEnemy(state: CombatState): string | null {
-  const living = state.enemies.filter((e) => e.currentHp > 0);
-  if (living.length === 0) return null;
-  living.sort((a, b) => a.currentHp - b.currentHp);
-  return living[0]?.instanceId ?? null;
-}
-
-function resolveAllyAbilityTarget(state: CombatState, ability: EnemyAbility) {
-  switch (ability.target) {
-    case "ALL_ENEMIES":
-      return "all_enemies" as const;
-    case "LOWEST_HP_ENEMY": {
-      const enemyId = pickLowestHpEnemy(state);
-      return enemyId
-        ? ({ type: "enemy", instanceId: enemyId } as const)
-        : "all_enemies";
-    }
-    case "PLAYER":
-    case "SELF":
-    default:
-      return "player" as const;
-  }
-}
-
 function pickLowestHpPlayerSideTarget(state: CombatState): EffectTarget {
   const aliveAllies = state.allies.filter((a) => a.currentHp > 0);
   if (aliveAllies.length === 0) return "player";
@@ -678,47 +646,11 @@ export function executeAlliesTurn(
   allyDefs: Map<string, AllyDefinition>,
   rng: RNG
 ): CombatState {
-  const livingAllies = state.allies
-    .filter((a) => a.currentHp > 0)
-    .sort((a, b) => b.speed - a.speed);
-
-  let current = state;
-
-  for (const ally of livingAllies) {
-    const def = allyDefs.get(ally.definitionId);
-    if (!def || def.abilities.length === 0) continue;
-
-    const freshAlly = current.allies.find(
-      (a) => a.instanceId === ally.instanceId
+  return getLivingAllies(state)
+    .sort((a, b) => b.speed - a.speed)
+    .reduce(
+      (current, { instanceId, definitionId }) =>
+        makeAllyAct(current, instanceId, allyDefs.get(definitionId), rng),
+      state
     );
-    if (!freshAlly || freshAlly.currentHp <= 0) continue;
-
-    const ability = def.abilities[freshAlly.intentIndex];
-    if (!ability) continue;
-
-    current = resolveEffects(
-      current,
-      ability.effects,
-      {
-        source: { type: "ally", instanceId: freshAlly.instanceId },
-        target:
-          ability.target === "SELF"
-            ? { type: "ally", instanceId: freshAlly.instanceId }
-            : resolveAllyAbilityTarget(current, ability),
-      },
-      rng
-    );
-
-    const nextIntent = getNextAllyIntentIndex(freshAlly, def);
-    current = {
-      ...current,
-      allies: current.allies.map((a) =>
-        a.instanceId === freshAlly.instanceId
-          ? { ...a, intentIndex: nextIntent }
-          : a
-      ),
-    };
-  }
-
-  return current;
 }

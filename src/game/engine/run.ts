@@ -14,6 +14,7 @@ import { getOfferableRelicIds, relicDefinitions } from "../data/relics";
 import { getCharacterById } from "../data/characters";
 import type { CardUnlockProgress } from "./card-unlocks";
 import { matchesCardCharacter } from "./card-filters";
+import { getRunAllies } from "./ally-actions";
 import {
   addInitialCharacterCardUnlocks,
   computeUnlockedCardIds,
@@ -2530,7 +2531,9 @@ export function completeCombat(
   const updatedAllyCurrentHps: Record<string, number> = {
     ...(runState.allyCurrentHps ?? {}),
   };
-  const survivingAllies = combatResult.allies.filter((a) => a.currentHp > 0);
+  const survivingAllies = getRunAllies(combatResult).filter(
+    (a) => a.currentHp > 0
+  );
   const survivingAllyDefIds = new Set(
     survivingAllies.map((a) => a.definitionId)
   );

@@ -71,14 +71,15 @@ describe("divergent card upgrades", () => {
       }
   });
 
-  // Fewer since 2026-12-29: cards that repeated another one were withdrawn.
+  // Fewer since 2026-12-29: cards that repeated another one were
+  // withdrawn, and seventeen new ones arrived.
   it("knows how many cards each character owns", () => {
     const owned = ["scribe", "bibliothecaire", "griot", "fou"].map(
       (characterId) =>
         collectibleCards.filter((card) => card.characterId === characterId)
           .length
     );
-    expect(owned).toEqual([36, 34, 33, 27]);
+    expect(owned).toEqual([39, 35, 35, 33]);
   });
 });
 

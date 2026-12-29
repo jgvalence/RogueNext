@@ -61,6 +61,7 @@ import {
   getRunConditionById,
   isInfiniteRunConditionId,
 } from "@/game/engine/run-conditions";
+import { getRunAllies } from "@/game/engine/ally-actions";
 import { BIOME_RESOURCE } from "@/game/engine/meta";
 import { getEnergyPerTurn } from "@/game/engine/energy-per-turn";
 import { isVisitRelicSold } from "@/game/engine/merchant";
@@ -959,7 +960,7 @@ function GameContent({
             isBoss={isBossRewards}
             isElite={isEliteRewards}
             newBestiaryNames={newBestiaryEntryNames}
-            fallenAllyNames={(state.combat?.allies ?? [])
+            fallenAllyNames={(state.combat ? getRunAllies(state.combat) : [])
               .filter((ally) => ally.currentHp <= 0)
               .map((ally) => localizeAllyName(ally.definitionId, ally.name))}
             foundItemId={rewards.usableItemDropDefinitionId}

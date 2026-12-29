@@ -44,6 +44,55 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    id: "2026-12-29.6",
+    date: "2026-12-29",
+    rulesVersion: "2026-12-29.6",
+    title: {
+      fr: "17 nouvelles cartes",
+      en: "17 new cards",
+    },
+    sections: [
+      {
+        kind: "gameplay",
+        items: [
+          {
+            fr: "Cinq cartes pour jouer avec vos alliés, ouvertes à tous les héros : Ordre écrit, Serment du garde, Compagnon de route, Renfort de papier et Charge commune. Un allié peut agir tout de suite, prendre un coup à votre place ou vous donner de l’Encre. Toutes restent jouables sans allié.",
+            en: "Five cards to play with your allies, open to every hero: Written Order, Guard’s Oath, Road Companion, Paper Reinforcement and Common Charge. An ally can act at once, take a blow in your place or give you Ink. All of them can be played without an ally.",
+          },
+          {
+            fr: "Scribe : Débordement change l’Encre en trop en dégâts, Palimpseste offre la prochaine carte encrée, et Le Grand Œuvre coûte moins cher quand votre main est pleine de cartes améliorées.",
+            en: "Scribe: Overflow turns excess Ink into damage, Palimpsest makes your next inked card free, and The Great Work gets cheaper when your hand is full of upgraded cards.",
+          },
+          {
+            fr: "Griot : Chœur ferme le Refrain un temps plus tôt, Dernier Couplet double le Poison et le Saignement de tous les ennemis. Bibliothécaire : Archive vivante baisse de prix à chaque tour passé dans les archives.",
+            en: "Griot: Choir closes the Refrain one beat earlier, Last Couplet doubles the Poison and Bleed of all enemies. Librarian: Living Archive gets cheaper each turn it spends in the archives.",
+          },
+          {
+            fr: "Fou : Dernière page, Tache, Encre à crédit, Page blanche, Pile ou face et Tout ou rien. Des paris, des dettes, et des cartes qui aiment une réserve d’Encre vide.",
+            en: "Fool: Last Page, Stain, Ink on Credit, Blank Page, Heads or Tails and All or Nothing. Bets, debts, and cards that like an empty Ink reserve.",
+          },
+          {
+            fr: "Chacune a son illustration. Cinq de ces cartes sont disponibles tout de suite. Les autres se débloquent en battant des élites et des boss, ou avec l’histoire Épopée de Soundiata : la collection dit comment.",
+            en: "Each one has its own illustration. Five of these cards are available right away. The others are unlocked by defeating elites and bosses, or with the story Epic of Sundiata: the collection tells you how.",
+          },
+        ],
+      },
+      {
+        kind: "interface",
+        items: [
+          {
+            fr: "Sur ordinateur, les longs textes sont beaucoup moins souvent coupés sur les cartes en main. Passer la souris sur une carte montre toujours son texte en entier.",
+            en: "On a computer, long texts are cut off far less often on the cards in your hand. Moving the mouse over a card always shows its whole text.",
+          },
+          {
+            fr: "Sur téléphone, le « + » d’une carte améliorée ne recouvre plus la fin de son nom.",
+            en: "On a phone, the “+” of an upgraded card no longer covers the end of its name.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "2026-12-29.5",
     date: "2026-12-29",
     rulesVersion: "2026-12-29.5",

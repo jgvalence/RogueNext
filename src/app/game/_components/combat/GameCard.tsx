@@ -317,6 +317,7 @@ function getCardOriginBadgeStyle(characterId?: string): string {
 
 export function GameCard({
   definition,
+  instanceId,
   redactionTypes = [],
   canPlay = true,
   canPlayInked = false,
@@ -358,7 +359,8 @@ export function GameCard({
   const energyCost = getCardEnergyCost(
     combatState,
     displayDefinition,
-    displayDefinition.energyCost
+    displayDefinition.energyCost,
+    instanceId
   );
   const displayedEnergyCost = Math.max(0, energyCost + costModifier);
   const printedInkCost = displayDefinition.inkedVariant?.inkMarkCost ?? 0;
@@ -804,6 +806,7 @@ export function GameCard({
               )}
             >
               <div
+                data-long-text={activeDescription.length > 130 || undefined}
                 className={cn(
                   "card-rules relative rounded-[14px] border border-white/8 bg-black/20 px-2 py-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]",
                   isScrollablePreview

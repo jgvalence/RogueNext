@@ -37,16 +37,15 @@ export function buildCardDamagePreview({
 
   const previousSequence = combat.feedback?.sequence ?? 0;
   // A separate seed: the preview must neither consume nor reveal the run's RNG.
+  // A coin toss always falls on its worse side: only sure damage is announced.
+  const rng = () => ({
+    ...createRNG("card-damage-preview"),
+    next: () => 0.999,
+  });
   const play = (targetId: string | null) =>
-    playCard(
-      combat,
-      cardInstanceId,
-      targetId,
-      useInked,
-      cardDefs,
-      createRNG("card-damage-preview"),
-      { attackBonus }
-    );
+    playCard(combat, cardInstanceId, targetId, useInked, cardDefs, rng(), {
+      attackBonus,
+    });
   const hpLost = (after: CombatState, enemyId: string) =>
     (after.feedback?.events ?? []).reduce(
       (total, event) =>

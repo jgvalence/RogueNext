@@ -428,7 +428,11 @@ export function CombatMobileInfoPanel({
                           />
                         </div>
                         <p className="mt-2 text-xs text-slate-300">
-                          {t("ally.persistence")}
+                          {t(
+                            ally.isSummoned
+                              ? "ally.summoned"
+                              : "ally.persistence"
+                          )}
                         </p>
                       </div>
                     </div>

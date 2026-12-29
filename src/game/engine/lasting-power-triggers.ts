@@ -1,9 +1,17 @@
 import type { CombatState } from "../schemas/combat-state";
 import { applyBuff, getBuffStacks } from "./buffs";
 import { drawCards } from "./deck";
-import { applyBlockToTarget, damageAllEnemies, resolveEffect } from "./effects";
+import {
+  applyBlockToTarget,
+  damageAllEnemies,
+  damageEnemy,
+  resolveEffect,
+} from "./effects";
 import { rememberDeadEnemies, returnScheduledCards } from "./creature-effects";
-import { gainPowerInk, getLastingPower, takePowerUses } from "./lasting-powers";
+import { getLivingAllies } from "./ally-actions";
+import { collectDueStains, repayInk } from "./ink-gambles";
+import { gainInk } from "./ink-gain";
+import { getLastingPower, takePowerUses } from "./lasting-powers";
 import type { RNG } from "./rng";
 import {
   addTurnCounter,
@@ -109,7 +117,7 @@ export function registerCardPlay(
   if (reward <= 0 || getTurnCounter(counted, PLAYS) !== REWARDED_PLAY)
     return counted;
   return drawCards(
-    gainPowerInk(counted, reward),
+    gainInk(counted, reward),
     reward,
     rng,
     "PLAYER",
@@ -125,7 +133,13 @@ export function applyTurnStartPowers(
   const playsLastTurn = getTurnCounter(state, PLAYS);
   let current = returnScheduledCards(
     state,
-    rememberDeadEnemies(forgetTurnCounters(state))
+    rememberDeadEnemies(forgetTurnCounters(repayInk(state)))
+  );
+
+  const stains = collectDueStains(current);
+  current = stains.due.reduce(
+    (struck, { instanceId, damage }) => damageEnemy(struck, instanceId, damage),
+    stains.state
   );
 
   const block = getLastingPower(state, "BLOCK_EACH_TURN");
@@ -135,7 +149,16 @@ export function applyTurnStartPowers(
   current = gainThorns(current, getLastingPower(state, "THORNS_EACH_TURN"));
 
   const blood = getLastingPower(state, "BLOOD_EACH_TURN");
-  if (blood > 0) current = gainPowerInk(gainStrength(current, blood), 1);
+  if (blood > 0) current = gainInk(gainStrength(current, blood), 1);
+
+  // Road companion alone on the road: Ink every other turn.
+  const company = getLastingPower(state, "INK_ON_ALLY_ACTION");
+  if (
+    company > 0 &&
+    current.turnNumber % 2 === 0 &&
+    getLivingAllies(current).length === 0
+  )
+    current = gainInk(current, company);
 
   const frost = getLastingPower(state, "FROST_EACH_TURN");
   if (frost > 0) {

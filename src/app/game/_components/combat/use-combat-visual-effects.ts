@@ -136,7 +136,10 @@ export function useCombatVisualEffects({
     const before = livingAlliesRef.current.split(",");
     livingAlliesRef.current = livingAllies;
     const fallen = combat.allies.filter(
-      (ally) => ally.currentHp <= 0 && before.includes(ally.instanceId)
+      (ally) =>
+        ally.currentHp <= 0 &&
+        !ally.isSummoned &&
+        before.includes(ally.instanceId)
     );
     if (fallen.length === 0) return undefined;
     setFallenAllyAnnouncement(

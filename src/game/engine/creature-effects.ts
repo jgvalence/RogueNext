@@ -4,7 +4,7 @@ import type { CombatState } from "../schemas/combat-state";
 import type { EffectType } from "../schemas/enums";
 import type { EnemyAbility, EnemyState } from "../schemas/entities";
 import { moveCardToDiscard } from "./deck";
-import { gainPowerInk } from "./lasting-powers";
+import { gainInk } from "./ink-gain";
 import { isClogCardDefinitionId } from "./status-cards";
 import {
   addTurnCounter,
@@ -25,6 +25,7 @@ const HAS_RETURNED = "returned:";
 const SAPPED = "sapped";
 
 export const CREATURE_EFFECTS = [
+  "FREE_INKED_CARD",
   "NEXT_INK_DISCOUNT",
   "KEEP_BLOCK_NEXT_TURN",
   "DRAW_IF_TARGET_HAS_DEBUFF",
@@ -44,7 +45,9 @@ export function isCreatureEffect(type: EffectType): type is CreatureEffect {
 
 /** Bonuses for the current turn, in the order the hero's badges show them. */
 export const TURN_BONUSES = [
+  "FREE_INKED_CARD",
   "NEXT_INK_DISCOUNT",
+  "ALLY_GUARD",
   "POISON_ON_WEAK_ATTACK",
   "KEEP_BLOCK_NEXT_TURN",
 ] as const;
@@ -62,14 +65,21 @@ export const addTurnBonus = (
 
 /** Ink a card costs now that the hero may have a discount. */
 export function getInkCost(state: CombatState, printed: number): number {
+  if (isNextInkFree(state)) return 0;
   return Math.max(0, printed - getTurnBonus(state, "NEXT_INK_DISCOUNT"));
 }
+
+/** Palimpsest: the next card played with Ink costs none, and is exhausted. */
+export const isNextInkFree = (state: CombatState) =>
+  getTurnBonus(state, "FREE_INKED_CARD") > 0;
 
 /** The discount is for one card, whether it needed all of it or not. */
 export function spendInkDiscount(
   state: CombatState,
   printed: number
 ): CombatState {
+  if (printed > 0 && isNextInkFree(state))
+    return addTurnCounter(state, "FREE_INKED_CARD", -1);
   return printed > 0 && getTurnBonus(state, "NEXT_INK_DISCOUNT") > 0
     ? setTurnCounter(state, "NEXT_INK_DISCOUNT", 0)
     : state;
@@ -186,7 +196,7 @@ export function resolveHandDiscard(
     ),
   };
   if (!isClogCardDefinitionId(card.definitionId)) return discarded;
-  return gainPowerInk(
+  return gainInk(
     {
       ...discarded,
       player: {

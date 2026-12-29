@@ -17,6 +17,21 @@ export function getConditionalDamageBonus(
     : 0;
 }
 
+/** Changes the damage of an effect, whichever way its coin falls. */
+export function raiseDamage(
+  effect: Effect,
+  change: (damage: number) => number
+): Effect {
+  const { otherwise } = effect;
+  return {
+    ...effect,
+    value: change(effect.value),
+    ...(otherwise
+      ? { otherwise: { ...otherwise, damage: change(otherwise.damage) } }
+      : {}),
+  };
+}
+
 export interface DamageSource {
   strength: number;
   buffs: BuffInstance[];

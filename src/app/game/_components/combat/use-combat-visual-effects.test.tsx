@@ -12,7 +12,7 @@ afterEach(() => vi.useRealTimers());
 
 const ally = [...buildAllyDefsMap().values()][0]!;
 
-function combatWithAlly(currentHp: number) {
+function combatWithAlly(currentHp: number, isSummoned = false) {
   return makeTestCombat({
     allies: [
       {
@@ -25,18 +25,17 @@ function combatWithAlly(currentHp: number) {
         speed: ally.speed,
         buffs: [],
         intentIndex: 0,
+        isSummoned,
       },
     ],
   });
 }
 
-it("says that a dead ally leaves the run, long enough to be read", async () => {
-  await i18n.changeLanguage("fr");
-  vi.useFakeTimers();
-  const { result, rerender } = renderHook(
+const watchAlly = (isSummoned = false) =>
+  renderHook(
     ({ hp }: { hp: number }) =>
       useCombatVisualEffects({
-        combat: combatWithAlly(hp),
+        combat: combatWithAlly(hp, isSummoned),
         actingEnemyId: null,
         drawBtnRef: createRef<HTMLButtonElement>(),
         discardBtnRef: createRef<HTMLButtonElement>(),
@@ -49,6 +48,11 @@ it("says that a dead ally leaves the run, long enough to be read", async () => {
       ),
     }
   );
+
+it("says that a dead ally leaves the run, long enough to be read", async () => {
+  await i18n.changeLanguage("fr");
+  vi.useFakeTimers();
+  const { result, rerender } = watchAlly();
   expect(result.current.fallenAllyAnnouncement).toBeNull();
   rerender({ hp: 4 });
   expect(result.current.fallenAllyAnnouncement).toBeNull();
@@ -62,5 +66,11 @@ it("says that a dead ally leaves the run, long enough to be read", async () => {
   rerender({ hp: 0 });
   expect(result.current.fallenAllyAnnouncement).not.toBeNull();
   act(() => void vi.advanceTimersByTime(3000));
+  expect(result.current.fallenAllyAnnouncement).toBeNull();
+});
+
+it("says nothing of the kind for a Familiar called for this fight only", () => {
+  const { result, rerender } = watchAlly(true);
+  rerender({ hp: 0 });
   expect(result.current.fallenAllyAnnouncement).toBeNull();
 });

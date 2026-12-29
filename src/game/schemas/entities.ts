@@ -130,5 +130,7 @@ export const AllyStateSchema = z.object({
   speed: z.number().int(),
   buffs: z.array(BuffInstanceSchema).default([]),
   intentIndex: z.number().int().default(0),
+  /** Called by a card for this fight: it never joins the run. */
+  isSummoned: z.boolean().optional(),
 });
 export type AllyState = z.infer<typeof AllyStateSchema>;

@@ -102,6 +102,8 @@ export const CombatStateSchema = z.object({
   phase: CombatPhase.default("PLAYER_TURN"),
   player: PlayerStateSchema,
   allies: z.array(AllyStateSchema).default([]),
+  // Sent away by a card: out of this fight, back in the run afterwards.
+  alliesAway: z.array(AllyStateSchema).optional(),
   enemies: z.array(EnemyStateSchema),
   drawPile: z.array(CardInstanceSchema),
   hand: z.array(CardInstanceSchema),

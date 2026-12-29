@@ -2,6 +2,8 @@
 
 Les **275 cartes du catalogue ont chacune leur illustration**, intégrée dans le jeu local. Cette passe couvre les cartes de départ, les neuf univers, les statuts et les 40 cartes du bestiaire. Les variantes améliorées d’une même carte conservent son illustration pour rester reconnaissables.
 
+**29 décembre 2026 :** les 17 cartes des règles `2026-12-29.6` ont reçu la leur. Le catalogue compte maintenant **292 cartes, toutes illustrées**. Même outil, même direction artistique ; deux anciennes images de la série étaient jointes à chaque demande comme modèles de style. Les chiffres plus bas décrivent la passe du 10 octobre, sauf ceux du [contrôle des fichiers](card-art-2026-10-10/asset-validation.json), recalculés.
+
 Ouvrir la [galerie complète](card-art-2026-10-10/galerie.html) dans un navigateur : recherche par nom ou identifiant, filtre par univers, clic pour voir l’image entière, fermeture par Échap.
 
 ## Affichage dans le jeu
@@ -46,7 +48,7 @@ Les 825 fichiers se trouvent dans [public/images/cards/painted-v1](../public/ima
 
 Le lot complet occupe environ **102,6 Mo**, toutes tailles confondues. Ce volume n’est pas téléchargé à l’ouverture du jeu : les images sont chargées à mesure de leur affichage et la grande version seulement à l’ouverture de l’agrandissement. Le service worker exclut ce dossier du préchargement et utilise un cache à la demande limité à 180 fichiers, avec une expiration de 30 jours.
 
-La [table d’association générée](../src/lib/card-art.generated.ts) couvre exactement les 275 définitions actives. Le [contrôle des fichiers](card-art-2026-10-10/asset-validation.json) confirme les dimensions, le format WebP, les destinations et l’absence d’images identiques par empreinte SHA-256.
+La [table d’association générée](../src/lib/card-art.generated.ts) couvre exactement les définitions actives. Le [contrôle](card-art-2026-10-10/asset-validation.json) confirme les dimensions, le format WebP, les destinations et l’absence d’images identiques par empreinte SHA-256.
 
 ## Vérifications
 

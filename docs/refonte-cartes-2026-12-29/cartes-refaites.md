@@ -84,4 +84,19 @@ Mêmes parties avec les règles `.3` et `.4`, 2 séries, 800 parties par version
 - Tous les écarts restent dans la marge d'erreur (4 à 7 points). Retirer 29 cartes ne rend le jeu ni plus dur ni plus facile.
 - Les pilotes prennent très rarement les Dossiers refaits et la plupart des nouveaux Pouvoirs : ces chiffres ne disent rien de leur force. Codex de Sang (129 decks sur 1 600) et Épopée (84) sont les plus joués.
 
-Reste à mesurer : ces mêmes cartes placées d'office dans le deck de départ, pour connaître leur vraie force.
+## Les cartes placées d'office
+
+Puisque les pilotes les choisissent peu, ces cartes ont été ajoutées au deck de départ, dans les deux versions. Pilote « tour entier », D1 et D2.
+
+| Cartes ajoutées                                          | Avant | Après | Parties par version |
+| -------------------------------------------------------- | :---: | :---: | :-----------------: |
+| Dossiers et Trophées, les quatre héros                   |  65   |  67   |         320         |
+| Fou : Vers de l'Homme Vert et Codex d'Anansi             |  96   |  70   |         80          |
+| Fou : Épopée et Codex de Sang                            |  66   |  61   |         80          |
+| Bibliothécaire : Étude Silencieuse, Sorcière de Givre    |  74   |  55   |         80          |
+| Bibliothécaire : Archives Cosmiques, Gardienne des Sagas |  54   |  60   |         80          |
+
+- Les Dossiers gardent leur force tout en ayant chacun leur effet.
+- Avec 80 parties, la marge est d'environ 11 points. Deux écarts la dépassent.
+- La baisse du Fou est saine : 96 % de victoires avec deux cartes ajoutées, c'était trop.
+- **Étude Silencieuse et Sorcière de Givre** sont sans doute trop faibles aujourd'hui. À reprendre avec l'équilibrage par héros.

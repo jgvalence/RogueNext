@@ -17,7 +17,7 @@ import { getBuildProfile } from "../src/game/engine/build-profile";
 import { getRewriteOptions } from "../src/game/engine/intent-rewrite";
 import { rewriteIntent } from "../src/game/engine/rewrite-action";
 import type { RewriteWord } from "../src/game/schemas/entities";
-import { scorePowersPlayed } from "./simulation-lasting-powers";
+import { scorePowersPlayed, scoreSetups } from "./simulation-lasting-powers";
 
 export function hasArmorPayoff(card: CardDefinition): boolean {
   return getBuildProfile(card).armor?.includes("payoff") ?? false;
@@ -318,6 +318,7 @@ export function chooseCombatCard(
           ) * 2;
         // Persistent engines have value beyond their immediate turn.
         score += scorePowersPlayed(observed, after, cards);
+        score += scoreSetups(observed, after);
         if (!best || score > best.score)
           best = { instanceId: card.instanceId, targetId, useInked, score };
       }

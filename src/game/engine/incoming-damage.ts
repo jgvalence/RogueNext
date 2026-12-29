@@ -5,6 +5,7 @@ import {
   computeDamageFromTargetBlock,
   scaleEnemyDamage,
 } from "./damage";
+import { getGuardian, spendGuard } from "./ally-actions";
 import { getCounterplayStrike } from "./counterplay";
 import { getEnemyTurnOrder, resolveEnemyAbilityTarget } from "./enemies";
 import { getAnnouncedAbility } from "./intent-rewrite";
@@ -70,8 +71,15 @@ export function computeIncomingDamage(
       .map((ally) => [ally.instanceId, Math.max(0, ally.block)])
   );
 
+  let guard = state;
   const addPlayerIncoming = (rawDamage: number, blockable: boolean) => {
     if (rawDamage <= 0) return;
+    const guardian = getGuardian(guard);
+    if (guardian) {
+      guard = spendGuard(guard);
+      addAllyIncoming(guardian.instanceId, rawDamage, blockable);
+      return;
+    }
     result.player.total += rawDamage;
     if (blockable) {
       const blocked = Math.min(playerBlock, rawDamage);

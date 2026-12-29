@@ -70,14 +70,11 @@ function compare(state: CombatState, play: Play) {
     attackBonus: 0,
     cardDefs: defs,
   });
-  const after = playCard(
-    state,
-    "card",
-    "e1",
-    play.inked ?? false,
-    defs,
-    createRNG("the-real-play")
-  );
+  const rng = createRNG("the-real-play");
+  // A coin toss is announced on its worse side, so it is played on that side.
+  if (defs.get(play.id)!.effects.some(({ type }) => type === "COIN_FLIP"))
+    rng.next = () => 0.999;
+  const after = playCard(state, "card", "e1", play.inked ?? false, defs, rng);
   const lost = after.enemies.map(
     (e, i) => state.enemies[i]!.currentHp - e.currentHp
   );

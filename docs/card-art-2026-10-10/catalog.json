@@ -1004,9 +1004,7 @@
     "targeting": "SELF",
     "rarity": "COMMON",
     "description": "Gain 8 block.",
-    "archetypeTags": [
-      "BLOCK"
-    ],
+    "archetypeTags": ["BLOCK"],
     "effects": [
       {
         "type": "BLOCK",
@@ -1088,9 +1086,7 @@
     "targeting": "SELF",
     "rarity": "UNCOMMON",
     "description": "Heal 6 HP.",
-    "archetypeTags": [
-      "HEAL"
-    ],
+    "archetypeTags": ["HEAL"],
     "effects": [
       {
         "type": "HEAL",
@@ -1414,10 +1410,7 @@
     "targeting": "SINGLE_ENEMY",
     "rarity": "RARE",
     "description": "Deal 10 damage. Deal 4 damage per Bleed on target. Exhaust.",
-    "archetypeTags": [
-      "BLEED",
-      "EXHAUST"
-    ],
+    "archetypeTags": ["BLEED", "EXHAUST"],
     "effects": [
       {
         "type": "DAMAGE",
@@ -1780,9 +1773,7 @@
     "targeting": "SELF",
     "rarity": "UNCOMMON",
     "description": "Gain 2 Ink. Upgrade 1 random card in hand. Draw 1 card.",
-    "archetypeTags": [
-      "INK"
-    ],
+    "archetypeTags": ["INK"],
     "effects": [
       {
         "type": "GAIN_INK",
@@ -15644,6 +15635,596 @@
           "type": "APPLY_BUFF",
           "value": 1,
           "buff": "EXHAUST_ENERGY"
+        }
+      ]
+    },
+    "isStarterCard": false
+  },
+  {
+    "id": "written_order",
+    "name": "Written Order",
+    "rarity": "UNCOMMON",
+    "biome": "LIBRARY",
+    "type": "SKILL",
+    "energyCost": 1,
+    "inkCost": 0,
+    "targeting": "SELF",
+    "description": "Gain 3 Block. An ally acts at once. No ally: 4 more Block.",
+    "effects": [
+      {
+        "type": "BLOCK",
+        "value": 3
+      },
+      {
+        "type": "ALLY_ACTS",
+        "value": 4
+      }
+    ],
+    "inkedVariant": null,
+    "upgrade": {
+      "description": "Gain 6 Block. An ally acts at once. No ally: 5 more Block.",
+      "effects": [
+        {
+          "type": "BLOCK",
+          "value": 6
+        },
+        {
+          "type": "ALLY_ACTS",
+          "value": 5
+        }
+      ]
+    },
+    "isStarterCard": false
+  },
+  {
+    "id": "guard_oath",
+    "name": "Guard's Oath",
+    "rarity": "UNCOMMON",
+    "biome": "LIBRARY",
+    "type": "SKILL",
+    "energyCost": 1,
+    "inkCost": 0,
+    "targeting": "SELF",
+    "description": "Gain 5 Block. An ally takes the next blow for you. No ally: 3 more Block.",
+    "effects": [
+      {
+        "type": "BLOCK",
+        "value": 5
+      },
+      {
+        "type": "ALLY_GUARD",
+        "value": 3
+      }
+    ],
+    "inkedVariant": null,
+    "upgrade": {
+      "description": "Gain 8 Block. An ally takes the next blow for you. No ally: 3 more Block.",
+      "effects": [
+        {
+          "type": "BLOCK",
+          "value": 8
+        },
+        {
+          "type": "ALLY_GUARD",
+          "value": 3
+        }
+      ]
+    },
+    "isStarterCard": false
+  },
+  {
+    "id": "road_companion",
+    "name": "Road Companion",
+    "rarity": "RARE",
+    "biome": "AFRICAN",
+    "type": "POWER",
+    "energyCost": 2,
+    "inkCost": 0,
+    "targeting": "SELF",
+    "description": "Whenever an ally acts, gain 1 Ink, twice per turn at most. No ally: 1 Ink every other turn.",
+    "effects": [
+      {
+        "type": "INK_ON_ALLY_ACTION",
+        "value": 1
+      }
+    ],
+    "inkedVariant": null,
+    "upgrade": {
+      "energyCost": 1,
+      "description": "Whenever an ally acts, gain 1 Ink, twice per turn at most. No ally: 1 Ink every other turn.",
+      "effects": [
+        {
+          "type": "INK_ON_ALLY_ACTION",
+          "value": 1
+        }
+      ]
+    },
+    "isStarterCard": false
+  },
+  {
+    "id": "paper_reinforcement",
+    "name": "Paper Reinforcement",
+    "rarity": "UNCOMMON",
+    "biome": "LIBRARY",
+    "type": "SKILL",
+    "energyCost": 1,
+    "inkCost": 0,
+    "targeting": "SELF",
+    "description": "No ally: call a Familiar with 6 HP for this fight. Otherwise, the most wounded ally heals 6 HP.",
+    "effects": [
+      {
+        "type": "CALL_FAMILIAR",
+        "value": 6
+      }
+    ],
+    "inkedVariant": null,
+    "upgrade": {
+      "description": "No ally: call a Familiar with 9 HP for this fight. Otherwise, the most wounded ally heals 9 HP.",
+      "effects": [
+        {
+          "type": "CALL_FAMILIAR",
+          "value": 9
+        }
+      ]
+    },
+    "isStarterCard": false
+  },
+  {
+    "id": "common_charge",
+    "name": "Common Charge",
+    "rarity": "RARE",
+    "biome": "VIKING",
+    "type": "ATTACK",
+    "energyCost": 3,
+    "inkCost": 0,
+    "targeting": "SINGLE_ENEMY",
+    "description": "Deal 26 damage. An ally acts at once.",
+    "effects": [
+      {
+        "type": "DAMAGE",
+        "value": 26
+      },
+      {
+        "type": "ALLY_ACTS",
+        "value": 0
+      }
+    ],
+    "inkedVariant": null,
+    "upgrade": {
+      "energyCost": 2,
+      "description": "Deal 26 damage. An ally acts at once.",
+      "effects": [
+        {
+          "type": "DAMAGE",
+          "value": 26
+        },
+        {
+          "type": "ALLY_ACTS",
+          "value": 0
+        }
+      ]
+    },
+    "isStarterCard": false
+  },
+  {
+    "id": "ink_overflow",
+    "name": "Overflow",
+    "rarity": "RARE",
+    "biome": "LIBRARY",
+    "characterId": "scribe",
+    "type": "POWER",
+    "energyCost": 2,
+    "inkCost": 0,
+    "targeting": "SELF",
+    "description": "Each Ink gained above your maximum deals 3 damage to ALL enemies.",
+    "effects": [
+      {
+        "type": "DAMAGE_ON_INK_OVERFLOW",
+        "value": 3
+      }
+    ],
+    "inkedVariant": null,
+    "upgrade": {
+      "energyCost": 1,
+      "description": "Each Ink gained above your maximum deals 3 damage to ALL enemies.",
+      "effects": [
+        {
+          "type": "DAMAGE_ON_INK_OVERFLOW",
+          "value": 3
+        }
+      ]
+    },
+    "isStarterCard": false
+  },
+  {
+    "id": "palimpsest",
+    "name": "Palimpsest",
+    "rarity": "UNCOMMON",
+    "biome": "LIBRARY",
+    "characterId": "scribe",
+    "type": "SKILL",
+    "energyCost": 1,
+    "inkCost": 0,
+    "targeting": "SELF",
+    "description": "Gain 3 Block. The next card played with Ink this turn costs no Ink, but is exhausted.",
+    "effects": [
+      {
+        "type": "BLOCK",
+        "value": 3
+      },
+      {
+        "type": "FREE_INKED_CARD",
+        "value": 1
+      }
+    ],
+    "inkedVariant": null,
+    "upgrade": {
+      "description": "Gain 6 Block. The next card played with Ink this turn costs no Ink, but is exhausted.",
+      "effects": [
+        {
+          "type": "BLOCK",
+          "value": 6
+        },
+        {
+          "type": "FREE_INKED_CARD",
+          "value": 1
+        }
+      ]
+    },
+    "isStarterCard": false
+  },
+  {
+    "id": "great_work",
+    "name": "The Great Work",
+    "rarity": "RARE",
+    "biome": "LIBRARY",
+    "characterId": "scribe",
+    "type": "ATTACK",
+    "energyCost": 5,
+    "inkCost": 0,
+    "targeting": "SINGLE_ENEMY",
+    "description": "Deal 50 damage.",
+    "effects": [
+      {
+        "type": "DAMAGE",
+        "value": 50
+      }
+    ],
+    "inkedVariant": null,
+    "upgrade": {
+      "description": "Deal 65 damage.",
+      "effects": [
+        {
+          "type": "DAMAGE",
+          "value": 65
+        }
+      ]
+    },
+    "isStarterCard": false
+  },
+  {
+    "id": "griot_choir",
+    "name": "Choir",
+    "rarity": "RARE",
+    "biome": "AFRICAN",
+    "characterId": "griot",
+    "type": "POWER",
+    "energyCost": 2,
+    "inkCost": 0,
+    "targeting": "SELF",
+    "description": "Once per turn, the Refrain closes on its second beat.",
+    "effects": [
+      {
+        "type": "SHORT_REFRAIN",
+        "value": 1
+      }
+    ],
+    "inkedVariant": null,
+    "upgrade": {
+      "energyCost": 1,
+      "description": "Once per turn, the Refrain closes on its second beat.",
+      "effects": [
+        {
+          "type": "SHORT_REFRAIN",
+          "value": 1
+        }
+      ]
+    },
+    "isStarterCard": false
+  },
+  {
+    "id": "last_couplet",
+    "name": "Last Couplet",
+    "rarity": "RARE",
+    "biome": "AFRICAN",
+    "characterId": "griot",
+    "type": "SKILL",
+    "energyCost": 4,
+    "inkCost": 0,
+    "targeting": "ALL_ENEMIES",
+    "description": "Apply 2 Poison to ALL enemies, then double their Poison and Bleed. Exhaust.",
+    "effects": [
+      {
+        "type": "APPLY_DEBUFF",
+        "value": 2,
+        "buff": "POISON"
+      },
+      {
+        "type": "DOUBLE_DOT",
+        "value": 2
+      },
+      {
+        "type": "EXHAUST",
+        "value": 0
+      }
+    ],
+    "inkedVariant": null,
+    "upgrade": {
+      "description": "Apply 4 Poison to ALL enemies, then double their Poison and Bleed. Exhaust.",
+      "effects": [
+        {
+          "type": "APPLY_DEBUFF",
+          "value": 4,
+          "buff": "POISON"
+        },
+        {
+          "type": "DOUBLE_DOT",
+          "value": 2
+        },
+        {
+          "type": "EXHAUST",
+          "value": 0
+        }
+      ]
+    },
+    "isStarterCard": false
+  },
+  {
+    "id": "living_archive",
+    "name": "Living Archive",
+    "rarity": "RARE",
+    "biome": "LIBRARY",
+    "characterId": "bibliothecaire",
+    "type": "SKILL",
+    "energyCost": 4,
+    "inkCost": 0,
+    "targeting": "SELF",
+    "description": "Gain 25 Block. Draw 3 cards.",
+    "effects": [
+      {
+        "type": "BLOCK",
+        "value": 25
+      },
+      {
+        "type": "DRAW_CARDS",
+        "value": 3
+      }
+    ],
+    "inkedVariant": null,
+    "upgrade": {
+      "description": "Gain 33 Block. Draw 3 cards.",
+      "effects": [
+        {
+          "type": "BLOCK",
+          "value": 33
+        },
+        {
+          "type": "DRAW_CARDS",
+          "value": 3
+        }
+      ]
+    },
+    "isStarterCard": false
+  },
+  {
+    "id": "last_page",
+    "name": "Last Page",
+    "rarity": "RARE",
+    "biome": "LIBRARY",
+    "characterId": "fou",
+    "type": "SKILL",
+    "energyCost": 0,
+    "inkCost": 0,
+    "targeting": "SELF",
+    "description": "An ally leaves the fight: gain 3 Energy and draw 3 cards. No ally: lose 6 HP and gain 1 Energy. Exhaust.",
+    "effects": [
+      {
+        "type": "SEND_ALLY_AWAY",
+        "value": 3
+      },
+      {
+        "type": "EXHAUST",
+        "value": 0
+      }
+    ],
+    "inkedVariant": null,
+    "upgrade": {
+      "description": "An ally leaves the fight: gain 4 Energy and draw 3 cards. No ally: lose 6 HP and gain 2 Energy. Exhaust.",
+      "effects": [
+        {
+          "type": "SEND_ALLY_AWAY",
+          "value": 4
+        },
+        {
+          "type": "EXHAUST",
+          "value": 0
+        }
+      ]
+    },
+    "isStarterCard": false
+  },
+  {
+    "id": "ink_stain",
+    "name": "Stain",
+    "rarity": "UNCOMMON",
+    "biome": "LIBRARY",
+    "characterId": "fou",
+    "type": "ATTACK",
+    "energyCost": 1,
+    "inkCost": 0,
+    "targeting": "SINGLE_ENEMY",
+    "description": "Pour out all your Ink: in 2 turns, the target takes 4 damage per Ink.",
+    "effects": [
+      {
+        "type": "INK_STAIN",
+        "value": 4
+      }
+    ],
+    "inkedVariant": null,
+    "upgrade": {
+      "description": "Pour out all your Ink: in 2 turns, the target takes 6 damage per Ink.",
+      "effects": [
+        {
+          "type": "INK_STAIN",
+          "value": 6
+        }
+      ]
+    },
+    "isStarterCard": false
+  },
+  {
+    "id": "ink_on_credit",
+    "name": "Ink on Credit",
+    "rarity": "COMMON",
+    "biome": "LIBRARY",
+    "characterId": "fou",
+    "type": "SKILL",
+    "energyCost": 0,
+    "inkCost": 0,
+    "targeting": "SELF",
+    "description": "Gain 3 Ink. Next turn, lose 2 Ink.",
+    "effects": [
+      {
+        "type": "GAIN_INK",
+        "value": 3
+      },
+      {
+        "type": "INK_DEBT",
+        "value": 2
+      }
+    ],
+    "inkedVariant": null,
+    "upgrade": {
+      "description": "Gain 4 Ink. Next turn, lose 1 Ink.",
+      "effects": [
+        {
+          "type": "GAIN_INK",
+          "value": 4
+        },
+        {
+          "type": "INK_DEBT",
+          "value": 1
+        }
+      ]
+    },
+    "isStarterCard": false
+  },
+  {
+    "id": "empty_page",
+    "name": "Blank Page",
+    "rarity": "UNCOMMON",
+    "biome": "LIBRARY",
+    "characterId": "fou",
+    "type": "SKILL",
+    "energyCost": 1,
+    "inkCost": 0,
+    "targeting": "SELF",
+    "description": "Gain 5 Block. If your Ink is empty, gain 9 more Block.",
+    "effects": [
+      {
+        "type": "BLOCK",
+        "value": 5
+      },
+      {
+        "type": "BLOCK_IF_NO_INK",
+        "value": 9
+      }
+    ],
+    "inkedVariant": null,
+    "upgrade": {
+      "description": "Gain 7 Block. If your Ink is empty, gain 12 more Block.",
+      "effects": [
+        {
+          "type": "BLOCK",
+          "value": 7
+        },
+        {
+          "type": "BLOCK_IF_NO_INK",
+          "value": 12
+        }
+      ]
+    },
+    "isStarterCard": false
+  },
+  {
+    "id": "heads_or_tails",
+    "name": "Heads or Tails",
+    "rarity": "UNCOMMON",
+    "biome": "LIBRARY",
+    "characterId": "fou",
+    "type": "ATTACK",
+    "energyCost": 2,
+    "inkCost": 0,
+    "targeting": "SINGLE_ENEMY",
+    "description": "One chance in two: 24 damage, or 8 damage and 2 Energy.",
+    "effects": [
+      {
+        "type": "COIN_FLIP",
+        "value": 24,
+        "otherwise": {
+          "damage": 8,
+          "energy": 2
+        }
+      }
+    ],
+    "inkedVariant": null,
+    "upgrade": {
+      "description": "One chance in two: 32 damage, or 11 damage and 2 Energy.",
+      "effects": [
+        {
+          "type": "COIN_FLIP",
+          "value": 32,
+          "otherwise": {
+            "damage": 11,
+            "energy": 2
+          }
+        }
+      ]
+    },
+    "isStarterCard": false
+  },
+  {
+    "id": "all_or_nothing",
+    "name": "All or Nothing",
+    "rarity": "RARE",
+    "biome": "LIBRARY",
+    "characterId": "fou",
+    "type": "ATTACK",
+    "energyCost": 5,
+    "inkCost": 0,
+    "targeting": "SINGLE_ENEMY",
+    "description": "Playable without enough Energy: what is missing is owed next turn. Deal 60 damage. Exhaust.",
+    "effects": [
+      {
+        "type": "DAMAGE",
+        "value": 60
+      },
+      {
+        "type": "EXHAUST",
+        "value": 0
+      }
+    ],
+    "inkedVariant": null,
+    "upgrade": {
+      "description": "Playable without enough Energy: what is missing is owed next turn. Deal 78 damage. Exhaust.",
+      "effects": [
+        {
+          "type": "DAMAGE",
+          "value": 78
+        },
+        {
+          "type": "EXHAUST",
+          "value": 0
         }
       ]
     },

@@ -20,7 +20,7 @@ const DRAWBACKS = new Set<Effect["type"]>([
 ]);
 /** Two effects are the same when only their numbers differ. */
 const keyOf = ({ value: _value, duration: _duration, ...effect }: Effect) =>
-  JSON.stringify(effect);
+  JSON.stringify({ ...effect, otherwise: Object.keys(effect.otherwise ?? {}) });
 
 /** What a card gives, and what it takes from its owner. */
 function split(card: CardDefinition) {

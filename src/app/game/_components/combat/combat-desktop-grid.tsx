@@ -164,7 +164,9 @@ export function CombatDesktopGrid({
                 <p>
                   {t("combat.spd")} {ally.speed}
                 </p>
-                <p className="text-slate-300">{t("ally.persistence")}</p>
+                <p className="text-slate-300">
+                  {t(ally.isSummoned ? "ally.summoned" : "ally.persistence")}
+                </p>
                 {intent ? (
                   <p className="text-cyan-100">
                     {localizedAllyIntentName}: {formatAllyIntent(intent, t)}

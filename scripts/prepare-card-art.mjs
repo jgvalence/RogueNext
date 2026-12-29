@@ -1,5 +1,6 @@
 // Convert accepted imagegen outputs to game assets, preserving the originals.
 import fs from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 import sharp from "sharp";
 
@@ -31,7 +32,8 @@ for (const file of files) {
       .then((stat) => stat.mtimeMs)
       .catch(() => 0);
     if (outputTime < metadataTime) {
-      await sharp(item.source)
+      // "~" stands for the home folder: the repository is public.
+      await sharp(item.source.replace(/^~/, os.homedir()))
         .resize(width, Math.round((width * 2) / 3), { fit: "cover" })
         .webp({ quality: suffix === "-thumb" ? 78 : 84 })
         .toFile(destination);

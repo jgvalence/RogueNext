@@ -132,6 +132,7 @@ function sumAttackScore(effects: readonly Effect[]): number {
   return effects.reduce((total, effect) => {
     switch (effect.type) {
       case "DAMAGE":
+      case "COIN_FLIP":
       case "DAMAGE_PER_TARGET_BLOCK":
       case "DAMAGE_EQUAL_BLOCK":
       case "DAMAGE_PER_DEBUFF":
@@ -153,6 +154,7 @@ function sumBlockScore(effects: readonly Effect[]): number {
   return effects.reduce((total, effect) => {
     switch (effect.type) {
       case "BLOCK":
+      case "BLOCK_IF_NO_INK":
       case "BLOCK_PER_CURRENT_INK":
       case "BLOCK_PER_DEBUFF":
       case "BLOCK_PER_EXHAUSTED_CARD":
@@ -177,6 +179,7 @@ function sumInkScore(
         return total + Math.max(0, effect.value);
       case "BLOCK_PER_CURRENT_INK":
       case "DAMAGE_PER_CURRENT_INK":
+      case "INK_STAIN":
       case "DISABLE_INK_POWER_THIS_TURN":
         return total + Math.max(0, effect.value + 2);
       default:
@@ -218,6 +221,7 @@ function sumHexScore(
       case "GAIN_STRENGTH":
       case "GAIN_FOCUS":
       case "DOUBLE_POISON":
+      case "DOUBLE_DOT":
       case "RETRIGGER_THORNS_ON_WEAK_ATTACK":
       case "STRENGTH_ON_INK_SPENT":
         return total + Math.max(0, effect.value);

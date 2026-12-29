@@ -9,7 +9,9 @@ import { getCardDefinitionById } from "@/game/data";
 import {
   calculateDamage,
   getConditionalDamageBonus,
+  raiseDamage,
 } from "@/game/engine/damage";
+import { FAREWELL_ENERGY_WITHOUT_ALLY } from "@/game/engine/ally-actions";
 import { amplifyEffectsForInkRelic } from "@/game/engine/relics";
 import type { BuffType, EffectType, Targeting } from "@/game/schemas/enums";
 import type { Effect } from "@/game/schemas/effects";
@@ -68,7 +70,8 @@ function withRealValue(
     calculateDamage(damage, player, { buffs: [] });
   const doubled = combat.nextCardDoubleDamage ? value * 2 : value;
   let real = value;
-  if (effect.type === "DAMAGE") real = hit(doubled);
+  if (effect.type === "DAMAGE" || effect.type === "COIN_FLIP")
+    real = hit(doubled);
   else if (effect.type === "DAMAGE_BONUS_IF_UPGRADED_IN_HAND") real = doubled;
   else if (
     effect.type === "DAMAGE_IF_TARGET_HAS_DEBUFF" ||
@@ -380,6 +383,39 @@ function formatEffect(
       return t("gameCard.effect.exactEnergyReward", { value: effect.value });
     case "EXACT_INK_REWARD":
       return t("gameCard.effect.exactInkReward", { value: effect.value });
+    case "ALLY_ACTS":
+      return effect.value > 0
+        ? t("gameCard.effect.allyActsOrBlock", { value: effect.value })
+        : t("gameCard.effect.allyActs");
+    case "ALLY_GUARD":
+      return t("gameCard.effect.allyGuard", { value: effect.value });
+    case "CALL_FAMILIAR":
+      return t("gameCard.effect.callFamiliar", { value: effect.value });
+    case "SEND_ALLY_AWAY":
+      return t("gameCard.effect.sendAllyAway", {
+        value: effect.value,
+        alone: effect.value - FAREWELL_ENERGY_WITHOUT_ALLY,
+      });
+    case "INK_STAIN":
+      return t("gameCard.effect.inkStain", { value: effect.value });
+    case "INK_DEBT":
+      return t("gameCard.effect.inkDebt", { value: effect.value });
+    case "BLOCK_IF_NO_INK":
+      return t("gameCard.effect.blockIfNoInk", { value: effect.value });
+    case "DOUBLE_DOT":
+      return t(
+        allEnemies
+          ? "gameCard.effect.doubleDotAll"
+          : "gameCard.effect.doubleDot"
+      );
+    case "COIN_FLIP": {
+      const { damage = 0, energy = 0 } = effect.otherwise ?? {};
+      return t("gameCard.effect.coinFlip", {
+        value: withRealValue(effect, combat, hasInkCost),
+        damage: withRealValue({ ...effect, value: damage }, combat, hasInkCost),
+        energy,
+      });
+    }
     default:
       return `${effect.type as EffectType} ${effect.value}`;
   }
@@ -495,21 +531,17 @@ function applyAttackBonusToEffects(
   if (attackBonus <= 0) return effects;
 
   return effects.map((effect) =>
-    effect.type === "DAMAGE"
-      ? { ...effect, value: effect.value + attackBonus }
+    effect.type === "DAMAGE" || effect.type === "COIN_FLIP"
+      ? raiseDamage(effect, (damage) => damage + attackBonus)
       : effect
   );
 }
 
 function cardDefinitionHasDirectDamage(definition: CardDefinition): boolean {
-  return (
-    definition.effects.some((effect) => effect.type === "DAMAGE") ||
-    Boolean(
-      definition.inkedVariant?.effects.some(
-        (effect) => effect.type === "DAMAGE"
-      )
-    )
-  );
+  return [
+    ...definition.effects,
+    ...(definition.inkedVariant?.effects ?? []),
+  ].some(({ type }) => type === "DAMAGE" || type === "COIN_FLIP");
 }
 
 export function applyAttackBonusToCardDefinition(
@@ -599,7 +631,9 @@ export function localizeCardDescription(
   const { costReduction } = definition;
   const costRule = costReduction
     ? `${t(`gameCard.costReduction.${costReduction.per}`, { step: costReduction.step })}. `
-    : "";
+    : definition.energyOnCredit
+      ? `${t("gameCard.energyOnCredit")}. `
+      : "";
   // Statuses and curses act from the draw engine: they have no listed effect.
   const rule = i18n.getResource(
     getCurrentLocale(),
@@ -648,7 +682,11 @@ function listRules(
     ...sumRepeatedEffects(effects).map((effect) => {
       const { value: _value, duration: _duration, ...identity } = effect;
       return {
-        key: JSON.stringify(identity),
+        key: JSON.stringify({
+          ...identity,
+          // Its numbers may change too: only what it gives makes the rule.
+          otherwise: Object.keys(effect.otherwise ?? {}),
+        }),
         text: agreeInNumber(
           formatEffect(effect, targeting, t, undefined, false, cardType)
         ),

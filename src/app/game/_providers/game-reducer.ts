@@ -9,6 +9,7 @@ import type {
 } from "@/game/schemas/enums";
 import { GAME_CONSTANTS } from "@/game/constants";
 import { createRNG, type RNG } from "@/game/engine/rng";
+import { countFallenAllies } from "@/game/engine/ally-actions";
 import { registerBossBlockGain } from "@/game/engine/boss-progress";
 import { playCard, canPlayCard } from "@/game/engine/cards";
 import {
@@ -674,8 +675,7 @@ export function createGameReducer(deps: ReducerDeps) {
           totalTurns:
             nextState.analytics.totalTurns + Math.max(0, combat.turnNumber),
           alliesLost:
-            (nextState.analytics.alliesLost ?? 0) +
-            combat.allies.filter((ally) => ally.currentHp <= 0).length,
+            (nextState.analytics.alliesLost ?? 0) + countFallenAllies(combat),
           damageTaken: nextState.analytics.damageTaken + damageTaken,
           inkGenerated:
             nextState.analytics.inkGenerated +

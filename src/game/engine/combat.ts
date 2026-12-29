@@ -10,7 +10,7 @@ import type { CardDefinition } from "../schemas/cards";
 import type { ComputedMetaBonuses } from "../schemas/meta";
 import { GAME_CONSTANTS } from "../constants";
 import { getCharacterById } from "../data/characters";
-import { countArchiveMoves } from "./card-cost";
+import { countArchivedTurn, countArchiveMoves } from "./card-cost";
 import {
   commitFinalBossChallenge,
   initializeFinalBossChallenge,
@@ -559,6 +559,10 @@ export function startPlayerTurn(
   );
   const returnedToHand = returningArchive.slice(0, archiveRoom);
   const returnedToDiscard = returningArchive.slice(archiveRoom);
+  current = returningArchive.reduce(
+    (state, { instanceId }) => countArchivedTurn(state, instanceId),
+    current
+  );
   current = {
     ...countArchiveMoves(current, returnedToHand.length),
     hand: [...current.hand, ...returnedToHand],
@@ -600,11 +604,13 @@ export function startPlayerTurn(
     "SYSTEM",
     "TURN_START_BASE_DRAW"
   );
-  const drawn = current;
-  current = triggerExhaustPowers(beforeDraw, drawn);
-  if (current !== drawn && isCombatWon(current)) {
+  current = triggerExhaustPowers(beforeDraw, current);
+  // A power or a stain can strike the last enemy down before the hero plays.
+  if (
+    state.enemies.some(({ currentHp }) => currentHp > 0) &&
+    isCombatWon(current)
+  )
     return checkCombatEnd(current);
-  }
   return synchronizeKoscheiCombatState(
     synchronizeHydraCombatState(
       synchronizeMedusaCombatState(

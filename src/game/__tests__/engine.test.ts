@@ -18,12 +18,8 @@ import {
   applyPoison,
 } from "../engine/buffs";
 import { canPlayCard, playCard } from "../engine/cards";
-import {
-  gainInk,
-  spendInk,
-  canUseInkPower,
-  applyInkPower,
-} from "../engine/ink";
+import { spendInk, canUseInkPower, applyInkPower } from "../engine/ink";
+import { gainInk } from "../engine/ink-gain";
 import {
   initCombat,
   startPlayerTurn,

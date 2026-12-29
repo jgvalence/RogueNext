@@ -132,7 +132,7 @@ describe("build balance contracts", () => {
         card.type !== "STATUS" &&
         card.type !== "CURSE"
     );
-    const depth = { scribe: 85, bibliothecaire: 83, griot: 82, fou: 76 };
+    const depth = { scribe: 93, bibliothecaire: 89, griot: 89, fou: 87 };
     for (const [character, size] of Object.entries(depth)) {
       expect(
         pool.filter(

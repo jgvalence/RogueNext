@@ -22,7 +22,11 @@ export function getUsualCost({
   energyCost,
   costReduction,
 }: CardDefinition): number {
-  return costReduction ? Math.max(1, energyCost - 2) : energyCost;
+  if (!costReduction) return energyCost;
+  // One ally at most counts, and few cards go to the archives twice.
+  const isSlow =
+    costReduction.per === "ALLY" || costReduction.per === "ARCHIVED_TURN";
+  return Math.max(1, energyCost - (isSlow ? 1 : 2));
 }
 
 /** A transparent draft heuristic, not an estimate of a human win probability. */
@@ -90,6 +94,40 @@ export function scoreCardForBuild(
         break;
       case "POISON_ON_WEAK_ATTACK":
         utility += effect.value * 1.8;
+        break;
+      case "ALLY_ACTS":
+        utility += 5 + effect.value * 0.3;
+        break;
+      case "ALLY_GUARD":
+        utility += 4 + effect.value * 0.3;
+        break;
+      case "CALL_FAMILIAR":
+        utility += 4 + effect.value * 1.2;
+        break;
+      case "SEND_ALLY_AWAY":
+        utility += effect.value * 3;
+        break;
+      case "INK_STAIN":
+        utility += effect.value * 2;
+        break;
+      case "INK_DEBT":
+        utility -= effect.value * 1.2;
+        break;
+      case "BLOCK_IF_NO_INK":
+        utility += effect.value * 0.4;
+        break;
+      case "COIN_FLIP":
+        utility +=
+          (effect.value +
+            (effect.otherwise?.damage ?? 0) +
+            (effect.otherwise?.energy ?? 0) * 6) /
+          2;
+        break;
+      case "FREE_INKED_CARD":
+        utility += 5;
+        break;
+      case "DOUBLE_DOT":
+        utility += 12;
         break;
       case "GAIN_STRENGTH":
       case "GAIN_FOCUS":

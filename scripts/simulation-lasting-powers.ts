@@ -1,3 +1,5 @@
+import { getLivingAllies } from "../src/game/engine/ally-actions";
+import { getInkDebt, getStains } from "../src/game/engine/ink-gambles";
 import type { CardDefinition } from "../src/game/schemas/cards";
 import type { CombatState } from "../src/game/schemas/combat-state";
 import type { EffectType } from "../src/game/schemas/enums";
@@ -22,6 +24,11 @@ const VALUE_PER_TURN: Partial<Record<EffectType, (value: number) => number>> = {
   BLOOD_EACH_TURN: (value) => value * 5 + 1.7,
   THORNS_ON_EXHAUST: (value) => (value * 3 + 1.8) * 0.8,
   STRENGTH_ON_CLOG: (value) => (value * 5 + 1.7) * 0.35,
+  INK_ON_ALLY_ACTION: (value) => value * 1.4,
+  BLOCK_ON_ALLY_ACTION: (value) => value * 0.4,
+  DAMAGE_ON_INK_OVERFLOW: (value) => value * 1.2,
+  SHORT_REFRAIN: (value) => value * 4,
+  INK_ON_REFRAIN: (value) => value * 1.2,
 };
 
 const DAMAGE_PER_TURN = 20;
@@ -46,6 +53,28 @@ function getValuePerTurn({ relicCounters }: CombatState): number {
     const value = relicCounters?.[`power_${type}`] ?? 0;
     return value > 0 ? total + getValue(value) : total;
   }, 0);
+}
+
+/** An action like Nibble, each turn it stands. */
+const ALLY_ACTION = 4;
+const ALLY_HP = 0.4;
+const STAIN = 0.8;
+const INK_OWED = 1.2;
+
+/** What waits outside the hero's board: allies, stains, Ink to give back. */
+export function scoreSetups(before: CombatState, after: CombatState): number {
+  const turns = getTurnsLeft(after);
+  const getValue = (state: CombatState) =>
+    getLivingAllies(state).reduce(
+      (total, ally) => total + turns * ALLY_ACTION + ally.currentHp * ALLY_HP,
+      0
+    ) +
+    state.enemies.reduce((total, enemy) => {
+      const damage = getStains(enemy).reduce((sum, s) => sum + s.damage, 0);
+      return total + Math.min(Math.max(0, enemy.currentHp), damage) * STAIN;
+    }, 0) -
+    getInkDebt(state) * INK_OWED;
+  return getValue(after) - getValue(before);
 }
 
 /** What the powers played between two states are still worth afterwards. */

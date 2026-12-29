@@ -12,3 +12,6 @@ coverage
 pnpm-lock.yaml
 package-lock.json
 yarn.lock
+
+# Read back as JSON by the scripts/check-*-art scripts.
+*.generated.ts

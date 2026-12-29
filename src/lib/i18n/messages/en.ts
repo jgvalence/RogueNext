@@ -1298,6 +1298,23 @@ export const en = {
     adrenaline_pure: { name: "Pure Adrenaline" },
     tempete_d_encre: { name: "Ink Storm" },
     pacte_final: { name: "Final Pact" },
+    written_order: { name: "Written Order" },
+    guard_oath: { name: "Guard's Oath" },
+    road_companion: { name: "Road Companion" },
+    paper_reinforcement: { name: "Paper Reinforcement" },
+    common_charge: { name: "Common Charge" },
+    ink_overflow: { name: "Overflow" },
+    palimpsest: { name: "Palimpsest" },
+    great_work: { name: "The Great Work" },
+    griot_choir: { name: "Choir" },
+    last_couplet: { name: "Last Couplet" },
+    living_archive: { name: "Living Archive" },
+    last_page: { name: "Last Page" },
+    ink_stain: { name: "Stain" },
+    ink_on_credit: { name: "Ink on Credit" },
+    empty_page: { name: "Blank Page" },
+    heads_or_tails: { name: "Heads or Tails" },
+    all_or_nothing: { name: "All or Nothing" },
   },
   usableItems: {
     potion_damage: {
@@ -1392,7 +1409,15 @@ export const en = {
         "Costs 1 Energy less for every {{step}} Poison and Bleed on the most affected enemy (min. 1)",
       ARCHIVE_MOVE:
         "Costs 1 Energy less for each card archived or retrieved this turn (min. 1)",
+      ALLY: "Costs 1 Energy less with an ally",
+      REFRAIN:
+        "Costs 1 Energy less for each Refrain closed this fight (min. 1)",
+      ARCHIVED_TURN:
+        "Costs 1 Energy less for each turn spent in the archives (min. 1)",
+      UPGRADED_IN_HAND:
+        "Costs 1 Energy less for each other upgraded card in hand (min. 1)",
     },
+    energyOnCredit: "Missing Energy is owed next turn",
     effect: {
       damage: "Deal {{value}} damage",
       damageAll: "Deal {{value}} damage to all enemies",
@@ -1481,6 +1506,22 @@ export const en = {
       exactInkReward:
         "If Ink is 0 when this effect resolves, gain {{value}} Energy",
       drainInk: "Drain {{value}} ink",
+      allyActs: "An ally acts at once",
+      allyActsOrBlock: "An ally acts at once. No ally: {{value}} more block",
+      allyGuard:
+        "An ally takes the next blow for you. No ally: {{value}} more block",
+      callFamiliar:
+        "No ally: call a Familiar with {{value}} HP for this fight. Otherwise, the most wounded ally heals {{value}} HP",
+      sendAllyAway:
+        "An ally leaves this fight: gain {{value}} energy and draw 3 cards. No ally: lose 6 HP and gain {{alone}} energy",
+      inkStain:
+        "Pour out all your ink: in 2 turns, the target takes {{value}} damage per ink poured",
+      inkDebt: "Next turn, lose {{value}} ink",
+      blockIfNoInk: "If your ink is empty, gain {{value}} more block",
+      coinFlip:
+        "One chance in two: {{value}} damage, or {{damage}} damage and {{energy}} energy",
+      doubleDot: "Double the target's Poison and Bleed",
+      doubleDotAll: "Double the Poison and Bleed of all enemies",
       exhaust: "Exhaust",
       exhaustAtEndOfTurn: "Exhausts at end of turn",
       unplayable: "Unplayable",
@@ -1502,9 +1543,9 @@ export const en = {
       addThisCardToDiscard_other:
         "Add {{count}} unupgraded copies of this card to your discard pile",
       moveRandomNonClogDiscardToHandOne:
-        "Return a random card from your discard to your hand (except Statuses, Curses and cards with this same effect)",
+        "Return a random card from your discard to your hand (no Status, Curse or card with this effect)",
       moveRandomNonClogDiscardToHand:
-        "Return {{value}} random cards from your discard to your hand (except Statuses, Curses and cards with this same effect)",
+        "Return {{value}} random cards from your discard to your hand (no Status, Curse or card with this effect)",
       freezeHandCards: "Freeze {{value}} card(s)",
       retainCardsOne: "Retain another random card in hand until next turn",
       retainCards:
@@ -1586,6 +1627,7 @@ export const en = {
     stats: "{{hp}} HP · Speed {{speed}}",
     persistence:
       "An ally keeps their wounds from one fight to the next. If they die, you lose them for this run.",
+    summoned: "Called by a card: it leaves when the fight ends.",
     lost: "Ally down: {{name}} leaves your run.",
   },
   reward: {
@@ -2326,6 +2368,8 @@ export const en = {
     intentHidden: "Intent Hidden",
     deferredStrike: "Attacks next",
     sapped: "Next attack: -{{value}} damage per hit",
+    stain_one: "Stain: {{damage}} damage next turn",
+    stain_other: "Stain: {{damage}} damage in {{count}} turns",
     strikeForAllies: "For your allies: +{{value}} damage",
     strikeOnAllies: "Your allies: DMG {{value}}",
     freeze: "Freeze",
@@ -2694,6 +2738,8 @@ export const en = {
     },
   },
   creatureEffects: {
+    FREE_INKED_CARD:
+      "The next card played with Ink this turn costs none, but is exhausted",
     NEXT_INK_DISCOUNT:
       "The next card you play with Ink this turn costs {{value}} less Ink",
     KEEP_BLOCK_NEXT_TURN: "Keep up to {{value}} Block next turn",
@@ -2717,6 +2763,16 @@ export const en = {
       "If you already played an Attack this turn, deal {{value}} damage",
   },
   turnBonuses: {
+    FREE_INKED_CARD: {
+      badge: "FREE INK",
+      label: "Palimpsest",
+    },
+    ALLY_GUARD: {
+      badge: "BODYGUARD {{value}}",
+      label: "Guard's Oath",
+      text_one: "An ally takes the next blow for you this turn",
+      text_other: "An ally takes the next {{value}} blows for you this turn",
+    },
     NEXT_INK_DISCOUNT: {
       badge: "INK -{{value}}",
       label: "Tomb Priest",
@@ -2731,6 +2787,33 @@ export const en = {
     },
   },
   lastingPowers: {
+    INK_ON_ALLY_ACTION: {
+      badge: "COMPANION {{value}}",
+      label: "Road Companion",
+      text: "Whenever an ally acts, gain {{value}} Ink (twice per turn at most). No ally: {{value}} Ink every other turn",
+    },
+    BLOCK_ON_ALLY_ACTION: {
+      badge: "ALLY: BLOCK +{{value}}",
+      label: "Road Companion",
+      text: "An ally that acts gains {{value}} Block",
+    },
+    DAMAGE_ON_INK_OVERFLOW: {
+      badge: "OVERFLOW {{value}}",
+      label: "Overflow",
+      text: "Each Ink gained above your maximum deals {{value}} damage to all enemies",
+    },
+    SHORT_REFRAIN: {
+      badge: "CHOIR {{value}}/TURN",
+      label: "Choir",
+      text_one: "Once per turn, the Refrain closes on its 2nd beat",
+      text_other:
+        "{{value}} times per turn, the Refrain closes on its 2nd beat",
+    },
+    INK_ON_REFRAIN: {
+      badge: "REFRAIN: INK +{{value}}",
+      label: "Choir",
+      text: "The first Refrain closed each turn gives {{value}} Ink",
+    },
     KEEP_BLOCK: {
       badge: "KEEP {{value}}",
       label: "Labyrinth",

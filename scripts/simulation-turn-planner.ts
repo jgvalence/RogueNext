@@ -21,7 +21,7 @@ import { getRewriteOptions } from "../src/game/engine/intent-rewrite";
 import { rewriteIntent } from "../src/game/engine/rewrite-action";
 import { createRNG } from "../src/game/engine/rng";
 import { getObservedCombat } from "./simulation-combat-policy";
-import { scorePowersPlayed } from "./simulation-lasting-powers";
+import { scorePowersPlayed, scoreSetups } from "./simulation-lasting-powers";
 import { getUsualCost, getWorstCard } from "./simulation-policy";
 
 /**
@@ -124,7 +124,9 @@ function scoreBoard(
   score -=
     ((after.pendingEnergyDebt ?? 0) - (before.pendingEnergyDebt ?? 0)) * 7;
   // Lasting powers are worth more than what they do this turn.
-  return score + scorePowersPlayed(before, after, cards);
+  return (
+    score + scorePowersPlayed(before, after, cards) + scoreSetups(before, after)
+  );
 }
 
 function getHpWeight({ player }: CombatState): number {
@@ -295,7 +297,7 @@ function play(
 
 /** Two orders of the same cards often meet: explore the position once. */
 function getPositionKey(state: CombatState): string {
-  const { player, hand, enemies } = state;
+  const { player, hand, enemies, allies } = state;
   return JSON.stringify([
     state.nextCardDoubleDamage,
     state.pendingEnergyDebt,
@@ -315,6 +317,7 @@ function getPositionKey(state: CombatState): string {
       e.buffs.map((b) => [b.type, b.stacks, b.duration]),
       e.mechanicFlags,
     ]),
+    allies.map((ally) => [ally.currentHp, ally.block, ally.intentIndex]),
   ]);
 }
 

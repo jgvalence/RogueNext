@@ -31,6 +31,30 @@ export function addTurnCounter(
   return setTurnCounter(state, name, getTurnCounter(state, name) + value);
 }
 
+/** Counters kept until the end of the fight. */
+export function getFightCounter(state: Counters, name: string): number {
+  return Math.max(0, state.relicCounters?.[name] ?? 0);
+}
+
+export function setFightCounter(
+  state: CombatState,
+  name: string,
+  value: number
+): CombatState {
+  return {
+    ...state,
+    relicCounters: { ...(state.relicCounters ?? {}), [name]: value },
+  };
+}
+
+export function addFightCounter(
+  state: CombatState,
+  name: string,
+  value: number
+): CombatState {
+  return setFightCounter(state, name, getFightCounter(state, name) + value);
+}
+
 export function forgetTurnCounters(state: CombatState): CombatState {
   return {
     ...state,

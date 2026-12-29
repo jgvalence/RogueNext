@@ -321,10 +321,11 @@
   [data-hand-slot="open"] .card-content { overflow: visible; padding-right: 0; }
   [data-hand-slot="open"] .card-art-window { flex: 1 1 0; min-height: 0; }
   [data-hand-slot="open"] .card-ink-panel p { display: none !important; }
-  /* A resting card with a long text: the picture shrinks first, so that the last
-     line is not cut. */
+  /* A resting card with a long text: the picture shrinks first and the lines get
+     closer, so that the last one is not cut. */
   [data-hand-slot="resting"] .card-art-window { flex: 0 1000 auto; min-height: 36px; }
   [data-hand-slot="resting"] .card-content > :last-child { flex: 1 1 auto; }
+  [data-hand-slot="resting"] .card-rules[data-long-text] > div:first-child { line-height: 1.24; }
 }
 /* A crowded hand leaves a strip of each covered card: its name goes there, under
    its cost. */
