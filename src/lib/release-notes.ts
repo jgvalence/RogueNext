@@ -44,6 +44,26 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    id: "2026-12-29.1",
+    date: "2026-12-29",
+    rulesVersion: "2026-12-29.1",
+    title: {
+      fr: "Des premiers combats plus sérieux en D3",
+      en: "Tougher first fights on D3",
+    },
+    sections: [
+      {
+        kind: "balance",
+        items: [
+          {
+            fr: "D3 : les ennemis ordinaires du premier étage ont 25 % de PV en plus.",
+            en: "D3: ordinary enemies on the first floor have 25% more HP.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "2026-12-28.5",
     date: "2026-12-28",
     rulesVersion: "2026-12-28.5",
