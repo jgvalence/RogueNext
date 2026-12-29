@@ -6,6 +6,7 @@ import { buildEffectPatternSignature } from "../engine/card-audit";
 import {
   buildUpgradedCardDefinition,
   getCardUpgradeBranches,
+  hasPlainUpgradeA,
 } from "../engine/card-upgrades";
 
 const collectibleCards = lootableCardDefinitions.filter(
@@ -34,10 +35,12 @@ describe("divergent card upgrades", () => {
     for (const card of collectibleCards) {
       const [branchA, branchB] = getCardUpgradeBranches(card);
       const basePattern = buildEffectPatternSignature(card.effects);
-      expect(
-        buildEffectPatternSignature(branchA.effects),
-        `${card.id}:A`
-      ).not.toBe(basePattern);
+      // A reviewed upgrade A only raises numbers: see card-fairness.test.ts.
+      if (!hasPlainUpgradeA(card))
+        expect(
+          buildEffectPatternSignature(branchA.effects),
+          `${card.id}:A`
+        ).not.toBe(basePattern);
       expect(
         buildEffectPatternSignature(branchB.effects),
         `${card.id}:B`

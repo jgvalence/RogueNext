@@ -1015,10 +1015,10 @@ const baseLootableCardDefinitions: CardDefinition[] = [
       inkMarkCost: 2,
     },
     upgrade: {
-      description: "Draw 2 cards. Gain 2 energy.",
+      description: "Draw 3 cards. Gain 1 energy.",
       effects: [
-        { type: "DRAW_CARDS", value: 2 },
-        { type: "GAIN_ENERGY", value: 2 },
+        { type: "DRAW_CARDS", value: 3 },
+        { type: "GAIN_ENERGY", value: 1 },
       ],
     },
     isStarterCard: false,
@@ -6935,10 +6935,12 @@ const baseLootableCardDefinitions: CardDefinition[] = [
       inkMarkCost: 3,
     },
     upgrade: {
-      description: "Applique 8 Poison et 5 Saignement à tous les ennemis.",
+      description:
+        "Exhaust. Applique 11 Poison et 7 Saignement à tous les ennemis.",
       effects: [
-        { type: "APPLY_DEBUFF", value: 8, buff: "POISON" },
-        { type: "APPLY_DEBUFF", value: 5, buff: "BLEED", duration: 5 },
+        { type: "EXHAUST", value: 0 },
+        { type: "APPLY_DEBUFF", value: 11, buff: "POISON" },
+        { type: "APPLY_DEBUFF", value: 7, buff: "BLEED", duration: 5 },
       ],
     },
     isStarterCard: false,
@@ -7055,8 +7057,11 @@ const baseLootableCardDefinitions: CardDefinition[] = [
       inkMarkCost: 2,
     },
     upgrade: {
-      description: "Gagnez 3 Force.",
-      effects: [{ type: "GAIN_STRENGTH", value: 3 }],
+      description: "Exhaust. Gagnez 4 Force.",
+      effects: [
+        { type: "EXHAUST", value: 0 },
+        { type: "GAIN_STRENGTH", value: 4 },
+      ],
     },
     isStarterCard: false,
     biome: "LIBRARY",

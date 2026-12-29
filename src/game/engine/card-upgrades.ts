@@ -67,15 +67,25 @@ function effectPattern(effects: Effect[]): string {
   );
 }
 
-/** Already strong at 0 Energy: upgrade A raises its numbers and adds nothing. */
-const NUMBERS_ONLY_UPGRADES = new Set(["masque_de_bois"]);
+/** Cards that gave back their Energy, or came back every shuffle, once upgraded. */
+const TAMED_CARDS = new Set([
+  "saga_of_blood",
+  "index_of_echoes",
+  "rituel_interdit",
+  "concentration_totale",
+  "curse_word",
+]);
+
+/** Upgrade A of these cards raises their numbers and adds nothing. */
+export const hasPlainUpgradeA = (def: CardDefinition) =>
+  def.id === "masque_de_bois" || TAMED_CARDS.has(def.id);
 
 function buildReliableCreativeUpgrade(
   def: CardDefinition,
   upgrade: CardUpgrade
 ): CardUpgrade {
   if (
-    NUMBERS_ONLY_UPGRADES.has(def.id) ||
+    hasPlainUpgradeA(def) ||
     effectPattern(def.effects) !== effectPattern(upgrade.effects)
   )
     return upgrade;
@@ -144,21 +154,16 @@ export function buildUpgradedCardDefinition(
   branch: CardUpgradeBranch = "A"
 ): CardDefinition {
   const selectedUpgrade = getCardUpgrade(def, branch);
-  const effectKey = ({
-    value: _value,
-    duration: _duration,
-    ...effect
-  }: Effect) => JSON.stringify(effect);
-  const baseKeys = new Set(def.effects.map(effectKey));
+  const baseKeys = new Set(def.effects.map(withoutValue));
   const inkEffects =
     def.inkedVariant?.upgradedEffects ??
     boostEffectsForUpgrade(def.inkedVariant?.effects ?? []);
-  const inkKeys = new Set(inkEffects.map(effectKey));
+  const inkKeys = new Set(inkEffects.map(withoutValue));
   const inkTarget = def.inkedVariant?.targeting ?? def.targeting;
   const branchSpecificInkedEffects = selectedUpgrade.effects.filter(
     (effect) =>
-      !baseKeys.has(effectKey(effect)) &&
-      !inkKeys.has(effectKey(effect)) &&
+      !baseKeys.has(withoutValue(effect)) &&
+      !inkKeys.has(withoutValue(effect)) &&
       isCompatibleUpgradeEffect(effect, inkTarget)
   );
   const upgradedInkedVariant = def.inkedVariant
@@ -199,6 +204,14 @@ export function buildUpgradedCardDefinition(
     ),
     inkedVariant: upgradedInkedVariant,
   };
+}
+
+function withoutValue({
+  value: _value,
+  duration: _duration,
+  ...effect
+}: Effect): string {
+  return JSON.stringify(effect);
 }
 
 function isCompatibleUpgradeEffect(

@@ -249,10 +249,12 @@ describe("what an upgrade changes", () => {
     ]);
   });
 
-  it("names a rule the card loses", () => {
-    expect(changesOf("concentration_totale", "A")).toContain(
-      "N’a plus : Épuisement"
-    );
+  it("never takes a rule away from a card", () => {
+    for (const card of allCardDefinitions)
+      for (const branch of ["A", "B"] as const)
+        expect(changesOf(card.id, branch).join(" "), card.id).not.toContain(
+          "N’a plus"
+        );
   });
 
   it("keeps the inked version on one last line", () => {
