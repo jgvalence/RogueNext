@@ -13,6 +13,7 @@ import type {
   CombatState,
 } from "@/game/schemas/combat-state";
 import { canPlayCard, canPlayCardInked } from "@/game/engine/cards";
+import { getInkCost } from "@/game/engine/creature-effects";
 import type { FirstCombatTutorial } from "@/game/engine/first-combat-tutorial";
 import {
   getArchivistCardCostModifier,
@@ -184,7 +185,10 @@ function MobileHandCard({
     displayDefinition.energyCost + costModifier
   );
   const hasInkedVariant = Boolean(displayDefinition.inkedVariant);
-  const inkMarkCost = displayDefinition.inkedVariant?.inkMarkCost ?? 0;
+  const inkMarkCost = getInkCost(
+    combatState,
+    displayDefinition.inkedVariant?.inkMarkCost ?? 0
+  );
   const hasStatusBadge =
     isFrozen ||
     isRetained ||

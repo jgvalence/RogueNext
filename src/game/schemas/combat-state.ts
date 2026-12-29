@@ -108,6 +108,10 @@ export const CombatStateSchema = z.object({
   discardPile: z.array(CardInstanceSchema),
   exhaustPile: z.array(CardInstanceSchema).default([]),
   pendingHandOverflowExhaust: z.number().int().min(0).default(0),
+  // A card to discard by choice, and the Ink a Status or a Curse gives back.
+  pendingHandDiscard: z
+    .object({ ink: z.number().int().nonnegative() })
+    .optional(),
   drawDebugHistory: z.array(DrawDebugEventSchema).default([]),
   inkPowerUsedThisTurn: z.boolean().default(false),
   usedInkPowersThisTurn: z.array(InkPowerType).optional(),

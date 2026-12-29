@@ -2,8 +2,10 @@ import { registerBossInkSpent } from "./boss-progress";
 import { getInkRage, triggerInkRage } from "./ink-rage";
 import {
   registerCardPlay,
-  triggerExhaustDamage,
+  triggerExhaustPowers,
 } from "./lasting-power-triggers";
+import { rewardReceivedClog } from "./lasting-powers";
+import { getInkCost, spendInkDiscount } from "./creature-effects";
 import { appendCombatFeedback, collectCombatFeedback } from "./combat-feedback";
 import { applyScribeOpening, getScribeOpeningBlock } from "./opening-traits";
 import type { CombatState } from "../schemas/combat-state";
@@ -139,7 +141,7 @@ export function canPlayCard(
     (state.playerDisruption?.extraCardCost ?? 0) +
     getArchivistCardCostModifier(state, instanceId);
   if (state.player.energyCurrent < effectiveEnergyCost) return false;
-  if (def.inkCost > 0 && state.player.inkCurrent < def.inkCost) return false;
+  if (state.player.inkCurrent < getInkCost(state, def.inkCost)) return false;
 
   return true;
 }
@@ -158,7 +160,9 @@ export function canPlayCardInked(
   if (!def?.inkedVariant) return false;
   if (isArchivistCardTextRedacted(state, instanceId)) return false;
 
-  return state.player.inkCurrent >= def.inkedVariant.inkMarkCost;
+  return (
+    state.player.inkCurrent >= getInkCost(state, def.inkedVariant.inkMarkCost)
+  );
 }
 
 function targetingToEffectTarget(
@@ -189,7 +193,7 @@ export function getCardPlayDetails(
   branch: CardUpgradeBranch = "A"
 ) {
   const inked = useInked ? definition.inkedVariant : null;
-  const inkCost = definition.inkCost + (inked?.inkMarkCost ?? 0);
+  const printedInkCost = definition.inkCost + (inked?.inkMarkCost ?? 0);
   let effects = inked?.effects ?? definition.effects;
   if (upgraded) {
     effects = inked
@@ -207,9 +211,10 @@ export function getCardPlayDetails(
   }
   return {
     effects: amplifyEffectsForInkRelic(state, effects, {
-      amplifyAll: inkCost > 0,
+      amplifyAll: printedInkCost > 0,
     }),
-    inkCost,
+    printedInkCost,
+    inkCost: getInkCost(state, printedInkCost),
     isUsingInkedVariant: !!inked,
     effectiveTargeting: inked?.targeting ?? definition.targeting,
   };
@@ -239,15 +244,20 @@ export function playCard(
     instanceId,
     cardInst.upgraded
   );
-  const { effects, inkCost, isUsingInkedVariant, effectiveTargeting } =
-    getCardPlayDetails(
-      state,
-      effectiveDefinition,
-      effectiveUpgraded,
-      useInked,
-      metaBonuses?.attackBonus ?? 0,
-      cardInst.upgradeBranch ?? "A"
-    );
+  const {
+    effects,
+    inkCost,
+    printedInkCost,
+    isUsingInkedVariant,
+    effectiveTargeting,
+  } = getCardPlayDetails(
+    state,
+    effectiveDefinition,
+    effectiveUpgraded,
+    useInked,
+    metaBonuses?.attackBonus ?? 0,
+    cardInst.upgradeBranch ?? "A"
+  );
   let energyCost = getEffectiveCardEnergyCost(
     state,
     effectiveDefinition,
@@ -288,6 +298,7 @@ export function playCard(
       inkCurrent: state.player.inkCurrent - inkCost,
     },
   };
+  current = spendInkDiscount(current, printedInkCost);
 
   if (isUsingInkedVariant && current.openingTrait === "SCRIBE_INK") {
     const before = current;
@@ -459,8 +470,14 @@ export function playCard(
       [playCountKey]: currentPlayCount + 1,
     },
   };
-  current = registerCardPlay(state, current, rng);
-  current = triggerExhaustDamage(state, current);
+  current = registerCardPlay(
+    state,
+    current,
+    rng,
+    effectiveDefinition.type === "ATTACK"
+  );
+  current = triggerExhaustPowers(state, current);
+  current = rewardReceivedClog(state, current);
 
   return synchronizeBossStates(endDagdaCard(current));
 }

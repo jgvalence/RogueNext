@@ -26,6 +26,16 @@ const EXHAUST_EFFECT_TYPES = new Set([
   "BLOCK_PER_EXHAUSTED_CARD",
   "DAMAGE_PER_EXHAUSTED_CARD",
   "APPLY_BUFF_PER_EXHAUSTED_CARD",
+  "DAMAGE_ON_EXHAUST",
+  "STRENGTH_ON_EXHAUST",
+  "THORNS_ON_EXHAUST",
+]);
+
+const STRENGTH_EFFECT_TYPES = new Set([
+  "GAIN_STRENGTH",
+  "STRENGTH_ON_EXHAUST",
+  "STRENGTH_ON_CLOG",
+  "BLOOD_EACH_TURN",
 ]);
 
 function collectCardEffects(
@@ -100,7 +110,7 @@ function inferTagFromEffect(effect: Effect, tags: Set<CardArchetypeTag>): void {
   }
 
   if (
-    effect.type === "GAIN_STRENGTH" ||
+    STRENGTH_EFFECT_TYPES.has(effect.type) ||
     effect.buff === "STRENGTH" ||
     effect.scalingBuff === "STRENGTH"
   ) {

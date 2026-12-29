@@ -3,6 +3,8 @@ import type { CardDefinition, CardUpgradeBranch } from "@/game/schemas/cards";
 import type { CombatState } from "@/game/schemas/combat-state";
 import { DEFAULT_BLEED_DURATION, getBuffStacks } from "@/game/engine/buffs";
 import { buildUpgradedCardDefinition } from "@/game/engine/card-upgrades";
+import { isCreatureEffect } from "@/game/engine/creature-effects";
+import { isLastingPower } from "@/game/engine/lasting-powers";
 import { getCardDefinitionById } from "@/game/data";
 import {
   calculateDamage,
@@ -68,7 +70,11 @@ function withRealValue(
   let real = value;
   if (effect.type === "DAMAGE") real = hit(doubled);
   else if (effect.type === "DAMAGE_BONUS_IF_UPGRADED_IN_HAND") real = doubled;
-  else if (effect.type === "DAMAGE_IF_TARGET_HAS_DEBUFF") real = hit(value);
+  else if (
+    effect.type === "DAMAGE_IF_TARGET_HAS_DEBUFF" ||
+    effect.type === "DAMAGE_IF_ATTACK_PLAYED"
+  )
+    real = hit(value);
   else if (effect.type === "BLOCK")
     real =
       getBuffStacks(player.buffs, "STONEBOUND") > 0 ? 0 : value + player.focus;
@@ -86,6 +92,21 @@ function formatEffect(
   const allEnemies = effectHasAllEnemyTarget(targeting);
   const buffLabel = localizeBuffName(effect.buff, t);
   const scalingBuffLabel = localizeBuffName(effect.scalingBuff, t);
+  if (isLastingPower(effect.type))
+    return t(`lastingPowers.${effect.type}.text`, {
+      value: effect.value,
+      count: effect.value,
+    });
+  if (isCreatureEffect(effect.type))
+    return t(`creatureEffects.${effect.type}`, {
+      value:
+        effect.type === "DAMAGE_IF_ATTACK_PLAYED"
+          ? withRealValue(effect, combat, hasInkCost)
+          : effect.value,
+      count: effect.value,
+      threshold: effect.threshold,
+      buff: buffLabel,
+    });
 
   switch (effect.type) {
     case "DAMAGE": {
@@ -184,16 +205,6 @@ function formatEffect(
       });
     case "STRENGTH_ON_INK_SPENT":
       return t("gameCard.effect.strengthOnInkSpent", { value: effect.value });
-    case "KEEP_BLOCK":
-    case "DAMAGE_ON_EXHAUST":
-    case "BLOCK_EACH_TURN":
-    case "THORNS_EACH_TURN":
-    case "DRAW_ON_CLOG_DRAWN":
-    case "THIRD_CARD_REWARD":
-      return t(`lastingPowers.${effect.type}.text`, {
-        value: effect.value,
-        count: effect.value,
-      });
     case "RETRIGGER_THORNS_ON_WEAK_ATTACK":
       return t("gameCard.effect.retriggerThornsOnWeakAttack", {
         value: effect.value,

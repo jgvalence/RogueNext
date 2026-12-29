@@ -90,6 +90,8 @@ const RELIC_SOURCES: Partial<Record<Need, readonly string[]>> = {
 
 const givesThorns = ({ type, buff }: Effect) =>
   type === "THORNS_EACH_TURN" ||
+  type === "THORNS_ON_EXHAUST" ||
+  type === "FROST_EACH_TURN" ||
   (type.startsWith("APPLY_BUFF") && buff === "THORNS");
 const applies =
   (debuff?: Effect["buff"]) =>
@@ -105,7 +107,8 @@ const EFFECT_SOURCES: Record<Need, (effect: Effect) => boolean> = {
   DEBUFF: applies(),
   DEBUFF_BY_CARD: applies(),
   VULNERABLE_BY_CARD: applies("VULNERABLE"),
-  FOCUS_BY_CARD: ({ type }) => type === "GAIN_FOCUS",
+  FOCUS_BY_CARD: ({ type }) =>
+    type === "GAIN_FOCUS" || type === "ARCHIVE_REWARD",
   EXHAUST: exhausts,
   EXHAUST_WITHOUT_POWERS: exhausts,
 };

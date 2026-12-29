@@ -13,6 +13,7 @@ import {
   playCard,
 } from "../src/game/engine/cards";
 import { checkCombatEnd } from "../src/game/engine/combat";
+import { resolveHandDiscard } from "../src/game/engine/creature-effects";
 import { forecastEnemyTurn } from "../src/game/engine/enemy-turn-forecast";
 import { computeIncomingDamage } from "../src/game/engine/incoming-damage";
 import { applyInkPower, canUseInkPower } from "../src/game/engine/ink";
@@ -20,6 +21,8 @@ import { getRewriteOptions } from "../src/game/engine/intent-rewrite";
 import { rewriteIntent } from "../src/game/engine/rewrite-action";
 import { createRNG } from "../src/game/engine/rng";
 import { getObservedCombat } from "./simulation-combat-policy";
+import { scorePowersPlayed } from "./simulation-lasting-powers";
+import { getWorstCard } from "./simulation-policy";
 
 /**
  * Plays a whole turn in its head before the first card, as a player does:
@@ -121,12 +124,7 @@ function scoreBoard(
   score -=
     ((after.pendingEnergyDebt ?? 0) - (before.pendingEnergyDebt ?? 0)) * 7;
   // Lasting powers are worth more than what they do this turn.
-  const powersPlayed = (state: CombatState) =>
-    state.exhaustPile.filter(
-      ({ definitionId }) => cards.get(definitionId)?.type === "POWER"
-    ).length;
-  score += (powersPlayed(after) - powersPlayed(before)) * 6;
-  return score;
+  return score + scorePowersPlayed(before, after, cards);
 }
 
 function getHpWeight({ player }: CombatState): number {
@@ -262,17 +260,24 @@ function play(
 ): CombatState {
   const rng = createRNG(`plan-${state.turnNumber}`);
   switch (action.kind) {
-    case "card":
-      return checkCombatEnd(
-        playCard(
-          state,
-          action.instanceId,
-          action.targetId,
-          action.useInked,
-          data.cards,
-          rng
-        )
+    case "card": {
+      const played = playCard(
+        state,
+        action.instanceId,
+        action.targetId,
+        action.useInked,
+        data.cards,
+        rng
       );
+      return checkCombatEnd(
+        played.pendingHandDiscard
+          ? resolveHandDiscard(
+              played,
+              getWorstCard(played.hand, data.cards).instanceId
+            )
+          : played
+      );
+    }
     case "power":
       return checkCombatEnd(
         applyInkPower(state, action.power, action.targetId, data.cards, rng)
@@ -295,6 +300,7 @@ function getPositionKey(state: CombatState): string {
     state.nextCardDoubleDamage,
     state.pendingEnergyDebt,
     state.usedInkPowersThisTurn,
+    state.relicCounters,
     player.energyCurrent,
     player.inkCurrent,
     player.block,

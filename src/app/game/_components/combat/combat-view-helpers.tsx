@@ -1,6 +1,11 @@
 ﻿import { type ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 import { getInkRage } from "@/game/engine/ink-rage";
+import {
+  getSappedDamage,
+  getTurnBonus,
+  TURN_BONUSES,
+} from "@/game/engine/creature-effects";
 import { getLastingPower, LASTING_POWERS } from "@/game/engine/lasting-powers";
 import type { IncomingDamagePreview } from "@/game/engine/incoming-damage";
 import type { CombatState } from "@/game/schemas/combat-state";
@@ -1697,6 +1702,18 @@ export function buildPlayerStatusMarkers(
       }),
     });
   }
+  for (const bonus of TURN_BONUSES) {
+    const value = getTurnBonus(powers, bonus);
+    if (value <= 0) continue;
+    markers.push({
+      key: `player-turn-${bonus}`,
+      colorClass: "bg-teal-950/85 text-teal-100",
+      compactLabel: i18n.t(`turnBonuses.${bonus}.badge`, { value }),
+      symbolLabel: i18n.t(`turnBonuses.${bonus}.badge`, { value }),
+      detailLabel: i18n.t(`turnBonuses.${bonus}.label`),
+      detailText: i18n.t(`creatureEffects.${bonus}`, { value }),
+    });
+  }
 
   return markers;
 }
@@ -1886,18 +1903,6 @@ function buildEffectIntentEntry(
     case "STRENGTH_ON_INK_SPENT":
       label = t("reward.effect.strengthOnInkSpent", { value: effect.value });
       colorClass = "bg-red-900/70 text-red-200";
-      break;
-    case "KEEP_BLOCK":
-    case "DAMAGE_ON_EXHAUST":
-    case "BLOCK_EACH_TURN":
-    case "THORNS_EACH_TURN":
-    case "DRAW_ON_CLOG_DRAWN":
-    case "THIRD_CARD_REWARD":
-      label = t(`lastingPowers.${effect.type}.text`, {
-        value: effect.value,
-        count: effect.value,
-      });
-      colorClass = "bg-violet-900/70 text-violet-100";
       break;
     case "RETRIGGER_THORNS_ON_WEAK_ATTACK":
       label = t("reward.effect.retriggerThornsOnWeakAttack", {
@@ -2608,6 +2613,15 @@ function buildEnemyIntentEntries(
     });
   }
 
+  const sapped = getSappedDamage(enemy);
+  if (sapped > 0) {
+    extraEntries.push({
+      key: "sapped",
+      label: t("enemyCard.sapped", { value: sapped }),
+      colorClass: "bg-teal-950/80 text-teal-100",
+    });
+  }
+
   // The bonus is already in the damage: its detail can wait behind the rest.
   // Every line that deals damage comes first, what the Armor cancels last.
   const rank = ({ isDamage, cancelled }: EnemyIntentEntry) =>
@@ -2708,16 +2722,6 @@ export function formatAllyIntent(
         });
       case "STRENGTH_ON_INK_SPENT":
         return t("reward.effect.strengthOnInkSpent", { value: effect.value });
-      case "KEEP_BLOCK":
-      case "DAMAGE_ON_EXHAUST":
-      case "BLOCK_EACH_TURN":
-      case "THORNS_EACH_TURN":
-      case "DRAW_ON_CLOG_DRAWN":
-      case "THIRD_CARD_REWARD":
-        return t(`lastingPowers.${effect.type}.text`, {
-          value: effect.value,
-          count: effect.value,
-        });
       case "RETRIGGER_THORNS_ON_WEAK_ATTACK":
         return t("reward.effect.retriggerThornsOnWeakAttack", {
           value: effect.value,

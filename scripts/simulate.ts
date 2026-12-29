@@ -37,7 +37,7 @@
  *   npx tsx scripts/simulate.ts 200 0 LIBRARY scribe average
  *   npx tsx scripts/simulate.ts 200 1 null scribe strong sim --build poison
  *   npx tsx scripts/simulate.ts 5 0 null scribe average sim --verbose
- *   npx tsx scripts/simulate.ts 100 0 null scribe none sim --cards poison_quill,venom_echo --build poison
+ *   npx tsx scripts/simulate.ts 100 0 null scribe none sim --cards poison_quill,poison_herb --build poison
  */
 
 import fs from "fs";
@@ -54,6 +54,7 @@ import {
 } from "./simulation-combat-policy";
 import { BUILD_PATHS } from "../src/game/engine/build-profile";
 import {
+  getPendingHandAction,
   scoreCardForBuild,
   chooseUpgradeBranch,
   chooseUpgradeCard,
@@ -525,19 +526,10 @@ function simulateCombat(
     // Bibliothecaire while making cross-character comparisons misleading.
     const character = getCharacterById(runState.characterId ?? "scribe");
     const resolveOverflow = () => {
-      while (
-        (combat.pendingHandOverflowExhaust ?? 0) > 0 &&
-        combat.hand.length > 0
-      ) {
-        const worst = [...combat.hand].sort(
-          (a, b) =>
-            scoreCardForBuild(cardDefs.get(a.definitionId)!, buildType) -
-            scoreCardForBuild(cardDefs.get(b.definitionId)!, buildType)
-        )[0]!;
-        act({
-          type: "RESOLVE_HAND_OVERFLOW_EXHAUST",
-          payload: { cardInstanceId: worst.instanceId },
-        });
+      for (;;) {
+        const choice = getPendingHandAction(combat, cardDefs, buildType);
+        if (!choice) break;
+        act(choice);
       }
     };
     resolveOverflow();

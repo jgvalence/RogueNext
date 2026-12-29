@@ -10,6 +10,12 @@ import type {
   AbilityCondition,
 } from "../schemas/entities";
 import { resolveEffects } from "./effects";
+import { rewardReceivedClog } from "./lasting-powers";
+import {
+  getTurnBonus,
+  isAttackAbility,
+  recoverFromSap,
+} from "./creature-effects";
 import type { EffectTarget } from "./effects";
 import { getCounterplayStrike } from "./counterplay";
 import {
@@ -316,6 +322,21 @@ export function executeOneEnemyTurn(
     current = resolveEffects(current, ability.effects, { source, target }, rng);
   }
 
+  // Judged on the enemy that struck, before its own attack changes anything.
+  const poison = getTurnBonus(current, "POISON_ON_WEAK_ATTACK");
+  if (
+    poison > 0 &&
+    isAttackAbility(ability) &&
+    getBuffStacks(freshEnemy.buffs, "WEAK") > 0
+  ) {
+    current = resolveEffects(
+      current,
+      [{ type: "APPLY_DEBUFF", value: poison, buff: "POISON" }],
+      { source: "player", target: source },
+      rng
+    );
+  }
+
   current = applyCounterplayAbilityMechanics(current, freshEnemy, ability, rng);
 
   current = forcedChapterGuardianRebind
@@ -345,15 +366,17 @@ export function executeOneEnemyTurn(
     ...current,
     enemies: current.enemies.map((e) => {
       if (e.instanceId !== freshEnemy.instanceId) return e;
-      const next = { ...e, intentIndex: nextIntent };
+      const next = { ...recoverFromSap(e, ability), intentIndex: nextIntent };
       delete next.rewrite;
       if (deferredStrike != null) {
-        next.mechanicFlags = { ...e.mechanicFlags };
+        next.mechanicFlags = { ...next.mechanicFlags };
         delete next.mechanicFlags.deferredStrike;
       }
       return next;
     }),
   };
+
+  current = rewardReceivedClog(state, current);
 
   return synchronizeKoscheiCombatState(
     synchronizeHydraCombatState(

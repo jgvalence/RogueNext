@@ -44,6 +44,56 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    id: "2026-12-29.4",
+    date: "2026-12-29",
+    rulesVersion: "2026-12-29.4",
+    title: {
+      fr: "Moins de doublons, des Pouvoirs qui durent",
+      en: "Fewer duplicates, Powers that last",
+    },
+    sections: [
+      {
+        kind: "gameplay",
+        items: [
+          {
+            fr: "Huit Pouvoirs agissent maintenant jusqu’à la fin du combat, au lieu d’une seule fois : Étude Silencieuse, Sorcière de Givre, Archives Cosmiques, Gardienne des Sagas, Épopée, Codex de Sang, Vers de l’Homme Vert et Codex d’Anansi.",
+            en: "Eight Powers now work until the end of the fight instead of once: Silent Study, Frost Witch, Cosmic Archive, Saga Keeper, Epic Saga, Blood Codex, Green Man Verse and Anansi Codex.",
+          },
+          {
+            fr: "Dix Dossiers et Trophées de créatures ont enfin un effet à eux : Prêtre du tombeau, Troll du givre, Satyre, Feu-follet de Morrigan, Gorgone, Scribe cultiste, Draugr, Valkyrie, Hybride ancestral et Loup d’hiver.",
+            en: "Ten creature Dossiers and Trophies at last have an effect of their own: Tomb Priest, Frost Troll, Satyr, Morrigan Wisp, Gorgon, Cultist Scribe, Draugr, Valkyrie, Elder Hybrid and Winter Wolf.",
+          },
+          {
+            fr: "29 cartes ne sont plus proposées : une autre faisait la même chose, en mieux. Celles de votre expédition en cours restent jouables.",
+            en: "29 cards are no longer offered: another one did the same thing, better. Those in your current expedition can still be played.",
+          },
+        ],
+      },
+      {
+        kind: "interface",
+        items: [
+          {
+            fr: "Les bonus d’un seul tour s’affichent à côté de votre héros, et une carte dont l’Encre est réduite montre son nouveau prix.",
+            en: "Bonuses that last one turn appear next to your hero, and a card whose Ink cost is reduced shows its new price.",
+          },
+          {
+            fr: "Quatre cartes portaient le nom d’un héros qui n’est pas le leur. Elles s’appellent maintenant Frappe du Conteur, Épopée des Savanes, Jugement de l’Ibis et Héritage des conteurs.",
+            en: "Four cards carried the name of a hero they do not belong to. They are now called Storyteller’s Strike, Epic of the Savannas, Judgment of the Ibis and Storytellers’ Legacy.",
+          },
+        ],
+      },
+      {
+        kind: "fixes",
+        items: [
+          {
+            fr: "Dans la Bibliothèque, les conditions pour débloquer une carte s’affichaient en anglais.",
+            en: "In the Library, the conditions to unlock a card were always shown in English.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "2026-12-29.3",
     date: "2026-12-29",
     rulesVersion: "2026-12-29.3",

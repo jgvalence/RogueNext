@@ -38,7 +38,20 @@ import {
 } from "./difficulty";
 import { registerBossBlockGain, registerBossInkSpent } from "./boss-progress";
 import { addInkRage } from "./ink-rage";
-import { addLastingPower } from "./lasting-powers";
+import {
+  addTurnBonus,
+  askForDiscard,
+  hasEnemyDiedThisTurn,
+  sapNextAttack,
+  scheduleReturn,
+} from "./creature-effects";
+import { getTurnCounter } from "./turn-counters";
+import {
+  addLastingPower,
+  getLastingPower,
+  isLastingPower,
+  takePowerUses,
+} from "./lasting-powers";
 import { registerFenrirHuntHit } from "./fenrir";
 import { registerHydraDamage, synchronizeHydraCombatState } from "./hydra";
 import { synchronizeMedusaCombatState } from "./medusa";
@@ -1658,6 +1671,18 @@ export function freezeCardsInHand(
   };
 }
 
+/** Cosmic Archive: Block and Focus for the first card archived in a turn. */
+function rewardArchive(state: CombatState): CombatState {
+  const block = getLastingPower(state, "ARCHIVE_REWARD");
+  if (block <= 0) return state;
+  const { state: counted, uses } = takePowerUses(state, "ARCHIVE_REWARD", 1, 1);
+  if (uses === 0) return state;
+  return updatePlayer(
+    applyBlockToTarget(counted, "player", block, 0, "player"),
+    (player) => ({ ...player, focus: player.focus + 1 })
+  );
+}
+
 function forceDiscardRandom(
   state: CombatState,
   count: number,
@@ -1735,6 +1760,8 @@ function resolveEffectInternal(
   rng: RNG
 ): CombatState {
   const sourceStats = getSourceStats(state, ctx.source);
+  if (isLastingPower(effect.type))
+    return addLastingPower(state, effect.type, effect.value);
 
   switch (effect.type) {
     case "DAMAGE":
@@ -1832,6 +1859,82 @@ function resolveEffectInternal(
             : (ctx.drawReason ?? "ENEMY_EFFECT_DRAW")
       );
 
+    case "DRAW_IF_TARGET_HAS_DEBUFF": {
+      const { target } = ctx;
+      if (typeof target !== "object" || !effect.buff) return state;
+      const enemy = state.enemies.find(
+        ({ instanceId }) => instanceId === target.instanceId
+      );
+      return getBuffStacks(enemy?.buffs ?? [], effect.buff) >=
+        (effect.threshold ?? 1)
+        ? drawCards(
+            state,
+            effect.value,
+            rng,
+            "PLAYER",
+            ctx.drawReason ?? "PLAYER_EFFECT_DRAW"
+          )
+        : state;
+    }
+
+    case "NEXT_INK_DISCOUNT":
+    case "POISON_ON_WEAK_ATTACK":
+    case "KEEP_BLOCK_NEXT_TURN":
+      return addTurnBonus(state, effect.type, effect.value);
+
+    case "SAP_NEXT_ATTACK":
+      return {
+        ...state,
+        enemies: state.enemies.map((enemy) =>
+          enemy.currentHp > 0 &&
+          getBuffStacks(enemy.buffs, "WEAK") > 0 &&
+          getBuffStacks(enemy.buffs, "VULNERABLE") > 0
+            ? sapNextAttack(enemy, effect.value)
+            : enemy
+        ),
+      };
+
+    case "DISCARD_CHOICE":
+      return askForDiscard(state, effect.value, ctx.sourceCardInstanceId);
+
+    case "RETURN_NEXT_TURN": {
+      const { target, sourceCardInstanceId } = ctx;
+      const survives =
+        typeof target === "object" &&
+        state.enemies.some(
+          ({ instanceId, currentHp }) =>
+            instanceId === target.instanceId && currentHp > 0
+        );
+      return survives && sourceCardInstanceId
+        ? scheduleReturn(state, sourceCardInstanceId)
+        : state;
+    }
+
+    case "KILL_REWARD":
+      return hasEnemyDiedThisTurn(state)
+        ? applyHealToTarget(
+            updatePlayer(state, (player) => ({
+              ...player,
+              energyCurrent: player.energyCurrent + 1,
+            })),
+            "player",
+            effect.value
+          )
+        : state;
+
+    case "EXHAUST_CLOGS_IN_DISCARD": {
+      const isClog = ({ definitionId }: { definitionId: string }) =>
+        isClogCardDefinitionId(definitionId);
+      return {
+        ...state,
+        discardPile: state.discardPile.filter((card) => !isClog(card)),
+        exhaustPile: [
+          ...state.exhaustPile,
+          ...state.discardPile.filter(isClog),
+        ],
+      };
+    }
+
     case "DOUBLE_POISON":
       return applyPoisonMultiplierToTarget(state, ctx.target, effect.value);
 
@@ -1852,6 +1955,11 @@ function resolveEffectInternal(
         effect.value,
         ctx.source
       );
+
+    case "DAMAGE_IF_ATTACK_PLAYED":
+      return getTurnCounter(state, "attacks") > 0
+        ? applyDamageToTarget(state, ctx.target, effect.value, ctx.source)
+        : state;
 
     case "DAMAGE_PER_THIS_CARD_PLAYED":
       return applyDamagePerThisCardPlayedToTarget(
@@ -2084,14 +2192,6 @@ function resolveEffectInternal(
 
     case "STRENGTH_ON_INK_SPENT":
       return addInkRage(state, effect.value);
-
-    case "KEEP_BLOCK":
-    case "DAMAGE_ON_EXHAUST":
-    case "BLOCK_EACH_TURN":
-    case "THORNS_EACH_TURN":
-    case "DRAW_ON_CLOG_DRAWN":
-    case "THIRD_CARD_REWARD":
-      return addLastingPower(state, effect.type, effect.value);
 
     case "RETRIGGER_THORNS_ON_WEAK_ATTACK":
       return {
@@ -2428,7 +2528,7 @@ function resolveEffectInternal(
         archivedCards: [...(state.archivedCards ?? []), archived],
       };
       return drawCards(
-        withoutCard,
+        rewardArchive(withoutCard),
         Math.max(1, effect.value),
         rng,
         "PLAYER",

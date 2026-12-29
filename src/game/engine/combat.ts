@@ -25,9 +25,11 @@ import {
 import { applyMetaBonusesToCombat } from "./meta";
 import { getHeroTrait } from "./opening-traits";
 import {
+  applyTurnEndPowers,
   applyTurnStartPowers,
-  triggerExhaustDamage,
+  triggerExhaustPowers,
 } from "./lasting-power-triggers";
+import { rewardReceivedClog } from "./lasting-powers";
 import { applyRelicsOnTurnStart, applyRelicsOnTurnEnd } from "./relics";
 import {
   getDifficultyFloorRamp,
@@ -545,8 +547,10 @@ export function startPlayerTurn(
   current = resetFenrirHuntForPlayerTurn(current);
   current = resetHydraTurnState(current);
   current = resetBabaYagaTurnState(current);
+  const beforeRelics = current;
   current = applyRelicsOnTurnStart(current, relicIds, rng);
-  current = applyTurnStartPowers(current);
+  current = applyTurnStartPowers(current, rng);
+  current = rewardReceivedClog(beforeRelics, current);
   const returningArchive = current.archivedCards ?? [];
   const archiveRoom = Math.max(
     0,
@@ -596,7 +600,7 @@ export function startPlayerTurn(
     "TURN_START_BASE_DRAW"
   );
   const drawn = current;
-  current = triggerExhaustDamage(beforeDraw, drawn);
+  current = triggerExhaustPowers(beforeDraw, drawn);
   if (current !== drawn && isCombatWon(current)) {
     return checkCombatEnd(current);
   }
@@ -634,12 +638,11 @@ export function endPlayerTurn(
   state: CombatState,
   relicIds: string[] = []
 ): CombatState {
-  const afterRelics = applyRelicsOnTurnEnd(
-    commitFinalBossChallenge(state),
-    relicIds
+  const afterRelics = applyTurnEndPowers(
+    applyRelicsOnTurnEnd(commitFinalBossChallenge(state), relicIds)
   );
   const afterGuardian = finalizeChapterGuardianPlayerTurn(afterRelics);
-  const afterDiscard = triggerExhaustDamage(
+  const afterDiscard = triggerExhaustPowers(
     afterGuardian,
     discardHand(afterGuardian)
   );

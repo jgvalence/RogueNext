@@ -39,17 +39,22 @@ for (const inkCurrent of [0, 3])
           },
           lastPlayedCardType,
           lastPlayedCardDefinitionId: "strike",
-          relicCounters: { turn_drawn_count: 3 },
-          enemies: ["e1", "e2"].map((instanceId, index) => ({
+          // An Attack was played this turn, and the third enemy just died.
+          relicCounters: { turn_drawn_count: 3, power_turn_attacks: 1 },
+          enemies: ["e1", "e2", "fallen"].map((instanceId, index) => ({
             ...enemy,
             instanceId,
-            currentHp: 400,
+            currentHp: instanceId === "fallen" ? 0 : 400,
             maxHp: 400,
             block: 5,
             buffs:
               index === 0
                 ? (["WEAK", "VULNERABLE", "POISON", "BLEED"] as const).map(
-                    (type) => ({ type, stacks: 3, duration: 3 })
+                    (type) => ({
+                      type,
+                      stacks: type === "POISON" ? 8 : 3,
+                      duration: 3,
+                    })
                   )
                 : [],
           })),

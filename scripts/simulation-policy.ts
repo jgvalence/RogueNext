@@ -8,8 +8,14 @@ import {
   type BuildPath,
 } from "../src/game/engine/build-profile";
 import { buildUpgradedCardDefinition } from "../src/game/engine/card-upgrades";
+import type { GameAction } from "../src/app/game/_providers/game-reducer";
+import type { CombatState } from "../src/game/schemas/combat-state";
+import { getLastingValue } from "./simulation-lasting-powers";
 
 export type BuildType = "mixed" | BuildPath;
+
+/** How many turns a power has left once played in an ordinary fight. */
+const ORDINARY_TURNS = 3;
 
 /** A transparent draft heuristic, not an estimate of a human win probability. */
 export function scoreCardForBuild(
@@ -55,6 +61,28 @@ export function scoreCardForBuild(
       case "STRENGTH_ON_INK_SPENT":
         utility += effect.value * 9;
         break;
+      case "DRAW_IF_TARGET_HAS_DEBUFF":
+      case "EXHAUST_CLOGS_IN_DISCARD":
+        utility += 2;
+        break;
+      case "DISCARD_CHOICE":
+        utility += effect.value;
+        break;
+      case "NEXT_INK_DISCOUNT":
+        utility += effect.value * 2.5;
+        break;
+      case "KEEP_BLOCK_NEXT_TURN":
+        utility += effect.value * 0.4;
+        break;
+      case "SAP_NEXT_ATTACK":
+        utility += effect.value * 0.5;
+        break;
+      case "DAMAGE_IF_ATTACK_PLAYED":
+        utility += effect.value * 0.7;
+        break;
+      case "POISON_ON_WEAK_ATTACK":
+        utility += effect.value * 1.8;
+        break;
       case "GAIN_STRENGTH":
       case "GAIN_FOCUS":
         utility += effect.value * 4;
@@ -71,7 +99,9 @@ export function scoreCardForBuild(
         utility -= 2;
         break;
       default:
-        utility += 4;
+        utility +=
+          (getLastingValue(effect.type, effect.value) ?? 4 / ORDINARY_TURNS) *
+          ORDINARY_TURNS;
     }
   }
   const roles = build === "mixed" ? [] : (getBuildProfile(card)[build] ?? []);
@@ -80,6 +110,37 @@ export function scoreCardForBuild(
     utility / Math.max(1, card.energyCost + card.inkCost / 3) +
     roles.length * 10
   );
+}
+
+/** The card to part with: a Status or a Curse first, then the weakest one. */
+export function getWorstCard(
+  hand: CardInstance[],
+  defs: Map<string, CardDefinition>,
+  build: BuildType = "mixed"
+): CardInstance {
+  const score = (card: CardInstance) =>
+    scoreCardForBuild(defs.get(card.definitionId), build);
+  return hand.reduce((worst, card) =>
+    score(card) < score(worst) ? card : worst
+  );
+}
+
+/** What the game waits for before anything else can be played. */
+export function getPendingHandAction(
+  { hand, pendingHandDiscard, pendingHandOverflowExhaust }: CombatState,
+  defs: Map<string, CardDefinition>,
+  build: BuildType
+): GameAction | null {
+  if (hand.length === 0) return null;
+  if (!pendingHandDiscard && !pendingHandOverflowExhaust) return null;
+  return {
+    type: pendingHandDiscard
+      ? "RESOLVE_HAND_DISCARD"
+      : "RESOLVE_HAND_OVERFLOW_EXHAUST",
+    payload: {
+      cardInstanceId: getWorstCard(hand, defs, build).instanceId,
+    },
+  };
 }
 
 const upgradeCache = new WeakMap<

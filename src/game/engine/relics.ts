@@ -9,7 +9,7 @@ import { nanoid } from "nanoid";
 import { applyDamage } from "./damage";
 import { applyBuff, getBuffStacks } from "./buffs";
 import { drawCards } from "./deck";
-import { getKeptBlock } from "./lasting-powers";
+import { getKeptBlock, rewardReceivedClog } from "./lasting-powers";
 import { getOpeningBlockSpent } from "./opening-traits";
 import { hasWhatRelicNeeds, type HeroKit } from "./relic-needs";
 import type { RNG } from "./rng";
@@ -3222,7 +3222,7 @@ export function applyRelicsOnCardPlayed(
     }
   }
 
-  return current;
+  return rewardReceivedClog(state, current);
 }
 
 /**

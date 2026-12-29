@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { GAME_CONSTANTS } from "../constants";
 import { buildCardDefsMap } from "../data";
 import { playCard } from "../engine/cards";
-import { endPlayerTurn, startPlayerTurn } from "../engine/combat";
+import { endPlayerTurn, isCombatWon, startPlayerTurn } from "../engine/combat";
 import { drawCards } from "../engine/deck";
-import { getLastingPower } from "../engine/lasting-powers";
+import { getLastingPower, rewardReceivedClog } from "../engine/lasting-powers";
 import { createRNG } from "../engine/rng";
 import type { CombatState } from "../schemas/combat-state";
 import { makeTestCombat } from "@/test/factories/game-state";
@@ -148,6 +148,110 @@ describe("Powers that last the whole fight", () => {
     const next = { ...nextTurn(state), hand: cards("n", hand.slice(1)) };
     const third = ["n0", "n1", "n2"].reduce(play, next);
     expect(third.player.inkCurrent).toBe(2);
+  });
+
+  it("Silent Study rewards a turn of 3 cards or fewer", () => {
+    const pile = Array(6).fill("strike") as string[];
+    const hand = ["meditation", "defend", "defend", "defend"];
+    let state = scene(hand, pile);
+    state.player.currentHp = 30;
+    state = ["h0", "h1", "h2"].reduce(play, state);
+    const quiet = nextTurn(state);
+    expect(quiet.hand).toHaveLength(1);
+    expect(quiet.player.currentHp).toBe(32);
+    const busy = nextTurn(play(state, "h3"));
+    expect(busy.hand).toHaveLength(0);
+    expect(busy.player.currentHp).toBe(30);
+  });
+
+  it("Frost Witch weakens everyone each turn, and turns it into Thorns", () => {
+    const thorns = (state: CombatState) =>
+      state.player.buffs.find(({ type }) => type === "THORNS")?.stacks ?? 0;
+    const state = play(scene(["frost_witch"]), "h0");
+    expect(thorns(state)).toBe(0);
+    const second = nextTurn(state);
+    expect(
+      second.enemies.every(({ buffs }) => buffs.some((b) => b.type === "WEAK"))
+    ).toBe(true);
+    expect(thorns(second)).toBe(2);
+    // One Thorns per Weak enemy, however many stacks they hold.
+    expect(thorns(nextTurn(second))).toBe(4);
+  });
+
+  it("Cosmic Archive pays for the first card archived in a turn", () => {
+    const hand = ["cosmic_archive", "temple_archive", "strike"];
+    const pile = Array(9).fill("strike") as string[];
+    const start = scene([...hand, "strike", "strike", "strike"], pile);
+    const plain = play(start, "h1");
+    const state = play(play(start, "h0"), "h1");
+    expect(state.player.block - plain.player.block).toBe(4);
+    expect(state.player.focus - plain.player.focus).toBe(1);
+    // The archived card is picked at random: play the next one from a new hand.
+    const again = { ...state, hand: cards("n", hand.slice(1)) };
+    expect(play(again, "n0").player.focus).toBe(state.player.focus);
+  });
+
+  it("Saga Keeper gives Strength for the first exhausted card of a turn", () => {
+    const hand = ["saga_keeper", "griot_legacy", "labyrinth"];
+    let state = play(scene([...hand, "dazed"]), "h0");
+    expect(state.player.strength).toBe(0);
+    state = play(play(state, "h1"), "h2");
+    expect(state.player.strength).toBe(1);
+    // The Dazed leaves at the end of the same turn.
+    expect(endPlayerTurn(state).player.strength).toBe(1);
+    const next = { ...nextTurn(state), hand: cards("n", ["griot_legacy"]) };
+    expect(play(next, "n0").player.strength).toBe(2);
+  });
+
+  it("Epic Saga strikes every enemy at the end of the turn, and can win", () => {
+    const state = play(scene(["epic_saga"]), "h0");
+    expect(hp(state)).toEqual([500, 500]);
+    expect(hp(endPlayerTurn(state))).toEqual([496, 496]);
+    const almost = {
+      ...state,
+      enemies: state.enemies.map((e) => ({ ...e, currentHp: 4 })),
+    };
+    expect(isCombatWon(endPlayerTurn(almost))).toBe(true);
+  });
+
+  it("Blood Codex costs 8 HP, then feeds the hero every turn", () => {
+    const start = scene(["blood_codex"]);
+    const state = play(start, "h0");
+    expect(state.player.currentHp).toBe(start.player.currentHp - 8);
+    expect(state.player.strength).toBe(0);
+    const third = nextTurn(nextTurn(state));
+    expect(third.player.strength).toBe(2);
+    expect(third.player.inkCurrent).toBe(2);
+  });
+
+  it("Green Man Verse answers three exhausted cards a turn at most", () => {
+    const powers = ["griot_legacy", "labyrinth", "starborn_omen", "epic_saga"];
+    let state = scene(["green_man_verse", ...powers]);
+    state.player.currentHp = 30;
+    state = ["h0", "h1", "h2", "h3", "h4"].reduce(play, state);
+    expect(state.player.buffs).toEqual([
+      expect.objectContaining({ type: "THORNS", stacks: 3 }),
+    ]);
+    expect(state.player.currentHp).toBe(33);
+  });
+
+  it("Anansi Codex pays once a turn, for a drawn or a received Status", () => {
+    const state = play(
+      scene(["cosmic_spider"], ["dazed", "dazed", "strike"]),
+      "h0"
+    );
+    const drawn = drawCards(state, 2, rng());
+    expect(drawn.player.strength).toBe(1);
+    expect(drawn.player.inkCurrent).toBe(1);
+    const received = {
+      ...state,
+      discardPile: cards("r", ["shrouded_omen"]),
+    };
+    const paid = rewardReceivedClog(state, received);
+    expect(paid.player.strength).toBe(1);
+    expect(rewardReceivedClog(state, paid)).toBe(paid);
+    expect(rewardReceivedClog(state, state)).toBe(state);
+    expect(drawCards(nextTurn(drawn), 1, rng()).player.strength).toBe(1);
   });
 
   it("adds up when two copies are played", () => {

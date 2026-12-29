@@ -49,8 +49,9 @@ import {
   SECOND_REWRITE_FLAG,
   setRunRelicFlag,
 } from "@/game/engine/relics";
+import { resolveHandDiscard } from "@/game/engine/creature-effects";
 import { exhaustCardFromHandForOverflow } from "@/game/engine/deck";
-import { triggerExhaustDamage } from "@/game/engine/lasting-power-triggers";
+import { triggerExhaustPowers } from "@/game/engine/lasting-power-triggers";
 import {
   addInitialCharacterCardUnlocks,
   computeUnlockedCardIds,
@@ -144,7 +145,7 @@ export type GameAction =
       payload: { inkPower: InkPowerType | null };
     }
   | {
-      type: "RESOLVE_HAND_OVERFLOW_EXHAUST";
+      type: "RESOLVE_HAND_OVERFLOW_EXHAUST" | "RESOLVE_HAND_DISCARD";
       payload: { cardInstanceId: string };
     }
   | { type: "FORCE_TUTORIAL_COMBAT_DEFEAT" }
@@ -453,6 +454,7 @@ export function createGameReducer(deps: ReducerDeps) {
       case "END_TURN": {
         if (!state.combat || state.combat.phase !== "PLAYER_TURN") return state;
         if ((state.combat.pendingHandOverflowExhaust ?? 0) > 0) return state;
+        if (state.combat.pendingHandDiscard) return state;
         let combat = endPlayerTurn(state.combat, state.relicIds);
         combat = executeAlliesEnemiesTurn(
           combat,
@@ -469,13 +471,24 @@ export function createGameReducer(deps: ReducerDeps) {
         return applySurvivalOnceIfNeeded({ ...state, combat }, rng);
       }
 
+      case "RESOLVE_HAND_DISCARD":
+        return state.combat
+          ? {
+              ...state,
+              combat: resolveHandDiscard(
+                state.combat,
+                action.payload.cardInstanceId
+              ),
+            }
+          : state;
+
       case "RESOLVE_HAND_OVERFLOW_EXHAUST": {
         if (!state.combat) return state;
         const exhausted = exhaustCardFromHandForOverflow(
           state.combat,
           action.payload.cardInstanceId
         );
-        const combat = triggerExhaustDamage(state.combat, exhausted);
+        const combat = triggerExhaustPowers(state.combat, exhausted);
         return {
           ...state,
           combat: combat === exhausted ? combat : checkCombatEnd(combat),

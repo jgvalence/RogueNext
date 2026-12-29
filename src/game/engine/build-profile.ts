@@ -32,7 +32,9 @@ export function getBuildProfile(card: CardDefinition): BuildProfile {
     if (
       type === "GAIN_INK" ||
       type === "RHYTHM_REWARD" ||
-      type === "THIRD_CARD_REWARD"
+      type === "THIRD_CARD_REWARD" ||
+      type === "BLOOD_EACH_TURN" ||
+      type === "STRENGTH_ON_CLOG"
     )
       add("ink", "enabler");
     if (
@@ -46,6 +48,8 @@ export function getBuildProfile(card: CardDefinition): BuildProfile {
       type === "DAMAGE_EQUAL_BLOCK" ||
       effect.buff === "THORNS" ||
       type === "THORNS_EACH_TURN" ||
+      type === "THORNS_ON_EXHAUST" ||
+      type === "FROST_EACH_TURN" ||
       type === "KEEP_BLOCK" ||
       type === "RETRIGGER_THORNS_ON_WEAK_ATTACK"
     )
@@ -70,7 +74,8 @@ export function getBuildProfile(card: CardDefinition): BuildProfile {
       type === "DRAW_CARDS" ||
       type === "ARCHIVE_AND_DRAW" ||
       type === "THIRD_CARD_REWARD" ||
-      type === "DRAW_ON_CLOG_DRAWN"
+      type === "DRAW_ON_CLOG_DRAWN" ||
+      type === "QUIET_TURN_REWARD"
     )
       add("draw", "enabler");
     if (
@@ -83,6 +88,8 @@ export function getBuildProfile(card: CardDefinition): BuildProfile {
     if (
       type.includes("PER_EXHAUSTED") ||
       type === "DAMAGE_ON_EXHAUST" ||
+      type === "STRENGTH_ON_EXHAUST" ||
+      type === "THORNS_ON_EXHAUST" ||
       effect.buff === "EXHAUST_ENERGY"
     )
       add("exhaust", "payoff");
@@ -94,12 +101,16 @@ export function getBuildProfile(card: CardDefinition): BuildProfile {
       add("discard", "enabler");
     if (
       type === "DAMAGE_PER_CLOG_IN_DISCARD" ||
+      type === "STRENGTH_ON_CLOG" ||
       type === "MOVE_RANDOM_NON_CLOG_DISCARD_TO_HAND"
     )
       add("discard", "payoff");
     if (
       type === "GAIN_STRENGTH" ||
       type === "STRENGTH_ON_INK_SPENT" ||
+      type === "STRENGTH_ON_EXHAUST" ||
+      type === "STRENGTH_ON_CLOG" ||
+      type === "BLOOD_EACH_TURN" ||
       effect.buff === "STRENGTH"
     )
       add("strength", "enabler");
@@ -119,6 +130,7 @@ export function getBuildProfile(card: CardDefinition): BuildProfile {
       add("archive", "enabler");
     if (
       type === "EMPTY_DRAW_PILE_BLOCK" ||
+      type === "ARCHIVE_REWARD" ||
       effect.damageBonus?.trigger === "ARCHIVE" ||
       type === "DAMAGE_PER_DRAWN_THIS_TURN"
     )

@@ -22,6 +22,8 @@ import { CardArtwork } from "@/app/game/_components/shared/CardArtwork";
 import { CardUpgradePreview } from "@/app/game/_components/shared/CardUpgradePreview";
 import type { CardDefinition } from "@/game/schemas/cards";
 import type { BiomeType, Rarity, RelicRarity } from "@/game/schemas/enums";
+import type { CardUnlockRule } from "@/game/engine/card-unlocks";
+import { describeCardUnlock } from "@/lib/i18n/card-unlock-text";
 import type { RunConditionCollectionRow } from "@/game/engine/run-conditions";
 import {
   localizeCardDescription,
@@ -55,8 +57,8 @@ export interface CollectionCardRow {
   energyCost: number;
   description: string;
   unlocked: boolean;
-  unlockCondition: string;
-  missingCondition: string | null;
+  unlockRule: CardUnlockRule;
+  missingUnlockRule: CardUnlockRule | null;
   unlockProgress: string | null;
 }
 
@@ -580,14 +582,20 @@ export function CardCollectionClient({
                         </p>
                         <p>
                           {t("collection.missingCondition")}:{" "}
-                          {card.missingCondition ??
-                            (card.unlockCondition === "alwaysUnlocked"
-                              ? t("collection.alwaysUnlocked")
-                              : card.unlockCondition)}
+                          {describeCardUnlock(
+                            card.missingUnlockRule ?? card.unlockRule,
+                            card.definition.characterId,
+                            t
+                          )}
                         </p>
                         {card.unlockProgress && (
                           <p className="mt-1 text-rose-300">
-                            {t("collection.progress")}: {card.unlockProgress}
+                            {t("collection.progress")}:{" "}
+                            {card.unlockRule.type === "ALL_OF"
+                              ? t("collection.cardUnlock.goals", {
+                                  progress: card.unlockProgress,
+                                })
+                              : card.unlockProgress}
                           </p>
                         )}
                       </div>

@@ -29,7 +29,7 @@ import {
   MobileInventoryPanelOverlay,
 } from "./combat-mobile-drawers";
 import { CombatMobileInfoPanel } from "./combat-mobile-info-panel";
-import { CombatOverlays } from "./combat-overlays";
+import { CombatOverlays, getHandChoice } from "./combat-overlays";
 import { forecastEnemyTurn } from "@/game/engine/enemy-turn-forecast";
 import { applyRelicsOnTurnEnd, MARGIN_TABS_ID } from "@/game/engine/relics";
 import {
@@ -73,6 +73,7 @@ interface CombatViewProps {
   onUseItem: (itemInstanceId: string, targetId: string | null) => void;
   onUseInkPower: (power: InkPowerType, targetId: string | null) => void;
   onResolveHandOverflowExhaust: (cardInstanceId: string) => void;
+  onResolveHandDiscard: (cardInstanceId: string) => void;
   usableItems: UsableItemInstance[];
   usableItemDefs: Map<string, UsableItemDefinition>;
   onCheatKillEnemy?: (enemyInstanceId: string) => void;
@@ -135,6 +136,7 @@ export function CombatView({
   onUseItem,
   onUseInkPower,
   onResolveHandOverflowExhaust,
+  onResolveHandDiscard,
   usableItems,
   usableItemDefs,
   onCheatKillEnemy,
@@ -180,16 +182,9 @@ export function CombatView({
 
   const isPlayerTurn = combat.phase === "PLAYER_TURN";
   useWakeLock(combat.phase !== "COMBAT_WON" && combat.phase !== "COMBAT_LOST");
-  const pendingHandOverflowExhaust = Math.max(
-    0,
-    combat.pendingHandOverflowExhaust ?? 0
-  );
-  const isResolvingHandOverflow = pendingHandOverflowExhaust > 0;
+  const handChoice = getHandChoice(combat);
   const canAct =
-    isPlayerTurn &&
-    !isResolvingEndTurn &&
-    !isDiscarding &&
-    !isResolvingHandOverflow;
+    isPlayerTurn && !isResolvingEndTurn && !isDiscarding && !handChoice;
 
   const tutorialInkPower = unlockedInkPowers?.[0] ?? null;
   const { tutorial, dismissTutorial } = useFirstCombatTutorial({
@@ -713,11 +708,14 @@ export function CombatView({
         onClose={closeMobileInventoryPanel}
       />
       <CombatOverlays
-        isResolvingHandOverflow={isResolvingHandOverflow}
-        pendingHandOverflowExhaust={pendingHandOverflowExhaust}
+        handChoice={handChoice}
         combat={combat}
         cardDefs={cardDefs}
-        onResolveHandOverflowExhaust={onResolveHandOverflowExhaust}
+        onResolveHandChoice={
+          handChoice?.kind === "DISCARD"
+            ? onResolveHandDiscard
+            : onResolveHandOverflowExhaust
+        }
         openPile={openPile}
         closePileOverlay={closePileOverlay}
         pileTitle={pileTitle}

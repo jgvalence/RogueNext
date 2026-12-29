@@ -10,7 +10,7 @@ import {
 } from "./status-cards";
 import { isCardWebbed, releaseWebbedCard } from "./anansi-weaver";
 import { registerNyarlathotepDrawAction } from "./nyarlathotep";
-import { getLastingPower } from "./lasting-powers";
+import { getLastingPower, rewardClog } from "./lasting-powers";
 
 export type DrawSource = "PLAYER" | "ENEMY" | "SYSTEM";
 const MAX_DRAW_DEBUG_EVENTS = 20;
@@ -192,6 +192,7 @@ export function drawCards(
         movedToHand++;
         if (isClogCardDefinitionId(card.definitionId)) {
           remaining += getLastingPower(state, "DRAW_ON_CLOG_DRAWN");
+          current = rewardClog(current);
         }
         if (
           drawn.length > GAME_CONSTANTS.MAX_HAND_SIZE &&

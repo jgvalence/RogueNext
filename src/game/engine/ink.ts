@@ -15,7 +15,7 @@ import { getBuffStacks } from "./buffs";
 import { applyBuff } from "./buffs";
 import { registerBossBlockGain, registerBossInkSpent } from "./boss-progress";
 import { triggerInkRage } from "./ink-rage";
-import { triggerExhaustDamage } from "./lasting-power-triggers";
+import { triggerExhaustPowers } from "./lasting-power-triggers";
 import {
   beginHydraPlayerAction,
   registerHydraDamage,
@@ -213,7 +213,7 @@ export function applyInkPower(
   const target = state.enemies.some((e) => e.instanceId === targetInstanceId)
     ? targetInstanceId!
     : "player";
-  const marked = appendCombatFeedback(triggerExhaustDamage(state, next), [
+  const marked = appendCombatFeedback(triggerExhaustPowers(state, next), [
     { kind: "ink", target, source: "player" },
   ]);
   return collectCombatFeedback(state, marked, "player", "hit", true);

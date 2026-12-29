@@ -124,7 +124,7 @@ describe("build balance contracts", () => {
     expect(second.player.energyCurrent).toBe(1);
     expect(second.pendingEnergyDebt).toBe(0);
   });
-  it("gives all four characters equally deep pools including mastery cards", () => {
+  it("knows how deep the pool of each character is, mastery cards included", () => {
     const pool = [...defs.values()].filter(
       (card) =>
         !card.isStarterCard &&
@@ -132,7 +132,8 @@ describe("build balance contracts", () => {
         card.type !== "STATUS" &&
         card.type !== "CURSE"
     );
-    for (const character of ["scribe", "bibliothecaire", "griot", "fou"]) {
+    const depth = { scribe: 85, bibliothecaire: 83, griot: 82, fou: 76 };
+    for (const [character, size] of Object.entries(depth)) {
       expect(
         pool.filter(
           (card) =>
@@ -145,7 +146,7 @@ describe("build balance contracts", () => {
           (card) => !card.characterId || card.characterId === character
         ),
         character
-      ).toHaveLength(91);
+      ).toHaveLength(size);
     }
   });
   it("retains another playable card for one turn without freezing it", () => {

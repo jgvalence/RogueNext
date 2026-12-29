@@ -13,6 +13,7 @@ import { CardArtwork } from "../shared/CardArtwork";
 import { Tooltip } from "../shared/Tooltip";
 import { parseDescriptionWithTooltips } from "../shared/parse-description";
 import { buildUpgradedCardDefinition } from "@/game/engine/card-upgrades";
+import { getInkCost } from "@/game/engine/creature-effects";
 import {
   applyAttackBonusToCardDefinition,
   localizeCardDescription,
@@ -357,6 +358,10 @@ export function GameCard({
     0,
     displayDefinition.energyCost + costModifier
   );
+  const printedInkCost = displayDefinition.inkedVariant?.inkMarkCost ?? 0;
+  const displayedInkCost = combatState
+    ? getInkCost(combatState, printedInkCost)
+    : printedInkCost;
   const hasModifiedCost = costModifier > 0;
   const hasInteractiveAction = canPlay || canPlayInked;
   const sizeStyle = sizeStyles[size];
@@ -870,7 +875,7 @@ export function GameCard({
                           + {t("gameCard.labels.ink")}
                         </span>
                         <span className="rounded-full border border-cyan-200/30 bg-cyan-100/10 px-1.5 py-0.5 font-black text-cyan-50">
-                          {displayDefinition.inkedVariant.inkMarkCost}
+                          {displayedInkCost}
                         </span>
                       </div>
                       {!isCondensed && (
@@ -906,7 +911,7 @@ export function GameCard({
                           + {t("gameCard.labels.ink")}
                         </span>
                         <span className="rounded-full border border-cyan-200/20 bg-cyan-100/8 px-1.5 py-0.5 font-black text-cyan-50/80">
-                          {displayDefinition.inkedVariant.inkMarkCost}
+                          {displayedInkCost}
                         </span>
                       </div>
                       {!isCondensed && (

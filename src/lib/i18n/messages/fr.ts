@@ -389,6 +389,18 @@ export const fr = {
     missingCondition: "Condition manquante",
     progress: "Progression",
     alwaysUnlocked: "Toujours débloquée",
+    cardUnlock: {
+      elites_one: "Vaincre {{count}} élite : {{biome}}",
+      elites_other: "Vaincre {{count}} élites : {{biome}}",
+      bosses_one: "Vaincre {{count}} boss : {{biome}}",
+      bosses_other: "Vaincre {{count}} boss : {{biome}}",
+      runs_one: "Terminer {{count}} expédition passée par : {{biome}}",
+      runs_other: "Terminer {{count}} expéditions passées par : {{biome}}",
+      withHero: "{{condition}} (avec {{hero}})",
+      kills: "Vaincre {{enemy}} {{count}} fois",
+      story: "Restaurer l’histoire « {{story}} »",
+      goals: "{{progress}} objectifs",
+    },
     relicUnlockBestGold: "Atteindre {{gold}} or sur une même expédition",
     relicUnlockDifficultyWins:
       "Gagner {{wins}} expédition(s) en difficulté {{difficulty}}",
@@ -974,7 +986,7 @@ export const fr = {
     permafrost_ward: { name: "Protection de pergélisol" },
     ancestral_drum: { name: "Tambour ancestral" },
     trickster_snare: { name: "Piège du filou" },
-    griot_legacy: { name: "Héritage du griot" },
+    griot_legacy: { name: "Héritage des conteurs" },
     spirit_drum: { name: "Tambour spirituel" },
     anansis_web: { name: "Toile d'Anansi" },
     annotated_thesis: { name: "Thèse annotée" },
@@ -1021,7 +1033,7 @@ export const fr = {
     spell_inscription: { name: "Inscription de Sort" },
     book_of_ra: { name: "Livre de Râ" },
     sacred_ink_burst: { name: "Jaillissement d'Encre Sacrée" },
-    scribes_judgment: { name: "Jugement du Scribe" },
+    scribes_judgment: { name: "Jugement de l’Ibis" },
     // EGYPTIAN — Bibliothécaire
     death_scroll: { name: "Parchemin de Mort" },
     mummy_ward: { name: "Garde de Momie" },
@@ -1102,9 +1114,9 @@ export const fr = {
     drum_strike: { name: "Battement du Griot" },
     war_dance: { name: "Chant de Bataille" },
     ink_of_ancestors: { name: "Encre des Ancêtres" },
-    griot_strike: { name: "Frappe du Griot" },
+    griot_strike: { name: "Frappe du Conteur" },
     anansi_tale: { name: "Conte d'Anansi" },
-    buffalo_charge: { name: "Épopée du Griot" },
+    buffalo_charge: { name: "Épopée des Savanes" },
     ancestral_verse: { name: "Vers Ancestral" },
     sunbird_power: { name: "Script de l'Oiseau Solaire" },
     // AFRICAN — Bibliothécaire
@@ -2090,6 +2102,10 @@ export const fr = {
     drawOrderMasked: "(ordre de pioche masquée)",
     selectRewrite: "Sélectionnez une carte à récupérer avec Réécriture",
     noCardsInPile: "Aucune carte dans cette pile.",
+    handDiscardTitle: "Défaussez une carte",
+    handDiscardSubtitle:
+      "Un Statut ou une Malédiction rapporte {{ink}} Encre et 1 Énergie.",
+    handDiscardHint: "Choisissez une carte de votre main.",
     handOverflowTitle: "Main surchargée",
     handOverflowSubtitle:
       "Vous avez dépassé la limite de main. Choisissez {{count}} carte(s) à épuiser.",
@@ -2170,6 +2186,7 @@ export const fr = {
     incoming: "Dégâts entrants",
     intentHidden: "Intention cachée",
     deferredStrike: "Puis attaque",
+    sapped: "Prochaine attaque : -{{value}} dégâts par coup",
     strikeForAllies: "Pour vos alliés : +{{value}} dégâts",
     strikeOnAllies: "Vos alliés : DÉG {{value}}",
     freeze: "Gèle",
@@ -2544,6 +2561,43 @@ export const fr = {
         "{{count}} de vos cartes ne gardent que leur version de base : ni amélioration, ni version encrée. Le reste de leur effet fonctionne. Détruisez cet encrier pour les rétablir.",
     },
   },
+  creatureEffects: {
+    NEXT_INK_DISCOUNT:
+      "La prochaine carte jouée avec de l’Encre ce tour coûte {{value}} Encre de moins",
+    KEEP_BLOCK_NEXT_TURN: "Garde jusqu’à {{value}} armure au prochain tour",
+    DRAW_IF_TARGET_HAS_DEBUFF_one:
+      "Si la cible a déjà {{threshold}} {{buff}}, pioche {{count}} carte",
+    DRAW_IF_TARGET_HAS_DEBUFF_other:
+      "Si la cible a déjà {{threshold}} {{buff}}, pioche {{count}} cartes",
+    POISON_ON_WEAK_ATTACK:
+      "Jusqu’à votre prochain tour, chaque ennemi Faible qui attaque subit {{value}} Poison",
+    SAP_NEXT_ATTACK:
+      "Si un ennemi est déjà Faible et Vulnérable, chaque coup de sa prochaine attaque perd {{value}} dégâts",
+    DISCARD_CHOICE:
+      "Défausse une carte de votre choix : un Statut ou une Malédiction rapporte {{value}} Encre et 1 Énergie",
+    RETURN_NEXT_TURN:
+      "Si la cible survit, cette carte revient dans votre main au prochain tour (une fois par combat)",
+    KILL_REWARD:
+      "Si un ennemi est mort ce tour, gagne 1 Énergie et soigne {{value}} PV",
+    EXHAUST_CLOGS_IN_DISCARD:
+      "Épuise ensuite les Statuts et Malédictions de votre défausse",
+    DAMAGE_IF_ATTACK_PLAYED:
+      "Si vous avez déjà joué une Attaque ce tour, inflige {{value}} dégâts",
+  },
+  turnBonuses: {
+    NEXT_INK_DISCOUNT: {
+      badge: "ENCRE -{{value}}",
+      label: "Prêtre du tombeau",
+    },
+    POISON_ON_WEAK_ATTACK: {
+      badge: "FEU-FOLLET {{value}}",
+      label: "Feu-follet de Morrigan",
+    },
+    KEEP_BLOCK_NEXT_TURN: {
+      badge: "ARMURE GARDÉE {{value}}",
+      label: "Troll du givre",
+    },
+  },
   lastingPowers: {
     KEEP_BLOCK: {
       badge: "GARDE {{value}}",
@@ -2576,11 +2630,59 @@ export const fr = {
     },
     THIRD_CARD_REWARD: {
       badge: "3ᵉ CARTE +{{value}}",
-      label: "Héritage du griot",
+      label: "Héritage des conteurs",
       text_one:
         "À la 3ᵉ carte jouée de chaque tour, piochez {{value}} carte et gagnez {{value}} Encre",
       text_other:
         "À la 3ᵉ carte jouée de chaque tour, piochez {{value}} cartes et gagnez {{value}} Encre",
+    },
+    QUIET_TURN_REWARD: {
+      badge: "ÉTUDE +{{value}} PV",
+      label: "Étude silencieuse",
+      text: "Au début de votre tour, si vous avez joué 3 cartes ou moins au tour précédent, piochez 1 carte et soignez {{value}} PV",
+    },
+    FROST_EACH_TURN: {
+      badge: "GIVRE {{value}}",
+      label: "Sorcière de givre",
+      text_one:
+        "Au début de chaque tour, appliquez 1 Faible à tous les ennemis, puis gagnez {{value}} Épine par ennemi Faible",
+      text_other:
+        "Au début de chaque tour, appliquez 1 Faible à tous les ennemis, puis gagnez {{value}} Épines par ennemi Faible",
+    },
+    ARCHIVE_REWARD: {
+      badge: "ARCHIVE +{{value}}",
+      label: "Archives cosmiques",
+      text: "Une fois par tour, archiver une carte donne {{value}} Armure et 1 Concentration",
+    },
+    STRENGTH_ON_EXHAUST: {
+      badge: "SAGA {{value}}/TOUR",
+      label: "Gardienne des sagas",
+      text_one: "Une fois par tour, épuiser une carte donne 1 Force",
+      text_other:
+        "Jusqu’à {{value}} fois par tour, épuiser une carte donne 1 Force",
+    },
+    DAMAGE_EACH_TURN: {
+      badge: "ÉPOPÉE {{value}}",
+      label: "Épopée",
+      text: "À la fin de votre tour, infligez {{value}} dégâts à tous les ennemis",
+    },
+    BLOOD_EACH_TURN: {
+      badge: "FORCE +{{value}}/TOUR",
+      label: "Codex de sang",
+      text: "Au début de chaque tour, gagnez {{value}} Force et 1 Encre",
+    },
+    THORNS_ON_EXHAUST: {
+      badge: "HOMME VERT {{value}}",
+      label: "Vers de l’Homme Vert",
+      text_one:
+        "Jusqu’à 3 fois par tour, épuiser une carte donne {{value}} Épine et soigne 1 PV",
+      text_other:
+        "Jusqu’à 3 fois par tour, épuiser une carte donne {{value}} Épines et soigne 1 PV",
+    },
+    STRENGTH_ON_CLOG: {
+      badge: "ANANSI {{value}}",
+      label: "Codex d’Anansi",
+      text: "Une fois par tour, piocher ou recevoir un Statut ou une Malédiction donne {{value}} Force et 1 Encre",
     },
   },
   playerStats: {

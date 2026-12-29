@@ -46,7 +46,15 @@ const spreadsPoison: UpgradeDirection = {
   bonus: give("PROPAGATE_DOT", 1),
 };
 const feedsOnClog: UpgradeDirection = {
-  fits: (card) => hitsEnemies(card) && has(card, "ADD_CARD_TO_DISCARD"),
+  fits: (card) =>
+    hitsEnemies(card) &&
+    has(
+      card,
+      "ADD_CARD_TO_DISCARD",
+      "STRENGTH_ON_CLOG",
+      // The draugr keeps coming back among what clogs the deck.
+      "RETURN_NEXT_TURN"
+    ),
   bonus: give("DAMAGE_PER_CLOG_IN_DISCARD", 3),
 };
 const opensWounds: UpgradeDirection = {
@@ -96,6 +104,10 @@ export const UPGRADE_DIRECTIONS: Record<string, readonly UpgradeDirection[]> = {
   // Protection drawn from control, and cards that come back.
   bibliothecaire: [
     {
+      fits: (card) => has(card, "FROST_EACH_TURN"),
+      bonus: give("BLOCK_PER_DEBUFF", 1, "WEAK"),
+    },
+    {
       fits: (card) => inflicts(card, "VULNERABLE"),
       bonus: giveByReach("BLOCK_PER_DEBUFF", "VULNERABLE"),
     },
@@ -108,11 +120,12 @@ export const UPGRADE_DIRECTIONS: Record<string, readonly UpgradeDirection[]> = {
       bonus: give("DAMAGE_PER_DRAWN_THIS_TURN", 2),
     },
     {
-      fits: (card) => has(card, "EXHAUST"),
+      fits: (card) =>
+        has(card, "EXHAUST", "ARCHIVE_REWARD", "STRENGTH_ON_EXHAUST"),
       bonus: give("MOVE_RANDOM_NON_CLOG_DISCARD_TO_HAND", 1),
     },
     {
-      fits: (card) => has(card, "HEAL"),
+      fits: (card) => has(card, "HEAL", "QUIET_TURN_REWARD"),
       bonus: give("RETAIN_CARDS", 1),
     },
     {
@@ -152,11 +165,13 @@ export const UPGRADE_DIRECTIONS: Record<string, readonly UpgradeDirection[]> = {
       bonus: give("EXACT_INK_REWARD", 1),
     },
     {
-      fits: (card) => has(card, "GAIN_STRENGTH"),
+      fits: (card) =>
+        has(card, "GAIN_STRENGTH", "BLOOD_EACH_TURN", "THORNS_ON_EXHAUST"),
       bonus: give("TAKE_ENERGY_DEBT", 1),
     },
     {
-      fits: (card) => hitsEnemies(card) && has(card, "EXHAUST"),
+      fits: (card) =>
+        hitsEnemies(card) && has(card, "EXHAUST", "DAMAGE_EACH_TURN"),
       bonus: give("DAMAGE_PER_EXHAUSTED_CARD", 2),
     },
   ],

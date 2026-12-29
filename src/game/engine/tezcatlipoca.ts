@@ -3,6 +3,7 @@ import type { CombatState } from "../schemas/combat-state";
 import type { EnemyState } from "../schemas/entities";
 import type { Effect } from "../schemas/effects";
 import type { RNG } from "./rng";
+import { isLastingPower } from "./lasting-powers";
 import {
   addCardsToDrawPile,
   applyFlatBonusDamage,
@@ -219,15 +220,11 @@ function sumHexScore(
       case "DOUBLE_POISON":
       case "RETRIGGER_THORNS_ON_WEAK_ATTACK":
       case "STRENGTH_ON_INK_SPENT":
-      case "KEEP_BLOCK":
-      case "DAMAGE_ON_EXHAUST":
-      case "BLOCK_EACH_TURN":
-      case "THORNS_EACH_TURN":
-      case "DRAW_ON_CLOG_DRAWN":
-      case "THIRD_CARD_REWARD":
         return total + Math.max(0, effect.value);
       default:
-        return total;
+        return isLastingPower(effect.type)
+          ? total + Math.max(0, effect.value)
+          : total;
     }
   }, 0);
 

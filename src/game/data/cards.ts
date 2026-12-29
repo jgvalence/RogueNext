@@ -283,6 +283,7 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     },
     isStarterCard: false,
     biome: "LIBRARY",
+    isCollectible: false,
   },
   {
     id: "fortify",
@@ -610,6 +611,7 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     isStarterCard: false,
     biome: "LIBRARY",
     characterId: "bibliothecaire",
+    isCollectible: false,
   },
   {
     id: "meditation",
@@ -619,20 +621,14 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     inkCost: 0,
     targeting: "SELF",
     rarity: "RARE",
-    description: "Heal 8 HP. Draw 2 cards. Exhaust.",
-    effects: [
-      { type: "HEAL", value: 8 },
-      { type: "DRAW_CARDS", value: 2 },
-      { type: "EXHAUST", value: 0 },
-    ],
+    description:
+      "At the start of your turn, if you played 3 cards or fewer last turn, draw 1 card and heal 2 HP.",
+    effects: [{ type: "QUIET_TURN_REWARD", value: 2 }],
     inkedVariant: null,
     upgrade: {
-      description: "Heal 12 HP. Draw 2 cards. Exhaust.",
-      effects: [
-        { type: "HEAL", value: 12 },
-        { type: "DRAW_CARDS", value: 2 },
-        { type: "EXHAUST", value: 0 },
-      ],
+      description:
+        "At the start of your turn, if you played 3 cards or fewer last turn, draw 1 card and heal 3 HP.",
+      effects: [{ type: "QUIET_TURN_REWARD", value: 3 }],
     },
     isStarterCard: false,
     biome: "LIBRARY",
@@ -676,6 +672,7 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     isStarterCard: false,
     biome: "LIBRARY",
     characterId: "bibliothecaire",
+    isCollectible: false,
   },
   {
     id: "inked_sweep",
@@ -1318,6 +1315,7 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     },
     isStarterCard: false,
     biome: "EGYPTIAN",
+    isCollectible: false,
   },
   {
     id: "eye_of_ra",
@@ -1416,6 +1414,7 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     isStarterCard: false,
     biome: "EGYPTIAN",
     characterId: "bibliothecaire",
+    isCollectible: false,
   },
 
   // =========================================================
@@ -1983,6 +1982,7 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     },
     isStarterCard: false,
     biome: "CELTIC",
+    isCollectible: false,
   },
   {
     id: "wild_gale",
@@ -2217,7 +2217,7 @@ const baseLootableCardDefinitions: CardDefinition[] = [
   },
   {
     id: "griot_legacy",
-    name: "Griot Legacy",
+    name: "Storytellers' Legacy",
     type: "POWER",
     energyCost: 2,
     inkCost: 0,
@@ -2677,22 +2677,12 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     inkCost: 0,
     targeting: "ALL_ENEMIES",
     rarity: "RARE",
-    description:
-      "Deal 4 damage to ALL enemies. Deal 2 damage per Bleed on enemies. Exhaust.",
-    effects: [
-      { type: "DAMAGE", value: 4 },
-      { type: "DAMAGE_PER_DEBUFF", value: 2, buff: "BLEED" },
-      { type: "EXHAUST", value: 0 },
-    ],
+    description: "At the end of your turn, deal 4 damage to ALL enemies.",
+    effects: [{ type: "DAMAGE_EACH_TURN", value: 4 }],
     inkedVariant: null,
     upgrade: {
-      description:
-        "Deal 6 damage to ALL enemies. Deal 2 damage per Bleed on enemies. Exhaust.",
-      effects: [
-        { type: "DAMAGE", value: 6 },
-        { type: "DAMAGE_PER_DEBUFF", value: 2, buff: "BLEED" },
-        { type: "EXHAUST", value: 0 },
-      ],
+      description: "At the end of your turn, deal 6 damage to ALL enemies.",
+      effects: [{ type: "DAMAGE_EACH_TURN", value: 6 }],
     },
     isStarterCard: false,
     biome: "VIKING",
@@ -2735,6 +2725,7 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     isStarterCard: false,
     biome: "GREEK",
     characterId: "scribe",
+    isCollectible: false,
   },
   {
     id: "philosophers_quill",
@@ -2770,6 +2761,7 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     isStarterCard: false,
     biome: "GREEK",
     characterId: "scribe",
+    isCollectible: false,
   },
   {
     id: "epic_simile",
@@ -2808,6 +2800,7 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     isStarterCard: false,
     biome: "GREEK",
     characterId: "scribe",
+    isCollectible: false,
   },
   {
     id: "hermes_dash",
@@ -3174,7 +3167,7 @@ const baseLootableCardDefinitions: CardDefinition[] = [
   },
   {
     id: "scribes_judgment",
-    name: "Scribe's Judgment",
+    name: "Judgment of the Ibis",
     type: "ATTACK",
     energyCost: 2,
     inkCost: 0,
@@ -3236,6 +3229,7 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     isStarterCard: false,
     biome: "LOVECRAFTIAN",
     characterId: "scribe",
+    isCollectible: false,
   },
   {
     id: "cursed_inscription",
@@ -3306,6 +3300,7 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     isStarterCard: false,
     biome: "LOVECRAFTIAN",
     characterId: "scribe",
+    isCollectible: false,
   },
   {
     id: "forbidden_verse",
@@ -3341,6 +3336,7 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     isStarterCard: false,
     biome: "LOVECRAFTIAN",
     characterId: "scribe",
+    isCollectible: false,
   },
   {
     id: "eldritch_script",
@@ -3588,6 +3584,7 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     isStarterCard: false,
     biome: "AZTEC",
     characterId: "scribe",
+    isCollectible: false,
   },
   {
     id: "hummingbird_strike",
@@ -3632,21 +3629,19 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     inkCost: 0,
     targeting: "SELF",
     rarity: "RARE",
-    description: "Gain 3 Strength. Gain 3 ink. Lose 8 HP. Exhaust.",
+    description:
+      "Lose 8 HP. At the start of each turn, gain 1 Strength and 1 Ink.",
     effects: [
-      { type: "GAIN_STRENGTH", value: 3 },
-      { type: "GAIN_INK", value: 3 },
       { type: "DAMAGE", value: 8 },
-      { type: "EXHAUST", value: 0 },
+      { type: "BLOOD_EACH_TURN", value: 1 },
     ],
     inkedVariant: null,
     upgrade: {
-      description: "Gain 3 Strength. Gain 4 ink. Lose 8 HP. Exhaust.",
+      description:
+        "Lose 8 HP. At the start of each turn, gain 2 Strength and 1 Ink.",
       effects: [
-        { type: "GAIN_STRENGTH", value: 3 },
-        { type: "GAIN_INK", value: 4 },
         { type: "DAMAGE", value: 8 },
-        { type: "EXHAUST", value: 0 },
+        { type: "BLOOD_EACH_TURN", value: 2 },
       ],
     },
     isStarterCard: false,
@@ -3917,22 +3912,14 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     inkCost: 0,
     targeting: "SELF",
     rarity: "RARE",
-    description: "Gain 2 Strength. Gain 2 ink. Heal 4. Exhaust.",
-    effects: [
-      { type: "GAIN_STRENGTH", value: 2 },
-      { type: "GAIN_INK", value: 2 },
-      { type: "HEAL", value: 4 },
-      { type: "EXHAUST", value: 0 },
-    ],
+    description:
+      "Exhausting a card grants 1 Thorns and heals 1 HP, up to 3 times per turn.",
+    effects: [{ type: "THORNS_ON_EXHAUST", value: 1 }],
     inkedVariant: null,
     upgrade: {
-      description: "Gain 3 Strength. Gain 2 ink. Heal 4. Exhaust.",
-      effects: [
-        { type: "GAIN_STRENGTH", value: 3 },
-        { type: "GAIN_INK", value: 2 },
-        { type: "HEAL", value: 4 },
-        { type: "EXHAUST", value: 0 },
-      ],
+      description:
+        "Exhausting a card grants 2 Thorns and heals 1 HP, up to 3 times per turn.",
+      effects: [{ type: "THORNS_ON_EXHAUST", value: 2 }],
     },
     isStarterCard: false,
     biome: "CELTIC",
@@ -3967,6 +3954,7 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     isStarterCard: false,
     biome: "RUSSIAN",
     characterId: "scribe",
+    isCollectible: false,
   },
   {
     id: "bogatyr_strike",
@@ -4318,7 +4306,7 @@ const baseLootableCardDefinitions: CardDefinition[] = [
   },
   {
     id: "griot_strike",
-    name: "Griot Strike",
+    name: "Storyteller's Strike",
     type: "ATTACK",
     energyCost: 1,
     inkCost: 0,
@@ -4372,7 +4360,7 @@ const baseLootableCardDefinitions: CardDefinition[] = [
   },
   {
     id: "buffalo_charge",
-    name: "Griot's Epic",
+    name: "Epic of the Savannas",
     type: "ATTACK",
     energyCost: 2,
     inkCost: 0,
@@ -4474,6 +4462,7 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     isStarterCard: false,
     biome: "AFRICAN",
     characterId: "scribe",
+    isCollectible: false,
   },
   // =========================================================
   // AFRICAN — Bibliothécaire
@@ -4706,23 +4695,13 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     targeting: "ALL_ENEMIES",
     rarity: "RARE",
     description:
-      "Gain 2 Strength. Apply 3 Vulnerable to ALL enemies. Gain 2 ink. Exhaust.",
-    effects: [
-      { type: "GAIN_STRENGTH", value: 2 },
-      { type: "APPLY_DEBUFF", value: 3, buff: "VULNERABLE", duration: 2 },
-      { type: "GAIN_INK", value: 2 },
-      { type: "EXHAUST", value: 0 },
-    ],
+      "Once per turn, drawing or receiving a Status or a Curse grants 1 Strength and 1 Ink.",
+    effects: [{ type: "STRENGTH_ON_CLOG", value: 1 }],
     inkedVariant: null,
     upgrade: {
       description:
-        "Gain 2 Strength. Apply 4 Vulnerable to ALL enemies. Gain 2 ink. Exhaust.",
-      effects: [
-        { type: "GAIN_STRENGTH", value: 2 },
-        { type: "APPLY_DEBUFF", value: 4, buff: "VULNERABLE", duration: 2 },
-        { type: "GAIN_INK", value: 2 },
-        { type: "EXHAUST", value: 0 },
-      ],
+        "Once per turn, drawing or receiving a Status or a Curse grants 2 Strength and 1 Ink.",
+      effects: [{ type: "STRENGTH_ON_CLOG", value: 2 }],
     },
     isStarterCard: false,
     biome: "AFRICAN",
@@ -4935,6 +4914,7 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     isStarterCard: false,
     biome: "RUSSIAN",
     characterId: "bibliothecaire",
+    isCollectible: false,
   },
   {
     id: "folklore_archive",
@@ -4973,6 +4953,7 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     isStarterCard: false,
     biome: "RUSSIAN",
     characterId: "bibliothecaire",
+    isCollectible: false,
   },
   {
     id: "frost_witch",
@@ -4983,31 +4964,13 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     targeting: "ALL_ENEMIES",
     rarity: "RARE",
     description:
-      "Apply 2 Weak to ALL enemies. Gain 1 Thorns per Weak on enemies. Exhaust.",
-    effects: [
-      { type: "APPLY_DEBUFF", value: 2, buff: "WEAK", duration: 2 },
-      {
-        type: "APPLY_BUFF_PER_DEBUFF",
-        value: 1,
-        buff: "THORNS",
-        scalingBuff: "WEAK",
-      },
-      { type: "EXHAUST", value: 0 },
-    ],
+      "At the start of each turn, apply 1 Weak to ALL enemies, then gain 1 Thorns per Weak enemy.",
+    effects: [{ type: "FROST_EACH_TURN", value: 1 }],
     inkedVariant: null,
     upgrade: {
       description:
-        "Apply 3 Weak to ALL enemies. Gain 1 Thorns per Weak on enemies. Exhaust.",
-      effects: [
-        { type: "APPLY_DEBUFF", value: 3, buff: "WEAK", duration: 2 },
-        {
-          type: "APPLY_BUFF_PER_DEBUFF",
-          value: 1,
-          buff: "THORNS",
-          scalingBuff: "WEAK",
-        },
-        { type: "EXHAUST", value: 0 },
-      ],
+        "At the start of each turn, apply 1 Weak to ALL enemies, then gain 2 Thorns per Weak enemy.",
+      effects: [{ type: "FROST_EACH_TURN", value: 2 }],
     },
     isStarterCard: false,
     biome: "RUSSIAN",
@@ -5119,6 +5082,7 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     isStarterCard: false,
     biome: "CELTIC",
     characterId: "bibliothecaire",
+    isCollectible: false,
   },
   {
     id: "cauldron_lore",
@@ -5212,6 +5176,7 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     isStarterCard: false,
     biome: "CELTIC",
     characterId: "bibliothecaire",
+    isCollectible: false,
   },
   {
     id: "world_tree",
@@ -5241,6 +5206,7 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     isStarterCard: false,
     biome: "CELTIC",
     characterId: "bibliothecaire",
+    isCollectible: false,
   },
 
   // =========================================================
@@ -5474,6 +5440,7 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     isStarterCard: false,
     biome: "AZTEC",
     characterId: "bibliothecaire",
+    isCollectible: false,
   },
 
   // =========================================================
@@ -5557,6 +5524,7 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     isStarterCard: false,
     biome: "LOVECRAFTIAN",
     characterId: "bibliothecaire",
+    isCollectible: false,
   },
   {
     id: "readers_pact",
@@ -5621,6 +5589,7 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     isStarterCard: false,
     biome: "LOVECRAFTIAN",
     characterId: "bibliothecaire",
+    isCollectible: false,
   },
   {
     id: "void_librarian",
@@ -5654,6 +5623,7 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     isStarterCard: false,
     biome: "LOVECRAFTIAN",
     characterId: "bibliothecaire",
+    isCollectible: false,
   },
   {
     id: "necronomicon_page",
@@ -5698,26 +5668,13 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     inkCost: 0,
     targeting: "SELF",
     rarity: "RARE",
-    description:
-      "Gain 6 block. Gain 3 block per card in your Exhaust pile. Gain 1 Focus. Add 1 Dazed to your discard. Exhaust.",
-    effects: [
-      { type: "BLOCK", value: 6 },
-      { type: "BLOCK_PER_EXHAUSTED_CARD", value: 3 },
-      { type: "GAIN_FOCUS", value: 1 },
-      { type: "ADD_CARD_TO_DISCARD", value: 1, cardId: "dazed" },
-      { type: "EXHAUST", value: 0 },
-    ],
+    description: "Once per turn, archiving a card grants 4 Block and 1 Focus.",
+    effects: [{ type: "ARCHIVE_REWARD", value: 4 }],
     inkedVariant: null,
     upgrade: {
       description:
-        "Gain 8 block. Gain 4 block per card in your Exhaust pile. Gain 1 Focus. Add 1 Dazed to your discard. Exhaust.",
-      effects: [
-        { type: "BLOCK", value: 8 },
-        { type: "BLOCK_PER_EXHAUSTED_CARD", value: 4 },
-        { type: "GAIN_FOCUS", value: 1 },
-        { type: "ADD_CARD_TO_DISCARD", value: 1, cardId: "dazed" },
-        { type: "EXHAUST", value: 0 },
-      ],
+        "Once per turn, archiving a card grants 6 Block and 1 Focus.",
+      effects: [{ type: "ARCHIVE_REWARD", value: 6 }],
     },
     isStarterCard: false,
     biome: "LOVECRAFTIAN",
@@ -6068,6 +6025,7 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     isStarterCard: false,
     biome: "GREEK",
     characterId: "bibliothecaire",
+    isCollectible: false,
   },
   {
     id: "sphinx_riddle",
@@ -6347,6 +6305,7 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     isStarterCard: false,
     biome: "VIKING",
     characterId: "bibliothecaire",
+    isCollectible: false,
   },
   {
     id: "norn_prophecy",
@@ -6378,6 +6337,7 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     isStarterCard: false,
     biome: "VIKING",
     characterId: "bibliothecaire",
+    isCollectible: false,
   },
   {
     id: "ancient_ward",
@@ -6419,24 +6379,13 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     inkCost: 0,
     targeting: "SELF",
     rarity: "RARE",
-    description:
-      "Gain 1 Focus. Gain 1 Strength per card in your Exhaust pile. Draw 1 card. Exhaust.",
-    effects: [
-      { type: "GAIN_FOCUS", value: 1 },
-      { type: "APPLY_BUFF_PER_EXHAUSTED_CARD", value: 1, buff: "STRENGTH" },
-      { type: "DRAW_CARDS", value: 1 },
-      { type: "EXHAUST", value: 0 },
-    ],
+    description: "Exhausting a card grants 1 Strength, up to 1 times per turn.",
+    effects: [{ type: "STRENGTH_ON_EXHAUST", value: 1 }],
     inkedVariant: null,
     upgrade: {
       description:
-        "Gain 1 Focus. Gain 1 Strength per card in your Exhaust pile. Draw 2 cards. Exhaust.",
-      effects: [
-        { type: "GAIN_FOCUS", value: 1 },
-        { type: "APPLY_BUFF_PER_EXHAUSTED_CARD", value: 1, buff: "STRENGTH" },
-        { type: "DRAW_CARDS", value: 2 },
-        { type: "EXHAUST", value: 0 },
-      ],
+        "Exhausting a card grants 1 Strength, up to 2 times per turn.",
+      effects: [{ type: "STRENGTH_ON_EXHAUST", value: 2 }],
     },
     isStarterCard: false,
     biome: "VIKING",
@@ -6472,6 +6421,7 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     isStarterCard: false,
     biome: "VIKING",
     characterId: "bibliothecaire",
+    isCollectible: false,
   },
   {
     id: "eagle_knight_sun_dive",
@@ -7105,6 +7055,7 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     isStarterCard: false,
     biome: "LIBRARY",
     characterId: "fou",
+    isCollectible: false,
   },
   {
     id: "tempete_d_encre",
@@ -7262,19 +7213,17 @@ const BESTIARY_NORMAL_CARD_OVERRIDES: Record<string, BestiaryCardTemplate> = {
     energyCost: 1,
     targeting: "SINGLE_ENEMY",
     description:
-      "Deal 5 damage. Apply 2 Bleed. Add 1 Dazed to your discard pile.",
+      "Deal 5 damage. If the target survives, this card returns to your hand next turn (once per combat).",
     effects: [
       { type: "DAMAGE", value: 5 },
-      { type: "APPLY_DEBUFF", value: 2, buff: "BLEED", duration: 2 },
-      { type: "ADD_CARD_TO_DISCARD", value: 1, cardId: "dazed" },
+      { type: "RETURN_NEXT_TURN", value: 1 },
     ],
     upgrade: {
       description:
-        "Deal 7 damage. Apply 3 Bleed. Add 1 Dazed to your discard pile.",
+        "Deal 8 damage. If the target survives, this card returns to your hand next turn (once per combat).",
       effects: [
-        { type: "DAMAGE", value: 7 },
-        { type: "APPLY_DEBUFF", value: 3, buff: "BLEED", duration: 3 },
-        { type: "ADD_CARD_TO_DISCARD", value: 1, cardId: "dazed" },
+        { type: "DAMAGE", value: 8 },
+        { type: "RETURN_NEXT_TURN", value: 1 },
       ],
     },
   }),
@@ -7282,16 +7231,16 @@ const BESTIARY_NORMAL_CARD_OVERRIDES: Record<string, BestiaryCardTemplate> = {
     type: "SKILL",
     energyCost: 1,
     targeting: "SELF",
-    description: "Gain 4 block. Gain 2 block per Bleed on enemies.",
+    description: "Gain 4 Block. Keep up to 4 Block next turn.",
     effects: [
       { type: "BLOCK", value: 4 },
-      { type: "BLOCK_PER_DEBUFF", value: 2, buff: "BLEED" },
+      { type: "KEEP_BLOCK_NEXT_TURN", value: 4 },
     ],
     upgrade: {
-      description: "Gain 6 block. Gain 3 block per Bleed on enemies.",
+      description: "Gain 6 Block. Keep up to 6 Block next turn.",
       effects: [
         { type: "BLOCK", value: 6 },
-        { type: "BLOCK_PER_DEBUFF", value: 3, buff: "BLEED" },
+        { type: "KEEP_BLOCK_NEXT_TURN", value: 6 },
       ],
     },
   }),
@@ -7318,14 +7267,28 @@ const BESTIARY_NORMAL_CARD_OVERRIDES: Record<string, BestiaryCardTemplate> = {
     type: "SKILL",
     energyCost: 1,
     targeting: "SINGLE_ENEMY",
-    description: "Draw 1 card. Apply 3 Poison.",
+    description:
+      "If the target has at least 8 Poison, draw 1 card. Draw 1 card. Apply 3 Poison.",
     effects: [
+      {
+        type: "DRAW_IF_TARGET_HAS_DEBUFF",
+        value: 1,
+        buff: "POISON",
+        threshold: 8,
+      },
       { type: "DRAW_CARDS", value: 1 },
       { type: "APPLY_DEBUFF", value: 3, buff: "POISON" },
     ],
     upgrade: {
-      description: "Draw 1 card. Apply 5 Poison.",
+      description:
+        "If the target has at least 8 Poison, draw 1 card. Draw 1 card. Apply 5 Poison.",
       effects: [
+        {
+          type: "DRAW_IF_TARGET_HAS_DEBUFF",
+          value: 1,
+          buff: "POISON",
+          threshold: 8,
+        },
         { type: "DRAW_CARDS", value: 1 },
         { type: "APPLY_DEBUFF", value: 5, buff: "POISON" },
       ],
@@ -7373,16 +7336,20 @@ const BESTIARY_NORMAL_CARD_OVERRIDES: Record<string, BestiaryCardTemplate> = {
     type: "SKILL",
     energyCost: 1,
     targeting: "ALL_ENEMIES",
-    description: "Apply 1 Weak and 1 Vulnerable to ALL enemies. Exhaust.",
+    description:
+      "Enemies that are already Weak and Vulnerable lose 6 damage per hit on their next attack. Apply 1 Weak and 1 Vulnerable to ALL enemies. Exhaust.",
     effects: [
+      { type: "SAP_NEXT_ATTACK", value: 6 },
       { type: "APPLY_DEBUFF", value: 1, buff: "WEAK", duration: 2 },
       { type: "APPLY_DEBUFF", value: 1, buff: "VULNERABLE", duration: 2 },
       { type: "EXHAUST", value: 0 },
     ],
     upgrade: {
-      description: "Apply 2 Weak and 1 Vulnerable to ALL enemies. Exhaust.",
+      description:
+        "Enemies that are already Weak and Vulnerable lose 9 damage per hit on their next attack. Apply 1 Weak and 1 Vulnerable to ALL enemies. Exhaust.",
       effects: [
-        { type: "APPLY_DEBUFF", value: 2, buff: "WEAK", duration: 2 },
+        { type: "SAP_NEXT_ATTACK", value: 9 },
+        { type: "APPLY_DEBUFF", value: 1, buff: "WEAK", duration: 2 },
         { type: "APPLY_DEBUFF", value: 1, buff: "VULNERABLE", duration: 2 },
         { type: "EXHAUST", value: 0 },
       ],
@@ -7415,16 +7382,18 @@ const BESTIARY_NORMAL_CARD_OVERRIDES: Record<string, BestiaryCardTemplate> = {
     type: "SKILL",
     energyCost: 1,
     targeting: "SINGLE_ENEMY",
-    description: "Gain 2 ink. Apply 1 Vulnerable.",
+    description:
+      "Apply 1 Vulnerable. The next card you play with Ink this turn costs 1 less Ink.",
     effects: [
-      { type: "GAIN_INK", value: 2 },
       { type: "APPLY_DEBUFF", value: 1, buff: "VULNERABLE", duration: 2 },
+      { type: "NEXT_INK_DISCOUNT", value: 1 },
     ],
     upgrade: {
-      description: "Gain 3 ink. Apply 2 Vulnerable.",
+      description:
+        "Apply 2 Vulnerable. The next card you play with Ink this turn costs 1 less Ink.",
       effects: [
-        { type: "GAIN_INK", value: 3 },
         { type: "APPLY_DEBUFF", value: 2, buff: "VULNERABLE", duration: 2 },
+        { type: "NEXT_INK_DISCOUNT", value: 1 },
       ],
     },
   }),
@@ -7451,18 +7420,18 @@ const BESTIARY_NORMAL_CARD_OVERRIDES: Record<string, BestiaryCardTemplate> = {
     type: "SKILL",
     energyCost: 1,
     targeting: "SELF",
-    description: "Draw 2 cards. Discard 1 random card. Gain 1 ink.",
+    description:
+      "Draw 2 cards. Discard a card of your choice: a Status or a Curse grants 1 Ink and 1 Energy.",
     effects: [
       { type: "DRAW_CARDS", value: 2 },
-      { type: "FORCE_DISCARD_RANDOM", value: 1 },
-      { type: "GAIN_INK", value: 1 },
+      { type: "DISCARD_CHOICE", value: 1 },
     ],
     upgrade: {
-      description: "Draw 3 cards. Discard 1 random card. Gain 1 ink.",
+      description:
+        "Draw 2 cards. Discard a card of your choice: a Status or a Curse grants 2 Ink and 1 Energy.",
       effects: [
-        { type: "DRAW_CARDS", value: 3 },
-        { type: "FORCE_DISCARD_RANDOM", value: 1 },
-        { type: "GAIN_INK", value: 1 },
+        { type: "DRAW_CARDS", value: 2 },
+        { type: "DISCARD_CHOICE", value: 2 },
       ],
     },
   }),
@@ -7620,27 +7589,17 @@ const BESTIARY_NORMAL_CARD_OVERRIDES: Record<string, BestiaryCardTemplate> = {
     energyCost: 1,
     targeting: "ALL_ENEMIES",
     description:
-      "Apply 1 Weak to ALL enemies. Gain 1 Thorns per Weak on enemies.",
+      "Apply 1 Weak to ALL enemies. Until your next turn, Weak enemies that attack take 3 Poison.",
     effects: [
       { type: "APPLY_DEBUFF", value: 1, buff: "WEAK", duration: 2 },
-      {
-        type: "APPLY_BUFF_PER_DEBUFF",
-        value: 1,
-        buff: "THORNS",
-        scalingBuff: "WEAK",
-      },
+      { type: "POISON_ON_WEAK_ATTACK", value: 3 },
     ],
     upgrade: {
       description:
-        "Apply 2 Weak to ALL enemies. Gain 1 Thorns per Weak on enemies.",
+        "Apply 1 Weak to ALL enemies. Until your next turn, Weak enemies that attack take 5 Poison.",
       effects: [
-        { type: "APPLY_DEBUFF", value: 2, buff: "WEAK", duration: 2 },
-        {
-          type: "APPLY_BUFF_PER_DEBUFF",
-          value: 1,
-          buff: "THORNS",
-          scalingBuff: "WEAK",
-        },
+        { type: "APPLY_DEBUFF", value: 1, buff: "WEAK", duration: 2 },
+        { type: "POISON_ON_WEAK_ATTACK", value: 5 },
       ],
     },
   }),
@@ -7670,16 +7629,20 @@ const BESTIARY_NORMAL_CARD_OVERRIDES: Record<string, BestiaryCardTemplate> = {
     type: "ATTACK",
     energyCost: 1,
     targeting: "SINGLE_ENEMY",
-    description: "Deal 5 damage. Deal 3 more per Weak on target.",
+    description:
+      "Deal 5 damage. Deal 3 more per Weak on target. Deal 3 more if you already played an Attack this turn.",
     effects: [
       { type: "DAMAGE", value: 5 },
       { type: "DAMAGE_PER_DEBUFF", value: 3, buff: "WEAK" },
+      { type: "DAMAGE_IF_ATTACK_PLAYED", value: 3 },
     ],
     upgrade: {
-      description: "Deal 7 damage. Deal 4 more per Weak on target.",
+      description:
+        "Deal 7 damage. Deal 3 more per Weak on target. Deal 5 more if you already played an Attack this turn.",
       effects: [
         { type: "DAMAGE", value: 7 },
-        { type: "DAMAGE_PER_DEBUFF", value: 4, buff: "WEAK" },
+        { type: "DAMAGE_PER_DEBUFF", value: 3, buff: "WEAK" },
+        { type: "DAMAGE_IF_ATTACK_PLAYED", value: 5 },
       ],
     },
   }),
@@ -7821,17 +7784,21 @@ const BESTIARY_ELITE_CARD_OVERRIDES: Record<string, BestiaryCardTemplate> = {
     type: "SKILL",
     energyCost: 2,
     targeting: "SELF",
-    description: "Gain 1 Strength. Gain 6 block. Exhaust.",
+    description:
+      "Gain 1 Strength. Gain 6 Block. If an enemy died this turn, gain 1 Energy and heal 5 HP. Exhaust.",
     effects: [
       { type: "GAIN_STRENGTH", value: 1 },
       { type: "BLOCK", value: 6 },
+      { type: "KILL_REWARD", value: 5 },
       { type: "EXHAUST", value: 0 },
     ],
     upgrade: {
-      description: "Gain 2 Strength. Gain 8 block. Exhaust.",
+      description:
+        "Gain 2 Strength. Gain 9 Block. If an enemy died this turn, gain 1 Energy and heal 5 HP. Exhaust.",
       effects: [
         { type: "GAIN_STRENGTH", value: 2 },
-        { type: "BLOCK", value: 8 },
+        { type: "BLOCK", value: 9 },
+        { type: "KILL_REWARD", value: 5 },
         { type: "EXHAUST", value: 0 },
       ],
     },
@@ -7927,20 +7894,20 @@ const BESTIARY_ELITE_CARD_OVERRIDES: Record<string, BestiaryCardTemplate> = {
     energyCost: 2,
     targeting: "SINGLE_ENEMY",
     description:
-      "Add 1 Haunting Regret to your discard pile. Deal 5 damage. Deal 5 more damage per Status/Curse in your discard. Exhaust.",
+      "Deal 5 damage. Deal 5 more per Status or Curse in your discard pile, then exhaust them. Exhaust.",
     effects: [
-      { type: "ADD_CARD_TO_DISCARD", value: 1, cardId: "haunting_regret" },
       { type: "DAMAGE", value: 5 },
       { type: "DAMAGE_PER_CLOG_IN_DISCARD", value: 5 },
+      { type: "EXHAUST_CLOGS_IN_DISCARD", value: 1 },
       { type: "EXHAUST", value: 0 },
     ],
     upgrade: {
       description:
-        "Add 1 Haunting Regret to your discard pile. Deal 7 damage. Deal 6 more damage per Status/Curse in your discard. Exhaust.",
+        "Deal 8 damage. Deal 6 more per Status or Curse in your discard pile, then exhaust them. Exhaust.",
       effects: [
-        { type: "ADD_CARD_TO_DISCARD", value: 1, cardId: "haunting_regret" },
-        { type: "DAMAGE", value: 7 },
+        { type: "DAMAGE", value: 8 },
         { type: "DAMAGE_PER_CLOG_IN_DISCARD", value: 6 },
+        { type: "EXHAUST_CLOGS_IN_DISCARD", value: 1 },
         { type: "EXHAUST", value: 0 },
       ],
     },
@@ -8724,7 +8691,6 @@ const DISTINCTIVE_EFFECTS: Record<string, Effect> = {
   baobab_shield: { type: "BLOCK_PER_EXHAUSTED_CARD", value: 1 },
   healing_rhythm: { type: "RETAIN_CARDS", value: 1 },
   ancestor_archive: { type: "MOVE_RANDOM_NON_CLOG_DISCARD_TO_HAND", value: 1 },
-  cosmic_spider: { type: "DAMAGE_PER_CLOG_IN_DISCARD", value: 2 },
   kells_strike: { type: "DAMAGE_BONUS_IF_UPGRADED_IN_HAND", value: 4 },
   bardic_verse: { type: "DAMAGE_PER_THIS_CARD_PLAYED", value: 1 },
   illuminated_shield: { type: "BLOCK_PER_CURRENT_INK", value: 1 },
@@ -8732,14 +8698,8 @@ const DISTINCTIVE_EFFECTS: Record<string, Effect> = {
   triquetra_mark: { type: "UPGRADE_RANDOM_CARD_IN_HAND", value: 1 },
   ogham_inscription: { type: "MOVE_RANDOM_NON_CLOG_DISCARD_TO_HAND", value: 1 },
   celtic_illumination: { type: "BLOCK_PER_EXHAUSTED_CARD", value: 1 },
-  green_man_verse: {
-    type: "APPLY_BUFF_PER_EXHAUSTED_CARD",
-    value: 1,
-    buff: "THORNS",
-  },
   world_tree: { type: "BLOCK_PER_CURRENT_INK", value: 1 },
   hummingbird_strike: { type: "DAMAGE_PER_DRAWN_THIS_TURN", value: 1 },
-  blood_codex: { type: "BLOCK_PER_EXHAUSTED_CARD", value: 2 },
   sacrificial_word: { type: "NEXT_CARD_DOUBLE_DAMAGE", value: 1 },
   poison_herb: { type: "BLOCK_PER_DEBUFF", value: 1, buff: "POISON" },
   sacred_papyrus: { type: "UPGRADE_RANDOM_CARD_IN_HAND", value: 1 },
@@ -8750,7 +8710,6 @@ const DISTINCTIVE_EFFECTS: Record<string, Effect> = {
   apollos_archive: { type: "REVEAL_AND_REVERSE_TOP", value: 3 },
   book_of_the_dead: { type: "EMPTY_DRAW_PILE_BLOCK", value: 10 },
   temple_archive: { type: "ARCHIVE_AND_DRAW", value: 1 },
-  cosmic_archive: { type: "ARCHIVE_AND_DRAW", value: 2 },
   necronomicon_page: { type: "ARCHIVE_AND_DRAW", value: 1 },
   frisson_du_risque: { type: "TAKE_ENERGY_DEBT", value: 2 },
   concentration_totale: { type: "EXACT_ENERGY_REWARD", value: 8 },

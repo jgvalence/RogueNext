@@ -70,27 +70,11 @@ function beats(other: CardDefinition, card: CardDefinition): boolean {
 
 /** Known today, to be withdrawn or redone. This list may only get shorter. */
 const BEATEN_CARDS = [
-  "adrenaline_pure",
-  "bestiary_elite_elder_hybrid",
-  "bestiary_elite_valkyrie",
-  "bestiary_normal_draugr",
-  "bestiary_normal_frost_troll",
-  "bestiary_normal_gorgon",
-  "bestiary_normal_morrigan_wisp",
-  "bestiary_normal_satyr",
   "bestiary_normal_scarab_swarm",
-  "bestiary_normal_tomb_priest",
-  "bestiary_normal_winter_wolf",
-  "black_page",
   "brace",
-  "forbidden_verse",
   "fortify",
   "iron_will",
   "labyrinth_trap",
-  "philosophers_quill",
-  "plague_of_words",
-  "sun_codex",
-  "vulnerability_hex",
 ];
 
 describe("every card has a reason to be picked", () => {

@@ -18,6 +18,7 @@ import { canPlayCard } from "@/game/engine/cards";
 import { createRNG } from "@/game/engine/rng";
 import { createNewRun } from "@/game/engine/run";
 import type { RunState } from "@/game/schemas/run-state";
+import { getPendingHandAction } from "../../../../scripts/simulation-policy";
 import { saveRunStateSchema } from "./run-validation";
 
 const cardDefs = buildCardDefsMap();
@@ -92,18 +93,18 @@ function playFight(bossId: string, relicIds: string[], maxTurns = 8): number {
     expectLossless(state, `${bossId} ${label}`);
     checks += 1;
   };
+  const resolveHandChoices = () => {
+    for (;;) {
+      const choice = getPendingHandAction(state.combat!, cardDefs, "mixed");
+      if (!choice) return;
+      state = reducer(state, choice);
+    }
+  };
   check("start");
   for (let turn = 0; turn < maxTurns; turn += 1) {
     const combat = state.combat;
     if (!combat || combat.phase !== "PLAYER_TURN") break;
-    while ((state.combat?.pendingHandOverflowExhaust ?? 0) > 0) {
-      const card = state.combat!.hand[0];
-      if (!card) break;
-      state = reducer(state, {
-        type: "RESOLVE_HAND_OVERFLOW_EXHAUST",
-        payload: { cardInstanceId: card.instanceId },
-      });
-    }
+    resolveHandChoices();
     for (let plays = 0; plays < 10; plays += 1) {
       const current = state.combat!;
       if (current.phase !== "PLAYER_TURN") break;
@@ -123,6 +124,7 @@ function playFight(bossId: string, relicIds: string[], maxTurns = 8): number {
       if (next === state) break;
       state = next;
       check(`turn ${turn} play ${plays}`);
+      resolveHandChoices();
     }
     if (state.combat?.phase !== "PLAYER_TURN") break;
     state = reducer(state, { type: "BEGIN_ENEMY_TURN" });

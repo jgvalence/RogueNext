@@ -52,6 +52,7 @@ export function useCombatTurnFlow({
     const combat = stateRef.current.combat;
     if (!combat || combat.phase !== "PLAYER_TURN") return;
     if ((combat.pendingHandOverflowExhaust ?? 0) > 0) return;
+    if (combat.pendingHandDiscard) return;
     if (endTurnInFlightRef.current) return;
 
     const sleep = (ms: number) =>

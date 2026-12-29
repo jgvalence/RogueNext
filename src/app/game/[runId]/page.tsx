@@ -912,6 +912,12 @@ function GameContent({
                 payload: { cardInstanceId },
               })
             }
+            onResolveHandDiscard={(cardInstanceId) =>
+              dispatch({
+                type: "RESOLVE_HAND_DISCARD",
+                payload: { cardInstanceId },
+              })
+            }
             usableItems={state.usableItems ?? []}
             usableItemDefs={usableItemDefs}
             unlockedInkPowers={(() => {

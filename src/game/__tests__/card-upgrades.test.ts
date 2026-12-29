@@ -71,13 +71,14 @@ describe("divergent card upgrades", () => {
       }
   });
 
-  it("keeps exactly 39 owned cards per character", () => {
-    for (const characterId of ["scribe", "bibliothecaire", "griot", "fou"]) {
-      expect(
-        collectibleCards.filter((card) => card.characterId === characterId),
-        characterId
-      ).toHaveLength(39);
-    }
+  // Fewer since 2026-12-29: cards that repeated another one were withdrawn.
+  it("knows how many cards each character owns", () => {
+    const owned = ["scribe", "bibliothecaire", "griot", "fou"].map(
+      (characterId) =>
+        collectibleCards.filter((card) => card.characterId === characterId)
+          .length
+    );
+    expect(owned).toEqual([36, 34, 33, 27]);
   });
 });
 

@@ -1,24 +1,95 @@
 import type { CombatState } from "../schemas/combat-state";
-import { applyBuff } from "./buffs";
+import { applyBuff, getBuffStacks } from "./buffs";
 import { drawCards } from "./deck";
-import { applyBlockToTarget, damageAllEnemies } from "./effects";
-import { getLastingPower } from "./lasting-powers";
+import { applyBlockToTarget, damageAllEnemies, resolveEffect } from "./effects";
+import { rememberDeadEnemies, returnScheduledCards } from "./creature-effects";
+import { gainPowerInk, getLastingPower, takePowerUses } from "./lasting-powers";
 import type { RNG } from "./rng";
+import {
+  addTurnCounter,
+  forgetTurnCounters,
+  getTurnCounter,
+} from "./turn-counters";
 
-const PLAYS_COUNTER = "power_turn_plays";
+const PLAYS = "plays";
+/** Read by DAMAGE_IF_ATTACK_PLAYED. */
+export const ATTACKS_PLAYED = "attacks";
 const REWARDED_PLAY = 3;
+/** Most cards the hero may play in a turn for the next one to count as quiet. */
+const QUIET_TURN_PLAYS = 3;
+const THORNS_ON_EXHAUST_USES = 3;
+
+function gainThorns(state: CombatState, stacks: number): CombatState {
+  return stacks <= 0
+    ? state
+    : {
+        ...state,
+        player: {
+          ...state.player,
+          buffs: applyBuff(state.player.buffs, "THORNS", stacks),
+        },
+      };
+}
+
+function gainStrength(state: CombatState, strength: number): CombatState {
+  return strength <= 0
+    ? state
+    : {
+        ...state,
+        player: {
+          ...state.player,
+          strength: state.player.strength + strength,
+        },
+      };
+}
+
+function heal(state: CombatState, hp: number): CombatState {
+  const { player } = state;
+  return {
+    ...state,
+    player: {
+      ...player,
+      // Never lowers HP that are already above the maximum.
+      currentHp: Math.max(
+        player.currentHp,
+        Math.min(player.maxHp, player.currentHp + hp)
+      ),
+    },
+  };
+}
 
 /**
- * Each card exhausted between two states hurts every enemy. The power is read
- * before the change: the card that grants it does not set it off itself.
+ * What powers do with each card exhausted between two states. They are read
+ * before the change: the card that grants one does not set it off itself.
  */
-export function triggerExhaustDamage(
+export function triggerExhaustPowers(
   before: CombatState,
   after: CombatState
 ): CombatState {
-  const damage = getLastingPower(before, "DAMAGE_ON_EXHAUST");
   const exhausted = after.exhaustPile.length - before.exhaustPile.length;
+  if (exhausted <= 0) return after;
   let current = after;
+
+  const strength = takePowerUses(
+    current,
+    "STRENGTH_ON_EXHAUST",
+    exhausted,
+    getLastingPower(before, "STRENGTH_ON_EXHAUST")
+  );
+  current = gainStrength(strength.state, strength.uses);
+
+  const thorns = getLastingPower(before, "THORNS_ON_EXHAUST");
+  if (thorns > 0) {
+    const { state, uses } = takePowerUses(
+      current,
+      "THORNS_ON_EXHAUST",
+      exhausted,
+      THORNS_ON_EXHAUST_USES
+    );
+    current = heal(gainThorns(state, thorns * uses), uses);
+  }
+
+  const damage = getLastingPower(before, "DAMAGE_ON_EXHAUST");
   for (let i = 0; damage > 0 && i < exhausted; i += 1) {
     current = damageAllEnemies(current, damage);
   }
@@ -29,28 +100,16 @@ export function triggerExhaustDamage(
 export function registerCardPlay(
   before: CombatState,
   after: CombatState,
-  rng: RNG
+  rng: RNG,
+  isAttack: boolean
 ): CombatState {
-  const plays = (after.relicCounters?.[PLAYS_COUNTER] ?? 0) + 1;
-  const counted: CombatState = {
-    ...after,
-    relicCounters: { ...(after.relicCounters ?? {}), [PLAYS_COUNTER]: plays },
-  };
+  let counted = addTurnCounter(after, PLAYS, 1);
+  if (isAttack) counted = addTurnCounter(counted, ATTACKS_PLAYED, 1);
   const reward = getLastingPower(before, "THIRD_CARD_REWARD");
-  if (reward <= 0 || plays !== REWARDED_PLAY) return counted;
-  const ink = Math.min(
-    reward,
-    Math.max(0, counted.player.inkMax - counted.player.inkCurrent)
-  );
+  if (reward <= 0 || getTurnCounter(counted, PLAYS) !== REWARDED_PLAY)
+    return counted;
   return drawCards(
-    {
-      ...counted,
-      analyticsInkGenerated: (counted.analyticsInkGenerated ?? 0) + ink,
-      player: {
-        ...counted.player,
-        inkCurrent: counted.player.inkCurrent + ink,
-      },
-    },
+    gainPowerInk(counted, reward),
     reward,
     rng,
     "PLAYER",
@@ -59,24 +118,54 @@ export function registerCardPlay(
 }
 
 /** Gifts received at the start of each player turn. */
-export function applyTurnStartPowers(state: CombatState): CombatState {
-  let current: CombatState = {
-    ...state,
-    relicCounters: { ...(state.relicCounters ?? {}), [PLAYS_COUNTER]: 0 },
-  };
+export function applyTurnStartPowers(
+  state: CombatState,
+  rng: RNG
+): CombatState {
+  const playsLastTurn = getTurnCounter(state, PLAYS);
+  let current = returnScheduledCards(
+    state,
+    rememberDeadEnemies(forgetTurnCounters(state))
+  );
+
   const block = getLastingPower(state, "BLOCK_EACH_TURN");
   if (block > 0) {
     current = applyBlockToTarget(current, "player", block, 0, "player");
   }
-  const thorns = getLastingPower(state, "THORNS_EACH_TURN");
-  if (thorns > 0) {
-    current = {
-      ...current,
-      player: {
-        ...current.player,
-        buffs: applyBuff(current.player.buffs, "THORNS", thorns),
-      },
-    };
+  current = gainThorns(current, getLastingPower(state, "THORNS_EACH_TURN"));
+
+  const blood = getLastingPower(state, "BLOOD_EACH_TURN");
+  if (blood > 0) current = gainPowerInk(gainStrength(current, blood), 1);
+
+  const frost = getLastingPower(state, "FROST_EACH_TURN");
+  if (frost > 0) {
+    current = resolveEffect(
+      current,
+      { type: "APPLY_DEBUFF", value: 1, buff: "WEAK", duration: 2 },
+      { source: "player", target: "all_enemies" },
+      rng
+    );
+    const weakened = current.enemies.filter(
+      (enemy) => enemy.currentHp > 0 && getBuffStacks(enemy.buffs, "WEAK") > 0
+    );
+    current = gainThorns(current, frost * weakened.length);
+  }
+
+  const quiet = getLastingPower(state, "QUIET_TURN_REWARD");
+  if (quiet > 0 && playsLastTurn <= QUIET_TURN_PLAYS) {
+    current = drawCards(
+      heal(current, quiet),
+      1,
+      rng,
+      "PLAYER",
+      "POWER:QUIET_TURN_REWARD"
+    );
   }
   return current;
+}
+
+/** Blows struck once the hero is done, before the enemies act. */
+export function applyTurnEndPowers(state: CombatState): CombatState {
+  const damage = getLastingPower(state, "DAMAGE_EACH_TURN");
+  return damage > 0 ? damageAllEnemies(state, damage) : state;
 }

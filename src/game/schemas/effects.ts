@@ -6,6 +6,8 @@ export const EffectSchema = z.object({
   value: z.number(),
   /** Highest total a BLOCK_PER_DEBUFF effect may grant, before Focus. */
   limit: z.number().int().positive().optional(),
+  /** Stacks a DRAW_IF_TARGET_HAS_DEBUFF effect waits for. */
+  threshold: z.number().int().positive().optional(),
   buff: BuffType.optional(),
   scalingBuff: BuffType.optional(),
   damageBonus: z

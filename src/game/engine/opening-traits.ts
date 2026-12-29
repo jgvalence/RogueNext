@@ -2,6 +2,7 @@ import type { CombatState } from "../schemas/combat-state";
 import type { EnemyState } from "../schemas/entities";
 import { applyBuff, getBuffStacks } from "./buffs";
 import { collectCombatFeedback } from "./combat-feedback";
+import { getSappedDamage } from "./creature-effects";
 import { getFinalBossCounterDamage } from "./final-boss";
 
 export const MAX_REFRAIN_REDUCTION = 3;
@@ -80,7 +81,8 @@ export function getEnemyHitModifier(
 ): number {
   const strength =
     getBuffStacks(enemy.buffs, "STRENGTH") +
-    getFinalBossCounterDamage(state, enemy);
+    getFinalBossCounterDamage(state, enemy) -
+    getSappedDamage(enemy);
   if (state.openingTrait !== "GRIOT_REFRAIN_ACTIVE") return strength;
   const stacks =
     Math.min(MAX_POISON_REDUCTION, getBuffStacks(enemy.buffs, "POISON")) +

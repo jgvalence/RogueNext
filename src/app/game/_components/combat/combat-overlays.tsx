@@ -55,12 +55,23 @@ function getOverlayCardState(
   };
 }
 
+/** A card the hero must pick in hand before going on. */
+export type HandChoice =
+  | { kind: "DISCARD"; ink: number }
+  | { kind: "EXHAUST"; count: number };
+
+export function getHandChoice(combat: CombatState): HandChoice | null {
+  const count = combat.pendingHandOverflowExhaust ?? 0;
+  if (combat.pendingHandDiscard)
+    return { kind: "DISCARD", ink: combat.pendingHandDiscard.ink };
+  return count > 0 ? { kind: "EXHAUST", count } : null;
+}
+
 interface CombatOverlaysProps {
-  isResolvingHandOverflow: boolean;
-  pendingHandOverflowExhaust: number;
+  handChoice: HandChoice | null;
   combat: CombatState;
   cardDefs: Map<string, CardDefinition>;
-  onResolveHandOverflowExhaust: (cardInstanceId: string) => void;
+  onResolveHandChoice: (cardInstanceId: string) => void;
   openPile: PileType | null;
   closePileOverlay: () => void;
   pileTitle: string | null;
@@ -72,11 +83,10 @@ interface CombatOverlaysProps {
 }
 
 export function CombatOverlays({
-  isResolvingHandOverflow,
-  pendingHandOverflowExhaust,
+  handChoice,
   combat,
   cardDefs,
-  onResolveHandOverflowExhaust,
+  onResolveHandChoice,
   openPile,
   closePileOverlay,
   pileTitle,
@@ -87,10 +97,24 @@ export function CombatOverlays({
   reshuffleCards,
 }: CombatOverlaysProps) {
   const { t } = useTranslation();
+  const handChoiceText =
+    handChoice?.kind === "DISCARD"
+      ? {
+          title: t("combat.handDiscardTitle"),
+          subtitle: t("combat.handDiscardSubtitle", { ink: handChoice.ink }),
+          hint: t("combat.handDiscardHint"),
+        }
+      : handChoice && {
+          title: t("combat.handOverflowTitle"),
+          subtitle: t("combat.handOverflowSubtitle", {
+            count: handChoice.count,
+          }),
+          hint: t("combat.handOverflowHint"),
+        };
 
   return (
     <>
-      {isResolvingHandOverflow && (
+      {handChoiceText && (
         <div
           className="absolute inset-0 z-[70] flex items-center justify-center bg-black/75 px-4"
           onClick={(event) => event.stopPropagation()}
@@ -98,16 +122,12 @@ export function CombatOverlays({
           <div className="max-h-[84vh] w-full max-w-5xl rounded-xl border border-amber-600/70 bg-slate-950 p-4">
             <div className="mb-3 space-y-1">
               <h3 className="text-lg font-semibold text-amber-100">
-                {t("combat.handOverflowTitle")}
+                {handChoiceText.title}
               </h3>
               <p className="text-sm text-amber-200/90">
-                {t("combat.handOverflowSubtitle", {
-                  count: pendingHandOverflowExhaust,
-                })}
+                {handChoiceText.subtitle}
               </p>
-              <p className="text-xs text-slate-300">
-                {t("combat.handOverflowHint")}
-              </p>
+              <p className="text-xs text-slate-300">{handChoiceText.hint}</p>
             </div>
 
             {combat.hand.length === 0 ? (
@@ -129,9 +149,7 @@ export function CombatOverlays({
                       key={card.instanceId}
                       type="button"
                       className="rounded outline-none ring-0 transition hover:scale-[1.02] focus-visible:ring-2 focus-visible:ring-amber-300"
-                      onClick={() =>
-                        onResolveHandOverflowExhaust(card.instanceId)
-                      }
+                      onClick={() => onResolveHandChoice(card.instanceId)}
                     >
                       <GameCard
                         definition={displayState.definition}

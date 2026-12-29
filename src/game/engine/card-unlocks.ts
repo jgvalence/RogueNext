@@ -5,8 +5,6 @@ import {
   NORMAL_ENEMY_MASTERY_KILL_THRESHOLD,
   getEnemyMasteryKillThreshold,
 } from "../data/enemy-mastery";
-import { enemyDefinitions } from "../data/enemies";
-import { localizeEnemyName } from "../../lib/i18n/entity-text";
 
 export interface BiomeUnlockProgress {
   enteredBiomes: Record<string, number>;
@@ -30,8 +28,8 @@ export type CardUnlockRule =
 
 export interface CardUnlockDetail {
   unlocked: boolean;
-  condition: string;
-  missingCondition: string | null;
+  rule: CardUnlockRule;
+  missingRule: CardUnlockRule | null;
   progress: string | null;
 }
 
@@ -75,7 +73,6 @@ export const INITIAL_REWARD_POOL_CARD_IDS: Record<string, readonly string[]> = {
     "hummingbird_strike",
     "blood_codex",
     "green_man_verse",
-    "sunbird_power",
   ],
 };
 
@@ -102,9 +99,6 @@ const BIOMES: BiomeType[] = [
   "RUSSIAN",
   "AFRICAN",
 ];
-const ENEMY_NAME_BY_ID = new Map(
-  enemyDefinitions.map((enemy) => [enemy.id, enemy.name] as const)
-);
 
 const BESTIARY_NORMAL_UNLOCK_PREFIX = "bestiary_normal_";
 const BESTIARY_ELITE_UNLOCK_PREFIX = "bestiary_elite_";
@@ -495,38 +489,6 @@ function getBiomeProgressForCard(
     : progress;
 }
 
-function formatCharacterLabel(characterId: string): string {
-  switch (characterId) {
-    case "scribe":
-      return "Scribe";
-    case "bibliothecaire":
-      return "Bibliothecaire";
-    case "griot":
-      return "Griot";
-    case "fou":
-      return "Fou";
-    default:
-      return characterId;
-  }
-}
-
-function isBiomeRule(rule: CardUnlockRule): boolean {
-  return (
-    rule.type === "BIOME_ELITE_KILLS" ||
-    rule.type === "BIOME_BOSS_KILLS" ||
-    rule.type === "BIOME_RUNS_COMPLETED"
-  );
-}
-
-function formatRuleConditionWithCharacter(
-  condition: string,
-  rule: CardUnlockRule,
-  card: Pick<CardDefinition, "characterId">
-): string {
-  if (!card.characterId || !isBiomeRule(rule)) return condition;
-  return `${condition} avec ${formatCharacterLabel(card.characterId)}`;
-}
-
 export function readUnlockProgressFromResources(
   resources: Record<string, number>
 ): CardUnlockProgress {
@@ -702,59 +664,6 @@ function isRuleUnlocked(
   }
 }
 
-function formatBiome(biome: BiomeType): string {
-  const labels: Record<BiomeType, string> = {
-    LIBRARY: "Bibliotheque",
-    VIKING: "Viking",
-    GREEK: "Grece antique",
-    EGYPTIAN: "Egypte",
-    LOVECRAFTIAN: "Mythes indicibles",
-    AZTEC: "Empire azteque",
-    CELTIC: "Terres celtiques",
-    RUSSIAN: "Contes russes",
-    AFRICAN: "Legendes africaines",
-  };
-  return labels[biome];
-}
-
-function formatEnemy(enemyId: string): string {
-  return localizeEnemyName(enemyId, ENEMY_NAME_BY_ID.get(enemyId) ?? enemyId);
-}
-
-function formatRuleCondition(
-  rule: CardUnlockRule,
-  card: Pick<CardDefinition, "characterId">
-): string {
-  switch (rule.type) {
-    case "ALWAYS":
-      return "Toujours debloquee";
-    case "BIOME_ELITE_KILLS":
-      return formatRuleConditionWithCharacter(
-        `Tuer ${rule.count} elite dans ${formatBiome(rule.biome)}`,
-        rule,
-        card
-      );
-    case "BIOME_BOSS_KILLS":
-      return formatRuleConditionWithCharacter(
-        `Tuer ${rule.count} boss dans ${formatBiome(rule.biome)}`,
-        rule,
-        card
-      );
-    case "BIOME_RUNS_COMPLETED":
-      return formatRuleConditionWithCharacter(
-        `Finir ${rule.count} run(s) dans ${formatBiome(rule.biome)}`,
-        rule,
-        card
-      );
-    case "ENEMY_KILLS":
-      return `Tuer ${rule.count}x ${formatEnemy(rule.enemyId)}`;
-    case "STORY_UNLOCK":
-      return `Debloquer l'histoire ${rule.storyId}`;
-    case "ALL_OF":
-      return rule.rules.map((r) => formatRuleCondition(r, card)).join(" + ");
-  }
-}
-
 function getMissingRule(
   rule: CardUnlockRule,
   card: Pick<CardDefinition, "characterId">,
@@ -825,7 +734,7 @@ function formatRuleProgress(
       const done = rule.rules.filter((r) =>
         isRuleUnlocked(r, card, progress, unlockedStoryIds, enemyKillCounts)
       ).length;
-      return `${done}/${total} objectifs`;
+      return `${done}/${total}`;
     }
   }
 }
@@ -886,10 +795,8 @@ export function getCardUnlockDetails(
       : getMissingRule(rule, card, progress, unlockedStoryIds, enemyKillCounts);
     result[card.id] = {
       unlocked,
-      condition: formatRuleCondition(rule, card),
-      missingCondition: missingRule
-        ? formatRuleCondition(missingRule, card)
-        : null,
+      rule,
+      missingRule,
       progress: formatRuleProgress(
         rule,
         card,

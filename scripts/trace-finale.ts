@@ -41,6 +41,7 @@ import {
 } from "./simulation-combat-policy";
 import { BUILD_PATHS } from "../src/game/engine/build-profile";
 import {
+  getPendingHandAction,
   scoreCardForBuild,
   chooseUpgradeBranch,
   chooseUpgradeCard,
@@ -713,19 +714,10 @@ function isOver(ctx: CombatCtx) {
 }
 
 function resolveOverflow(ctx: CombatCtx) {
-  while (
-    (ctx.combat.pendingHandOverflowExhaust ?? 0) > 0 &&
-    ctx.combat.hand.length > 0
-  ) {
-    const worst = [...ctx.combat.hand].sort(
-      (a, b) =>
-        scoreCardForBuild(cardDefs.get(a.definitionId)!, ctx.buildType) -
-        scoreCardForBuild(cardDefs.get(b.definitionId)!, ctx.buildType)
-    )[0]!;
-    act(ctx, {
-      type: "RESOLVE_HAND_OVERFLOW_EXHAUST",
-      payload: { cardInstanceId: worst.instanceId },
-    });
+  for (;;) {
+    const choice = getPendingHandAction(ctx.combat, cardDefs, ctx.buildType);
+    if (!choice) break;
+    act(ctx, choice);
   }
 }
 

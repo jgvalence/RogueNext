@@ -381,6 +381,18 @@ export const en = {
     missingCondition: "Missing condition",
     progress: "Progress",
     alwaysUnlocked: "Always unlocked",
+    cardUnlock: {
+      elites_one: "Defeat {{count}} elite: {{biome}}",
+      elites_other: "Defeat {{count}} elites: {{biome}}",
+      bosses_one: "Defeat {{count}} boss: {{biome}}",
+      bosses_other: "Defeat {{count}} bosses: {{biome}}",
+      runs_one: "Finish {{count}} expedition through: {{biome}}",
+      runs_other: "Finish {{count}} expeditions through: {{biome}}",
+      withHero: "{{condition}} (with {{hero}})",
+      kills: "Defeat {{enemy}} {{count}} times",
+      story: "Restore the story “{{story}}”",
+      goals: "{{progress}} goals",
+    },
     relicUnlockBestGold: "Reach {{gold}} gold in a single expedition",
     relicUnlockDifficultyWins:
       "Win {{wins}} expedition(s) on difficulty {{difficulty}}",
@@ -1164,7 +1176,7 @@ export const en = {
     spell_inscription: { name: "Spell Inscription" },
     book_of_ra: { name: "Book of Ra" },
     sacred_ink_burst: { name: "Sacred Ink Burst" },
-    scribes_judgment: { name: "Scribe's Judgment" },
+    scribes_judgment: { name: "Judgment of the Ibis" },
     // EGYPTIAN — Bibliothécaire
     death_scroll: { name: "Death Scroll" },
     mummy_ward: { name: "Mummy Ward" },
@@ -1245,9 +1257,9 @@ export const en = {
     drum_strike: { name: "Griot's Beat" },
     war_dance: { name: "Battle Chant" },
     ink_of_ancestors: { name: "Ink of Ancestors" },
-    griot_strike: { name: "Griot Strike" },
+    griot_strike: { name: "Storyteller's Strike" },
     anansi_tale: { name: "Anansi's Tale" },
-    buffalo_charge: { name: "Griot's Epic" },
+    buffalo_charge: { name: "Epic of the Savannas" },
     ancestral_verse: { name: "Ancestral Verse" },
     sunbird_power: { name: "Sunbird's Script" },
     // AFRICAN — Bibliothécaire
@@ -2225,6 +2237,9 @@ export const en = {
     drawOrderMasked: "(display order is masked)",
     selectRewrite: "Select a card to retrieve with Rewrite",
     noCardsInPile: "No cards in this pile.",
+    handDiscardTitle: "Discard a card",
+    handDiscardSubtitle: "A Status or a Curse grants {{ink}} Ink and 1 Energy.",
+    handDiscardHint: "Choose a card from your hand.",
     handOverflowTitle: "Hand Overflow",
     handOverflowSubtitle:
       "You exceeded the hand limit. Choose {{count}} card(s) to exhaust.",
@@ -2303,6 +2318,7 @@ export const en = {
     incoming: "Incoming",
     intentHidden: "Intent Hidden",
     deferredStrike: "Attacks next",
+    sapped: "Next attack: -{{value}} damage per hit",
     strikeForAllies: "For your allies: +{{value}} damage",
     strikeOnAllies: "Your allies: DMG {{value}}",
     freeze: "Freeze",
@@ -2670,6 +2686,43 @@ export const en = {
         "{{count}} of your cards keep only their base version: no upgrade and no inked version. The rest of their effect works. Destroy this inkwell to restore them.",
     },
   },
+  creatureEffects: {
+    NEXT_INK_DISCOUNT:
+      "The next card you play with Ink this turn costs {{value}} less Ink",
+    KEEP_BLOCK_NEXT_TURN: "Keep up to {{value}} Block next turn",
+    DRAW_IF_TARGET_HAS_DEBUFF_one:
+      "If the target already has {{threshold}} {{buff}}, draw {{count}} card",
+    DRAW_IF_TARGET_HAS_DEBUFF_other:
+      "If the target already has {{threshold}} {{buff}}, draw {{count}} cards",
+    POISON_ON_WEAK_ATTACK:
+      "Until your next turn, each Weak enemy that attacks takes {{value}} Poison",
+    SAP_NEXT_ATTACK:
+      "If an enemy is already Weak and Vulnerable, each hit of its next attack loses {{value}} damage",
+    DISCARD_CHOICE:
+      "Discard a card of your choice: a Status or a Curse grants {{value}} Ink and 1 Energy",
+    RETURN_NEXT_TURN:
+      "If the target survives, this card returns to your hand next turn (once per combat)",
+    KILL_REWARD:
+      "If an enemy died this turn, gain 1 Energy and heal {{value}} HP",
+    EXHAUST_CLOGS_IN_DISCARD:
+      "Then exhaust the Statuses and Curses in your discard",
+    DAMAGE_IF_ATTACK_PLAYED:
+      "If you already played an Attack this turn, deal {{value}} damage",
+  },
+  turnBonuses: {
+    NEXT_INK_DISCOUNT: {
+      badge: "INK -{{value}}",
+      label: "Tomb Priest",
+    },
+    POISON_ON_WEAK_ATTACK: {
+      badge: "WISP {{value}}",
+      label: "Morrigan Wisp",
+    },
+    KEEP_BLOCK_NEXT_TURN: {
+      badge: "BLOCK KEPT {{value}}",
+      label: "Frost Troll",
+    },
+  },
   lastingPowers: {
     KEEP_BLOCK: {
       badge: "KEEP {{value}}",
@@ -2700,11 +2753,53 @@ export const en = {
     },
     THIRD_CARD_REWARD: {
       badge: "3RD CARD +{{value}}",
-      label: "Griot Legacy",
+      label: "Storytellers' Legacy",
       text_one:
         "On the 3rd card you play each turn, draw {{value}} card and gain {{value}} Ink",
       text_other:
         "On the 3rd card you play each turn, draw {{value}} cards and gain {{value}} Ink",
+    },
+    QUIET_TURN_REWARD: {
+      badge: "STUDY +{{value}} HP",
+      label: "Silent Study",
+      text: "At the start of your turn, if you played 3 cards or fewer last turn, draw 1 card and heal {{value}} HP",
+    },
+    FROST_EACH_TURN: {
+      badge: "FROST {{value}}",
+      label: "Frost Witch",
+      text: "At the start of each turn, apply 1 Weak to all enemies, then gain {{value}} Thorns per Weak enemy",
+    },
+    ARCHIVE_REWARD: {
+      badge: "ARCHIVE +{{value}}",
+      label: "Cosmic Archive",
+      text: "Once per turn, archiving a card grants {{value}} Block and 1 Focus",
+    },
+    STRENGTH_ON_EXHAUST: {
+      badge: "SAGA {{value}}/TURN",
+      label: "Saga Keeper",
+      text_one: "Once per turn, exhausting a card grants 1 Strength",
+      text_other:
+        "Up to {{value}} times per turn, exhausting a card grants 1 Strength",
+    },
+    DAMAGE_EACH_TURN: {
+      badge: "EPIC {{value}}",
+      label: "Epic Saga",
+      text: "At the end of your turn, deal {{value}} damage to all enemies",
+    },
+    BLOOD_EACH_TURN: {
+      badge: "STRENGTH +{{value}}/TURN",
+      label: "Blood Codex",
+      text: "At the start of each turn, gain {{value}} Strength and 1 Ink",
+    },
+    THORNS_ON_EXHAUST: {
+      badge: "GREEN MAN {{value}}",
+      label: "Green Man Verse",
+      text: "Up to 3 times per turn, exhausting a card grants {{value}} Thorns and heals 1 HP",
+    },
+    STRENGTH_ON_CLOG: {
+      badge: "ANANSI {{value}}",
+      label: "Anansi Codex",
+      text: "Once per turn, drawing or receiving a Status or a Curse grants {{value}} Strength and 1 Ink",
     },
   },
   playerStats: {

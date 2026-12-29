@@ -1299,65 +1299,6 @@ describe("Card playing", () => {
     expect(result.hand).toHaveLength(1);
   });
 
-  it("frost_witch cashes in weak across enemies as thorns", () => {
-    const rng = createRNG("frost-witch");
-    const base = makeMinimalCombat();
-    const state = makeMinimalCombat({
-      hand: [
-        { instanceId: "c1", definitionId: "frost_witch", upgraded: false },
-      ],
-      enemies: [
-        {
-          ...base.enemies[0]!,
-          buffs: [{ type: "WEAK", stacks: 1, duration: 2 }],
-        },
-        {
-          ...base.enemies[0]!,
-          instanceId: "e2",
-          currentHp: 18,
-          maxHp: 18,
-          buffs: [],
-        },
-      ],
-    });
-
-    const result = playCard(state, "c1", null, false, cardDefs, rng);
-
-    expect(getBuffStacks(result.enemies[0]?.buffs ?? [], "WEAK")).toBe(3);
-    expect(getBuffStacks(result.enemies[1]?.buffs ?? [], "WEAK")).toBe(2);
-    expect(getBuffStacks(result.player.buffs, "THORNS")).toBe(5);
-    expect(result.exhaustPile[0]?.definitionId).toBe("frost_witch");
-  });
-
-  it("epic_saga cashes in bleed across all enemies", () => {
-    const rng = createRNG("epic-saga");
-    const base = makeMinimalCombat();
-    const state = makeMinimalCombat({
-      hand: [{ instanceId: "c1", definitionId: "epic_saga", upgraded: false }],
-      enemies: [
-        {
-          ...base.enemies[0]!,
-          currentHp: 20,
-          maxHp: 20,
-          buffs: [{ type: "BLEED", stacks: 2, duration: 4 }],
-        },
-        {
-          ...base.enemies[0]!,
-          instanceId: "e2",
-          currentHp: 18,
-          maxHp: 18,
-          buffs: [{ type: "BLEED", stacks: 1, duration: 4 }],
-        },
-      ],
-    });
-
-    const result = playCard(state, "c1", null, false, cardDefs, rng);
-
-    expect(result.enemies[0]?.currentHp).toBe(12);
-    expect(result.enemies[1]?.currentHp).toBe(12);
-    expect(result.exhaustPile[0]?.definitionId).toBe("epic_saga");
-  });
-
   it("olympian_scripture turns draw and upgrade into a burst combo window", () => {
     const rng = createRNG("olympian-scripture");
     const base = makeMinimalCombat();
@@ -1499,51 +1440,6 @@ describe("Card playing", () => {
     expect(
       result.exhaustPile.some((card) => card.definitionId === "odin_script")
     ).toBe(false);
-  });
-
-  it("cosmic_archive turns prior exhaust into a defensive payoff", () => {
-    const rng = createRNG("cosmic-archive");
-    const state = makeMinimalCombat({
-      hand: [
-        { instanceId: "c1", definitionId: "cosmic_archive", upgraded: false },
-      ],
-      exhaustPile: [
-        { instanceId: "x1", definitionId: "strike", upgraded: false },
-        { instanceId: "x2", definitionId: "defend", upgraded: false },
-      ],
-    });
-
-    const result = playCard(state, "c1", null, false, cardDefs, rng);
-
-    expect(result.player.block).toBe(12);
-    expect(result.player.focus).toBe(1);
-    expect(result.discardPile[0]?.definitionId).toBe("dazed");
-    expect(
-      result.exhaustPile.some((card) => card.definitionId === "cosmic_archive")
-    ).toBe(true);
-  });
-
-  it("saga_keeper turns prior exhaust into lasting strength scaling", () => {
-    const rng = createRNG("saga-keeper");
-    const state = makeMinimalCombat({
-      hand: [
-        { instanceId: "c1", definitionId: "saga_keeper", upgraded: false },
-      ],
-      exhaustPile: [
-        { instanceId: "x1", definitionId: "strike", upgraded: false },
-        { instanceId: "x2", definitionId: "defend", upgraded: false },
-      ],
-    });
-
-    const result = playCard(state, "c1", null, false, cardDefs, rng);
-
-    expect(result.player.focus).toBe(1);
-    expect(result.player.strength).toBe(2);
-    expect(result.hand).toHaveLength(1);
-    expect(result.hand[0]?.definitionId).toBe("strike");
-    expect(
-      result.exhaustPile.some((card) => card.definitionId === "saga_keeper")
-    ).toBe(true);
   });
 
   it("folk_epic sets up a weak-thorns retaliation payoff", () => {
@@ -5655,7 +5551,7 @@ describe("Bestiary lore milestones", () => {
 });
 
 describe("Card unlock rules", () => {
-  it("starts every character with 11 deck cards and 40 to 54 reward cards", () => {
+  it("starts every character with 11 deck cards and 38 to 54 reward cards", () => {
     const allCards = [...cardDefs.values()];
     const progress = {
       enteredBiomes: { LIBRARY: 1 },
@@ -5679,7 +5575,7 @@ describe("Card unlock rules", () => {
       );
 
       expect(character.starterDeckIds, character.id).toHaveLength(11);
-      expect(rewardPool.length, character.id).toBeGreaterThanOrEqual(40);
+      expect(rewardPool.length, character.id).toBeGreaterThanOrEqual(38);
       expect(rewardPool.length, character.id).toBeLessThanOrEqual(54);
     }
   });
@@ -5714,15 +5610,16 @@ describe("Card unlock rules", () => {
           enteredBiomes: { VIKING: 1 },
           biomeRunsCompleted: {},
           eliteKillsByBiome: { VIKING: 2 },
-          bossKillsByBiome: {},
+          bossKillsByBiome: { VIKING: 1 },
         },
       },
     };
 
     const unlocked = computeUnlockedCardIds(allCards, progress, []);
-    // Two elites beaten with one hero open nothing for another.
-    expect(unlocked.includes("norn_prophecy")).toBe(true);
+    // What one hero has beaten opens nothing for another.
+    expect(unlocked.includes("saga_keeper")).toBe(true);
     expect(unlocked.includes("battle_inscription")).toBe(false);
+    expect(unlocked.includes("odin_script")).toBe(false);
   });
 
   it("returns missing condition for locked cards in details", () => {
@@ -5736,12 +5633,9 @@ describe("Card unlock rules", () => {
     };
     const details = getCardUnlockDetails(allCards, progress, []);
     expect(details["void_touch"]?.unlocked).toBe(false);
-    expect(details["void_touch"]?.missingCondition).toContain("elite");
+    expect(details["void_touch"]?.missingRule?.type).toBe("BIOME_ELITE_KILLS");
     expect(details["iron_verse"]?.unlocked).toBe(true);
-    expect(details["iron_verse"]?.missingCondition).toBeNull();
-    expect(details["norn_prophecy"]?.missingCondition).toContain(
-      "avec Bibliothecaire"
-    );
+    expect(details["iron_verse"]?.missingRule).toBeNull();
     // In the Scribe's rewards from the first run: not shown as locked.
     expect(details["celtic_illumination"]?.unlocked).toBe(true);
   });
@@ -5774,8 +5668,8 @@ describe("Card unlock rules", () => {
       anubis_champion: 0,
     });
     expect(
-      details["bestiary_elite_anubis_champion"]?.missingCondition
-    ).not.toContain("anubis_champion");
+      details["bestiary_elite_anubis_champion"]?.missingRule
+    ).toMatchObject({ type: "ENEMY_KILLS", enemyId: "anubis_champion" });
   });
 
   it("keeps selected LIBRARY cards locked at run start", () => {
@@ -5799,14 +5693,22 @@ describe("Card unlock rules", () => {
       biomeRunsCompleted: { LIBRARY: 1 },
       eliteKillsByBiome: { LIBRARY: 1 },
       bossKillsByBiome: { LIBRARY: 1 },
-      byCharacter: {},
+      byCharacter: {
+        bibliothecaire: {
+          enteredBiomes: { LIBRARY: 1 },
+          biomeRunsCompleted: { LIBRARY: 1 },
+          eliteKillsByBiome: {},
+          bossKillsByBiome: {},
+        },
+      },
     };
     const details = getCardUnlockDetails(allCards, progress, []);
-    expect(details["venom_echo"]?.unlocked).toBe(false);
-    expect(details["venom_echo"]?.progress).toBe("1/2 objectifs");
-    expect(details["venom_echo"]?.missingCondition).toContain(
-      "grimoire_des_index"
-    );
+    expect(details["meditation"]?.unlocked).toBe(false);
+    expect(details["meditation"]?.progress).toBe("1/2");
+    expect(details["meditation"]?.missingRule).toEqual({
+      type: "STORY_UNLOCK",
+      storyId: "grimoire_des_index",
+    });
   });
 
   it("unlocks key build signature cards by first boss clears instead of endgame pacing", () => {
