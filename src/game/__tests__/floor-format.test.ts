@@ -235,7 +235,7 @@ describe("bosses and enemies of an 8-room floor", () => {
         makeRun(rooms, {
           floor,
           currentRoom,
-          // D3 has no tuning of its own: only the floor counts here.
+          // D3 only tunes its ordinary enemies: only the floor counts here.
           selectedDifficultyLevel: 3,
           selectedRunConditionId: "infinite_mode",
         });
@@ -404,7 +404,17 @@ describe("bosses and enemies of an 8-room floor", () => {
           ],
         },
       ],
-      [3, { normal: untouched, elite: untouched, boss: untouched }],
+      [
+        3,
+        {
+          normal: [
+            [1.25, 1, 1],
+            [1, 1, 1],
+          ],
+          elite: untouched,
+          boss: untouched,
+        },
+      ],
       [4, { normal: untouched, elite: untouched, boss: untouched }],
       [5, { normal: untouched, elite: untouched, boss: untouched }],
     ])("follows the table in D%i", (selectedDifficultyLevel, expected) => {
@@ -652,7 +662,7 @@ describe("runs started with 16-room floors", () => {
     expect(guardianHoldsRelic(run)).toBeUndefined();
     expect(guardianRewards(run).relicChoices).toHaveLength(1);
 
-    // D3 has no tuning of its own: only the length of the floor differs.
+    // D3 only tunes its ordinary enemies: only the length of the floor differs.
     const d3 = { selectedDifficultyLevel: 3 };
     const boss = open({ ...run, ...d3, currentRoom: 15 }, "the_archivist");
     const soft = open(makeRun(8, { ...d3, currentRoom: 7 }), "the_archivist");

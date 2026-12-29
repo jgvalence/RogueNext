@@ -35,8 +35,9 @@ export interface FloorFormat {
    * elites, guardians and bosses hurt less and less from floor to floor. On D0,
    * they were no threat at all: most of its extra strength goes to them. On D0
    * and D1, a single Defend stopped the first enemies, with energy left to
-   * attack: they hit harder, within what the next difficulty does. The two
-   * guided rooms of the first run are left alone.
+   * attack: they hit harder, within what the next difficulty does. On D3, the
+   * larger groups of the first floor had no more HP in all than those of D2,
+   * then D4 was a big step. The two guided rooms of the first run are left alone.
    */
   tuningByDifficulty: Readonly<
     Record<number, Partial<Record<EnemyKind, FightTuning>>>
@@ -89,6 +90,9 @@ export const SHORT_FLOOR: FloorFormat = {
       normal: { hp: [1.25, 1, 1], damage: [1.1, 1.06, 1.06] },
       elite: { hp: [1, 1.05, 1.08], damage: [1.05, 1.1, 1.12] },
       boss: { hp: [1.08, 1.02, 1.05], damage: [1.15, 1.06, 1.08] },
+    },
+    3: {
+      normal: { hp: [1.25, 1, 1], damage: [1, 1, 1] },
     },
   },
   resourcesPerBoss: [2, 3, 4, 5, 6, 7],
