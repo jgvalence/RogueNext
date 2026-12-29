@@ -62,9 +62,9 @@ export const starterCardDefinitions: CardDefinition[] = [
     inkedVariant: null,
     upgrade: {
       description:
-        "Inflige 10 dégâts. Si une carte améliorée est en main, inflige 6 de plus.",
+        "Inflige 11 dégâts. Si une carte améliorée est en main, inflige 6 de plus.",
       effects: [
-        { type: "DAMAGE", value: 10 },
+        { type: "DAMAGE", value: 11 },
         { type: "DAMAGE_BONUS_IF_UPGRADED_IN_HAND", value: 6 },
       ],
     },
@@ -94,10 +94,10 @@ export const starterCardDefinitions: CardDefinition[] = [
       inkMarkCost: 2,
     },
     upgrade: {
-      description: "Gagnez 6 bouclier. Gagnez 2 encre.",
+      description: "Gagnez 7 bouclier. Gagnez 3 encre.",
       effects: [
-        { type: "BLOCK", value: 6 },
-        { type: "GAIN_INK", value: 2 },
+        { type: "BLOCK", value: 7 },
+        { type: "GAIN_INK", value: 3 },
       ],
     },
     isStarterCard: true,
@@ -230,9 +230,9 @@ export const starterCardDefinitions: CardDefinition[] = [
     ],
     inkedVariant: null,
     upgrade: {
-      description: "Inflige 8 dégâts. Applique 4 Poison.",
+      description: "Inflige 9 dégâts. Applique 4 Poison.",
       effects: [
-        { type: "DAMAGE", value: 8 },
+        { type: "DAMAGE", value: 9 },
         { type: "APPLY_DEBUFF", value: 4, buff: "POISON" },
       ],
     },

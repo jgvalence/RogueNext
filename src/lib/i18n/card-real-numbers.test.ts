@@ -82,8 +82,8 @@ describe("a bonus for holding an upgraded card", () => {
     alone.hand = [{ ...alone.hand[0]!, upgraded: true }];
     const both = hold("trace_tranchant", {}, {}, true);
     both.hand = [{ ...both.hand[0]!, upgraded: true }, both.hand[1]!];
-    expect(hpLost(alone)).toBe(10);
-    expect(hpLost(both)).toBe(16);
+    expect(hpLost(alone)).toBe(11);
+    expect(hpLost(both)).toBe(17);
   });
 
   it("is written right after the hit on every card that has one", () => {

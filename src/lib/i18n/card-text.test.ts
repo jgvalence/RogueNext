@@ -243,10 +243,8 @@ describe("what an upgrade changes", () => {
   });
 
   it("puts the old and the new number side by side", () => {
-    expect(changesOf("strike", "A")).toEqual([
-      "Inflige 8 → 12 dégâts",
-      "+ Gagne 1 encre",
-    ]);
+    expect(changesOf("strike", "A")).toEqual(["Inflige 8 → 12 dégâts"]);
+    expect(changesOf("strike", "B")[0]).toBe("Inflige 8 → 10 dégâts");
   });
 
   it("never takes a rule away from a card", () => {

@@ -76,9 +76,14 @@ const TAMED_CARDS = new Set([
   "curse_word",
 ]);
 
-/** Upgrade A of these cards raises their numbers and adds nothing. */
+/**
+ * The rule every card will follow: upgrade A raises the numbers or lowers the
+ * cost and adds nothing, upgrade B takes half of that gain and its own effect.
+ * Starter cards come first, the others still add a generic bonus to A.
+ */
+const followsUpgradeRule = (def: CardDefinition) => def.rarity === "STARTER";
 export const hasPlainUpgradeA = (def: CardDefinition) =>
-  def.id === "masque_de_bois" || TAMED_CARDS.has(def.id);
+  followsUpgradeRule(def) || TAMED_CARDS.has(def.id);
 
 function buildReliableCreativeUpgrade(
   def: CardDefinition,
@@ -212,6 +217,23 @@ function withoutValue({
   ...effect
 }: Effect): string {
   return JSON.stringify(effect);
+}
+
+/** The base effects of a card, halfway to what upgrade A makes of them. */
+function takeHalfOfUpgradeA(def: CardDefinition): Effect[] {
+  if (!followsUpgradeRule(def)) return def.effects;
+  const upgraded = getCardUpgrade(def, "A").effects;
+  return def.effects.map((effect) => {
+    const target = upgraded.find(
+      (candidate) => withoutValue(candidate) === withoutValue(effect)
+    );
+    return target
+      ? {
+          ...effect,
+          value: effect.value + Math.trunc((target.value - effect.value) / 2),
+        }
+      : effect;
+  });
 }
 
 function isCompatibleUpgradeEffect(
@@ -407,9 +429,10 @@ function buildAlternativeUpgrade(def: CardDefinition): CardUpgrade {
   };
   const bonusDescription =
     bonusDescriptions[bonusEffect.type] ?? ` Trigger ${bonusEffect.type}.`;
+  const effects = takeHalfOfUpgradeA(def);
   return {
-    description: `${def.description}${bonusDescription}`,
-    effects: [...def.effects, bonusEffect],
+    description: `${replaceValuesInDescription(def.description, def.effects, effects)}${bonusDescription}`,
+    effects: [...effects, bonusEffect],
     onRandomDiscardEffects: def.onRandomDiscardEffects,
   };
 }
