@@ -222,6 +222,16 @@ export function computeIncomingDamage(
         getEnemyIntentBonusHit(state, enemy, ability, hero),
         true
       );
+    const struckAlly =
+      typeof target === "object" && target.type === "ally"
+        ? state.allies.find((ally) => ally.instanceId === target.instanceId)
+        : undefined;
+    if (struckAlly && struckAlly.currentHp > 0)
+      addAllyIncoming(
+        struckAlly.instanceId,
+        getEnemyIntentBonusHit(state, enemy, ability, struckAlly, true),
+        true
+      );
 
     // The mirror strikes after the ability, even when that one deals no damage.
     for (const echo of getTezcatlipocaEchoes(state, enemy, ability, target)) {

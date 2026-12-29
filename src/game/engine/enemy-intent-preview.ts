@@ -1109,11 +1109,17 @@ function getDagdaAbilityPreviewExtras(
   enemy: EnemyState,
   ability: EnemyAbility
 ): EnemyIntentExtraEffect[] {
-  const preview = getDagdaAbilityPreviewState(state, enemy, ability.name);
+  const preview = getDagdaAbilityPreviewState(
+    state,
+    // A brew served by the action that starts phase 2 is already stronger.
+    afterPendingPhase(state, enemy).enemy,
+    ability.name
+  );
   if (!preview) return [];
 
   const extras: EnemyIntentExtraEffect[] = [];
-  if (preview.summonsCauldron) {
+  // Phase 2 brings the cauldron back on its own, and says so.
+  if (preview.summonsCauldron && !shouldPreviewEnemyPhaseTwo(enemy)) {
     extras.push({
       source: "ability",
       type: "SUMMON_ENEMY",

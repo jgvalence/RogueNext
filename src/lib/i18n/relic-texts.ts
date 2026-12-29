@@ -576,11 +576,11 @@ export const RELIC_TEXTS: Record<
   archivists_lens: {
     fr: [
       "Lentille de l'archiviste",
-      "+2 Encre max. Le premier Pouvoir joué de chaque combat donne 2 Concentration et pioche 2 cartes.",
+      "+2 Encre max. La première carte Pouvoir jouée de chaque combat donne 2 Concentration et pioche 2 cartes.",
     ],
     en: [
       "Archivist's Lens",
-      "+2 max Ink. The first Power played each combat grants 2 Focus and draws 2 cards.",
+      "+2 max Ink. The first Power card played each combat grants 2 Focus and draws 2 cards.",
     ],
   },
   blood_grimoire: {

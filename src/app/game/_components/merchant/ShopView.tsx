@@ -174,7 +174,8 @@ export function ShopView({
         allySlots,
         characterId,
         undefined,
-        metaBonuses
+        metaBonuses,
+        deck
       ),
     [
       initialCheckpoint,
@@ -193,6 +194,7 @@ export function ShopView({
       allyIds,
       allySlots,
       metaBonuses,
+      deck,
     ]
   );
   const [stock, setInventory] = useState<ShopItem[]>(inventorySeed);
@@ -271,7 +273,8 @@ export function ShopView({
         allySlots,
         characterId,
         undefined,
-        metaBonuses
+        metaBonuses,
+        deck
       );
       setInventory(nextInventory);
       setSoldIds((prev) => getPersistentSoldIds(inventory, prev));
@@ -317,7 +320,8 @@ export function ShopView({
       allySlots,
       characterId,
       undefined,
-      metaBonuses
+      metaBonuses,
+      deck
     );
     setInventory(nextInventory);
     setSoldIds((prev) => getPersistentSoldIds(inventory, prev));

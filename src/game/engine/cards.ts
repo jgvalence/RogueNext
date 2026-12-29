@@ -34,7 +34,11 @@ import {
   synchronizeAnansiCombatState,
 } from "./anansi-weaver";
 import { synchronizeCernunnosCombatState } from "./cernunnos-shade";
-import { synchronizeDagdaCombatState } from "./dagda-shadow";
+import {
+  beginDagdaCard,
+  endDagdaCard,
+  synchronizeDagdaCombatState,
+} from "./dagda-shadow";
 import {
   registerNyarlathotepCardPlayed,
   synchronizeNyarlathotepCombatState,
@@ -263,7 +267,7 @@ export function playCard(
 
   // Deduct costs
   let current: CombatState = {
-    ...beginHydraPlayerAction(state),
+    ...beginDagdaCard(beginHydraPlayerAction(state)),
     analyticsInkSpent: (state.analyticsInkSpent ?? 0) + inkCost,
     analyticsInkedCardsPlayed:
       (state.analyticsInkedCardsPlayed ?? 0) + (isUsingInkedVariant ? 1 : 0),
@@ -458,5 +462,5 @@ export function playCard(
   current = registerCardPlay(state, current, rng);
   current = triggerExhaustDamage(state, current);
 
-  return synchronizeBossStates(current);
+  return synchronizeBossStates(endDagdaCard(current));
 }

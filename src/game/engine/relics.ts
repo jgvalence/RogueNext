@@ -11,6 +11,7 @@ import { applyBuff, getBuffStacks } from "./buffs";
 import { drawCards } from "./deck";
 import { getKeptBlock } from "./lasting-powers";
 import { getOpeningBlockSpent } from "./opening-traits";
+import { hasWhatRelicNeeds, type HeroKit } from "./relic-needs";
 import type { RNG } from "./rng";
 import {
   isClogCardDefinitionId,
@@ -48,6 +49,7 @@ export type PercentHeals = Partial<
  * Whether a relic found now can still do something in this run. Omen's Compass
  * adds to the rewards of the bosses to come, and the last boss gives none.
  * Mender's Charm multiplies the heals in % only: without one, it does nothing.
+ * A relic about Thorns, Poison… waits until the hero has some.
  */
 export function canRelicStillServe(
   relicId: string,
@@ -58,6 +60,9 @@ export function canRelicStillServe(
     usableItems,
     relicIds = [],
     metaBonuses,
+    deck,
+    allyIds,
+    characterId,
   }: {
     floor: number;
     isBossReward?: boolean;
@@ -67,8 +72,10 @@ export function canRelicStillServe(
     relicIds?: readonly string[];
     /** Bonuses of the run, when the offer should take them into account. */
     metaBonuses?: PercentHeals;
-  }
+  } & HeroKit
 ): boolean {
+  if (!hasWhatRelicNeeds(relicId, { deck, relicIds, allyIds, characterId }))
+    return false;
   if (relicId === PERCENT_HEAL_RELIC_ID && metaBonuses !== undefined)
     return (
       (metaBonuses.healAfterCombat ?? 0) +

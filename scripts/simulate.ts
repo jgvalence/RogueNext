@@ -1295,7 +1295,9 @@ function simulateRun(
           run.allyIds ?? [],
           run.metaBonuses?.allySlots ?? 0,
           run.characterId,
-          run.merchantPurgesBought ?? 0
+          run.merchantPurgesBought ?? 0,
+          run.metaBonuses ?? {},
+          run.deck
         );
 
         const hpPct = run.playerCurrentHp / run.playerMaxHp;

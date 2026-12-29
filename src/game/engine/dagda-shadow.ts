@@ -2,6 +2,7 @@ import { nanoid } from "nanoid";
 
 import type { CombatState } from "../schemas/combat-state";
 import type { EnemyDefinition, EnemyState } from "../schemas/entities";
+import { CARD_HP_FLOOR_FLAG } from "./damage";
 import {
   addCardsToDiscardPile,
   applyBuffToPlayer,
@@ -20,6 +21,9 @@ const BOSS_CAULDRON_PRESENT_KEY = `${BOSS_FLAG_PREFIX}_cauldron_present`;
 const CAULDRON_FLAG_PREFIX = "dagda_cauldron";
 const CAULDRON_BREW_TYPE_KEY = `${CAULDRON_FLAG_PREFIX}_brew_type`;
 const CAULDRON_BREW_PROGRESS_KEY = `${CAULDRON_FLAG_PREFIX}_brew_progress`;
+
+/** Block up from the start: one card for the whole group cannot sweep it. */
+const CAULDRON_BLOCK = 8;
 
 const BREW_FEAST = 0;
 const BREW_FAMINE = 1;
@@ -57,6 +61,8 @@ export interface DagdaCauldronUiState {
   brewType: "FEAST" | "FAMINE";
   progress: number;
   length: number;
+  /** HP that a single card can take from it at most. */
+  maxLossPerCard: number;
 }
 
 export interface DagdaAbilityPreviewState {
@@ -292,16 +298,63 @@ function pruneDagdaEntities(state: CombatState): CombatState {
   };
 }
 
+const getMaxLossPerCard = (cauldron: EnemyState): number =>
+  Math.ceil(cauldron.maxHp / 2);
+
+/** A card takes half of the cauldron at most: it always needs two of them. */
+export function beginDagdaCard(state: CombatState): CombatState {
+  if (!getLivingCauldron(state)) return state;
+  return {
+    ...state,
+    enemies: state.enemies.map((enemy) =>
+      isDagdaCauldronEnemy(enemy)
+        ? {
+            ...enemy,
+            mechanicFlags: {
+              ...enemy.mechanicFlags,
+              [CARD_HP_FLOOR_FLAG]: enemy.currentHp - getMaxLossPerCard(enemy),
+            },
+          }
+        : enemy
+    ),
+  };
+}
+
+export function endDagdaCard(state: CombatState): CombatState {
+  if (!getLivingCauldron(state)) return state;
+  return {
+    ...state,
+    enemies: state.enemies.map((enemy) => {
+      if (!isDagdaCauldronEnemy(enemy)) return enemy;
+      const { [CARD_HP_FLOOR_FLAG]: _floor, ...mechanicFlags } =
+        enemy.mechanicFlags ?? {};
+      return { ...enemy, mechanicFlags };
+    }),
+  };
+}
+
+/** The cauldron grows with Dagda: same share of his HP on every floor. */
+function getCauldronMaxHp(
+  boss: EnemyState,
+  cauldronHp: number,
+  enemyDefs: Map<string, EnemyDefinition>
+): number {
+  const bossHp = enemyDefs.get(DAGDA_ID)?.maxHp ?? boss.maxHp;
+  return Math.max(cauldronHp, Math.round((cauldronHp * boss.maxHp) / bossHp));
+}
+
 function spawnCauldron(
   state: CombatState,
   boss: EnemyState,
-  enemyDefs?: Map<string, EnemyDefinition>
+  enemyDefs?: Map<string, EnemyDefinition>,
+  progress = getResetProgress(boss)
 ): CombatState {
   if (!enemyDefs || getLivingEnemyCount(state) >= 4) return state;
   if (getLivingCauldron(state)) return state;
 
   const definition = enemyDefs.get(DAGDA_CAULDRON_ID);
   if (!definition) return state;
+  const maxHp = getCauldronMaxHp(boss, definition.maxHp, enemyDefs);
 
   return {
     ...state,
@@ -311,12 +364,12 @@ function spawnCauldron(
         instanceId: nanoid(),
         definitionId: definition.id,
         name: definition.name,
-        currentHp: definition.maxHp,
-        maxHp: definition.maxHp,
-        block: 0,
+        currentHp: maxHp,
+        maxHp,
+        block: CAULDRON_BLOCK,
         mechanicFlags: {
           [CAULDRON_BREW_TYPE_KEY]: getBrewTypeFromBoss(boss),
-          [CAULDRON_BREW_PROGRESS_KEY]: getResetProgress(boss),
+          [CAULDRON_BREW_PROGRESS_KEY]: progress,
         },
         speed: definition.speed,
         buffs: [],
@@ -432,25 +485,19 @@ export function triggerDagdaPhaseTwo(
     return synchronizeDagdaCombatState(state);
   }
 
-  let current = pruneDagdaEntities(state);
-  const freshDagda = getBossEnemy(current) ?? dagda;
-  const livingCauldron = getLivingCauldron(current);
-
-  if (!livingCauldron) {
-    current = spawnCauldron(current, freshDagda, enemyDefs);
-    return synchronizeDagdaCombatState(current);
-  }
-
-  current = updateDagdaState(current, (enemy) => {
-    if (!isDagdaCauldronEnemy(enemy)) return enemy;
-    return setCauldronFlag(
-      enemy,
-      CAULDRON_BREW_PROGRESS_KEY,
-      Math.max(getBrewProgressFromCauldron(enemy), getResetProgress(freshDagda))
-    );
-  });
-
-  return synchronizeDagdaCombatState(current);
+  const current = pruneDagdaEntities(state);
+  // The action that starts phase 2 only heats the brew: nothing is served
+  // without having been announced, and the hero has a turn to break it.
+  return synchronizeDagdaCombatState(
+    getLivingCauldron(current)
+      ? current
+      : spawnCauldron(
+          current,
+          getBossEnemy(current) ?? dagda,
+          enemyDefs,
+          BREW_PROGRESS_MIN
+        )
+  );
 }
 
 export function resolveDagdaPostAbility(
@@ -588,5 +635,6 @@ export function getDagdaCauldronUiState(
     brewType: toUiBrewType(getBrewTypeFromCauldron(normalizedEnemy)),
     progress: getBrewProgressFromCauldron(normalizedEnemy),
     length: BREW_LENGTH,
+    maxLossPerCard: getMaxLossPerCard(normalizedEnemy),
   };
 }

@@ -24,6 +24,7 @@ import {
   getEnemyIntentAbilityExtraEffects,
   getEnemyIntentDamageBonuses,
   getEnemyIntentPendingPhaseExtraEffects,
+  getEnemyIntentActiveDamageBonusTotal,
   getEnemyIntentBonusHit,
   getEnemyIntentStrength,
   getTezcatlipocaEchoes,
@@ -954,6 +955,7 @@ function buildDagdaStatusMarkers(
         brew: getDagdaBrewName(cauldron.brewType, t),
         progress: cauldron.progress,
         length: cauldron.length,
+        maxLoss: cauldron.maxLossPerCard,
       }),
     },
   ];
@@ -1725,6 +1727,8 @@ type EnemyIntentEntry = {
   cancelled?: boolean;
   /** Damage of its own, never folded away. */
   isDamage?: boolean;
+  /** Weak or Vulnerable aimed at the hero: only the longest one counts. */
+  heroDebuff?: { buff: string; duration: number };
 };
 
 type Translate = (key: string, options?: Record<string, unknown>) => string;
@@ -2009,14 +2013,15 @@ function buildDamageBonusIntentEntry(
   bonus: EnemyIntentDamageBonus,
   index: number,
   t: (key: string, options?: Record<string, unknown>) => string,
-  strikesAlly: boolean
+  strikesAlly: boolean,
+  felt: (value: number) => number
 ): EnemyIntentEntry {
   // The announced damage already contains every active bonus: say so.
   switch (bonus.type) {
     case "FLAT":
       return {
         key: `bonus-flat-${index}`,
-        label: t("enemyCard.bonusDamageFlat", { bonus: bonus.value }),
+        label: t("enemyCard.bonusDamageFlat", { bonus: felt(bonus.value) }),
         colorClass: "bg-amber-900/70 text-amber-100",
       };
     case "PLAYER_DEBUFFED":
@@ -2026,7 +2031,7 @@ function buildDamageBonusIntentEntry(
           bonus.active
             ? "enemyCard.includedBonusVsDebuffed"
             : "enemyCard.conditionalBonusVsDebuffed",
-          { bonus: bonus.value }
+          { bonus: felt(bonus.value) }
         ),
         colorClass: bonus.active
           ? "bg-amber-800/70 text-amber-100 ring-1 ring-amber-300/50"
@@ -2039,7 +2044,7 @@ function buildDamageBonusIntentEntry(
           bonus.active
             ? "enemyCard.includedBonusVsLowInk"
             : "enemyCard.conditionalBonusVsLowInk",
-          { bonus: bonus.value, threshold: bonus.threshold }
+          { bonus: felt(bonus.value), threshold: bonus.threshold }
         ),
         colorClass: bonus.active
           ? "bg-cyan-900/75 text-cyan-100 ring-1 ring-cyan-300/40"
@@ -2049,8 +2054,8 @@ function buildDamageBonusIntentEntry(
       return {
         key: `bonus-curse-${index}`,
         label: t("enemyCard.conditionalBonusPerCurse", {
-          perCurse: bonus.valuePerCurse,
-          total: bonus.totalBonus,
+          perCurse: felt(bonus.valuePerCurse),
+          total: felt(bonus.totalBonus),
         }),
         colorClass:
           bonus.totalBonus > 0
@@ -2061,9 +2066,9 @@ function buildDamageBonusIntentEntry(
       return {
         key: `bonus-hunt-${index}`,
         label: t("enemyCard.conditionalBonusPerHunt", {
-          perPip: bonus.valuePerPip,
+          perPip: felt(bonus.valuePerPip),
           remaining: bonus.remainingPips,
-          total: bonus.totalBonus,
+          total: felt(bonus.totalBonus),
         }),
         colorClass: bonus.active
           ? "bg-amber-900/75 text-amber-100 ring-1 ring-amber-300/40"
@@ -2073,8 +2078,8 @@ function buildDamageBonusIntentEntry(
       return {
         key: `bonus-bleed-${index}`,
         label: t("enemyCard.conditionalBonusPerBleed", {
-          perBleed: bonus.valuePerBleed,
-          total: strikesAlly ? 0 : bonus.totalBonus,
+          perBleed: felt(bonus.valuePerBleed),
+          total: strikesAlly ? 0 : felt(bonus.totalBonus),
         }),
         colorClass: bonus.active
           ? "bg-rose-900/75 text-rose-100 ring-1 ring-rose-300/40"
@@ -2084,8 +2089,8 @@ function buildDamageBonusIntentEntry(
       return {
         key: `bonus-antler-${index}`,
         label: t("enemyCard.conditionalBonusPerAntler", {
-          perAntler: bonus.valuePerLayer,
-          total: bonus.totalBonus,
+          perAntler: felt(bonus.valuePerLayer),
+          total: felt(bonus.totalBonus),
         }),
         colorClass:
           bonus.totalBonus > 0
@@ -2399,6 +2404,30 @@ export const getAttackOutcome = (
   heroBlock: playerBlockWhenStruck?.[enemyId],
 });
 
+const readHeroDebuff = ({
+  buff,
+  duration,
+}: Pick<Effect, "buff" | "duration">): EnemyIntentEntry["heroDebuff"] =>
+  (buff === "WEAK" || buff === "VULNERABLE") && duration !== undefined
+    ? { buff, duration }
+    : undefined;
+
+/** The same debuff twice in one action does not add up: keep the longest. */
+function mergeHeroDebuffs(entries: EnemyIntentEntry[]): EnemyIntentEntry[] {
+  const weight = ({ cancelled, heroDebuff }: EnemyIntentEntry) =>
+    cancelled ? 0 : heroDebuff!.duration;
+  return entries.filter(
+    (entry, index) =>
+      !entry.heroDebuff ||
+      !entries.some(
+        (other, otherIndex) =>
+          other.heroDebuff?.buff === entry.heroDebuff!.buff &&
+          (weight(other) > weight(entry) ||
+            (weight(other) === weight(entry) && otherIndex < index))
+      )
+  );
+}
+
 function buildEnemyIntentEntries(
   current: CombatState,
   enemy: CombatState["enemies"][number],
@@ -2416,6 +2445,9 @@ function buildEnemyIntentEntries(
     ...current,
     player: { ...current.player, block: heroBlock },
   };
+  const strikesAllies =
+    resolvedTarget === "all_allies" ||
+    (typeof resolvedTarget === "object" && resolvedTarget.type === "ally");
   const blockBreak = ability.effects.find(
     (effect) => effect.type === "DAMAGE_PER_TARGET_BLOCK"
   );
@@ -2463,6 +2495,10 @@ function buildEnemyIntentEntries(
           isFullyBlocked && isCancelledByFullBlock(effect, ability.effects),
         isDamage:
           effect.type === "DAMAGE" || effect.type === "DAMAGE_PER_TARGET_BLOCK",
+        heroDebuff:
+          resolvedTarget === "player" && effect.type === "APPLY_DEBUFF"
+            ? readHeroDebuff(effect)
+            : undefined,
       };
       if (effect !== firstHit && effect !== blockBreak) return entry;
       if (!blockBreak)
@@ -2485,13 +2521,23 @@ function buildEnemyIntentEntries(
         ),
       };
     });
+  const strikesOneAlly =
+    typeof resolvedTarget === "object" && resolvedTarget.type === "ally";
+  const activeBonus = getEnemyIntentActiveDamageBonusTotal(
+    combat,
+    enemy,
+    ability,
+    strikesOneAlly
+  );
+  // The bonus as the target will feel it: the same share as in the total.
+  const bonusShare =
+    activeBonus > 0
+      ? computeBonusHit(combat, enemy, resolvedTarget, ability) / activeBonus
+      : (combat.enemyDamageScale ?? 1);
   const bonusEntries = getEnemyIntentDamageBonuses(combat, enemy, ability).map(
     (bonus, index) =>
-      buildDamageBonusIntentEntry(
-        bonus,
-        index,
-        t,
-        typeof resolvedTarget === "object" && resolvedTarget.type === "ally"
+      buildDamageBonusIntentEntry(bonus, index, t, strikesOneAlly, (value) =>
+        Math.round(value * bonusShare)
       )
   );
   const extraEntries: EnemyIntentEntry[] = [
@@ -2505,11 +2551,22 @@ function buildEnemyIntentEntries(
   ]
     // What the hero will suffer comes before what the enemy gives itself.
     .sort((a, b) => Number(strikesHero(b)) - Number(strikesHero(a)))
-    .map((extra, index) => ({
-      ...buildExtraIntentEntry(extra, index, t),
-      isDamage:
-        extra.type === "TEZCATLIPOCA_MIRROR_ECHO" && extra.family === "ATTACK",
-    }));
+    .map((extra, index) => {
+      const entry = buildExtraIntentEntry(extra, index, t);
+      const isHeroDebuff = extra.type === "APPLY_DEBUFF_TO_PLAYER";
+      return {
+        ...entry,
+        // The attack aims at an ally, this part of it still at the hero.
+        label:
+          isHeroDebuff && strikesAllies
+            ? t("enemyCard.onHero", { text: entry.label })
+            : entry.label,
+        isDamage:
+          extra.type === "TEZCATLIPOCA_MIRROR_ECHO" &&
+          extra.family === "ATTACK",
+        heroDebuff: isHeroDebuff ? readHeroDebuff(extra) : undefined,
+      };
+    });
 
   // Part of the attack itself: it reads before the powers of a boss.
   extraEntries.unshift(
@@ -2536,6 +2593,10 @@ function buildEnemyIntentEntries(
           ? "bg-red-900/70 text-red-200"
           : "bg-purple-900/70 text-purple-200",
       isDamage: effect.type === "DAMAGE",
+      heroDebuff:
+        strike!.target === "player" && effect.type === "APPLY_DEBUFF"
+          ? readHeroDebuff(effect)
+          : undefined,
     }))
   );
 
@@ -2551,7 +2612,7 @@ function buildEnemyIntentEntries(
   // Every line that deals damage comes first, what the Armor cancels last.
   const rank = ({ isDamage, cancelled }: EnemyIntentEntry) =>
     isDamage ? 0 : cancelled ? 2 : 1;
-  return [...baseEntries, ...extraEntries, ...bonusEntries]
+  return mergeHeroDebuffs([...baseEntries, ...extraEntries, ...bonusEntries])
     .filter((entry) => entry.label.length > 0)
     .sort((a, b) => rank(a) - rank(b));
 }
@@ -2796,23 +2857,32 @@ export function computeEnemyDamagePreview(
   baseDamage: number,
   ability?: EnemyAbility
 ): number {
-  let bonusDamage = 0;
+  return (
+    computeHit(combat, enemy, resolvedTarget, baseDamage) +
+    (ability ? computeBonusHit(combat, enemy, resolvedTarget, ability) : 0)
+  );
+}
+
+/** The bonus of a boss lands on the hero or on the one ally it strikes. */
+function computeBonusHit(
+  combat: CombatState,
+  enemy: CombatState["enemies"][number],
+  resolvedTarget: Parameters<typeof resolveEnemyIntentTargetBuffs>[1],
+  ability: EnemyAbility
+): number {
   const strikesAlly =
     typeof resolvedTarget === "object" && resolvedTarget.type === "ally";
-  if (ability && (resolvedTarget === "player" || strikesAlly)) {
-    bonusDamage = getEnemyIntentBonusHit(
-      combat,
-      enemy,
-      ability,
-      {
-        buffs: resolveEnemyIntentTargetBuffs(combat, resolvedTarget),
-        vulnerableMultiplier: getVulnerableMultiplier(combat, resolvedTarget),
-      },
-      strikesAlly
-    );
-  }
-
-  return computeHit(combat, enemy, resolvedTarget, baseDamage) + bonusDamage;
+  if (resolvedTarget !== "player" && !strikesAlly) return 0;
+  return getEnemyIntentBonusHit(
+    combat,
+    enemy,
+    ability,
+    {
+      buffs: resolveEnemyIntentTargetBuffs(combat, resolvedTarget),
+      vulnerableMultiplier: getVulnerableMultiplier(combat, resolvedTarget),
+    },
+    strikesAlly
+  );
 }
 
 function computeHit(

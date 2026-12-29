@@ -71,7 +71,7 @@ function played(combat: CombatState, relicIds: string[], seed: string) {
   return [
     combat.player.currentHp - after.player.currentHp,
     ...combat.allies.map((ally, i) =>
-      Math.max(0, ally.currentHp - after.allies[i]!.currentHp)
+      Math.max(0, ally.currentHp - Math.max(0, after.allies[i]!.currentHp))
     ),
   ];
 }
@@ -90,7 +90,10 @@ const announced = (combat: CombatState, relicIds: string[] = []) => {
   const { player, allies } = forecast(combat, relicIds);
   return [
     player.hpLoss,
-    ...combat.allies.map((ally) => allies[ally.instanceId]!.hpLoss),
+    // A fallen ally still shows the whole blow: count the HP it had to lose.
+    ...combat.allies.map((ally) =>
+      Math.min(ally.currentHp, allies[ally.instanceId]!.hpLoss)
+    ),
   ];
 };
 
@@ -209,4 +212,31 @@ describe("forecastEnemyTurn", () => {
     expect(result.hasHiddenIntent).toBe(true);
     expect(combat).toEqual(before);
   });
+});
+
+it("announces the whole blow to an ally that falls before the end of it", () => {
+  const combat = scene([["osiris_judgment", 0]], 1);
+  const strike = (currentHp: number) =>
+    forecast({
+      ...combat,
+      // A lone ally draws the blow every third turn.
+      turnNumber: 3,
+      allies: combat.allies.map((ally) => ({
+        ...ally,
+        currentHp,
+        maxHp: 90,
+        speed: 0,
+      })),
+      enemies: combat.enemies.map((enemy) => ({
+        ...enemy,
+        mechanicFlags: {
+          osiris_judgment_turn_damage: 21,
+          osiris_judgment_turn_block: 2,
+        },
+      })),
+    }).allies.a1!;
+
+  // 15 printed, then the verdict: the first hit alone kills the frail one.
+  expect(strike(90).hpLoss).toBeGreaterThan(15);
+  expect(strike(5).hpLoss).toBe(strike(90).hpLoss);
 });

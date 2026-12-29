@@ -70,18 +70,36 @@ export function scaleEnemyDamage(baseDamage: number, scale = 1): number {
   return baseDamage <= 0 ? 0 : Math.max(1, Math.round(baseDamage * scale));
 }
 
+/** HP that a target cannot lose to the card being played. */
+export const CARD_HP_FLOOR_FLAG = "card_hp_floor";
+
+interface StruckTarget {
+  currentHp: number;
+  block: number;
+  mechanicFlags?: Record<string, number>;
+}
+
+const loseHp = (
+  { currentHp, mechanicFlags }: StruckTarget,
+  damage: number
+): number =>
+  Math.max(
+    currentHp - damage,
+    Math.min(currentHp, mechanicFlags?.[CARD_HP_FLOOR_FLAG] ?? -Infinity)
+  );
+
 /**
  * Apply damage to a target, accounting for block.
  * Returns new HP, block, and overkill amount.
  */
 export function applyDamage(
-  target: { currentHp: number; block: number },
+  target: StruckTarget,
   damage: number
 ): { currentHp: number; block: number; overkill: number } {
   const blockedDamage = Math.min(target.block, damage);
   const remainingDamage = damage - blockedDamage;
   const newBlock = target.block - blockedDamage;
-  const newHp = target.currentHp - remainingDamage;
+  const newHp = loseHp(target, remainingDamage);
 
   return {
     currentHp: newHp,
@@ -91,10 +109,10 @@ export function applyDamage(
 }
 
 export function applyDirectDamage(
-  target: { currentHp: number; block: number },
+  target: StruckTarget,
   damage: number
 ): { currentHp: number; block: number; overkill: number } {
-  const newHp = target.currentHp - damage;
+  const newHp = loseHp(target, damage);
   return {
     currentHp: newHp,
     block: target.block,

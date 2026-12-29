@@ -1,5 +1,5 @@
 import type { RunState } from "../schemas/run-state";
-import type { CardDefinition } from "../schemas/cards";
+import type { CardDefinition, CardInstance } from "../schemas/cards";
 import type { AllyDefinition } from "../schemas/entities";
 import type { BiomeResource } from "../schemas/enums";
 import type {
@@ -316,7 +316,8 @@ export function generateShopInventory(
   allySlots = 0,
   characterId?: string,
   purgesBought = 0,
-  metaBonuses?: PercentHeals
+  metaBonuses?: PercentHeals,
+  deck?: readonly CardInstance[]
 ): ShopItem[] {
   const items: ShopItem[] = [];
   const lootLuck = getTotalLootLuck(ownedRelicIds);
@@ -362,7 +363,14 @@ export function generateShopInventory(
       !ownedRelicIds.includes(r.id) &&
       r.id !== GOLD_PAYING_RELIC_ID &&
       getShopRelicRarity(r.id) !== "BOSS" &&
-      canRelicStillServe(r.id, { floor, metaBonuses }) &&
+      canRelicStillServe(r.id, {
+        floor,
+        metaBonuses,
+        deck,
+        relicIds: ownedRelicIds,
+        allyIds: currentAllyIds,
+        characterId,
+      }) &&
       (!unlockedRelicIds || unlockedRelicIds.includes(r.id))
   );
   if (availableRelics.length > 0) {
@@ -1077,6 +1085,10 @@ export function generateStartMerchantOffers(
       canRelicStillServe(r.id, {
         floor: runState.floor,
         metaBonuses: runState.metaBonuses ?? {},
+        deck: runState.deck,
+        relicIds: runState.relicIds,
+        allyIds: runState.allyIds,
+        characterId: runState.characterId,
       }) &&
       ((runState.unlockedRelicIds?.length ?? 0) === 0 ||
         runState.unlockedRelicIds.includes(r.id))

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { buildEnemyDefsMap } from "../data";
 import { executeOneEnemyTurn } from "../engine/enemies";
+import { computeIncomingDamage } from "../engine/incoming-damage";
 import {
   finalizeRaPlayerTurn,
   getRaUiState,
@@ -227,6 +228,54 @@ describe("egyptian bosses", () => {
     expect(
       state.player.buffs.find((buff) => buff.type === "WEAK")?.stacks
     ).toBe(4);
+  });
+
+  it("osiris announces to an ally the blow it will take, verdict included", () => {
+    const osirisDef = enemyDefs.get("osiris_judgment")!;
+    const state = registerOsirisDamageDealt(
+      initializeOsirisCombat(
+        makeCombatState([makeEnemyState("osiris_judgment")], {
+          // One ally alone draws the blow every third turn.
+          turnNumber: 3,
+          enemyDamageScale: 1.3,
+          allies: [
+            {
+              instanceId: "ally-1",
+              definitionId: "scribe_apprentice",
+              name: "Scribe Apprentice",
+              currentHp: 60,
+              maxHp: 60,
+              block: 4,
+              speed: 7,
+              buffs: [],
+              intentIndex: 0,
+            },
+          ],
+        })
+      ),
+      12,
+      "player"
+    );
+    const announced = computeIncomingDamage(state, enemyDefs);
+    const after = executeOneEnemyTurn(
+      state,
+      state.enemies[0]!,
+      osirisDef,
+      createRNG("osiris-ally"),
+      enemyDefs
+    );
+    const without = computeIncomingDamage(
+      { ...state, enemies: [makeEnemyState("osiris_judgment")] },
+      enemyDefs
+    );
+
+    expect(announced.player.total).toBe(0);
+    expect(announced.allies["ally-1"]!.hpLoss).toBe(
+      60 - after.allies[0]!.currentHp
+    );
+    expect(announced.allies["ally-1"]!.total).toBeGreaterThan(
+      without.allies["ally-1"]!.total
+    );
   });
 
   it("osiris block-heavy turns gain extra block and Vulnerable on the next action", () => {

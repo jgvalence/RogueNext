@@ -126,6 +126,9 @@ function getEligibleEventRelics(state: RunState): RelicDefinitionData[] {
         usableItems: state.usableItems ?? [],
         relicIds: state.relicIds,
         metaBonuses: state.metaBonuses ?? {},
+        deck: state.deck,
+        allyIds: state.allyIds,
+        characterId: state.characterId,
       })
   );
 }

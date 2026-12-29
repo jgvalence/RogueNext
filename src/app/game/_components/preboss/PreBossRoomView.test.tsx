@@ -75,10 +75,10 @@ it("says what the guardian of the last floor brings to the Library", async () =>
       />
     </I18nextProvider>
   );
-  const { rerender } = render(view("5 Runes"));
-  expect(
-    screen.getByText(/pour la Bibliothèque : 5 Runes\./)
-  ).toHaveTextContent(/Une fois sur deux/);
+  const { rerender } = render(view("6 Ambre"));
+  expect(screen.getByText("Affronter le gardien (+6 Ambre)")).toBeVisible();
+  // The odds stay in the text, the gain is on the badge only.
+  expect(screen.getByText(/Une fois sur deux/)).not.toHaveTextContent(/Ambre/);
   rerender(view());
-  expect(screen.queryByText(/Bibliothèque/)).toBeNull();
+  expect(screen.getByText("Affronter le gardien")).toBeVisible();
 });

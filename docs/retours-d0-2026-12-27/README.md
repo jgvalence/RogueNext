@@ -566,6 +566,100 @@ Réglage A essayé : gardiens de D1 à +25 % de PV et +10 % de dégâts ; à l'�
 
 En D2 seulement, il redonne une pente régulière à un joueur qui prépare ses tours (D1 83, D2 78, D3 74 en règles `28.3`) ; sans lui, la D2 n'était pas plus dure que la D1. **Il est appliqué en D2 seulement.** Appliqué aussi en D1, il remettrait les deux difficultés au même niveau et pèserait surtout sur le Scribe.
 
+## Suite : un chaudron plus solide, des reliques qui servent
+
+Règles `2026-12-28.5`, d'après une victoire en D2 avec le Scribe (23 min 34, 10 histoires) et un rapport sur l'Ombre de Dagda.
+
+### Le poids des histoires en D2
+
+Mêmes comptes (cartes et reliques d'un joueur qui arrive en D2), seul le nombre d'histoires change. 320 parties par ligne (marge de 5 points environ), 80 par héros (marge de 10 points environ). Mesuré avec les règles `2026-12-28.4`.
+
+| Histoires | Pilote              | Toutes | Scribe | Bibliothécaire | Griot | Fou |
+| --------: | ------------------- | :----: | :----: | :------------: | :---: | :-: |
+|         0 | une carte à la fois |   6    |   0    |       11       |   8   |  5  |
+|         2 | une carte à la fois |   18   |   5    |       20       |  31   | 18  |
+|        10 | une carte à la fois |   61   |   34   |       61       |  84   | 64  |
+|        20 | une carte à la fois |   63   |   51   |       56       |  84   | 60  |
+|         0 | tour entier         |   25   |   6    |       20       |  41   | 31  |
+|         2 | tour entier         |   58   |   25   |       59       |  76   | 70  |
+|        10 | tour entier         |   84   |   66   |       88       |  95   | 88  |
+|        20 | tour entier         |   89   |   76   |       95       |  95   | 89  |
+
+- Les dix premières histoires font presque tout. Les deux premières (Encyclopédie du Savoir, +1 carte par tour, et Traité de l'Énergie, 2 Encre au départ, 27 Pages en tout) comptent à elles seules pour la moitié de l'écart quand le pilote prépare ses tours.
+- De 10 à 20 histoires, seul le Scribe progresse encore.
+- Les comptes simulés arrivent en D2 avec 9 à 12 histoires.
+
+Les histoires sont ajoutées dans l'ordre d'achat du compte testé, puis de la moins chère à la plus chère.
+
+### Ombre de Dagda
+
+95 ou 96 combats de boss d'étage 3 en D2 par pilote, rejoués à l'identique (même héros, même deck, mêmes PV au départ) :
+
+| Combat d'étage 3 en D2                             |   Avant   | Proposition seule | Version retenue |
+| -------------------------------------------------- | :-------: | :---------------: | :-------------: |
+| Victoires, une carte à la fois                     |   96 %    |       98 %        |      98 %       |
+| Victoires, tour entier                             |   98 %    |       99 %        |      99 %       |
+| Tours, une carte à la fois / tour entier           | 4,6 / 3,8 |     4,6 / 3,8     |    4,4 / 3,7    |
+| Festin ou Famine au moins une fois, une carte      |   88 %    |       92 %        |      81 %       |
+| Festin ou Famine au moins une fois, tour           |   85 %    |       86 %        |      56 %       |
+| dont servi au retour de la phase 2, tour           |   70 %    |       54 %        |       0 %       |
+| Chaudrons détruits par une seule carte, par combat |   0,39    |         0         |        0        |
+
+Le rapport disait que ni le Festin ni la Famine ne se déclenchaient. Ils se déclenchaient, mais le plus souvent au retour du chaudron en phase 2, dans la même action, sans annonce et sans réponse possible. Le joueur ne voyait donc qu'un chaudron inutile.
+
+- Le chaudron arrive avec 8 Armure, au début et à chaque retour.
+- Une carte lui retire au plus la moitié de ses PV max.
+- Ses PV suivent ceux de Dagda : 20 au minimum, 32 à l'étage 3 de la D2. Ils étaient fixes.
+- L'action qui lance la phase 2 ne sert plus de recette. Le joueur a un tour pour détruire le chaudron, puis une recette sort à chaque action.
+- Si la recette d'un chaudron encore debout tombe sur cette action, l'annonce donne les valeurs de la phase 2 (18 PV et 3 Force au lieu de 14 et 2).
+- Les dégâts de Dagda n'ont pas bougé.
+
+Même contrôle en D0, sur des comptes sans aucune histoire (134 à 160 combats par case) : de 95 à 97 % de victoires à l'étage 1 et 99 % avant comme après à l'étage 3 pour le pilote qui joue une carte à la fois, 99 à 100 % partout pour l'autre. Les PV perdus baissent de 0,4 à 1,5 par combat gagné.
+
+Les encriers de l'Archiviste et les têtes de l'Hydre n'ont pas ce défaut, et ne changent pas. Un quart environ tombe en une carte (24 à 29 % des encriers, 19 à 29 % des têtes), mais les encriers corrompent les cartes dès leur arrivée, et trancher plusieurs têtes d'un coup fait partie de la règle de l'Hydre.
+
+### Vers d'Arès
+
+Le rapport demandait de passer la version encrée de 3 à 2 Force, ou de retirer sa copie. Mesuré avec le Scribe en D2, 10 histoires, la carte ajoutée au deck de départ, 320 parties par case (marge de 5 points environ). Le pilote la joue encrée environ dix fois par partie.
+
+| Vers d'Arès avec Encre                | Une carte à la fois | Tour entier |
+| ------------------------------------- | :-----------------: | :---------: |
+| 8 Armure, 3 Force, une copie (actuel) |        44 %         |    78 %     |
+| 8 Armure, 2 Force, une copie          |        47 %         |    76 %     |
+| 8 Armure, 3 Force, sans copie         |        52 %         |    78 %     |
+| Carte non ajoutée au deck             |        46 %         |    64 %     |
+
+La carte est bien forte pour un joueur qui prépare ses tours : 14 points de victoires en plus. Mais cette force ne vient ni de la troisième Force ni de la copie, et aucune des deux retouches ne la réduit. Le Scribe reste le héros le plus faible en D2. **La carte n'a pas été changée.**
+
+### Reliques sans mécanisme
+
+`relic-needs.ts` retire une relique des récompenses, des boutiques et des événements tant que le héros n'a rien pour la faire marcher (deck avec améliorations et versions encrées, reliques, alliés, pouvoirs d'Encre).
+
+| Il faut                                         | Reliques                                                                                                     |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| des Épines                                      | Compas du Bosquet                                                                                            |
+| du Poison                                       | Idole Scarabée, Grimoire Venimeux                                                                            |
+| du Saignement                                   | Graine de Ronce, Codex Hémorragique                                                                          |
+| de la Vulnérabilité                             | Œil de Méduse                                                                                                |
+| un affaiblissement, quelle qu'en soit la source | Croc du Jaguar                                                                                               |
+| une carte qui affaiblit                         | Ichor d'Hydre, Plume de la Morrigane                                                                         |
+| une carte qui applique Vulnérable               | Étendard de l'Aigle                                                                                          |
+| une carte qui donne de la Concentration         | Garde Ouchebti                                                                                               |
+| de l'Épuisement                                 | Ichor de rejeton du Vide, Instruments du chirurgien Mi-Go (Pouvoirs compris), Lanterne Mi-Go (hors Pouvoirs) |
+
+### Annonces et textes
+
+- **Osiris et un allié** : la prévision ne comptait le bonus du verdict que contre le héros. L'allié visé voit maintenant le même total que l'annonce, même si le premier coup suffit à le tuer.
+- **« dont +7 de bonus »** : le bonus d'un boss était écrit sans l'effet de la difficulté. En D2, il se lit maintenant +11, comme il frappe (24 + 11 = 35).
+- **« Faible 1 tour » en double** : le coup et le verdict l'appliquent tous les deux, et cela ne s'additionne pas. Une seule ligne reste, la plus longue. Si le coup vise un allié, l'affaiblissement du héros porte « (vous) ».
+- **La République** : le choix en plus vaut pour les combats ordinaires, les élites et les gardiens. Seuls les boss y échappent, comme pour la Drachme de l'Oracle. Le texte le dit.
+- **Lentille de l'archiviste** : « la première carte Pouvoir ».
+- **Antichambre du dernier étage** : le gain est sur la pastille du bouton, « Affronter le gardien (+6 Ambre) ».
+
+### Contrôle
+
+D2, 10 histoires, 320 parties par case : 61 % puis 66 % pour le pilote qui joue une carte à la fois, 84 % avant comme après pour celui qui prépare ses tours. Les autres difficultés n'ont pas été rejouées en entier.
+
 ## Limites
 
 - Aucune personne n'a encore joué cette version.

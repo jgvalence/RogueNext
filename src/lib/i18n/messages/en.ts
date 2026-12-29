@@ -315,7 +315,7 @@ export const en = {
       unlockAllies_one: "Unlocks allies ({{count}} slot)",
       unlockAllies_other: "Unlocks allies ({{count}} slots)",
       startingGold: "+{{value}} starting gold each expedition",
-      extraCardRewardChoices: "+{{value}} card reward choices",
+      extraCardRewardChoices: "+{{value}} card reward choices (except bosses)",
       relicDiscount: "{{value}}% relic discount",
       lootLuck: "+{{value}} loot quality",
       rewardRerolls_one: "+{{count}} reward reroll per combat",
@@ -896,7 +896,7 @@ export const en = {
       title: "The Republic",
       author: "Plato",
       description:
-        "Plato's political philosophy applied to strategic choices. +1 choice in card rewards.",
+        "Plato's political philosophy applied to strategic choices. +1 choice in card rewards, except from bosses.",
     },
     les_travaux_d_heracles: {
       title: "The Labors of Heracles",
@@ -2290,6 +2290,7 @@ export const en = {
     timedDebuff_one: "{{buff}} {{count}} turn",
     timedDebuff_other: "{{buff}} {{count}} turns",
     debuffThisTurn: "{{buff}} until the turn ends",
+    onHero: "{{text}} (you)",
     blk: "BLK",
     dmg: "DMG",
     dmgPerTargetBlock: "DMG {{damage}}, +1 per {{value}} Block left",
@@ -2349,7 +2350,8 @@ export const en = {
     phase2SoundiataDoubleVerse: "A second verse overlaps the first one",
     phase2NyarlathotepDoubleProphecy: "Two taboos are active at once",
     phase2ShubDoubleBrood: "Two nests can brood at once",
-    phase2DagdaFastBrew: "A brew resolves on every one of Dagda's actions",
+    phase2DagdaFastBrew:
+      "From then on, a brew resolves on every one of Dagda's actions",
     phase2CernunnosFastRegrow:
       "The crown regrows {{value}} layer(s) after each action",
     phase2AnansiThreeStepPattern: "Loom patterns grow to 3 steps",
@@ -2482,7 +2484,7 @@ export const en = {
         "Dagda has no cauldron. His Cauldron Steam can bring one back.",
       cauldronLabel: "Dagda's Cauldron",
       cauldronDetail:
-        "{{brew}} is brewing ({{progress}}/{{length}}). Destroy the cauldron before the brew resolves.",
+        "{{brew}} is brewing ({{progress}}/{{length}}). Destroy the cauldron before the brew resolves. A card takes at most {{maxLoss}} HP from it.",
     },
     cernunnos: {
       crownLabel: "Antler Crown",
@@ -2757,11 +2759,10 @@ export const en = {
       "An adversary stands watch at the threshold. Defeat them to recover a fragment of a lost relic.",
     huntOdds:
       "Half the time, this guardian is unusually strong. It then holds a relic; otherwise, a rare card.",
-    huntLibrary:
-      "On the last floor, it yields more resources for the Library: {{resources}}.",
     healSignal: "+{{amount}} HP ({{after}}/{{max}})",
     upgradeSignal: "Upgrade 1 card",
     huntSignal: "Face the guardian",
+    huntSignalWithResources: "Face the guardian (+{{resources}})",
   },
   special: {
     bazaar: {

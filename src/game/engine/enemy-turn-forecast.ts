@@ -119,15 +119,25 @@ export function forecastEnemyTurn({
     allies: Object.fromEntries(
       combat.allies
         .filter((ally) => ally.currentHp > 0)
-        .map((ally) => [
-          ally.instanceId,
-          entry(
-            announced.allies[ally.instanceId]?.total ?? 0,
-            ally.currentHp,
+        .map((ally) => {
+          const now =
             after.allies.find((a) => a.instanceId === ally.instanceId)
-              ?.currentHp ?? 0
-          ),
-        ])
+              ?.currentHp ?? 0;
+          const blow = announced.allies[ally.instanceId];
+          const { total, hpLoss } = entry(
+            blow?.total ?? 0,
+            ally.currentHp,
+            now
+          );
+          return [
+            ally.instanceId,
+            {
+              total,
+              // The blows stop on a fallen ally, the announcement does not.
+              hpLoss: now > 0 ? hpLoss : Math.max(hpLoss, blow?.hpLoss ?? 0),
+            },
+          ];
+        })
     ),
     playerBlockGain,
     blockedAttackerIds,

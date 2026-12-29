@@ -44,6 +44,69 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    id: "2026-12-28.5",
+    date: "2026-12-28",
+    rulesVersion: "2026-12-28.5",
+    title: {
+      fr: "Un chaudron plus solide, des reliques qui servent",
+      en: "A sturdier cauldron, relics that serve you",
+    },
+    sections: [
+      {
+        kind: "gameplay",
+        items: [
+          {
+            fr: "Les reliques qui dépendent des Épines, du Poison, du Saignement, de l’Épuisement, de la Concentration ou des affaiblissements ne vous sont plus proposées tant que rien dans votre expédition ne peut les faire marcher.",
+            en: "Relics that depend on Thorns, Poison, Bleed, Exhaust, Focus or debuffs are no longer offered while nothing in your expedition can make them work.",
+          },
+        ],
+      },
+      {
+        kind: "balance",
+        items: [
+          {
+            fr: "Ombre de Dagda : le chaudron arrive avec 8 Armure, ses PV suivent ceux de Dagda, et une carte lui retire au plus la moitié de ses PV max. Il faut donc au moins deux cartes pour le détruire.",
+            en: "Dagda’s Shadow: the cauldron arrives with 8 Block, its HP follow Dagda’s, and a card takes at most half of its max HP. You need at least two cards to destroy it.",
+          },
+          {
+            fr: "Au début de la phase 2 de Dagda, le chaudron ne sert plus sa recette aussitôt : vous avez un tour pour le détruire.",
+            en: "When Dagda’s phase 2 starts, the cauldron no longer serves its brew at once: you have a turn to destroy it.",
+          },
+        ],
+      },
+      {
+        kind: "interface",
+        items: [
+          {
+            fr: "Au dernier étage, l’Antichambre affiche ce que le gardien rapporte à la Bibliothèque directement sur son bouton.",
+            en: "On the last floor, the Antechamber shows what the guardian yields for the Library right on its button.",
+          },
+          {
+            fr: "La République et la Lentille de l’archiviste précisent leur effet : pas de choix en plus contre les boss pour la première, une carte Pouvoir pour la seconde.",
+            en: "The Republic and the Archivist’s Lens spell out their effect: no extra choice from bosses for the former, a Power card for the latter.",
+          },
+        ],
+      },
+      {
+        kind: "fixes",
+        items: [
+          {
+            fr: "Quand un boss vise un allié, les dégâts affichés sur l’allié comptent aussi le bonus de l’attaque, comme le Verdict d’Osiris.",
+            en: "When a boss targets an ally, the damage shown on the ally also counts the bonus of the attack, such as Osiris’s Verdict.",
+          },
+          {
+            fr: "La mention « dont +X de bonus » d’une attaque de boss donne les dégâts réels, même en difficulté élevée.",
+            en: "The “+X bonus” part of a boss attack gives the real damage, even on high difficulties.",
+          },
+          {
+            fr: "Le même affaiblissement n’est plus annoncé deux fois pour une seule action. S’il vous touche alors que l’attaque vise un allié, l’annonce dit « (vous) ».",
+            en: "The same debuff is no longer announced twice for a single action. If it hits you while the attack targets an ally, the announcement says “(you)”.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "2026-12-28.4",
     date: "2026-12-28",
     rulesVersion: "2026-12-28.4",

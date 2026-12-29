@@ -660,6 +660,9 @@ export function generateCombatRewards(
         usableItems,
         relicIds: currentRelicIds,
         metaBonuses,
+        deck: currentDeck,
+        allyIds: currentAllyIds,
+        characterId,
       })
   );
   let relicChoices: RelicDefinitionData[] = [];

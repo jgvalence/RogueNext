@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { allCardDefinitions } from "@/game/data";
+import { characterDefinitions } from "@/game/data/characters";
 import { resolveItemDrop } from "@/game/engine/items";
 import { generateShopInventory } from "@/game/engine/merchant";
+import type { HeroKit } from "@/game/engine/relic-needs";
+import { generateCombatRewards } from "@/game/engine/rewards";
 import { createRNG } from "@/game/engine/rng";
 import { canRelicStillServe } from "@/game/engine/relics";
 import { completeCombat } from "@/game/engine/run";
@@ -77,6 +80,128 @@ describe("relics about potions", () => {
     // The merchant sells potions: he does not look into the bag.
     expect(serves("alchemists_bandolier")).toBe(true);
     expect(serves("phoenix_ash", 0)).toBe(true);
+  });
+});
+
+describe("relics that feed on something", () => {
+  const card = (definitionId: string) => ({
+    instanceId: definitionId,
+    definitionId,
+    upgraded: false,
+  });
+  const starter = characterDefinitions
+    .find(({ id }) => id === "scribe")!
+    .starterDeckIds.map(card);
+  const serves = (relicId: string, kit: Partial<HeroKit> = {}) =>
+    canRelicStillServe(relicId, {
+      floor: 1,
+      deck: starter,
+      characterId: "scribe",
+      ...kit,
+    });
+
+  it("wait for a source of Thorns in the deck or among the relics", () => {
+    expect(serves("celtic_grove_compass")).toBe(false);
+    expect(serves("celtic_grove_compass", { relicIds: ["briar_codex"] })).toBe(
+      true
+    );
+    const thorny = allCardDefinitions.find(({ effects }) =>
+      effects.some(({ buff }) => buff === "THORNS")
+    )!;
+    expect(
+      serves("celtic_grove_compass", { deck: [...starter, card(thorny.id)] })
+    ).toBe(true);
+  });
+
+  it("count the ink powers of the hero and the allies", () => {
+    expect(serves("venom_grimoire")).toBe(false);
+    expect(serves("venom_grimoire", { characterId: "griot" })).toBe(true);
+    expect(serves("venom_grimoire", { allyIds: ["venom_familiar"] })).toBe(
+      true
+    );
+    expect(serves("hemorrhage_codex")).toBe(false);
+    expect(serves("hemorrhage_codex", { allyIds: ["copyist_mummy"] })).toBe(
+      true
+    );
+  });
+
+  it("tell a card that applies a debuff from a relic that does", () => {
+    const relicIds = ["wyrm_venom_signet"];
+    expect(serves("aztec_jaguar_fang", { relicIds })).toBe(true);
+    expect(serves("celtic_morrigan_feather", { relicIds })).toBe(false);
+  });
+
+  it("leave Powers aside for the lantern only", () => {
+    const power = allCardDefinitions.find(
+      ({ type, effects, inkedVariant }) =>
+        type === "POWER" &&
+        ![...effects, ...(inkedVariant?.effects ?? [])].some(
+          (effect) => effect.type === "EXHAUST"
+        )
+    )!;
+    const deck = [card("strike"), card(power.id)];
+    expect(serves("spawn_void_ichor", { deck })).toBe(true);
+    expect(serves("love_migo_lantern", { deck })).toBe(false);
+    expect(serves("love_migo_lantern")).toBe(true);
+  });
+
+  it("never rule a relic out without knowing the deck", () => {
+    expect(serves("celtic_grove_compass", { deck: undefined })).toBe(true);
+  });
+
+  it("never show up in the rewards, the shop and the events of such a hero", () => {
+    for (let i = 0; i < 60; i++) {
+      const rng = createRNG(`kit-${i}`);
+      const rewards = generateCombatRewards(
+        1,
+        3,
+        true,
+        false,
+        1,
+        allCardDefinitions,
+        rng,
+        "CELTIC",
+        [],
+        undefined,
+        [],
+        0,
+        0,
+        undefined,
+        0,
+        0,
+        0,
+        ["celtic_grove_compass", "phoenix_ash", "briar_codex"],
+        1,
+        false,
+        "scribe",
+        starter
+      );
+      expect(rewards.relicChoices.map(({ id }) => id)).not.toContain(
+        "celtic_grove_compass"
+      );
+      const shop = (deck?: typeof starter) =>
+        generateShopInventory(
+          1,
+          allCardDefinitions,
+          [],
+          createRNG(`kit-shop-${i}`),
+          undefined,
+          0,
+          0,
+          0,
+          [],
+          3,
+          ["celtic_grove_compass"],
+          [],
+          0,
+          "scribe",
+          0,
+          {},
+          deck
+        ).flatMap(({ relicId }) => relicId ?? []);
+      expect(shop()).toContain("celtic_grove_compass");
+      expect(shop(starter)).not.toContain("celtic_grove_compass");
+    }
   });
 });
 

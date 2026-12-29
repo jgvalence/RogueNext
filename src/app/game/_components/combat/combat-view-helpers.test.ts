@@ -766,7 +766,36 @@ describe("enemy intent previews", () => {
       "Too aggressive"
     );
     expect(chips.some((chip) => chip.includes("+5 bonus"))).toBe(true);
-    expect(chips.some((chip) => chip.includes("Weak"))).toBe(true);
+    // The blow and the verdict both carry Weak: it is announced once.
+    expect(chips.filter((chip) => chip.includes("Weak"))).toEqual([
+      "Weak 1 turn",
+    ]);
+
+    // On a harder run, the bonus reads as it lands: 24 and 8 make 32.
+    const harder = readIntents(
+      { ...combat, enemyDamageScale: 1.6 },
+      enemy,
+      "player",
+      ability,
+      false,
+      i18n.t.bind(i18n)
+    );
+    expect(harder).toContain("DMG 32");
+    expect(harder.some((chip) => chip.includes("+8 bonus"))).toBe(true);
+
+    // On an ally, the verdict still weakens the hero: two targets, two lines.
+    const onAlly = readIntents(
+      combat,
+      enemy,
+      { type: "ally", instanceId: "ally-1" },
+      ability,
+      false,
+      i18n.t.bind(i18n)
+    );
+    expect(onAlly.filter((chip) => chip.includes("Weak"))).toEqual([
+      "Weak 1 turn",
+      "Weak 1 turn (you)",
+    ]);
   });
 
   it("shows osiris phase-two threshold preview chips", async () => {

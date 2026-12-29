@@ -49,8 +49,8 @@ export const bossGuides: Record<string, { fr: string; en: string }> = {
     en: "While airborne, your hits are capped at 14 damage. Land 3 hits in the same turn (2 in phase 2) to bring him down: he takes +50% damage until his next action, a Solar Dive. In phase 2, ending your turn without grounding him inflicts 2 Bleed.",
   },
   dagda_shadow: {
-    fr: "Détruisez le chaudron (20 PV) : tant qu’il vit, il déclenche toutes les 2 actions de Dagda un Festin (soin + Force) puis une Famine (cartes néfastes + Faible). Vapeur du chaudron le ramène ; en phase 2, il revient et se déclenche à chaque action.",
-    en: "Destroy the cauldron (20 HP): while it stands, every 2 of Dagda’s actions it triggers a Feast (heal + Strength), then a Famine (harmful cards + Weak). Cauldron Steam brings it back; in phase 2, it returns and triggers on every action.",
+    fr: "Détruisez le chaudron : tant qu’il vit, il déclenche toutes les 2 actions de Dagda un Festin (soin + Force) puis une Famine (cartes néfastes + Faible). Il arrive avec 8 Armure, et une carte lui retire au plus la moitié de ses PV max : il en faut au moins deux. Vapeur du chaudron le ramène ; en phase 2, il revient, puis se déclenche à chaque action.",
+    en: "Destroy the cauldron: while it stands, every 2 of Dagda’s actions it triggers a Feast (heal + Strength), then a Famine (harmful cards + Weak). It arrives with 8 Block, and a card takes at most half of its max HP: you need at least two. Cauldron Steam brings it back; in phase 2, it returns, then triggers on every action.",
   },
   cernunnos_shade: {
     fr: "Tant qu’il a des bois (3 au maximum), vos coups sont limités à 14 dégâts et chaque coup en brise un. Sans bois, il subit +50 % de dégâts. Après chacune de ses actions, 1 bois repousse (2 en phase 2) et chaque bois restant ajoute +4 dégâts à Courroux ancestral.",

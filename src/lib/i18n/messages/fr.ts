@@ -320,7 +320,8 @@ export const fr = {
       unlockAllies_one: "Débloque les alliés ({{count}} place)",
       unlockAllies_other: "Débloque les alliés ({{count}} places)",
       startingGold: "+{{value}} or de départ à chaque expédition",
-      extraCardRewardChoices: "+{{value}} choix de carte en récompense",
+      extraCardRewardChoices:
+        "+{{value}} choix de carte en récompense (hors boss)",
       relicDiscount: "{{value}}% de réduction sur les reliques",
       lootLuck: "+{{value}} qualité du butin",
       rewardRerolls_one: "+{{count}} relance de récompense par combat",
@@ -2155,6 +2156,7 @@ export const fr = {
     timedDebuff_one: "{{buff}} {{count}} tour",
     timedDebuff_other: "{{buff}} {{count}} tours",
     debuffThisTurn: "{{buff}} pour la fin du tour",
+    onHero: "{{text}} (vous)",
     blk: "ARM",
     dmg: "DÉG",
     dmgPerTargetBlock: "DÉG {{damage}}, +1 par {{value}} Armure restante",
@@ -2216,7 +2218,8 @@ export const fr = {
     phase2SoundiataDoubleVerse: "Un deuxième vers se superpose au premier",
     phase2NyarlathotepDoubleProphecy: "Deux tabous sont actifs en même temps",
     phase2ShubDoubleBrood: "Deux nids peuvent couver en même temps",
-    phase2DagdaFastBrew: "Une recette se termine à chaque action de Dagda",
+    phase2DagdaFastBrew:
+      "Ensuite, une recette se termine à chaque action de Dagda",
     phase2CernunnosFastRegrow:
       "La couronne repousse de {{value}} couche(s) après chaque action",
     phase2AnansiThreeStepPattern: "Les motifs du métier passent à 3 étapes",
@@ -2351,7 +2354,7 @@ export const fr = {
         "Dagda n'a plus de chaudron. Sa Vapeur du chaudron peut en faire revenir un.",
       cauldronLabel: "Chaudron de Dagda",
       cauldronDetail:
-        "{{brew}} mijote ({{progress}}/{{length}}). Détruisez le chaudron avant que la recette se termine.",
+        "{{brew}} mijote ({{progress}}/{{length}}). Détruisez le chaudron avant que la recette se termine. Une carte lui retire au plus {{maxLoss}} PV.",
     },
     cernunnos: {
       crownLabel: "Couronne d’andouillers",
@@ -2632,11 +2635,10 @@ export const fr = {
       "Un adversaire veille à l'entrée. Le vaincre libère un fragment de relique perdue.",
     huntOdds:
       "Une fois sur deux, ce gardien est particulièrement fort. Il garde alors une relique ; sinon, une carte rare.",
-    huntLibrary:
-      "Au dernier étage, il rapporte plus de ressources pour la Bibliothèque : {{resources}}.",
     healSignal: "+{{amount}} PV ({{after}}/{{max}})",
     upgradeSignal: "Améliorer 1 carte",
     huntSignal: "Affronter le gardien",
+    huntSignalWithResources: "Affronter le gardien (+{{resources}})",
   },
   special: {
     bazaar: {

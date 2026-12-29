@@ -159,7 +159,7 @@ export const histoireDefinitions: Histoire[] = [
     prerequis: [],
     bonus: { type: "EXTRA_CARD_REWARD_CHOICES", value: 1 },
     description:
-      "La philosophie politique de Platon appliquée au choix stratégique. +1 choix lors des récompenses de cartes.",
+      "La philosophie politique de Platon appliquée au choix stratégique. +1 choix lors des récompenses de cartes, sauf contre les boss.",
     visuel: "livre",
   },
   {

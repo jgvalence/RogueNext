@@ -108,14 +108,10 @@ export function PreBossRoomView({
       key: "hunt",
       icon: "⚔",
       title: t("preBoss.huntTitle"),
-      desc: [
-        t(hasToughGuardians ? "preBoss.huntOdds" : "preBoss.huntDesc"),
-        guardianResources &&
-          t("preBoss.huntLibrary", { resources: guardianResources }),
-      ]
-        .filter(Boolean)
-        .join(" "),
-      signal: t("preBoss.huntSignal"),
+      desc: t(hasToughGuardians ? "preBoss.huntOdds" : "preBoss.huntDesc"),
+      signal: guardianResources
+        ? t("preBoss.huntSignalWithResources", { resources: guardianResources })
+        : t("preBoss.huntSignal"),
       disabled: false,
       tone: "border-rose-400/30 from-rose-950/50 hover:!border-rose-300/60",
       iconTone: "text-rose-200 border-rose-300/30 bg-rose-500/12",

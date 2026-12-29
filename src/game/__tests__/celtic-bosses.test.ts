@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { buildEnemyDefsMap } from "../data";
+import { buildCardDefsMap, buildEnemyDefsMap } from "../data";
+import { playCard } from "../engine/cards";
 import {
   getCernunnosUiState,
   initializeCernunnosCombat,
@@ -14,8 +15,12 @@ import {
   synchronizeDagdaCombatState,
   triggerDagdaPhaseTwo,
 } from "../engine/dagda-shadow";
+import { CARD_HP_FLOOR_FLAG } from "../engine/damage";
 import { resolveEffects } from "../engine/effects";
+import { executeOneEnemyTurn } from "../engine/enemies";
+import { getEnemyIntentAbilityExtraEffects } from "../engine/enemy-intent-preview";
 import { createRNG } from "../engine/rng";
+import type { CardDefinition } from "../schemas/cards";
 import type { CombatState } from "../schemas/combat-state";
 import type { EnemyState } from "../schemas/entities";
 
@@ -200,7 +205,165 @@ describe("celtic bosses", () => {
     ).toBe(true);
   });
 
-  it("dagda phase 2 precharges the cauldron", () => {
+  it("dagda's cauldron arrives armored and grows with him", () => {
+    const small = initializeDagdaCombat(
+      makeCombatState([makeEnemyState("dagda_shadow")]),
+      enemyDefs
+    );
+    expect(getEnemy(small, "dagda_cauldron")).toMatchObject({
+      currentHp: 20,
+      maxHp: 20,
+      block: 8,
+    });
+    const tall = initializeDagdaCombat(
+      makeCombatState([
+        makeEnemyState("dagda_shadow", { currentHp: 210, maxHp: 210 }),
+      ]),
+      enemyDefs
+    );
+    expect(getEnemy(tall, "dagda_cauldron")).toMatchObject({
+      currentHp: 32,
+      maxHp: 32,
+      block: 8,
+    });
+  });
+
+  it("dagda's cauldron always takes two cards to break", () => {
+    const cardDefs = new Map<string, CardDefinition>([
+      [
+        "sweep",
+        {
+          ...buildCardDefsMap().get("strike")!,
+          id: "sweep",
+          energyCost: 0,
+          targeting: "ALL_ENEMIES",
+          effects: [
+            { type: "DAMAGE", value: 60 },
+            { type: "DAMAGE", value: 60 },
+          ],
+        },
+      ],
+    ]);
+    const card = (instanceId: string) => ({
+      instanceId,
+      definitionId: "sweep",
+      upgraded: false,
+    });
+    const rng = createRNG("cauldron");
+    const start = initializeDagdaCombat(
+      makeCombatState(
+        [makeEnemyState("dagda_shadow", { currentHp: 900, maxHp: 1320 })],
+        { hand: [card("a"), card("b")] }
+      ),
+      enemyDefs
+    );
+    expect(getEnemy(start, "dagda_cauldron").maxHp).toBe(200);
+    const weak = {
+      ...start,
+      enemies: start.enemies.map((enemy) =>
+        enemy.definitionId === "dagda_cauldron"
+          ? { ...enemy, currentHp: 32, maxHp: 32 }
+          : enemy
+      ),
+    };
+    const once = playCard(weak, "a", null, false, cardDefs, rng);
+    expect(getEnemy(once, "dagda_cauldron")).toMatchObject({
+      currentHp: 16,
+      block: 0,
+    });
+    // Dagda himself takes it all, and the limit is gone with the card.
+    expect(getEnemy(once, "dagda_shadow").currentHp).toBe(780);
+    expect(getEnemy(once, "dagda_cauldron").mechanicFlags).not.toHaveProperty(
+      CARD_HP_FLOOR_FLAG
+    );
+    const twice = playCard(once, "b", null, false, cardDefs, rng);
+    expect(
+      twice.enemies.some(
+        ({ definitionId }) => definitionId === "dagda_cauldron"
+      )
+    ).toBe(false);
+  });
+
+  it("dagda phase 2 brings the cauldron back a turn before it serves", () => {
+    const dagda = makeEnemyState("dagda_shadow", { currentHp: 60 });
+    const definition = enemyDefs.get("dagda_shadow")!;
+    const strengthOf = (state: CombatState) =>
+      getEnemy(state, "dagda_shadow").buffs.find(
+        ({ type }) => type === "STRENGTH"
+      )?.stacks ?? 0;
+    const act = (state: CombatState) =>
+      executeOneEnemyTurn(
+        state,
+        getEnemy(state, "dagda_shadow"),
+        definition,
+        createRNG("dagda-return"),
+        enemyDefs
+      );
+
+    const back = act(makeCombatState([dagda]));
+    expect(getEnemy(back, "dagda_cauldron").block).toBe(8);
+    expect(strengthOf(back)).toBe(0);
+    expect(getDagdaUiState(getEnemy(back, "dagda_shadow"))).toMatchObject({
+      phaseTwo: true,
+      progress: 1,
+    });
+    // From then on, every action serves.
+    const served = act(back);
+    expect(strengthOf(served)).toBe(3);
+    expect(getDagdaUiState(getEnemy(served, "dagda_shadow"))).toMatchObject({
+      brewType: "FAMINE",
+      progress: 1,
+    });
+  });
+
+  it("dagda announces the brew that the start of phase 2 makes stronger", () => {
+    const flags = { dagda_shadow_brew_progress: 1 };
+    const start = initializeDagdaCombat(
+      makeCombatState([
+        makeEnemyState("dagda_shadow", { currentHp: 60, mechanicFlags: flags }),
+      ]),
+      enemyDefs
+    );
+    const state = {
+      ...start,
+      enemies: start.enemies.map((enemy) =>
+        enemy.definitionId === "dagda_cauldron"
+          ? {
+              ...enemy,
+              mechanicFlags: {
+                ...enemy.mechanicFlags,
+                dagda_cauldron_brew_progress: 1,
+              },
+            }
+          : enemy
+      ),
+    };
+    const dagda = getEnemy(state, "dagda_shadow");
+    const definition = enemyDefs.get("dagda_shadow")!;
+    const announced = getEnemyIntentAbilityExtraEffects(
+      state,
+      dagda,
+      definition.abilities[0]!,
+      "player"
+    );
+    expect(announced).toContainEqual(
+      expect.objectContaining({ type: "GAIN_STRENGTH_SELF", value: 3 })
+    );
+    const after = executeOneEnemyTurn(
+      state,
+      dagda,
+      definition,
+      createRNG("dagda-announced"),
+      enemyDefs
+    );
+    expect(
+      getEnemy(after, "dagda_shadow").buffs.find(
+        ({ type }) => type === "STRENGTH"
+      )?.stacks
+    ).toBe(3);
+  });
+
+  it("dagda phase 2 brews on every action", () => {
     const dagdaId = "dagda-shadow-test";
     let state = initializeDagdaCombat(
       makeCombatState([
