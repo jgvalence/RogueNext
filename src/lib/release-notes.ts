@@ -89,8 +89,12 @@ export const RELEASE_NOTES: readonly ReleaseNote[] = [
         kind: "balance",
         items: [
           {
-            fr: "À partir de la D1, les boss des deux premiers étages ont 10 % de PV en plus et frappent 15 % plus fort. À partir de la D3, les ennemis ordinaires du troisième étage frappent 10 % moins fort.",
-            en: "From D1 on, the bosses of the first two floors have 10% more HP and hit 15% harder. From D3 on, the regular enemies of the third floor hit 10% less hard.",
+            fr: "À partir de la D1, les boss des deux premiers étages ont 10 % de PV en plus et frappent 15 % plus fort. À partir de la D3, les ennemis ordinaires du troisième étage frappent environ 10 % moins fort.",
+            en: "From D1 on, the bosses of the first two floors have 10% more HP and hit 15% harder. From D3 on, the regular enemies of the third floor hit about 10% less hard.",
+          },
+          {
+            fr: "La D3 est plus dure, à mi-chemin entre la D2 et la D4. Son dernier boss a environ 10 % de PV en plus et frappe 10 % plus fort ; les autres combats durcissent de quelques pour cent.",
+            en: "D3 is harder, halfway between D2 and D4. Its last boss has about 10% more HP and hits 10% harder; the other fights get a few percent tougher.",
           },
           {
             fr: "Koschei n’appelle plus son Héraut à la moitié de ses PV : son combat, déjà le plus long, coûtait bien plus cher que ceux des autres boss.",

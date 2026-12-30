@@ -6,7 +6,7 @@ Un plan en quatre étapes, un commit chacune :
 
 1. **Attaques propres**, et des boss plus sérieux aux deux premiers étages.
 2. **Groupes** : neuf combinaisons d'ennemis qui s'entraident, à partir de la D2.
-3. **Progression de D3 à D5** : publiée avant, avec les histoires (règles `2026-12-30.1`).
+3. **Progression de D3 à D5** : publiée avant, avec les histoires (règles `2026-12-30.1`), puis une D3 plus dure dans ce lot.
 4. **Quatre nouveaux ennemis** à partir de la D3.
 
 Les chiffres viennent d'un pilote automatique qui prépare son tour entier. Ils comparent deux versions du jeu ; ils ne prévoient pas le taux de victoire d'une personne.
@@ -59,7 +59,7 @@ Avant ce lot, les boss des étages 1 et 2 coûtaient 14 à 22 % des PV, contre 2
 | Koschei                                                |     D0      | n'appelle plus son Héraut |
 
 - La D0 ne change pas, sauf pour Koschei.
-- À l'étage 3, un ennemi ordinaire de D3 frappe maintenant 5 % moins fort qu'en D2. Le combat entier coûte autant dans les deux difficultés : 12 % des PV.
+- À l'étage 3, un ennemi ordinaire de D3 frappe donc un peu moins fort qu'en D2. Le combat entier coûte autant dans les deux difficultés : 12 % des PV.
 - Koschei, sur 159 combats à l'étage 1 en D2 : 49 PV perdus et 31 % de défaites avec le Héraut, 38 et 17 % avec un Loup d'hiver, 30 et 8 % sans renfort (**retenu**).
 - Un réglage plus fort (PV +20 %, dégâts +30 %) a été écarté : D2 de 74 à 62 %, D4 de 49 à 34 %.
 
@@ -108,6 +108,24 @@ Combats ordinaires des étages 2 et 3, de D2 à D5 :
 | Golem, Esprits de plume        |   104   |    7 %    |  2,8  |  1,9 %   |
 
 Gorgone et Cyclope étaient déjà le duo le plus dur avant leur synergie.
+
+## Étape 3 · Une D3 entre la D2 et la D4
+
+Avec les étapes 1, 2 et 4, la D3 n'était pas plus dure que la D2 (69 % de victoires contre 66 %), et la marche vers la D4 était haute : 23 % de PV et 21 % de dégâts en plus pour le boss de l'étage 3. Les réglages de D3 se placent maintenant à mi-chemin de ceux de D4 (`tuningByDifficulty[3]`).
+
+| Ennemis de D3, étages 1, 2 et 3 |            PV avant → après             |          Dégâts avant → après           |
+| ------------------------------- | :-------------------------------------: | :-------------------------------------: |
+| Ordinaires                      | 1,25 / 1,02 / 1,02 → 1,25 / 1,05 / 1,06 | 1,03 / 1,03 / 0,93 → 1,05 / 1,05 / 0,95 |
+| Élites                          | 1,02 / 1,02 / 1,05 → 1,07 / 1,06 / 1,08 | 1,02 / 1,05 / 1,07 → 1,04 / 1,07 / 1,08 |
+| Boss                            | 1,13 / 1,13 / 1,03 → 1,17 / 1,17 / 1,14 | 1,25 / 1,18 / 1,03 → 1,26 / 1,21 / 1,13 |
+
+480 parties par version en D3 :
+
+|                   | Scribe  | Bibliothécaire |  Griot  |   Fou   |       Ensemble       | PV perdus contre le dernier boss |
+| ----------------- | :-----: | :------------: | :-----: | :-----: | :------------------: | :------------------------------: |
+| Avant, puis après | 60 → 44 |    68 → 59     | 78 → 76 | 68 → 61 | 69 → 60 (marge de 5) |             24 → 32              |
+
+La courbe complète devient 73, 66, 60, 53 et 44 % de D1 à D5. Le Scribe paie le plus : à surveiller avant tout autre changement.
 
 ## Étape 4 · Quatre nouveaux ennemis
 
