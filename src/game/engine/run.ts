@@ -1,3 +1,8 @@
+import {
+  isLateEnemy,
+  LATE_ENEMY_LEVEL,
+  LATE_ENEMY_WEIGHT,
+} from "../data/late-enemies";
 import type {
   RunState,
   RoomNode,
@@ -167,7 +172,9 @@ function getEnemySelectionWeight(
   currentBiome?: BiomeType
 ): number {
   // Base weight by explicit tier ("difficulty level").
-  const tierWeight = 1 + Math.max(0, enemy.tier - 1) * Math.max(0, floor - 1);
+  const tierWeight =
+    (1 + Math.max(0, enemy.tier - 1) * Math.max(0, floor - 1)) *
+    (isLateEnemy(enemy.id) ? LATE_ENEMY_WEIGHT : 1);
   // Extra bias by HP so stronger monsters inside a tier appear more on high floors.
   const hpWeight = 1 + (enemy.maxHp / 100) * Math.max(0, floor - 1);
   let biomeWeight = 1;
@@ -1957,7 +1964,9 @@ function generateRoomEnemies(
   const difficultyModifiers = getDifficultyModifiers(difficultyLevel);
   const postFloorEscalation = getPostFloorCapEscalation(floor, isInfiniteMode);
   const canAppear = (e: (typeof enemyDefinitions)[0]) =>
-    !e.isScriptedOnly && e.biome === biome;
+    !e.isScriptedOnly &&
+    e.biome === biome &&
+    (difficultyLevel >= LATE_ENEMY_LEVEL || !isLateEnemy(e.id));
 
   if (isBoss || bossOnlyCombats) {
     const bossPool = enemyDefinitions

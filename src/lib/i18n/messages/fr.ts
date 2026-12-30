@@ -456,6 +456,7 @@ export const fr = {
     },
     lockedName: "???",
     lockedLore: "Cette entrée sera révélée après votre première rencontre.",
+    fromDifficulty: "Se montre à partir de la difficulté {{level}}.",
     stats: "Stats de base",
     hp: "PV",
     speed: "Vitesse",
@@ -2235,7 +2236,30 @@ export const fr = {
     },
   },
   enemyCard: {
+    embalmEnemy: "Poison de {{enemy}} changé en {{value}} Armure",
     sacrificeEnemy: "Sacrifie {{enemy}} : +{{heal}} PV, +{{value}} Force",
+    late: {
+      embalmer: {
+        badge: "EMBAUME",
+        label: "Embaumement",
+        text: "Son Embaumement retire tout le Poison d’un autre ennemi et lui donne autant d’Armure, {{value}} au plus",
+      },
+      iron_matryoshka: {
+        badge: "GIGOGNE",
+        label: "Poupées gigognes",
+        text: "Quand elle tombe, elle libère deux petites matriochkas de {{value}} PV, une seule s’il ne reste qu’une place",
+      },
+      changeling: {
+        badge: "REFLET",
+        label: "Reflet",
+        text: "Il copie votre dernière carte. Attaque : il frappe fort. Compétence : il frappe et se protège. Pouvoir : il frappe et gagne de la Force. Son annonce change à chaque carte jouée",
+      },
+      bookbinder: {
+        badge: "RELIURE",
+        label: "Reliure à l’Encre",
+        text: "Il gagne {{value}} Armure par Encre que vous dépensez, {{max}} au plus par tour",
+      },
+    },
     pack: {
       paper_golem: {
         badge: "ABRI",

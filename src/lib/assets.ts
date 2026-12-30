@@ -22,6 +22,11 @@ export const ENEMY_IMAGE_FALLBACKS: Record<string, string> = {
   koschei_black_egg: "/images/enemies/koschei_black_egg.svg",
   koschei_hidden_needle: "/images/enemies/koschei_hidden_needle.svg",
 
+  embalmer: "/images/enemies/embalmer.svg",
+  iron_matryoshka: "/images/enemies/iron_matryoshka.svg",
+  small_matryoshka: "/images/enemies/small_matryoshka.svg",
+  changeling: "/images/enemies/changeling.svg",
+  bookbinder: "/images/enemies/bookbinder.svg",
   ink_slime: "/images/enemies/ink_slime.svg",
   paper_golem: "/images/enemies/paper_golem.svg",
   page_knight: "/images/enemies/page_knight.svg",

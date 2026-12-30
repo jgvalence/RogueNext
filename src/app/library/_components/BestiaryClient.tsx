@@ -50,6 +50,8 @@ export interface BestiaryEnemyRow {
   imageSrc: string | null;
   discovered: boolean;
   killCount: number;
+  /** Lowest difficulty where it shows up, when it is not everywhere. */
+  fromDifficulty?: number;
 }
 
 interface BestiaryClientProps {
@@ -276,7 +278,7 @@ export function BestiaryClient({ enemies }: BestiaryClientProps) {
                           isLocked ? t("bestiary.lockedName") : localizedName
                         }
                         fill
-                        className={`object-cover object-center ${
+                        className={`object-cover object-[center_12%] ${
                           isLocked ? "opacity-70 brightness-0 saturate-0" : ""
                         }`}
                         sizes="(max-width: 768px) 100vw, 33vw"
@@ -296,6 +298,8 @@ export function BestiaryClient({ enemies }: BestiaryClientProps) {
 
                   {isLocked ? (
                     <p className="text-sm text-gray-400">
+                      {enemy.fromDifficulty != null &&
+                        `${t("bestiary.fromDifficulty", { level: enemy.fromDifficulty })} `}
                       {t("bestiary.lockedLore")}
                     </p>
                   ) : (

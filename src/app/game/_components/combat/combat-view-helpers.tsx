@@ -7,6 +7,7 @@ import {
   TURN_BONUSES,
 } from "@/game/engine/creature-effects";
 import { getStains } from "@/game/engine/ink-gambles";
+import { getLateRule } from "@/game/engine/late-enemies";
 import { getPackRule } from "@/game/engine/pack-synergies";
 import { getLastingPower, LASTING_POWERS } from "@/game/engine/lasting-powers";
 import {
@@ -1589,25 +1590,27 @@ export function buildEnemyMechanicMarkers(
     ...buildHydraStatusMarkers(enemy),
     ...buildBabaYagaStatusMarkers(enemy),
     ...buildKoscheiStatusMarkers(enemy),
-    ...buildPackMarkers(enemy, context),
+    ...buildEnemyRuleMarkers(enemy, context),
   ];
 }
 
-/** What this enemy does for its group, from D2 on. */
-function buildPackMarkers(
+/** What this enemy does for its group, or the rule of one met from D3 on. */
+function buildEnemyRuleMarkers(
   enemy: CombatState["enemies"][number],
   context?: CombatState
 ): StatusMarker[] {
-  const rule = context ? getPackRule(context, enemy) : null;
+  const lateRule = getLateRule(enemy);
+  const rule = lateRule ?? (context ? getPackRule(context, enemy) : null);
   if (!rule) return [];
   const text = (part: string) =>
-    i18n.t(`enemyCard.pack.${rule.id}.${part}`, {
+    i18n.t(`enemyCard.${lateRule ? "late" : "pack"}.${rule.id}.${part}`, {
       value: rule.value,
       count: rule.value,
+      max: lateRule?.max,
     });
   return [
     {
-      key: `pack-${rule.id}`,
+      key: `rule-${rule.id}`,
       colorClass: "bg-amber-950/85 text-amber-100",
       compactLabel: text("badge"),
       symbolLabel: text("badge"),
@@ -2171,6 +2174,13 @@ function buildExtraIntentEntry(
         extra.enemyId
       )}`;
       colorClass = "bg-orange-900/70 text-orange-200";
+      break;
+    case "EMBALM_ENEMY":
+      label = t("enemyCard.embalmEnemy", {
+        enemy: getLocalizedIntentEnemyName(extra.enemyId),
+        value: extra.value,
+      });
+      colorClass = "bg-blue-950/80 text-blue-100";
       break;
     case "SACRIFICE_ENEMY":
       label = t("enemyCard.sacrificeEnemy", {

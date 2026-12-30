@@ -4,6 +4,7 @@ import { maybeTriggerBossPhase } from "./boss-mechanics";
 import { getCounterplayStrike } from "./counterplay";
 import type { EffectTarget } from "./effects";
 import { getEnemyHitModifier } from "./opening-traits";
+import { getEmbalmingIntentExtras } from "./late-enemies";
 import { getPackIntentExtras } from "./pack-synergies";
 import type {
   BuffInstance,
@@ -94,6 +95,12 @@ export type EnemyIntentExtraEffect =
       source: "ability" | "phase2";
       type: "SUMMON_ENEMY";
       enemyId: string;
+    }
+  | {
+      source: "ability" | "phase2";
+      type: "EMBALM_ENEMY";
+      enemyId: string;
+      value: number;
     }
   | {
       source: "ability" | "phase2";
@@ -1231,7 +1238,10 @@ export function getEnemyIntentAbilityExtraEffects(
   const passiveExtras =
     enemy.definitionId === "anansi_weaver"
       ? getAnansiAbilityPreviewExtras(state, enemy)
-      : getPackIntentExtras(state, enemy, ability);
+      : [
+          ...getPackIntentExtras(state, enemy, ability),
+          ...getEmbalmingIntentExtras(state, enemy, ability),
+        ];
 
   const key = `${enemy.definitionId}:${ability.name}`;
 

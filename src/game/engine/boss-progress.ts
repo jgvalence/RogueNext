@@ -1,3 +1,4 @@
+import { registerBinderInkSpent } from "./late-enemies";
 import type { CombatState } from "../schemas/combat-state";
 import {
   registerBabaYagaBlockGain,
@@ -19,7 +20,10 @@ export function registerBossInkSpent(
   amount: number
 ): CombatState {
   return registerBabaYagaInkSpent(
-    registerChapterGuardianInkSpent(state, amount),
+    registerChapterGuardianInkSpent(
+      registerBinderInkSpent(state, amount),
+      amount
+    ),
     amount
   );
 }

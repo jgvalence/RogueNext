@@ -1,3 +1,4 @@
+import { lateEnemyDefinitions } from "./late-enemies";
 import { giveOwnAttacks } from "./signature-attacks";
 import type { EnemyAbility, EnemyDefinition } from "../schemas/entities";
 import type { EnemyRole } from "../schemas/enums";
@@ -2544,5 +2545,7 @@ const builtEnemyDefinitions = assignEnemyRoles(
   )
 );
 
-export const enemyDefinitions: EnemyDefinition[] =
-  builtEnemyDefinitions.map(giveOwnAttacks);
+export const enemyDefinitions: EnemyDefinition[] = [
+  ...builtEnemyDefinitions.map(giveOwnAttacks),
+  ...lateEnemyDefinitions,
+];

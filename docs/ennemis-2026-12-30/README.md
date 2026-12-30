@@ -1,12 +1,17 @@
-# Ennemis : des attaques à eux, et des boss plus sérieux
+# Ennemis : attaques propres, groupes qui s'entraident, quatre nouveaux venus
 
 30 décembre 2026 · Règles `2026-12-30.2`
 
-Première étape d'un plan sur les ennemis, mené une étape à la fois. Elle retire les attaques que presque tous partageaient. Les groupes d'ennemis qui s'entraident et les nouveaux ennemis viendront ensuite.
+Un plan en quatre étapes, un commit chacune :
+
+1. **Attaques propres**, et des boss plus sérieux aux deux premiers étages.
+2. **Groupes** : neuf combinaisons d'ennemis qui s'entraident, à partir de la D2.
+3. **Progression de D3 à D5** : publiée avant, avec les histoires (règles `2026-12-30.1`).
+4. **Quatre nouveaux ennemis** à partir de la D3.
 
 Les chiffres viennent d'un pilote automatique qui prépare son tour entier. Ils comparent deux versions du jeu ; ils ne prévoient pas le taux de victoire d'une personne.
 
-## Ce qui change
+## Étape 1 · Ce qui change
 
 | Avant                                                                                              | Maintenant                                                     |
 | -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
@@ -57,6 +62,79 @@ Avant ce lot, les boss des étages 1 et 2 coûtaient 14 à 22 % des PV, contre 2
 - À l'étage 3, un ennemi ordinaire de D3 frappe maintenant 5 % moins fort qu'en D2. Le combat entier coûte autant dans les deux difficultés : 12 % des PV.
 - Koschei, sur 159 combats à l'étage 1 en D2 : 49 PV perdus et 31 % de défaites avec le Héraut, 38 et 17 % avec un Loup d'hiver, 30 et 8 % sans renfort (**retenu**).
 - Un réglage plus fort (PV +20 %, dégâts +30 %) a été écarté : D2 de 74 à 62 %, D4 de 49 à 34 %.
+
+## Étape 2 · Neuf groupes qui s'entraident
+
+À partir de la D2. En D0 et D1, rien ne change. Code : `src/game/engine/pack-synergies.ts`.
+
+| Monde        | Groupe                              | Ce que l'un apporte aux autres                                                      |
+| ------------ | ----------------------------------- | ----------------------------------------------------------------------------------- |
+| Bibliothèque | Golem de papier, 2 Esprits de plume | Le Bouclier de papier donne aussi 9 Armure aux autres                               |
+| Vikings      | Chaman, Berserker, Einherjar        | Le Chant de glace donne aussi 2 Force aux autres                                    |
+| Grèce        | Gorgone, Cyclope                    | Le Cyclope frappe 4 plus fort tant que vous êtes Vulnérable                         |
+| Égypte       | Prêtre du tombeau, 2 Oushebtis      | Tant que le Prêtre vit, chaque Oushebti se relève une fois, à la moitié de ses PV   |
+| Abysses      | Scribe cultiste, Vrille du vide     | À sa troisième action, le Scribe appelle un Profond                                 |
+| Aztèques     | Prêtre d'obsidienne, 2 Cultistes    | Sous la moitié de ses PV, il sacrifie un Cultiste, récupère ses PV et gagne 2 Force |
+| Celtes       | Apprenti druide, 2 Limiers          | Le Rempart de ronces donne aussi 2 Épines aux autres                                |
+| Steppes      | 3 Loups d'hiver                     | Chaque coup fait 2 dégâts de plus par autre loup vivant                             |
+| Savanes      | Oracle serpent, 2 Hyènes            | Les Hyènes frappent 2 plus fort tant que vous êtes empoisonné                       |
+
+- L'effet marche dès que l'ennemi est là, même si son groupe n'est pas au complet.
+- Quand le groupe entier tient dans le budget d'une salle, il est tiré 40 % du temps (`PACK_CHANCE`). Il n'est ensuite plus modifié.
+- Une étiquette sur l'ennemi donne la règle, et l'annonce de son attaque dit ce que gagnent « les autres ». La prévision de dégâts en tient compte : elle joue le vrai tour des ennemis.
+- Le sacrifice du Prêtre d'obsidienne est annoncé le tour même, avec les PV qu'il récupérera vraiment. Il change si vous blessez le Prêtre ou le Cultiste avant.
+
+### Mesures
+
+160 parties par case, règles de l'étape 1 à gauche de la flèche. Les étages tirés ne sont plus les mêmes d'une version à l'autre : une case seule bouge de 8 à 10 points par hasard, seul l'ensemble se compare.
+
+|                             |   D2    |   D3    |   D4    |   D5    |    Ensemble     |
+| --------------------------- | :-----: | :-----: | :-----: | :-----: | :-------------: |
+| Sans, puis avec les groupes | 71 → 63 | 70 → 59 | 45 → 54 | 34 → 38 | −1 (marge de 5) |
+
+Combats ordinaires des étages 2 et 3, de D2 à D5 :
+
+| Groupe complet                 | Combats | PV perdus | Tours | Défaites |
+| ------------------------------ | :-----: | :-------: | :---: | :------: |
+| Gorgone, Cyclope               |   297   |   15 %    |  2,5  |  9,4 %   |
+| Loups d'hiver                  |   152   |   15 %    |  2,6  |  5,9 %   |
+| Oracle, Hyènes                 |   167   |   14 %    |  2,5  |  9,0 %   |
+| Prêtre du tombeau, Oushebtis   |   176   |   11 %    |  3,0  |  5,7 %   |
+| Scribe cultiste, Vrille        |   281   |   11 %    |  2,6  |  4,3 %   |
+| Prêtre d'obsidienne, Cultistes |   164   |   10 %    |  2,6  |  8,5 %   |
+| _Aucun groupe complet_         |  3 312  |   10 %    |  2,5  |  4,3 %   |
+| Chaman, Berserker, Einherjar   |   212   |   10 %    |  2,5  |  2,4 %   |
+| Druide, Limiers                |   116   |    9 %    |  2,5  |  4,3 %   |
+| Golem, Esprits de plume        |   104   |    7 %    |  2,8  |  1,9 %   |
+
+Gorgone et Cyclope étaient déjà le duo le plus dur avant leur synergie.
+
+## Étape 4 · Quatre nouveaux ennemis
+
+À partir de la D3, avec un poids de tirage divisé par deux pour ne pas envahir leur monde. Code : `src/game/data/late-enemies.ts` et `src/game/engine/late-enemies.ts`.
+
+| Ennemi                      | PV de base | Règle                                                                                                             |
+| --------------------------- | :--------: | ----------------------------------------------------------------------------------------------------------------- |
+| Embaumeur (Égypte)          |     26     | « Embaumement » retire le Poison de l'ennemi le plus empoisonné et lui donne autant d'Armure, 12 au plus          |
+| Matriochka de fer (Steppes) |     28     | Quand elle tombe, elle libère deux petites matriochkas (un tiers de ses PV), une seule s'il ne reste qu'une place |
+| Changelin (Celtes)          |     24     | Son attaque copie le genre de votre dernière carte et change pendant votre tour                                   |
+| Relieur (Bibliothèque)      |     30     | Il gagne 3 Armure par Encre dépensée, 9 au plus par tour                                                          |
+
+- La Matriochka brisée quitte le combat. Sa première poupée la représente dans le compte du Bestiaire (`getDefeatedEnemyId`).
+- Ils n'ont encore ni carte ni relique de Bestiaire. Leur fiche dit qu'ils se montrent à partir de la difficulté 3.
+- Cinq illustrations, méthode et consignes dans [enemy-art-2026-10-10](../enemy-art-2026-10-10/embalmer.json).
+
+### Mesures
+
+480 parties par version, de D3 à D5 : 50 % de victoires sans eux, 53 % avec (marge de 5). Combats ordinaires des étages 2 et 3 :
+
+| Ennemi rencontré   | Combats | PV perdus | Tours | Défaites |
+| ------------------ | :-----: | :-------: | :---: | :------: |
+| Relieur            |   68    |   14 %    |  2,9  |  5,9 %   |
+| Changelin          |   57    |   12 %    |  2,5  |  5,3 %   |
+| Matriochka de fer  |   159   |   11 %    |  3,0  |  5,7 %   |
+| _Aucun des quatre_ |  1 782  |   10 %    |  2,5  |  4,7 %   |
+| Embaumeur          |   74    |    9 %    |  2,6  |  4,1 %   |
 
 ## Piège des mesures
 

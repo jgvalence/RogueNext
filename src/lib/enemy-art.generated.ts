@@ -100,5 +100,10 @@ export const PAINTED_ENEMY_IMAGES: Record<string, string> = {
   "koschei_black_egg": "/images/enemies/painted-v1/koschei_black_egg.webp",
   "koschei_hidden_needle": "/images/enemies/painted-v1/koschei_hidden_needle.webp",
   "soundiata_spirit": "/images/enemies/painted-v1/soundiata_spirit.webp",
-  "anansi_weaver": "/images/enemies/painted-v1/anansi_weaver.webp"
+  "anansi_weaver": "/images/enemies/painted-v1/anansi_weaver.webp",
+  "embalmer": "/images/enemies/painted-v1/embalmer.webp",
+  "iron_matryoshka": "/images/enemies/painted-v1/iron_matryoshka.webp",
+  "small_matryoshka": "/images/enemies/painted-v1/small_matryoshka.webp",
+  "changeling": "/images/enemies/painted-v1/changeling.webp",
+  "bookbinder": "/images/enemies/painted-v1/bookbinder.webp"
 };

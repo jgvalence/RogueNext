@@ -1,3 +1,4 @@
+import { synchronizeLateEnemies } from "./late-enemies";
 import { nanoid } from "nanoid";
 
 import type { CombatState } from "../schemas/combat-state";
@@ -329,7 +330,8 @@ export function finalizeHydraPlayerTurn(state: CombatState): CombatState {
   return ensureHydraHeads(current);
 }
 
-export function synchronizeHydraCombatState(state: CombatState): CombatState {
+export function synchronizeHydraCombatState(before: CombatState): CombatState {
+  const state = synchronizeLateEnemies(before);
   const hydra = getHydraEnemy(state);
   if (!hydra) return state;
 

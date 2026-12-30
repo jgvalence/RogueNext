@@ -48,8 +48,8 @@ export const RELEASE_NOTES: readonly ReleaseNote[] = [
     date: "2026-12-30",
     rulesVersion: "2026-12-30.2",
     title: {
-      fr: "Des attaques propres à chaque ennemi",
-      en: "Attacks of their own for the enemies",
+      fr: "Des ennemis qui s’entraident",
+      en: "Enemies that help each other",
     },
     sections: [
       {
@@ -62,6 +62,10 @@ export const RELEASE_NOTES: readonly ReleaseNote[] = [
           {
             fr: "Ces neuf groupes, un par monde, se présentent plus souvent au complet.",
             en: "These nine groups, one per realm, show up whole more often.",
+          },
+          {
+            fr: "Quatre nouveaux ennemis à partir de la D3. L’Embaumeur change le Poison des siens en Armure. La Matriochka de fer se divise en deux quand elle tombe. Le Changelin copie votre dernière carte : son attaque change pendant votre tour. Le Relieur gagne de l’Armure quand vous dépensez de l’Encre.",
+            en: "Four new enemies from D3 on. The Embalmer turns the Poison of its allies into Block. The Iron Matryoshka splits in two when it falls. The Changeling copies your last card: its attack changes during your turn. The Bookbinder gains Block when you spend Ink.",
           },
           {
             fr: "Les 18 boss ne partagent plus « Balayage de domination » et « Représailles alliées ». Chacun a deux attaques à lui : Fenrir vous traque et vous fait saigner, Méduse gèle une carte, Hel vous fait piocher une carte de moins.",

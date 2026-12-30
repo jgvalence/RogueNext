@@ -8,6 +8,7 @@ import {
   readEncounteredEnemiesFromResources,
 } from "@/game/engine/bestiary";
 import { enemyDefinitions } from "@/game/data/enemies";
+import { isLateEnemy, LATE_ENEMY_LEVEL } from "@/game/data/late-enemies";
 import { getEnemyImageSrc } from "@/lib/assets";
 import {
   BestiaryClient,
@@ -67,6 +68,7 @@ export default async function BestiaryPage() {
           Boolean(encounteredEnemies[definition.id]) ||
           (enemyKillCounts[definition.id] ?? 0) > 0,
         killCount: enemyKillCounts[definition.id] ?? 0,
+        ...(isLateEnemy(definition.id) && { fromDifficulty: LATE_ENEMY_LEVEL }),
       };
     })
     .sort((a, b) => {

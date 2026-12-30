@@ -1,5 +1,7 @@
 # Illustrations des ennemis et des boss
 
+**30 décembre 2026** · Cinq portraits s'ajoutent pour les [nouveaux ennemis de D3](ennemis-2026-12-30/README.md) : 106 au total. Même méthode, avec deux portraits du même monde comme modèles de style. Le texte ci-dessous décrit la passe d'octobre.
+
 Les **101 définitions actives d’ennemis**, dont **18 boss**, disposent désormais d’un portrait peint en combat. La passe couvre aussi les élites et les cibles secondaires des boss : têtes de l’Hydre, objets, invocations et autres entités ciblables.
 
 La [galerie complète](enemy-art-2026-10-10/galerie.html) permet de rechercher une créature, filtrer les boss ou un univers et ouvrir chaque illustration entière. Elle fonctionne localement dans un navigateur depuis le dépôt.
@@ -16,11 +18,11 @@ Les nouvelles peintures ont été générées avec l’outil intégré **image_g
 
 Les portraits sont raccordés aux vues de combat sur ordinateur et mobile, aux fiches d’ennemis et au bestiaire. Le cadrage centré remplit les emplacements ; la galerie affiche la composition complète. Sur les écrans compacts, les résumés des ennemis utilisent une peinture atténuée pour préserver la lecture des intentions. Une erreur de chargement déclenche l’ancienne illustration SVG.
 
-| Usage | Dimensions | Fichier |
-| --- | --- | --- |
-| Portrait mobile et résumé compact | 288 × 192 | `<id>-thumb.webp` |
-| Combat sur ordinateur et galerie | 768 × 512 | `<id>.webp` |
-| Illustration entière dans la galerie | 1 536 × 1 024 | `<id>-full.webp` |
+| Usage                                | Dimensions    | Fichier           |
+| ------------------------------------ | ------------- | ----------------- |
+| Portrait mobile et résumé compact    | 288 × 192     | `<id>-thumb.webp` |
+| Combat sur ordinateur et galerie     | 768 × 512     | `<id>.webp`       |
+| Illustration entière dans la galerie | 1 536 × 1 024 | `<id>-full.webp`  |
 
 Les [183 nouveaux fichiers](../public/images/enemies/painted-v1) représentent **24,3 Mo** au total, toutes tailles confondues. Les images sont chargées lors de leur affichage ; les versions entières de la galerie ne sont demandées qu’à leur ouverture. Le service worker exclut les peintures du préchargement et conserve à la demande au maximum 120 fichiers du nouveau lot pendant 30 jours. Les images partagées avec les cartes conservent leur cache existant.
 

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { lootableCardDefinitions } from "../data/cards";
 import { ENEMIES_WITHOUT_BESTIARY_CARDS_SET } from "../data/enemy-mastery";
 import { enemyDefinitions } from "../data/enemies";
+import { isLateEnemy } from "../data/late-enemies";
 import {
   buildCardExactMechanicSignature,
   buildCardPatternSignature,
@@ -89,7 +90,9 @@ describe("bestiary card data", () => {
           enemy.biome === biome &&
           !enemy.isBoss &&
           !enemy.isElite &&
-          !enemy.isScriptedOnly
+          !enemy.isScriptedOnly &&
+          // Met from D3 on: the first difficulties keep the spread below.
+          !isLateEnemy(enemy.id)
       );
 
       const actualCounts = {

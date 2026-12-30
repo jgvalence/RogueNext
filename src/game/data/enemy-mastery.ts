@@ -47,6 +47,11 @@ export const ENEMIES_WITHOUT_BESTIARY_CARDS = [
   "oya_harbinger",
   "baobab_giant",
   "impundulu",
+  // Met from D3 on: neither a card nor a relic of their own yet.
+  "embalmer",
+  "iron_matryoshka",
+  "changeling",
+  "bookbinder",
 ] as const;
 
 export const ENEMIES_WITHOUT_BESTIARY_CARDS_SET = new Set<string>(

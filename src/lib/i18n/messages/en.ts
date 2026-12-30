@@ -446,6 +446,7 @@ export const en = {
     },
     lockedName: "???",
     lockedLore: "This entry is revealed after your first encounter.",
+    fromDifficulty: "Shows up from difficulty {{level}} on.",
     stats: "Base stats",
     hp: "HP",
     speed: "Speed",
@@ -2366,7 +2367,30 @@ export const en = {
     },
   },
   enemyCard: {
+    embalmEnemy: "Poison of {{enemy}} turned into {{value}} Block",
     sacrificeEnemy: "Sacrifices {{enemy}}: +{{heal}} HP, +{{value}} Strength",
+    late: {
+      embalmer: {
+        badge: "EMBALMS",
+        label: "Embalming",
+        text: "Its Embalming removes all the Poison of another enemy and gives it as much Block, {{value}} at most",
+      },
+      iron_matryoshka: {
+        badge: "NESTED",
+        label: "Nesting Dolls",
+        text: "When it falls, it frees two small matryoshkas with {{value}} HP, only one if a single place is left",
+      },
+      changeling: {
+        badge: "MIRROR",
+        label: "Mirror",
+        text: "It copies your last card. Attack: it hits hard. Skill: it hits and gains Block. Power: it hits and gains Strength. What it announces changes with each card played",
+      },
+      bookbinder: {
+        badge: "BINDING",
+        label: "Ink Binding",
+        text: "It gains {{value}} Block for each Ink you spend, {{max}} at most per turn",
+      },
+    },
     pack: {
       paper_golem: {
         badge: "SHELTER",

@@ -11,6 +11,7 @@ import {
   type CardUnlockProgress,
 } from "./card-unlocks";
 import { computeEnemyKillUnlockedRelicIds } from "./difficulty";
+import { getDefeatedEnemyId } from "./late-enemies";
 
 const TRACKED_ENEMY_DEFINITION_IDS = new Set(
   enemyDefinitions
@@ -40,7 +41,7 @@ export function getCombatUnlocks(
   allCards: CardDefinition[]
 ): CombatUnlocks {
   const enemyKillCounts = { ...(runState.enemyKillCounts ?? {}) };
-  for (const { definitionId } of combat.enemies) {
+  for (const definitionId of combat.enemies.map(getDefeatedEnemyId)) {
     if (!isTrackedEnemy(definitionId)) continue;
     enemyKillCounts[definitionId] = (enemyKillCounts[definitionId] ?? 0) + 1;
   }

@@ -1,5 +1,21 @@
 /** Original fiction set in the Panlibrarium, not historical mythology notes. */
 export const priorityFrenchLore: Record<string, [string, string]> = {
+  embalmer: [
+    "Il prépare les morts pour un voyage dont il n’a jamais vu le départ. Tout poison lui sert d’onguent.",
+    "Sous ses bandelettes, une liste de noms attend. Le dernier est le sien, écrit de sa propre main.",
+  ],
+  iron_matryoshka: [
+    "Un forgeron a enfermé une promesse dans une poupée, puis la poupée dans une autre, jusqu’à oublier laquelle il aimait.",
+    "La plus petite est vide. C’est pour elle que toutes les autres montaient la garde.",
+  ],
+  changeling: [
+    "Il n’a pas de visage à lui. Il attend de voir le vôtre, et le porte un peu mieux que vous.",
+    "Resté seul devant l’étang, il ne reflète rien. Quelqu’un a pris sa place dans un berceau, il y a longtemps.",
+  ],
+  bookbinder: [
+    "Il coud ce que les autres écrivent. Plus vous versez d’Encre, plus sa peau de cahiers épaissit.",
+    "Son dernier ouvrage n’a pas de titre. Entre deux pages collées, une main d’enfant a dessiné la sortie.",
+  ],
   ink_slime: [
     "Une phrase abandonnée a coulé hors de sa page. Elle cherche encore un point final où se fixer.",
     "À sa dissolution, une lettre revient sur le papier. Les bibliothécaires refusent de dire quel nom elle commence.",

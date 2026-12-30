@@ -13,6 +13,11 @@ export interface LocalizedEnemyTextEntry {
 
 const FR_ENEMY_NAMES: Record<string, string> = {
   ink_slime: "Gélatine d'encre",
+  embalmer: "Embaumeur",
+  iron_matryoshka: "Matriochka de fer",
+  small_matryoshka: "Petite matriochka",
+  changeling: "Changelin",
+  bookbinder: "Relieur",
   paper_golem: "Golem de papier",
   quill_sprite: "Esprit de plume",
   tome_wraith: "Spectre du tome",

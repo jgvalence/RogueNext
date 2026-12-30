@@ -3,6 +3,17 @@ import { OWN_ATTACK_NAMES_FR } from "@/game/data/signature-attacks";
 export type EnemyAbilityTextLocale = "en" | "fr";
 
 const FR_ENEMY_ABILITY_NAMES: Record<string, string> = {
+  Natron: "Natron",
+  "Tight Wrappings": "Bandelettes serrées",
+  Embalming: "Embaumement",
+  "Iron-Shod Blow": "Coup de bois ferré",
+  "Lacquered Shell": "Coquille laquée",
+  "Lacquered Knock": "Choc laqué",
+  "Borrowed Blow": "Coup emprunté",
+  "Borrowed Guard": "Garde empruntée",
+  "Borrowed Oath": "Serment emprunté",
+  "Binding Press": "Presse à relier",
+  Stitching: "Point de couture",
   Absorb: "Absorption",
   "Abyss Ward": "Garde abyssale",
   "Acid Spew": "Jet acide",

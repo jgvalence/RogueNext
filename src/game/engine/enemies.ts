@@ -1,3 +1,4 @@
+import { applyEmbalming } from "./late-enemies";
 import {
   appendCombatFeedback,
   collectCombatFeedback,
@@ -345,7 +346,11 @@ export function executeOneEnemyTurn(
   current = applyCounterplayAbilityMechanics(current, freshEnemy, ability, rng);
   current = collectCombatFeedback(
     current,
-    applyPackSynergy(current, freshEnemy, ability, enemyDefs),
+    applyEmbalming(
+      applyPackSynergy(current, freshEnemy, ability, enemyDefs),
+      freshEnemy,
+      ability
+    ),
     freshEnemy.instanceId
   );
 
