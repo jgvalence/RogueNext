@@ -701,10 +701,12 @@ export function generateCombatRewards(
       relicSynergyWeight
     );
 
-    // Guarantee the boss-specific relic as a choice if available and not owned
-    const bossRelic = defeatedBossId
-      ? availableRelics.find((r) => r.sourceBossId === defeatedBossId)
-      : undefined;
+    // One relic of the boss itself is always offered, drawn when it has two.
+    const ownRelics = availableRelics.filter(
+      (r) => defeatedBossId && r.sourceBossId === defeatedBossId
+    );
+    const bossRelic =
+      ownRelics.length > 1 ? rng.pick(ownRelics) : ownRelics.at(0);
 
     const bonusBossRelic =
       hasOmensCompass && bossRelics.length > 0

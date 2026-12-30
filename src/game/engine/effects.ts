@@ -1216,6 +1216,13 @@ function applyHealToTarget(
     }));
   }
 
+  if (typeof target === "object" && target.type === "enemy") {
+    return updateEnemy(state, target.instanceId, (enemy) => ({
+      ...enemy,
+      currentHp: Math.min(enemy.maxHp, enemy.currentHp + amount),
+    }));
+  }
+
   return state;
 }
 

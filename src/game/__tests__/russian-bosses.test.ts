@@ -18,7 +18,9 @@ import {
   getKoscheiUiState,
   initializeKoscheiCombat,
   synchronizeKoscheiCombatState,
+  triggerKoscheiPhaseShift,
 } from "../engine/koschei";
+import { getEnemyIntentPendingPhaseExtraEffects } from "../engine/enemy-intent-preview";
 import { createRNG } from "../engine/rng";
 import type { CombatState } from "../schemas/combat-state";
 import type { EnemyState } from "../schemas/entities";
@@ -346,6 +348,24 @@ describe("russian bosses", () => {
     expect(
       state.enemies.some((enemy) => enemy.definitionId === "koschei_black_egg")
     ).toBe(false);
+  });
+
+  it("koschei calls nobody in phase 2, and announces nobody", () => {
+    const wounded = makeEnemyState("koschei_deathless");
+    wounded.currentHp = Math.floor(wounded.maxHp / 2);
+    const state = initializeKoscheiCombat(makeCombatState([wounded]));
+    const before = state.enemies.map((enemy) => enemy.definitionId);
+    const after = triggerKoscheiPhaseShift(state);
+    expect(after.enemies.map((enemy) => enemy.definitionId)).toEqual(before);
+    expect(after.nextPlayerDisruption?.extraCardCost).toBe(1);
+
+    const announced = getEnemyIntentPendingPhaseExtraEffects(
+      state,
+      state.enemies[0]!
+    );
+    expect(announced.map(({ type }) => type)).toEqual([
+      "INCREASE_CARD_COST_NEXT_TURN",
+    ]);
   });
 
   it("koschei phase 2 reseals the current vessel once before exposing the next step", () => {

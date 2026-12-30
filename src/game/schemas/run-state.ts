@@ -113,6 +113,9 @@ export const RunStateSchema = z.object({
   startingCardRemovalUsed: z.boolean().optional(),
   survivalOnceUsed: z.boolean().optional(),
   map: z.array(z.array(RoomNodeSchema)),
+  // Bosses of the floors already left, oldest first. Absent from runs started
+  // before 2026-12-30: they only remember the floor they leave.
+  metBossIds: z.array(z.string()).optional(),
   combat: CombatStateSchema.nullable().default(null),
   currentBiome: BiomeType.default("LIBRARY"),
   pendingBiomeChoices: z.array(BiomeType).min(2).nullable().default(null),

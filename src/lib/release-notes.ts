@@ -44,6 +44,64 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    id: "2026-12-30.2",
+    date: "2026-12-30",
+    rulesVersion: "2026-12-30.2",
+    title: {
+      fr: "Des attaques propres à chaque ennemi",
+      en: "Attacks of their own for the enemies",
+    },
+    sections: [
+      {
+        kind: "gameplay",
+        items: [
+          {
+            fr: "Les 18 boss ne partagent plus « Balayage de domination » et « Représailles alliées ». Chacun a deux attaques à lui : Fenrir vous traque et vous fait saigner, Méduse gèle une carte, Hel vous fait piocher une carte de moins.",
+            en: "The 18 bosses no longer share Dominion Sweep and Ally Reckoning. Each has two attacks of its own: Fenrir hunts you and makes you bleed, Medusa freezes a card, Hel makes you draw one card less.",
+          },
+          {
+            fr: "Même chose pour 9 élites et 12 ennemis ordinaires. Leurs attaques ont une force voisine des anciennes, et frappent toujours vos alliés quand vous en avez.",
+            en: "The same goes for 9 elites and 12 regular enemies. Their attacks are about as strong as the old ones, and still strike your allies when you have some.",
+          },
+          {
+            fr: "Neuf boss ont deux reliques, mais la seconde n’apparaissait presque jamais. Le jeu tire maintenant au sort entre les deux : après Koschei, par exemple, l’Os de l’immortel ou le Pendentif Sans-Mort.",
+            en: "Nine bosses have two relics, but the second one almost never showed up. The game now draws between the two: after Koschei, for example, the Deathless Bone or the Deathless Locket.",
+          },
+          {
+            fr: "Vous n’affrontez plus deux fois le même boss dans une partie, même quand un monde revient au troisième étage (sauf avec la Ruée vers les boss). En mode infini, un boss ne revient qu’après les autres de son monde.",
+            en: "You no longer face the same boss twice in a run, even when a realm comes back on the third floor (except with Boss Rush). In infinite mode, a boss only returns after the others of its realm.",
+          },
+        ],
+      },
+      {
+        kind: "balance",
+        items: [
+          {
+            fr: "À partir de la D1, les boss des deux premiers étages ont 10 % de PV en plus et frappent 15 % plus fort. À partir de la D3, les ennemis ordinaires du troisième étage frappent 10 % moins fort.",
+            en: "From D1 on, the bosses of the first two floors have 10% more HP and hit 15% harder. From D3 on, the regular enemies of the third floor hit 10% less hard.",
+          },
+          {
+            fr: "Koschei n’appelle plus son Héraut à la moitié de ses PV : son combat, déjà le plus long, coûtait bien plus cher que ceux des autres boss.",
+            en: "Koschei no longer calls his Herald at half HP: his fight, already the longest, cost far more than those of the other bosses.",
+          },
+        ],
+      },
+      {
+        kind: "fixes",
+        items: [
+          {
+            fr: "« Festin ancestral », de l’Ombre de Dagda, annonçait 6 PV rendus sans rien rendre. Le boss les récupère maintenant.",
+            en: "Ancient Feast, from Dagda’s Shadow, announced 6 HP restored but gave nothing. The boss now recovers them.",
+          },
+          {
+            fr: "Quand un ennemi renforce les autres, l’annonce dit « Groupe +2 Force » au lieu de « Alliés », qui pouvait faire croire à vos propres alliés.",
+            en: "When an enemy strengthens the others, it announces “Group +2 Strength” instead of “Allies”, which could be read as your own allies.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "2026-12-30.1",
     date: "2026-12-30",
     rulesVersion: "2026-12-30.1",

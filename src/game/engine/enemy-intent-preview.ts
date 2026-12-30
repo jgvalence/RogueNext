@@ -1435,7 +1435,6 @@ export function getEnemyIntentPendingPhaseExtraEffects(
       ];
     case "koschei_deathless":
       return [
-        { source: "phase2", type: "SUMMON_ENEMY", enemyId: "koschei_herald" },
         {
           source: "phase2",
           type: "INCREASE_CARD_COST_NEXT_TURN",

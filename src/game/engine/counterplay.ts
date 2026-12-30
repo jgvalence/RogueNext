@@ -1,3 +1,4 @@
+import { getReplacedAttack } from "../data/signature-attacks";
 import type { Effect } from "../schemas/effects";
 
 /** The second blow of an attack that exists because the hero has allies. */
@@ -10,7 +11,7 @@ export function getCounterplayStrike(
     target: "all_allies" as const,
     effects: [{ type: "DAMAGE" as const, value }],
   });
-  switch (abilityName) {
+  switch (getReplacedAttack(abilityName)) {
     case "Split Assault":
       return strikeAllies(4);
     case "Predator Formation":

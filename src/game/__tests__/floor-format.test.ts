@@ -382,8 +382,8 @@ describe("bosses and enemies of an 8-room floor", () => {
             [0.9, 1.1, 1.15],
           ],
           boss: [
-            [0.95, 1, 1],
-            [0.85, 1, 1],
+            [1.05, 1.1, 1],
+            [0.98, 1.15, 1],
           ],
         },
       ],
@@ -399,8 +399,8 @@ describe("bosses and enemies of an 8-room floor", () => {
             [1.05, 1.1, 1.12],
           ],
           boss: [
-            [1.08, 1.02, 1.05],
-            [1.15, 1.06, 1.08],
+            [1.19, 1.12, 1.05],
+            [1.32, 1.22, 1.08],
           ],
         },
       ],
@@ -409,15 +409,15 @@ describe("bosses and enemies of an 8-room floor", () => {
         {
           normal: [
             [1.25, 1.02, 1.02],
-            [1.03, 1.03, 1.03],
+            [1.03, 1.03, 0.93],
           ],
           elite: [
             [1.02, 1.02, 1.05],
             [1.02, 1.05, 1.07],
           ],
           boss: [
-            [1.03, 1.03, 1.03],
-            [1.09, 1.03, 1.03],
+            [1.13, 1.13, 1.03],
+            [1.25, 1.18, 1.03],
           ],
         },
       ],
@@ -426,15 +426,15 @@ describe("bosses and enemies of an 8-room floor", () => {
         {
           normal: [
             [1.17, 1.03, 1.03],
-            [1.02, 1.04, 1.04],
+            [1.02, 1.04, 0.94],
           ],
           elite: [
             [1.03, 1.03, 1.03],
             [1.02, 1.04, 1.05],
           ],
           boss: [
-            [1.02, 1.03, 1.03],
-            [1.06, 1.04, 1.04],
+            [1.12, 1.13, 1.03],
+            [1.22, 1.2, 1.04],
           ],
         },
       ],
@@ -443,15 +443,15 @@ describe("bosses and enemies of an 8-room floor", () => {
         {
           normal: [
             [1.07, 1, 1],
-            [1.01, 1.03, 1.03],
+            [1.01, 1.03, 0.93],
           ],
           elite: [
             [1, 1, 1],
             [1.01, 1.03, 1.04],
           ],
           boss: [
-            [1, 1, 1],
-            [1.03, 1.03, 1],
+            [1.1, 1.1, 1],
+            [1.19, 1.18, 1],
           ],
         },
       ],
@@ -520,7 +520,12 @@ describe("bosses and enemies of an 8-room floor", () => {
             if (kind === "normal" && floor === 1 && level < 3) continue;
             const name = `${kind}, floor ${floor}, D${level}`;
             expect(now!.hp, name).toBeGreaterThanOrEqual(before!.hp);
-            expect(now!.damage, name).toBeGreaterThanOrEqual(before!.damage);
+            // Softer from D3 on, in exchange for stronger bosses before it: such
+            // a fight costs as much HP on D3 as on D2, no less.
+            const softer = kind === "normal" && floor === 3 && level === 3;
+            expect(now!.damage, name).toBeGreaterThanOrEqual(
+              before!.damage * (softer ? 0.94 : 1)
+            );
           }
         }
       }

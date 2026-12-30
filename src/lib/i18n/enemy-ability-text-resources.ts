@@ -1,3 +1,5 @@
+import { OWN_ATTACK_NAMES_FR } from "@/game/data/signature-attacks";
+
 export type EnemyAbilityTextLocale = "en" | "fr";
 
 const FR_ENEMY_ABILITY_NAMES: Record<string, string> = {
@@ -7,7 +9,6 @@ const FR_ENEMY_ABILITY_NAMES: Record<string, string> = {
   "Aegis Oath": "Serment de l'égide",
   "Alien Carapace": "Carapace alien",
   "Alien Claw": "Griffe alien",
-  "Ally Reckoning": "Représailles alliées",
   "Amorphous Slam": "Choc amorphe",
   "Ancestral Fear": "Terreur ancestrale",
   "Ancestral Weave": "Tissage ancestral",
@@ -80,7 +81,6 @@ const FR_ENEMY_ABILITY_NAMES: Record<string, string> = {
   Disarm: "Désarmement",
   "Divine Scorch": "Brûlure divine",
   "Divine Spear": "Lance divine",
-  "Dominion Sweep": "Balayage de domination",
   "Double Swing": "Double taille",
   Drain: "Drain",
   "Drowning Grasp": "Étreinte noyante",
@@ -186,7 +186,6 @@ const FR_ENEMY_ABILITY_NAMES: Record<string, string> = {
   "Piercing Dive": "Piqué perforant",
   "Poison Tip": "Pointe empoisonnée",
   Pounce: "Bond assaillant",
-  "Predator Formation": "Formation de prédateurs",
   "Primal Roar": "Rugissement primordial",
   "Psychic Scalpel": "Scalpel psychique",
   Pulverize: "Pulvérisation",
@@ -258,7 +257,6 @@ const FR_ENEMY_ABILITY_NAMES: Record<string, string> = {
   "Spear Thrust": "Percée de lance",
   "Spectral Strike": "Frappe spectrale",
   Splatter: "Éclaboussure",
-  "Split Assault": "Assaut scindé",
   "Spore Cloud": "Nuage de spores",
   "Star Blade": "Lame stellaire",
   "Stellar Crash": "Impact stellaire",
@@ -330,7 +328,7 @@ const ENEMY_ABILITY_TEXT_RESOURCES: Record<
   Record<string, string>
 > = {
   en: {},
-  fr: FR_ENEMY_ABILITY_NAMES,
+  fr: { ...FR_ENEMY_ABILITY_NAMES, ...OWN_ATTACK_NAMES_FR },
 };
 
 export function getEnemyAbilityText(

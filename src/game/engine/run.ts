@@ -10,6 +10,7 @@ import type { ComputedMetaBonuses } from "../schemas/meta";
 import { DEFAULT_RUN_ANALYTICS } from "../schemas/analytics";
 import { GAME_CONSTANTS } from "../constants";
 import { enemyDefinitions } from "../data/enemies";
+import { isOwnAttack } from "../data/signature-attacks";
 import { getOfferableRelicIds, relicDefinitions } from "../data/relics";
 import { getCharacterById } from "../data/characters";
 import type { CardUnlockProgress } from "./card-unlocks";
@@ -177,9 +178,12 @@ function getEnemySelectionWeight(
   return tierWeight * hpWeight * biomeWeight;
 }
 
+/** The own attacks do not count: they must not change who fights together. */
 function hasDisruptionAbility(enemy: EnemyDef): boolean {
-  return enemy.abilities.some((ability) =>
-    ability.effects.some((effect) => DISRUPTION_EFFECT_TYPES.has(effect.type))
+  return enemy.abilities.some(
+    ({ name, effects }) =>
+      !isOwnAttack(name) &&
+      effects.some((effect) => DISRUPTION_EFFECT_TYPES.has(effect.type))
   );
 }
 
@@ -1404,7 +1408,7 @@ function buildFloorMapCandidate(
   difficultyLevel: number,
   isInfiniteMode: boolean,
   rooms: number,
-  previousBossId?: string,
+  metBossIds?: readonly string[],
   templateOverride?: FloorMapTemplate
 ): RoomNode[][] {
   const template = applyTemplateMapRules(
@@ -1508,7 +1512,7 @@ function buildFloorMapCandidate(
             false,
             isInfiniteMode,
             undefined,
-            previousBossId
+            metBossIds
           ).enemyIds,
           undefined,
           node.nextKeys
@@ -1854,8 +1858,8 @@ export function generateFloorMap(
   options?: {
     maxAttempts?: number;
     onGenerated?: (fallback: boolean, attempts: number) => void;
-    /** Boss of the floor just left: it does not come back right away. */
-    previousBossId?: string;
+    /** Bosses of the floors already left, oldest first: none comes back. */
+    metBossIds?: readonly string[];
     /** Runs started with 16-room floors keep them until they end. */
     rooms?: number;
   }
@@ -1877,7 +1881,7 @@ export function generateFloorMap(
       difficultyLevel,
       isInfiniteMode,
       rooms,
-      options?.previousBossId
+      options?.metBossIds
     );
     if (!isValidFloorMapCandidate(candidate, mapRules)) continue;
     const map = isLongFloor(rooms) ? candidate : keepReachableRooms(candidate);
@@ -1904,7 +1908,7 @@ export function generateFloorMap(
     difficultyLevel,
     isInfiniteMode,
     rooms,
-    options?.previousBossId,
+    options?.metBossIds,
     mapRules.forceSingleChoice || mapRules.bossOnlyCombats
       ? buildLinearTemplate(rooms)
       : fallbackTemplate
@@ -1913,6 +1917,21 @@ export function generateFloorMap(
     throw new Error("Invalid fallback map");
   options?.onGenerated?.(true, maxAttempts);
   return fallback;
+}
+
+/**
+ * Bosses a floor can end on: those the run has not met yet. Once a long run has
+ * met every boss of the biome, only the last one met there stays away.
+ */
+function getBossesLeft(
+  bossPool: string[],
+  metBossIds: readonly string[]
+): string[] {
+  const neverMet = bossPool.filter((id) => !metBossIds.includes(id));
+  if (neverMet.length > 0) return neverMet;
+  const lastMet = metBossIds.filter((id) => bossPool.includes(id)).at(-1);
+  const others = bossPool.filter((id) => id !== lastMet);
+  return others.length > 0 ? others : bossPool;
 }
 
 /**
@@ -1931,7 +1950,7 @@ function generateRoomEnemies(
   bossOnlyCombats = false,
   isInfiniteMode = false,
   formationRoll = 1,
-  previousBossId?: string,
+  metBossIds: readonly string[] = [],
   rooms: number = SHORT_FLOOR.rooms
 ): { enemyIds: string[]; isElite: boolean } {
   const difficultyModifiers = getDifficultyModifiers(difficultyLevel);
@@ -1947,10 +1966,8 @@ function generateRoomEnemies(
     if (bossPool.length === 0) {
       return { enemyIds: ["chapter_guardian"], isElite: false };
     }
-    // Two floors in a row never end on the same boss, when the biome has another.
-    const otherBosses = bossPool.filter((id) => id !== previousBossId);
     return {
-      enemyIds: [rng.pick(otherBosses.length > 0 ? otherBosses : bossPool)],
+      enemyIds: [rng.pick(getBossesLeft(bossPool, metBossIds))],
       isElite: false,
     };
   }
@@ -2635,6 +2652,13 @@ export function advanceFloor(
   const isOpeningBiomeChoice =
     state.floor === 1 && state.currentRoom === 0 && state.combat === null;
   const newFloor = isOpeningBiomeChoice ? state.floor : state.floor + 1;
+  const bossLeftBehind = isOpeningBiomeChoice
+    ? undefined
+    : state.map.at(-1)?.[0]?.enemyIds?.[0];
+  const metBossIds = [
+    ...(state.metBossIds ?? []),
+    ...(bossLeftBehind ? [bossLeftBehind] : []),
+  ];
   const newMap = generateFloorMap(
     newFloor,
     rng,
@@ -2643,9 +2667,7 @@ export function advanceFloor(
     state.selectedDifficultyLevel ?? 0,
     {
       rooms: getFloorFormat(state.map).rooms,
-      previousBossId: isOpeningBiomeChoice
-        ? undefined
-        : state.map.at(-1)?.[0]?.enemyIds?.[0],
+      metBossIds,
     }
   );
 
@@ -2679,6 +2701,7 @@ export function advanceFloor(
       ? state.playerCurrentHp
       : getHpOnNextFloor(state),
     map: newMap,
+    metBossIds,
     currentBiome: biome,
     pendingBiomeChoices: null,
     // The guided first run discovers rewriting on its second floor.

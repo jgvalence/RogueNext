@@ -857,9 +857,7 @@ describe("enemy intent previews", () => {
       "Rally 6/14"
     );
     expect(markers.map((marker) => marker.compactLabel)).toContain("War 0/14");
-    expect(chips.some((chip) => chip.includes("Allies +2 Strength"))).toBe(
-      true
-    );
+    expect(chips.some((chip) => chip.includes("Group +2 Strength"))).toBe(true);
   });
 
   it("says that a verse is interrupted instead of asking for 0 more damage", async () => {

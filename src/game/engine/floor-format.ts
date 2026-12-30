@@ -37,8 +37,10 @@ export interface FloorFormat {
    * and D1, a single Defend stopped the first enemies, with energy left to
    * attack: they hit harder, within what the next difficulty does. On D3, the
    * larger groups of the first floor had no more HP in all than those of D2,
-   * then D4 was a big step. From D3 on, nothing is ever weaker than on the
-   * difficulty before. The two guided rooms of the first run are left alone.
+   * then D4 was a big step. From D1 on, the bosses of the first two floors were
+   * hardly a threat: they got stronger and, from D3 on, the ordinary fights of
+   * the last floor got softer in exchange. The two guided rooms of the first
+   * run are left alone.
    */
   tuningByDifficulty: Readonly<
     Record<number, Partial<Record<EnemyKind, FightTuning>>>
@@ -85,27 +87,27 @@ export const SHORT_FLOOR: FloorFormat = {
     1: {
       normal: { hp: [1.5, 1, 1], damage: [1.3, 1.1, 1] },
       elite: { hp: [1, 1, 1], damage: [0.9, 1.1, 1.15] },
-      boss: { hp: [0.95, 1, 1], damage: [0.85, 1, 1] },
+      boss: { hp: [1.05, 1.1, 1], damage: [0.98, 1.15, 1] },
     },
     2: {
       normal: { hp: [1.25, 1, 1], damage: [1.1, 1.06, 1.06] },
       elite: { hp: [1, 1.05, 1.08], damage: [1.05, 1.1, 1.12] },
-      boss: { hp: [1.08, 1.02, 1.05], damage: [1.15, 1.06, 1.08] },
+      boss: { hp: [1.19, 1.12, 1.05], damage: [1.32, 1.22, 1.08] },
     },
     3: {
-      normal: { hp: [1.25, 1.02, 1.02], damage: [1.03, 1.03, 1.03] },
+      normal: { hp: [1.25, 1.02, 1.02], damage: [1.03, 1.03, 0.93] },
       elite: { hp: [1.02, 1.02, 1.05], damage: [1.02, 1.05, 1.07] },
-      boss: { hp: [1.03, 1.03, 1.03], damage: [1.09, 1.03, 1.03] },
+      boss: { hp: [1.13, 1.13, 1.03], damage: [1.25, 1.18, 1.03] },
     },
     4: {
-      normal: { hp: [1.17, 1.03, 1.03], damage: [1.02, 1.04, 1.04] },
+      normal: { hp: [1.17, 1.03, 1.03], damage: [1.02, 1.04, 0.94] },
       elite: { hp: [1.03, 1.03, 1.03], damage: [1.02, 1.04, 1.05] },
-      boss: { hp: [1.02, 1.03, 1.03], damage: [1.06, 1.04, 1.04] },
+      boss: { hp: [1.12, 1.13, 1.03], damage: [1.22, 1.2, 1.04] },
     },
     5: {
-      normal: { hp: [1.07, 1, 1], damage: [1.01, 1.03, 1.03] },
+      normal: { hp: [1.07, 1, 1], damage: [1.01, 1.03, 0.93] },
       elite: { hp: [1, 1, 1], damage: [1.01, 1.03, 1.04] },
-      boss: { hp: [1, 1, 1], damage: [1.03, 1.03, 1] },
+      boss: { hp: [1.1, 1.1, 1], damage: [1.19, 1.18, 1] },
     },
   },
   resourcesPerBoss: [2, 3, 4, 5, 6, 7],

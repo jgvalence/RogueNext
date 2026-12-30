@@ -16,8 +16,7 @@ const babaYagaHutBossMechanics: BossMechanics = {
 };
 
 const koscheiDeathlessBossMechanics: BossMechanics = {
-  onPhaseThreshold: ({ state, enemyDefs }) =>
-    triggerKoscheiPhaseShift(state, enemyDefs),
+  onPhaseThreshold: ({ state }) => triggerKoscheiPhaseShift(state),
   onAbilityResolved: ({ state, ability, enemy, target, rng }) => {
     return applyKoscheiAbilityMechanics(
       state,

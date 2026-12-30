@@ -2273,9 +2273,9 @@ export const fr = {
     addCardToDiscardNamed: "Défausse +{{value}} {{card}}",
     drainAllInk: "Vide toute votre encre",
     selfDamage: "Perd {{value}} PV",
-    alliesGainBlock: "Alliés +{{value}} Armure",
-    alliesGainBuff: "Alliés +{{value}} {{buff}}",
-    alliesGainThorns: "Alliés +{{value}} Épines",
+    alliesGainBlock: "Groupe +{{value}} Armure",
+    alliesGainBuff: "Groupe +{{value}} {{buff}}",
+    alliesGainThorns: "Groupe +{{value}} Épines",
     redactCardCost: "Corrompt {{value}} carte : +1 coût",
     redactCardText:
       "Censure {{value}} carte : perd amélioration et version encrée",

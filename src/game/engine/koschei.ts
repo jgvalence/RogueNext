@@ -6,7 +6,6 @@ import {
   applyBonusDamageIfPlayerDebuffed,
   applyNextTurnCardCostIncrease,
   healEnemy,
-  summonEnemyIfPossible,
 } from "./boss-mechanics/shared";
 import type { EffectTarget } from "./effects";
 import type { RNG } from "./rng";
@@ -393,13 +392,9 @@ export function synchronizeKoscheiCombatState(state: CombatState): CombatState {
   return enforceKoscheiImmortality(current);
 }
 
-export function triggerKoscheiPhaseShift(
-  state: CombatState,
-  enemyDefs?: Parameters<typeof summonEnemyIfPossible>[2]
-): CombatState {
-  let current = synchronizeKoscheiCombatState(state);
-  current = summonEnemyIfPossible(current, "koschei_herald", enemyDefs);
-  return applyNextTurnCardCostIncrease(current, 1);
+/** No reinforcement here: breaking three vessels is already a long fight. */
+export function triggerKoscheiPhaseShift(state: CombatState): CombatState {
+  return applyNextTurnCardCostIncrease(synchronizeKoscheiCombatState(state), 1);
 }
 
 export function applyKoscheiAbilityMechanics(
