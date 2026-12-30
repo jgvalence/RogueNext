@@ -1,6 +1,6 @@
 # Panlibrarium · Liste de travail
 
-**Mise à jour du 30 décembre 2026** · Règles `2026-12-30.2` · [État du jeu](ETAT_DU_JEU.md) · [Passe du 22/12](passe-nuit-2026-12-22/README.md) · [Derniers résultats](courbe-2026-12-22/README.md) · [Ancien suivi](TODO-HISTORIQUE.md)
+**Mise à jour du 30 décembre 2026** · Règles `2026-12-30.3` · [État du jeu](ETAT_DU_JEU.md) · [Passe du 22/12](passe-nuit-2026-12-22/README.md) · [Derniers résultats](courbe-2026-12-22/README.md) · [Ancien suivi](TODO-HISTORIQUE.md)
 
 ## Reprendre ici
 
@@ -8,7 +8,7 @@
 
 **En cours · refonte des cartes** — Une étape à la fois, mesurée avant la suivante ([mesures](refonte-cartes-2026-12-29/README.md)). Faits : réserve d’Encre par héros, cinq cartes à risque, améliorations A et B de toutes les cartes, Calligraphie et Venin, retrait de 29 cartes battues ou en double, Pouvoirs qui durent, Dossiers et Trophées refaits, 22 cartes plus chères et contrepartie des reliques d’Énergie, 17 nouvelles cartes illustrées, équilibrage par héros ([mesures](refonte-cartes-2026-12-29/heros.md)), dix histoires refaites et plus aucune sans effet ([détail](refonte-cartes-2026-12-29/histoires.md)), Scribe renforcé, D3 à D5 un peu plus dures. Terminé.
 
-**En cours · les ennemis** — Une étape à la fois ([mesures](ennemis-2026-12-30/README.md)). Faits, règles `2026-12-30.2` : attaques propres à 18 boss, 9 élites et 12 ennemis ordinaires, tirage entre les deux reliques d’un boss, jamais deux fois le même boss dans une partie, boss des étages 1 et 2 plus forts, neuf groupes qui s’entraident à partir de la D2, quatre nouveaux ennemis à partir de la D3, et une D3 plus dure, à mi-chemin entre la D2 et la D4 (Scribe à surveiller). **Prochaine action : essais avec de vraies personnes**, puis les cinq autres ennemis de D3, un par monde restant.
+**En cours · les ennemis** — Une étape à la fois ([mesures](ennemis-2026-12-30/README.md)). Faits, règles `2026-12-30.2` : attaques propres à 18 boss, 9 élites et 12 ennemis ordinaires, tirage entre les deux reliques d’un boss, jamais deux fois le même boss dans une partie, boss des étages 1 et 2 plus forts, neuf groupes qui s’entraident à partir de la D2, quatre nouveaux ennemis à partir de la D3, et une D3 plus dure, à mi-chemin entre la D2 et la D4 (Scribe à surveiller). Règles `2026-12-30.3` : cinq autres ennemis de D3 (un par monde), cartes et reliques de Bestiaire des neuf, une attaque de plus pour dix élites en D4, phase 2 des boss aux deux tiers des PV en D5. **Prochaine action : essais avec de vraies personnes**, surtout le Scribe en D3. Ensuite, après accord : Armure des ennemis qui suit leurs PV, duos simples en D1.
 
 **En cours · l’identité du jeu (ID-01)** — Idée directrice : « Chaque partie laisse un livre. On gagne en réécrivant celui des autres. » La réécriture est publiée depuis le 24/12 (règles `2026-12-24.1`). Cartes et taux de rareté revus le même jour (règles `2026-12-24.2`). Le joueur refait une D2 sur le site ; la D3 et la suite se règlent après, au fur et à mesure. La nuit du 23 au 24/12 est publiée le 24/12 (note `2026-12-24.2`) : [rapport](nuit-2026-12-24/README.md). ID-02 (combat contre un livre) est mis de côté jusqu’à ce que le reste du jeu soit fonctionnel.
 
@@ -42,7 +42,7 @@ Remplacer l’identifiant selon le sujet. Pour retrouver un ticket, utiliser par
 
 - [x] **VIS-01 et VIS-02** — Combat chargé et gestes vérifiés en navigateur, états du marchand et des événements harmonisés. [Preuves et limites](PASSE_AUTONOME_2026-10-12.md).
 - [x] **UI-01 à UI-05** — Accueil, Bibliothèque, collection, bestiaire, historique, classement et règles harmonisés. [Menus](REFONTE_MENUS_2026-10-11.md).
-- [x] **ART-00** — [292 illustrations de cartes](ILLUSTRATIONS_CARTES_2026-10-10.md), [101 illustrations d’ennemis dont 18 boss](ILLUSTRATIONS_ENNEMIS_BOSS_2026-10-10.md) et [lieux et événements](ILLUSTRATIONS_LIEUX_2026-10-10.md) intégrés. Garder la direction peinte, encre et laiton.
+- [x] **ART-00** — [296 illustrations de cartes](ILLUSTRATIONS_CARTES_2026-10-10.md), [111 illustrations d’ennemis dont 18 boss](ILLUSTRATIONS_ENNEMIS_BOSS_2026-10-10.md) et [lieux et événements](ILLUSTRATIONS_LIEUX_2026-10-10.md) intégrés. Garder la direction peinte, encre et laiton.
 - [x] **TECH-01** — Contrats d’effets, reprise d’anciennes statistiques, récompenses, achats et purges déjà couverts sur les scénarios de [l’ancien suivi](TODO-HISTORIQUE.md). Maintenir ces tests.
 - [x] **JEU-01** — [Premier embranchement, Encre au deuxième combat, Refrain et diversité des récompenses](bilan-2026-12-18/CORRECTIONS.md), [groupes](bilan-2026-12-18/RENCONTRES.md), [défi du boss](bilan-2026-12-18/BOSS.md) et [Onglets](bilan-2026-12-18/ONGLETS.md) en place. Vérifier leur usage en conditions réelles.
 - [x] **BAL-00** — Quatre attaques de Pioche et Archives, bonus visible et D4 intermédiaire intégrés. [Bilan et variante écartée](bilan-2026-12-18/OFFENSIVE.md). Les tests ciblés passent. L’amélioration des chances de victoire reste à confirmer dans BAL-04.

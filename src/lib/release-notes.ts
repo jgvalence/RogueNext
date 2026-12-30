@@ -44,6 +44,61 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    id: "2026-12-30.3",
+    date: "2026-12-30",
+    rulesVersion: "2026-12-30.3",
+    title: {
+      fr: "Cinq nouveaux ennemis, neuf récompenses",
+      en: "Five new enemies, nine rewards",
+    },
+    sections: [
+      {
+        kind: "gameplay",
+        items: [
+          {
+            fr: "Cinq nouveaux ennemis à partir de la D3 : chaque monde a maintenant le sien. Le Valravn se nourrit des ennemis qui tombent. La Fille d’Arachné tisse de l’Armure quand vous jouez beaucoup de cartes. Le Chuchoteur des abysses frappe plus fort pour chaque carte gardée en main. Le Porte-soleil gagne de la Force si vous le laissez tranquille. Le Kishi mord ceux qui n’ont pas d’Armure.",
+            en: "Five new enemies from D3 on: every realm now has its own. The Valravn feeds on the enemies that fall. Arachne’s Daughter weaves Block when you play many cards. The Abyssal Whisperer hits harder for each card kept in hand. The Sun Bearer gains Strength if you leave it alone. The Kishi bites those who have no Block.",
+          },
+          {
+            fr: "Les neuf ennemis apparus à partir de la D3 ont leur récompense de Bestiaire, débloquée après cinq victoires : une nouvelle carte pour chaque héros et cinq reliques, dont la Poupée gigogne, qui vous rend de l’Armure quand un coup brise la vôtre.",
+            en: "The nine enemies that appear from D3 on have their Bestiary reward, unlocked after five wins: a new card for each hero and five relics, such as the Nesting Doll, which gives you Block back when a hit breaks yours.",
+          },
+        ],
+      },
+      {
+        kind: "balance",
+        items: [
+          {
+            fr: "À partir de la D4, dix élites ont une attaque de plus. Le Colosse du tome, par exemple, lâche une avalanche de pages quand il est à moins de la moitié de ses PV.",
+            en: "From D4 on, ten elites have one more attack. The Tome Colossus, for example, drops an avalanche of pages when it is below half its HP.",
+          },
+          {
+            fr: "En D5, les boss passent en phase 2 aux deux tiers de leurs PV au lieu de la moitié.",
+            en: "In D5, bosses enter phase 2 at two thirds of their HP instead of half.",
+          },
+        ],
+      },
+      {
+        kind: "interface",
+        items: [
+          {
+            fr: "Le panneau d’un boss dit à combien de PV sa phase 2 commence, dans toutes les difficultés.",
+            en: "The panel of a boss tells at how many HP its phase 2 starts, in every difficulty.",
+          },
+        ],
+      },
+      {
+        kind: "fixes",
+        items: [
+          {
+            fr: "« Riposte du cobra » et « Choc épineux » donnaient leurs 2 Épines à votre héros au lieu de l’ennemi. Le Gardien de Wadjet et la Bête de ronces les gardent maintenant pour eux.",
+            en: "Cobra Retaliation and Thorned Slam gave their 2 Thorns to your hero instead of the enemy. The Wadjet Guardian and the Briar Beast now keep them for themselves.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "2026-12-30.2",
     date: "2026-12-30",
     rulesVersion: "2026-12-30.2",

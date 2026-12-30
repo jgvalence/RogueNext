@@ -1,13 +1,17 @@
-# Ennemis : attaques propres, groupes qui s'entraident, quatre nouveaux venus
+# Ennemis : attaques propres, groupes qui s'entraident, neuf nouveaux venus
 
-30 décembre 2026 · Règles `2026-12-30.2`
+30 décembre 2026 · Règles `2026-12-30.2`, puis `2026-12-30.3` pour les étapes 5 à 8
 
-Un plan en quatre étapes, un commit chacune :
+Un plan par étapes, un commit chacune :
 
 1. **Attaques propres**, et des boss plus sérieux aux deux premiers étages.
 2. **Groupes** : neuf combinaisons d'ennemis qui s'entraident, à partir de la D2.
 3. **Progression de D3 à D5** : publiée avant, avec les histoires (règles `2026-12-30.1`), puis une D3 plus dure dans ce lot.
 4. **Quatre nouveaux ennemis** à partir de la D3.
+5. **Cinq autres**, un par monde restant.
+6. **Cartes et reliques de Bestiaire** des neuf nouveaux ennemis.
+7. **D4** : une attaque de plus pour dix élites.
+8. **D5** : les boss passent en phase 2 plus tôt.
 
 Les chiffres viennent d'un pilote automatique qui prépare son tour entier. Ils comparent deux versions du jeu ; ils ne prévoient pas le taux de victoire d'une personne.
 
@@ -139,8 +143,8 @@ La courbe complète devient 73, 66, 60, 53 et 44 % de D1 à D5. Le Scribe paie l
 | Relieur (Bibliothèque)      |     30     | Il gagne 3 Armure par Encre dépensée, 9 au plus par tour                                                          |
 
 - La Matriochka brisée quitte le combat. Sa première poupée la représente dans le compte du Bestiaire (`getDefeatedEnemyId`).
-- Ils n'ont encore ni carte ni relique de Bestiaire. Leur fiche dit qu'ils se montrent à partir de la difficulté 3.
-- Cinq illustrations, méthode et consignes dans [enemy-art-2026-10-10](../enemy-art-2026-10-10/embalmer.json).
+- Leur fiche dit qu'ils se montrent à partir de la difficulté 3. Leurs cartes et reliques sont à l'étape 6.
+- Dix illustrations avec l'étape 5, méthode et consignes dans [enemy-art-2026-10-10](../enemy-art-2026-10-10/embalmer.json).
 
 ### Mesures
 
@@ -153,6 +157,116 @@ La courbe complète devient 73, 66, 60, 53 et 44 % de D1 à D5. Le Scribe paie l
 | Matriochka de fer  |   159   |   11 %    |  3,0  |  5,7 %   |
 | _Aucun des quatre_ |  1 782  |   10 %    |  2,5  |  4,7 %   |
 | Embaumeur          |   74    |    9 %    |  2,6  |  4,1 %   |
+
+## Étape 5 · Cinq autres ennemis
+
+Un par monde restant, à partir de la D3, même poids de tirage et mêmes fichiers que les quatre premiers.
+
+| Ennemi                  | PV de base | Règle                                                                                                               |
+| ----------------------- | :--------: | ------------------------------------------------------------------------------------------------------------------- |
+| Valravn (Vikings)       |     24     | Quand un autre ennemi tombe, il récupère des PV et gagne 2 Force                                                    |
+| Fille d'Arachné (Grèce) |     26     | À partir de votre 3e carte du tour, chaque carte lui donne 3 Armure, 9 au plus par tour                             |
+| Chuchoteur des abysses  |     26     | Chaque carte gardée en main à la fin du tour ajoute 2 dégâts à son coup, 6 au plus                                  |
+| Porte-soleil (Aztèques) |     32     | Il gagne 2 Force à son tour, sauf si vous lui avez retiré assez de PV depuis le précédent ; l'étiquette dit combien |
+| Kishi (Savanes)         |     26     | Son coup fait 5 dégâts de plus quand vous n'avez pas d'Armure                                                       |
+
+Deux défauts du tirage, trouvés en mesurant et corrigés dans `run.ts` :
+
+- Le générateur prenait un nouvel ennemi pour un choix « peu gênant » et le rappelait sans cesse. Il ne compte plus comme tel.
+- Le même nouvel ennemi pouvait venir deux fois dans un combat, qui coûtait alors 22 à 24 % des PV au lieu de 10 à 14 %. Ce n'est plus possible.
+
+Chacun apparaît maintenant dans 22 à 32 % des combats ordinaires de son monde, le Relieur dans la moitié. La Matriochka de fer passe de 54 à 29 %.
+
+### Mesures
+
+480 parties en D3 : 60 % de victoires avant, 61 % après (marge de 5). Combats ordinaires des étages 2 et 3 :
+
+| Ennemi                 | Combats | PV perdus | Le reste de son monde |
+| ---------------------- | :-----: | :-------: | :-------------------: |
+| Chuchoteur des abysses |   83    |   18 %    |         10 %          |
+| Fille d'Arachné        |   83    |   17 %    |         12 %          |
+| Porte-soleil           |   50    |   13 %    |         14 %          |
+| Kishi                  |   80    |   11 %    |         11 %          |
+| Valravn                |   79    |    8 %    |         10 %          |
+
+En D4 et D5, 320 parties : 48 % de victoires avant les cinq ennemis, 43 % après (marge de 7).
+
+La première version de la Fille d'Arachné (4 Armure par carte, 12 au plus) causait trois fois plus de défaites que le reste de la Grèce : elle a été réduite. Avec Gorgone et Cyclope, elle reste le trio le plus dur, 25 % des PV sur 27 combats.
+
+## Étape 6 · Récompenses de Bestiaire des neuf ennemis
+
+Chacune se débloque après cinq victoires sur l'ennemi. Quatre cartes, une par héros, et cinq reliques.
+
+| Ennemi                 | Récompense                       | Effet                                                                                         |
+| ---------------------- | -------------------------------- | --------------------------------------------------------------------------------------------- |
+| Fille d'Arachné        | Carte du Scribe                  | 3 Armure par carte jouée ce tour, celle-ci comprise                                           |
+| Chuchoteur des abysses | Carte de la Bibliothécaire       | 4 dégâts, plus 2 par autre carte en main                                                      |
+| Valravn                | Carte du Griot                   | 10 dégâts, 2 Saignement, et 2 Force si un ennemi est tombé ce tour                            |
+| Kishi                  | Carte du Fou                     | 13 dégâts sans Armure ; avec de l'Armure, 9 Armure                                            |
+| Matriochka de fer      | Relique, Poupée gigogne          | Les deux premières fois qu'un coup brise toute votre Armure : 8, puis 4 Armure                |
+| Changelin              | Relique, Visage d'emprunt        | Une carte d'un autre genre que la précédente : 2 Armure, trois fois par tour                  |
+| Relieur                | Relique, Couverture cousue       | 2 Armure par Encre dépensée, 6 au plus par tour                                               |
+| Embaumeur              | Relique, Bandelettes d'embaumeur | En fin de tour, 1 Armure pour 2 Poison sur l'ennemi le plus empoisonné, 6 au plus             |
+| Porte-soleil           | Relique, Disque du zénith        | Dès le tour 2, 2 Force au début du tour si vous n'avez pas perdu de PV depuis le tour d'avant |
+
+Code : `BESTIARY_NORMAL_CARD_OVERRIDES` dans `cards.ts`, `src/game/engine/late-relics.ts`, déblocages dans `relic-unlocks.ts`. `ENEMY_MASTERY_RELIC_UNLOCKS`, dans `enemy-mastery.ts`, n'est lu nulle part : ne pas s'y fier.
+
+### Mesures
+
+480 parties en D3, mêmes départs, comptes identiques sauf les neuf récompenses débloquées : 61 → 62 % de victoires (marge de 5). Scribe 44 → 45, Bibliothécaire 58 → 61, Griot 78 → 74, Fou 64 → 68. Le pilote choisit rarement les cartes de Bestiaire, anciennes ou nouvelles : cette série dit seulement que les débloquer ne rend pas le jeu plus facile.
+
+Pour juger chaque récompense, elle est donnée dès le départ (deux exemplaires pour une carte), en D3, mêmes départs avec et sans. Marge de 9 à 12 points.
+
+| Récompense                             | Parties | Victoires, sans puis avec | PV perdus par combat |
+| -------------------------------------- | :-----: | :-----------------------: | :------------------: |
+| Couverture cousue                      |   160   |          62 → 81          |      15 → 11 %       |
+| Visage d'emprunt                       |   160   |          62 → 76          |      15 → 12 %       |
+| Bandelettes (Griot)                    |   80    |          79 → 90          |       13 → 8 %       |
+| Poupée gigogne                         |   160   |          62 → 69          |      15 → 14 %       |
+| Disque du zénith                       |   320   |          61 → 67          |      15 → 15 %       |
+| _Repère : Étendard de Soundiata_       |   160   |          62 → 79          |      15 → 11 %       |
+| _Repère : Pignon de l'Automate_        |   160   |          62 → 74          |      15 → 11 %       |
+| _Repère : Parchemin du chêne_          |   160   |          62 → 72          |      15 → 12 %       |
+| Carte du Chuchoteur                    |   120   |          58 → 65          |      16 → 15 %       |
+| Carte de la Fille d'Arachné            |   120   |          44 → 49          |      18 → 16 %       |
+| Carte du Kishi                         |   120   |          64 → 58          |      16 → 16 %       |
+| Carte du Valravn                       |   120   |          78 → 68          |      13 → 14 %       |
+| _Repère : dossier de l'Oracle serpent_ |   120   |          78 → 69          |      13 → 14 %       |
+
+Une relique donnée au départ vaut donc 10 à 17 points, les nouvelles 6 à 19 : elles sont dans la même gamme. La carte du Valravn faisait d'abord 6 dégâts et 1 Saignement (78 → 64 %) : elle a été renforcée. Avec 3 Force au lieu de 2, le Disque du zénith ne fait pas mieux (61 → 67 %) : il reste à 2.
+
+## Étape 7 · Une attaque de plus pour dix élites, en D4 et D5
+
+`EXTRA_ELITE_ATTACKS`, dans `signature-attacks.ts`. L'attaque est la dernière de la liste et porte `minDifficulty` : les combats sauvegardés et les difficultés plus basses ne changent pas.
+
+| Élite                        | Attaque            | Effet                                                        | Plus fréquente si             |
+| ---------------------------- | ------------------ | ------------------------------------------------------------ | ----------------------------- |
+| Colosse du tome              | Avalanche de pages | 3 × 6 dégâts                                                 | il a moins de 50 % de PV      |
+| Wyrm venimeux                | Étreinte venimeuse | 10 dégâts, 4 Poison, une carte de moins au tour suivant      | vous êtes empoisonné          |
+| Rejeton de Jormungandr       | Marée du monde     | 12 dégâts, 6 Poison                                          |                               |
+| Rejeton de Lerne             | Tête qui repousse  | 11 dégâts, récupère 10 PV                                    | il a moins de 50 % de PV      |
+| Élu de Sekhmet               | Soif de la lionne  | 2 × 8 dégâts, 2 Saignement                                   | vous avez moins de 50 % de PV |
+| Chirurgien Mi-Go             | Greffe             | 12 dégâts, une carte gelée, un Présage voilé dans votre deck |                               |
+| Exécuteur de Huitzilopochtli | Cœur du soleil     | 12 dégâts, gagne 2 Force                                     |                               |
+| Limier de la Chasse sauvage  | Hallali            | 3 × 6 dégâts                                                 | vous êtes Vulnérable          |
+| Titan domovoi                | Maison qui gronde  | 12 dégâts, 10 Armure, une carte plus chère                   |                               |
+| Messager d'Oya               | Œil du cyclone     | 4 × 4 dégâts, une carte de moins au tour suivant             | vous avez plus de 12 Armure   |
+
+### Mesures
+
+320 parties par case, mêmes départs, sans puis avec ces attaques : D4 48 → 48 %, D5 36 → 33 % (marges de 4 et 5). Un combat d'élite coûte 13 → 14 % des PV en D4 et 15 → 17 % en D5.
+
+## Étape 8 · En D5, la phase 2 des boss commence plus tôt
+
+Un boss passe en phase 2 à la moitié de ses PV. En D5, il y passe **aux deux tiers** (`getPhaseTwoHp`, dans `src/game/engine/boss-mechanics/phase-two.ts`). Le combat ne change que dans sa seconde partie, plus longue : aucun chiffre du boss n'est touché. Le panneau du boss dit à combien de PV elle commence, dans toutes les difficultés.
+
+### Mesures
+
+320 parties en D5, avec les attaques des élites dans les deux cas : 33 → 33 % de victoires (marge de 5). Un boss coûte 33 → 35 % des PV, avec autant de tours. La règle change le rythme du combat, pas la difficulté.
+
+## Un défaut ancien corrigé
+
+« Riposte du cobra » (Gardien de Wadjet) et « Choc épineux » (Bête de ronces) donnaient leurs 2 Épines à votre héros au lieu de l'ennemi. Un effet d'ennemi qui vise le camp du héros mais donne un bonus revient maintenant à l'ennemi (`strikesHeroSide`, dans `effects.ts`). Ces deux ennemis sont un peu plus durs, dans toutes les difficultés.
 
 ## Piège des mesures
 
