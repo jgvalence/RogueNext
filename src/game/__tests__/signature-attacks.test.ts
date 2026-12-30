@@ -7,6 +7,7 @@ import {
   buildEnemyDefsMap,
   enemyDefinitions,
 } from "../data";
+import { getBuffStacks } from "../engine/buffs";
 import { initCombat } from "../engine/combat";
 import { getCounterplayStrike } from "../engine/counterplay";
 import { executeOneEnemyTurn } from "../engine/enemies";
@@ -121,6 +122,8 @@ describe("an attack that also serves the enemy", () => {
       healed: end.enemies[0]!.currentHp - enemy.currentHp,
       block: end.enemies[0]!.block,
       lost: 50 - end.player.currentHp,
+      thorns: getBuffStacks(end.enemies[0]!.buffs, "THORNS"),
+      heroThorns: getBuffStacks(end.player.buffs, "THORNS"),
     };
   };
 
@@ -128,12 +131,20 @@ describe("an attack that also serves the enemy", () => {
     expect(play("shub_spawn", "Black Milk")).toMatchObject({ healed: 8 });
     expect(play("dagda_shadow", "Great Ladle")).toMatchObject({ healed: 6 });
     // This one announced its healing long before, and never gave it.
-    expect(play("dagda_shadow", "Ancient Feast")).toEqual({
+    expect(play("dagda_shadow", "Ancient Feast")).toMatchObject({
       healed: 6,
       block: 14,
       lost: 0,
     });
     expect(play("shub_spawn", "Black Milk").lost).toBeGreaterThan(0);
+  });
+
+  it("leaves its Thorns to the enemy that strikes, not to the hero", () => {
+    for (const [id, name] of [
+      ["wadjet_guardian", "Cobra Retaliation"],
+      ["briar_beast", "Thorned Slam"],
+    ] as const)
+      expect(play(id, name), id).toMatchObject({ thorns: 2, heroThorns: 0 });
   });
 
   it("shields the enemy that strikes", () => {

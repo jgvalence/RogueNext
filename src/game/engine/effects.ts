@@ -2160,7 +2160,17 @@ function resolveEffectInternal(
       if (!effect.buff) return state;
       // A card can attack an enemy and grant a positive buff to its owner.
       // As with Block/Heal, positive player support follows the friendly target.
-      if (effect.type === "APPLY_BUFF" && ctx.source === "player") {
+      // An enemy that strikes keeps the buff of its attack for itself too.
+      const strikesHeroSide =
+        typeof ctx.source === "object" &&
+        ctx.source.type === "enemy" &&
+        (ctx.target === "player" ||
+          ctx.target === "all_allies" ||
+          (typeof ctx.target === "object" && ctx.target.type === "ally"));
+      if (
+        effect.type === "APPLY_BUFF" &&
+        (ctx.source === "player" || strikesHeroSide)
+      ) {
         ctx = {
           ...ctx,
           target: getFriendlySupportTarget(ctx.source, ctx.target),
