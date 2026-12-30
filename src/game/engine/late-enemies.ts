@@ -2,11 +2,21 @@ import { CHANGELING_INTENTS } from "../data/late-enemies";
 import type { CombatState } from "../schemas/combat-state";
 import type { EnemyIntentExtraEffect } from "./enemy-intent-preview";
 import type { EnemyAbility, EnemyState } from "../schemas/entities";
-import { getBuffStacks, removeBuff } from "./buffs";
+import { applyBuff, getBuffStacks, removeBuff } from "./buffs";
+import { collectCombatFeedback } from "./combat-feedback";
+import { registerVanishedEnemy } from "./creature-effects";
 
 export const EMBALMING_MAX_BLOCK = 12;
 export const BINDER_BLOCK_PER_INK = 3;
 export const BINDER_MAX_BLOCK = 9;
+export const FEAST_STRENGTH = 2;
+export const WEAVER_FREE_CARDS = 2;
+export const WEAVER_BLOCK_PER_CARD = 3;
+export const WEAVER_MAX_BLOCK = 9;
+export const WHISPER_BONUS_PER_CARD = 2;
+export const WHISPER_MAX_BONUS = 6;
+export const SUN_STRENGTH = 2;
+export const KISHI_BONUS = 5;
 const alive = (e: EnemyState) => e.currentHp > 0;
 
 /** The most poisoned of the others, and the Block its Poison turns into. */
@@ -75,7 +85,7 @@ export function registerBinderInkSpent(
     !state.enemies.some((e) => e.definitionId === "bookbinder" && alive(e))
   )
     return state;
-  return {
+  return collectCombatFeedback(state, {
     ...state,
     enemies: state.enemies.map((e) => {
       if (e.definitionId !== "bookbinder" || !alive(e)) return e;
@@ -98,7 +108,145 @@ export function registerBinderInkSpent(
             },
           };
     }),
+  });
+}
+
+/** Arachne's Daughter weaves Block from the third card of a turn on. */
+export function registerWeaverCardPlayed(state: CombatState): CombatState {
+  if (
+    state.phase !== "PLAYER_TURN" ||
+    !state.enemies.some(
+      (e) => e.definitionId === "arachne_daughter" && alive(e)
+    )
+  )
+    return state;
+  return collectCombatFeedback(state, {
+    ...state,
+    enemies: state.enemies.map((e) => {
+      if (e.definitionId !== "arachne_daughter" || !alive(e)) return e;
+      const flags = e.mechanicFlags ?? {};
+      const cards =
+        (flags.webTurn === state.turnNumber ? (flags.webCards ?? 0) : 0) + 1;
+      const woven = (cards - WEAVER_FREE_CARDS) * WEAVER_BLOCK_PER_CARD;
+      return {
+        ...e,
+        block:
+          woven > 0 && woven <= WEAVER_MAX_BLOCK
+            ? e.block + WEAVER_BLOCK_PER_CARD
+            : e.block,
+        mechanicFlags: {
+          ...flags,
+          webTurn: state.turnNumber,
+          webCards: cards,
+        },
+      };
+    }),
+  });
+}
+
+/** The Whisperer counts the cards still in hand when the turn ends. */
+export function registerUnspokenCards(state: CombatState): CombatState {
+  if (!state.enemies.some((e) => e.definitionId === "abyssal_whisperer"))
+    return state;
+  return {
+    ...state,
+    enemies: state.enemies.map((e) =>
+      e.definitionId === "abyssal_whisperer"
+        ? {
+            ...e,
+            mechanicFlags: { ...e.mechanicFlags, unspoken: state.hand.length },
+          }
+        : e
+    ),
   };
+}
+
+/** Damage each blow gains from the rule of the enemy that strikes. */
+export function getLateHitBonus(state: CombatState, enemy: EnemyState): number {
+  switch (enemy.definitionId) {
+    case "abyssal_whisperer": {
+      const cards =
+        state.phase === "PLAYER_TURN"
+          ? state.hand.length
+          : (enemy.mechanicFlags?.unspoken ?? 0);
+      return Math.min(WHISPER_MAX_BONUS, cards * WHISPER_BONUS_PER_CARD);
+    }
+    case "kishi":
+      return state.player.block > 0 ? 0 : KISHI_BONUS;
+    default:
+      return 0;
+  }
+}
+
+const getSunThreshold = (enemy: EnemyState) => Math.ceil(enemy.maxHp / 5);
+/** HP still to take from the Sun Bearer before its turn to stop its rise. */
+const getSunHpLeft = (enemy: EnemyState) =>
+  Math.max(
+    0,
+    getSunThreshold(enemy) -
+      ((enemy.mechanicFlags?.sunHp ?? enemy.maxHp) - enemy.currentHp)
+  );
+
+/** The Sun Bearer grows on each of its turns, unless it was hurt enough. */
+export function applySunRise(
+  state: CombatState,
+  enemy: EnemyState
+): CombatState {
+  if (enemy.definitionId !== "sun_bearer") return state;
+  return {
+    ...state,
+    enemies: state.enemies.map((e) =>
+      e.instanceId === enemy.instanceId && alive(e)
+        ? {
+            ...e,
+            buffs:
+              getSunHpLeft(e) > 0
+                ? applyBuff(e.buffs, "STRENGTH", SUN_STRENGTH)
+                : e.buffs,
+            mechanicFlags: { ...e.mechanicFlags, sunHp: e.currentHp },
+          }
+        : e
+    ),
+  };
+}
+
+export const getSunRiseIntentExtras = (
+  enemy: EnemyState
+): EnemyIntentExtraEffect[] =>
+  enemy.definitionId === "sun_bearer" && getSunHpLeft(enemy) > 0
+    ? [{ source: "ability", type: "GAIN_STRENGTH_SELF", value: SUN_STRENGTH }]
+    : [];
+
+const getFeastHeal = (enemy: EnemyState) => Math.ceil(enemy.maxHp / 4);
+
+/** The Valravn feeds on each other enemy that falls. */
+function feedValravns(state: CombatState): CombatState {
+  const fallen = state.enemies.filter((e) => !alive(e)).length;
+  if (
+    !state.enemies.some(
+      (e) =>
+        e.definitionId === "valravn" &&
+        alive(e) &&
+        (e.mechanicFlags?.fallen ?? 0) !== fallen
+    )
+  )
+    return state;
+  return collectCombatFeedback(state, {
+    ...state,
+    enemies: state.enemies.map((e) => {
+      if (e.definitionId !== "valravn" || !alive(e)) return e;
+      const meals = Math.max(0, fallen - (e.mechanicFlags?.fallen ?? 0));
+      return {
+        ...e,
+        currentHp: Math.min(e.maxHp, e.currentHp + meals * getFeastHeal(e)),
+        buffs:
+          meals > 0
+            ? applyBuff(e.buffs, "STRENGTH", meals * FEAST_STRENGTH)
+            : e.buffs,
+        mechanicFlags: { ...e.mechanicFlags, fallen },
+      };
+    }),
+  });
 }
 
 const FIRST_DOLL = "a";
@@ -127,11 +275,13 @@ function splitMatryoshkas(state: CombatState): CombatState {
     return state;
   const enemies: EnemyState[] = [];
   let room = 4 - state.enemies.length;
+  let next = state;
   for (const e of state.enemies) {
     if (e.definitionId !== "iron_matryoshka" || alive(e)) {
       enemies.push(e);
       continue;
     }
+    next = registerVanishedEnemy(next);
     const maxHp = getSmallDollHp(e.maxHp);
     const small = (suffix: string): EnemyState => ({
       instanceId: `${e.instanceId}-${suffix}`,
@@ -151,7 +301,7 @@ function splitMatryoshkas(state: CombatState): CombatState {
       room--;
     }
   }
-  return { ...state, enemies };
+  return { ...next, enemies };
 }
 
 /** The Changeling always announces the kind of the last card played. */
@@ -177,7 +327,12 @@ export type LateRuleId =
   | "embalmer"
   | "iron_matryoshka"
   | "changeling"
-  | "bookbinder";
+  | "bookbinder"
+  | "valravn"
+  | "arachne_daughter"
+  | "abyssal_whisperer"
+  | "sun_bearer"
+  | "kishi";
 
 /** The rule written on a new enemy, with the numbers it uses. */
 export function getLateRule(
@@ -201,10 +356,36 @@ export function getLateRule(
         value: BINDER_BLOCK_PER_INK,
         max: BINDER_MAX_BLOCK,
       };
+    case "valravn":
+      return {
+        id: "valravn",
+        value: getFeastHeal(enemy),
+        max: FEAST_STRENGTH,
+      };
+    case "arachne_daughter":
+      return {
+        id: "arachne_daughter",
+        value: WEAVER_BLOCK_PER_CARD,
+        max: WEAVER_MAX_BLOCK,
+      };
+    case "abyssal_whisperer":
+      return {
+        id: "abyssal_whisperer",
+        value: WHISPER_BONUS_PER_CARD,
+        max: WHISPER_MAX_BONUS,
+      };
+    case "sun_bearer":
+      return {
+        id: "sun_bearer",
+        value: getSunThreshold(enemy),
+        max: getSunHpLeft(enemy),
+      };
+    case "kishi":
+      return { id: "kishi", value: KISHI_BONUS, max: 0 };
     default:
       return null;
   }
 }
 
 export const synchronizeLateEnemies = (state: CombatState) =>
-  followLastCard(splitMatryoshkas(state));
+  followLastCard(feedValravns(splitMatryoshkas(state)));

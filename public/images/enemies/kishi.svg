@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80">
+  <defs>
+    <radialGradient id="aura" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#fdba74" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#fdba74" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="body" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#9a3412"/>
+      <stop offset="100%" stop-color="#431407"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="40" cy="43" rx="33" ry="31" fill="url(#aura)"/>
+  <path d="M20 76 L28 42 L52 42 L60 76 Z" fill="url(#body)"/>
+  <path d="M40 8 A16 17 0 0 0 40 42 Z" fill="#8a5a3b"/>
+  <path d="M40 8 A16 17 0 0 1 40 42 Z" fill="#a16207"/>
+  <path d="M50 12 L58 6 L56 18 Z" fill="#a16207"/>
+  <circle cx="33" cy="24" r="2" fill="#1c0a04"/>
+  <circle cx="47" cy="23" r="2.8" fill="#fde047"/>
+  <path d="M42 33 L45 37 L48 33 L51 37 L53 32" stroke="#fff7ed" stroke-width="2" fill="none"/>
+</svg>

@@ -4,7 +4,10 @@ import { maybeTriggerBossPhase } from "./boss-mechanics";
 import { getCounterplayStrike } from "./counterplay";
 import type { EffectTarget } from "./effects";
 import { getEnemyHitModifier } from "./opening-traits";
-import { getEmbalmingIntentExtras } from "./late-enemies";
+import {
+  getEmbalmingIntentExtras,
+  getSunRiseIntentExtras,
+} from "./late-enemies";
 import { getPackIntentExtras } from "./pack-synergies";
 import type {
   BuffInstance,
@@ -1241,6 +1244,7 @@ export function getEnemyIntentAbilityExtraEffects(
       : [
           ...getPackIntentExtras(state, enemy, ability),
           ...getEmbalmingIntentExtras(state, enemy, ability),
+          ...getSunRiseIntentExtras(enemy),
         ];
 
   const key = `${enemy.definitionId}:${ability.name}`;

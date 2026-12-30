@@ -1,6 +1,6 @@
 # Illustrations des ennemis et des boss
 
-**30 décembre 2026** · Cinq portraits s'ajoutent pour les [nouveaux ennemis de D3](ennemis-2026-12-30/README.md) : 106 au total. Même méthode, avec deux portraits du même monde comme modèles de style. Le texte ci-dessous décrit la passe d'octobre.
+**30 décembre 2026** · Cinq portraits s'ajoutent pour les [nouveaux ennemis de D3](ennemis-2026-12-30/README.md) : 106 au total. Cinq autres le même jour, pour le Valravn, la Fille d'Arachné, le Chuchoteur des abysses, le Porte-soleil et le Kishi : 111, dont 44 partagés avec une carte. Même méthode, avec deux portraits du même monde comme modèles de style. Le texte ci-dessous décrit la passe d'octobre.
 
 Les **101 définitions actives d’ennemis**, dont **18 boss**, disposent désormais d’un portrait peint en combat. La passe couvre aussi les élites et les cibles secondaires des boss : têtes de l’Hydre, objets, invocations et autres entités ciblables.
 

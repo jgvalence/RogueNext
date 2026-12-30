@@ -16,6 +16,26 @@ export const priorityFrenchLore: Record<string, [string, string]> = {
     "Il coud ce que les autres écrivent. Plus vous versez d’Encre, plus sa peau de cahiers épaissit.",
     "Son dernier ouvrage n’a pas de titre. Entre deux pages collées, une main d’enfant a dessiné la sortie.",
   ],
+  valravn: [
+    "Il attend que le silence revienne. Chaque nom tombé au combat lui rend un peu de voix.",
+    "On dit qu’il fut un homme, et qu’il cherche encore, de champ en champ, le corps qui portait son visage.",
+  ],
+  arachne_daughter: [
+    "Elle tisse au rythme de vos gestes. Plus vous vous agitez, plus la toile se resserre.",
+    "Sur l’envers de sa tapisserie : une mortelle, une déesse jalouse, et un fil d’or qui s’arrête avant la fin.",
+  ],
+  abyssal_whisperer: [
+    "Il se nourrit de ce que vous gardez pour vous. Une main pleine est un festin.",
+    "Approchez assez près, et vous reconnaîtrez la voix : c’est celle de la phrase que vous n’avez jamais écrite.",
+  ],
+  sun_bearer: [
+    "Il porte un soleil qui ne doit pas tomber. Laissez-le marcher en paix, et le disque s’embrase.",
+    "Avant lui, quatre soleils se sont éteints. Il connaît le nom de chacun de leurs porteurs.",
+  ],
+  kishi: [
+    "Il sourit tant que vous restez sur vos gardes. C’est l’autre visage qui remarque quand vous les baissez.",
+    "Au village, on raconte sa politesse. Personne n’a jamais décrit sa nuque.",
+  ],
   ink_slime: [
     "Une phrase abandonnée a coulé hors de sa page. Elle cherche encore un point final où se fixer.",
     "À sa dissolution, une lettre revient sur le papier. Les bibliothécaires refusent de dire quel nom elle commence.",

@@ -54,6 +54,7 @@ import {
 } from "./archivist";
 import { initializeFenrirCombat, resetFenrirHuntForPlayerTurn } from "./fenrir";
 import { initializeHelQueenCombat } from "./hel-queen";
+import { registerUnspokenCards } from "./late-enemies";
 import { initializeBabaYagaCombat, resetBabaYagaTurnState } from "./baba-yaga";
 import {
   finalizeHydraPlayerTurn,
@@ -652,7 +653,7 @@ export function endPlayerTurn(
   const afterGuardian = finalizeChapterGuardianPlayerTurn(afterRelics);
   const afterDiscard = triggerExhaustPowers(
     afterGuardian,
-    discardHand(afterGuardian)
+    discardHand(registerUnspokenCards(afterGuardian))
   );
   const afterHydra = finalizeHydraPlayerTurn(afterDiscard);
   const afterQuetzalcoatl = finalizeQuetzalcoatlPlayerTurn(afterHydra);

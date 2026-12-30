@@ -132,7 +132,11 @@ export function computeIncomingDamage(
 
     const target = resolveEnemyAbilityTarget(state, enemy, ability);
     const sourceStats = {
-      strength: getEnemyIntentStrength(state, enemy),
+      // Some enemies strike harder without Block: read what is left of it.
+      strength: getEnemyIntentStrength(
+        { ...state, player: { ...state.player, block: playerBlock } },
+        enemy
+      ),
       buffs: enemy.buffs,
     };
 

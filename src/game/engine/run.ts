@@ -355,7 +355,8 @@ function filterEncounterCandidates(
     const lessDisruptiveCandidates = candidates.filter(
       (enemy) => !hasDisruptionAbility(enemy)
     );
-    if (lessDisruptiveCandidates.length > 0) {
+    // A late enemy alone does not count: it would come in most of the fights.
+    if (lessDisruptiveCandidates.some(({ id }) => !isLateEnemy(id))) {
       candidates = lessDisruptiveCandidates;
     }
   }
@@ -2050,7 +2051,10 @@ function generateRoomEnemies(
     remainingBudget > 0
   ) {
     const candidatePool = filterEncounterCandidates(
-      normalPool,
+      // The rule of a late enemy is not made to be met twice at once.
+      normalPool.filter(
+        (enemy) => !isLateEnemy(enemy.id) || !selectedEnemies.includes(enemy)
+      ),
       selectedEnemies,
       remainingBudget,
       progressBand

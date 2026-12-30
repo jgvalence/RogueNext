@@ -105,5 +105,10 @@ export const PAINTED_ENEMY_IMAGES: Record<string, string> = {
   "iron_matryoshka": "/images/enemies/painted-v1/iron_matryoshka.webp",
   "small_matryoshka": "/images/enemies/painted-v1/small_matryoshka.webp",
   "changeling": "/images/enemies/painted-v1/changeling.webp",
-  "bookbinder": "/images/enemies/painted-v1/bookbinder.webp"
+  "bookbinder": "/images/enemies/painted-v1/bookbinder.webp",
+  "valravn": "/images/cards/painted-v1/bestiary_normal_valravn.webp",
+  "arachne_daughter": "/images/cards/painted-v1/bestiary_normal_arachne_daughter.webp",
+  "abyssal_whisperer": "/images/cards/painted-v1/bestiary_normal_abyssal_whisperer.webp",
+  "sun_bearer": "/images/enemies/painted-v1/sun_bearer.webp",
+  "kishi": "/images/cards/painted-v1/bestiary_normal_kishi.webp"
 };

@@ -2390,6 +2390,31 @@ export const en = {
         label: "Ink Binding",
         text: "It gains {{value}} Block for each Ink you spend, {{max}} at most per turn",
       },
+      valravn: {
+        badge: "FEAST",
+        label: "Ravens' Feast",
+        text: "When another enemy falls, it recovers {{value}} HP and gains {{max}} Strength",
+      },
+      arachne_daughter: {
+        badge: "WEAVING",
+        label: "Weaving",
+        text: "From your 3rd card of the turn on, each card weaves it {{value}} Block, {{max}} at most per turn",
+      },
+      abyssal_whisperer: {
+        badge: "UNSPOKEN",
+        label: "Unspoken Words",
+        text: "Each card left in your hand at the end of the turn adds {{value}} damage to its blow, {{max}} at most",
+      },
+      sun_bearer: {
+        badge: "ZENITH",
+        label: "Toward the Zenith",
+        text: "It gains Strength on its turn, unless it lost at least {{value}} HP since the last one. Still to take: {{max}} HP",
+      },
+      kishi: {
+        badge: "TWO FACES",
+        label: "Two Faces",
+        text: "Its blow deals {{value}} more damage when you have no Block",
+      },
     },
     pack: {
       paper_golem: {

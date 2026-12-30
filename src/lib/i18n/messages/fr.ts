@@ -2259,6 +2259,31 @@ export const fr = {
         label: "Reliure à l’Encre",
         text: "Il gagne {{value}} Armure par Encre que vous dépensez, {{max}} au plus par tour",
       },
+      valravn: {
+        badge: "FESTIN",
+        label: "Festin des corbeaux",
+        text: "Quand un autre ennemi tombe, il récupère {{value}} PV et gagne {{max}} Force",
+      },
+      arachne_daughter: {
+        badge: "TISSAGE",
+        label: "Tissage",
+        text: "À partir de votre 3e carte du tour, chaque carte lui tisse {{value}} Armure, {{max}} au plus par tour",
+      },
+      abyssal_whisperer: {
+        badge: "NON-DITS",
+        label: "Non-dits",
+        text: "Chaque carte restée dans votre main à la fin du tour ajoute {{value}} dégâts à son coup, {{max}} au plus",
+      },
+      sun_bearer: {
+        badge: "ZÉNITH",
+        label: "Vers le zénith",
+        text: "Il gagne de la Force à son tour, sauf s’il a perdu au moins {{value}} PV depuis le précédent. Reste à lui retirer : {{max}} PV",
+      },
+      kishi: {
+        badge: "DEUX VISAGES",
+        label: "Deux visages",
+        text: "Son coup fait {{value}} dégâts de plus quand vous n’avez pas d’Armure",
+      },
     },
     pack: {
       paper_golem: {

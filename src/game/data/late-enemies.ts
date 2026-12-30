@@ -133,6 +133,131 @@ export const lateEnemyDefinitions: EnemyDefinition[] = [
       },
     ],
   },
+  {
+    ...own,
+    id: "valravn",
+    name: "Valravn",
+    maxHp: 24,
+    speed: 8,
+    tier: 2,
+    biome: "VIKING",
+    role: "ASSAULT",
+    abilities: [
+      {
+        name: "Battlefield Dive",
+        weight: 2,
+        effects: [{ type: "DAMAGE", value: 9 }],
+      },
+      {
+        name: "Death Croak",
+        weight: 1,
+        effects: [
+          { type: "DAMAGE", value: 6 },
+          { type: "APPLY_DEBUFF", value: 1, buff: "WEAK", duration: 2 },
+        ],
+      },
+    ],
+  },
+  {
+    ...own,
+    id: "arachne_daughter",
+    name: "Arachne's Daughter",
+    maxHp: 26,
+    speed: 5,
+    tier: 2,
+    biome: "GREEK",
+    role: "TANK",
+    abilities: [
+      {
+        name: "Loom Lash",
+        weight: 1,
+        effects: [{ type: "DAMAGE", value: 9 }],
+      },
+      {
+        name: "Snaring Thread",
+        weight: 1,
+        effects: [
+          { type: "DAMAGE", value: 5 },
+          { type: "APPLY_DEBUFF", value: 1, buff: "VULNERABLE", duration: 2 },
+        ],
+      },
+    ],
+  },
+  {
+    ...own,
+    id: "abyssal_whisperer",
+    name: "Abyssal Whisperer",
+    maxHp: 26,
+    speed: 4,
+    tier: 2,
+    biome: "LOVECRAFTIAN",
+    role: "CONTROL",
+    abilities: [
+      {
+        name: "Drowned Word",
+        weight: 2,
+        effects: [{ type: "DAMAGE", value: 8 }],
+      },
+      {
+        name: "Low Murmur",
+        weight: 1,
+        effects: [
+          { type: "DAMAGE", value: 5 },
+          { type: "BLOCK", value: 6 },
+        ],
+      },
+    ],
+  },
+  {
+    ...own,
+    id: "sun_bearer",
+    name: "Sun Bearer",
+    maxHp: 32,
+    speed: 2,
+    tier: 3,
+    biome: "AZTEC",
+    role: "TANK",
+    abilities: [
+      {
+        name: "Burning Disc",
+        weight: 2,
+        effects: [{ type: "DAMAGE", value: 10 }],
+      },
+      {
+        name: "Raised Sun",
+        weight: 1,
+        effects: [
+          { type: "DAMAGE", value: 5 },
+          { type: "BLOCK", value: 7 },
+        ],
+      },
+    ],
+  },
+  {
+    ...own,
+    id: "kishi",
+    name: "Kishi",
+    maxHp: 26,
+    speed: 7,
+    tier: 2,
+    biome: "AFRICAN",
+    role: "ASSAULT",
+    abilities: [
+      {
+        name: "Courteous Hand",
+        weight: 2,
+        effects: [{ type: "DAMAGE", value: 8 }],
+      },
+      {
+        name: "Hidden Jaw",
+        weight: 1,
+        effects: [
+          { type: "DAMAGE", value: 5 },
+          { type: "APPLY_DEBUFF", value: 2, buff: "BLEED", duration: 3 },
+        ],
+      },
+    ],
+  },
 ];
 const IDS = new Set(lateEnemyDefinitions.map((e) => e.id));
 export const isLateEnemy = (id: string) => IDS.has(id);

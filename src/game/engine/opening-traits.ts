@@ -4,6 +4,7 @@ import { applyBuff, getBuffStacks } from "./buffs";
 import { collectCombatFeedback } from "./combat-feedback";
 import { getSappedDamage } from "./creature-effects";
 import { getFinalBossCounterDamage } from "./final-boss";
+import { getLateHitBonus } from "./late-enemies";
 import { getPackHitBonus } from "./pack-synergies";
 
 export const MAX_REFRAIN_REDUCTION = 3;
@@ -83,7 +84,8 @@ export function getEnemyHitModifier(
   const strength =
     getBuffStacks(enemy.buffs, "STRENGTH") +
     getFinalBossCounterDamage(state, enemy) +
-    getPackHitBonus(state, enemy) -
+    getPackHitBonus(state, enemy) +
+    getLateHitBonus(state, enemy) -
     getSappedDamage(enemy);
   if (state.openingTrait !== "GRIOT_REFRAIN_ACTIVE") return strength;
   const stacks =

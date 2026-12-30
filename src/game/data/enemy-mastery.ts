@@ -52,6 +52,11 @@ export const ENEMIES_WITHOUT_BESTIARY_CARDS = [
   "iron_matryoshka",
   "changeling",
   "bookbinder",
+  "valravn",
+  "arachne_daughter",
+  "abyssal_whisperer",
+  "sun_bearer",
+  "kishi",
 ] as const;
 
 export const ENEMIES_WITHOUT_BESTIARY_CARDS_SET = new Set<string>(

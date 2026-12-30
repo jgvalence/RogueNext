@@ -19,6 +19,7 @@ import {
  */
 
 const DEAD = "dead_at_start";
+const VANISHED = "enemies_vanished";
 const RETURNS = "returns:";
 /** For the whole fight: a card comes back by itself only once. */
 const HAS_RETURNED = "returned:";
@@ -99,8 +100,15 @@ export function rememberDeadEnemies(state: CombatState): CombatState {
   return setTurnCounter(state, DEAD, countDead(state));
 }
 
+/** An enemy that leaves the fight as it falls is not there to be counted. */
+export const registerVanishedEnemy = (state: CombatState): CombatState =>
+  addTurnCounter(state, VANISHED, 1);
+
 export function hasEnemyDiedThisTurn(state: CombatState): boolean {
-  return countDead(state) > getTurnCounter(state, DEAD);
+  return (
+    countDead(state) + getTurnCounter(state, VANISHED) >
+    getTurnCounter(state, DEAD)
+  );
 }
 
 /** The card being played comes back to the hand at the start of the next turn. */
