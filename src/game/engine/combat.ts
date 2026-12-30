@@ -21,6 +21,7 @@ import {
   executeAlliesTurn,
   executeEnemiesTurn,
   getLoneSupportIntentIndexes,
+  getUsableIntentIndexes,
   staggerOpeningAttacks,
 } from "./enemies";
 import { applyMetaBonusesToCombat } from "./meta";
@@ -314,8 +315,8 @@ export function initCombat(
     enemySpawnCountByDef[id] = spawnedCount + 1;
     const openingIntents =
       encounterEnemyIds.length === 1
-        ? getLoneSupportIntentIndexes(def)
-        : def.abilities.map((_, index) => index);
+        ? getLoneSupportIntentIndexes(def, difficultyLevel)
+        : getUsableIntentIndexes(def, difficultyLevel);
     // Desync identical enemies so they don't mirror the exact same opening intent.
     const initialIntentIndex =
       openingIntents[spawnedCount % Math.max(1, openingIntents.length)] ?? 0;

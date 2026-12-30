@@ -58,6 +58,8 @@ export const EnemyAbilitySchema = z.object({
   effects: z.array(EffectSchema),
   conditionalWeights: z.array(ConditionalWeightSchema).optional(),
   isDisruption: z.boolean().optional(),
+  /** Only used from this difficulty on. */
+  minDifficulty: z.number().int().optional(),
 });
 export type EnemyAbility = z.infer<typeof EnemyAbilitySchema>;
 

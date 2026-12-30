@@ -1,5 +1,5 @@
 import type { Effect } from "../schemas/effects";
-import type { EnemyAbility } from "../schemas/entities";
+import type { AbilityCondition, EnemyAbility } from "../schemas/entities";
 
 /*
  * Attacks of their own for the enemies, in place of the ones they shared. Each
@@ -288,6 +288,94 @@ const OTHER_ATTACKS: Record<string, Record<string, Signature>> = {
   },
 };
 
+/** From this difficulty on, the elites below know one attack more. */
+export const EXTRA_ELITE_ATTACK_LEVEL = 4;
+
+/**
+ * One attack more for the elites that shared none of theirs. Most of them come
+ * more often in a situation the hero can see, and avoid.
+ */
+const EXTRA_ELITE_ATTACKS: Record<
+  string,
+  Signature & { when?: AbilityCondition }
+> = {
+  tome_colossus: {
+    name: "Page Avalanche",
+    fr: "Avalanche de pages",
+    effects: hits(3, 6),
+    when: { type: "ENEMY_HP_BELOW_PCT", threshold: 50 },
+  },
+  venom_wyrm: {
+    name: "Venom Embrace",
+    fr: "Étreinte venimeuse",
+    effects: [hit(10), mark("POISON", 4), lessDraw],
+    when: { type: "PLAYER_HAS_DEBUFF", buff: "POISON" },
+  },
+  jormungandr_spawn: {
+    name: "World Tide",
+    fr: "Marée du monde",
+    effects: [hit(12), mark("POISON", 6)],
+  },
+  lernaean_broodling: {
+    name: "Head Regrown",
+    fr: "Tête qui repousse",
+    effects: [hit(11), heal(10)],
+    when: { type: "ENEMY_HP_BELOW_PCT", threshold: 50 },
+  },
+  sekhmet_chosen: {
+    name: "Lioness Thirst",
+    fr: "Soif de la lionne",
+    effects: [...hits(2, 8), mark("BLEED", 2)],
+    when: { type: "PLAYER_HP_BELOW_PCT", threshold: 50 },
+  },
+  mi_go_surgeon: {
+    name: "Graft",
+    fr: "Greffe",
+    effects: [hit(12), freeze, curse("shrouded_omen")],
+  },
+  huitzilopochtli_enforcer: {
+    name: "Heart of the Sun",
+    fr: "Cœur du soleil",
+    effects: [hit(12), { type: "APPLY_BUFF", value: 2, buff: "STRENGTH" }],
+  },
+  wild_hunt_hound: {
+    name: "Mort Call",
+    fr: "Hallali",
+    effects: hits(3, 6),
+    when: { type: "PLAYER_HAS_DEBUFF", buff: "VULNERABLE" },
+  },
+  domovoi_titan: {
+    name: "Rumbling House",
+    fr: "Maison qui gronde",
+    effects: [hit(12), guard(10), costlier],
+  },
+  oya_harbinger: {
+    name: "Eye of the Storm",
+    fr: "Œil du cyclone",
+    effects: [...hits(4, 4), lessDraw],
+    when: { type: "PLAYER_BLOCK_ABOVE", value: 12 },
+  },
+};
+
+/** Always the last of the list: the intents of saved fights stay valid. */
+export function giveExtraAttack<
+  T extends { id: string; abilities: EnemyAbility[] },
+>(def: T): T {
+  const extra = EXTRA_ELITE_ATTACKS[def.id];
+  if (!extra) return def;
+  const { name, effects, when } = extra;
+  const ability: EnemyAbility = {
+    name,
+    weight: 1,
+    effects,
+    minDifficulty: EXTRA_ELITE_ATTACK_LEVEL,
+    ...(when && {
+      conditionalWeights: [{ condition: when, weightMultiplier: 3 }],
+    }),
+  };
+  return { ...def, abilities: [...def.abilities, ability] };
+}
+
 const only = (replaced: string, attacks: Record<string, Signature>) =>
   Object.entries(attacks).map(
     ([id, own]) => [id, { [replaced]: own }] as const
@@ -326,5 +414,7 @@ export const isOwnAttack = (name: string) => REPLACED.has(name);
 export const getReplacedAttack = (name: string) => REPLACED.get(name) ?? name;
 
 export const OWN_ATTACK_NAMES_FR = Object.fromEntries(
-  all.map(([, { name, fr }]) => [name, fr])
+  [...all.map(([, own]) => own), ...Object.values(EXTRA_ELITE_ATTACKS)].map(
+    ({ name, fr }) => [name, fr]
+  )
 );

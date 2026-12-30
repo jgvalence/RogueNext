@@ -774,7 +774,7 @@ export const fr = {
         subtitle: "Dernière chance",
         name: "Abyssal",
         description:
-          "Les règles D3 restent actives. Les événements sont plus risqués. 3 % des dégâts des attaques traversent l’armure. Vous ne récupérez plus de PV entre les étages. En finale, le boss a 15 % de PV en plus et les ennemis infligent 15 % de dégâts de base en plus.",
+          "Les règles D3 restent actives. Certaines élites gagnent une attaque de plus. Les événements sont plus risqués. 3 % des dégâts des attaques traversent l’armure. Vous ne récupérez plus de PV entre les étages. En finale, le boss a 15 % de PV en plus et les ennemis infligent 15 % de dégâts de base en plus.",
       },
       5: {
         chapter: "Chapitre VI — L'Abîme",

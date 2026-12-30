@@ -190,14 +190,24 @@ function hasOtherLivingEnemies(
   );
 }
 
+/** Every attack the enemy knows at this difficulty. */
+export const getUsableIntentIndexes = (
+  { abilities }: EnemyDefinition,
+  difficultyLevel: number
+): number[] =>
+  abilities.flatMap(({ minDifficulty = 0 }, index) =>
+    minDifficulty <= difficultyLevel ? [index] : []
+  );
+
 /**
  * A support enemy left alone no longer helps anyone: it only prepares attacks.
  * Decided when the intent is chosen, so that what is announced is what is played.
  */
 export function getLoneSupportIntentIndexes(
-  enemyDef: EnemyDefinition
+  enemyDef: EnemyDefinition,
+  difficultyLevel: number
 ): number[] {
-  const all = enemyDef.abilities.map((_, index) => index);
+  const all = getUsableIntentIndexes(enemyDef, difficultyLevel);
   if (enemyDef.role !== "SUPPORT") return all;
   const offensive = all.filter((index) =>
     hasOffensivePressure(enemyDef.abilities[index]!)
@@ -218,10 +228,11 @@ export function getNextIntentIndex(
 ): number {
   const abilities = enemyDef.abilities;
   if (abilities.length === 0) return 0;
+  const level = state?.difficultyLevel ?? 0;
   const allowedIndexes =
     state && !hasOtherLivingEnemies(state, enemy.instanceId)
-      ? getLoneSupportIntentIndexes(enemyDef)
-      : abilities.map((_, index) => index);
+      ? getLoneSupportIntentIndexes(enemyDef, level)
+      : getUsableIntentIndexes(enemyDef, level);
   const selectableIndexes = allowedIndexes.filter((index) =>
     enemyDef.id === "chapter_guardian" && !isChapterGuardianRebindPending(enemy)
       ? index !== CHAPTER_GUARDIAN_REBIND_INTENT_INDEX
