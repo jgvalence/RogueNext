@@ -44,6 +44,76 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    id: "2026-12-30.1",
+    date: "2026-12-30",
+    rulesVersion: "2026-12-30.1",
+    title: {
+      fr: "Dix histoires refaites, trois héros rééquilibrés",
+      en: "Ten stories redone, three heroes rebalanced",
+    },
+    sections: [
+      {
+        kind: "gameplay",
+        items: [
+          {
+            fr: "Plus aucune histoire de la Bibliothèque n’est inutile. Quand le plafond de PV max ou de soin après combat est atteint, le surplus devient de l’or de départ. Dix autres histoires, trop souvent sans effet, en ont reçu un nouveau.",
+            en: "No Library story is useless any more. Once max HP or healing after fights reaches its cap, the rest turns into starting gold. Ten other stories, too often without effect, now have a new one.",
+          },
+          {
+            fr: "Six d’entre elles offrent surtout des choix. Le Poème de Beowulf : les élites proposent une relique de plus. Le Sacrifice Cosmique : vous pouvez retirer une carte de votre deck au départ. Les Triades Galloises : choisissez le monde suivant parmi trois.",
+            en: "Six of them mostly give you choices. The Poem of Beowulf: elites offer one more relic. The Cosmic Sacrifice: you may remove one card from your deck before leaving. The Welsh Triads: choose the next realm among three.",
+          },
+          {
+            fr: "Domovoi : une option de départ de plus. Rite du Soleil Noir : refuser une récompense de cartes rapporte 8 or. Contes de Baba Yaga : commencez avec un objet au hasard.",
+            en: "Domovoi: one more starting option. Rite of the Black Sun: turning down a card reward gives 8 gold. Tales of Baba Yaga: start with a random item.",
+          },
+          {
+            fr: "Necronomicon (fragment) : +1 Encre max. Taliesin : la première carte jouée avec de l’Encre à chaque combat coûte 1 Encre de moins.",
+            en: "Necronomicon (fragment): +1 max Ink. Taliesin: the first card played with Ink in each fight costs 1 less Ink.",
+          },
+          {
+            fr: "Chant de Quetzalcoatl : la première carte à 3 Énergie ou plus de chaque combat coûte 1 Énergie de moins. Rites de Passage : vos alliés ont +6 PV max. Les deux remises s’affichent sur votre héros tant qu’elles n’ont pas servi.",
+            en: "Song of Quetzalcoatl: the first card costing 3 Energy or more in each fight costs 1 less Energy. Rites of Passage: your allies have +6 max HP. Both discounts are shown on your hero until they are used.",
+          },
+        ],
+      },
+      {
+        kind: "balance",
+        items: [
+          {
+            fr: "Griot : il gagnait bien plus souvent que les autres héros. Le Chardon Sanglant donne 3 Armure à la première Attaque du tour, sans bonus par ennemi supplémentaire. Le Masque de Bois donne 5 Armure au lieu de 8, et 7 au lieu de 10 une fois amélioré en version A.",
+            en: "Griot: this hero won far more often than the others. Bleeding Thistle grants 3 Block on the first Attack of the turn, with no bonus per extra enemy. Wooden Mask grants 5 Block instead of 8, and 7 instead of 10 with upgrade A.",
+          },
+          {
+            fr: "Scribe : le Glyphe d’Ouverture donne 6 Armure au lieu de 4 quand la première carte du tour est une Attaque.",
+            en: "Scribe: Opening Glyph grants 6 Block instead of 4 when the first card of the turn is an Attack.",
+          },
+          {
+            fr: "Bibliothécaire : Chuchotement, qui rend tous les ennemis Faibles, ne coûte plus d’Énergie.",
+            en: "Librarian: Whisper, which makes all enemies Weak, no longer costs Energy.",
+          },
+          {
+            fr: "Étude Silencieuse et Sorcière de Givre agissent dès qu’on les joue : la première pioche 1 carte, la seconde applique 1 Faible à tous les ennemis.",
+            en: "Silent Study and Frost Witch act as soon as they are played: the first draws 1 card, the second applies 1 Weak to all enemies.",
+          },
+          {
+            fr: "De la D3 à la D5, les ennemis ont un peu plus de PV et de dégâts : les nouvelles cartes et les nouvelles histoires avaient rendu ces difficultés plus faciles.",
+            en: "From D3 to D5, enemies have slightly more HP and damage: the new cards and stories had made these difficulties easier.",
+          },
+        ],
+      },
+      {
+        kind: "fixes",
+        items: [
+          {
+            fr: "Recharger la page faisait perdre les bonus de l’option choisie au départ, comme l’Énergie et la pioche du Manuscrit fatal. Ils sont gardés, et une partie en cours les retrouve.",
+            en: "Reloading the page removed the bonuses of the option chosen at the start, such as the Energy and draw of the Fateful Manuscript. They are now kept, and a run in progress gets them back.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "2026-12-29.6",
     date: "2026-12-29",
     rulesVersion: "2026-12-29.6",

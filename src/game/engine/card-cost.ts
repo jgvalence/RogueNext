@@ -3,6 +3,11 @@ import type { CombatState } from "../schemas/combat-state";
 import { getBuffStacks } from "./buffs";
 import { REFRAINS_CLOSED } from "./rhythm";
 import {
+  COSTLY_CARD_ENERGY,
+  getStoryDiscount,
+  spendStoryDiscount,
+} from "./story-discounts";
+import {
   addFightCounter,
   addTurnCounter,
   getFightCounter,
@@ -65,16 +70,44 @@ function getReductionSource(
   }
 }
 
-/** Energy printed on a card, minus what the fight takes off: never below 1. */
-export function getCardEnergyCost(
-  state: CombatState | undefined,
+/** Energy printed on a card, minus what the card itself takes off. */
+function getOwnEnergyCost(
+  state: CombatState,
   { costReduction }: Pick<CardDefinition, "costReduction">,
   printed: number,
   instanceId?: string
 ): number {
-  if (!state || !costReduction) return printed;
+  if (!costReduction) return printed;
   const steps = Math.floor(
     getReductionSource(state, costReduction, instanceId) / costReduction.step
   );
   return Math.min(printed, Math.max(1, printed - steps));
+}
+
+/** Energy printed on a card, minus what the fight takes off: never below 1. */
+export function getCardEnergyCost(
+  state: CombatState | undefined,
+  card: Pick<CardDefinition, "costReduction">,
+  printed: number,
+  instanceId?: string
+): number {
+  if (!state) return printed;
+  const cost = getOwnEnergyCost(state, card, printed, instanceId);
+  return cost >= COSTLY_CARD_ENERGY
+    ? Math.max(1, cost - getStoryDiscount(state, "COSTLY_CARD_DISCOUNT"))
+    : cost;
+}
+
+/** The story's discount is for the first costly card of the fight. */
+export function spendCostlyCardDiscount(
+  before: CombatState,
+  current: CombatState,
+  card: Pick<CardDefinition, "costReduction">,
+  printed: number,
+  instanceId: string
+): CombatState {
+  return getOwnEnergyCost(before, card, printed, instanceId) >=
+    COSTLY_CARD_ENERGY
+    ? spendStoryDiscount(current, "COSTLY_CARD_DISCOUNT")
+    : current;
 }

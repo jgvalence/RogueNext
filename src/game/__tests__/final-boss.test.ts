@@ -21,6 +21,7 @@ import {
   getFinalBossCounterDamage,
 } from "../engine/final-boss";
 import { computeIncomingDamage } from "../engine/incoming-damage";
+import { SHORT_FLOOR } from "../engine/floor-format";
 import { spendInk } from "../engine/ink";
 import { gainInk } from "../engine/ink-gain";
 import { createRNG } from "../engine/rng";
@@ -65,9 +66,11 @@ describe("final boss opening", () => {
       expect(infinite.enemyDamageScale).toBe(earlier.enemyDamageScale);
       const boss = finale.enemies.find((e) => e.isBoss)!;
       const base = defs.get(boss.definitionId)!.maxHp;
-      // Third 8-room floor: +9% HP per floor.
+      // Third 8-room floor: +9% HP per floor, then what this difficulty adds.
+      const tuned = SHORT_FLOOR.tuningByDifficulty[level]!;
       const floorScale =
         1.18 *
+        tuned.boss!.hp[2] *
         getDifficultyModifiers(level).enemyHpMultiplier *
         getExpeditionStrength(level).enemyHpMultiplier *
         getDifficultyFloorRamp(level, 3).enemyHpMultiplier;
@@ -81,7 +84,8 @@ describe("final boss opening", () => {
       expect(escortHp(finale)).toHaveLength(2);
       expect(escortHp(finale)).toEqual(escortHp(earlier));
       // Only a boss fight deals 20% less damage.
-      expect(open("ink_slime", options).enemyDamageScale! * 0.8).toBeCloseTo(
+      const share = (0.8 * tuned.boss!.damage[2]) / tuned.normal!.damage[2];
+      expect(open("ink_slime", options).enemyDamageScale! * share).toBeCloseTo(
         earlier.enemyDamageScale!
       );
     }

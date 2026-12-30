@@ -540,12 +540,16 @@ function hasNoUnlockRequirements(
   );
 }
 
+/** Options offered before a run, "no modifier" included. */
+export const RUN_CONDITION_CHOICES = 3;
+
+/** `extraChoices` comes from the stories restored in the Library. */
 export function drawRunConditionChoices(
   unlockedConditionIds: string[],
   rng: RNG,
-  count = 3
+  extraChoices = 0
 ): string[] {
-  if (count <= 0) return [];
+  const count = RUN_CONDITION_CHOICES + extraChoices;
   const unlocked = normalizeRunConditionIds(unlockedConditionIds);
   const fallback = runConditionDefinitions
     .filter((condition) => hasNoUnlockRequirements(condition.unlock))

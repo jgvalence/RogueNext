@@ -2,7 +2,7 @@ import { histoireDefinitions } from "../data/histoires";
 import type { Histoire } from "../schemas/meta";
 import type { RunState } from "../schemas/run-state";
 import { getRemainingStartMerchantResources } from "./merchant";
-import { getStoryBonusGain, isReducedByCap, planStoryPayment } from "./meta";
+import { getStoryBonusGain, planStoryPayment } from "./meta";
 
 /** Below this share of max HP, a lost fight was already in danger at the start. */
 const LOW_ENTRY_HP_RATIO = 0.5;
@@ -99,10 +99,9 @@ export function getStoryOutlook(
       .filter(({ amount }) => amount > 0)
       .sort((a, b) => b.amount - a.amount);
 
-  const isWorthIt = (story: Histoire) => {
-    const gain = getStoryBonusGain(owned, story);
-    return gain !== null && !isReducedByCap(story, gain);
-  };
+  // A story whose cap turns a part of its bonus into gold is no goal.
+  const isWorthIt = (story: Histoire) =>
+    !getStoryBonusGain(owned, story).spareGold;
 
   const goals = histoireDefinitions
     .filter(

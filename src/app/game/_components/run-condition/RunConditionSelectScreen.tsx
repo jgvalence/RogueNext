@@ -29,7 +29,7 @@ export function RunConditionSelectScreen({
           {t("runCondition.select.title")}
         </h2>
         <p className="mt-2 text-sm text-slate-400">
-          {t("runCondition.select.subtitle")}
+          {t("runCondition.select.subtitle", { count: conditionIds.length })}
         </p>
       </div>
 

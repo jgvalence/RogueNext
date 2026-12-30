@@ -26,6 +26,7 @@ import {
 import { computeMetaBonuses } from "@/game/engine/meta";
 import { createRNG } from "@/game/engine/rng";
 import {
+  applyRunConditionMetaBonuses,
   computeUnlockedRunConditionIds,
   drawRunConditionChoices,
   isInfiniteRunConditionId,
@@ -100,7 +101,10 @@ export async function buildInitialRunStateForUser(
   });
   const startingBiomeChoices =
     totalRuns > 0
-      ? drawRandomBiomeChoices(createRNG(`${seed}-opening-biome`))
+      ? drawRandomBiomeChoices(
+          createRNG(`${seed}-opening-biome`),
+          metaBonuses.realmChoices
+        )
       : null;
   const availableCharacters = getAvailableCharacters(totalRuns).map(
     (character) => character.id
@@ -176,8 +180,14 @@ export async function getActiveRunSnapshotForUser(
   const unlockedStoryIds = (progression?.unlockedStoryIds as string[]) ?? [];
   const winsByDifficulty =
     (progression?.winsByDifficulty as Record<string, number>) ?? {};
-  const freshMetaBonuses = computeMetaBonuses(unlockedStoryIds);
   const state = run.state as unknown as RunState;
+  const storyBonuses = computeMetaBonuses(unlockedStoryIds);
+  // The starting option chosen for this run keeps its own bonuses.
+  const freshMetaBonuses =
+    applyRunConditionMetaBonuses(
+      storyBonuses,
+      state.selectedRunConditionId ?? ""
+    ) ?? storyBonuses;
   const activeCharacterId =
     (state.characterId as string | undefined) ?? "scribe";
   const unlockedDifficultyLevels = getUnlockedDifficultyLevelsForCharacter(
@@ -232,7 +242,8 @@ export async function getActiveRunSnapshotForUser(
   const backfilledRunConditionChoices = shouldRebuildStartChoices
     ? drawRunConditionChoices(
         unlockedRunConditionIds,
-        createRNG(`${state.seed}-run-conditions`)
+        createRNG(`${state.seed}-run-conditions`),
+        storyBonuses.startOptions
       )
     : normalizedPendingRunConditionChoices;
   const isInfiniteRun = isInfiniteRunConditionId(state.selectedRunConditionId);
@@ -269,7 +280,8 @@ export async function getActiveRunSnapshotForUser(
     pendingBiomeChoices: recoverPendingBiomeChoices(
       state,
       normalizedCurrentRoom,
-      isInfiniteRun
+      isInfiniteRun,
+      storyBonuses.realmChoices
     ),
     maxGoldReached: Math.max(state.maxGoldReached ?? 0, state.gold),
     startMerchantResourcePool: state.startMerchantResourcePool ?? resources,

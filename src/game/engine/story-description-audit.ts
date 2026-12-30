@@ -78,6 +78,14 @@ const DESCRIPTION_RULES: Record<MetaBonus["type"], DescriptionRule> = {
     fr: [/en main/],
     en: [/in hand/],
   },
+  FIRST_INK_DISCOUNT: {
+    fr: [/premiere carte jouee avec de l.encre.*encre de moins/],
+    en: [/first card played with ink.*less ink/],
+  },
+  COSTLY_CARD_DISCOUNT: {
+    fr: [/premiere carte a 3 energie ou plus.*energie de moins/],
+    en: [/first card costing 3 energy or more.*less energy/],
+  },
   STARTING_GOLD: {
     fr: [/or de depart/],
     en: [/starting gold/],
@@ -127,6 +135,10 @@ const DESCRIPTION_RULES: Record<MetaBonus["type"], DescriptionRule> = {
     fr: [/emplacement allie|systeme d.?allies?/],
     en: [/ally slot|ally system/],
   },
+  ALLY_HP: {
+    fr: [/allies ont .*pv max/],
+    en: [/allies have .*max hp/],
+  },
   RELIC_DISCOUNT: {
     fr: [/reliques.*moins cher/],
     en: [/relics cost .*less/],
@@ -146,6 +158,30 @@ const DESCRIPTION_RULES: Record<MetaBonus["type"], DescriptionRule> = {
   REWARD_REROLLS: {
     fr: [/relancez les recompenses/],
     en: [/reroll.*reward|reward.*reroll/],
+  },
+  ELITE_RELIC_CHOICES: {
+    fr: [/elites proposent une relique de plus/],
+    en: [/elites offer one more relic/],
+  },
+  STARTING_CARD_REMOVAL: {
+    fr: [/retirer une carte de votre deck au debut/],
+    en: [/remove one card from your deck at the start/],
+  },
+  STARTING_ITEMS: {
+    fr: [/commencez chaque expedition avec un objet/],
+    en: [/start each expedition with .*item/],
+  },
+  START_OPTIONS: {
+    fr: [/option de depart de plus/],
+    en: [/one more starting option/],
+  },
+  REALM_CHOICES: {
+    fr: [/monde suivant parmi trois/],
+    en: [/next realm among three/],
+  },
+  CARD_REFUSAL_GOLD: {
+    fr: [/refuser une recompense de cartes rapporte .* or/],
+    en: [/turning down a card reward gives .* gold/],
   },
 };
 

@@ -14,6 +14,8 @@ interface CardPickerModalProps {
   cardDefs: Map<string, CardDefinition>;
   onPick: (cardInstanceId: string) => void;
   onCancel?: () => void;
+  /** For an offer made only once: a stray click outside must not end it. */
+  refusalLabel?: string;
 }
 
 export function CardPickerModal({
@@ -23,6 +25,7 @@ export function CardPickerModal({
   cardDefs,
   onPick,
   onCancel,
+  refusalLabel,
 }: CardPickerModalProps) {
   const { t } = useTranslation();
   const picked = useRef(false);
@@ -36,7 +39,7 @@ export function CardPickerModal({
       destroyOnClose
       closable={Boolean(onCancel)}
       keyboard={Boolean(onCancel)}
-      maskClosable={Boolean(onCancel)}
+      maskClosable={Boolean(onCancel) && !refusalLabel}
       width={980}
       title={
         <div className="pr-2">
@@ -114,7 +117,7 @@ export function CardPickerModal({
             onClick={onCancel}
             className="!rounded !border !border-slate-600 !bg-transparent !px-2.5 !py-1 !text-xs !font-semibold !text-slate-300 hover:!border-slate-400 hover:!text-white"
           >
-            {t("cardPicker.cancel")}
+            {refusalLabel ?? t("cardPicker.cancel")}
           </RogueButton>
         </div>
       )}

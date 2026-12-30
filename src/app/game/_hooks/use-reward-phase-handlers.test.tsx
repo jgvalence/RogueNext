@@ -67,7 +67,10 @@ describe("boss rewards", () => {
   it("keeps the relic when the card is skipped", () => {
     const { result, dispatch, setPhase } = setup(bossOffer);
     act(() => result.current.handleSkipReward());
-    expect(dispatch).toHaveBeenCalledWith({ type: "SKIP_CARD_REWARD" });
+    expect(dispatch).toHaveBeenCalledWith({
+      type: "SKIP_CARD_REWARD",
+      payload: { refusedCards: true },
+    });
     expect(setPhase).not.toHaveBeenCalled();
     expect(result.current.rewards?.relicChoices).toEqual([relic]);
 

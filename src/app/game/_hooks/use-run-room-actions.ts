@@ -26,7 +26,8 @@ interface UseRunRoomActionsParams {
   dispatch: (action: GameAction) => void;
   setPhase: Dispatch<SetStateAction<GamePhase>>;
   setForceEventWithRelicStable: Dispatch<SetStateAction<boolean>>;
-  canOfferFreeUpgradeAtStart: boolean;
+  /** What a story offers right after the setup, if any. */
+  openingChoicePhase: GamePhase | null;
   hasOpeningBiomeChoice: boolean;
   bossEncounterOverride?: {
     biome: BiomeType;
@@ -42,7 +43,7 @@ export function useRunRoomActions({
   dispatch,
   setPhase,
   setForceEventWithRelicStable,
-  canOfferFreeUpgradeAtStart,
+  openingChoicePhase,
   hasOpeningBiomeChoice,
   bossEncounterOverride = null,
 }: UseRunRoomActionsParams) {
@@ -178,21 +179,15 @@ export function useRunRoomActions({
       const shouldShowOpeningBiomeChoice =
         hasOpeningBiomeChoice &&
         !(difficultyLevel === 0 && isRunStartState(state));
-      if (canOfferFreeUpgradeAtStart) {
-        setPhase("RUN_FREE_UPGRADE");
+      if (openingChoicePhase) {
+        setPhase(openingChoicePhase);
       } else if (shouldShowOpeningBiomeChoice) {
         setPhase("BIOME_SELECT");
       } else {
         setPhase("MAP");
       }
     },
-    [
-      canOfferFreeUpgradeAtStart,
-      dispatch,
-      hasOpeningBiomeChoice,
-      setPhase,
-      state,
-    ]
+    [openingChoicePhase, dispatch, hasOpeningBiomeChoice, setPhase, state]
   );
 
   const handlePickBiome = useCallback(

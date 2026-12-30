@@ -235,7 +235,6 @@ describe("bosses and enemies of an 8-room floor", () => {
         makeRun(rooms, {
           floor,
           currentRoom,
-          // D3 only tunes its ordinary enemies: only the floor counts here.
           selectedDifficultyLevel: 3,
           selectedRunConditionId: "infinite_mode",
         });
@@ -243,24 +242,29 @@ describe("bosses and enemies of an 8-room floor", () => {
       const oldDamage = 1 + (floor - 1) * 0.18;
       const damage = 1 + (floor - 1) * 0.108;
 
+      // What D3 adds on its own is set apart: only the floor counts here.
+      const tuned = SHORT_FLOOR.tuningByDifficulty[3]!;
+      const own = (kind: "elite" | "boss", stat: "hp" | "damage") =>
+        tuned[kind]![stat][floor - 1]!;
+
       const boss = open(at(8, 7), "the_archivist");
       const oldBoss = open(at(16, 15), "the_archivist");
       expect(boss.enemies[0]!.maxHp / oldBoss.enemies[0]!.maxHp).toBeCloseTo(
-        (growth * bossHpShare) / oldGrowth,
+        (growth * bossHpShare * own("boss", "hp")) / oldGrowth,
         1
       );
       expect(boss.enemyDamageScale! / oldBoss.enemyDamageScale!).toBeCloseTo(
-        (damage * bossDamageShare) / oldDamage
+        (damage * bossDamageShare * own("boss", "damage")) / oldDamage
       );
 
       const fight = open(at(8, 3), "tome_colossus");
       const oldFight = open(at(16, 3), "tome_colossus");
       expect(fight.enemies[0]!.maxHp / oldFight.enemies[0]!.maxHp).toBeCloseTo(
-        growth / oldGrowth,
+        (growth * own("elite", "hp")) / oldGrowth,
         1
       );
       expect(fight.enemyDamageScale! / oldFight.enemyDamageScale!).toBeCloseTo(
-        (damage * (floor === 1 ? 1 : 0.95)) / oldDamage
+        (damage * (floor === 1 ? 1 : 0.95) * own("elite", "damage")) / oldDamage
       );
     }
   );
@@ -348,10 +352,6 @@ describe("bosses and enemies of an 8-room floor", () => {
     };
 
     /** HP then damage, on floors 1, 2 and 3, against what the floor gives. */
-    const untouched = [
-      [1, 1, 1],
-      [1, 1, 1],
-    ];
     it.each<[number, Record<Kind, number[][]>]>([
       [
         0,
@@ -408,15 +408,53 @@ describe("bosses and enemies of an 8-room floor", () => {
         3,
         {
           normal: [
-            [1.25, 1, 1],
-            [1, 1, 1],
+            [1.25, 1.02, 1.02],
+            [1.03, 1.03, 1.03],
           ],
-          elite: untouched,
-          boss: untouched,
+          elite: [
+            [1.02, 1.02, 1.05],
+            [1.02, 1.05, 1.07],
+          ],
+          boss: [
+            [1.03, 1.03, 1.03],
+            [1.09, 1.03, 1.03],
+          ],
         },
       ],
-      [4, { normal: untouched, elite: untouched, boss: untouched }],
-      [5, { normal: untouched, elite: untouched, boss: untouched }],
+      [
+        4,
+        {
+          normal: [
+            [1.17, 1.03, 1.03],
+            [1.02, 1.04, 1.04],
+          ],
+          elite: [
+            [1.03, 1.03, 1.03],
+            [1.02, 1.04, 1.05],
+          ],
+          boss: [
+            [1.02, 1.03, 1.03],
+            [1.06, 1.04, 1.04],
+          ],
+        },
+      ],
+      [
+        5,
+        {
+          normal: [
+            [1.07, 1, 1],
+            [1.01, 1.03, 1.03],
+          ],
+          elite: [
+            [1, 1, 1],
+            [1.01, 1.03, 1.04],
+          ],
+          boss: [
+            [1, 1, 1],
+            [1.03, 1.03, 1],
+          ],
+        },
+      ],
     ])("follows the table in D%i", (selectedDifficultyLevel, expected) => {
       for (const kind of ["normal", "elite", "boss"] as const) {
         for (const floor of [1, 2, 3]) {
@@ -462,6 +500,30 @@ describe("bosses and enemies of an 8-room floor", () => {
       expect(at("elite", 2, 1).damage).toBeGreaterThan(
         at("elite", 1, 1).damage
       );
+    });
+
+    it("never makes a fight weaker than on the difficulty before", () => {
+      const at = (kind: Kind, floor: number, selectedDifficultyLevel: number) =>
+        fight(kind, 8, {
+          floor,
+          selectedDifficultyLevel,
+          rewriting: { fights: 0, fightsWithRewrite: 0, words: {} },
+        });
+      for (const kind of ["normal", "elite", "boss"] as const) {
+        for (const floor of [1, 2, 3]) {
+          for (const level of [1, 2, 3, 4, 5]) {
+            const [before, now] = [level - 1, level].map((d) =>
+              at(kind, floor, d)
+            );
+            // The first fights of D0 and D1 were made longer on purpose, and
+            // D1 hits hard there too: only D3 and above answer to D2.
+            if (kind === "normal" && floor === 1 && level < 3) continue;
+            const name = `${kind}, floor ${floor}, D${level}`;
+            expect(now!.hp, name).toBeGreaterThanOrEqual(before!.hp);
+            expect(now!.damage, name).toBeGreaterThanOrEqual(before!.damage);
+          }
+        }
+      }
     });
 
     it("keeps every D0 fight softer than the same fight on D1", () => {
@@ -662,11 +724,12 @@ describe("runs started with 16-room floors", () => {
     expect(guardianHoldsRelic(run)).toBeUndefined();
     expect(guardianRewards(run).relicChoices).toHaveLength(1);
 
-    // D3 only tunes its ordinary enemies: only the length of the floor differs.
     const d3 = { selectedDifficultyLevel: 3 };
     const boss = open({ ...run, ...d3, currentRoom: 15 }, "the_archivist");
     const soft = open(makeRun(8, { ...d3, currentRoom: 7 }), "the_archivist");
-    expect(soft.enemies[0]!.maxHp / boss.enemies[0]!.maxHp).toBeCloseTo(0.75);
+    // 8-room floors take a quarter off, then D3 adds its own share.
+    const share = 0.75 * SHORT_FLOOR.tuningByDifficulty[3]!.boss!.hp[0];
+    expect(soft.enemies[0]!.maxHp / boss.enemies[0]!.maxHp).toBeCloseTo(share);
     const slime = open({ ...run, selectedDifficultyLevel: 0 }, "ink_slime");
     expect(slime.enemies[0]!.maxHp).toBeLessThan(
       enemyDefs.get("ink_slime")!.maxHp

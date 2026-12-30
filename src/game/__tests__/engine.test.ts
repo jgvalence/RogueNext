@@ -7585,7 +7585,7 @@ describe("Relics", () => {
     expect(antler.player.currentHp).toBe(71);
   });
 
-  it("counts living enemies before the first hit for the Griot's guard", () => {
+  it("gives the Griot's guard once a turn, whatever the size of the group", () => {
     const state = makeMinimalCombat();
     const beforeState = {
       ...state,
@@ -7605,13 +7605,13 @@ describe("Relics", () => {
       "ATTACK",
       { beforeState }
     );
-    expect(first.player.block).toBe(5);
+    expect(first.player.block).toBe(3);
     const second = applyRelicsOnCardPlayed(
       first,
       ["bleeding_thistle"],
       "ATTACK"
     );
-    expect(second.player.block).toBe(5);
+    expect(second.player.block).toBe(3);
   });
 
   it("Griot mastery relics trigger on rhythmic thirds", () => {
@@ -7785,7 +7785,7 @@ describe("Relics", () => {
       ["scribe_opening_glyph"],
       "ATTACK"
     );
-    expect(attackResult.player.block).toBe(4);
+    expect(attackResult.player.block).toBe(6);
 
     const skillState = makeMinimalCombat({
       player: {

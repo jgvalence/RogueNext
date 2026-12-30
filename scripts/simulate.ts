@@ -110,6 +110,8 @@ import {
   completeCombat,
   applyHealRoom,
   applyDifficultyToRun,
+  applyStartingCardRemoval,
+  getCardRefusalGold,
   upgradeCardInDeck,
   getReachableRoomChoiceIndexes,
   getBossRoomIndexForMap,
@@ -919,6 +921,10 @@ function simulateRun(
 
     run = applyDifficultyToRun(run, config.difficulty);
     run = { ...run, pendingRunConditionChoices: [] };
+    if (run.metaBonuses?.startingCardRemoval) {
+      const plainest = run.deck.find((card) => card.definitionId === "strike");
+      run = applyStartingCardRemoval(run, plainest?.instanceId ?? null);
+    }
 
     // Start floor 1
     const opening = chooseOpeningBiome(config.biomeRule, {
@@ -1160,6 +1166,7 @@ function simulateRun(
         const eligibleChoices = config.noArmorPayoffs
           ? rewards.cardChoices.filter((card) => !hasArmorPayoff(card))
           : rewards.cardChoices;
+        let tookCard = false;
         if (eligibleChoices.length > 0 && !choosesEliteRelic) {
           const best = eligibleChoices.reduce((a, b) =>
             scoreCardForPilot(run, a) >= scoreCardForPilot(run, b) ? a : b
@@ -1175,8 +1182,13 @@ function simulateRun(
               result.rares[result.rares.length - 1]!.taken = best.id;
             run = addCardToRunDeck(run, best.id);
             result.cardsAdded++;
+            tookCard = true;
           }
         }
+
+        // The cards left behind may be worth some gold.
+        if (rewards.cardChoices.length > 0 && !tookCard && !choosesEliteRelic)
+          run = { ...run, gold: run.gold + getCardRefusalGold(run) };
 
         // Boss: count + pick best relic for build type
         if (isBoss) {

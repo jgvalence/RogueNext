@@ -3,6 +3,7 @@ import type { RunState } from "@/game/schemas/run-state";
 
 export type GamePhase =
   | "RUN_SETUP"
+  | "RUN_CARD_REMOVAL"
   | "RUN_FREE_UPGRADE"
   | "MAP"
   | "COMBAT"
@@ -28,6 +29,18 @@ export function canOfferFreeUpgradeAtRunStart(state: RunState): boolean {
   );
 }
 
+/** What stories offer between the setup and the first map, one after the other. */
+export function getOpeningChoicePhase(state: RunState): GamePhase | null {
+  if (
+    state.metaBonuses?.startingCardRemoval &&
+    !state.startingCardRemovalUsed &&
+    isRunStartState(state) &&
+    state.deck.length > 0
+  )
+    return "RUN_CARD_REMOVAL";
+  return canOfferFreeUpgradeAtRunStart(state) ? "RUN_FREE_UPGRADE" : null;
+}
+
 export function deriveInitialPhase(state: RunState): GamePhase {
   if (getPendingRewards(state)) return "REWARDS";
   if (state.status === "VICTORY") return "VICTORY";
@@ -49,7 +62,8 @@ export function deriveInitialPhase(state: RunState): GamePhase {
   if (needsPreGameSetup) {
     return "RUN_SETUP";
   }
-  if (canOfferFreeUpgradeAtRunStart(state)) return "RUN_FREE_UPGRADE";
+  const openingChoice = getOpeningChoicePhase(state);
+  if (openingChoice) return openingChoice;
   if (state.combat !== null) return "COMBAT";
   if (state.pendingBiomeChoices !== null) return "BIOME_SELECT";
 

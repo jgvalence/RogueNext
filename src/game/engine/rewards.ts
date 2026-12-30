@@ -4,6 +4,7 @@ import type { BiomeResource, BiomeType } from "../schemas/enums";
 import { GAME_CONSTANTS } from "../constants";
 import type { RNG } from "./rng";
 import { nanoid } from "nanoid";
+import type { ComputedMetaBonuses } from "../schemas/meta";
 import { getResourcesForCombat } from "./meta";
 import { relicDefinitions, type RelicDefinitionData } from "../data/relics";
 import { allyDefinitions } from "../data/allies";
@@ -493,7 +494,8 @@ export function generateCombatRewards(
     usableItems?: readonly unknown[];
     /** Every card this run has offered: a rare is shown once while others wait. */
     offeredCardIds?: readonly string[];
-    metaBonuses?: PercentHeals;
+    metaBonuses?: PercentHeals &
+      Partial<Pick<ComputedMetaBonuses, "eliteRelicChoices">>;
     /** The guardian of the last floor also pays what a boss pays. */
     isLastGuardian?: boolean;
   } = {}
@@ -738,7 +740,7 @@ export function generateCombatRewards(
         holdsRelic && betterRelics.length > 0 ? betterRelics : relics;
       relicChoices = sampleRelicsByRarity(
         pool.length > 0 ? pool : availableRelics,
-        1,
+        1 + (metaBonuses?.eliteRelicChoices ?? 0),
         rng,
         lootLuck,
         relicSynergyWeight

@@ -155,6 +155,8 @@ describe("Powers that last the whole fight", () => {
     const hand = ["meditation", "defend", "defend", "defend"];
     let state = scene(hand, pile);
     state.player.currentHp = 30;
+    // Played, it draws a card at once.
+    expect(play(state, "h0").hand).toHaveLength(hand.length);
     state = ["h0", "h1", "h2"].reduce(play, state);
     const quiet = nextTurn(state);
     expect(quiet.hand).toHaveLength(1);
@@ -167,12 +169,13 @@ describe("Powers that last the whole fight", () => {
   it("Frost Witch weakens everyone each turn, and turns it into Thorns", () => {
     const thorns = (state: CombatState) =>
       state.player.buffs.find(({ type }) => type === "THORNS")?.stacks ?? 0;
+    const isWeak = ({ buffs }: CombatState["enemies"][number]) =>
+      buffs.some((b) => b.type === "WEAK");
     const state = play(scene(["frost_witch"]), "h0");
+    expect(state.enemies.every(isWeak)).toBe(true);
     expect(thorns(state)).toBe(0);
     const second = nextTurn(state);
-    expect(
-      second.enemies.every(({ buffs }) => buffs.some((b) => b.type === "WEAK"))
-    ).toBe(true);
+    expect(second.enemies.every(isWeak)).toBe(true);
     expect(thorns(second)).toBe(2);
     // One Thorns per Weak enemy, however many stacks they hold.
     expect(thorns(nextTurn(second))).toBe(4);

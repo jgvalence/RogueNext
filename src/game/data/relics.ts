@@ -1250,7 +1250,7 @@ export const relicDefinitions: RelicDefinitionData[] = [
     id: "scribe_opening_glyph",
     name: "Glyphe d Ouverture",
     description:
-      "Premiere carte de chaque tour: si ATTACK, gagnez 4 Block; si SKILL, gagnez 1 Ink.",
+      "Premiere carte de chaque tour: si ATTACK, gagnez 6 Block; si SKILL, gagnez 1 Ink.",
     rarity: "COMMON",
     archetypeTags: ["BLOCK", "INK"],
   },
@@ -1333,7 +1333,7 @@ export const relicDefinitions: RelicDefinitionData[] = [
     id: "bleeding_thistle",
     name: "Bleeding Thistle",
     description:
-      "Your first Attack each turn grants 3 Block plus 1 per additional living enemy before the hit. Every third Attack each turn applies 2 Bleed to all enemies.",
+      "Your first Attack each turn grants 3 Block. Every third Attack each turn applies 2 Bleed to all enemies.",
     rarity: "COMMON",
     archetypeTags: ["BLEED"],
   },

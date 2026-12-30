@@ -6,7 +6,7 @@ import { BIOME_THEMES } from "./constants";
 import {
   getMissingPrerequisites,
   getSlotState,
-  isWithinExchange,
+  getStoryExchange,
 } from "./story-state";
 import { HistoireSlot } from "./HistoireSlot";
 import { getStoryBonusGain } from "@/game/engine/meta";
@@ -75,7 +75,9 @@ export function BiomeSection({
                     progression,
                     histoires
                   )}
-                  isExchangeable={isWithinExchange(histoire, progression)}
+                  isExchangeable={
+                    getStoryExchange(histoire, progression) !== null
+                  }
                   gain={
                     progression.unlockedStoryIds.includes(histoire.id)
                       ? histoire.bonus

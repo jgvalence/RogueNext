@@ -245,12 +245,9 @@ export const fr = {
     AFRICAN: "Savanes Africaines",
   },
   library: {
-    bonusCapShort: "Plafond de bonus atteint",
-    bonusReducedByCap: "{{bonus}} au lieu de {{full}} : plafond atteint",
-    noBonusGain: "Aucun bonus supplémentaire",
-    stillOpensNext: "Elle reste utile pour ouvrir l’histoire suivante.",
-    bonusCapReached:
-      "Le plafond est déjà atteint : cette histoire n’ajoute plus de bonus de ce type.",
+    bonusReducedByCap: "{{bonus}} et +{{gold}} or de départ : plafond atteint",
+    bonusPastCap:
+      "+{{gold}} or de départ à la place : plafond de ce bonus déjà atteint",
     backHome: "Accueil",
     title: "Bibliothèque du Panlibrarium",
     collectedStories: "{{unlocked}}/{{total}} histoires collectées",
@@ -264,7 +261,6 @@ export const fr = {
     prerequisites: "Prérequis",
     ownedStory: "Histoire possédée",
     unlocking: "Déblocage...",
-    unlockWithoutBonus: "Débloquer sans bonus supplémentaire",
     missingAmount: "Il vous manque {{list}}.",
     exchangeOffer:
       "Vous pouvez compléter avec d’autres ressources, à deux pour une : {{list}}.",
@@ -314,7 +310,12 @@ export const fr = {
       firstHitDamageReduction: "Premier coup subi : -{{value}}% dégâts",
       extraHp: "+{{value}} PV max",
       extraHandAtStart: "+{{value}} carte en main de départ",
+      firstInkDiscount:
+        "Première carte jouée avec de l’Encre à chaque combat : {{value}} Encre de moins",
+      costlyCardDiscount:
+        "Première carte à 3 Énergie ou plus de chaque combat : {{value}} Énergie de moins",
       attackBonus: "+{{value}} dégâts des cartes Attaque",
+      allyHp: "+{{value}} PV max pour vos alliés",
       allySlots_one: "+{{count}} place d’allié",
       allySlots_other: "+{{count}} places d’allié",
       unlockAllies_one: "Débloque les alliés ({{count}} place)",
@@ -326,6 +327,21 @@ export const fr = {
       lootLuck: "+{{value}} qualité du butin",
       rewardRerolls_one: "+{{count}} relance de récompense par combat",
       rewardRerolls_other: "+{{count}} relances de récompenses par combat",
+      eliteRelicChoices_one:
+        "{{count}} relique de plus au choix après une élite",
+      eliteRelicChoices_other:
+        "{{count}} reliques de plus au choix après une élite",
+      startingCardRemoval:
+        "Au début de chaque expédition, vous pouvez retirer une carte de votre deck",
+      startingItems_one:
+        "Commencez chaque expédition avec {{count}} objet au hasard",
+      startingItems_other:
+        "Commencez chaque expédition avec {{count}} objets au hasard",
+      startOptions_one: "+{{count}} option de départ proposée",
+      startOptions_other: "+{{count}} options de départ proposées",
+      realmChoices_one: "+{{count}} monde au choix entre les étages",
+      realmChoices_other: "+{{count}} mondes au choix entre les étages",
+      cardRefusalGold: "Refuser une récompense de cartes : +{{value}} or",
       unlockInkPower: "Débloque le pouvoir d'encre {{power}}",
       unlockPowerSlot: "Débloque le pouvoir de rang {{slot}}",
       healAfterCombat: "Récupérez {{value}} % de vos PV max après un combat",
@@ -452,7 +468,7 @@ export const fr = {
     select: {
       kicker: "Nouvelle expédition",
       title: "Choisissez une option de départ",
-      subtitle: "Choisissez 1 option parmi 3.",
+      subtitle: "Choisissez 1 option parmi {{count}}.",
       pickAction: "Choisir cette option",
     },
     bossStart: {
@@ -1481,6 +1497,7 @@ export const fr = {
     chooseRareCard: "Choisissez une carte rare",
     chooseCard: "Choisissez une carte",
     skipCard: "Passer la carte",
+    skipForGold: "{{label}} (+{{gold}} or)",
     cardPicked: "Carte ajoutée au deck.",
     chooseOne: "Choisissez une seule récompense",
     noRewardChoices: "Aucune récompense disponible.",
@@ -1620,6 +1637,10 @@ export const fr = {
     savedAndLeft: "Partie sauvegardée. Reprenez-la quand vous voulez.",
     loading: "Chargement de la partie...",
     notFound: "Expédition introuvable",
+    startingCardRemovalTitle: "Une carte à sacrifier (Le Sacrifice Cosmique)",
+    startingCardRemovalSubtitle:
+      "Vous pouvez retirer une carte de votre deck pour cette expédition, ou toutes les garder.",
+    startingCardRemovalKeep: "Garder toutes mes cartes",
     freeUpgradeTitle: "Amélioration gratuite (Manuel de révision)",
     freeUpgradeSubtitle:
       "Choisissez une carte, puis comparez ses améliorations A et B.",
@@ -2636,6 +2657,18 @@ export const fr = {
       "Épuise ensuite les Statuts et Malédictions de votre défausse",
     DAMAGE_IF_ATTACK_PLAYED:
       "Si vous avez déjà joué une Attaque ce tour, inflige {{value}} dégâts",
+  },
+  storyDiscounts: {
+    FIRST_INK_DISCOUNT: {
+      badge: "1RE CARTE ENCRÉE -{{value}}",
+      label: "Taliesin",
+      text: "La première carte jouée avec de l’Encre dans ce combat coûte {{value}} Encre de moins",
+    },
+    COSTLY_CARD_DISCOUNT: {
+      badge: "1RE CARTE À 3+ : -{{value}}",
+      label: "Chant de Quetzalcoatl",
+      text: "La première carte à 3 Énergie ou plus de ce combat coûte {{value}} Énergie de moins",
+    },
   },
   turnBonuses: {
     FREE_INKED_CARD: {

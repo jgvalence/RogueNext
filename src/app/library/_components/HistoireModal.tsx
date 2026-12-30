@@ -14,11 +14,7 @@ import { BIOME_THEMES, VISUEL_ICONS, TIER_LABELS } from "./constants";
 import { formatStoryGain } from "./format-bonus";
 import { keepFrenchSpacing } from "@/lib/i18n/french-spacing";
 import type { SlotState } from "./constants";
-import {
-  getMissingResources,
-  getStoryExchange,
-  leadsToBonus,
-} from "./story-state";
+import { getMissingResources, getStoryExchange } from "./story-state";
 import type { Histoire, MetaProgress } from "@/game/schemas/meta";
 import { unlockStoryAction } from "@/server/actions/progression";
 import { formatResourceAmount } from "@/lib/i18n/resource-text";
@@ -67,16 +63,10 @@ export function HistoireModal({
   const gain = alreadyOwned
     ? histoire.bonus
     : getStoryBonusGain(progression.unlockedStoryIds, histoire);
-  const opensUsefulStory = leadsToBonus(
-    histoire,
-    progression.unlockedStoryIds,
-    histoires
-  );
   const missingResources = getMissingResources(histoire, progression)
     .map(({ resource, amount }) => formatResourceAmount(t, resource, amount))
     .join(", ");
-  const exchange =
-    gain || opensUsefulStory ? getStoryExchange(histoire, progression) : null;
+  const exchange = getStoryExchange(histoire, progression);
 
   async function handleUnlock() {
     if (unlocking.current || (slotState !== "AVAILABLE" && !exchange)) return;
@@ -172,18 +162,9 @@ export function HistoireModal({
             {t("menu.effectiveBonus")}
           </p>
           <p className={`!mb-0 text-sm font-semibold ${theme.accent}`}>
-            {gain
-              ? keepFrenchSpacing(formatStoryGain(histoire, gain, t))
-              : t("library.noBonusGain")}
+            {keepFrenchSpacing(formatStoryGain(histoire, gain, t))}
           </p>
         </div>
-
-        {!gain && (
-          <p className="text-sm text-amber-200">
-            {t("library.bonusCapReached")}
-            {opensUsefulStory && ` ${t("library.stillOpensNext")}`}
-          </p>
-        )}
 
         <div>
           <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-widest text-slate-300">
@@ -275,15 +256,13 @@ export function HistoireModal({
           />
         ) : slotState === "AVAILABLE" ? (
           <RogueButton
-            type={gain ? "primary" : "default"}
+            type="primary"
             block
             onClick={handleUnlock}
             loading={isPending}
             className={`!h-auto !rounded-lg !border !py-3 !text-sm !font-bold ${theme.border} ${theme.bg} ${theme.accent} hover:!brightness-125`}
           >
-            {isPending
-              ? t("library.unlocking")
-              : t(gain ? "library.unlock" : "library.unlockWithoutBonus")}
+            {t(isPending ? "library.unlocking" : "library.unlock")}
           </RogueButton>
         ) : (
           <RogueAlert

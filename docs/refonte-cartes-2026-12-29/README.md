@@ -179,6 +179,6 @@ Venin coûtait 2 Encre pour 4 Poison sur tous les ennemis, soit 10 dégâts par 
 2. Le retrait des cartes battues ou en double, les Pouvoirs qui durent et les Dossiers refaits : faits, avec les règles `2026-12-29.4` ([mesures](cartes-refaites.md)).
 3. Les cartes plus chères, le coût variable et la contrepartie des reliques d'Énergie : faits, avec les règles `2026-12-29.5` ([mesures](cartes-cheres.md)).
 4. 17 nouvelles cartes et leurs illustrations : faites, avec les règles `2026-12-29.6` ([détail et mesures](nouvelles-cartes.md)).
-5. L'équilibrage par héros.
+5. L'équilibrage par héros, dix histoires, deux Pouvoirs rares et le réglage de la D3 à la D5 : faits, avec les règles `2026-12-30.1` ([mesures](heros.md), [histoires](histoires.md)).
 
 Chaque étape est mesurée avant la suivante.

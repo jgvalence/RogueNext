@@ -41,10 +41,29 @@ Bonus notables maintenant actifs:
 - `STARTING_FOCUS`
 - `FIRST_HIT_DAMAGE_REDUCTION` (reduction sur le premier hit subi du combat)
 - `ALLY_SLOTS` (capes a 3 au total)
+- `ALLY_HP` (PV max en plus pour chaque allié : Rites de Passage)
+- `FIRST_INK_DISCOUNT` (la première carte jouée avec de l'Encre à chaque combat coûte 1 Encre de moins : Taliesin)
+- `COSTLY_CARD_DISCOUNT` (la première carte à 3 Énergie ou plus de chaque combat coûte 1 de moins : Chant de Quetzalcoatl)
+- `ELITE_RELIC_CHOICES` (les élites proposent une relique de plus, on en garde une : Le Poème de Beowulf)
+- `STARTING_CARD_REMOVAL` (retirer une carte du deck avant la première carte du monde : Le Sacrifice Cosmique)
+- `REALM_CHOICES` (un monde de plus au choix : Les Triades Galloises)
+- `CARD_REFUSAL_GOLD` (or reçu quand on refuse une récompense de cartes : Rite du Soleil Noir)
+- `START_OPTIONS` (une option de départ de plus : Domovoi)
+- `STARTING_ITEMS` (un objet au hasard au départ : Contes de Baba Yaga)
 - `LOOT_LUCK`
 - Ink per card separe en:
   - `INK_PER_CARD_CHANCE`
   - `INK_PER_CARD_VALUE`
+
+### Plafonds : aucune histoire sans effet
+
+`computeMetaBonuses()` plafonne neuf bonus : 15 PV max, 2 Force, 5 Armure, 1 dégât d'Attaque, 1 PV par tour, 4 PV après chaque combat, 1 pioche, 1 carte de départ et 1 choix de carte. Depuis le 30 décembre 2026 (règles `2026-12-30.1`), plus aucune histoire n'est sans effet, dans n'importe quel ordre d'achat :
+
+- dix histoires qui dépassaient presque toujours un plafond ont reçu un autre effet ;
+- la Force, les dégâts d'Attaque et les PV par tour ne dépassent plus leur plafond, même avec les 45 histoires ;
+- le surplus de PV max et de soin après combat devient de l'or de départ : 1 or pour 2 PV max, 2 or pour 1 PV de soin. La Bibliothèque l'annonce avant l'achat.
+
+[Détail et mesures](refonte-cartes-2026-12-29/histoires.md)
 
 ## Difficulte de run (entre runs)
 

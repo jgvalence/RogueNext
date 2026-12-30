@@ -71,9 +71,12 @@ export function useRewardPhaseHandlers({
   );
 
   const handleSkipReward = useCallback(() => {
-    dispatch({ type: "SKIP_CARD_REWARD" });
+    dispatch({
+      type: "SKIP_CARD_REWARD",
+      payload: { refusedCards: (rewards?.cardChoices.length ?? 0) > 0 },
+    });
     finishCardStep();
-  }, [dispatch, finishCardStep]);
+  }, [dispatch, finishCardStep, rewards]);
 
   const handlePickRelic = useCallback(
     (relicId: string) => {

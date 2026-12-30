@@ -241,12 +241,9 @@ export const en = {
     AFRICAN: "African Savannas",
   },
   library: {
-    bonusCapShort: "Bonus cap reached",
-    bonusReducedByCap: "{{bonus}} instead of {{full}}: cap reached",
-    noBonusGain: "No further bonus",
-    stillOpensNext: "It is still needed to open the next story.",
-    bonusCapReached:
-      "The cap has already been reached: this story adds no further bonus of this type.",
+    bonusReducedByCap: "{{bonus}} and +{{gold}} starting gold: cap reached",
+    bonusPastCap:
+      "+{{gold}} starting gold instead: this bonus is already at its cap",
     backHome: "Home",
     title: "Panlibrarium Library",
     collectedStories: "{{unlocked}}/{{total}} stories collected",
@@ -260,7 +257,6 @@ export const en = {
     prerequisites: "Prerequisites",
     ownedStory: "Story owned",
     unlocking: "Unlocking...",
-    unlockWithoutBonus: "Unlock without an extra bonus",
     missingAmount: "You are missing {{list}}.",
     exchangeOffer:
       "You can make up for it with other resources, two for one: {{list}}.",
@@ -309,7 +305,12 @@ export const en = {
       firstHitDamageReduction: "First hit taken: -{{value}}% damage",
       extraHp: "+{{value}} max HP",
       extraHandAtStart: "+{{value}} cards in opening hand",
+      firstInkDiscount:
+        "First card played with Ink in each fight: {{value}} less Ink",
+      costlyCardDiscount:
+        "First card costing 3 Energy or more in each fight: {{value}} less Energy",
       attackBonus: "+{{value}} attack card damage",
+      allyHp: "+{{value}} max HP for your allies",
       allySlots_one: "+{{count}} ally slot",
       allySlots_other: "+{{count}} ally slots",
       unlockAllies_one: "Unlocks allies ({{count}} slot)",
@@ -320,6 +321,19 @@ export const en = {
       lootLuck: "+{{value}} loot quality",
       rewardRerolls_one: "+{{count}} reward reroll per combat",
       rewardRerolls_other: "+{{count}} reward rerolls per combat",
+      eliteRelicChoices_one:
+        "{{count}} more relic to choose from after an elite",
+      eliteRelicChoices_other:
+        "{{count}} more relics to choose from after an elite",
+      startingCardRemoval:
+        "At the start of each expedition, you may remove one card from your deck",
+      startingItems_one: "Start each expedition with {{count}} random item",
+      startingItems_other: "Start each expedition with {{count}} random items",
+      startOptions_one: "+{{count}} starting option offered",
+      startOptions_other: "+{{count}} starting options offered",
+      realmChoices_one: "+{{count}} realm to choose from between floors",
+      realmChoices_other: "+{{count}} realms to choose from between floors",
+      cardRefusalGold: "Turning down a card reward: +{{value}} gold",
       unlockInkPower: "Unlock ink power {{power}}",
       unlockPowerSlot: "Unlock power slot {{slot}}",
       healAfterCombat: "Recover {{value}}% max HP after combat",
@@ -444,7 +458,7 @@ export const en = {
     select: {
       kicker: "New Expedition",
       title: "Choose a starting option",
-      subtitle: "Pick 1 option among 3.",
+      subtitle: "Pick 1 option among {{count}}.",
       pickAction: "Choose this option",
     },
     bossStart: {
@@ -896,7 +910,8 @@ export const en = {
     },
     le_poeme_de_beowulf: {
       title: "The Poem of Beowulf",
-      description: "The epic of the great Germanic hero. +2 starting Strength.",
+      description:
+        "The epic of the great Germanic hero, who brought back a trophy from every monster. Elites offer one more relic: you keep one of them.",
     },
     l_odyssee: {
       title: "The Odyssey",
@@ -964,23 +979,23 @@ export const en = {
     chant_de_quetzalcoatl: {
       title: "Song of Quetzalcoatl",
       description:
-        "A hymn to the Feathered Serpent, symbol of rebirth. +10 additional max HP.",
+        "A hymn to the Feathered Serpent, who lightens the heaviest efforts. The first card costing 3 Energy or more in each fight costs 1 less Energy.",
     },
     rite_du_soleil_noir: {
       title: "Rite of the Black Sun",
       description:
-        "A ritual honoring Tezcatlipoca, master of the dark mirror. +1 base damage on all Attack cards.",
+        "A ritual honoring Tezcatlipoca, master of the dark mirror, to whom nothing is offered for nothing. Turning down a card reward gives 8 gold.",
     },
     le_sacrifice_cosmique: {
       title: "The Cosmic Sacrifice",
       description:
-        "The ultimate sacrifice that keeps the sun in motion. +2 starting Strength.",
+        "The ultimate sacrifice that keeps the sun in motion. You may remove one card from your deck at the start of each expedition.",
     },
     necronomicon_fragment: {
       title: "Necronomicon (fragment)",
       author: "Abdul Alhazred",
       description:
-        "A fragment of the cursed book, source of unnatural resilience. +10 max HP.",
+        "A fragment of the cursed book, whose margins drink more ink than they should. +1 max Ink.",
     },
     journal_de_miskatonic: {
       title: "Miskatonic Journal",
@@ -1016,12 +1031,12 @@ export const en = {
     taliesin: {
       title: "Taliesin",
       description:
-        "Poems of the legendary bard Taliesin. Recover 1 additional HP at the start of each turn.",
+        "Poems of the legendary bard Taliesin, written in a single stroke. The first card played with Ink in each fight costs 1 less Ink.",
     },
     les_triades_galloises: {
       title: "The Welsh Triads",
       description:
-        "Traditional Welsh wisdom organized in triads. +1 damage on Attack cards.",
+        "Traditional Welsh wisdom, where everything comes in threes. You choose the next realm among three instead of two.",
     },
     le_chaudron_de_dagda: {
       title: "Dagda's Cauldron",
@@ -1036,7 +1051,7 @@ export const en = {
     contes_de_baba_yaga: {
       title: "Tales of Baba Yaga",
       description:
-        "Stories of the witch of the Russian forest and her healing secrets. Recover 1 HP at the start of each turn.",
+        "Stories of the witch of the Russian forest, who lets nobody leave empty-handed. Start each expedition with a random item.",
     },
     l_oiseau_de_feu: {
       title: "The Firebird",
@@ -1046,7 +1061,7 @@ export const en = {
     domovoi: {
       title: "Domovoi",
       description:
-        "Rituals to win the favor of the household guardian spirit. Recover 4 HP after each combat.",
+        "Rituals to win the favor of the household guardian spirit, who gives advice before every journey. You are offered one more starting option.",
     },
     le_grand_livre_des_sorts: {
       title: "The Great Book of Spells",
@@ -1066,7 +1081,7 @@ export const en = {
     rites_de_passage: {
       title: "Rites of Passage",
       description:
-        "Initiatory rituals from many African cultures. Recover 1 HP at the start of each turn.",
+        "Initiatory rituals from many African cultures, which toughen those who follow you. Your allies have +6 max HP.",
     },
     masque_de_legba: {
       title: "Mask of Legba",
@@ -1637,6 +1652,7 @@ export const en = {
     chooseRareCard: "Choose a rare card",
     chooseCard: "Choose a card",
     skipCard: "Skip the card",
+    skipForGold: "{{label}} (+{{gold}} gold)",
     cardPicked: "Card added to your deck.",
     chooseOne: "Choose only one reward",
     noRewardChoices: "No reward choices available.",
@@ -1770,6 +1786,10 @@ export const en = {
     savedAndLeft: "Run saved. Resume it whenever you like.",
     loading: "Loading game...",
     notFound: "Run not found",
+    startingCardRemovalTitle: "A card to give up (The Cosmic Sacrifice)",
+    startingCardRemovalSubtitle:
+      "You may remove one card from your deck for this expedition, or keep them all.",
+    startingCardRemovalKeep: "Keep all my cards",
     freeUpgradeTitle: "Free upgrade (Revision Manual)",
     freeUpgradeSubtitle: "Choose a card, then compare its upgrades A and B.",
     victoryTitle: "Victory!",
@@ -2761,6 +2781,18 @@ export const en = {
       "Then exhaust the Statuses and Curses in your discard",
     DAMAGE_IF_ATTACK_PLAYED:
       "If you already played an Attack this turn, deal {{value}} damage",
+  },
+  storyDiscounts: {
+    FIRST_INK_DISCOUNT: {
+      badge: "1ST INKED CARD -{{value}}",
+      label: "Taliesin",
+      text: "The first card played with Ink in this fight costs {{value}} less Ink",
+    },
+    COSTLY_CARD_DISCOUNT: {
+      badge: "1ST 3+ CARD: -{{value}}",
+      label: "Song of Quetzalcoatl",
+      text: "The first card costing 3 Energy or more in this fight costs {{value}} less Energy",
+    },
   },
   turnBonuses: {
     FREE_INKED_CARD: {

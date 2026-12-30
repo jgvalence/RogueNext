@@ -623,13 +623,19 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     targeting: "SELF",
     rarity: "RARE",
     description:
-      "At the start of your turn, if you played 3 cards or fewer last turn, draw 1 card and heal 2 HP.",
-    effects: [{ type: "QUIET_TURN_REWARD", value: 2 }],
+      "Draw 1 card. At the start of your turn, if you played 3 cards or fewer last turn, draw 1 card and heal 2 HP.",
+    effects: [
+      { type: "DRAW_CARDS", value: 1 },
+      { type: "QUIET_TURN_REWARD", value: 2 },
+    ],
     inkedVariant: null,
     upgrade: {
       description:
-        "At the start of your turn, if you played 3 cards or fewer last turn, draw 1 card and heal 3 HP.",
-      effects: [{ type: "QUIET_TURN_REWARD", value: 3 }],
+        "Draw 1 card. At the start of your turn, if you played 3 cards or fewer last turn, draw 1 card and heal 3 HP.",
+      effects: [
+        { type: "DRAW_CARDS", value: 1 },
+        { type: "QUIET_TURN_REWARD", value: 3 },
+      ],
     },
     isStarterCard: false,
     biome: "LIBRARY",
@@ -4965,13 +4971,19 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     targeting: "ALL_ENEMIES",
     rarity: "RARE",
     description:
-      "At the start of each turn, apply 1 Weak to ALL enemies, then gain 1 Thorns per Weak enemy.",
-    effects: [{ type: "FROST_EACH_TURN", value: 1 }],
+      "Apply 1 Weak to ALL enemies. At the start of each turn, apply 1 Weak to ALL enemies, then gain 1 Thorns per Weak enemy.",
+    effects: [
+      { type: "APPLY_DEBUFF", value: 1, buff: "WEAK", duration: 2 },
+      { type: "FROST_EACH_TURN", value: 1 },
+    ],
     inkedVariant: null,
     upgrade: {
       description:
-        "At the start of each turn, apply 1 Weak to ALL enemies, then gain 2 Thorns per Weak enemy.",
-      effects: [{ type: "FROST_EACH_TURN", value: 2 }],
+        "Apply 1 Weak to ALL enemies. At the start of each turn, apply 1 Weak to ALL enemies, then gain 2 Thorns per Weak enemy.",
+      effects: [
+        { type: "APPLY_DEBUFF", value: 1, buff: "WEAK", duration: 2 },
+        { type: "FROST_EACH_TURN", value: 2 },
+      ],
     },
     isStarterCard: false,
     biome: "RUSSIAN",

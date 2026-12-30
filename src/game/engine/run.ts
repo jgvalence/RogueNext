@@ -38,7 +38,11 @@ import {
   getDifficultyModifiers,
   getPostFloorCapEscalation,
 } from "./difficulty";
-import { createUsableItemInstance, resolveItemDrop } from "./items";
+import {
+  createUsableItemInstance,
+  pickRandomUsableItemDefinitionId,
+  resolveItemDrop,
+} from "./items";
 import {
   deriveEncounteredEnemyType,
   mergeEncounteredEnemies,
@@ -126,24 +130,33 @@ export function drawStartingUncommonCardChoices(
 
 const RANDOM_BIOME_CHOICE_POOL = [...GAME_CONSTANTS.ALL_BIOMES] as BiomeType[];
 
-export function drawRandomBiomeChoices(rng: RNG): [BiomeType, BiomeType] {
-  const shuffled = rng.shuffle(RANDOM_BIOME_CHOICE_POOL);
-  return [shuffled[0]!, shuffled[1]!] as [BiomeType, BiomeType];
+const REALM_CHOICES = 2;
+
+/** `extraChoices` comes from the stories restored in the Library. */
+export function drawRandomBiomeChoices(
+  rng: RNG,
+  extraChoices = 0
+): BiomeType[] {
+  return rng
+    .shuffle(RANDOM_BIOME_CHOICE_POOL)
+    .slice(0, REALM_CHOICES + extraChoices);
 }
 
-/** Two realms for the next floor. The one just cleared is not offered again. */
+/** Realms for the next floor. The one just cleared is not offered again. */
 export function drawNextBiomeChoices(
   rng: RNG,
   clearedFloor: number,
-  clearedBiome: BiomeType
-): [BiomeType, BiomeType] {
+  clearedBiome: BiomeType,
+  extraChoices = 0
+): BiomeType[] {
   // The Library never comes back after the second floor.
   const pool =
     clearedFloor === 1
       ? GAME_CONSTANTS.ALL_BIOMES
       : GAME_CONSTANTS.AVAILABLE_BIOMES;
-  const shuffled = rng.shuffle(pool.filter((biome) => biome !== clearedBiome));
-  return [shuffled[0]!, shuffled[1]!];
+  return rng
+    .shuffle(pool.filter((biome) => biome !== clearedBiome))
+    .slice(0, REALM_CHOICES + extraChoices);
 }
 
 function getEnemySelectionWeight(
@@ -393,7 +406,7 @@ export function createNewRun(
   unlockedRunConditionIds: string[] = [],
   unlockedDifficultyLevels: number[] = [0],
   unlockedDifficultyLevelMax = 0,
-  startingBiomeChoices: [BiomeType, BiomeType] | null = null,
+  startingBiomeChoices: BiomeType[] | null = null,
   startMerchantResourcePool: Record<string, number> = {},
   initialEncounteredEnemies: Record<string, EncounteredEnemyType> = {},
   unlockedRelicIdsSnapshot: string[] = relicDefinitions.map((r) => r.id),
@@ -444,7 +457,13 @@ export function createNewRun(
       : baseMap;
   const pendingRunConditionChoices = drawRunConditionChoices(
     unlockedRunConditionIds,
-    createRNG(`${seed}-run-conditions`)
+    createRNG(`${seed}-run-conditions`),
+    metaBonuses?.startOptions
+  );
+  const itemRng = createRNG(`${seed}-starting-items`);
+  const usableItems = Array.from(
+    { length: metaBonuses?.startingItems ?? 0 },
+    () => createUsableItemInstance(pickRandomUsableItemDefinitionId(itemRng))
   );
 
   const startingGold =
@@ -492,7 +511,7 @@ export function createNewRun(
     allyCurrentHps: {},
     relicIds: [getCharacterById(runCharacterId).starterRelicId],
     relicRunFlags: {},
-    usableItems: [],
+    usableItems,
     usableItemCapacity: GAME_CONSTANTS.MAX_USABLE_ITEMS,
     freeUpgradeUsed: false,
     startingBonusCardApplied: false,
@@ -2457,7 +2476,8 @@ export function completeCombat(
     pendingBiomeChoices = drawNextBiomeChoices(
       rng,
       runState.floor,
-      runState.currentBiome
+      runState.currentBiome,
+      runState.metaBonuses?.realmChoices
     );
   }
 
@@ -2768,6 +2788,23 @@ export function removeCardFromRunDeck(
     ...(runState.pendingEventPurge ? { pendingEventPurge: false } : {}),
   };
 }
+
+/** The card given up before leaving. Leaving with the whole deck ends the offer. */
+export function applyStartingCardRemoval(
+  runState: RunState,
+  cardInstanceId: string | null
+): RunState {
+  if (runState.startingCardRemovalUsed) return runState;
+  const nextState = cardInstanceId
+    ? removeCardFromRunDeck(runState, cardInstanceId)
+    : runState;
+  return { ...nextState, startingCardRemovalUsed: true };
+}
+
+/** Gold for leaving every card of a reward behind. */
+export const getCardRefusalGold = (
+  runState: Pick<RunState, "metaBonuses">
+): number => runState.metaBonuses?.cardRefusalGold ?? 0;
 
 export function upgradeCardInDeck(
   runState: RunState,

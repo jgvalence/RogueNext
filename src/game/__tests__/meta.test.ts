@@ -37,7 +37,7 @@ describe("meta progression bonuses", () => {
   });
 
   it("uses the current Celtic branch sustain bonuses", () => {
-    const bonuses = computeMetaBonuses(["mabinogion", "taliesin"]);
+    const bonuses = computeMetaBonuses(["mabinogion", "cycle_d_ulster"]);
 
     expect(bonuses.healAfterCombatFlat).toBe(3);
     expect(bonuses.startingRegen).toBe(1);
@@ -107,7 +107,7 @@ describe("meta progression bonuses", () => {
   });
 
   it("uses the updated African tier-2 bonus", () => {
-    expect(computeMetaBonuses(["rites_de_passage"]).startingRegen).toBe(1);
+    expect(computeMetaBonuses(["rites_de_passage"]).allyHp).toBe(6);
     expect(computeMetaBonuses(["rites_de_passage"]).allySlots).toBe(0);
   });
 
@@ -118,22 +118,23 @@ describe("meta progression bonuses", () => {
     expect(bonuses.extraCardRewardChoices).toBe(0);
   });
 
-  it("gives Lovecraftian resilience, focus, and loot quality", () => {
+  it("gives Lovecraftian ink, focus, and loot quality", () => {
     const bonuses = computeMetaBonuses([
       "necronomicon_fragment",
       "cultes_innommables",
       "le_signe_des_anciens",
     ]);
 
-    expect(bonuses.extraHp).toBe(10);
+    expect(bonuses.extraInkMax).toBe(1);
     expect(bonuses.startingFocus).toBe(1);
     expect(bonuses.lootLuck).toBe(1);
   });
 
-  it("turns the Aztec capstone into a power spike instead of more max HP", () => {
+  it("lets the Aztec capstone lighten the deck instead of adding strength", () => {
     const bonuses = computeMetaBonuses(["le_sacrifice_cosmique"]);
 
-    expect(bonuses.startingStrength).toBe(2);
+    expect(bonuses.startingCardRemoval).toBe(true);
+    expect(bonuses.startingStrength).toBe(0);
     expect(bonuses.extraHp).toBe(0);
   });
 
@@ -144,7 +145,18 @@ describe("meta progression bonuses", () => {
     ]);
 
     expect(bonuses.healAfterCombatFlat).toBe(3);
-    expect(bonuses.attackBonus).toBe(1);
+    expect(bonuses.cardRefusalGold).toBe(8);
+  });
+
+  it("turns max HP and healing past their cap into starting gold", () => {
+    const heals = ["hymne_a_re", "calendrier_de_pierre", "mabinogion"];
+    expect(computeMetaBonuses(heals)).toMatchObject({
+      healAfterCombatFlat: 4,
+      startingGold: 10,
+    });
+    expect(
+      computeMetaBonuses(["edda_des_berserkers", "livre_des_morts"])
+    ).toMatchObject({ extraHp: 15, startingGold: 5 });
   });
 });
 

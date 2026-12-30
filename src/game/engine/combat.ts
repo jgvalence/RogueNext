@@ -360,7 +360,8 @@ export function initCombat(
       const allyHpPercent = Math.max(0, bonuses?.allyHpPercent ?? 0);
       const scaledMaxHp = Math.max(
         1,
-        Math.round(def.maxHp * (1 + allyHpPercent / 100))
+        Math.round(def.maxHp * (1 + allyHpPercent / 100)) +
+          Math.max(0, bonuses?.allyHp ?? 0)
       );
       // Use persistent HP if available (ally took damage in a previous combat)
       const storedHp = runState.allyCurrentHps?.[def.id];

@@ -24,7 +24,8 @@ export function normalizeRunHpFromMetaBonuses(
 export function recoverPendingBiomeChoices(
   state: RunState,
   normalizedCurrentRoom: number,
-  isInfiniteRun: boolean
+  isInfiniteRun: boolean,
+  extraChoices = 0
 ): RunState["pendingBiomeChoices"] {
   const totalRooms = state.map?.length ?? GAME_CONSTANTS.ROOMS_PER_FLOOR;
   const needsBiomeChoicesRecovery =
@@ -40,6 +41,7 @@ export function recoverPendingBiomeChoices(
   return drawNextBiomeChoices(
     createRNG(`${state.seed}-recover-biomes-floor-${state.floor}`),
     state.floor,
-    state.currentBiome
+    state.currentBiome,
+    extraChoices
   );
 }

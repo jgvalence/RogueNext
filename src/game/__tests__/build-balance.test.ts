@@ -266,7 +266,7 @@ describe("build balance contracts", () => {
   it("makes the Griot's defensive mask weaken enemies instead of its owner", () => {
     const state = handCard("masque_de_bois");
     const result = playCard(state, "card", null, false, defs, rng());
-    expect(result.player.block).toBe(8);
+    expect(result.player.block).toBe(5);
     expect(getBuffStacks(result.player.buffs, "WEAK")).toBe(0);
     expect(getBuffStacks(result.enemies[0]!.buffs, "WEAK")).toBe(1);
   });

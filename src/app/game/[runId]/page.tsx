@@ -28,6 +28,7 @@ import { useRunPhaseViewHandlers } from "../_hooks/use-run-phase-view-handlers";
 import { useStableSpecialRoomType } from "../_hooks/use-stable-special-room-type";
 import { GameLayout } from "../_components/shared/GameLayout";
 import { FreeUpgradeModal } from "../_components/shared/FreeUpgradeModal";
+import { StartingCardRemovalModal } from "../_components/shared/StartingCardRemovalModal";
 import { CombatView } from "../_components/combat/CombatView";
 import { BossRoomSelector } from "../_components/map/BossRoomSelector";
 import { FloorMap } from "../_components/map/FloorMap";
@@ -36,6 +37,7 @@ import { useRunOutcomeSummary } from "../_hooks/use-run-outcome-summary";
 import {
   type GamePhase,
   canOfferFreeUpgradeAtRunStart,
+  getOpeningChoicePhase,
   deriveInitialPhase,
   isRunStartState,
 } from "../_services/run-phase";
@@ -81,6 +83,7 @@ import {
   getHpOnNextFloor,
   isFinalBossRoom,
   isGuaranteedRelicRoom,
+  getCardRefusalGold,
 } from "@/game/engine/run";
 import { localizeAllyName, localizeEnemyName } from "@/lib/i18n/entity-text";
 import {
@@ -188,7 +191,6 @@ function GameContent({
   const router = useRouter();
   const hasOpeningBiomeChoice =
     isRunStartState(state) && state.pendingBiomeChoices !== null;
-  const canOfferFreeUpgradeAtStart = canOfferFreeUpgradeAtRunStart(state);
   const [phase, setPhase] = useState<GamePhase>(() =>
     deriveInitialPhase(state)
   );
@@ -540,7 +542,7 @@ function GameContent({
     dispatch,
     setPhase,
     setForceEventWithRelicStable,
-    canOfferFreeUpgradeAtStart,
+    openingChoicePhase: getOpeningChoicePhase(state),
     hasOpeningBiomeChoice,
     bossEncounterOverride:
       activeBossRoomSelectorMode && bossEncounterOverride
@@ -857,6 +859,26 @@ function GameContent({
           />
         )}
 
+        {phase === "RUN_CARD_REMOVAL" && (
+          <StartingCardRemovalModal
+            deck={state.deck}
+            cardDefs={cardDefs}
+            onDone={(cardInstanceId) => {
+              dispatch({
+                type: "APPLY_STARTING_CARD_REMOVAL",
+                payload: { cardInstanceId },
+              });
+              setPhase(
+                canOfferFreeUpgradeAtRunStart(state)
+                  ? "RUN_FREE_UPGRADE"
+                  : hasOpeningBiomeChoice
+                    ? "BIOME_SELECT"
+                    : "MAP"
+              );
+            }}
+          />
+        )}
+
         {phase === "RUN_FREE_UPGRADE" && (
           <FreeUpgradeModal
             deck={state.deck}
@@ -977,6 +999,7 @@ function GameContent({
             onPickAlly={handlePickAlly}
             onPickMaxHp={handlePickMaxHp}
             onSkip={handleSkipReward}
+            cardRefusalGold={getCardRefusalGold(state)}
             rerollsRemaining={isBossRewards ? undefined : rerollsRemaining}
             onRerollCards={isBossRewards ? undefined : handleRerollCards}
           />

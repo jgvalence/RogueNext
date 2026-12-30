@@ -5,6 +5,7 @@ import type { CombatState } from "../schemas/combat-state";
 import { histoireDefinitions } from "../data/histoires";
 import { GAME_CONSTANTS } from "../constants";
 import { SHORT_FLOOR } from "./floor-format";
+import { grantStoryDiscounts } from "./story-discounts";
 
 /**
  * Biome → ressource principale produite par ce biome.
@@ -90,6 +91,11 @@ export function planStoryPayment(
   return due > 0 ? null : { debit, exchanged };
 }
 
+const MAX_EXTRA_HP = 15;
+const MAX_FLAT_HEAL = 4;
+const GOLD_PER_SPARE_HP = 0.5;
+const GOLD_PER_SPARE_HEAL = 2;
+
 /**
  * Agrège les bonus de toutes les histoires débloquées en un objet plat.
  * Le slot 1 est toujours disponible (pouvoir de base du personnage).
@@ -116,12 +122,20 @@ export function computeMetaBonuses(
   // Horizontal unlocks should broaden a run more than raw stats decide it.
   // These caps retain meaningful story bonuses while preventing their stacks
   // from making a fresh profile feel like a different difficulty mode.
-  result.extraHp = Math.min(result.extraHp, 15);
+  // What several stories give past the cap becomes starting gold.
+  const spareHp = Math.max(0, result.extraHp - MAX_EXTRA_HP);
+  const spareHeal = Math.max(0, result.healAfterCombatFlat - MAX_FLAT_HEAL);
+  result.startingGold +=
+    Math.floor(spareHp * GOLD_PER_SPARE_HP) + spareHeal * GOLD_PER_SPARE_HEAL;
+  result.extraHp = Math.min(result.extraHp, MAX_EXTRA_HP);
   result.startingStrength = Math.min(result.startingStrength, 2);
   result.startingBlock = Math.min(result.startingBlock, 5);
   result.attackBonus = Math.min(result.attackBonus, 1);
   result.startingRegen = Math.min(result.startingRegen, 1);
-  result.healAfterCombatFlat = Math.min(result.healAfterCombatFlat, 4);
+  result.healAfterCombatFlat = Math.min(
+    result.healAfterCombatFlat,
+    MAX_FLAT_HEAL
+  );
   result.extraDraw = Math.min(result.extraDraw, 1);
   result.extraHandAtStart = Math.min(result.extraHandAtStart, 1);
   result.extraCardRewardChoices = Math.min(result.extraCardRewardChoices, 1);
@@ -130,45 +144,34 @@ export function computeMetaBonuses(
   return result;
 }
 
+/** What a story adds, and the gold its part past the cap turned into. */
+export type StoryGain = MetaBonus & { spareGold?: number };
+
 /**
  * What a story would really add to the player's bonuses, once the caps of
- * `computeMetaBonuses` are applied. `null` when it would add nothing.
+ * `computeMetaBonuses` are applied. Past the cap, all that is left is the gold.
  */
 export function getStoryBonusGain(
   unlockedStoryIds: string[],
   histoire: Histoire
-): MetaBonus | null {
+): StoryGain {
+  const { bonus } = histoire;
+  if (!("value" in bonus)) return bonus;
   const before = computeMetaBonuses(unlockedStoryIds);
   const after = computeMetaBonuses([...unlockedStoryIds, histoire.id]);
-  if (JSON.stringify(before) === JSON.stringify(after)) return null;
-  const key = histoire.bonus.type
+  const key = bonus.type
     .toLowerCase()
     .replace(/_([a-z])/g, (_, letter: string) =>
       letter.toUpperCase()
     ) as keyof ComputedMetaBonuses;
-  const previous = before[key];
-  const next = after[key];
-  if (
-    !("value" in histoire.bonus) ||
-    typeof previous !== "number" ||
-    typeof next !== "number"
-  ) {
-    return histoire.bonus;
+  const value = Number(after[key]) - Number(before[key]);
+  const gold = after.startingGold - before.startingGold;
+  if (bonus.type === "STARTING_GOLD" || gold === 0) {
+    return { ...bonus, value } as MetaBonus;
   }
-  return { ...histoire.bonus, value: next - previous } as MetaBonus;
-}
-
-/** A cap lets this story give a part of its bonus only. */
-export function isReducedByCap(
-  histoire: Histoire,
-  gain: MetaBonus | null
-): boolean {
-  return (
-    gain !== null &&
-    "value" in gain &&
-    "value" in histoire.bonus &&
-    gain.value < histoire.bonus.value
-  );
+  return value > 0
+    ? ({ ...bonus, value, spareGold: gold } as StoryGain)
+    : { type: "STARTING_GOLD", value: gold, spareGold: gold };
 }
 
 function applyBonusToComputed(
@@ -216,8 +219,17 @@ function applyBonusToComputed(
     case "EXTRA_HAND_AT_START":
       result.extraHandAtStart += bonus.value;
       break;
+    case "FIRST_INK_DISCOUNT":
+      result.firstInkDiscount += bonus.value;
+      break;
+    case "COSTLY_CARD_DISCOUNT":
+      result.costlyCardDiscount += bonus.value;
+      break;
     case "ATTACK_BONUS":
       result.attackBonus += bonus.value;
+      break;
+    case "ALLY_HP":
+      result.allyHp += bonus.value;
       break;
     case "ALLY_SLOTS":
       result.allySlots = Math.min(
@@ -270,6 +282,24 @@ function applyBonusToComputed(
     case "REWARD_REROLLS":
       result.rewardRerolls += bonus.value;
       break;
+    case "ELITE_RELIC_CHOICES":
+      result.eliteRelicChoices += bonus.value;
+      break;
+    case "STARTING_CARD_REMOVAL":
+      result.startingCardRemoval = true;
+      break;
+    case "STARTING_ITEMS":
+      result.startingItems += bonus.value;
+      break;
+    case "START_OPTIONS":
+      result.startOptions += bonus.value;
+      break;
+    case "REALM_CHOICES":
+      result.realmChoices += bonus.value;
+      break;
+    case "CARD_REFUSAL_GOLD":
+      result.cardRefusalGold += bonus.value;
+      break;
   }
 }
 
@@ -283,8 +313,9 @@ export function applyMetaBonusesToCombat(
   bonuses: ComputedMetaBonuses
 ): CombatState {
   const p = state.player;
+  const discounted = grantStoryDiscounts(state, bonuses);
   return {
-    ...state,
+    ...discounted,
     player: {
       ...p,
       energyMax: p.energyMax + bonuses.extraEnergyMax,

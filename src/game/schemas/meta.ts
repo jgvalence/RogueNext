@@ -23,6 +23,12 @@ export const MetaBonusSchema = z.discriminatedUnion("type", [
   }),
   z.object({ type: z.literal("EXTRA_HP"), value: z.number().int() }),
   z.object({ type: z.literal("EXTRA_HAND_AT_START"), value: z.number().int() }),
+  // Une seule fois par combat
+  z.object({ type: z.literal("FIRST_INK_DISCOUNT"), value: z.number().int() }),
+  z.object({
+    type: z.literal("COSTLY_CARD_DISCOUNT"),
+    value: z.number().int(),
+  }),
   // Bonuses appliqués à la création du run
   z.object({ type: z.literal("STARTING_GOLD"), value: z.number().int() }),
   z.object({
@@ -43,11 +49,19 @@ export const MetaBonusSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("FREE_UPGRADE_PER_RUN") }),
   z.object({ type: z.literal("ATTACK_BONUS"), value: z.number().int() }),
   z.object({ type: z.literal("ALLY_SLOTS"), value: z.number().int() }),
+  z.object({ type: z.literal("ALLY_HP"), value: z.number().int() }),
   z.object({ type: z.literal("RELIC_DISCOUNT"), value: z.number() }),
   z.object({ type: z.literal("LOOT_LUCK"), value: z.number().int() }),
   z.object({ type: z.literal("STARTING_UNCOMMON_CARD_CHOICE") }),
   z.object({ type: z.literal("STARTING_RARE_CARD") }),
   z.object({ type: z.literal("REWARD_REROLLS"), value: z.number().int() }),
+  // Des choix en plus, plutôt que de la puissance
+  z.object({ type: z.literal("ELITE_RELIC_CHOICES"), value: z.number().int() }),
+  z.object({ type: z.literal("STARTING_CARD_REMOVAL") }),
+  z.object({ type: z.literal("STARTING_ITEMS"), value: z.number().int() }),
+  z.object({ type: z.literal("START_OPTIONS"), value: z.number().int() }),
+  z.object({ type: z.literal("REALM_CHOICES"), value: z.number().int() }),
+  z.object({ type: z.literal("CARD_REFUSAL_GOLD"), value: z.number().int() }),
 ]);
 export type MetaBonus = z.infer<typeof MetaBonusSchema>;
 
@@ -104,9 +118,12 @@ export const ComputedMetaBonusesSchema = z.object({
   firstHitDamageReduction: z.number().int().default(0),
   extraHp: z.number().int().default(0),
   extraHandAtStart: z.number().int().default(0),
+  firstInkDiscount: z.number().int().default(0),
+  costlyCardDiscount: z.number().int().default(0),
   attackBonus: z.number().int().default(0),
   allySlots: z.number().int().default(0),
   allyHpPercent: z.number().int().default(0),
+  allyHp: z.number().int().default(0),
   // Run init bonuses
   startingGold: z.number().int().default(0),
   extraCardRewardChoices: z.number().int().default(0),
@@ -124,6 +141,12 @@ export const ComputedMetaBonusesSchema = z.object({
   startingUncommonCardChoice: z.boolean().default(false),
   startingRareCard: z.boolean().default(false),
   rewardRerolls: z.number().int().default(0),
+  eliteRelicChoices: z.number().int().default(0),
+  startingCardRemoval: z.boolean().default(false),
+  startingItems: z.number().int().default(0),
+  startOptions: z.number().int().default(0),
+  realmChoices: z.number().int().default(0),
+  cardRefusalGold: z.number().int().default(0),
 });
 export type ComputedMetaBonuses = z.infer<typeof ComputedMetaBonusesSchema>;
 

@@ -8,6 +8,7 @@ import {
   buildEnemyDefsMap,
 } from "@/game/data";
 import { createRNG } from "@/game/engine/rng";
+import { DEFAULT_META_BONUSES } from "@/game/schemas/meta";
 import { getActiveRunSnapshotForUser } from "./run-state.service";
 
 const { findRun, findProgression } = vi.hoisted(() => ({
@@ -77,6 +78,28 @@ describe("resuming older saved runs", () => {
       expect(saved.analytics).toEqual(analytics);
     }
   );
+
+  it("keeps the bonuses of the starting option, once, after each reload", async () => {
+    const saved = makeTestRunState({
+      selectedRunConditionId: "fateful_manuscript",
+      metaBonuses: { ...DEFAULT_META_BONUSES, extraEnergyMax: 1, extraDraw: 1 },
+    });
+    let state = saved;
+    for (let reload = 0; reload < 2; reload += 1) {
+      findRun.mockResolvedValue({
+        id: saved.runId,
+        seed: saved.seed,
+        state,
+        createdAt: new Date(),
+      });
+      state = (await getActiveRunSnapshotForUser("user-test")).run!.state;
+      expect(state.metaBonuses).toMatchObject({
+        extraEnergyMax: 1,
+        extraDraw: 1,
+      });
+      expect(state.playerMaxHp).toBe(saved.playerMaxHp);
+    }
+  });
 
   it("preserves analytics and the original rules version on modern runs", async () => {
     const saved = makeTestRunState();

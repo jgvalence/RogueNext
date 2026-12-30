@@ -68,6 +68,8 @@ import {
   applyHealRoomBloodPurge,
   upgradeCardInDeck,
   applyFreeUpgradeInDeck,
+  applyStartingCardRemoval,
+  getCardRefusalGold,
   removeCardFromRunDeck,
   applyEventChoice,
   getRoomEvent,
@@ -181,7 +183,15 @@ export type GameAction =
       type: "PICK_CARD_REWARD";
       payload: { definitionId: string; combatReward?: boolean };
     }
-  | { type: "SKIP_CARD_REWARD" }
+  | {
+      type: "SKIP_CARD_REWARD";
+      /** True when cards were on offer, false for a mere "Continue". */
+      payload: { refusedCards: boolean };
+    }
+  | {
+      type: "APPLY_STARTING_CARD_REMOVAL";
+      payload: { cardInstanceId: string | null };
+    }
   | {
       type: "COMPLETE_COMBAT";
       payload: {
@@ -909,9 +919,14 @@ export function createGameReducer(deps: ReducerDeps) {
         };
       }
 
-      case "SKIP_CARD_REWARD":
+      case "SKIP_CARD_REWARD": {
+        const gold =
+          state.gold +
+          (action.payload.refusedCards ? getCardRefusalGold(state) : 0);
         return {
           ...state,
+          gold,
+          maxGoldReached: Math.max(state.maxGoldReached ?? 0, gold),
           analytics: {
             ...state.analytics,
             rewardOffers: selectOfferedReward(
@@ -921,6 +936,15 @@ export function createGameReducer(deps: ReducerDeps) {
             cardRewardsSkipped: state.analytics.cardRewardsSkipped + 1,
           },
         };
+      }
+
+      case "APPLY_STARTING_CARD_REMOVAL": {
+        const next = applyStartingCardRemoval(
+          state,
+          action.payload.cardInstanceId
+        );
+        return countRemovedCard(state, next);
+      }
 
       case "APPLY_HEAL_ROOM":
         return applyHealRoom(state);
@@ -1068,30 +1092,11 @@ export function createGameReducer(deps: ReducerDeps) {
         );
 
       case "REMOVE_CARD_FROM_DECK": {
-        const removedDefinitionId = state.deck.find(
-          (card) => card.instanceId === action.payload.cardInstanceId
-        )?.definitionId;
         const next = removeCardFromRunDeck(
           state,
           action.payload.cardInstanceId
         );
-        return next === state
-          ? state
-          : {
-              ...next,
-              analytics: {
-                ...next.analytics,
-                cardsRemoved: next.analytics.cardsRemoved + 1,
-                cardsRemovedById: removedDefinitionId
-                  ? {
-                      ...next.analytics.cardsRemovedById,
-                      [removedDefinitionId]:
-                        (next.analytics.cardsRemovedById[removedDefinitionId] ??
-                          0) + 1,
-                    }
-                  : next.analytics.cardsRemovedById,
-              },
-            };
+        return countRemovedCard(state, next);
       }
 
       case "APPLY_HEAL_ROOM_BLOOD_PURGE":
@@ -1154,6 +1159,27 @@ export function createGameReducer(deps: ReducerDeps) {
       default:
         return state;
     }
+  };
+}
+
+/** Notes in the statistics of the run the card that left the deck. */
+function countRemovedCard(before: RunState, after: RunState): RunState {
+  const removed = before.deck.find(
+    ({ instanceId }) =>
+      !after.deck.some((card) => card.instanceId === instanceId)
+  )?.definitionId;
+  if (!removed) return after;
+  const { cardsRemoved, cardsRemovedById } = after.analytics;
+  return {
+    ...after,
+    analytics: {
+      ...after.analytics,
+      cardsRemoved: cardsRemoved + 1,
+      cardsRemovedById: {
+        ...cardsRemovedById,
+        [removed]: (cardsRemovedById[removed] ?? 0) + 1,
+      },
+    },
   };
 }
 

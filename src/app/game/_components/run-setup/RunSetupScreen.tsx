@@ -1026,9 +1026,17 @@ export function RunSetupScreen({
                 </RogueTag>
               </div>
               <p className="mb-3 text-xs text-amber-100/65">
-                {t("runCondition.select.subtitle")}
+                {t("runCondition.select.subtitle", {
+                  count: normalConditionChoices.length,
+                })}
               </p>
-              <div className="grid gap-3 md:grid-cols-3">
+              <div
+                className={`grid gap-3 ${
+                  normalConditionChoices.length === 4
+                    ? "sm:grid-cols-2"
+                    : "md:grid-cols-3"
+                }`}
+              >
                 {normalConditionChoices.map((conditionId) => {
                   const condition = getRunConditionById(conditionId);
                   if (!condition) return null;

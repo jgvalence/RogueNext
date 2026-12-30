@@ -12,28 +12,34 @@ import { getMissingPrerequisites, getSlotState } from "./story-state";
 const story = (id: string) => histoireDefinitions.find((h) => h.id === id)!;
 
 describe("library stories", () => {
-  it("states only what a story really adds under the cap", () => {
-    expect(getStoryBonusGain([], story("byliny_de_ilya"))).toEqual({
+  const LAST = "byliny_de_ilya";
+
+  it("turns into gold what a story gives past the cap", () => {
+    const gain = (owned: string[]) => getStoryBonusGain(owned, story(LAST));
+    expect(gain([])).toEqual({ type: "EXTRA_HP", value: 12 });
+    expect(gain(["livre_des_morts"])).toEqual({
       type: "EXTRA_HP",
-      value: 12,
+      value: 5,
+      spareGold: 3,
     });
-    expect(
-      getStoryBonusGain(["livre_des_morts"], story("byliny_de_ilya"))
-    ).toEqual({ type: "EXTRA_HP", value: 5 });
-    expect(
-      getStoryBonusGain(["edda_des_berserkers"], story("byliny_de_ilya"))
-    ).toBeNull();
+    expect(gain(["edda_des_berserkers"])).toEqual({
+      type: "STARTING_GOLD",
+      value: 6,
+      spareGold: 6,
+    });
   });
 
-  it("says so when a cap reduces the bonus", async () => {
+  it("says so when a cap turns a bonus into gold", async () => {
     await i18n.changeLanguage("fr");
     const t = i18n.t.bind(i18n) as unknown as Parameters<typeof formatBonus>[1];
-    const ilya = story("byliny_de_ilya");
     const read = (owned: string[]) =>
-      formatStoryGain(ilya, getStoryBonusGain(owned, ilya)!, t);
+      formatStoryGain(story(LAST), getStoryBonusGain(owned, story(LAST)), t);
     expect(read([])).toBe("+12 PV max");
     expect(read(["livre_des_morts"])).toBe(
-      "+5 PV max au lieu de 12 : plafond atteint"
+      "+5 PV max et +3 or de départ : plafond atteint"
+    );
+    expect(read(["edda_des_berserkers"])).toBe(
+      "+6 or de départ à la place : plafond de ce bonus déjà atteint"
     );
   });
 
@@ -41,10 +47,11 @@ describe("library stories", () => {
     const all = histoireDefinitions.map((h) => h.id);
     for (const h of histoireDefinitions) {
       const others = all.filter((id) => id !== h.id);
-      const changes =
-        JSON.stringify(computeMetaBonuses(others)) !==
-        JSON.stringify(computeMetaBonuses([...others, h.id]));
-      expect(getStoryBonusGain(others, h) !== null, h.id).toBe(changes);
+      const gain = getStoryBonusGain(others, h);
+      expect(computeMetaBonuses(all), h.id).not.toEqual(
+        computeMetaBonuses(others)
+      );
+      if ("value" in gain) expect(gain.value, h.id).toBeGreaterThan(0);
     }
   });
 
@@ -102,21 +109,5 @@ describe("library stories", () => {
 
     rerender(tile(["les_travaux_d_heracles", "hymnes_homeriques"]));
     expect(screen.getByText("Fragments manquants")).toBeInTheDocument();
-  });
-
-  it("warns on the tile when the cap is reached", async () => {
-    await i18n.changeLanguage("fr");
-    render(
-      <I18nextProvider i18n={i18n}>
-        <HistoireSlot
-          histoire={story("byliny_de_ilya")}
-          state="AVAILABLE"
-          missingPrerequisites={[]}
-          gain={null}
-          onClick={vi.fn()}
-        />
-      </I18nextProvider>
-    );
-    expect(screen.getByText("Plafond de bonus atteint")).toBeInTheDocument();
   });
 });

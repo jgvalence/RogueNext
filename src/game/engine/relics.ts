@@ -2492,14 +2492,9 @@ export function applyRelicsOnCardPlayed(
 
       case "bleeding_thistle":
         if (firstAttackThisTurn) {
-          // Count before damage so landing a killing blow never costs protection.
-          const livingEnemies = beforeState.enemies.filter(
-            (enemy) => enemy.currentHp > 0
-          ).length;
-          const guard = 3 + Math.max(0, livingEnemies - 1);
           current = {
             ...current,
-            player: { ...current.player, block: current.player.block + guard },
+            player: { ...current.player, block: current.player.block + 3 },
           };
         }
         if (
@@ -2526,7 +2521,7 @@ export function applyRelicsOnCardPlayed(
               ...current,
               player: {
                 ...current.player,
-                block: current.player.block + 4,
+                block: current.player.block + 6,
               },
             };
           }

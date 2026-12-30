@@ -6,6 +6,7 @@ import type { EnemyAbility, EnemyState } from "../schemas/entities";
 import { moveCardToDiscard } from "./deck";
 import { gainInk } from "./ink-gain";
 import { isClogCardDefinitionId } from "./status-cards";
+import { getStoryDiscount, spendStoryDiscount } from "./story-discounts";
 import {
   addTurnCounter,
   getTurnCounter,
@@ -66,23 +67,29 @@ export const addTurnBonus = (
 /** Ink a card costs now that the hero may have a discount. */
 export function getInkCost(state: CombatState, printed: number): number {
   if (isNextInkFree(state)) return 0;
-  return Math.max(0, printed - getTurnBonus(state, "NEXT_INK_DISCOUNT"));
+  return Math.max(
+    0,
+    printed -
+      getTurnBonus(state, "NEXT_INK_DISCOUNT") -
+      getStoryDiscount(state, "FIRST_INK_DISCOUNT")
+  );
 }
 
 /** Palimpsest: the next card played with Ink costs none, and is exhausted. */
 export const isNextInkFree = (state: CombatState) =>
   getTurnBonus(state, "FREE_INKED_CARD") > 0;
 
-/** The discount is for one card, whether it needed all of it or not. */
+/** The discounts are for one card, whether it needed all of them or not. */
 export function spendInkDiscount(
   state: CombatState,
   printed: number
 ): CombatState {
-  if (printed > 0 && isNextInkFree(state))
-    return addTurnCounter(state, "FREE_INKED_CARD", -1);
-  return printed > 0 && getTurnBonus(state, "NEXT_INK_DISCOUNT") > 0
-    ? setTurnCounter(state, "NEXT_INK_DISCOUNT", 0)
-    : state;
+  if (printed <= 0) return state;
+  if (isNextInkFree(state)) return addTurnCounter(state, "FREE_INKED_CARD", -1);
+  const next = spendStoryDiscount(state, "FIRST_INK_DISCOUNT");
+  return getTurnBonus(next, "NEXT_INK_DISCOUNT") > 0
+    ? setTurnCounter(next, "NEXT_INK_DISCOUNT", 0)
+    : next;
 }
 
 const countDead = (state: CombatState) =>

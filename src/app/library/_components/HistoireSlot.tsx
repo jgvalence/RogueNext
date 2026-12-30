@@ -3,7 +3,8 @@ import { useTranslation } from "react-i18next";
 import { TIER_LABELS } from "./constants";
 import type { SlotState } from "./constants";
 import { formatStoryGain } from "./format-bonus";
-import type { Histoire, MetaBonus } from "@/game/schemas/meta";
+import type { StoryGain } from "@/game/engine/meta";
+import type { Histoire } from "@/game/schemas/meta";
 import { formatResourceAmount } from "@/lib/i18n/resource-text";
 import { keepFrenchSpacing } from "@/lib/i18n/french-spacing";
 import { localizeStoryTitle } from "@/lib/i18n/stories";
@@ -15,8 +16,8 @@ interface HistoireSlotProps {
   missingPrerequisites: Histoire[];
   /** Resources of other realms can make up for the missing ones. */
   isExchangeable?: boolean;
-  /** What restoring it would really add; null once its cap is reached. */
-  gain: MetaBonus | null;
+  /** What restoring it would really add, once the caps are applied. */
+  gain: StoryGain;
   onClick: (histoire: Histoire) => void;
 }
 export function HistoireSlot({
@@ -57,10 +58,8 @@ export function HistoireSlot({
       <strong className="story-tome-title">
         {localizeStoryTitle(histoire, t)}
       </strong>
-      <span className="story-tome-bonus" data-capped={gain ? undefined : ""}>
-        {gain
-          ? keepFrenchSpacing(formatStoryGain(histoire, gain, t))
-          : t("library.bonusCapShort")}
+      <span className="story-tome-bonus">
+        {keepFrenchSpacing(formatStoryGain(histoire, gain, t))}
       </span>
       <span className="story-tome-state">
         <span aria-hidden="true">{marks[state]} </span>

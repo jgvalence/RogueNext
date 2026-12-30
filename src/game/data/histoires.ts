@@ -128,8 +128,9 @@ export const histoireDefinitions: Histoire[] = [
     tier: 3,
     cout: { RUNES: 78, PAGES: 12 },
     prerequis: ["chant_de_skald", "runes_du_valhalla"],
-    bonus: { type: "STARTING_STRENGTH", value: 2 },
-    description: "L'épopée du grand héros germanique. +2 Force de départ.",
+    bonus: { type: "ELITE_RELIC_CHOICES", value: 1 },
+    description:
+      "L'épopée du grand héros germanique, qui rapportait un trophée de chaque monstre. Les élites proposent une relique de plus : vous en gardez une.",
     visuel: "livre",
   },
 
@@ -299,9 +300,9 @@ export const histoireDefinitions: Histoire[] = [
     tier: 2,
     cout: { OBSIDIENNE: 22 },
     prerequis: ["codex_fejerváry"],
-    bonus: { type: "EXTRA_HP", value: 10 },
+    bonus: { type: "COSTLY_CARD_DISCOUNT", value: 1 },
     description:
-      "L'hymne au Serpent à Plumes, symbole de renaissance. +10 PV max supplémentaires.",
+      "L'hymne au Serpent à Plumes, qui allège les plus lourds efforts. La première carte à 3 Énergie ou plus de chaque combat coûte 1 Énergie de moins.",
     visuel: "parchemin",
   },
   {
@@ -311,9 +312,9 @@ export const histoireDefinitions: Histoire[] = [
     tier: 2,
     cout: { OBSIDIENNE: 24 },
     prerequis: ["calendrier_de_pierre"],
-    bonus: { type: "ATTACK_BONUS", value: 1 },
+    bonus: { type: "CARD_REFUSAL_GOLD", value: 8 },
     description:
-      "Le rituel qui honore Tezcatlipoca, maître du miroir sombre. +1 dégâts de base sur toutes les cartes Attaque.",
+      "Le rituel qui honore Tezcatlipoca, maître du miroir sombre, à qui rien ne s'offre pour rien. Refuser une récompense de cartes rapporte 8 or.",
     visuel: "tablette",
   },
   {
@@ -323,9 +324,9 @@ export const histoireDefinitions: Histoire[] = [
     tier: 3,
     cout: { OBSIDIENNE: 76, RUNES: 10 },
     prerequis: ["chant_de_quetzalcoatl", "rite_du_soleil_noir"],
-    bonus: { type: "STARTING_STRENGTH", value: 2 },
+    bonus: { type: "STARTING_CARD_REMOVAL" },
     description:
-      "Le sacrifice ultime qui maintient le soleil en mouvement. +2 Force de départ.",
+      "Le sacrifice ultime qui maintient le soleil en mouvement. Vous pouvez retirer une carte de votre deck au début de chaque expédition.",
     visuel: "tablette",
   },
 
@@ -340,9 +341,9 @@ export const histoireDefinitions: Histoire[] = [
     tier: 1,
     cout: { FRAGMENTS: 16 },
     prerequis: [],
-    bonus: { type: "EXTRA_HP", value: 10 },
+    bonus: { type: "EXTRA_INK_MAX", value: 1 },
     description:
-      "Un fragment du livre maudit, source de résistance surnaturelle. +10 PV max.",
+      "Un fragment du livre maudit, dont les marges boivent plus d'encre qu'elles ne devraient. +1 Encre max.",
     visuel: "grimoire",
   },
   {
@@ -429,9 +430,9 @@ export const histoireDefinitions: Histoire[] = [
     tier: 2,
     cout: { AMBRE: 22 },
     prerequis: ["mabinogion"],
-    bonus: { type: "STARTING_REGEN", value: 1 },
+    bonus: { type: "FIRST_INK_DISCOUNT", value: 1 },
     description:
-      "Les poèmes du barde légendaire Taliesin. Récupérez 1 PV supplémentaire au début de chaque tour.",
+      "Les poèmes du barde légendaire Taliesin, écrits d'un seul trait. La première carte jouée avec de l'Encre à chaque combat coûte 1 Encre de moins.",
     visuel: "livre",
   },
   {
@@ -441,9 +442,9 @@ export const histoireDefinitions: Histoire[] = [
     tier: 2,
     cout: { AMBRE: 26 },
     prerequis: ["cycle_d_ulster"],
-    bonus: { type: "ATTACK_BONUS", value: 1 },
+    bonus: { type: "REALM_CHOICES", value: 1 },
     description:
-      "Sagesse traditionnelle galloise organisée en triades. +1 dégâts sur les cartes Attaque.",
+      "Sagesse traditionnelle galloise, où tout va par trois. Vous choisissez le monde suivant parmi trois au lieu de deux.",
     visuel: "tablette",
   },
   {
@@ -481,9 +482,9 @@ export const histoireDefinitions: Histoire[] = [
     tier: 1,
     cout: { SCEAUX: 14 },
     prerequis: [],
-    bonus: { type: "STARTING_REGEN", value: 1 },
+    bonus: { type: "STARTING_ITEMS", value: 1 },
     description:
-      "Les contes de la sorcière de la forêt russe, gardienne des secrets de guérison. Récupérez 1 PV au début de chaque tour.",
+      "Les contes de la sorcière de la forêt russe, qui ne laisse personne partir les mains vides. Commencez chaque expédition avec un objet au hasard.",
     visuel: "livre",
   },
   {
@@ -505,9 +506,9 @@ export const histoireDefinitions: Histoire[] = [
     tier: 2,
     cout: { SCEAUX: 22 },
     prerequis: ["contes_de_baba_yaga"],
-    bonus: { type: "HEAL_AFTER_COMBAT_FLAT", value: 4 },
+    bonus: { type: "START_OPTIONS", value: 1 },
     description:
-      "Les rituels pour s'attirer les faveurs de l'esprit protecteur du foyer. Récupérez 4 PV après chaque combat.",
+      "Les rituels pour s'attirer les faveurs de l'esprit protecteur du foyer, qui conseille avant chaque voyage. Une option de départ de plus vous est proposée.",
     visuel: "livre",
   },
   {
@@ -557,9 +558,9 @@ export const histoireDefinitions: Histoire[] = [
     tier: 2,
     cout: { MASQUES: 22 },
     prerequis: ["epopee_de_soundiata"],
-    bonus: { type: "STARTING_REGEN", value: 1 },
+    bonus: { type: "ALLY_HP", value: 6 },
     description:
-      "Les rituels initiatiques de nombreuses cultures africaines. Récupérez 1 PV au début de chaque tour.",
+      "Les rituels initiatiques de nombreuses cultures africaines, qui endurcissent ceux qui vous suivent. Vos alliés ont +6 PV max.",
     visuel: "tablette",
   },
   {

@@ -21,7 +21,7 @@ describe("useRunRoomActions", () => {
         dispatch,
         setPhase,
         setForceEventWithRelicStable,
-        canOfferFreeUpgradeAtStart: false,
+        openingChoicePhase: null,
         hasOpeningBiomeChoice: false,
       })
     );
@@ -83,7 +83,7 @@ describe("useRunRoomActions", () => {
         dispatch,
         setPhase,
         setForceEventWithRelicStable,
-        canOfferFreeUpgradeAtStart: false,
+        openingChoicePhase: null,
         hasOpeningBiomeChoice: false,
         bossEncounterOverride: {
           biome: "VIKING",

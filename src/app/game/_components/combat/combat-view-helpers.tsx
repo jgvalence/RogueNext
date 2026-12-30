@@ -8,6 +8,10 @@ import {
 } from "@/game/engine/creature-effects";
 import { getStains } from "@/game/engine/ink-gambles";
 import { getLastingPower, LASTING_POWERS } from "@/game/engine/lasting-powers";
+import {
+  getStoryDiscount,
+  STORY_DISCOUNTS,
+} from "@/game/engine/story-discounts";
 import type { IncomingDamagePreview } from "@/game/engine/incoming-damage";
 import type { CombatState } from "@/game/schemas/combat-state";
 import type {
@@ -1701,6 +1705,18 @@ export function buildPlayerStatusMarkers(
         value,
         count: value,
       }),
+    });
+  }
+  for (const discount of STORY_DISCOUNTS) {
+    const value = getStoryDiscount(powers, discount);
+    if (value <= 0) continue;
+    markers.push({
+      key: `player-story-${discount}`,
+      colorClass: "bg-teal-950/85 text-teal-100",
+      compactLabel: i18n.t(`storyDiscounts.${discount}.badge`, { value }),
+      symbolLabel: i18n.t(`storyDiscounts.${discount}.badge`, { value }),
+      detailLabel: i18n.t(`storyDiscounts.${discount}.label`),
+      detailText: i18n.t(`storyDiscounts.${discount}.text`, { value }),
     });
   }
   for (const bonus of TURN_BONUSES) {

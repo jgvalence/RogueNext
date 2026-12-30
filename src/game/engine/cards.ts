@@ -11,7 +11,7 @@ import {
   spendInkDiscount,
 } from "./creature-effects";
 import { gainInk } from "./ink-gain";
-import { getCardEnergyCost } from "./card-cost";
+import { getCardEnergyCost, spendCostlyCardDiscount } from "./card-cost";
 import { appendCombatFeedback, collectCombatFeedback } from "./combat-feedback";
 import {
   addEnergyDebt,
@@ -102,6 +102,14 @@ function synchronizeBossStates(state: CombatState): CombatState {
   );
 }
 
+const getPrintedEnergyCost = (
+  definition: CardDefinition,
+  upgraded: boolean,
+  branch: CardUpgradeBranch
+) =>
+  (upgraded ? getCardUpgrade(definition, branch) : null)?.energyCost ??
+  definition.energyCost;
+
 function getEffectiveCardEnergyCost(
   state: CombatState,
   definition: CardDefinition,
@@ -110,8 +118,7 @@ function getEffectiveCardEnergyCost(
   upgradeBranch: CardUpgradeBranch = "A"
 ): number {
   const petrifiedCostBonus = getCardPetrifiedCostBonus(state, instanceId);
-  const upgrade = upgraded ? getCardUpgrade(definition, upgradeBranch) : null;
-  const printed = upgrade?.energyCost ?? definition.energyCost;
+  const printed = getPrintedEnergyCost(definition, upgraded, upgradeBranch);
   return (
     getCardEnergyCost(state, definition, printed, instanceId) +
     petrifiedCostBonus
@@ -314,6 +321,17 @@ export function playCard(
   };
   const isPalimpsest = printedInkCost > 0 && isNextInkFree(state);
   current = spendInkDiscount(current, printedInkCost);
+  current = spendCostlyCardDiscount(
+    state,
+    current,
+    effectiveDefinition,
+    getPrintedEnergyCost(
+      effectiveDefinition,
+      effectiveUpgraded,
+      cardInst.upgradeBranch ?? "A"
+    ),
+    instanceId
+  );
   current = addEnergyDebt(current, missingEnergy);
 
   if (isUsingInkedVariant && current.openingTrait === "SCRIBE_INK") {

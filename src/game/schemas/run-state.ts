@@ -110,11 +110,12 @@ export const RunStateSchema = z.object({
   usableItemCapacity: z.number().int().min(0).default(3),
   freeUpgradeUsed: z.boolean().default(false),
   startingBonusCardApplied: z.boolean().default(false),
+  startingCardRemovalUsed: z.boolean().optional(),
   survivalOnceUsed: z.boolean().optional(),
   map: z.array(z.array(RoomNodeSchema)),
   combat: CombatStateSchema.nullable().default(null),
   currentBiome: BiomeType.default("LIBRARY"),
-  pendingBiomeChoices: z.tuple([BiomeType, BiomeType]).nullable().default(null),
+  pendingBiomeChoices: z.array(BiomeType).min(2).nullable().default(null),
   // Snapshot of max unlocked difficulty per character at run start
   difficultyMaxByCharacter: z
     .record(z.string(), z.number().int().min(0))

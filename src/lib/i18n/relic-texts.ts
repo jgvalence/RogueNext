@@ -1540,11 +1540,11 @@ export const RELIC_TEXTS: Record<
   scribe_opening_glyph: {
     fr: [
       "Glyphe d'Ouverture",
-      "Première carte de chaque tour : une Attaque donne 4 Armure, une Compétence donne 1 Encre.",
+      "Première carte de chaque tour : une Attaque donne 6 Armure, une Compétence donne 1 Encre.",
     ],
     en: [
       "Opening Glyph",
-      "First card each turn: an Attack grants 4 Block, a Skill grants 1 Ink.",
+      "First card each turn: an Attack grants 6 Block, a Skill grants 1 Ink.",
     ],
   },
   scribe_last_word: {
@@ -1647,11 +1647,11 @@ export const RELIC_TEXTS: Record<
   bleeding_thistle: {
     fr: [
       "Chardon Sanglant",
-      "La première Attaque de chaque tour donne 3 Armure, plus 1 par ennemi vivant supplémentaire (compté avant la frappe). Toutes les 3 Attaques jouées dans un tour, appliquez 2 Saignement (4 tours) à tous les ennemis.",
+      "La première Attaque de chaque tour donne 3 Armure. Toutes les 3 Attaques jouées dans un tour, appliquez 2 Saignement (4 tours) à tous les ennemis.",
     ],
     en: [
       "Bleeding Thistle",
-      "Your first Attack each turn grants 3 Block plus 1 per additional living enemy before the hit. Every third Attack each turn applies 2 Bleed (4 turns) to all enemies.",
+      "Your first Attack each turn grants 3 Block. Every third Attack each turn applies 2 Bleed (4 turns) to all enemies.",
     ],
   },
   venom_pouch: {

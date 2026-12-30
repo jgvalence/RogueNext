@@ -55,6 +55,8 @@ interface RewardScreenProps {
   onPickAlly: (allyId: string) => void;
   onPickMaxHp?: (amount: number) => void;
   onSkip: () => void;
+  /** Gold a restored story gives for leaving the cards behind. */
+  cardRefusalGold?: number;
   rerollsRemaining?: number;
   onRerollCards?: () => void;
   showFirstRewardTutorial?: boolean;
@@ -87,6 +89,7 @@ export function RewardScreen({
   onPickAlly,
   onPickMaxHp,
   onSkip,
+  cardRefusalGold = 0,
   rerollsRemaining,
   onRerollCards,
   showFirstRewardTutorial = false,
@@ -216,6 +219,10 @@ export function RewardScreen({
     ([, v]) => (v ?? 0) > 0
   );
   const hasAnyChoice = hasCardChoices || hasBonusChoices;
+  const getSkipLabel = (key: "reward.skip" | "reward.skipCard") =>
+    hasCardChoices && cardRefusalGold > 0
+      ? t("reward.skipForGold", { label: t(key), gold: cardRefusalGold })
+      : t(key);
 
   return (
     <div
@@ -320,7 +327,10 @@ export function RewardScreen({
                 className="reward-actions flex animate-reward-enter items-center gap-3"
                 style={{ animationDelay: `${200 + cardChoices.length * 55}ms` }}
               >
-                <SkipButton label={t("reward.skipCard")} onClick={onSkip} />
+                <SkipButton
+                  label={getSkipLabel("reward.skipCard")}
+                  onClick={onSkip}
+                />
               </div>
             </>
           ) : (
@@ -364,7 +374,9 @@ export function RewardScreen({
             {renderBonusChoices(200 + cardChoices.length * 55)}
           </div>
           <SkipButton
-            label={t(hasAnyChoice ? "reward.skip" : "reward.continue")}
+            label={
+              hasAnyChoice ? getSkipLabel("reward.skip") : t("reward.continue")
+            }
             onClick={onSkip}
           />
         </>
@@ -394,7 +406,7 @@ export function RewardScreen({
                   {t("reward.reroll")} ({rerollsRemaining})
                 </RogueButton>
               )}
-            <SkipButton label={t("reward.skip")} onClick={onSkip} />
+            <SkipButton label={getSkipLabel("reward.skip")} onClick={onSkip} />
           </div>
         </>
       )}
