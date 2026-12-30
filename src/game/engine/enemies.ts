@@ -46,9 +46,9 @@ import {
 import { synchronizeHydraCombatState } from "./hydra";
 import { applyPackSynergy, raiseServants } from "./pack-synergies";
 import {
-  applyRewriteToAbility,
   getRedirectedTarget,
   isRedirectedEffect,
+  readAbility,
 } from "./intent-rewrite";
 import { synchronizeKoscheiCombatState } from "./koschei";
 import { synchronizeMedusaCombatState } from "./medusa";
@@ -313,7 +313,7 @@ export function executeOneEnemyTurn(
   const definedAbility =
     forcedChapterGuardianRebind ?? enemyDef.abilities[usedIntentIndex];
   if (!definedAbility) return state;
-  const ability = applyRewriteToAbility(enemy, definedAbility);
+  const ability = readAbility(enemy, enemyDef, definedAbility);
 
   // Resolve ability effects — enemy attacks target player by default
   let current = maybeTriggerBossPhase(state, enemy, enemyDefs);

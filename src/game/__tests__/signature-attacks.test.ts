@@ -148,7 +148,8 @@ describe("an attack that also serves the enemy", () => {
   });
 
   it("shields the enemy that strikes", () => {
-    expect(play("draugr", "Barrow Iron")).toMatchObject({ block: 5 });
+    // 5 written, 6 with the extra HP of the Draugr on this floor.
+    expect(play("draugr", "Barrow Iron")).toMatchObject({ block: 6 });
     expect(play("ra_avatar", "Solar Barque")).toMatchObject({ block: 10 });
   });
 });

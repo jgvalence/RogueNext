@@ -44,6 +44,26 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    id: "2026-12-30.4",
+    date: "2026-12-30",
+    rulesVersion: "2026-12-30.4",
+    title: {
+      fr: "L’Armure des ennemis suit leurs PV",
+      en: "Enemy Block follows their HP",
+    },
+    sections: [
+      {
+        kind: "balance",
+        items: [
+          {
+            fr: "Quand un ennemi a plus de PV à un étage ou une difficulté plus élevés, l’Armure que lui donnent ses actions monte aussi, deux fois moins vite. Le Golem de papier gagne par exemple 11 Armure au lieu de 8 au dernier étage de la D5. Son intention annonce toujours le chiffre exact.",
+            en: "When an enemy has more HP on a higher floor or difficulty, the Block its actions give also rises, half as fast. The Paper Golem, for example, gains 11 Block instead of 8 on the last floor of D5. Its intent always tells the exact number.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "2026-12-30.3",
     date: "2026-12-30",
     rulesVersion: "2026-12-30.3",

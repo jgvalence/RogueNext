@@ -1,6 +1,6 @@
 # Ennemis : attaques propres, groupes qui s'entraident, neuf nouveaux venus
 
-30 décembre 2026 · Règles `2026-12-30.2`, puis `2026-12-30.3` pour les étapes 5 à 8
+30 décembre 2026 · Règles `2026-12-30.2`, puis `2026-12-30.3` pour les étapes 5 à 8 et `2026-12-30.4` pour l'étape 9
 
 Un plan par étapes, un commit chacune :
 
@@ -12,6 +12,7 @@ Un plan par étapes, un commit chacune :
 6. **Cartes et reliques de Bestiaire** des neuf nouveaux ennemis.
 7. **D4** : une attaque de plus pour dix élites.
 8. **D5** : les boss passent en phase 2 plus tôt.
+9. **Armure** : celle des ennemis suit la hausse de leurs PV.
 
 Les chiffres viennent d'un pilote automatique qui prépare son tour entier. Ils comparent deux versions du jeu ; ils ne prévoient pas le taux de victoire d'une personne.
 
@@ -263,6 +264,33 @@ Un boss passe en phase 2 à la moitié de ses PV. En D5, il y passe **aux deux t
 ### Mesures
 
 320 parties en D5, avec les attaques des élites dans les deux cas : 33 → 33 % de victoires (marge de 5). Un boss coûte 33 → 35 % des PV, avec autant de tours. La règle change le rythme du combat, pas la difficulté.
+
+## Étape 9 · L'Armure des ennemis suit leurs PV
+
+Les PV d'un ennemi montent avec l'étage et la difficulté, mais l'Armure que lui donnent ses actions gardait son chiffre de base : au dernier étage de la D5, un Golem de papier a 1,84 fois ses PV et gagnait toujours 8 Armure. Elle suit maintenant **la moitié de la hausse des PV**, dans toutes les difficultés (`strengthenAbilityBlock`, dans `src/game/engine/enemy-block.ts`).
+
+| Armure gagnée à l'étage 3 | De base | D1  | D3  | D5  |
+| ------------------------- | :-----: | :-: | :-: | :-: |
+| Golem de papier           |    8    |  9  | 11  | 11  |
+| Colosse du tome           |   14    | 17  | 19  | 20  |
+| Avatar de Râ              |   18    | 22  | 25  | 26  |
+
+- `readAbility`, dans `intent-rewrite.ts`, est la seule porte : l'intention affichée, la prévision et l'action jouée lisent le même chiffre.
+- Un ennemi qui a moins de PV que sa base garde l'Armure écrite.
+- L'Armure donnée par une règle propre (groupes, Relieur, Fille d'Arachné, Embaumeur, phases de boss) ne bouge pas : son étiquette dit le chiffre.
+
+### Mesures
+
+320 parties par version et par difficulté, mêmes départs :
+
+|                                 |   D1    |   D2    |   D3    |   D4    |   D5    |
+| ------------------------------- | :-----: | :-----: | :-----: | :-----: | :-----: |
+| Victoires, sans puis avec (%)   | 75 → 77 | 66 → 64 | 57 → 61 | 48 → 49 | 33 → 31 |
+| Marge                           |    2    |    4    |    4    |    5    |    4    |
+| PV perdus contre un boss (%)    | 26 → 26 | 29 → 30 | 31 → 30 | 31 → 30 | 35 → 36 |
+| PV perdus, combat ordinaire (%) |  6 → 6  |  8 → 8  |  9 → 9  | 10 → 10 | 12 → 12 |
+
+La règle est là pour la cohérence, pas pour la difficulté : aucun écart ne sort nettement du hasard.
 
 ## Un défaut ancien corrigé
 

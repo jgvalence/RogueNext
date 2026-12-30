@@ -8,6 +8,7 @@ import type {
   RewriteWord,
 } from "../schemas/entities";
 import { shouldHideEnemyIntent } from "./difficulty";
+import { strengthenAbilityBlock } from "./enemy-block";
 import {
   getEnemyIntentAbilityExtraEffects,
   getEnemyIntentDamageBonuses,
@@ -124,11 +125,16 @@ function rewriteEffects(effects: Effect[], word: RewriteWord): Effect[] {
   }
 }
 
-/** The action as it now reads: the definition, plus the player's rewriting. */
-export function applyRewriteToAbility(
+/**
+ * The action as it now reads: the definition, with the Block of a tougher enemy,
+ * plus the player's rewriting.
+ */
+export function readAbility(
   enemy: EnemyState,
-  ability: EnemyAbility
+  def: EnemyDefinition,
+  definedAbility: EnemyAbility
 ): EnemyAbility {
+  const ability = strengthenAbilityBlock(enemy, def, definedAbility);
   const rewrite = getActiveRewrite(enemy);
   if (!rewrite) return ability;
   return { ...ability, effects: rewriteEffects(ability.effects, rewrite.word) };
@@ -139,7 +145,7 @@ export function getAnnouncedAbility(
   def: EnemyDefinition | undefined
 ): EnemyAbility | undefined {
   const ability = def?.abilities[enemy.intentIndex];
-  return ability && applyRewriteToAbility(enemy, ability);
+  return def && ability && readAbility(enemy, def, ability);
 }
 
 function getOtherLivingEnemyIds(

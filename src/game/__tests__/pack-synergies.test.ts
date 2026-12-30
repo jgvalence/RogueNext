@@ -87,7 +87,8 @@ describe("enemies that help each other", () => {
       },
     ]);
     const after = act(start);
-    expect(after.enemies.map(({ block }) => block)).toEqual([8, 9, 9]);
+    // The Golem gains its own 8, brought to 9 by its extra HP.
+    expect(after.enemies.map(({ block }) => block)).toEqual([9, 9, 9]);
     // The screen shows it like any other Block gained.
     expect(
       after.feedback?.events.filter(({ kind }) => kind === "armor").length
