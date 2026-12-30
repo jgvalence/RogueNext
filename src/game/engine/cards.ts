@@ -8,6 +8,7 @@ import { rewardReceivedClog } from "./lasting-powers";
 import {
   getInkCost,
   isNextInkFree,
+  keepHalfPlayed,
   spendInkDiscount,
 } from "./creature-effects";
 import { gainInk } from "./ink-gain";
@@ -23,7 +24,7 @@ import type { CardDefinition, CardUpgradeBranch } from "../schemas/cards";
 import type { Targeting } from "../schemas/enums";
 import { buildUpgradedCardDefinition, getCardUpgrade } from "./card-upgrades";
 import { moveCardToDiscard, moveCardToExhaust } from "./deck";
-import { getConditionalDamageBonus, raiseDamage } from "./damage";
+import { getConditionalDamageBonus, isPrintedHit, raiseDamage } from "./damage";
 import {
   applyBlockToTarget,
   resolveEffects,
@@ -222,8 +223,7 @@ export function getCardPlayDetails(
   }
   if (definition.type === "ATTACK") {
     effects = effects.map((effect) => {
-      if (effect.type !== "DAMAGE" && effect.type !== "COIN_FLIP")
-        return effect;
+      if (!isPrintedHit(effect)) return effect;
       const extra =
         Math.max(0, attackBonus) +
         getConditionalDamageBonus(state, effect.damageBonus);
@@ -373,6 +373,7 @@ export function playCard(
   }
   // Resolve effects
   const target = targetingToEffectTarget(effectiveTargeting, targetId);
+  const hadBlock = current.player.block > 0;
   current = resolveEffects(
     current,
     effects,
@@ -417,7 +418,7 @@ export function playCard(
   current = registerTezcatlipocaCardPlayed(
     current,
     effectiveDefinition,
-    effects,
+    keepHalfPlayed(effects, hadBlock),
     energyCost,
     inkCost
   );

@@ -147,6 +147,12 @@ export const RELIC_UNLOCK_REQUIREMENTS_FROM_DOC: Record<
     bestGoldInSingleRun: 400,
     winsByDifficulty: { "5": 1 },
   },
+  // Enemies met from D3 on.
+  nesting_doll: { enemyKills: { count: 5, enemyId: "iron_matryoshka" } },
+  borrowed_face: { enemyKills: { count: 5, enemyId: "changeling" } },
+  stitched_cover: { enemyKills: { count: 5, enemyId: "bookbinder" } },
+  embalmers_wraps: { enemyKills: { count: 5, enemyId: "embalmer" } },
+  zenith_disc: { enemyKills: { count: 5, enemyId: "sun_bearer" } },
   venom_grimoire: {
     characterWinsByDifficulty: { characterId: "griot", difficulty: 1 },
   },

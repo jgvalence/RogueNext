@@ -95,6 +95,20 @@ export function scoreCardForBuild(
       case "POISON_ON_WEAK_ATTACK":
         utility += effect.value * 1.8;
         break;
+      case "DAMAGE_PER_CARD_IN_HAND":
+        utility += effect.value * 3;
+        break;
+      case "BLOCK_PER_CARD_PLAYED":
+        utility += effect.value * 2.5;
+        break;
+      // One or the other, never both.
+      case "DAMAGE_WITHOUT_BLOCK":
+      case "BLOCK_WITH_BLOCK":
+        utility += effect.value * 0.5;
+        break;
+      case "STRENGTH_IF_ENEMY_DIED":
+        utility += effect.value * 1.5;
+        break;
       case "ALLY_ACTS":
         utility += 5 + effect.value * 0.3;
         break;

@@ -291,5 +291,9 @@ export const PAINTED_CARD_IMAGES: Record<string, string> = {
   "written_order": "/images/cards/painted-v1/written_order.webp",
   "written_prophecy": "/images/cards/painted-v1/written_prophecy.webp",
   "xipe_shield": "/images/cards/painted-v1/xipe_shield.webp",
-  "zhar_ptitsa": "/images/cards/painted-v1/zhar_ptitsa.webp"
+  "zhar_ptitsa": "/images/cards/painted-v1/zhar_ptitsa.webp",
+  "bestiary_normal_valravn": "/images/cards/painted-v1/bestiary_normal_valravn.webp",
+  "bestiary_normal_arachne_daughter": "/images/cards/painted-v1/bestiary_normal_arachne_daughter.webp",
+  "bestiary_normal_abyssal_whisperer": "/images/cards/painted-v1/bestiary_normal_abyssal_whisperer.webp",
+  "bestiary_normal_kishi": "/images/cards/painted-v1/bestiary_normal_kishi.webp"
 };

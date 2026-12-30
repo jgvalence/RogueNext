@@ -2882,6 +2882,13 @@ export const en = {
       "Then exhaust the Statuses and Curses in your discard",
     DAMAGE_IF_ATTACK_PLAYED:
       "If you already played an Attack this turn, deal {{value}} damage",
+    DAMAGE_PER_CARD_IN_HAND: "Deal {{value}} damage per other card in hand",
+    BLOCK_PER_CARD_PLAYED:
+      "Gain {{value}} Block per card played this turn, this one included",
+    DAMAGE_WITHOUT_BLOCK: "If you have no Block, deal {{value}} damage",
+    BLOCK_WITH_BLOCK: "If you have Block, gain {{value}} Block",
+    STRENGTH_IF_ENEMY_DIED:
+      "If an enemy died this turn, gain {{value}} Strength",
   },
   storyDiscounts: {
     FIRST_INK_DISCOUNT: {

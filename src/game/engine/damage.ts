@@ -17,6 +17,10 @@ export function getConditionalDamageBonus(
     : 0;
 }
 
+/** The hit written on a card: what the bonuses to attacks add to. */
+export const isPrintedHit = ({ type }: Effect): boolean =>
+  type === "DAMAGE" || type === "COIN_FLIP" || type === "DAMAGE_WITHOUT_BLOCK";
+
 /** Changes the damage of an effect, whichever way its coin falls. */
 export function raiseDamage(
   effect: Effect,

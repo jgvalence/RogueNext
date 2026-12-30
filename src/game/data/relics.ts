@@ -1422,6 +1422,45 @@ export const relicDefinitions: RelicDefinitionData[] = [
     archetypeTags: ["INK", "BLOCK"],
     needsRewriting: true,
   },
+  {
+    id: "nesting_doll",
+    name: "Nesting Doll",
+    description:
+      "The first two times each combat an enemy hit breaks all your Block, gain 8 then 4 Block.",
+    rarity: "UNCOMMON",
+    archetypeTags: ["BLOCK"],
+  },
+  {
+    id: "borrowed_face",
+    name: "Borrowed Face",
+    description:
+      "Each card of another type than the previous one this turn grants 2 Block (3 times per turn).",
+    rarity: "UNCOMMON",
+    archetypeTags: ["BLOCK"],
+  },
+  {
+    id: "stitched_cover",
+    name: "Stitched Cover",
+    description: "Each Ink you spend grants 2 Block (up to 6 per turn).",
+    rarity: "UNCOMMON",
+    archetypeTags: ["INK", "BLOCK"],
+  },
+  {
+    id: "embalmers_wraps",
+    name: "Embalmer's Wraps",
+    description:
+      "At end of turn, gain 1 Block per 2 Poison on the most poisoned enemy (up to 6).",
+    rarity: "UNCOMMON",
+    archetypeTags: ["POISON", "BLOCK"],
+  },
+  {
+    id: "zenith_disc",
+    name: "Zenith Disc",
+    description:
+      "From turn 2, gain 2 Strength at the start of the turn if you have at least as many HP as when the previous one began.",
+    rarity: "RARE",
+    archetypeTags: ["STRENGTH"],
+  },
 ];
 
 const REWRITE_RELIC_IDS: ReadonlySet<string> = new Set(

@@ -2760,6 +2760,13 @@ export const fr = {
       "Épuise ensuite les Statuts et Malédictions de votre défausse",
     DAMAGE_IF_ATTACK_PLAYED:
       "Si vous avez déjà joué une Attaque ce tour, inflige {{value}} dégâts",
+    DAMAGE_PER_CARD_IN_HAND: "Inflige {{value}} dégâts par autre carte en main",
+    BLOCK_PER_CARD_PLAYED:
+      "Gagne {{value}} armure par carte jouée ce tour, celle-ci comprise",
+    DAMAGE_WITHOUT_BLOCK: "Sans armure, inflige {{value}} dégâts",
+    BLOCK_WITH_BLOCK: "Avec de l’armure, gagne {{value}} armure",
+    STRENGTH_IF_ENEMY_DIED:
+      "Si un ennemi est mort ce tour, gagne {{value}} Force",
   },
   storyDiscounts: {
     FIRST_INK_DISCOUNT: {

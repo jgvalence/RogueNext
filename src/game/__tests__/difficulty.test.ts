@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { GAME_CONSTANTS } from "../constants";
 import { allCardDefinitions, enemyDefinitions } from "../data";
-import { lateEnemyDefinitions } from "../data/late-enemies";
 import { relicDefinitions } from "../data/relics";
 import {
   computeEnemyKillUnlockedRelicIds,
@@ -476,11 +475,9 @@ describe("Run difficulty progression", () => {
           !cardIds.has(`bestiary_normal_${id}`) &&
           !cardIds.has(`bestiary_elite_${id}`)
       );
-    // The enemies met from D3 on have no card or relic yet.
-    const lateIds = lateEnemyDefinitions.map((enemy) => enemy.id);
-    expect(withoutReward).toEqual(expect.arrayContaining(lateIds));
-    // Otherwise, only the pieces summoned by bosses have nothing of their own.
-    expect(withoutReward.filter((id) => !lateIds.includes(id)).sort()).toEqual([
+    // Only the pieces summoned by bosses, and the dolls a Matryoshka frees,
+    // have nothing of their own.
+    expect(withoutReward.sort()).toEqual([
       "archivist_black_inkwell",
       "archivist_pale_inkwell",
       "dagda_cauldron",
@@ -491,6 +488,7 @@ describe("Run difficulty progression", () => {
       "koschei_bone_chest",
       "koschei_hidden_needle",
       "shub_brood_nest",
+      "small_matryoshka",
     ]);
   });
 

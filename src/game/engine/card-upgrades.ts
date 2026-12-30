@@ -304,6 +304,11 @@ function buildAlternativeUpgrade(def: CardDefinition): CardUpgrade {
         effect: { type: "ARCHIVE_AND_DRAW", value: 1 },
         text: " Archive a card; it returns upgraded next turn. Draw a card.",
       },
+      // The more cards stay in hand, the harder it hits next turn.
+      bestiary_normal_abyssal_whisperer: {
+        effect: { type: "RETAIN_CARDS", value: 1 },
+        text: " Retain another random card in your hand for the next turn.",
+      },
     };
   const authored = authoredAlternatives[def.id];
   const effects = raise(

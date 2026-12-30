@@ -16229,5 +16229,161 @@
       ]
     },
     "isStarterCard": false
+  },
+  {
+    "id": "bestiary_normal_valravn",
+    "name": "Valravn Dossier",
+    "rarity": "UNCOMMON",
+    "biome": "VIKING",
+    "characterId": "griot",
+    "type": "ATTACK",
+    "energyCost": 1,
+    "inkCost": 0,
+    "targeting": "SINGLE_ENEMY",
+    "description": "Deal 10 damage. Apply 2 Bleed. If an enemy died this turn, gain 2 Strength.",
+    "effects": [
+      {
+        "type": "DAMAGE",
+        "value": 10
+      },
+      {
+        "type": "APPLY_DEBUFF",
+        "value": 2,
+        "buff": "BLEED",
+        "duration": 3
+      },
+      {
+        "type": "STRENGTH_IF_ENEMY_DIED",
+        "value": 2
+      }
+    ],
+    "onRandomDiscardEffects": [],
+    "inkedVariant": null,
+    "upgrade": {
+      "description": "Deal 13 damage. Apply 3 Bleed. If an enemy died this turn, gain 3 Strength.",
+      "effects": [
+        {
+          "type": "DAMAGE",
+          "value": 13
+        },
+        {
+          "type": "APPLY_DEBUFF",
+          "value": 3,
+          "buff": "BLEED",
+          "duration": 3
+        },
+        {
+          "type": "STRENGTH_IF_ENEMY_DIED",
+          "value": 3
+        }
+      ]
+    },
+    "isStarterCard": false
+  },
+  {
+    "id": "bestiary_normal_arachne_daughter",
+    "name": "Arachne's Daughter Dossier",
+    "rarity": "UNCOMMON",
+    "biome": "GREEK",
+    "characterId": "scribe",
+    "type": "SKILL",
+    "energyCost": 1,
+    "inkCost": 0,
+    "targeting": "SELF",
+    "description": "Gain 3 Block per card played this turn, this one included.",
+    "effects": [
+      {
+        "type": "BLOCK_PER_CARD_PLAYED",
+        "value": 3
+      }
+    ],
+    "onRandomDiscardEffects": [],
+    "inkedVariant": null,
+    "upgrade": {
+      "description": "Gain 4 Block per card played this turn, this one included.",
+      "effects": [
+        {
+          "type": "BLOCK_PER_CARD_PLAYED",
+          "value": 4
+        }
+      ]
+    },
+    "isStarterCard": false
+  },
+  {
+    "id": "bestiary_normal_abyssal_whisperer",
+    "name": "Abyssal Whisperer Dossier",
+    "rarity": "UNCOMMON",
+    "biome": "LOVECRAFTIAN",
+    "characterId": "bibliothecaire",
+    "type": "ATTACK",
+    "energyCost": 1,
+    "inkCost": 0,
+    "targeting": "SINGLE_ENEMY",
+    "description": "Deal 4 damage. Deal 2 damage per other card in your hand.",
+    "effects": [
+      {
+        "type": "DAMAGE",
+        "value": 4
+      },
+      {
+        "type": "DAMAGE_PER_CARD_IN_HAND",
+        "value": 2
+      }
+    ],
+    "onRandomDiscardEffects": [],
+    "inkedVariant": null,
+    "upgrade": {
+      "description": "Deal 6 damage. Deal 3 damage per other card in your hand.",
+      "effects": [
+        {
+          "type": "DAMAGE",
+          "value": 6
+        },
+        {
+          "type": "DAMAGE_PER_CARD_IN_HAND",
+          "value": 3
+        }
+      ]
+    },
+    "isStarterCard": false
+  },
+  {
+    "id": "bestiary_normal_kishi",
+    "name": "Kishi Dossier",
+    "rarity": "UNCOMMON",
+    "biome": "AFRICAN",
+    "characterId": "fou",
+    "type": "ATTACK",
+    "energyCost": 1,
+    "inkCost": 0,
+    "targeting": "SINGLE_ENEMY",
+    "description": "If you have no Block, deal 13 damage. If you have Block, gain 9 Block.",
+    "effects": [
+      {
+        "type": "DAMAGE_WITHOUT_BLOCK",
+        "value": 13
+      },
+      {
+        "type": "BLOCK_WITH_BLOCK",
+        "value": 9
+      }
+    ],
+    "onRandomDiscardEffects": [],
+    "inkedVariant": null,
+    "upgrade": {
+      "description": "If you have no Block, deal 17 damage. If you have Block, gain 12 Block.",
+      "effects": [
+        {
+          "type": "DAMAGE_WITHOUT_BLOCK",
+          "value": 17
+        },
+        {
+          "type": "BLOCK_WITH_BLOCK",
+          "value": 12
+        }
+      ]
+    },
+    "isStarterCard": false
   }
 ]

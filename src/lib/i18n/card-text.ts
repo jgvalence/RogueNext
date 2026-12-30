@@ -3,12 +3,16 @@ import type { CardDefinition, CardUpgradeBranch } from "@/game/schemas/cards";
 import type { CombatState } from "@/game/schemas/combat-state";
 import { DEFAULT_BLEED_DURATION, getBuffStacks } from "@/game/engine/buffs";
 import { buildUpgradedCardDefinition } from "@/game/engine/card-upgrades";
-import { isCreatureEffect } from "@/game/engine/creature-effects";
+import {
+  countPlaysWithThisCard,
+  isCreatureEffect,
+} from "@/game/engine/creature-effects";
 import { isLastingPower } from "@/game/engine/lasting-powers";
 import { getCardDefinitionById } from "@/game/data";
 import {
   calculateDamage,
   getConditionalDamageBonus,
+  isPrintedHit,
   raiseDamage,
 } from "@/game/engine/damage";
 import { FAREWELL_ENERGY_WITHOUT_ALLY } from "@/game/engine/ally-actions";
@@ -70,18 +74,34 @@ function withRealValue(
     calculateDamage(damage, player, { buffs: [] });
   const doubled = combat.nextCardDoubleDamage ? value * 2 : value;
   let real = value;
-  if (effect.type === "DAMAGE" || effect.type === "COIN_FLIP")
-    real = hit(doubled);
+  if (isPrintedHit(effect)) real = hit(doubled);
   else if (effect.type === "DAMAGE_BONUS_IF_UPGRADED_IN_HAND") real = doubled;
   else if (
     effect.type === "DAMAGE_IF_TARGET_HAS_DEBUFF" ||
     effect.type === "DAMAGE_IF_ATTACK_PLAYED"
   )
     real = hit(value);
-  else if (effect.type === "BLOCK")
+  else if (effect.type === "BLOCK" || effect.type === "BLOCK_WITH_BLOCK")
     real =
       getBuffStacks(player.buffs, "STONEBOUND") > 0 ? 0 : value + player.focus;
   return real === effect.value + extra ? printed : `${printed} (${real})`;
+}
+
+/** What an effect that counts cards gives right now, with one in hand to play. */
+function getCountedTotal(
+  { type, value }: Effect,
+  combat?: CombatState
+): number | null {
+  if (!combat) return null;
+  const { player, hand } = combat;
+  if (type === "DAMAGE_PER_CARD_IN_HAND")
+    return hand.length <= 1
+      ? 0
+      : calculateDamage((hand.length - 1) * value, player, { buffs: [] });
+  if (type !== "BLOCK_PER_CARD_PLAYED") return null;
+  return getBuffStacks(player.buffs, "STONEBOUND") > 0
+    ? 0
+    : countPlaysWithThisCard(combat) * value + player.focus;
 }
 
 function formatEffect(
@@ -100,16 +120,16 @@ function formatEffect(
       value: effect.value,
       count: effect.value,
     });
-  if (isCreatureEffect(effect.type))
-    return t(`creatureEffects.${effect.type}`, {
-      value:
-        effect.type === "DAMAGE_IF_ATTACK_PLAYED"
-          ? withRealValue(effect, combat, hasInkCost)
-          : effect.value,
+  if (isCreatureEffect(effect.type)) {
+    const total = getCountedTotal(effect, combat);
+    const text = t(`creatureEffects.${effect.type}`, {
+      value: withRealValue(effect, combat, hasInkCost),
       count: effect.value,
       threshold: effect.threshold,
       buff: buffLabel,
     });
+    return total === null ? text : `${text} (${total})`;
+  }
 
   switch (effect.type) {
     case "DAMAGE": {
@@ -531,7 +551,7 @@ function applyAttackBonusToEffects(
   if (attackBonus <= 0) return effects;
 
   return effects.map((effect) =>
-    effect.type === "DAMAGE" || effect.type === "COIN_FLIP"
+    isPrintedHit(effect)
       ? raiseDamage(effect, (damage) => damage + attackBonus)
       : effect
   );
@@ -541,7 +561,7 @@ function cardDefinitionHasDirectDamage(definition: CardDefinition): boolean {
   return [
     ...definition.effects,
     ...(definition.inkedVariant?.effects ?? []),
-  ].some(({ type }) => type === "DAMAGE" || type === "COIN_FLIP");
+  ].some(isPrintedHit);
 }
 
 export function applyAttackBonusToCardDefinition(

@@ -71,6 +71,12 @@ for (const inkCurrent of [0, 3])
           hand: [card("strike", 7), card("defend", 8), card("defend", 9, true)],
         });
 
+// Some cards only strike without Block.
+situations.push({
+  ...situations[0]!,
+  player: { ...situations[0]!.player, block: 0 },
+});
+
 // Cards that make an ally act need one on the board.
 const [allyDef] = allyDefinitions;
 situations.push({

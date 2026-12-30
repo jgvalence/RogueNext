@@ -142,6 +142,8 @@ function sumAttackScore(effects: readonly Effect[]): number {
       case "DAMAGE_PER_CLOG_IN_DISCARD":
       case "DAMAGE_PER_EXHAUSTED_CARD":
       case "DAMAGE_PER_DRAWN_THIS_TURN":
+      case "DAMAGE_PER_CARD_IN_HAND":
+      case "DAMAGE_WITHOUT_BLOCK":
       case "DAMAGE_BONUS_IF_UPGRADED_IN_HAND":
         return total + Math.max(0, effect.value);
       default:
@@ -155,6 +157,8 @@ function sumBlockScore(effects: readonly Effect[]): number {
     switch (effect.type) {
       case "BLOCK":
       case "BLOCK_IF_NO_INK":
+      case "BLOCK_PER_CARD_PLAYED":
+      case "BLOCK_WITH_BLOCK":
       case "BLOCK_PER_CURRENT_INK":
       case "BLOCK_PER_DEBUFF":
       case "BLOCK_PER_EXHAUSTED_CARD":

@@ -132,7 +132,7 @@ describe("build balance contracts", () => {
         card.type !== "STATUS" &&
         card.type !== "CURSE"
     );
-    const depth = { scribe: 93, bibliothecaire: 89, griot: 89, fou: 87 };
+    const depth = { scribe: 94, bibliothecaire: 90, griot: 90, fou: 88 };
     for (const [character, size] of Object.entries(depth)) {
       expect(
         pool.filter(
@@ -140,7 +140,7 @@ describe("build balance contracts", () => {
             card.id.startsWith("bestiary_") && card.characterId === character
         ),
         character
-      ).toHaveLength(10);
+      ).toHaveLength(11);
       expect(
         pool.filter(
           (card) => !card.characterId || card.characterId === character

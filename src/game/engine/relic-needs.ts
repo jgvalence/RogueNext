@@ -30,6 +30,7 @@ const RELIC_NEEDS: Partial<Record<string, Need>> = {
   celtic_grove_compass: "THORNS",
   egypt_scarab_idol: "POISON",
   venom_grimoire: "POISON",
+  embalmers_wraps: "POISON",
   celtic_briar_seed: "BLEED",
   hemorrhage_codex: "BLEED",
   greek_medusa_eye: "VULNERABLE",

@@ -1,6 +1,7 @@
 import { GAME_CONSTANTS } from "../constants";
 import type { CardInstance } from "../schemas/cards";
 import type { CombatState } from "../schemas/combat-state";
+import type { Effect } from "../schemas/effects";
 import type { EffectType } from "../schemas/enums";
 import type { EnemyAbility, EnemyState } from "../schemas/entities";
 import { moveCardToDiscard } from "./deck";
@@ -38,6 +39,11 @@ export const CREATURE_EFFECTS = [
   "KILL_REWARD",
   "EXHAUST_CLOGS_IN_DISCARD",
   "DAMAGE_IF_ATTACK_PLAYED",
+  "DAMAGE_PER_CARD_IN_HAND",
+  "BLOCK_PER_CARD_PLAYED",
+  "DAMAGE_WITHOUT_BLOCK",
+  "BLOCK_WITH_BLOCK",
+  "STRENGTH_IF_ENEMY_DIED",
 ] as const satisfies readonly EffectType[];
 export type CreatureEffect = (typeof CREATURE_EFFECTS)[number];
 
@@ -64,6 +70,28 @@ export const addTurnBonus = (
   bonus: TurnBonus,
   value: number
 ) => addTurnCounter(state, bonus, value);
+
+/** The cards in hand besides the one being played, which is still there. */
+export const countOtherHandCards = (
+  { hand }: Pick<CombatState, "hand">,
+  playedCardId?: string
+): number =>
+  hand.filter(({ instanceId }) => instanceId !== playedCardId).length;
+
+/** A card with two halves, one for each side of the hero's Block, plays one. */
+export const keepHalfPlayed = (
+  effects: readonly Effect[],
+  hasBlock: boolean
+): Effect[] =>
+  effects.filter(
+    ({ type }) =>
+      type !== (hasBlock ? "DAMAGE_WITHOUT_BLOCK" : "BLOCK_WITH_BLOCK")
+  );
+
+/** The cards played this turn, with the one being played. */
+export const countPlaysWithThisCard = (
+  state: Pick<CombatState, "relicCounters">
+): number => getTurnCounter(state, "plays") + 1;
 
 /** Ink a card costs now that the hero may have a discount. */
 export function getInkCost(state: CombatState, printed: number): number {

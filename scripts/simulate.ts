@@ -332,6 +332,11 @@ const RELIC_SCORES: Record<
   warded_ribbon: { base: 35, armor: 70, bleed: 60 },
   serpent_scroll_seal: { base: 50, armor: 75, ink: 70 },
   reactive_binding: { base: 35, armor: 70 },
+  nesting_doll: { base: 50, armor: 90 },
+  borrowed_face: { base: 45, armor: 80 },
+  stitched_cover: { base: 45, armor: 85, ink: 90 },
+  embalmers_wraps: { base: 30, poison: 100 },
+  zenith_disc: { base: 70, armor: 90, mixed: 80 },
 
   // Attack / Strength
   battle_lexicon: { base: 70, mixed: 80, poison: 85, bleed: 75 },

@@ -1764,4 +1764,54 @@ export const RELIC_TEXTS: Record<
       "Whenever you rewrite an attack, gain 8 Block.",
     ],
   },
+  nesting_doll: {
+    fr: [
+      "Poupée gigogne",
+      "Les deux premières fois de chaque combat qu'un coup ennemi brise toute votre Armure, gagnez 8 puis 4 Armure.",
+    ],
+    en: [
+      "Nesting Doll",
+      "The first two times each combat an enemy hit breaks all your Block, gain 8 then 4 Block.",
+    ],
+  },
+  borrowed_face: {
+    fr: [
+      "Visage d'emprunt",
+      "Chaque carte d'un autre type que la précédente du même tour donne 2 Armure (3 fois par tour au plus).",
+    ],
+    en: [
+      "Borrowed Face",
+      "Each card of another type than the previous one in the same turn grants 2 Block (up to 3 times per turn).",
+    ],
+  },
+  stitched_cover: {
+    fr: [
+      "Couverture cousue",
+      "Chaque Encre dépensée donne 2 Armure (6 par tour au plus).",
+    ],
+    en: [
+      "Stitched Cover",
+      "Each Ink you spend grants 2 Block (up to 6 per turn).",
+    ],
+  },
+  embalmers_wraps: {
+    fr: [
+      "Bandelettes d'embaumeur",
+      "À la fin du tour, gagnez 1 Armure pour 2 Poison sur l'ennemi le plus empoisonné (6 au plus).",
+    ],
+    en: [
+      "Embalmer's Wraps",
+      "At the end of the turn, gain 1 Block per 2 Poison on the most poisoned enemy (up to 6).",
+    ],
+  },
+  zenith_disc: {
+    fr: [
+      "Disque du zénith",
+      "À partir du tour 2, gagnez 2 Force au début du tour si vous avez au moins autant de PV qu'au début du tour précédent.",
+    ],
+    en: [
+      "Zenith Disc",
+      "From turn 2, gain 2 Strength at the start of the turn if you have at least as many HP as when the previous turn began.",
+    ],
+  },
 };

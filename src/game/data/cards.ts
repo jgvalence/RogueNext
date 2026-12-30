@@ -7152,6 +7152,7 @@ const BESTIARY_CHARACTER_OVERRIDES: Record<string, string> = {
   huitzilopochtli_enforcer: "scribe",
   domovoi_titan: "scribe",
   morrigan_chosen: "scribe",
+  arachne_daughter: "scribe",
   snow_maiden: "bibliothecaire",
   rusalka: "bibliothecaire",
   cultist_scribe: "bibliothecaire",
@@ -7162,6 +7163,7 @@ const BESTIARY_CHARACTER_OVERRIDES: Record<string, string> = {
   koschei_herald: "bibliothecaire",
   legba_emissary: "bibliothecaire",
   minotaur: "bibliothecaire",
+  abyssal_whisperer: "bibliothecaire",
   frost_troll: "griot",
   satyr: "griot",
   scarab_swarm: "griot",
@@ -7172,6 +7174,7 @@ const BESTIARY_CHARACTER_OVERRIDES: Record<string, string> = {
   anubis_champion: "griot",
   jormungandr_spawn: "griot",
   wild_hunt_hound: "griot",
+  valravn: "griot",
   draugr: "fou",
   deep_one: "fou",
   star_spawn: "fou",
@@ -7182,6 +7185,7 @@ const BESTIARY_CHARACTER_OVERRIDES: Record<string, string> = {
   elder_hybrid: "fou",
   quetzal_harbinger: "fou",
   valkyrie: "fou",
+  kishi: "fou",
 };
 
 function getBestiaryCharacterId(enemy: EnemyDefinition): string | undefined {
@@ -7788,6 +7792,76 @@ const BESTIARY_NORMAL_CARD_OVERRIDES: Record<string, BestiaryCardTemplate> = {
       effects: [
         { type: "DRAW_CARDS", value: 2 },
         { type: "ADD_CARD_TO_DISCARD", value: 1, cardId: "dazed" },
+      ],
+    },
+  }),
+
+  // MET FROM D3 ON: each card turns the rule of its enemy around
+  valravn: makeBestiaryCardTemplate({
+    type: "ATTACK",
+    energyCost: 1,
+    targeting: "SINGLE_ENEMY",
+    description:
+      "Deal 10 damage. Apply 2 Bleed. If an enemy died this turn, gain 2 Strength.",
+    effects: [
+      { type: "DAMAGE", value: 10 },
+      { type: "APPLY_DEBUFF", value: 2, buff: "BLEED", duration: 3 },
+      { type: "STRENGTH_IF_ENEMY_DIED", value: 2 },
+    ],
+    upgrade: {
+      description:
+        "Deal 13 damage. Apply 3 Bleed. If an enemy died this turn, gain 3 Strength.",
+      effects: [
+        { type: "DAMAGE", value: 13 },
+        { type: "APPLY_DEBUFF", value: 3, buff: "BLEED", duration: 3 },
+        { type: "STRENGTH_IF_ENEMY_DIED", value: 3 },
+      ],
+    },
+  }),
+  arachne_daughter: makeBestiaryCardTemplate({
+    type: "SKILL",
+    energyCost: 1,
+    targeting: "SELF",
+    description: "Gain 3 Block per card played this turn, this one included.",
+    effects: [{ type: "BLOCK_PER_CARD_PLAYED", value: 3 }],
+    upgrade: {
+      description: "Gain 4 Block per card played this turn, this one included.",
+      effects: [{ type: "BLOCK_PER_CARD_PLAYED", value: 4 }],
+    },
+  }),
+  abyssal_whisperer: makeBestiaryCardTemplate({
+    type: "ATTACK",
+    energyCost: 1,
+    targeting: "SINGLE_ENEMY",
+    description: "Deal 4 damage. Deal 2 damage per other card in your hand.",
+    effects: [
+      { type: "DAMAGE", value: 4 },
+      { type: "DAMAGE_PER_CARD_IN_HAND", value: 2 },
+    ],
+    upgrade: {
+      description: "Deal 6 damage. Deal 3 damage per other card in your hand.",
+      effects: [
+        { type: "DAMAGE", value: 6 },
+        { type: "DAMAGE_PER_CARD_IN_HAND", value: 3 },
+      ],
+    },
+  }),
+  kishi: makeBestiaryCardTemplate({
+    type: "ATTACK",
+    energyCost: 1,
+    targeting: "SINGLE_ENEMY",
+    description:
+      "If you have no Block, deal 13 damage. If you have Block, gain 9 Block.",
+    effects: [
+      { type: "DAMAGE_WITHOUT_BLOCK", value: 13 },
+      { type: "BLOCK_WITH_BLOCK", value: 9 },
+    ],
+    upgrade: {
+      description:
+        "If you have no Block, deal 17 damage. If you have Block, gain 12 Block.",
+      effects: [
+        { type: "DAMAGE_WITHOUT_BLOCK", value: 17 },
+        { type: "BLOCK_WITH_BLOCK", value: 12 },
       ],
     },
   }),

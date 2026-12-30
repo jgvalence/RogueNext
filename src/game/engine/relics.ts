@@ -10,6 +10,16 @@ import { applyDamage } from "./damage";
 import { applyBuff, getBuffStacks } from "./buffs";
 import { drawCards } from "./deck";
 import { getKeptBlock, rewardReceivedClog } from "./lasting-powers";
+import {
+  borrowFace,
+  getStitchedBlock,
+  NESTING_DOLL_FLAG,
+  raiseZenithDisc,
+  rememberZenithHp,
+  STITCHED_COVER_FLAG,
+  stitchCover,
+  wrapInLinen,
+} from "./late-relics";
 import { getOpeningBlockSpent } from "./opening-traits";
 import { addInk } from "./ink-gain";
 import { hasWhatRelicNeeds, type HeroKit } from "./relic-needs";
@@ -182,7 +192,7 @@ export function applyRelicsOnInkSpent(
     };
     current = setFlag(current, "guardians_seal_ready", false);
   }
-  return current;
+  return stitchCover(current, inkSpent);
 }
 
 /** An attack was just rewritten with Ink. */
@@ -409,6 +419,14 @@ export function applyRelicsOnCombatStart(
 
   for (const relicId of relicIds) {
     switch (relicId) {
+      case "nesting_doll":
+        current = setFlag(current, NESTING_DOLL_FLAG);
+        break;
+
+      case "stitched_cover":
+        current = setFlag(current, STITCHED_COVER_FLAG);
+        break;
+
       case "ancient_quill":
         // +2 ink max
         current = {
@@ -1326,7 +1344,7 @@ export function applyRelicsOnCombatStart(
     }
   }
 
-  return current;
+  return relicIds.includes("zenith_disc") ? rememberZenithHp(current) : current;
 }
 
 /**
@@ -1399,6 +1417,8 @@ export function applyRelicsOnTurnStart(
     };
     current = setCounter(current, "next_turn_energy_bonus", 0);
   }
+
+  if (relicIds.includes("zenith_disc")) current = raiseZenithDisc(current);
 
   for (const relicId of relicIds) {
     switch (relicId) {
@@ -1722,7 +1742,7 @@ export function applyRelicsOnTurnStart(
     }
   }
 
-  return current;
+  return relicIds.includes("zenith_disc") ? rememberZenithHp(current) : current;
 }
 
 /**
@@ -1736,6 +1756,10 @@ export function applyRelicsOnTurnEnd(
 
   for (const relicId of relicIds) {
     switch (relicId) {
+      case "embalmers_wraps":
+        current = wrapInLinen(current);
+        break;
+
       case "solar_disc": {
         const converted = Math.min(2, current.player.energyCurrent);
         current = addInk(
@@ -2021,13 +2045,15 @@ export function applyRelicsOnCardPlayed(
   };
 
   // Compare the resolved play before other relics add their own draws or Block.
-  // Block from the hero's passive power lands during the play, but it does not
-  // come from the card, so it must not disqualify the play.
-  const openingBlock = getOpeningBlockSpent(beforeState, state);
+  // Block from the hero's passive power or from the Stitched Cover lands during
+  // the play, but it does not come from the card: it must not disqualify it.
+  const otherBlock =
+    getOpeningBlockSpent(beforeState, state) +
+    getStitchedBlock(beforeState, state);
   if (
     relicIds.includes(MARGIN_TABS_ID) &&
     !state.relicFlags?.turn_margin_tabs_ready &&
-    state.player.block <= beforeState.player.block + openingBlock &&
+    state.player.block <= beforeState.player.block + otherBlock &&
     (getCounter(state, "turn_drawn_count") >
       getCounter(beforeState, "turn_drawn_count") ||
       (state.archivedCards?.length ?? 0) >
@@ -2046,6 +2072,10 @@ export function applyRelicsOnCardPlayed(
   if (cardType === "SKILL") {
     current = incrementCounter(current, "turn_skill_count", 1);
     current = incrementCounter(current, "combat_skill_count", 1);
+  }
+
+  if (relicIds.includes("borrowed_face")) {
+    current = borrowFace(current, cardType);
   }
 
   const firstAttackThisTurn =

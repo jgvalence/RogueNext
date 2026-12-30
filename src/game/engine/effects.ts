@@ -53,10 +53,13 @@ import { addInkRage } from "./ink-rage";
 import {
   addTurnBonus,
   askForDiscard,
+  countOtherHandCards,
+  countPlaysWithThisCard,
   hasEnemyDiedThisTurn,
   sapNextAttack,
   scheduleReturn,
 } from "./creature-effects";
+import { noteBrokenBlock, openNestingDoll } from "./late-relics";
 import { getTurnCounter } from "./turn-counters";
 import {
   addLastingPower,
@@ -394,12 +397,14 @@ function applyDamageToTarget(
   source: EffectSource
 ): CombatState {
   const next = applyDamageToTargetInternal(state, target, baseDamage, source);
-  return collectCombatFeedback(
-    state,
-    next,
-    source === "player" ? source : source.instanceId,
-    "hit",
-    true
+  return openNestingDoll(
+    collectCombatFeedback(
+      state,
+      next,
+      source === "player" ? source : source.instanceId,
+      "hit",
+      true
+    )
   );
 }
 
@@ -573,7 +578,9 @@ function applyDamageToTargetInternal(
       }
     }
 
-    return nextState;
+    return sourceEnemy
+      ? noteBrokenBlock(nextState, result, state.player.block)
+      : nextState;
   }
 
   if (target === "all_enemies") {
@@ -2077,6 +2084,51 @@ function resolveEffectInternal(
         ? applyDamageToTarget(state, ctx.target, effect.value, ctx.source)
         : state;
 
+    case "DAMAGE_PER_CARD_IN_HAND": {
+      const others = countOtherHandCards(state, ctx.sourceCardInstanceId);
+      return others > 0
+        ? applyDamageToTarget(
+            state,
+            ctx.target,
+            others * effect.value,
+            ctx.source
+          )
+        : state;
+    }
+
+    case "BLOCK_PER_CARD_PLAYED":
+      return applyBlockToTarget(
+        state,
+        "player",
+        countPlaysWithThisCard(state) * effect.value,
+        sourceStats.focus,
+        ctx.source
+      );
+
+    case "DAMAGE_WITHOUT_BLOCK":
+      return state.player.block <= 0
+        ? applyDamageToTarget(state, ctx.target, effect.value, ctx.source)
+        : state;
+
+    case "BLOCK_WITH_BLOCK":
+      return state.player.block > 0
+        ? applyBlockToTarget(
+            state,
+            "player",
+            effect.value,
+            sourceStats.focus,
+            ctx.source
+          )
+        : state;
+
+    case "STRENGTH_IF_ENEMY_DIED":
+      return hasEnemyDiedThisTurn(state)
+        ? updatePlayer(state, (player) => ({
+            ...player,
+            strength: player.strength + effect.value,
+          }))
+        : state;
+
     case "DAMAGE_PER_THIS_CARD_PLAYED":
       return applyDamagePerThisCardPlayedToTarget(
         state,
@@ -2857,6 +2909,7 @@ export function resolveEffects(
     const isDoubled = (e: Effect) =>
       (e.type === "DAMAGE" && ctx.target !== "player") ||
       e.type === "COIN_FLIP" ||
+      (e.type === "DAMAGE_WITHOUT_BLOCK" && current.player.block <= 0) ||
       e.type === "DAMAGE_BONUS_IF_UPGRADED_IN_HAND";
     if (effects.some(isDoubled)) {
       effectsToResolve = effects.map((e) =>
