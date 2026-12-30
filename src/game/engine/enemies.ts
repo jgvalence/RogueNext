@@ -1,4 +1,8 @@
-import { appendCombatFeedback, statusTickFeedback } from "./combat-feedback";
+import {
+  appendCombatFeedback,
+  collectCombatFeedback,
+  statusTickFeedback,
+} from "./combat-feedback";
 import type { CombatFeedbackInput } from "../schemas/combat-feedback";
 import type { CombatState } from "../schemas/combat-state";
 import type {
@@ -39,6 +43,7 @@ import {
   performChapterGuardianRebind,
 } from "./chapter-guardian";
 import { synchronizeHydraCombatState } from "./hydra";
+import { applyPackSynergy, raiseServants } from "./pack-synergies";
 import {
   applyRewriteToAbility,
   getRedirectedTarget,
@@ -338,6 +343,11 @@ export function executeOneEnemyTurn(
   }
 
   current = applyCounterplayAbilityMechanics(current, freshEnemy, ability, rng);
+  current = collectCombatFeedback(
+    current,
+    applyPackSynergy(current, freshEnemy, ability, enemyDefs),
+    freshEnemy.instanceId
+  );
 
   current = forcedChapterGuardianRebind
     ? performChapterGuardianRebind(current, freshEnemy.instanceId)
@@ -520,7 +530,7 @@ export function finalizeEnemyRound(state: CombatState): CombatState {
     }),
   };
 
-  current = appendCombatFeedback(current, feedback);
+  current = raiseServants(appendCombatFeedback(current, feedback));
 
   return synchronizeKoscheiCombatState(
     synchronizeHydraCombatState(

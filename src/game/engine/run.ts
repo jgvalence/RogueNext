@@ -7,6 +7,7 @@ import type { CombatState } from "../schemas/combat-state";
 import type { CardDefinition, CardInstance } from "../schemas/cards";
 import type { BiomeType, BiomeResource } from "../schemas/enums";
 import type { ComputedMetaBonuses } from "../schemas/meta";
+import { PACK_CHANCE, PACK_SYNERGY_LEVEL, PACKS } from "./pack-synergies";
 import { DEFAULT_RUN_ANALYTICS } from "../schemas/analytics";
 import { GAME_CONSTANTS } from "../constants";
 import { enemyDefinitions } from "../data/enemies";
@@ -2018,6 +2019,22 @@ function generateRoomEnemies(
   const cheapestEnemyCost = Math.min(...normalPool.map(getEnemyDangerCost));
   const selectedEnemies: EnemyDef[] = [];
   let remainingBudget = dangerBudget;
+  // From D2 on, the group of the realm that helps each other often comes whole.
+  let isPack = false;
+  const pack = (PACKS[biome] ?? []).flatMap((id) =>
+    normalPool.filter((enemy) => enemy.id === id)
+  );
+  const packCost = pack.reduce((sum, e) => sum + getEnemyDangerCost(e), 0);
+  if (
+    difficultyLevel >= PACK_SYNERGY_LEVEL &&
+    pack.length > 1 &&
+    packCost <= dangerBudget &&
+    rng.next() < PACK_CHANCE
+  ) {
+    selectedEnemies.push(...pack);
+    remainingBudget -= packCost;
+    isPack = true;
+  }
 
   while (
     selectedEnemies.length < GAME_CONSTANTS.MAX_ENEMIES &&
@@ -2069,7 +2086,7 @@ function generateRoomEnemies(
   }
 
   // Ensure multi-enemy fights are not pure assault mirrors.
-  if (selectedEnemies.length > 1) {
+  if (!isPack && selectedEnemies.length > 1) {
     const hasThematicUnit = selectedEnemies.some(isThematicEnemy);
     if (!hasThematicUnit) {
       const replaceIndex = selectedEnemies.length - 1;
@@ -2091,6 +2108,7 @@ function generateRoomEnemies(
 
   // In larger packs, avoid full clone squads when alternatives exist.
   if (
+    !isPack &&
     selectedEnemies.length >= 3 &&
     new Set(selectedEnemies.map((enemy) => enemy.id)).size === 1 &&
     normalPool.length > 1

@@ -2366,6 +2366,55 @@ export const en = {
     },
   },
   enemyCard: {
+    sacrificeEnemy: "Sacrifices {{enemy}}: +{{heal}} HP, +{{value}} Strength",
+    pack: {
+      paper_golem: {
+        badge: "SHELTER",
+        label: "Paper Shelter",
+        text: "Its Paper Shield also gives {{value}} Block to the other enemies",
+      },
+      rune_shaman: {
+        badge: "CHANT",
+        label: "Rune Chant",
+        text: "Its Ice Chant also gives {{value}} Strength to the other enemies",
+      },
+      druid_apprentice: {
+        badge: "BRAMBLES",
+        label: "Shared Brambles",
+        text: "Its Bramble Ward also gives {{value}} Thorns to the other enemies",
+      },
+      cyclops: {
+        badge: "EYE",
+        label: "Cyclops’ Eye",
+        text: "Each of its hits deals {{value}} more damage while you are Vulnerable",
+      },
+      hyena_pack: {
+        badge: "QUARRY",
+        label: "Quarry",
+        text: "Each of its hits deals {{value}} more damage while you are poisoned",
+      },
+      winter_wolf: {
+        badge: "PACK +{{value}}",
+        label: "Pack",
+        text: "Each of its hits deals {{value}} more damage: 2 per other living wolf",
+      },
+      tomb_priest: {
+        badge: "KEEPER",
+        label: "Keeper of Servants",
+        text: "While it lives, each fallen Ushabti Servant rises once with half its HP",
+      },
+      obsidian_priest: {
+        badge: "SACRIFICE",
+        label: "Sacrifice",
+        text: "At half HP, its Sun Guard sacrifices a Flayed Cultist: it takes back that HP and gains {{value}} Strength",
+      },
+      cultist_scribe: {
+        badge: "RITUAL {{value}}",
+        label: "Ritual",
+        text_one: "Its ritual ends with its next action: a Deep One arrives",
+        text_other: "{{count}} more actions, and its ritual calls a Deep One",
+      },
+    },
     boss: "Boss",
     elite: "Elite",
     acting: "Acting",
@@ -2407,6 +2456,9 @@ export const en = {
     alliesGainBlock: "Group +{{value}} Block",
     alliesGainBuff: "Group +{{value}} {{buff}}",
     alliesGainThorns: "Group +{{value}} Thorns",
+    othersGainBlock: "Others +{{value}} Block",
+    othersGainBuff: "Others +{{value}} {{buff}}",
+    othersGainThorns: "Others +{{value}} Thorns",
     redactCardCost: "Corrupts {{value}} card: +1 cost",
     redactCardText: "Redacts {{value}} card: loses upgrade and inked version",
     redactCardFlexible: "Corrupts or redacts {{value}} card",

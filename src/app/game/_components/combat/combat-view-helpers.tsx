@@ -7,6 +7,7 @@ import {
   TURN_BONUSES,
 } from "@/game/engine/creature-effects";
 import { getStains } from "@/game/engine/ink-gambles";
+import { getPackRule } from "@/game/engine/pack-synergies";
 import { getLastingPower, LASTING_POWERS } from "@/game/engine/lasting-powers";
 import {
   getStoryDiscount,
@@ -1588,6 +1589,31 @@ export function buildEnemyMechanicMarkers(
     ...buildHydraStatusMarkers(enemy),
     ...buildBabaYagaStatusMarkers(enemy),
     ...buildKoscheiStatusMarkers(enemy),
+    ...buildPackMarkers(enemy, context),
+  ];
+}
+
+/** What this enemy does for its group, from D2 on. */
+function buildPackMarkers(
+  enemy: CombatState["enemies"][number],
+  context?: CombatState
+): StatusMarker[] {
+  const rule = context ? getPackRule(context, enemy) : null;
+  if (!rule) return [];
+  const text = (part: string) =>
+    i18n.t(`enemyCard.pack.${rule.id}.${part}`, {
+      value: rule.value,
+      count: rule.value,
+    });
+  return [
+    {
+      key: `pack-${rule.id}`,
+      colorClass: "bg-amber-950/85 text-amber-100",
+      compactLabel: text("badge"),
+      symbolLabel: text("badge"),
+      detailLabel: text("label"),
+      detailText: text("text"),
+    },
   ];
 }
 
@@ -2146,6 +2172,14 @@ function buildExtraIntentEntry(
       )}`;
       colorClass = "bg-orange-900/70 text-orange-200";
       break;
+    case "SACRIFICE_ENEMY":
+      label = t("enemyCard.sacrificeEnemy", {
+        enemy: getLocalizedIntentEnemyName(extra.enemyId),
+        heal: extra.heal,
+        value: extra.value,
+      });
+      colorClass = "bg-orange-950/80 text-amber-100";
+      break;
     case "REINVOKE_ENEMY":
       label = t("enemyCard.reinvokeEnemy", {
         enemy: getLocalizedIntentEnemyName(extra.enemyId),
@@ -2210,18 +2244,28 @@ function buildExtraIntentEntry(
       colorClass = "bg-rose-950/80 text-rose-100";
       break;
     case "GAIN_STRENGTH_ALL_ENEMIES":
-      label = t("enemyCard.alliesGainBuff", {
+      label = t(`enemyCard.${extra.othersOnly ? "others" : "allies"}GainBuff`, {
         buff: buffMeta.STRENGTH?.label() ?? "Strength",
         value: extra.value,
       });
       colorClass = "bg-red-950/80 text-red-100";
       break;
     case "GAIN_BLOCK_ALL_ENEMIES":
-      label = t("enemyCard.alliesGainBlock", { value: extra.value });
+      label = t(
+        `enemyCard.${extra.othersOnly ? "others" : "allies"}GainBlock`,
+        {
+          value: extra.value,
+        }
+      );
       colorClass = "bg-blue-950/80 text-blue-100";
       break;
     case "GAIN_THORNS_ALL_ENEMIES":
-      label = t("enemyCard.alliesGainThorns", { value: extra.value });
+      label = t(
+        `enemyCard.${extra.othersOnly ? "others" : "allies"}GainThorns`,
+        {
+          value: extra.value,
+        }
+      );
       colorClass = "bg-amber-950/80 text-amber-100";
       break;
     case "REDACT_CARD":

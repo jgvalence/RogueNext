@@ -2235,6 +2235,57 @@ export const fr = {
     },
   },
   enemyCard: {
+    sacrificeEnemy: "Sacrifie {{enemy}} : +{{heal}} PV, +{{value}} Force",
+    pack: {
+      paper_golem: {
+        badge: "ABRI",
+        label: "Abri de papier",
+        text: "Son Bouclier de papier donne aussi {{value}} Armure aux autres ennemis",
+      },
+      rune_shaman: {
+        badge: "CHANT",
+        label: "Chant des runes",
+        text: "Son Chant de glace donne aussi {{value}} Force aux autres ennemis",
+      },
+      druid_apprentice: {
+        badge: "RONCES",
+        label: "Ronces partagées",
+        text: "Son Rempart de ronces donne aussi {{value}} Épines aux autres ennemis",
+      },
+      cyclops: {
+        badge: "ŒIL",
+        label: "Œil du cyclope",
+        text: "Chacun de ses coups inflige {{value}} dégâts de plus tant que vous êtes Vulnérable",
+      },
+      hyena_pack: {
+        badge: "CURÉE",
+        label: "Curée",
+        text: "Chacun de ses coups inflige {{value}} dégâts de plus tant que vous êtes empoisonné",
+      },
+      winter_wolf: {
+        badge: "MEUTE +{{value}}",
+        label: "Meute",
+        text: "Chacun de ses coups inflige {{value}} dégâts de plus : 2 par autre loup vivant",
+      },
+      tomb_priest: {
+        badge: "GARDIEN",
+        label: "Gardien des serviteurs",
+        text: "Tant qu’il vit, chaque Serviteur oushebti qui tombe se relève une fois avec la moitié de ses PV",
+      },
+      obsidian_priest: {
+        badge: "SACRIFICE",
+        label: "Sacrifice",
+        text: "À la moitié de ses PV, sa Garde solaire sacrifie un Cultiste écorché : il récupère ses PV et gagne {{value}} Force",
+      },
+      cultist_scribe: {
+        badge: "RITUEL {{value}}",
+        label: "Rituel",
+        text_one:
+          "Il termine son rituel à sa prochaine action : un Profond arrive",
+        text_other:
+          "Encore {{count}} actions, et son rituel appelle un Profond",
+      },
+    },
     boss: "Boss",
     elite: "Élite",
     acting: "Agit",
@@ -2276,6 +2327,9 @@ export const fr = {
     alliesGainBlock: "Groupe +{{value}} Armure",
     alliesGainBuff: "Groupe +{{value}} {{buff}}",
     alliesGainThorns: "Groupe +{{value}} Épines",
+    othersGainBlock: "Autres +{{value}} Armure",
+    othersGainBuff: "Autres +{{value}} {{buff}}",
+    othersGainThorns: "Autres +{{value}} Épines",
     redactCardCost: "Corrompt {{value}} carte : +1 coût",
     redactCardText:
       "Censure {{value}} carte : perd amélioration et version encrée",

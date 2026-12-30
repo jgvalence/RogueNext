@@ -4,6 +4,7 @@ import { maybeTriggerBossPhase } from "./boss-mechanics";
 import { getCounterplayStrike } from "./counterplay";
 import type { EffectTarget } from "./effects";
 import { getEnemyHitModifier } from "./opening-traits";
+import { getPackIntentExtras } from "./pack-synergies";
 import type {
   BuffInstance,
   EnemyAbility,
@@ -96,6 +97,13 @@ export type EnemyIntentExtraEffect =
     }
   | {
       source: "ability" | "phase2";
+      type: "SACRIFICE_ENEMY";
+      enemyId: string;
+      heal: number;
+      value: number;
+    }
+  | {
+      source: "ability" | "phase2";
       type: "REINVOKE_ENEMY";
       enemyId: string;
     }
@@ -161,16 +169,22 @@ export type EnemyIntentExtraEffect =
       source: "ability" | "phase2";
       type: "GAIN_STRENGTH_ALL_ENEMIES";
       value: number;
+      /** The enemy that gives it gets nothing. */
+      othersOnly?: true;
     }
   | {
       source: "ability" | "phase2";
       type: "GAIN_BLOCK_ALL_ENEMIES";
       value: number;
+      /** The enemy that gives it gets nothing. */
+      othersOnly?: true;
     }
   | {
       source: "ability" | "phase2";
       type: "GAIN_THORNS_ALL_ENEMIES";
       value: number;
+      /** The enemy that gives it gets nothing. */
+      othersOnly?: true;
     }
   | {
       source: "ability" | "phase2";
@@ -1217,7 +1231,7 @@ export function getEnemyIntentAbilityExtraEffects(
   const passiveExtras =
     enemy.definitionId === "anansi_weaver"
       ? getAnansiAbilityPreviewExtras(state, enemy)
-      : [];
+      : getPackIntentExtras(state, enemy, ability);
 
   const key = `${enemy.definitionId}:${ability.name}`;
 

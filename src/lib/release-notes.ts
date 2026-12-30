@@ -56,6 +56,14 @@ export const RELEASE_NOTES: readonly ReleaseNote[] = [
         kind: "gameplay",
         items: [
           {
+            fr: "À partir de la D2, les ennemis d’un même monde s’entraident. Le Golem de papier protège les Esprits de plume, les Loups d’hiver frappent plus fort en meute, l’Apprenti druide donne des Épines, le Scribe cultiste mène un rituel qui appelle un Profond. Une étiquette sur l’ennemi dit ce qu’il apporte : à vous de choisir lequel tuer d’abord.",
+            en: "From D2 on, the enemies of a realm help each other. The Paper Golem shields the Quill Sprites, Winter Wolves hit harder in a pack, the Druid Apprentice gives Thorns, the Cultist Scribe leads a ritual that calls a Deep One. A label on the enemy tells what it brings: choose which one to kill first.",
+          },
+          {
+            fr: "Ces neuf groupes, un par monde, se présentent plus souvent au complet.",
+            en: "These nine groups, one per realm, show up whole more often.",
+          },
+          {
             fr: "Les 18 boss ne partagent plus « Balayage de domination » et « Représailles alliées ». Chacun a deux attaques à lui : Fenrir vous traque et vous fait saigner, Méduse gèle une carte, Hel vous fait piocher une carte de moins.",
             en: "The 18 bosses no longer share Dominion Sweep and Ally Reckoning. Each has two attacks of its own: Fenrir hunts you and makes you bleed, Medusa freezes a card, Hel makes you draw one card less.",
           },
