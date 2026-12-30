@@ -766,7 +766,7 @@ export const en = {
         subtitle: "There is nothing left to lose",
         name: "Mythic",
         description:
-          "D4 rules apply with final battle bonuses raised to 25%. Bosses and elites start with Block. Boss debuffs increase by 1. More elites, slightly less healing and a 75% elite relic drop chance.",
+          "D4 rules apply with final battle bonuses raised to 25%. Bosses and elites start with Block. Bosses enter phase 2 at two thirds of their HP, and their debuffs increase by 1. More elites, slightly less healing and a 75% elite relic drop chance.",
       },
     },
   },
@@ -2214,6 +2214,7 @@ export const en = {
     },
   },
   combat: {
+    phaseTwoAt: "Phase 2 starts at {{hp}} HP.",
     creaturesFallWithBoss: "When the boss falls, its creatures fall with it.",
     feedback: {
       hit: "Hit",

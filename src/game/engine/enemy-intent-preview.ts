@@ -1,6 +1,7 @@
 import type { CombatState } from "../schemas/combat-state";
 import { calculateDamage, scaleEnemyDamage } from "./damage";
 import { maybeTriggerBossPhase } from "./boss-mechanics";
+import { getPhaseTwoHp, hasEnteredPhaseTwo } from "./boss-mechanics/phase-two";
 import { getCounterplayStrike } from "./counterplay";
 import type { EffectTarget } from "./effects";
 import { getEnemyHitModifier } from "./opening-traits";
@@ -505,12 +506,12 @@ function abilityHasDamageEffect(ability: EnemyAbility): boolean {
   );
 }
 
-/** A boss at half HP changes phase just before it strikes: read it as it will be. */
+/** A boss that low changes phase just before it strikes: read it as it will be. */
 function afterPendingPhase(
   state: CombatState,
   enemy: EnemyState
 ): { state: CombatState; enemy: EnemyState } {
-  if (!shouldPreviewEnemyPhaseTwo(enemy)) return { state, enemy };
+  if (!shouldPreviewEnemyPhaseTwo(state, enemy)) return { state, enemy };
   const next = maybeTriggerBossPhase(state, enemy);
   return {
     state: next,
@@ -1143,7 +1144,7 @@ function getDagdaAbilityPreviewExtras(
 
   const extras: EnemyIntentExtraEffect[] = [];
   // Phase 2 brings the cauldron back on its own, and says so.
-  if (preview.summonsCauldron && !shouldPreviewEnemyPhaseTwo(enemy)) {
+  if (preview.summonsCauldron && !shouldPreviewEnemyPhaseTwo(state, enemy)) {
     extras.push({
       source: "ability",
       type: "SUMMON_ENEMY",
@@ -1329,12 +1330,15 @@ export function getEnemyIntentStrength(
   return getEnemyHitModifier(striking.state, striking.enemy);
 }
 
-export function shouldPreviewEnemyPhaseTwo(enemy: EnemyState): boolean {
-  if (enemy.currentHp <= 0) return false;
-  if (enemy.currentHp > Math.floor(enemy.maxHp / 2)) return false;
-
-  const phaseKey = `${enemy.definitionId}_phase2`;
-  return (enemy.mechanicFlags?.[phaseKey] ?? 0) <= 0;
+function shouldPreviewEnemyPhaseTwo(
+  { difficultyLevel }: CombatState,
+  enemy: EnemyState
+): boolean {
+  return (
+    enemy.currentHp > 0 &&
+    enemy.currentHp <= getPhaseTwoHp(enemy, difficultyLevel) &&
+    !hasEnteredPhaseTwo(enemy)
+  );
 }
 
 function phaseBuffExtra(
@@ -1348,7 +1352,7 @@ export function getEnemyIntentPendingPhaseExtraEffects(
   state: CombatState,
   enemy: EnemyState
 ): EnemyIntentExtraEffect[] {
-  if (!shouldPreviewEnemyPhaseTwo(enemy)) return [];
+  if (!shouldPreviewEnemyPhaseTwo(state, enemy)) return [];
 
   switch (enemy.definitionId) {
     case "chapter_guardian":

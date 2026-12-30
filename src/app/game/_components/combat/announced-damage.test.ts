@@ -128,6 +128,7 @@ describe("announced damage", () => {
     ["with a relic", 1.07, softened, [{ type: "VULNERABLE", stacks: 1 }]],
     ["with two allies", 1.13, { allies: twoAllies }, []],
     ["at half HP, when a boss changes phase", 1, {}, []],
+    ["at two thirds of its HP in D5", 1, { difficultyLevel: 5 }, []],
     ["with Strength", 1.07, {}, [], [{ type: "STRENGTH", stacks: 4 }]],
     [
       "against the Griot's Refrain",
@@ -153,6 +154,8 @@ describe("announced damage", () => {
           combat.enemies[0]!.buffs = enemyBuffs;
           if (name.startsWith("at half HP"))
             combat.enemies[0]!.currentHp = Math.floor(def.maxHp / 2);
+          if (name.startsWith("at two thirds"))
+            combat.enemies[0]!.currentHp = Math.floor((def.maxHp * 2) / 3);
           // An attack on an ally has its own number, not the hero's.
           if (
             resolveEnemyAbilityTarget(combat, combat.enemies[0]!, ability) !==

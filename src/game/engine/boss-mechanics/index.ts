@@ -13,6 +13,7 @@ import { egyptianBossMechanicsById } from "./egyptian";
 import { greekBossMechanicsById } from "./greek";
 import { libraryBossMechanicsById } from "./library";
 import { lovecraftianBossMechanicsById } from "./lovecraftian";
+import { getPhaseTwoHp } from "./phase-two";
 import { russianBossMechanicsById } from "./russian";
 import type { BossMechanicsById } from "./types";
 import { vikingBossMechanicsById } from "./viking";
@@ -52,7 +53,8 @@ export function maybeTriggerBossPhase(
   enemy: EnemyState,
   enemyDefs?: Map<string, EnemyDefinition>
 ): CombatState {
-  if (enemy.currentHp > Math.floor(enemy.maxHp / 2)) return state;
+  if (enemy.currentHp > getPhaseTwoHp(enemy, state.difficultyLevel))
+    return state;
 
   const phaseKey = `${enemy.definitionId}_phase2`;
   const alreadyTriggered = (enemy.mechanicFlags?.[phaseKey] ?? 0) > 0;

@@ -2,6 +2,10 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
+import {
+  getPhaseTwoHp,
+  hasEnteredPhaseTwo,
+} from "@/game/engine/boss-mechanics/phase-two";
 import { getChapterGuardianUiState } from "@/game/engine/chapter-guardian";
 import type { CombatState } from "@/game/schemas/combat-state";
 import type { EnemyState } from "@/game/schemas/entities";
@@ -88,6 +92,13 @@ export function BossMechanicsPanel({
           </summary>
           <div className="max-h-44 space-y-2 overflow-y-auto py-2 text-sm leading-relaxed lg:max-h-[55dvh]">
             <p>{bossGuides[enemy.definitionId]![french ? "fr" : "en"]}</p>
+            {!hasEnteredPhaseTwo(enemy) && (
+              <p>
+                {t("combat.phaseTwoAt", {
+                  hp: getPhaseTwoHp(enemy, combat.difficultyLevel),
+                })}
+              </p>
+            )}
             {combat.enemies.some(
               (other) => !other.isBoss && other.currentHp > 0
             ) && <p>{t("combat.creaturesFallWithBoss")}</p>}

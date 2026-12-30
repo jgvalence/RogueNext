@@ -70,6 +70,36 @@ it("opens on turn 1 of a boss never beaten, and folds as asked", async () => {
   expect(panel().open).toBe(false);
 });
 
+it("says at how many HP phase 2 starts, until it does", async () => {
+  await i18n.changeLanguage("fr");
+  const view = (
+    difficultyLevel: number,
+    mechanicFlags: Record<string, number> = {}
+  ) => {
+    const combat = makeTestCombat({ difficultyLevel });
+    combat.enemies = [
+      {
+        ...combat.enemies[0]!,
+        definitionId: "fenrir",
+        isBoss: true,
+        maxHp: 150,
+        mechanicFlags,
+      },
+    ];
+    return (
+      <I18nextProvider i18n={i18n}>
+        <BossMechanicsPanel combat={combat} />
+      </I18nextProvider>
+    );
+  };
+  const { rerender } = render(view(4));
+  expect(screen.getByText("La phase 2 commence à 75 PV.")).toBeTruthy();
+  rerender(view(5));
+  expect(screen.getByText("La phase 2 commence à 100 PV.")).toBeTruthy();
+  rerender(view(5, { fenrir_phase2: 1 }));
+  expect(screen.queryByText(/La phase 2 commence/)).toBeNull();
+});
+
 it("says that the creatures fall with the boss, while some are standing", async () => {
   await i18n.changeLanguage("fr");
   const view = (creatureHp: number) => {

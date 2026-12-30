@@ -781,7 +781,7 @@ export const fr = {
         subtitle: "Il ne reste plus rien à perdre",
         name: "Mythique",
         description:
-          "Règles D4 avec les bonus de finale portés à 25 %. Boss et élites commencent avec de l’armure. Les altérations des boss augmentent de 1. Plus d’élites, un peu moins de soins et 75 % de chances de relique d’élite.",
+          "Règles D4 avec les bonus de finale portés à 25 %. Boss et élites commencent avec de l’armure. Les boss passent en phase 2 aux deux tiers de leurs PV, et leurs altérations augmentent de 1. Plus d’élites, un peu moins de soins et 75 % de chances de relique d’élite.",
       },
     },
   },
@@ -2077,6 +2077,7 @@ export const fr = {
     },
   },
   combat: {
+    phaseTwoAt: "La phase 2 commence à {{hp}} PV.",
     creaturesFallWithBoss:
       "Quand le boss tombe, ses créatures tombent avec lui.",
     feedback: {
