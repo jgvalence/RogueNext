@@ -276,4 +276,21 @@ describe("rules of the elites", () => {
     // The engine does leave the excess of a real blow below zero.
     expect(elite(play(withHp(start, 1), "strike")).currentHp).toBe(value);
   });
+
+  it("the Elder Hybrid learns from cards of the same type in a row", () => {
+    let state = fight("elder_hybrid", 2, "Rend Reality");
+    const losses = [lose(state)];
+    for (const [id, card] of [
+      ["c1", "strike"],
+      ["c2", "strike"],
+      ["c3", "defend"],
+      ["c4", "defend"],
+      ["c5", "strike"],
+    ] as const) {
+      state = play(state, card, id);
+      losses.push(lose(bare(state)));
+    }
+    expect(losses).toEqual([19, 19, 21, 21, 23, 23]);
+    expect(badge(next(state))!.value).toBe(0);
+  });
 });

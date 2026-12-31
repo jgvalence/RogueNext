@@ -2283,6 +2283,11 @@ export const fr = {
         label: "Pesée des âmes",
         text: "Vaincu, il se relève une fois avec {{value}} PV, sauf si le dernier coup fait au moins {{max}} dégâts de trop",
       },
+      elder_hybrid: {
+        badge: "APPREND",
+        label: "Il apprend vos gestes",
+        text: "À chaque tour, chaque carte du même type que la précédente ajoute {{lesson}} dégâts à ses coups, {{max}} au plus. Dégâts ajoutés : {{value}}",
+      },
       scroll_serpent: {
         badge: "AVALEUR",
         label: "Avaleur de cartes",

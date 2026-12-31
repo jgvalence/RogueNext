@@ -2415,6 +2415,11 @@ export const en = {
         label: "Weighing of Souls",
         text: "Defeated, it rises again once with {{value}} HP, unless the last blow deals at least {{max}} damage too much",
       },
+      elder_hybrid: {
+        badge: "LEARNS",
+        label: "It Learns Your Moves",
+        text: "Each turn, every card of the same type as the previous one adds {{lesson}} damage to its hits, up to {{max}}. Damage added: {{value}}",
+      },
       scroll_serpent: {
         badge: "SWALLOWER",
         label: "Card Swallower",
