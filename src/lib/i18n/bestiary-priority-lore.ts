@@ -80,6 +80,10 @@ export const priorityFrenchLore: Record<string, [string, string]> = {
     "Il ne brûle pas les livres. Il les corrige, une ligne après l’autre, jusqu’à ce qu’ils ne disent plus rien.",
     "Dans la marge de son propre registre, une écriture plus ancienne : la vôtre, ou presque.",
   ],
+  the_misbound: [
+    "Un Archiviste ne jette rien. Trois histoires que vous aviez refermées tiennent à lui par un fil, chacune dans son propre sens de lecture.",
+    "Une fois le fil coupé, il ne reste qu’une couverture vide. Le titre au dos a été gratté tant de fois qu’on passe le doigt à travers.",
+  ],
   fenrir: [
     "La marge ne suffit plus à contenir le loup. Chaque échange tire un peu davantage sur les chaînes du récit.",
     "Une fois le silence revenu, les chaînes restent tendues vers une page blanche. La chasse avait commencé bien avant votre arrivée.",

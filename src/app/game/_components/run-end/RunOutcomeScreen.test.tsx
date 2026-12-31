@@ -157,7 +157,11 @@ describe("run outcome screen", () => {
     expect(bar().className).toContain("sticky");
     expect(screen.queryByRole("button", { name: "Voir la porte" })).toBeNull();
     cleanup();
-    await show("fr", { status: "VICTORY", door: "la porte", isDoorOpen: true });
+    await show("fr", {
+      status: "VICTORY",
+      door: "la porte",
+      hasDoorNews: true,
+    });
     fireEvent.click(screen.getByRole("button", { name: "Voir la porte" }));
     expect(scrollIntoView.mock.contexts[0]).toHaveTextContent("la porte");
   });

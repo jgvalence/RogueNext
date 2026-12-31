@@ -7,6 +7,7 @@ import { getBuffStacks } from "../buffs";
 import { getDeckArchetypeCounts } from "../card-archetypes";
 import { PHASE_GATE_FLAG } from "../damage";
 import { alive, flag, setFlags, updateElite } from "./shared";
+import { MISBOUND_LEVEL, sewStoriesBack } from "./the-misbound";
 import type { EliteRule } from "./types";
 
 /*
@@ -59,10 +60,11 @@ const COPIES: Record<CensorStyle, Copy> = {
   EXHAUST: { rate: 1, gives: "hit", usual: 3 },
 };
 /**
- * HP and damage by difficulty: the decks that win in D5 are the strongest, and
- * the last fight must stay as hard for them as for those that win in D1.
+ * HP and damage by difficulty, so that the last fight stays as hard for the
+ * decks that win in D5 as for those that win in D1. There, what he becomes once
+ * he has fallen makes the difference: see `the-misbound.ts`.
  */
-const LEVEL_STRENGTH = [1, 1, 0.95, 0.95, 1, 1.1];
+const LEVEL_STRENGTH = [1, 1, 0.95, 0.95, 1, 1];
 
 /** Damage each card erased adds to his blows, in his last phase. */
 const ERASED_DAMAGE = 1;
@@ -177,12 +179,17 @@ export function eraseCardPlayed(
     state[pile].some(isPlayed)
   );
   if (!censor || piles.length === 0) return state;
+  const erased = piles.flatMap((pile) => state[pile].filter(isPlayed));
   return piles.reduce(
     (current, pile) => ({
       ...current,
       [pile]: current[pile].filter((card) => !isPlayed(card)),
     }),
-    setFlags(state, censor, { erased: flag(censor, "erased") + 1 })
+    setFlags(
+      { ...state, erasedCards: [...(state.erasedCards ?? []), ...erased] },
+      censor,
+      { erased: flag(censor, "erased") + 1 }
+    )
   );
 }
 
@@ -219,7 +226,11 @@ export const THE_CENSOR: EliteRule = {
     });
   },
   sync: (state, enemy) => {
-    if (state.phase !== "PLAYER_TURN" || !alive(enemy)) return state;
+    if (!alive(enemy))
+      return (state.difficultyLevel ?? 0) >= MISBOUND_LEVEL
+        ? sewStoriesBack(state, enemy)
+        : state;
+    if (state.phase !== "PLAYER_TURN") return state;
     const gained = Math.max(0, state.player.block - flag(enemy, "blockSeen"));
     const seen = {
       ...enemy,

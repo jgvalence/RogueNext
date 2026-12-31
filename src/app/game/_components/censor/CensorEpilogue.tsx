@@ -2,12 +2,16 @@
 
 import { useTranslation } from "react-i18next";
 import type { CensorEnding } from "@/game/engine/censor-fight";
+import { MISBOUND_LEVEL } from "@/game/engine/elite-rules/the-misbound";
 import { COMBAT_BACKGROUNDS } from "@/lib/assets";
+import { listBossNames } from "./boss-names";
 
 interface CensorEpilogueProps {
   won: boolean;
   ending: CensorEnding;
   difficulty: number;
+  /** The three bosses of the expedition. */
+  bossIds: string[];
   onContinue: () => void;
 }
 
@@ -16,11 +20,17 @@ export function CensorEpilogue({
   won,
   ending,
   difficulty,
+  bossIds,
   onContinue,
 }: CensorEpilogueProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const key = won ? `run.censor.endings.${ending}` : "run.censor.lost";
+  const wasMisbound = difficulty >= MISBOUND_LEVEL;
   const paragraphs = t(`${key}.text`).split("\n");
+  if (won && wasMisbound)
+    paragraphs.unshift(
+      t("run.censor.unsewn", { bosses: listBossNames(bossIds, i18n.language) })
+    );
   return (
     <section
       data-censor-ending={won ? ending : "LOST"}
@@ -47,6 +57,11 @@ export function CensorEpilogue({
             {paragraph}
           </p>
         ))}
+        {won && !wasMisbound && (
+          <p className="mt-7 text-sm italic leading-6 text-slate-300">
+            {t("run.censor.drawer")}
+          </p>
+        )}
         <p className="mt-7 border-t border-amber-200/20 pt-5 text-sm leading-6 text-amber-100">
           {t(won ? "run.censor.wonNote" : "run.censor.lostNote", {
             difficulty,

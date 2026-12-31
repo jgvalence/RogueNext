@@ -45,6 +45,7 @@ export const ENEMY_IMAGE_FALLBACKS: Record<string, string> = {
   chapter_guardian: "/images/enemies/chapter_guardian.svg",
   the_archivist: "/images/enemies/the_archivist.svg",
   the_censor: "/images/enemies/the_censor.svg",
+  the_misbound: "/images/enemies/the_censor.svg",
   draugr: "/images/enemies/draugr.svg",
   rune_berserker: "/images/enemies/rune_berserker.svg",
   frost_troll: "/images/enemies/frost_troll.svg",

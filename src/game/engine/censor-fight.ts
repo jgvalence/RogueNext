@@ -1,4 +1,5 @@
 import { CENSOR_ID } from "../data/censor";
+import { MISBOUND_ID } from "../data/misbound";
 import {
   readEncounteredEnemiesFromResources,
   readEnemyKillCountsFromResources,
@@ -6,6 +7,8 @@ import {
   writeEnemyKillCountsToResources,
 } from "./bestiary";
 import { readDeckStyle } from "./elite-rules/the-censor";
+import { MISBOUND_LEVEL } from "./elite-rules/the-misbound";
+import { getKeysAfterVictory, LIBRARY_KEY_COUNT } from "./library-keys";
 import { isInfiniteRunConditionId } from "./run-conditions";
 import { getScribeSceneResponse, type ScribeAnswers } from "./scribe-memory";
 import type { RunState } from "../schemas/run-state";
@@ -15,21 +18,15 @@ import type { RunState } from "../schemas/run-state";
  * the door opens, and nothing that happens behind it can take it back.
  */
 
-/**
- * The door is there after each victory, but opens from this difficulty on: the
- * same as the last meetings with the Erased Scribe, who tells who is behind.
- */
-export const CENSOR_DOOR_LEVEL = 4;
-
 export type CensorDoor = "NONE" | "CLOSED" | "OPEN";
 
+/** The door is there after each victory, and opens for good with all the keys. */
 export function getCensorDoor(
-  run: Pick<RunState, "selectedDifficultyLevel" | "selectedRunConditionId">
+  run: Pick<RunState, "selectedRunConditionId"> &
+    Parameters<typeof getKeysAfterVictory>[0]
 ): CensorDoor {
   if (isInfiniteRunConditionId(run.selectedRunConditionId)) return "NONE";
-  return (run.selectedDifficultyLevel ?? 0) >= CENSOR_DOOR_LEVEL
-    ? "OPEN"
-    : "CLOSED";
+  return getKeysAfterVictory(run) >= LIBRARY_KEY_COUNT ? "OPEN" : "CLOSED";
 }
 
 /** The run as it enters the last room: hero and allies at full HP. */
@@ -50,14 +47,12 @@ export const getCensorFirstCopy = (run: Pick<RunState, "deck">) =>
 
 const BEST_DIFFICULTY_KEY = "__CENSOR_BEST";
 
-/** Highest difficulty at which this account has beaten him, 0 when never. */
+/** Highest difficulty at which this account has beaten him, null when never. */
 export const readBestCensorDifficulty = (
   resources: Record<string, unknown>
-): number => {
+): number | null => {
   const best = resources[BEST_DIFFICULTY_KEY];
-  return typeof best === "number" && best >= CENSOR_DOOR_LEVEL
-    ? Math.floor(best)
-    : 0;
+  return typeof best === "number" && best >= 0 ? Math.floor(best) : null;
 };
 
 /** What the account keeps of this fight: the meeting, and a victory. */
@@ -66,19 +61,26 @@ export function recordCensorFight(
   won: boolean,
   difficulty: number
 ): Record<string, number> {
+  // Winning in D5 means beating what he becomes too.
+  const fallen = !won
+    ? []
+    : difficulty >= MISBOUND_LEVEL
+      ? [CENSOR_ID, MISBOUND_ID]
+      : [CENSOR_ID];
   const met = writeEncounteredEnemiesToResources(resources, {
     ...readEncounteredEnemiesFromResources(resources),
     [CENSOR_ID]: "BOSS",
+    ...Object.fromEntries(fallen.map((id) => [id, "BOSS" as const])),
   });
   if (!won) return met;
   const kills = readEnemyKillCountsFromResources(met);
   return {
     ...writeEnemyKillCountsToResources(met, {
       ...kills,
-      [CENSOR_ID]: (kills[CENSOR_ID] ?? 0) + 1,
+      ...Object.fromEntries(fallen.map((id) => [id, (kills[id] ?? 0) + 1])),
     }),
     [BEST_DIFFICULTY_KEY]: Math.max(
-      readBestCensorDifficulty(resources),
+      readBestCensorDifficulty(resources) ?? 0,
       difficulty
     ),
   };

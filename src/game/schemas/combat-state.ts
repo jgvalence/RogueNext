@@ -166,6 +166,8 @@ export const CombatStateSchema = z.object({
     })
     .optional(),
   windedCardIds: z.array(z.string()).optional(),
+  // Struck out by the Censor: they come back if he rises again.
+  erasedCards: z.array(CardInstanceSchema).optional(),
 });
 type ParsedCombatState = z.infer<typeof CombatStateSchema>;
 export type CombatState = Omit<

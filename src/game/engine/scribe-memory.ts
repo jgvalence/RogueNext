@@ -52,10 +52,11 @@ export const SCRIBE_MEMORY_RESOURCE_KEYS: Record<ScribeSceneId, string> = {
 };
 
 /**
- * Lowest difficulty of a meeting: two more with each level. The last two come
- * in D4, where the door of the Censor opens. A meeting missed waits higher up.
+ * Keys of the Library a meeting asks for: two more meetings with each key. The
+ * last two come with the fourth, while the hero looks for the one that opens
+ * the door of the Censor.
  */
-export const getScribeSceneLevel = (sceneId: ScribeSceneId): number =>
+export const getScribeSceneKeys = (sceneId: ScribeSceneId): number =>
   Math.floor(SCRIBE_SCENE_IDS.indexOf(sceneId) / 2);
 
 const SCRIBE_SCENE_ID_SET = new Set<string>(SCRIBE_SCENE_IDS);

@@ -45,6 +45,7 @@ import type { MobileInfoPanelState } from "./combat-view-types";
 import { useLongPress } from "../shared/use-long-press";
 import { usePointerContext } from "../../_hooks/use-media-query";
 import { getEnemyImageSrc } from "@/lib/assets";
+import { MisboundFaces } from "../censor/MisboundFaces";
 import { EnemyArtwork } from "../shared/EnemyArtwork";
 import { localizeAllyName } from "@/lib/i18n/entity-text";
 import { buffMeta } from "../shared/buff-meta";
@@ -354,6 +355,7 @@ function MobileEnemyPortrait({
             {getMonogram(name, "EN")}
           </span>
         )}
+        {!isDead && <MisboundFaces enemy={enemy} />}
         {roleLabel && <span className="mobile-enemy-role">{roleLabel}</span>}
         {incomingDamage > 0 && !isDead && (
           <span className="mobile-enemy-preview">−{incomingDamage}</span>

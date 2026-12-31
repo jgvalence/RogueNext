@@ -57,9 +57,9 @@ function getRankTagClass(rank: number): string {
 }
 
 /** The title of the players who have finished the game. */
-function CensorTag({ difficulty }: { difficulty: number }) {
+function CensorTag({ difficulty }: { difficulty: number | null }) {
   const { t } = useTranslation();
-  if (!difficulty) return null;
+  if (difficulty === null) return null;
   return (
     <RogueTag
       bordered

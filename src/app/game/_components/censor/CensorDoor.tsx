@@ -2,11 +2,16 @@
 
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { LibraryKeys } from "@/components/shared/LibraryKeys";
 import {
-  CENSOR_DOOR_LEVEL,
   getCensorFirstCopy,
   type CensorDoor,
 } from "@/game/engine/censor-fight";
+import {
+  getKeysAfterVictory,
+  getKeysDuringRun,
+} from "@/game/engine/library-keys";
+import { MISBOUND_LEVEL } from "@/game/engine/elite-rules/the-misbound";
 import { getCensorHpShare } from "@/game/engine/scribe-memory";
 import type { CensorFight, RunState } from "@/game/schemas/run-state";
 
@@ -20,7 +25,7 @@ interface CensorDoorPanelProps {
   onEnter: () => Promise<boolean>;
 }
 
-/** Behind the last boss of a won run: closed up to D3, one fight from D4 on. */
+/** Behind the last boss of a won run: five locks, then one fight each time. */
 export function CensorDoorPanel({
   door,
   run,
@@ -31,6 +36,8 @@ export function CensorDoorPanel({
   const { t } = useTranslation();
   const [isOpening, setIsOpening] = useState(false);
   const hpPercent = Math.round((getCensorHpShare(run) - 1) * 100);
+  const keys = getKeysAfterVictory(run);
+  const isKeyFound = keys > getKeysDuringRun(run);
 
   if (fight)
     return (
@@ -55,21 +62,37 @@ export function CensorDoorPanel({
           {t("run.censor.kicker")}
         </p>
         <h3 className="mt-3 font-serif text-2xl text-red-50">
-          {t(door === "OPEN" ? "run.censor.title" : "run.censor.closedTitle")}
+          {t(
+            door === "CLOSED"
+              ? "run.censor.closedTitle"
+              : isKeyFound
+                ? "run.censor.lastKeyTitle"
+                : "run.censor.title"
+          )}
         </h3>
         <p className="mt-4 text-base leading-7 text-slate-200">
-          {door === "OPEN" ? (
-            t("run.censor.open")
-          ) : (
-            <>
-              {t(`run.censor.closed.${Math.max(0, difficulty)}`)}{" "}
-              <strong className="font-semibold text-red-100">
-                {t("run.censor.opensAt", { level: CENSOR_DOOR_LEVEL })}
-              </strong>
-            </>
+          {t(
+            door === "CLOSED"
+              ? `run.censor.closed.${keys - 1}`
+              : isKeyFound
+                ? "run.censor.lastKey"
+                : difficulty >= MISBOUND_LEVEL
+                  ? "run.censor.openAgain"
+                  : "run.censor.open"
           )}
         </p>
       </div>
+      {door === "CLOSED" && (
+        <div className="space-y-3 text-base leading-7">
+          {isKeyFound && (
+            <p data-censor-key className="font-semibold text-amber-200">
+              {t("run.censor.keyFound")}
+            </p>
+          )}
+          <LibraryKeys count={keys} />
+          <p className="text-slate-200">{t("run.censor.keyHint")}</p>
+        </div>
+      )}
       {door === "OPEN" && (
         <div>
           <p className="text-base leading-7 text-red-100">

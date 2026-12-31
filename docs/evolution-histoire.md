@@ -653,7 +653,7 @@ Les sceaux sont une forme de métaprogression — comme les `histoireDefinitions
 
 ### Phase 9 — Boss final : Le Censeur _(fait le 31 décembre 2026)_
 
-> **Ce qui a été codé** : trois phases (il recopie le deck, il recopie le combat, il efface les cartes jouées), une porte facultative après une victoire en D4 ou D5, quatre fins selon la réponse à la scène 9 du Scribe Effacé. Le Scribe est ce que le Censeur a effacé de lui-même : celui qui aimait les histoires. La liste ci-dessous reste la vision de mars, non suivie à la lettre.
+> **Ce qui a été codé** : trois phases (il recopie le deck, il recopie le combat, il efface les cartes jouées), une porte facultative après une victoire avec les cinq clés (une par difficulté gagnée, de la D0 à la D4), quatre fins selon la réponse à la scène 9 du Scribe Effacé. En D5, il se relève cousu aux trois boss de l’expédition : le Mal Relié. Le Scribe est ce que le Censeur a effacé de lui-même : celui qui aimait les histoires. La liste ci-dessous reste la vision de mars, non suivie à la lettre.
 
 > Nécessite toutes les phases précédentes. Durée : plusieurs sessions.
 

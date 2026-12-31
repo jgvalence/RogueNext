@@ -41,6 +41,7 @@ import {
 import { getAnnouncedAbility } from "@/game/engine/intent-rewrite";
 import { shouldHideEnemyIntent } from "@/game/engine/difficulty";
 import { getEnemyImageSrc } from "@/lib/assets";
+import { MisboundFaces } from "../censor/MisboundFaces";
 import { EnemyArtwork } from "../shared/EnemyArtwork";
 import { CharacterPortrait, AllyPortrait } from "../shared/CharacterPortrait";
 import {
@@ -499,6 +500,7 @@ export function CombatDesktopGrid({
                 ) : (
                   <span className="text-2xl text-rose-200">*</span>
                 )}
+                {!isDead && <MisboundFaces enemy={enemy} />}
                 <span
                   data-enemy-move
                   className="absolute left-1 top-1 max-w-[calc(100%-0.5rem)] rounded bg-slate-950/75 px-1.5 py-0.5 text-[13px] font-bold leading-tight text-amber-200"

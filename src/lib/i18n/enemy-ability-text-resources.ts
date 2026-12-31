@@ -347,6 +347,7 @@ const FR_ENEMY_ABILITY_NAMES: Record<string, string> = {
   "Placed on the Index": "Mise à l’index",
   "Ready for Press": "Bon à tirer",
   "Red Pencil": "Crayon rouge",
+  "Three Stories at Once": "Les trois à la fois",
   "Struck Lines": "Lignes barrées",
 };
 

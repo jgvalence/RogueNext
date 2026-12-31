@@ -111,5 +111,6 @@ export const PAINTED_ENEMY_IMAGES: Record<string, string> = {
   "abyssal_whisperer": "/images/cards/painted-v1/bestiary_normal_abyssal_whisperer.webp",
   "sun_bearer": "/images/enemies/painted-v1/sun_bearer.webp",
   "kishi": "/images/cards/painted-v1/bestiary_normal_kishi.webp",
-  "the_censor": "/images/enemies/painted-v1/the_censor.webp"
+  "the_censor": "/images/enemies/painted-v1/the_censor.webp",
+  "the_misbound": "/images/enemies/painted-v1/the_misbound.webp"
 };

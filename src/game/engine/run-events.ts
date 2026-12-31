@@ -6,11 +6,13 @@ import { createRNG, type RNG } from "./rng";
 import { nanoid } from "nanoid";
 import { getTotalLootLuck, sampleRelicsByRarity } from "./loot";
 import { addRelicToRunState, canRelicStillServe } from "./relics";
+import { countsForAccount } from "./combat-unlocks";
+import { getKeysDuringRun } from "./library-keys";
 import { isInfiniteRunConditionId } from "./run-conditions";
 import { markCardAcquiredForRunConditionUnlock } from "./rewards";
 import {
   canOfferScribeScene,
-  getScribeSceneLevel,
+  getScribeSceneKeys,
   getRememberedScribeResponse,
   isScribeSceneId,
   withScribeRecall,
@@ -306,7 +308,8 @@ function createScribeScene(
     once: true,
     condition: (state) =>
       canOfferScribeScene(state, id) &&
-      (state.selectedDifficultyLevel ?? 0) >= getScribeSceneLevel(id) &&
+      countsForAccount(state) &&
+      getKeysDuringRun(state) >= getScribeSceneKeys(id) &&
       condition(state),
     choices: [
       answer(0, 1, help),
@@ -1782,15 +1785,14 @@ export function pickEvent(
   );
   // One meeting with the Scribe is kept for each run, and a second one on the
   // last floor: drawn at random among some forty events, the ten scenes were
-  // almost never seen past the second. A hero who climbed faster than the
-  // story gets one more, to know who waits behind the door when it opens.
+  // almost never seen past the second. A hero who found the keys faster than
+  // the story gets one more, to know who waits behind the door.
   const metScenes = safeState?.seenEventIds.filter(isScribeSceneId).length ?? 0;
   const nextScene = eligible.find((event) => isScribeSceneId(event.id));
   const isStoryLate =
     nextScene !== undefined &&
     isScribeSceneId(nextScene.id) &&
-    getScribeSceneLevel(nextScene.id) <
-      (safeState?.selectedDifficultyLevel ?? 0);
+    getScribeSceneKeys(nextScene.id) < getKeysDuringRun(safeState ?? {});
   const keptScenes =
     ((safeState?.floor ?? 0) >= LATE_RUN_SCRIBE_FLOOR ? 2 : 1) +
     (isStoryLate ? 1 : 0);

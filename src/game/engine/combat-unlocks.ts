@@ -1,3 +1,4 @@
+import { GAME_CONSTANTS } from "../constants";
 import { enemyDefinitions } from "../data/enemies";
 import { relicDefinitions } from "../data/relics";
 import type { CardDefinition } from "../schemas/cards";
@@ -24,6 +25,13 @@ export function isTrackedEnemy(definitionId: string): boolean {
   return TRACKED_ENEMY_DEFINITION_IDS.has(definitionId);
 }
 
+/**
+ * An endless run gives the account what a normal one can: past the last floor
+ * of a normal run, it only plays for the ranking.
+ */
+export const countsForAccount = ({ floor }: Pick<RunState, "floor">): boolean =>
+  floor <= GAME_CONSTANTS.MAX_FLOORS;
+
 export interface CombatUnlocks {
   enemyKillCounts: Record<string, number>;
   cardUnlockProgress: CardUnlockProgress;
@@ -41,8 +49,9 @@ export function getCombatUnlocks(
   allCards: CardDefinition[]
 ): CombatUnlocks {
   const enemyKillCounts = { ...(runState.enemyKillCounts ?? {}) };
+  const isCounted = countsForAccount(runState);
   for (const definitionId of combat.enemies.map(getDefeatedEnemyId)) {
-    if (!isTrackedEnemy(definitionId)) continue;
+    if (!isCounted || !isTrackedEnemy(definitionId)) continue;
     enemyKillCounts[definitionId] = (enemyKillCounts[definitionId] ?? 0) + 1;
   }
 
@@ -56,14 +65,14 @@ export function getCombatUnlocks(
     bossKillsByBiome: {},
     byCharacter: {},
   };
-  if (room?.isElite) {
+  if (isCounted && room?.isElite) {
     cardUnlockProgress = onEliteKilled(
       cardUnlockProgress,
       biome,
       runState.characterId
     );
   }
-  if (runState.currentRoom === runState.map.length - 1) {
+  if (isCounted && runState.currentRoom === runState.map.length - 1) {
     cardUnlockProgress = onBossKilled(
       cardUnlockProgress,
       biome,

@@ -13,15 +13,22 @@ import {
   buildCardDefsMap,
   buildEnemyDefsMap,
 } from "@/game/data";
+import {
+  MISBOUND_BOSS_IDS,
+  MISBOUND_FINALE_INDEX,
+  MISBOUND_ID,
+} from "@/game/data/misbound";
 import { CENSOR_STYLES } from "@/game/engine/elite-rules/the-censor";
 import { SCRIBE_SCENE_IDS } from "@/game/engine/scribe-memory";
 import { i18n } from "@/lib/i18n";
-import { makeTestRunState } from "@/test/factories/game-state";
+import { makeTestCombat, makeTestRunState } from "@/test/factories/game-state";
 import { useCensorFight } from "../../_hooks/use-censor-fight";
 import { GameProvider } from "../../_providers/game-provider";
 import { CensorDoorPanel } from "./CensorDoor";
 import { CensorEpilogue } from "./CensorEpilogue";
 import { CensorFightScreen } from "./CensorFightScreen";
+import { CensorRises } from "./CensorRises";
+import { MisboundFaces } from "./MisboundFaces";
 
 const recordFight = vi.hoisted(() => vi.fn());
 vi.mock("@/server/actions/run", () => ({
@@ -49,6 +56,7 @@ const deck = Array.from({ length: 10 }, (_, i) => ({
   upgraded: false,
 }));
 const run = makeTestRunState({ deck, status: "VICTORY" });
+const bossIds = ["medusa", "fenrir", "anansi_weaver"];
 
 beforeEach(async () => {
   recordFight.mockReset().mockResolvedValue({ success: true });
@@ -67,19 +75,34 @@ describe("the door behind the last boss", () => {
     />
   );
 
-  it("stays closed up to D3, with another sign each time", () => {
-    const signs = [0, 1, 2, 3].map((difficulty) => {
+  it("stays closed with fewer than five keys, with another sign each time", () => {
+    const signs = [0, 1, 2, 3].map((selectedDifficultyLevel) => {
       const { container, unmount } = render(
-        door({ door: "CLOSED", difficulty })
+        door({ door: "CLOSED", run: { ...run, selectedDifficultyLevel } })
       );
-      expect(screen.getByText(/difficulté 4 ou plus/)).toBeInTheDocument();
+      const keys = selectedDifficultyLevel + 1;
+      expect(
+        screen.getByText(new RegExp(`^${keys} clés? sur 5$`))
+      ).toBeInTheDocument();
+      expect(document.querySelector("[data-censor-key]")).not.toBeNull();
       expect(screen.queryByRole("button")).toBeNull();
-      expect(container.textContent).not.toContain("run.censor");
+      expect(container.textContent).not.toMatch(/run\.censor|difficulté \d/);
       const sign = container.textContent;
       unmount();
       return sign;
     });
     expect(new Set(signs).size).toBe(4);
+  });
+
+  it("brings no key from a difficulty already won", () => {
+    const again = {
+      ...run,
+      selectedDifficultyLevel: 0,
+      winsByDifficultySnapshot: { "0": 1, "1": 1 },
+    };
+    render(door({ door: "CLOSED", run: again }));
+    expect(screen.getByText("2 clés sur 5")).toBeInTheDocument();
+    expect(document.querySelector("[data-censor-key]")).toBeNull();
   });
 
   it("says what the Scribe remembers, and nothing when it evens out", () => {
@@ -114,6 +137,26 @@ describe("the door behind the last boss", () => {
     ).toBeEnabled();
   });
 
+  it("says it is the last chance with the fifth key, and more in D5", () => {
+    const { rerender } = render(
+      door({ run: { ...run, selectedDifficultyLevel: 4 }, difficulty: 4 })
+    );
+    expect(screen.getByText(/dernière chance/)).toBeInTheDocument();
+    const winsByDifficultySnapshot = { "4": 1 };
+    rerender(
+      door({
+        run: { ...run, selectedDifficultyLevel: 5, winsByDifficultySnapshot },
+        difficulty: 5,
+      })
+    );
+    expect(screen.getByText(/gardé trois histoires/)).toBeInTheDocument();
+    rerender(
+      door({ run: { ...run, winsByDifficultySnapshot }, difficulty: 0 })
+    );
+    expect(screen.getByText(/C’est lui qui efface/)).toBeInTheDocument();
+    expect(screen.queryByText(/dernière chance|trois histoires/)).toBeNull();
+  });
+
   it("keeps only the result once the fight is over", () => {
     const { rerender } = render(door({ fight }));
     expect(screen.getByText(/vaincu en difficulté 1/)).toBeInTheDocument();
@@ -133,6 +176,7 @@ describe("the epilogue", () => {
             won={won}
             ending={ending}
             difficulty={3}
+            bossIds={bossIds}
             onContinue={vi.fn()}
           />
         );
@@ -145,6 +189,64 @@ describe("the epilogue", () => {
       for (const part of ["short", "label", "text"])
         expect(i18n.exists(`enemyCard.censor.${part}.${style}`)).toBe(true);
     }
+  });
+});
+
+describe("what the Censor becomes in D5", () => {
+  it.each(["fr", "en"])("tells it, with its three bosses, in %s", (locale) => {
+    void i18n.changeLanguage(locale);
+    const onContinue = vi.fn();
+    render(<CensorRises isOpen bossIds={bossIds} onContinue={onContinue} />);
+    const page = document.querySelector("[data-censor-rises]")!;
+    expect(page.textContent).not.toMatch(/run\.censor|\{\{/);
+    for (const name of [locale === "fr" ? "Méduse" : "Medusa", "Fenrir"])
+      expect(page.textContent).toContain(name);
+    fireEvent.click(screen.getByRole("button", { name: /combat|fight/ }));
+    expect(onContinue).toHaveBeenCalled();
+  });
+
+  it("lets the stories go in D5 only, and shows the drawer before", () => {
+    const epilogue = (difficulty: number) => (
+      <CensorEpilogue
+        won
+        ending="DEFEND"
+        difficulty={difficulty}
+        bossIds={bossIds}
+        onContinue={vi.fn()}
+      />
+    );
+    const { rerender } = render(epilogue(4));
+    expect(screen.getByText(/Un tiroir/)).toBeInTheDocument();
+    expect(screen.queryByText(/coutures/)).toBeNull();
+    rerender(epilogue(5));
+    expect(screen.queryByText(/Un tiroir/)).toBeNull();
+    expect(screen.getByText(/Méduse, Fenrir et/)).toBeInTheDocument();
+  });
+
+  it("shows the boss about to strike, or all three", () => {
+    const enemy = {
+      ...makeTestCombat().enemies[0]!,
+      definitionId: MISBOUND_ID,
+      mechanicFlags: Object.fromEntries(
+        bossIds.map((id, i) => [
+          `story${i + 1}`,
+          MISBOUND_BOSS_IDS.indexOf(id) + 1,
+        ])
+      ),
+    };
+    const shown = (intentIndex: number, definitionId = MISBOUND_ID) => {
+      const { container, unmount } = render(
+        <MisboundFaces enemy={{ ...enemy, definitionId, intentIndex }} />
+      );
+      const faces = [...container.querySelectorAll("img")].map(
+        (face) => face.dataset.boss
+      );
+      unmount();
+      return faces;
+    };
+    expect(shown(MISBOUND_BOSS_IDS.indexOf("fenrir"))).toEqual(["fenrir"]);
+    expect(shown(MISBOUND_FINALE_INDEX)).toEqual(bossIds);
+    expect(shown(0, "fenrir")).toEqual([]);
   });
 });
 

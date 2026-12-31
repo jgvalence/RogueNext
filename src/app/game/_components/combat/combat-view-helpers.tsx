@@ -12,6 +12,10 @@ import {
   getCensorUiState,
   type CensorUiState,
 } from "@/game/engine/elite-rules/the-censor";
+import {
+  getMisboundUiState,
+  type MisboundUiState,
+} from "@/game/engine/elite-rules/the-misbound";
 import { getLateRule } from "@/game/engine/late-enemies";
 import { getOrdinaryRule } from "@/game/engine/ordinary-rules";
 import { getPackRule } from "@/game/engine/pack-synergies";
@@ -1649,10 +1653,43 @@ function buildCensorMarkers(censor: CensorUiState): StatusMarker[] {
   });
 }
 
+/** Which of his three stories strikes now, and what follows. */
+function buildMisboundMarkers({
+  bossIds,
+  activeBossId,
+}: MisboundUiState): StatusMarker[] {
+  const text = (key: string, values: Record<string, unknown> = {}) =>
+    i18n.t(`enemyCard.misbound.${key}`, values);
+  const order = [
+    ...bossIds.map((id) => localizeEnemyName(id, id)),
+    text("all"),
+  ];
+  const now = activeBossId ? bossIds.indexOf(activeBossId) : bossIds.length;
+  const badge = activeBossId
+    ? text("badge", { step: now + 1 })
+    : text("badgeAll");
+  const next = [...order.slice(now + 1), ...order.slice(0, now)];
+  return [
+    {
+      ...CENSOR_MARKER,
+      key: "misbound",
+      compactLabel: badge,
+      symbolLabel: badge,
+      detailLabel: text("label"),
+      detailText: text("text", {
+        now: order[now],
+        next: next.join(text("then")),
+      }),
+    },
+  ];
+}
+
 function buildEnemyRuleMarkers(
   enemy: CombatState["enemies"][number],
   context?: CombatState
 ): StatusMarker[] {
+  const misbound = getMisboundUiState(enemy);
+  if (misbound) return buildMisboundMarkers(misbound);
   const censor = context ? getCensorUiState(context, enemy) : null;
   if (censor) return buildCensorMarkers(censor);
   const ownRule = context

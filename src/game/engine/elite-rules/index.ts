@@ -18,6 +18,7 @@ import { OYA_HARBINGER } from "./oya-harbinger";
 import { QUETZAL_HARBINGER } from "./quetzal-harbinger";
 import { SEKHMET_CHOSEN } from "./sekhmet-chosen";
 import { THE_CENSOR } from "./the-censor";
+import { THE_MISBOUND } from "./the-misbound";
 import { TOME_COLOSSUS } from "./tome-colossus";
 import { VALKYRIE } from "./valkyrie";
 import { VENOM_WYRM } from "./venom-wyrm";
@@ -48,6 +49,7 @@ const RULES: Partial<Record<string, EliteRule>> = {
   quetzal_harbinger: QUETZAL_HARBINGER,
   sekhmet_chosen: SEKHMET_CHOSEN,
   the_censor: THE_CENSOR,
+  the_misbound: THE_MISBOUND,
   tome_colossus: TOME_COLOSSUS,
   valkyrie: VALKYRIE,
   venom_wyrm: VENOM_WYRM,

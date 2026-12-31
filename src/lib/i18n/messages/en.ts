@@ -429,6 +429,11 @@ export const en = {
         "Complete at least {{runs}} expedition(s) and win {{wins}} expedition(s)",
     },
   },
+  libraryKeys: {
+    held_one: "{{count}} key out of {{total}}",
+    held_other: "{{count}} keys out of {{total}}",
+    toFind: "A key to find",
+  },
   scribeStory: {
     title: "The Erased Scribe",
     met_one: "{{count}} meeting out of {{total}}",
@@ -442,12 +447,16 @@ export const en = {
     effectStronger: "{{boss}} has {{percent}}% more HP.",
     answers:
       "{{helped}} for him · {{taken}} for yourself · {{free}} with nothing given or taken",
-    door: "The final boss waits behind a door. It opens after a victory at difficulty {{level}} or higher.",
+    door: "The final boss waits behind a door with five locks. Each difficulty you win gives a key.",
+    doorOpen:
+      "You have all the keys: after each victory, the door of the final boss opens.",
     meeting: "Meeting {{number}}",
     first:
       "He writes between two shelves of the Library. Look for him in an event room, on the first floor.",
-    next: "This is the next one. It may come up in an event room, from difficulty {{level}} on.",
-    later: "From difficulty {{level}} on.",
+    next: "This is the next one. It may come up in an event room.",
+    keys_one: "It takes {{count}} key.",
+    keys_other: "It takes {{count}} keys.",
+    later: "It follows meeting {{number}}.",
     yourAnswer: "Your answer: {{answer}}",
     bossUnchanged: "Final boss unchanged",
     ending: "The end of the story",
@@ -648,7 +657,7 @@ export const en = {
       infinite_mode: {
         name: "Infinite Mode",
         description:
-          "No floor cap. No realm resources are granted at the end of the expedition. Difficulty spikes hard after floor 3.",
+          "No floor cap. No realm resources. After floor 3, enemies get stronger and stronger, and nothing more is unlocked.",
       },
     },
   },
@@ -734,7 +743,7 @@ export const en = {
       "Standard 3-floor expedition with regular progression and end-of-expedition rewards.",
     modeInfinite: "Infinite",
     modeInfiniteDescription:
-      "No floor cap. Designed for leaderboard climbs. No realm resources are awarded.",
+      "No floor cap. Designed for leaderboard climbs. No realm resources. After floor 3, enemies get stronger and stronger, and nothing more is unlocked.",
     continue: "Start Expedition",
     missingDifficulty: "Choose a difficulty.",
     missingStartingCard: "Choose your story card.",
@@ -779,7 +788,7 @@ export const en = {
       3: {
         chapter: "Chapter IV — Erasure",
         subtitle: "The Censure is at work",
-        name: "Censor",
+        name: "Restorer",
         description:
           "New enemies appear in every realm. Elites can bring an escort. Elite and boss intents are hidden every 3 turns. More disruption.",
       },
@@ -1807,17 +1816,22 @@ export const en = {
     censor: {
       kicker: "Behind the last shelf",
       title: "A door was left ajar",
-      closedTitle: "A closed door",
-      // One more sign with each difficulty, as long as it stays shut.
+      lastKeyTitle: "The fifth key turns",
+      closedTitle: "A door with five locks",
+      // One more sign with each key, as long as it stays shut.
       closed: [
         "There is light under it. Someone is writing on the other side, and strikes out more than they write. You push: it holds.",
         "The same light, the same pen. A sheet sticks out under the wood. Your expedition is told on it, then struck out, line after line, with a ruler.",
         "This time, the pen stops when you come near. He is listening. You hear someone breathe, then the ruler slides over the paper again.",
         "A title was carved in the wood, then scratched off: Chief Archivist. “Not yet,” says a calm voice. “I have not finished reading you.”",
       ],
-      opensAt:
-        "It will open after a victory at difficulty {{level}} or higher.",
+      keyFound: "You find a key between the pages of the last book.",
+      keyHint: "Each difficulty keeps its own.",
       open: "There is light under it. Someone is writing on the other side, and strikes out more than they write. This is who erases the stories. The pen stops: he knows you are there.",
+      lastKey:
+        "The same light, but the pen runs faster: he only has a few pages left to strike out. After that, nobody will remember anything. This is who erases the stories, and this is the last chance to stop him.",
+      openAgain:
+        "“You again,” says the voice. “I have read your expedition once more. I kept three stories from it.” The pen stops. There is nothing left to lose, for him or for you.",
       read: "He has already read your deck. He will copy {{style}} first.",
       style: {
         BLOCK: "your Block",
@@ -1839,14 +1853,24 @@ export const en = {
       opening: "The door opens…",
       beaten: "The Censor is beaten at difficulty {{difficulty}}.",
       stillThere:
-        "The door has closed. The Censor will be waiting after your next victory at difficulty 4 or 5.",
+        "The door has closed. The Censor will be waiting after your next victory.",
       wonKicker: "The Censor is beaten",
       lostKicker: "The Censor has struck out your name",
       wonNote:
         "You have finished Panlibrarium at difficulty {{difficulty}}. This victory is written in your history, in the Bestiary and on the leaderboard.",
       lostNote:
-        "Your expedition is still a victory: nothing is lost. The door will open again after the next one, at difficulty 4 or 5.",
+        "Your expedition is still a victory: nothing is lost. The door will open again after the next one.",
       continue: "Close the book",
+      drawer:
+        "A drawer of his desk was left open. Every story he has struck out is filed in it, in order. An Archivist throws nothing away.",
+      unsewn:
+        "The seams give way one by one. {{bosses}} come loose from him, and each story goes back to its book. He picks up his pen, one last time.",
+      rises: {
+        kicker: "The Censor gets up",
+        text: "The pen slips from his hand. He does not fall. “An Archivist throws nothing away,” he says. “You beat these stories. I kept them.”\n{{bosses}} sew themselves onto him, page against page, all askew.",
+        rule: "Without a pen, he copies nothing and erases nothing: the cards he had erased are back in your discard pile. Each turn, he attacks as one of these three stories. On the fourth, all three strike together.",
+        continue: "Carry on with the fight",
+      },
       endings: {
         DEFEND: {
           title: "Stories belong to themselves",
@@ -2515,8 +2539,16 @@ export const en = {
       phase1: "Phase 1 of 3: he has read your deck.",
       phase2:
         "Phase 2 of 3: he also copies what you have done the most in this fight.",
-      phase3: "Phase 3 of 3: the last one.",
+      phase3: "Phase 3 of 3: he erases what you play.",
       nextPhase: "The next one starts at {{hp}} HP.",
+    },
+    misbound: {
+      badge: "STORY {{step}} OF 3",
+      badgeAll: "ALL THREE STORIES",
+      label: "Three stories sewn together",
+      text: "This turn: {{now}}. Next: {{next}}.",
+      all: "all three at once",
+      then: ", then ",
     },
     embalmEnemy: "Poison of {{enemy}} turned into {{value}} Block",
     sacrificeEnemy: "Sacrifices {{enemy}}: +{{heal}} HP, +{{value}} Strength",

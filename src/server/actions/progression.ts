@@ -41,7 +41,7 @@ export interface LeaderboardEntry {
   winRate: number;
   bestInfiniteFloor: number;
   /** Highest difficulty at which the Censor was beaten, 0 when never. */
-  censorDifficulty: number;
+  censorDifficulty: number | null;
   highestDifficulty: number | null;
   bestTimeAtHighestDifficultyMs: number | null;
   bestTimesByDifficulty: Array<{

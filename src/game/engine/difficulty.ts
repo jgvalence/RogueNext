@@ -3,6 +3,7 @@ import { GAME_CONSTANTS } from "../constants";
 import { relicDefinitions, type RelicDefinitionData } from "../data/relics";
 import { RELIC_UNLOCK_REQUIREMENTS_FROM_DOC } from "../data/relic-unlocks";
 import { characterDefinitions } from "../data/characters";
+import { MISBOUND_ID } from "../data/misbound";
 import {
   BOSS_ENEMY_MASTERY_KILL_THRESHOLD,
   getEnemyMasteryKillThreshold,
@@ -511,7 +512,7 @@ export function handHidesEnemyIntent(
 export function shouldHideEnemyIntent(
   level: number,
   turnNumber: number,
-  source: { isBoss?: boolean; isElite?: boolean },
+  source: { isBoss?: boolean; isElite?: boolean; definitionId?: string },
   options?: {
     playerHand?: Array<Pick<CardInstance, "definitionId">>;
   }
@@ -522,6 +523,8 @@ export function shouldHideEnemyIntent(
   const l = clampDifficulty(level);
   if (l < 3) return false;
   if (!source.isBoss && !source.isElite) return false;
+  // The faces sewn onto him say who strikes: there is nothing to hide.
+  if (source.definitionId === MISBOUND_ID) return false;
   return turnNumber % 3 === 0;
 }
 

@@ -76,4 +76,8 @@ export const bossGuides: Record<string, { fr: string; en: string }> = {
     fr: "Le Censeur a lu votre deck : il recopie ce que vous faites le mieux, à chaque tour. Jouez votre point fort quand il ne vous attaque pas. Dans la dernière phase, il ne recopie plus rien, mais chaque carte jouée disparaît pour ce combat et renforce ses coups.",
     en: "The Censor has read your deck: he copies what you do best, every turn. Use your strong point when he does not attack. In the last phase he copies nothing any more, but each card you play is gone for this fight and strengthens his hits.",
   },
+  the_misbound: {
+    fr: "Le Mal Relié porte les trois boss que vous avez battus dans cette expédition. À chaque tour, il attaque comme l’un d’eux, dans l’ordre où vous les avez rencontrés. Au quatrième, les trois frappent ensemble : gardez votre Armure pour ce tour-là. Il ne recopie plus rien et n’efface plus vos cartes.",
+    en: "The Misbound wears the three bosses you beat in this expedition. Each turn, he attacks as one of them, in the order you met them. On the fourth, all three strike together: keep your Block for that turn. He copies nothing and no longer erases your cards.",
+  },
 };

@@ -17,6 +17,10 @@ import {
 } from "@/game/engine/difficulty";
 import { getFloorFormat } from "@/game/engine/floor-format";
 import { RESOURCES_PER_ELITE } from "@/game/engine/meta";
+import {
+  getKeysDuringRun,
+  LIBRARY_KEY_COUNT,
+} from "@/game/engine/library-keys";
 import { getHeroTrait } from "@/game/engine/opening-traits";
 import { createRNG } from "@/game/engine/rng";
 import {
@@ -54,6 +58,7 @@ import {
   localizeRunConditionName,
 } from "@/lib/i18n/run-condition-text";
 import { characterDefinitions } from "@/game/data/characters";
+import { KeyIcon } from "@/components/shared/LibraryKeys";
 import { CharacterPortrait } from "../shared/CharacterPortrait";
 import { useOpenAtTop } from "../shared/use-open-at-top";
 import { usePointerContext } from "../../_hooks/use-media-query";
@@ -329,6 +334,14 @@ export function RunSetupScreen({
       : difficultyChoices.length === 1
         ? difficultyChoices[0]!
         : null;
+  // One key for each difficulty won, whoever the hero (library-keys.ts).
+  const accountKeys = getKeysDuringRun({
+    unlockedDifficultyLevelSnapshot: Math.max(
+      0,
+      ...Object.values(runState.difficultyMaxByCharacter ?? {})
+    ),
+    winsByDifficultySnapshot: runState.winsByDifficultySnapshot,
+  });
   const lockedDifficulties = DIFFICULTY_LEVELS.filter(
     (level) => !difficultyChoices.includes(level)
   );
@@ -850,6 +863,17 @@ export function RunSetupScreen({
                     </span>
                   )}
                 </p>
+                {accountKeys > 0 &&
+                  level >= accountKeys &&
+                  level < LIBRARY_KEY_COUNT && (
+                    <p
+                      data-key-to-find
+                      className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-amber-200"
+                    >
+                      <KeyIcon className="h-4 w-4" />
+                      {t("libraryKeys.toFind")}
+                    </p>
+                  )}
               </RogueButton>
             ))}
           </div>

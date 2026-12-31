@@ -551,6 +551,18 @@ describe("une rencontre du Scribe par partie (NAR-02c)", () => {
     expect([2, 3, 4].map(isKept)).toEqual([false, true, true]);
   });
 
+  it("ne raconte plus rien après l'étage 3 d'une partie infinie", () => {
+    const run = {
+      ...startRun({}),
+      ...elsewhere,
+      selectedDifficultyLevel: 5,
+      scribeMemory: { [SCRIBE_SCENE_IDS[0]]: 1, [SCRIBE_SCENE_IDS[1]]: 1 },
+    };
+    const isTold = (floor: number) =>
+      draws({ ...run, floor }).some(({ id }) => id === SCRIBE_SCENE_IDS[2]);
+    expect([2, 3, 4, 9].map(isTold)).toEqual([true, true, false, false]);
+  });
+
   it("n'impose rien quand aucune scène n'est possible", () => {
     const run = { ...startRun({}), ...elsewhere };
     expect(draws(run).some((event) => event.id.startsWith("scribe_"))).toBe(

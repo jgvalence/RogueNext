@@ -7,6 +7,7 @@ import {
   buildEnemyDefsMap,
   enemyDefinitions,
 } from "../data";
+import { MISBOUND_ID } from "../data/misbound";
 import { getBuffStacks } from "../engine/buffs";
 import { initCombat } from "../engine/combat";
 import { getCounterplayStrike } from "../engine/counterplay";
@@ -46,7 +47,8 @@ describe("attacks of their own", () => {
 
   it("gives each boss two attacks that no other enemy has", () => {
     const owners = new Map<string, Set<string>>();
-    for (const def of enemyDefinitions)
+    // The Misbound wears the bosses: he alone may borrow their attacks.
+    for (const def of enemyDefinitions.filter(({ id }) => id !== MISBOUND_ID))
       for (const { name } of def.abilities)
         owners.set(name, (owners.get(name) ?? new Set()).add(def.id));
     // The Censor hits harder, and answers allies too: see censor.test.ts.

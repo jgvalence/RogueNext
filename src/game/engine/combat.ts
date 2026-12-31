@@ -35,6 +35,7 @@ import {
 import { rewardReceivedClog } from "./lasting-powers";
 import { applyRelicsOnTurnStart, applyRelicsOnTurnEnd } from "./relics";
 import { getCensorHpShare } from "./scribe-memory";
+import { getStoryFlags } from "./elite-rules/the-misbound";
 import {
   getDifficultyFloorRamp,
   getDifficultyModifiers,
@@ -348,7 +349,7 @@ export function initCombat(
       currentHp: scaledHp,
       maxHp: scaledHp,
       block: startingBlock,
-      mechanicFlags: {},
+      mechanicFlags: id === CENSOR_ID ? getStoryFlags(runState) : {},
       speed: def.speed,
       buffs: [],
       intentIndex: initialIntentIndex,

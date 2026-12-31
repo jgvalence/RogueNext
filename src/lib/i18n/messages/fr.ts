@@ -439,6 +439,11 @@ export const fr = {
         "Terminer au moins {{runs}} expédition(s) et gagner {{wins}} expédition(s)",
     },
   },
+  libraryKeys: {
+    held_one: "{{count}} clé sur {{total}}",
+    held_other: "{{count}} clés sur {{total}}",
+    toFind: "Une clé à trouver",
+  },
   scribeStory: {
     title: "Le Scribe Effacé",
     met_one: "{{count}} rencontre sur {{total}}",
@@ -452,12 +457,16 @@ export const fr = {
     effectStronger: "{{boss}} a {{percent}} % de PV en plus.",
     answers:
       "{{helped}} pour lui · {{taken}} pour vous · {{free}} sans rien donner ni prendre",
-    door: "Le boss final attend derrière une porte. Elle s’ouvre après une victoire en difficulté {{level}} ou plus.",
+    door: "Le boss final attend derrière une porte à cinq serrures. Chaque difficulté gagnée donne une clé.",
+    doorOpen:
+      "Vous avez toutes les clés : après chaque victoire, la porte du boss final s’ouvre.",
     meeting: "Rencontre {{number}}",
     first:
       "Il écrit entre deux rayons de la Bibliothèque. Cherchez-le dans une salle d’événement, au premier étage.",
-    next: "C’est la prochaine. Elle peut arriver dans une salle d’événement, à partir de la difficulté {{level}}.",
-    later: "À partir de la difficulté {{level}}.",
+    next: "C’est la prochaine. Elle peut arriver dans une salle d’événement.",
+    keys_one: "Il faut {{count}} clé.",
+    keys_other: "Il faut {{count}} clés.",
+    later: "Elle suit la rencontre {{number}}.",
     yourAnswer: "Votre réponse : {{answer}}",
     bossUnchanged: "Boss final inchangé",
     ending: "La fin de l’histoire",
@@ -661,7 +670,7 @@ export const fr = {
       infinite_mode: {
         name: "Mode infini",
         description:
-          "Pas de limite d'étages. Aucune ressource de royaume en fin d'expédition. La difficulté explose après l'étage 3.",
+          "Pas de limite d'étages. Aucune ressource de royaume. Après l'étage 3, les ennemis sont de plus en plus forts, et plus rien ne se débloque.",
       },
     },
   },
@@ -748,7 +757,7 @@ export const fr = {
       "Expédition classique en 3 étages, avec progression standard et ressources de fin d'expédition.",
     modeInfinite: "Infini",
     modeInfiniteDescription:
-      "Pas de limite d'étages. Conçu pour grimper dans le classement. Aucune ressource de royaume n'est accordée.",
+      "Pas de limite d'étages. Conçu pour grimper dans le classement. Aucune ressource de royaume. Après l'étage 3, les ennemis sont de plus en plus forts, et plus rien ne se débloque.",
     continue: "Lancer l'expédition",
     missingDifficulty: "Choisissez une difficulté.",
     missingStartingCard: "Choisissez votre carte d’histoire.",
@@ -793,7 +802,7 @@ export const fr = {
       3: {
         chapter: "Chapitre IV — Effacement",
         subtitle: "La Censure agit",
-        name: "Censeur",
+        name: "Restaurateur",
         description:
           "De nouveaux ennemis apparaissent dans chaque royaume. Les élites peuvent venir avec un renfort. Leurs intentions et celles des boss sont cachées tous les 3 tours. Davantage de contrôles.",
       },
@@ -1654,17 +1663,22 @@ export const fr = {
     censor: {
       kicker: "Derrière le dernier rayon",
       title: "Une porte est restée entrouverte",
-      closedTitle: "Une porte fermée",
-      // One more sign with each difficulty, as long as it stays shut.
+      lastKeyTitle: "La cinquième clé tourne",
+      closedTitle: "Une porte à cinq serrures",
+      // One more sign with each key, as long as it stays shut.
       closed: [
         "Il y a de la lumière dessous. Quelqu’un écrit de l’autre côté, et il raye plus qu’il n’écrit. Vous poussez : elle résiste.",
         "La même lumière, la même plume. Une feuille dépasse sous le bois. Votre expédition y est racontée, puis barrée, ligne après ligne, à la règle.",
         "Cette fois, la plume s’arrête quand vous approchez. Il écoute. Vous entendez quelqu’un respirer, puis la règle glisse de nouveau sur le papier.",
         "Un titre est gravé dans le bois, puis gratté : Archiviste Principal. « Pas encore, dit une voix calme. Je n’ai pas fini de te lire. »",
       ],
-      opensAt:
-        "Elle s’ouvrira après une victoire en difficulté {{level}} ou plus.",
+      keyFound: "Vous trouvez une clé entre les pages du dernier livre.",
+      keyHint: "Chaque difficulté garde la sienne.",
       open: "Il y a de la lumière dessous. Quelqu’un écrit de l’autre côté, et il raye plus qu’il n’écrit. C’est lui qui efface les histoires. La plume s’arrête : il sait que vous êtes là.",
+      lastKey:
+        "La même lumière, mais la plume va plus vite : il ne lui reste que quelques pages à barrer. Après, plus personne ne se souviendra de rien. C’est lui qui efface les histoires, et c’est la dernière chance de l’arrêter.",
+      openAgain:
+        "« Encore toi, dit la voix. J’ai relu ton expédition. J’en ai gardé trois histoires. » La plume s’arrête. Il n’y a plus rien à perdre, ni pour lui, ni pour vous.",
       read: "Il a déjà lu votre deck. Il recopiera d’abord {{style}}.",
       style: {
         BLOCK: "votre Armure",
@@ -1686,14 +1700,24 @@ export const fr = {
       opening: "La porte s’ouvre…",
       beaten: "Le Censeur est vaincu en difficulté {{difficulty}}.",
       stillThere:
-        "La porte s’est refermée. Le Censeur vous attend après votre prochaine victoire en difficulté 4 ou 5.",
+        "La porte s’est refermée. Le Censeur vous attend après votre prochaine victoire.",
       wonKicker: "Le Censeur est vaincu",
       lostKicker: "Le Censeur a barré votre nom",
       wonNote:
         "Vous avez terminé Panlibrarium en difficulté {{difficulty}}. Cette victoire est inscrite dans votre historique, au Bestiaire et au classement.",
       lostNote:
-        "Votre expédition reste une victoire : rien n’est perdu. La porte se rouvrira à la prochaine, en difficulté 4 ou 5.",
+        "Votre expédition reste une victoire : rien n’est perdu. La porte se rouvrira à la prochaine.",
       continue: "Refermer le livre",
+      drawer:
+        "Un tiroir de son bureau est resté ouvert. Toutes les histoires qu’il a barrées y sont rangées, dans l’ordre. Un Archiviste ne jette rien.",
+      unsewn:
+        "Les coutures lâchent une à une. {{bosses}} se détachent de lui, et chaque histoire regagne son livre. Il ramasse sa plume, une dernière fois.",
+      rises: {
+        kicker: "Le Censeur se relève",
+        text: "La plume lui échappe. Lui ne tombe pas. « Un Archiviste ne jette rien, dit-il. Ces histoires, tu les as battues. Moi, je les ai gardées. »\n{{bosses}} se cousent à lui, page contre page, de travers.",
+        rule: "Sans plume, il ne recopie plus et n’efface plus : vos cartes effacées sont revenues dans votre défausse. À chaque tour, il attaque comme l’une de ces trois histoires. Au quatrième, les trois frappent ensemble.",
+        continue: "Continuer le combat",
+      },
       endings: {
         DEFEND: {
           title: "Les histoires s’appartiennent",
@@ -2383,8 +2407,16 @@ export const fr = {
       phase1: "Phase 1 sur 3 : il a lu votre deck.",
       phase2:
         "Phase 2 sur 3 : il recopie aussi ce que vous avez le plus fait dans ce combat.",
-      phase3: "Phase 3 sur 3 : la dernière.",
+      phase3: "Phase 3 sur 3 : il efface ce que vous jouez.",
       nextPhase: "La suivante commence à {{hp}} PV.",
+    },
+    misbound: {
+      badge: "HISTOIRE {{step}} SUR 3",
+      badgeAll: "LES TROIS HISTOIRES",
+      label: "Trois histoires cousues",
+      text: "Ce tour-ci : {{now}}. Ensuite : {{next}}.",
+      all: "les trois ensemble",
+      then: ", puis ",
     },
     embalmEnemy: "Poison de {{enemy}} changé en {{value}} Armure",
     sacrificeEnemy: "Sacrifie {{enemy}} : +{{heal}} PV, +{{value}} Force",

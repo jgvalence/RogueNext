@@ -33,6 +33,7 @@ const FR_ENEMY_NAMES: Record<string, string> = {
   chapter_guardian: "Gardien de chapitre",
   the_archivist: "L'Archiviste corrompu",
   the_censor: "Le Censeur",
+  the_misbound: "Le Mal Relié",
   draugr: "Draugr",
   rune_berserker: "Berserker runique",
   frost_troll: "Troll du givre",

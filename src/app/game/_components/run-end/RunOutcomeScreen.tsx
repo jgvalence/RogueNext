@@ -63,8 +63,8 @@ interface RunOutcomeScreenProps {
   newBestiaryNames?: string[];
   /** What is left behind the last boss, on a victory. */
   door?: ReactNode;
-  /** The Censor still waits: the way out must not hide the door. */
-  isDoorOpen?: boolean;
+  /** The Censor waits, or a key was found: the way out must not hide it. */
+  hasDoorNews?: boolean;
   onBackToLibrary: () => Promise<void> | void;
   onNewRun: () => Promise<void> | void;
 }
@@ -92,7 +92,7 @@ export function RunOutcomeScreen({
   storyOutlook = NO_OUTLOOK,
   newBestiaryNames = [],
   door,
-  isDoorOpen = false,
+  hasDoorNews = false,
   onBackToLibrary,
   onNewRun,
 }: RunOutcomeScreenProps) {
@@ -373,7 +373,7 @@ export function RunOutcomeScreen({
         data-outcome-actions
         className="sticky bottom-0 z-20 -mx-4 mt-4 flex flex-wrap justify-center gap-2 border-t border-amber-300/20 bg-[#050a11] px-4 py-2.5 sm:-mx-6 sm:gap-3 sm:py-3"
       >
-        {isDoorOpen && (
+        {hasDoorNews && (
           <button
             type="button"
             onClick={() => doorRef.current?.scrollIntoView({ block: "start" })}
@@ -386,7 +386,7 @@ export function RunOutcomeScreen({
             {t("run.censor.seeDoor")}
           </button>
         )}
-        <OutcomeLink href="/game" onLeave={onNewRun} primary={!isDoorOpen}>
+        <OutcomeLink href="/game" onLeave={onNewRun} primary={!hasDoorNews}>
           {t("run.newRun")}
         </OutcomeLink>
         <OutcomeLink href="/library" onLeave={onBackToLibrary}>

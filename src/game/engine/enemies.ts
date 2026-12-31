@@ -1,4 +1,6 @@
+import { MISBOUND_ID } from "../data/misbound";
 import { applyEliteAction } from "./elite-rules";
+import { getNextStoryIndex } from "./elite-rules/the-misbound";
 import { applyEmbalming, applySunRise } from "./late-enemies";
 import { applyOrdinaryRule } from "./ordinary-rules";
 import {
@@ -230,6 +232,7 @@ export function getNextIntentIndex(
 ): number {
   const abilities = enemyDef.abilities;
   if (abilities.length === 0) return 0;
+  if (enemyDef.id === MISBOUND_ID) return getNextStoryIndex(enemy);
   const level = state?.difficultyLevel ?? 0;
   const allowedIndexes =
     state && !hasOtherLivingEnemies(state, enemy.instanceId)
@@ -392,14 +395,17 @@ export function executeOneEnemyTurn(
     current.enemies.find((e) => e.instanceId === freshEnemy.instanceId) ??
     freshEnemy;
   const deferredStrike = enemy.mechanicFlags?.deferredStrike;
+  // Fallen and risen as another one during its own action, it has announced.
   const nextIntent =
-    deferredStrike ??
-    getNextIntentIndex(
-      { ...enemyAfterTurn, intentIndex: usedIntentIndex },
-      enemyDef,
-      rng,
-      current
-    );
+    enemyAfterTurn.definitionId !== enemy.definitionId
+      ? enemyAfterTurn.intentIndex
+      : (deferredStrike ??
+        getNextIntentIndex(
+          { ...enemyAfterTurn, intentIndex: usedIntentIndex },
+          enemyDef,
+          rng,
+          current
+        ));
   current = {
     ...current,
     enemies: current.enemies.map((e) => {

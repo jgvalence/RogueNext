@@ -45,6 +45,11 @@ import {
 import type { AllyDefinition, EnemyDefinition } from "@/game/schemas/entities";
 import { GAME_CONSTANTS } from "@/game/constants";
 import { getCensorDoor, getCensorEnding } from "@/game/engine/censor-fight";
+import { getRunBossIds } from "@/game/engine/elite-rules/the-misbound";
+import {
+  getKeysAfterVictory,
+  getKeysDuringRun,
+} from "@/game/engine/library-keys";
 import { RogueButton } from "@/components/ui/rogue";
 import { cn } from "@/lib/utils/cn";
 import {
@@ -609,6 +614,7 @@ function GameContent({
   }, [buildEndRunPayload]);
   const censor = useCensorFight(state, saveVictory);
   const censorDoor = getCensorDoor(state);
+  const isKeyFound = getKeysAfterVictory(state) > getKeysDuringRun(state);
 
   // After rewards, go back to map — or biome select — or victory
   const {
@@ -1099,6 +1105,7 @@ function GameContent({
             won={censor.fight.won}
             ending={getCensorEnding(state)}
             difficulty={state.selectedDifficultyLevel ?? 0}
+            bossIds={getRunBossIds(state)}
             onContinue={censor.close}
           />
         )}
@@ -1117,7 +1124,11 @@ function GameContent({
                 />
               )
             }
-            isDoorOpen={censorDoor === "OPEN" && !censor.fight}
+            hasDoorNews={
+              censorDoor !== "NONE" &&
+              !censor.fight &&
+              (censorDoor === "OPEN" || isKeyFound)
+            }
             realm={state.currentBiome}
             floor={state.floor}
             currentRoom={state.currentRoom}

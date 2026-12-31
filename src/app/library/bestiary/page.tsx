@@ -8,6 +8,7 @@ import {
   readEncounteredEnemiesFromResources,
 } from "@/game/engine/bestiary";
 import { CENSOR_ID } from "@/game/data/censor";
+import { MISBOUND_ID } from "@/game/data/misbound";
 import { enemyDefinitions } from "@/game/data/enemies";
 import { isLateEnemy, LATE_ENEMY_LEVEL } from "@/game/data/late-enemies";
 import { getEnemyImageSrc } from "@/lib/assets";
@@ -48,10 +49,12 @@ export default async function BestiaryPage() {
   );
 
   const enemies: BestiaryEnemyRow[] = enemyDefinitions
-    // The Censor stays a secret until the hero has stood before him.
+    // The Censor stays a secret until the hero has stood before him, and what
+    // he becomes in D5 until it has fallen.
     .filter(
       ({ id, isScriptedOnly }) =>
-        !isScriptedOnly || (id === CENSOR_ID && encounteredEnemies[id])
+        !isScriptedOnly ||
+        ([CENSOR_ID, MISBOUND_ID].includes(id) && encounteredEnemies[id])
     )
     .map((definition) => {
       const derivedType = deriveEncounteredEnemyType({

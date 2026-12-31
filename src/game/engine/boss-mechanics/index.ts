@@ -1,4 +1,5 @@
 import { CENSOR_ID } from "../../data/censor";
+import { MISBOUND_ID } from "../../data/misbound";
 import type { CombatState } from "../../schemas/combat-state";
 import type {
   EnemyAbility,
@@ -61,8 +62,9 @@ export function maybeTriggerBossPhase(
   enemy: EnemyState,
   enemyDefs?: Map<string, EnemyDefinition>
 ): CombatState {
-  // The Censor has three phases, kept by his own rule.
-  if (enemy.definitionId === CENSOR_ID) return state;
+  // The Censor has three phases, kept by his own rule, then another shape.
+  if (enemy.definitionId === CENSOR_ID || enemy.definitionId === MISBOUND_ID)
+    return state;
   if (enemy.currentHp > getPhaseTwoHp(enemy, state.difficultyLevel))
     return state;
 

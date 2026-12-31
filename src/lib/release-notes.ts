@@ -103,12 +103,16 @@ export const RELEASE_NOTES: readonly ReleaseNote[] = [
         kind: "gameplay",
         items: [
           {
-            fr: "Après une victoire en difficulté 4 ou 5, vous pouvez affronter Le Censeur. Il a lu votre deck et recopie, à chaque tour, ce que vous faites le mieux.",
-            en: "After a victory at difficulty 4 or 5, you can face The Censor. He has read your deck and copies, every turn, what you do best.",
+            fr: "Chaque difficulté gagnée donne une clé, et vos anciennes victoires comptent. Avec les cinq clés, une porte s’ouvre après chaque victoire : Le Censeur vous y attend. Il a lu votre deck et recopie, à chaque tour, ce que vous faites le mieux.",
+            en: "Each difficulty you win gives a key, and your past victories count. With all five keys, a door opens after each victory: The Censor is waiting there. He has read your deck and copies, every turn, what you do best.",
           },
           {
             fr: "Votre victoire est enregistrée avant ce combat : perdre contre lui ne vous enlève rien. Vous y entrez avec tous vos PV.",
             en: "Your victory is saved before this fight: losing to him takes nothing away. You go in at full HP.",
+          },
+          {
+            fr: "En D5, il ne reste pas à terre : il se relève avec les trois boss que vous avez battus en chemin.",
+            en: "In D5 he does not stay down: he gets up with the three bosses you beat on the way.",
           },
           {
             fr: "Le vaincre termine l’histoire, avec quatre fins possibles. L’historique, le Bestiaire et le classement en gardent la trace.",
@@ -123,8 +127,12 @@ export const RELEASE_NOTES: readonly ReleaseNote[] = [
             en: "Helping him costs you at once, taking for yourself pays at once. Each choice also says whether it weakens or strengthens the final boss.",
           },
           {
-            fr: "Son histoire avance avec vous : deux rencontres de plus à chaque difficulté, jusqu’à la 4. Si vous montez vite, il revient plus souvent pour rattraper son retard.",
-            en: "His story moves on with you: two more meetings with each difficulty, up to 4. If you climb fast, he comes back more often to catch up.",
+            fr: "Le niveau D3 donne maintenant le grade de Restaurateur : « Censeur » est le nom du boss.",
+            en: "Level D3 now gives the rank of Restorer: “Censor” is the name of the boss.",
+          },
+          {
+            fr: "Son histoire avance avec vos clés : deux rencontres de plus avec chacune. Si vous les trouvez vite, il revient plus souvent pour rattraper son retard.",
+            en: "His story moves on with your keys: two more meetings with each one. If you find them fast, he comes back more often to catch up.",
           },
         ],
       },

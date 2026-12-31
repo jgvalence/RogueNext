@@ -12,6 +12,7 @@ import type { CombatState } from "@/game/schemas/combat-state";
 import type { EnemyState } from "@/game/schemas/entities";
 import { bossGuides } from "@/game/data/boss-guides";
 import { CENSOR_ID } from "@/game/data/censor";
+import { MISBOUND_ID } from "@/game/data/misbound";
 import { getCensorUiState } from "@/game/engine/elite-rules/the-censor";
 import { localizeEnemyName } from "@/lib/i18n/entity-text";
 import {
@@ -47,6 +48,10 @@ function bindingsSummary(
   );
   return t(`${key}.summary`, { progress: progress.join(" · ") });
 }
+
+/** They have no phase 2, and what they are doing now is their whole rule. */
+const isLastBoss = ({ definitionId }: EnemyState) =>
+  definitionId === CENSOR_ID || definitionId === MISBOUND_ID;
 
 /** The Censor has three phases: which one, and what opens the next. */
 function censorPhase(combat: CombatState, enemy: EnemyState, t: TFunction) {
@@ -117,7 +122,7 @@ export function BossMechanicsPanel({
           <div className="max-h-44 space-y-2 overflow-y-auto py-2 text-sm leading-relaxed lg:max-h-[max(150px,calc(100dvh-495px))]">
             <p>{bossGuides[enemy.definitionId]![french ? "fr" : "en"]}</p>
             {censorPhase(combat, enemy, t)}
-            {enemy.definitionId !== CENSOR_ID && !hasEnteredPhaseTwo(enemy) && (
+            {!isLastBoss(enemy) && !hasEnteredPhaseTwo(enemy) && (
               <p>
                 {t("combat.phaseTwoAt", {
                   hp: getPhaseTwoHp(enemy, combat.difficultyLevel),
@@ -129,7 +134,7 @@ export function BossMechanicsPanel({
               (other) => !other.isBoss && other.currentHp > 0
             ) && <p>{t("combat.creaturesFallWithBoss")}</p>}
             {/* Opened by itself, it keeps to the rule: it lies over the fight. */}
-            {(asked[enemy.instanceId] || enemy.definitionId === CENSOR_ID) &&
+            {(asked[enemy.instanceId] || isLastBoss(enemy)) &&
               renderEnemyStatusMarkerDetails(
                 buildEnemyStatusMarkers(enemy, combat)
               )}

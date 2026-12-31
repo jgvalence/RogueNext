@@ -1720,7 +1720,8 @@ function replayFight(enemyId: string, path: string) {
     const run = prepareCensorRun(JSON.parse(line) as RunState);
     const rng = createRNG(`${config.seed}-${enemyId}-${index}`);
     const { combat, turns } = simulateCombat(run, [enemyId], rng, true);
-    const boss = combat.enemies.find((e) => e.definitionId === enemyId)!;
+    // The Censor may have become something else on the way.
+    const boss = combat.enemies.find((e) => e.isBoss)!;
     outcomes.push({
       index,
       hero: run.characterId,
@@ -1731,6 +1732,7 @@ function replayFight(enemyId: string, path: string) {
       maxHp: combat.player.maxHp,
       bossHpLeft: Math.max(0, boss.currentHp),
       bossMaxHp: boss.maxHp,
+      form: boss.definitionId,
       flags: boss.mechanicFlags,
       counters: combat.relicCounters,
     });

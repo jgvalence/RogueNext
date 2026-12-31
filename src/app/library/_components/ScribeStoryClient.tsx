@@ -2,12 +2,14 @@
 
 import { useTranslation } from "react-i18next";
 import { RoomArtwork } from "@/app/game/_components/shared/RoomArtwork";
-import { CENSOR_DOOR_LEVEL, getCensorEnding } from "@/game/engine/censor-fight";
+import { LibraryKeys } from "@/components/shared/LibraryKeys";
+import { getCensorEnding } from "@/game/engine/censor-fight";
+import { LIBRARY_KEY_COUNT } from "@/game/engine/library-keys";
 import {
   CENSOR_HP_PER_SCENE,
   getCensorHpShare,
   getScribeRecallTextKey,
-  getScribeSceneLevel,
+  getScribeSceneKeys,
   SCRIBE_SCENE_IDS,
   type ScribeMemory,
   type ScribeResponse,
@@ -20,8 +22,10 @@ interface ScribeStoryClientProps {
   /** The first answer given to each meeting: it is the one that counts. */
   memory: ScribeMemory;
   hasMetCensor: boolean;
-  /** 0 as long as he was never beaten. */
-  bestCensorDifficulty: number;
+  /** null as long as he was never beaten. */
+  bestCensorDifficulty: number | null;
+  /** Keys of the last door, one for each difficulty won. */
+  keys: number;
 }
 
 /** Place of each answer among the choices of a meeting (run-events.ts). */
@@ -38,6 +42,7 @@ export function ScribeStoryClient({
   memory,
   hasMetCensor,
   bestCensorDifficulty,
+  keys,
 }: ScribeStoryClientProps) {
   const { t } = useTranslation();
   const answers = Object.values(memory);
@@ -94,10 +99,15 @@ export function ScribeStoryClient({
                 free: count(0),
               })}
             </p>
+            <LibraryKeys count={keys} />
             <p className="text-sm text-amber-100/90">
-              {bestCensorDifficulty > 0
+              {bestCensorDifficulty !== null
                 ? t("run.censor.beaten", { difficulty: bestCensorDifficulty })
-                : t("scribeStory.door", { level: CENSOR_DOOR_LEVEL })}
+                : t(
+                    keys < LIBRARY_KEY_COUNT
+                      ? "scribeStory.door"
+                      : "scribeStory.doorOpen"
+                  )}
             </p>
           </div>
         </section>
@@ -105,6 +115,7 @@ export function ScribeStoryClient({
         <ol className="space-y-3">
           {SCRIBE_SCENE_IDS.map((sceneId, index) => {
             const answer = memory[sceneId];
+            const missingKeys = getScribeSceneKeys(sceneId) > keys;
             return answer === undefined ? (
               <li
                 key={sceneId}
@@ -115,14 +126,18 @@ export function ScribeStoryClient({
                   {t("scribeStory.meeting", { number: index + 1 })}
                 </strong>
                 {" · "}
-                {t(
-                  index === nextIndex
-                    ? index === 0
-                      ? "scribeStory.first"
-                      : "scribeStory.next"
-                    : "scribeStory.later",
-                  { level: getScribeSceneLevel(sceneId) }
-                )}
+                {missingKeys
+                  ? t("scribeStory.keys", {
+                      count: getScribeSceneKeys(sceneId),
+                    })
+                  : t(
+                      index === 0
+                        ? "scribeStory.first"
+                        : index === nextIndex
+                          ? "scribeStory.next"
+                          : "scribeStory.later",
+                      { number: index }
+                    )}
               </li>
             ) : (
               <li key={sceneId} data-scribe-meeting="met">
@@ -139,7 +154,7 @@ export function ScribeStoryClient({
           })}
         </ol>
 
-        {bestCensorDifficulty > 0 && (
+        {bestCensorDifficulty !== null && (
           <StoryEnding ending={getCensorEnding({ scribeMemory: memory })} />
         )}
       </div>

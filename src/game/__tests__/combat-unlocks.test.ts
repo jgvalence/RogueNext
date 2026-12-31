@@ -75,6 +75,20 @@ describe("cards unlocked by the fight just won", () => {
     expect(offered).toContain(BOSS_UNLOCK);
   });
 
+  it("stop with the third floor, where a normal run ends", () => {
+    const boss = atTheFirstBoss();
+    const enemyIds = wonFight.enemies.map((enemy) => enemy.definitionId);
+    const kills = (floor: number) => {
+      const run = { ...boss, floor, enemyKillCounts: {} };
+      const unlocks = getCombatUnlocks(run, wonFight, allCardDefinitions);
+      expect(unlocks.unlockedCardIds.includes(BOSS_UNLOCK)).toBe(floor <= 3);
+      return Object.keys(unlocks.enemyKillCounts);
+    };
+    expect(enemyIds.length).toBeGreaterThan(0);
+    expect(kills(3)).toEqual([...new Set(enemyIds)]);
+    expect(kills(4)).toEqual([]);
+  });
+
   it("leave a real choice after a boss, even with a single rare card", () => {
     const rares = allCardDefinitions
       .filter((card) => card.rarity === "RARE")
