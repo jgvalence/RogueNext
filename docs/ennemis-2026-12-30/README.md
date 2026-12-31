@@ -1,6 +1,6 @@
 # Ennemis : attaques propres, groupes qui s'entraident, neuf nouveaux venus
 
-30 décembre 2026 · Règles `2026-12-30.2`, puis `2026-12-30.3` pour les étapes 5 à 8 et `2026-12-30.4` pour l'étape 9
+30 et 31 décembre 2026 · Règles `2026-12-30.2`, puis `2026-12-30.3` pour les étapes 5 à 8, `2026-12-30.4` pour l'étape 9 et `2026-12-31.1` pour les étapes 10 à 14
 
 Un plan par étapes, un commit chacune :
 
@@ -13,6 +13,11 @@ Un plan par étapes, un commit chacune :
 7. **D4** : une attaque de plus pour dix élites.
 8. **D5** : les boss passent en phase 2 plus tôt.
 9. **Armure** : celle des ennemis suit la hausse de leurs PV.
+10. **Élites** : une règle propre à chacune des 19.
+11. **Neuf ennemis ordinaires**, un par monde, avec une règle à eux.
+12. **Duos** qui s'entraident dès la D1.
+13. **Boss** : Baba Yaga et Cernunnos ne tombent plus avant leur phase 2.
+14. **Scribe** : deux réécritures contre un boss.
 
 Les chiffres viennent d'un pilote automatique qui prépare son tour entier. Ils comparent deux versions du jeu ; ils ne prévoient pas le taux de victoire d'une personne.
 
@@ -292,7 +297,127 @@ Les PV d'un ennemi montent avec l'étage et la difficulté, mais l'Armure que lu
 
 La règle est là pour la cohérence, pas pour la difficulté : aucun écart ne sort nettement du hasard.
 
-## Un défaut ancien corrigé
+## Étape 10 · Une règle pour chaque élite
+
+Aucune des 19 élites n'avait de règle à elle : elles frappaient fort, c'est tout. Chacune a maintenant la sienne, dès la D1, avec des chiffres plus doux qu'à partir de la D2. En D0, rien ne change. Code : un fichier par élite dans `src/game/engine/elite-rules/`.
+
+Trois principes :
+
+- **Ignorer la règle coûte, et il existe une réponse.** Une règle à somme nulle (échanger deux cartes, échanger deux coûts) aide le joueur ou ne fait rien : écartée.
+- **Elle agit dès le premier tour.** Une élite tombe en moins de trois tours.
+- **Les seuils suivent les PV de l'élite**, jamais un nombre fixe.
+
+| Élite                  | Ce que coûte la règle ignorée (D1, puis D2 et plus)                                                                    | Réponse                                                           |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Archonte d'encre       | Vole 1, puis 2 Encre à chaque action ; +2 dégâts par Encre volée, 8 au plus                                            | Lui prendre 35 % de ses PV en un tour : il rend tout              |
+| Colosse du tome        | Armure de 10, puis 12 % de ses PV à chaque tour, avec 1, puis 2 Épines ; si elle tient, coup +25 %                     | Briser l'Armure                                                   |
+| Wyrm venimeux          | À la moitié de ses PV, une fois : perd ses malus et gagne 2, puis 3 Force                                              | Garder ses malus pour après, ou l'achever d'un coup               |
+| Valkyrie               | Appelle une carte de la main ; pas jouée, elle est épuisée et le coup fait +25, puis +40 %                             | Jouer la carte                                                    |
+| Rejeton de Jormungandr | Serre une carte de la main, injouable                                                                                  | Lui prendre 12, puis 18 % de ses PV dans le tour                  |
+| Minotaure              | Coup +25, puis +40 %                                                                                                   | Finir par une Compétence ; par une Attaque, il devient Vulnérable |
+| Rejeton de Lerne       | Une carte qui lui prend plus de 20, puis 15 % de ses PV lui ajoute une morsure de 3, puis 4, trois au plus             | Frapper moins fort, plus souvent                                  |
+| Champion d'Anubis      | Se relève une fois avec 25, puis 35 % de ses PV                                                                        | Un coup fatal qui dépasse de 8, puis 12 dégâts                    |
+| Élu de Sekhmet         | Coups +3, puis +5                                                                                                      | Garder de l'Encre : −2 par Encre, 6 au plus                       |
+| Hybride ancestral      | +1, puis +2 dégâts pour chaque carte du même type que la précédente, 8 au plus                                         | Alterner les types de cartes                                      |
+| Chirurgien Mi-Go       | Prend la carte la plus chère de la main à chaque tour et en garde 1, puis 2                                            | Dépenser de l'Encre, ou le vaincre                                |
+| Messager de Quetzal    | 4 plumes par tour ; +1, puis +2 dégâts par plume restante                                                              | Chaque coup reçu en fait tomber une                               |
+| Exécuteur              | Une carte restée en main : la moins chère est épuisée, coups +1, puis +2 pour tout le combat                           | Vider sa main : il perd 10 % de ses PV                            |
+| Élu de Morrigan        | Un nombre de 2 à 4 par tour ; un autre nombre de cartes : coup +40 %                                                   | Jouer exactement ce nombre : coup réduit d'un tiers               |
+| Limier de la Chasse    | +2, puis +3 dégâts par carte qui manque sous 4, puis 5 cartes jouées                                                   | Jouer beaucoup de cartes                                          |
+| Héraut de Koschei      | Récupère 8, puis 12 % de ses PV à chaque action                                                                        | Jouer son âme, une carte glissée dans la pioche                   |
+| Titan domovoi          | Coup +15, puis +25 %                                                                                                   | Finir le tour avec 1 Énergie                                      |
+| Émissaire de Legba     | La première carte du tour choisit : une Compétence ou un Pouvoir lui donne 7, puis 12 Armure ; sinon coups +2, puis +5 | Choisir le moindre mal                                            |
+| Messager d'Oya         | La carte de droite, puis les deux, coûtent 1 de plus                                                                   | Jouer les autres d'abord                                          |
+
+- La règle est écrite sur l'ennemi avec ses chiffres du moment, et les cartes concernées portent une marque dans la main.
+- L'intention affichée, la prévision et l'action jouée lisent les mêmes chiffres, tenus à jour à chaque carte jouée.
+- Une élite sans ces nombres, comme dans une partie enregistrée avant, n'a pas de règle.
+- `beginFirstTurn` joue ces règles au premier tour. Il passe **après** les reliques de début de combat, qui changent la main et les PV des ennemis : avant, la Valkyrie pouvait appeler une carte repartie dans la pioche.
+- Une carte appelée ou serrée est toujours jouable, et les coûts comparés sont ceux des cartes améliorées.
+
+### Mesures
+
+2 560 parties, mêmes départs, la version complète (étapes 10 à 14) contre les règles `2026-12-30.4` :
+
+|                                  | D1          | D2          | D3          | D4          | D5          |
+| -------------------------------- | ----------- | ----------- | ----------- | ----------- | ----------- |
+| Victoires (%)                    | 71 → 72     | 66 → 67     | 62 → 58     | 49 → 44     | 30 → 32     |
+| Marge (points)                   | 4,8         | 4,8         | 4,6         | 6,4         | 6,5         |
+| PV perdus par combat d'élite (%) | 12,2 → 14,1 | 10,8 → 12,9 | 13,6 → 16,4 | 14,9 → 17,3 | 14,9 → 17,3 |
+
+De D1 à D3 réunies : 67 → 66 % (marge de 2,7). En D4 et D5 : 39 → 38 % (marge de 4,6) ; la dernière ligne y compte les deux ensemble. Les élites coûtent plus cher, la deuxième réécriture du Scribe en rend une partie. Mesurées seules de D1 à D3, les règles des élites font perdre 2 points (marge de 3,7).
+
+- **Les plus coûteuses** : Colosse du tome (21 % des PV en D2, 27 % en D3), Limier, Domovoi, Messager de Quetzal, Élu de Sekhmet. Le Colosse commençait avec 15 % de ses PV en Armure et coûtait 25 à 30 % : ramené à 12 %. Il ne fait pas perdre plus de parties pour autant.
+- **Presque gratuites pour le pilote automatique**, qui connaît la réponse : Valkyrie, Rejeton de Jormungandr, Élu de Morrigan, Chirurgien Mi-Go et Minotaure. À regarder d'abord avec de vraies personnes.
+
+## Étape 11 · Neuf ennemis ordinaires à part
+
+Un par monde, dès la D1, jamais à côté d'un boss. Code : `src/game/engine/ordinary-rules.ts`.
+
+| Monde        | Ennemi               | Règle (D1, puis D2 et plus)                                                                                                 |
+| ------------ | -------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Bibliothèque | Serpent de parchemin | Avale la dernière carte jouée du tour. Vaincu, il rend tout                                                                 |
+| Vikings      | Draugr               | Se relève une fois, avec 25, puis 30 % de ses PV                                                                            |
+| Grèce        | Satyre               | Vole une potion, ou sort sa gourde, puis boit : 30, puis 50 % de ses PV et 2, puis 3 Force. Vaincu avant, il rend la potion |
+| Égypte       | Essaim de scarabées  | S'il n'a perdu aucun PV dans le tour, un second essaim arrive, une fois, avec 50, puis 75 % de ses PV                       |
+| Abysses      | Engeance stellaire   | Fixe la carte la plus chère de la main : la jouer coûte 3, puis 5 PV, sauf si elle la tue                                   |
+| Aztèques     | Tzitzimitl           | Si elle n'a perdu aucun PV dans le tour, elle prend 1 Énergie du suivant                                                    |
+| Celtes       | Pillard sidhe        | Vole 8, puis 12 or à chaque action et s'enfuit à la troisième. Vaincu, il rend tout                                         |
+| Steppes      | Kikimora             | Tant qu'un autre ennemi est debout, une attaque qui la vise seule fait moitié moins de dégâts                               |
+| Savanes      | Tokoloshe            | Invisible un tour sur deux : seules les attaques de zone, le Poison et le Saignement le blessent                            |
+
+L'or et les potions volés quittent vraiment le sac : `settleThefts` les prend et les rend après chaque action de la partie.
+
+### Mesures
+
+960 parties, trois élites et neuf ennemis ordinaires contre la version d'avant :
+
+|                                      | D1        | D2        | D3         |
+| ------------------------------------ | --------- | --------- | ---------- |
+| Victoires (%)                        | 77 → 75   | 67 → 66   | 65 → 63    |
+| PV perdus, combat avec l'un des neuf | 7,3 → 7,6 | 9,0 → 9,9 | 9,8 → 11,3 |
+| PV perdus, autre combat ordinaire    | 5,1 → 5,0 | 7,4 → 7,0 | 9,2 → 8,9  |
+
+En tout : 70 → 68 % (−1,5, marge de 3,1). Le Draugr se relevait d'abord avec 40 % de ses PV à partir de la D2 et coûtait 5 points de PV de plus : ramené à 30 %.
+
+## Étape 12 · Des duos dès la D1
+
+Les groupes de la D2 arrivent d'un coup. En D1, le même meneur vient maintenant avec **un seul compagnon** et des chiffres plus petits : 5 Armure au lieu de 9 pour le Golem de papier, 1 Force au lieu de 2 pour le Chaman des runes, un tour de plus avant la fin du rituel. Une salle qui peut les payer les propose quatre fois sur dix : ils passent de 8 à 23 % des combats ordinaires de la D1. Code : `DUOS` dans `src/game/engine/pack-synergies.ts`.
+
+Premier essai : le duo s'ajoutait aux autres ennemis de la salle, et la D1 perdait 9 points de victoires (77 → 68 %). L'entraide n'y était pour rien, c'était le troisième ennemi. **En D1, un duo vient donc toujours seul.**
+
+320 parties, mêmes départs, sans puis avec : 71 → 72 % de victoires (marge de 6). Un combat contre un duo coûte 5 à 6 % des PV, comme un autre. Le seul plus dur est celui de la Grèce, à l'étage 3 (15 %).
+
+## Étape 13 · Deux boss qui ne tombent plus avant leur phase 2
+
+La Cabane de Baba Yaga et l'Ombre de Cernunnos tombaient souvent sans avoir montré leur phase 2. À partir de la D1, les coups s'arrêtent au seuil de cette phase (`PHASE_GATE_FLAG`, dans `damage.ts`) jusqu'à la prochaine action du boss, qui l'y fait entrer. Le Poison et le Saignement, qui agissent après le boss, passent le seuil ; dans ce cas les coups du tour suivant comptent tous (`openReachedGates`). Le panneau du boss le dit, avec le nombre de PV.
+
+960 parties de D1 à D3, mêmes départs :
+
+|                                 | Baba Yaga   | Cernunnos   |
+| ------------------------------- | ----------- | ----------- |
+| Combats finis en deux tours (%) | 26 → 10     | 25 → 5      |
+| Durée moyenne (tours)           | 3,3 → 4,1   | 3,6 → 4,6   |
+| PV perdus (%)                   | 14,7 → 16,4 | 16,7 → 19,4 |
+
+Les autres boss durent 4,7 tours et coûtent 27 % des PV : ces deux-là restent les plus doux. Victoires : 68 → 67 % (marge de 1,3).
+
+## Étape 14 · Le Scribe réécrit deux fois contre un boss
+
+Le Scribe gagnait nettement moins que les autres héros à partir de la D3. Le « Glyphe d'Ouverture », sa relique de départ, permet maintenant de réécrire une attaque de plus **contre un boss**. La « Marge blanche » s'y ajoute : trois réécritures avec les deux. Une seule compte toujours dans les statistiques de la partie.
+
+Victoires du Scribe, mêmes départs :
+
+|                      | D1  | D2  | D3  | D4  | D5  |
+| -------------------- | :-: | :-: | :-: | :-: | :-: |
+| Avant (%)            | 66  | 56  | 48  | 36  | 24  |
+| Deux réécritures (%) | 66  | 70  | 62  | 51  | 25  |
+
+De D3 à D5 réunies : 38 → 49 % (+11, marge de 5,5). Les défaites contre le dernier boss passent de 42 à 28 %.
+
+## Deux défauts anciens corrigés
+
+Un pouvoir d'Encre qui abattait le dernier ennemi (Encre Noire, Gris-Gris) ne terminait pas le combat : il fallait encore finir le tour. Le combat s'arrête maintenant tout de suite. Corrigé avec les règles `2026-12-31.1`.
 
 « Riposte du cobra » (Gardien de Wadjet) et « Choc épineux » (Bête de ronces) donnaient leurs 2 Épines à votre héros au lieu de l'ennemi. Un effet d'ennemi qui vise le camp du héros mais donne un bonus revient maintenant à l'ennemi (`strikesHeroSide`, dans `effects.ts`). Ces deux ennemis sont un peu plus durs, dans toutes les difficultés.
 

@@ -44,6 +44,64 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    id: "2026-12-31.1",
+    date: "2026-12-31",
+    rulesVersion: "2026-12-31.1",
+    title: {
+      fr: "Chaque élite joue selon sa propre règle",
+      en: "Every elite plays by a rule of its own",
+    },
+    summary: {
+      fr: "Tout commence en D1, avec des chiffres plus doux qu’en D2. En D0, seule la relique de départ du Scribe change.",
+      en: "It all starts in D1, with softer numbers than in D2. In D0, only the Scribe’s starting relic changes.",
+    },
+    sections: [
+      {
+        kind: "gameplay",
+        items: [
+          {
+            fr: "Les 19 élites ont chacune une règle, écrite sur l’ennemi avec ses chiffres du moment. L’ignorer coûte cher, et chacune a sa réponse. La Valkyrie appelle une carte de votre main : jouez-la, ou elle l’emporte et frappe plus fort. Le Chirurgien Mi-Go met votre carte la plus chère en bocal jusqu’à ce que vous dépensiez de l’Encre. Le Champion d’Anubis se relève si le dernier coup est trop léger. L’âme du Héraut de Koschei est une carte cachée dans votre pioche.",
+            en: "The 19 elites each have a rule, written on the enemy with its current numbers. Ignoring it costs you dearly, and each one has an answer. The Valkyrie calls a card from your hand: play it, or she takes it and hits harder. The Mi-Go Surgeon keeps your costliest card in a jar until you spend Ink. The Anubis Champion rises again if the last blow is too light. The soul of the Koschei Herald is a card hidden in your draw pile.",
+          },
+          {
+            fr: "Dans chaque monde, un ennemi ordinaire joue aussi à sa façon. Le Satyre vole une potion, puis la boit. Le Pillard sidhe s’enfuit avec votre or si vous le laissez faire trois fois. Le Serpent de parchemin avale votre dernière carte. Le Draugr se relève. Le Tokoloshe devient invisible un tour sur deux. Vaincus à temps, les voleurs rendent tout.",
+            en: "In each realm, one ordinary enemy also plays its own way. The Satyr steals a potion, then drinks it. The Sidhe Raider runs away with your gold if you let it steal three times. The Scroll Serpent swallows your last card. The Draugr rises again. The Tokoloshe turns invisible every other turn. Defeated in time, the thieves give everything back.",
+          },
+          {
+            fr: "Une carte appelée, serrée, fixée ou alourdie par un ennemi porte une marque dans votre main.",
+            en: "A card that an enemy calls, squeezes, stares at or weighs down carries a mark in your hand.",
+          },
+          {
+            fr: "Des ennemis qui s’entraident peuvent venir par deux dès la D1. Les groupes complets arrivent toujours en D2.",
+            en: "Enemies that help each other can come in pairs from D1 on. The full groups still arrive in D2.",
+          },
+        ],
+      },
+      {
+        kind: "balance",
+        items: [
+          {
+            fr: "La Cabane de Baba Yaga et l’Ombre de Cernunnos tombaient souvent avant leur phase 2. À partir de la D1, vos coups s’arrêtent au seuil de cette phase tant que le boss n’a pas agi : les dégâts en trop sont perdus.",
+            en: "Baba Yaga’s Hut and the Cernunnos Shade often fell before their phase 2. From D1 on, your blows stop at the threshold of that phase until the boss has acted: the extra damage is lost.",
+          },
+          {
+            fr: "Scribe : le Glyphe d’Ouverture permet de réécrire une attaque de plus contre un boss. La Marge blanche s’y ajoute.",
+            en: "Scribe: the Opening Glyph lets you rewrite one more attack against a boss. Blank Margin adds to it.",
+          },
+        ],
+      },
+      {
+        kind: "fixes",
+        items: [
+          {
+            fr: "Quand Encre Noire ou Gris-Gris abat le dernier ennemi, le combat s’arrête tout de suite. Il fallait avant finir le tour.",
+            en: "When Black Ink or Gris-Gris strikes down the last enemy, the fight ends at once. You used to have to end the turn first.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "2026-12-30.4",
     date: "2026-12-30",
     rulesVersion: "2026-12-30.4",
