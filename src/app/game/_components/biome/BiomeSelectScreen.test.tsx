@@ -54,7 +54,7 @@ describe("BiomeSelectScreen", () => {
     );
 
     expect(grid.className).toContain("md:grid-cols-2");
-    expect(grid.className).toContain("xl:grid-cols-3");
+    expect(grid.className).toContain("wide:!grid-cols-3");
   });
 
   it("keeps no empty third column when only two realms are offered", () => {

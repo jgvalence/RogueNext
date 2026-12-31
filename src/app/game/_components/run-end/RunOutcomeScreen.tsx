@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
 import type { CardDefinition } from "@/game/schemas/cards";
@@ -63,6 +63,8 @@ interface RunOutcomeScreenProps {
   newBestiaryNames?: string[];
   /** What is left behind the last boss, on a victory. */
   door?: ReactNode;
+  /** The Censor still waits: the way out must not hide the door. */
+  isDoorOpen?: boolean;
   onBackToLibrary: () => Promise<void> | void;
   onNewRun: () => Promise<void> | void;
 }
@@ -90,10 +92,12 @@ export function RunOutcomeScreen({
   storyOutlook = NO_OUTLOOK,
   newBestiaryNames = [],
   door,
+  isDoorOpen = false,
   onBackToLibrary,
   onNewRun,
 }: RunOutcomeScreenProps) {
   const { t } = useTranslation();
+  const doorRef = useRef<HTMLDivElement>(null);
   const totalNewUnlocks =
     newlyUnlockedCards.length + newlyUnlockedRelics.length;
   const defeatNarrativeKey =
@@ -139,7 +143,7 @@ export function RunOutcomeScreen({
         : "border-amber-400/35 bg-amber-500/10 text-amber-200";
 
   return (
-    <div className="relative isolate px-4 py-4 sm:px-6 sm:py-8">
+    <div className="relative isolate px-4 pt-4 sm:px-6 sm:pt-8">
       <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
         <div className="absolute inset-x-8 top-0 h-64 rounded-full bg-[radial-gradient(circle_at_top,rgba(251,191,36,0.16),transparent_68%)] blur-3xl" />
         <div
@@ -244,7 +248,11 @@ export function RunOutcomeScreen({
         </div>
       </section>
 
-      {door}
+      {door && (
+        <div ref={doorRef} className="scroll-mt-2">
+          {door}
+        </div>
+      )}
 
       {status === "VICTORY" && (
         <section className="relative mt-6 grid gap-x-10 rounded-[24px] border border-emerald-300/25 bg-gradient-to-br from-emerald-950/50 to-slate-950 p-6 sm:p-8 lg:grid-cols-[1.4fr_1fr]">
@@ -362,14 +370,23 @@ export function RunOutcomeScreen({
       <StoryOutlookLine outlook={storyOutlook} />
 
       <div
-        className={cn(
-          "flex flex-wrap justify-center gap-3",
-          storyOutlook.affordable.length > 0 || storyOutlook.next
-            ? "mt-3"
-            : "mt-6"
-        )}
+        data-outcome-actions
+        className="sticky bottom-0 z-20 -mx-4 mt-4 flex flex-wrap justify-center gap-2 border-t border-amber-300/20 bg-[#050a11] px-4 py-2.5 sm:-mx-6 sm:gap-3 sm:py-3"
       >
-        <OutcomeLink href="/game" onLeave={onNewRun} primary>
+        {isDoorOpen && (
+          <button
+            type="button"
+            onClick={() => doorRef.current?.scrollIntoView({ block: "start" })}
+            className={cn(
+              OUTCOME_ACTION,
+              cinzel.className,
+              "border-red-300/60 bg-red-800/50 hover:bg-red-700/60"
+            )}
+          >
+            {t("run.censor.seeDoor")}
+          </button>
+        )}
+        <OutcomeLink href="/game" onLeave={onNewRun} primary={!isDoorOpen}>
           {t("run.newRun")}
         </OutcomeLink>
         <OutcomeLink href="/library" onLeave={onBackToLibrary}>
@@ -410,6 +427,9 @@ function StoryOutlookLine({ outlook }: { outlook: StoryOutlook }) {
   );
 }
 
+const OUTCOME_ACTION =
+  "inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-xs font-semibold uppercase tracking-wider text-amber-100 transition hover:border-amber-300/60 sm:px-7 sm:text-sm sm:tracking-[0.2em]";
+
 /** Both ways out record the run first, then open the page. */
 function OutcomeLink({
   href,
@@ -427,7 +447,7 @@ function OutcomeLink({
       href={href}
       className={cn(
         cinzel.className,
-        "inline-flex items-center rounded-full border px-7 py-3 text-sm font-semibold uppercase tracking-[0.24em] text-amber-100 transition hover:-translate-y-0.5 hover:border-amber-300/60",
+        OUTCOME_ACTION,
         primary
           ? "border-amber-300/60 bg-amber-500/25 hover:bg-amber-500/35"
           : "border-amber-400/30 bg-amber-500/10 hover:bg-amber-500/16"

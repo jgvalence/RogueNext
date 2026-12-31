@@ -87,27 +87,40 @@ interface MapLayout {
   paddingY: number;
   /** Space between the frame and the map itself. */
   frame: number;
-  /** Phones list the choices under the map instead of large cards. */
-  listChoices: boolean;
+  /** Wide screens show the choices beside the map, others list them under it. */
+  sideChoices: boolean;
 }
 
 const LANE_GAPS = GAME_CONSTANTS.MAP_LANES - 1;
+/** Least width of the choices beside the map, with the gap between both. */
+const SIDE_WIDTH = 360;
 
 /** The five lanes always fit: a route hidden on the side cannot be compared. */
 export function getMapLayout(width: number, height: number): MapLayout {
   const narrow = width < 640;
+  const sideChoices = width >= 1000 && height > 540;
   const nodeSize = narrow ? 44 : 52;
   const paddingX = narrow ? 6 : 64;
   const frame = narrow ? 8 : 24;
-  const margins = (narrow ? 32 : 48) + 2 * (frame + paddingX) + nodeSize + 20;
+  const margins =
+    (narrow ? 32 : 48) +
+    2 * (frame + paddingX) +
+    nodeSize +
+    20 +
+    (sideChoices ? SIDE_WIDTH : 0);
   return {
     laneWidth: Math.max(50, Math.min(132, (width - margins) / LANE_GAPS)),
-    depthHeight: narrow ? 66 : 74,
+    // Beside its choices, a floor of eight rooms fits the screen as a whole.
+    depthHeight: sideChoices
+      ? Math.max(62, Math.min(84, Math.floor((height - 285) / 7)))
+      : narrow
+        ? 66
+        : 74,
     nodeSize,
     paddingX,
     paddingY: narrow ? 24 : 40,
     frame,
-    listChoices: narrow || height <= 540,
+    sideChoices,
   };
 }
 
@@ -287,7 +300,7 @@ function NodeGlyph({
     return (
       <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
         <path
-          d="M12 3 14.8 8.2 20 9l-3.8 3.7.9 5.3L12 15.4 6.9 18l.9-5.3L4 9l5.2-.8L12 3Z"
+          d="M5.8 16.5 4 7.2l4.7 3.9L12 5l3.3 6.1L20 7.2l-1.8 9.3H5.8ZM6 19.6h12"
           {...commonProps}
         />
       </svg>
@@ -593,7 +606,7 @@ export function FloorMap({
 }: FloorMapProps) {
   const { t } = useTranslation();
   const layout = useMapLayout();
-  const { laneWidth, nodeSize } = layout;
+  const { laneWidth, nodeSize, sideChoices } = layout;
   const [tutorialDismissed, setTutorialDismissed] = useState(false);
   const currentDepthAnchorRef = useRef<HTMLDivElement | null>(null);
   const totalRooms = Math.max(1, map.length);
@@ -791,431 +804,459 @@ export function FloorMap({
     });
   }, [currentRoom, currentDepthAnchor?.x, currentDepthAnchor?.y]);
 
-  return (
-    <div className="expedition-map relative isolate flex min-h-[80vh] flex-col items-center gap-8 px-4 py-10 sm:px-6">
-      <RoomArtwork
-        scene="atlas"
-        background
-        className="pointer-events-none absolute inset-x-0 top-0 -z-20 block h-[85vh] opacity-55"
-      />
-      <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-slate-950/25 via-slate-950/80 to-slate-950" />
-      <div className="flex w-full max-w-5xl flex-col items-center gap-4">
-        <div className="inline-flex items-center rounded border border-amber-200/20 bg-amber-200/10 px-4 py-1.5">
-          <span className="font-[family-name:var(--font-cinzel)] text-xs font-semibold uppercase tracking-[0.55em] text-amber-400/70">
-            {t("map.floorLabel", { floor })}
-          </span>
-        </div>
-
-        <div className="h-px w-32 bg-gradient-to-r from-transparent via-amber-500/40 to-transparent" />
-
-        <h2 className="text-center font-[family-name:var(--font-cinzel)] text-3xl font-bold uppercase tracking-[0.08em] text-amber-100 sm:text-4xl">
-          {t("map.choosePath")}
-        </h2>
-
-        {showFirstMapTutorial && !tutorialDismissed && (
-          <GuideNote
-            textKey="map.firstMapTutorial"
-            values={{ ink: PRACTICE_COMBAT_INK }}
-            onClose={() => setTutorialDismissed(true)}
-          />
+  const center = sideChoices ? "" : "justify-center";
+  const heading = (
+    <div className={sideChoices ? "" : "text-center"}>
+      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-300/85">
+        {t("map.floorLabel", { floor })}
+        {" · "}
+        {t("map.roomOf", {
+          current: Math.min(currentRoom + 1, totalRooms),
+          total: totalRooms,
+        })}
+      </p>
+      <h2 className="mt-1.5 font-[family-name:var(--font-cinzel)] text-2xl font-bold text-amber-100 sm:text-3xl">
+        {t("map.choosePath")}
+      </h2>
+    </div>
+  );
+  const tutorial = showFirstMapTutorial && !tutorialDismissed && (
+    <GuideNote
+      textKey="map.firstMapTutorial"
+      values={{ ink: PRACTICE_COMBAT_INK }}
+      onClose={() => setTutorialDismissed(true)}
+    />
+  );
+  const legend = (
+    <div className="space-y-3">
+      <div className={cn("flex flex-wrap gap-2", center)}>
+        {legendEntries.map(({ key, label, room, isBossRoom = false }) => {
+          const tone = getNodeTone(room, isBossRoom);
+          return (
+            <div
+              key={key}
+              className={cn(
+                "inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-[0.62rem] font-semibold uppercase tracking-[0.18em]",
+                tone.border,
+                tone.bg,
+                tone.text
+              )}
+            >
+              <NodeGlyph
+                room={room}
+                isBossRoom={isBossRoom}
+                className="h-4 w-4"
+              />
+              <span>{label}</span>
+            </div>
+          );
+        })}
+      </div>
+      <div
+        className={cn(
+          "flex flex-wrap gap-x-5 gap-y-1.5 text-xs text-slate-200",
+          center
         )}
-
-        <p className="text-center text-xs uppercase tracking-[0.35em] text-amber-100/35">
-          {t("map.roomOf", {
-            current: Math.min(currentRoom + 1, totalRooms),
-            total: totalRooms,
-          })}
-          {currentRoom === bossRoomIndex ? ` - ${t("map.bossSuffix")}` : ""}
-        </p>
-
-        <div className="flex max-w-4xl flex-wrap justify-center gap-2">
-          {legendEntries.map(({ key, label, room, isBossRoom = false }) => {
-            const tone = getNodeTone(room, isBossRoom);
+      >
+        {(["open", "visited", "closed"] as const).map((state) => (
+          <span key={state} className="inline-flex items-center gap-2">
+            <span
+              aria-hidden="true"
+              className={cn(
+                "relative inline-block h-5 w-5 rounded-full border",
+                state === "closed"
+                  ? "border-dashed border-slate-400"
+                  : "border-slate-300",
+                state === "open" && "ring-2 ring-teal-300"
+              )}
+            >
+              {state === "visited" && <VisitedMark small />}
+            </span>
+            {t(`map.state.${state}`)}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+  const floorPlan = (
+    <div className="w-full max-w-[60rem] overflow-x-auto pb-4 sm:overflow-visible">
+      <div
+        className="relative mx-auto overflow-hidden rounded-3xl border border-amber-100/14 bg-[radial-gradient(circle_at_top,_rgba(15,23,42,0.96),_rgba(2,6,23,0.97)_58%,_rgba(1,3,10,1)_100%)] shadow-[0_30px_90px_rgba(0,0,0,0.42)]"
+        style={{
+          width: `${mapWidth + 2 * layout.frame + 2}px`,
+          padding: `${layout.frame}px`,
+        }}
+      >
+        <RoomArtwork
+          scene="atlas"
+          background
+          className="pointer-events-none absolute inset-0 block opacity-25"
+        />
+        <div className="pointer-events-none absolute inset-2 rounded-2xl border border-white/5 bg-[radial-gradient(circle_at_top,_rgba(34,211,238,0.05),_transparent_34%),radial-gradient(circle_at_bottom,_rgba(251,191,36,0.06),_transparent_40%)]" />
+        <div
+          className="pointer-events-none absolute"
+          style={{ inset: `${layout.frame}px` }}
+        >
+          {Array.from({ length: GAME_CONSTANTS.MAP_LANES }).map((_, lane) => {
+            const centerX = layout.paddingX + lane * laneWidth + nodeSize / 2;
             return (
               <div
-                key={key}
-                className={cn(
-                  "inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-[0.62rem] font-semibold uppercase tracking-[0.18em]",
-                  tone.border,
-                  tone.bg,
-                  tone.text
-                )}
-              >
-                <NodeGlyph
-                  room={room}
-                  isBossRoom={isBossRoom}
-                  className="h-4 w-4"
+                key={`lane-${lane}`}
+                className="absolute top-0 h-full -translate-x-1/2 rounded-[999px] border border-white/[0.04] bg-gradient-to-b from-cyan-300/[0.06] via-white/[0.02] to-amber-300/[0.05]"
+                style={{
+                  left: `${centerX}px`,
+                  width: `${Math.max(nodeSize, laneWidth - 38)}px`,
+                }}
+              />
+            );
+          })}
+        </div>
+        <svg
+          className="absolute"
+          style={{ left: `${layout.frame}px`, top: `${layout.frame}px` }}
+          width={mapWidth}
+          height={mapHeight}
+          aria-hidden="true"
+        >
+          {positionedConnections.map((connection) => {
+            const structureStroke = connection.isReachableBranch
+              ? connection.isFutureBranch
+                ? "rgba(125,211,252,0.34)"
+                : "rgba(148,163,184,0.3)"
+              : connection.isFutureBranch
+                ? "rgba(71,85,105,0.26)"
+                : "rgba(100,116,139,0.24)";
+
+            return (
+              <g key={connection.key}>
+                <path
+                  d={connection.path}
+                  fill="none"
+                  stroke="rgba(2,6,23,0.88)"
+                  strokeWidth={5.4}
+                  strokeLinecap="round"
                 />
-                <span>{label}</span>
+                <path
+                  d={connection.path}
+                  fill="none"
+                  stroke={structureStroke}
+                  strokeWidth={connection.isReachableBranch ? 2.8 : 2.2}
+                  strokeLinecap="round"
+                  strokeDasharray={
+                    connection.isReachableBranch ||
+                    connection.isCompleted ||
+                    connection.isActive
+                      ? undefined
+                      : "2 8"
+                  }
+                  data-connection-layer="structure"
+                />
+                {connection.isCompleted || connection.isActive ? (
+                  <path
+                    d={connection.path}
+                    fill="none"
+                    stroke={
+                      connection.isActive
+                        ? "rgba(94,234,212,0.96)"
+                        : "rgba(245,158,11,0.82)"
+                    }
+                    strokeWidth={connection.isActive ? 4.2 : 3.3}
+                    strokeLinecap="round"
+                    data-connection-layer="status"
+                    data-connection-state={
+                      connection.isActive ? "active" : "completed"
+                    }
+                  />
+                ) : null}
+              </g>
+            );
+          })}
+        </svg>
+
+        <div
+          className="relative"
+          style={{ width: `${mapWidth}px`, height: `${mapHeight}px` }}
+        >
+          {currentDepthAnchor ? (
+            <div
+              ref={currentDepthAnchorRef}
+              data-map-current-anchor="true"
+              aria-hidden="true"
+              className="pointer-events-none absolute h-px w-px"
+              style={{
+                left: `${currentDepthAnchor.x}px`,
+                top: `${currentDepthAnchor.y}px`,
+              }}
+            />
+          ) : null}
+          {positionedRooms.map((positioned) => {
+            const { room, choiceIndex, depthIndex, nodeId, x, y } = positioned;
+            const isBossRoom = depthIndex === bossRoomIndex;
+            const state = getRoomState(positioned);
+            const isOpen = state === "open";
+            const isForcedChoice = isOpen && choiceIndex === forcedChoiceIndex;
+            const isLockedByTutorial =
+              isOpen &&
+              forcedChoiceIndex !== null &&
+              choiceIndex !== forcedChoiceIndex;
+            const tone = getNodeTone(room, isBossRoom);
+            const isClickable = isOpen && !isLockedByTutorial;
+            const label = `${getRoomTitle(room, isBossRoom, enemyDefs, t)} — ${t(`map.state.${isLockedByTutorial ? "closed" : state}`)}`;
+            const choiceNumber = isOpen
+              ? choiceNumbers.get(choiceIndex)
+              : undefined;
+
+            return (
+              <div
+                key={nodeId}
+                className="absolute"
+                style={{ left: `${x}px`, top: `${y}px` }}
+              >
+                {isClickable && (
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 animate-ping rounded-full bg-teal-400/40"
+                  />
+                )}
+                <button
+                  type="button"
+                  disabled={!isClickable}
+                  onClick={() => onSelectRoom(choiceIndex)}
+                  title={label}
+                  data-room-state={state}
+                  className={cn(
+                    "relative flex items-center justify-center rounded-full border transition-all duration-150",
+                    tone.border,
+                    tone.bg,
+                    tone.text,
+                    tone.glow,
+                    state === "visited" && "ring-2 ring-amber-300/80",
+                    isOpen &&
+                      "scale-[1.18] shadow-[0_0_44px_rgba(94,234,212,0.42)] ring-2 ring-teal-300/90",
+                    isBossRoom && "scale-[1.35] border-2",
+                    isForcedChoice &&
+                      "shadow-[0_0_30px_rgba(34,211,238,0.28)] ring-2 ring-cyan-300/90",
+                    isLockedByTutorial && "cursor-not-allowed opacity-35",
+                    state === "closed" &&
+                      "cursor-default border-dashed border-slate-300 opacity-35 grayscale",
+                    state === "later" && "opacity-90",
+                    isClickable &&
+                      cn(
+                        "hover:border-amber-300/55",
+                        isBossRoom ? "hover:scale-[1.45]" : "hover:scale-[1.28]"
+                      )
+                  )}
+                  aria-label={label}
+                  style={{
+                    width: `${nodeSize}px`,
+                    height: `${nodeSize}px`,
+                  }}
+                >
+                  <NodeGlyph
+                    room={room}
+                    isBossRoom={isBossRoom}
+                    className="h-5 w-5"
+                  />
+                  {state === "visited" && <VisitedMark />}
+                  {choiceNumber !== undefined && (
+                    <ChoiceNumber
+                      value={choiceNumber}
+                      className="absolute -left-2 -top-2"
+                    />
+                  )}
+                </button>
               </div>
             );
           })}
         </div>
-        <div className="flex flex-wrap justify-center gap-x-5 gap-y-1.5 text-xs text-slate-200">
-          {(["open", "visited", "closed"] as const).map((state) => (
-            <span key={state} className="inline-flex items-center gap-2">
-              <span
-                aria-hidden="true"
-                className={cn(
-                  "relative inline-block h-5 w-5 rounded-full border",
-                  state === "closed"
-                    ? "border-dashed border-slate-400"
-                    : "border-slate-300",
-                  state === "open" && "ring-2 ring-teal-300"
-                )}
-              >
-                {state === "visited" && <VisitedMark small />}
-              </span>
-              {t(`map.state.${state}`)}
-            </span>
-          ))}
-        </div>
       </div>
+    </div>
+  );
+  const roomChoices =
+    currentRoom < map.length ? (
+      <div
+        className={
+          sideChoices
+            ? "flex flex-col gap-3"
+            : "sticky bottom-0 z-20 flex w-full max-w-5xl flex-wrap justify-center gap-2 rounded-t-2xl border border-b-0 border-amber-100/20 bg-slate-950/95 p-2 shadow-[0_-12px_30px_rgba(0,0,0,0.6)]"
+        }
+      >
+        {currentChoices.map(({ room, choiceIndex }) => {
+          const isBossRoom = currentRoom === bossRoomIndex;
+          const roomTitle = getRoomTitle(room, isBossRoom, enemyDefs, t);
+          const enemyCount = room.enemyIds?.length ?? 0;
+          const gains = getGains(room, isBossRoom);
+          const isForcedChoice =
+            forcedChoiceIndex !== null && choiceIndex === forcedChoiceIndex;
+          const isLockedByTutorial =
+            forcedChoiceIndex !== null && !isForcedChoice;
+          const purpose = getPurpose(room, isBossRoom);
+          const choiceNumber = choiceNumbers.get(choiceIndex);
+          const kindLabel = t(`map.short.${getRoomKind(room, isBossRoom)}`);
+          const subtitle =
+            room.type === "COMBAT" && !isBossRoom && enemyCount > 0
+              ? t("map.enemyCount", { count: enemyCount })
+              : purpose;
 
-      <div className="w-full max-w-[60rem] overflow-x-auto pb-4 sm:overflow-visible">
-        <div
-          className="relative mx-auto overflow-hidden rounded-3xl border border-amber-100/14 bg-[radial-gradient(circle_at_top,_rgba(15,23,42,0.96),_rgba(2,6,23,0.97)_58%,_rgba(1,3,10,1)_100%)] shadow-[0_30px_90px_rgba(0,0,0,0.42)]"
-          style={{
-            width: `${mapWidth + 2 * layout.frame + 2}px`,
-            padding: `${layout.frame}px`,
-          }}
-        >
-          <RoomArtwork
-            scene="atlas"
-            background
-            className="pointer-events-none absolute inset-0 block opacity-25"
-          />
-          <div className="pointer-events-none absolute inset-2 rounded-2xl border border-white/5 bg-[radial-gradient(circle_at_top,_rgba(34,211,238,0.05),_transparent_34%),radial-gradient(circle_at_bottom,_rgba(251,191,36,0.06),_transparent_40%)]" />
-          <div
-            className="pointer-events-none absolute"
-            style={{ inset: `${layout.frame}px` }}
-          >
-            {Array.from({ length: GAME_CONSTANTS.MAP_LANES }).map((_, lane) => {
-              const centerX = layout.paddingX + lane * laneWidth + nodeSize / 2;
-              return (
-                <div
-                  key={`lane-${lane}`}
-                  className="absolute top-0 h-full -translate-x-1/2 rounded-[999px] border border-white/[0.04] bg-gradient-to-b from-cyan-300/[0.06] via-white/[0.02] to-amber-300/[0.05]"
-                  style={{
-                    left: `${centerX}px`,
-                    width: `${Math.max(nodeSize, laneWidth - 38)}px`,
-                  }}
-                />
-              );
-            })}
-          </div>
-          <svg
-            className="absolute"
-            style={{ left: `${layout.frame}px`, top: `${layout.frame}px` }}
-            width={mapWidth}
-            height={mapHeight}
-            aria-hidden="true"
-          >
-            {positionedConnections.map((connection) => {
-              const structureStroke = connection.isReachableBranch
-                ? connection.isFutureBranch
-                  ? "rgba(125,211,252,0.34)"
-                  : "rgba(148,163,184,0.3)"
-                : connection.isFutureBranch
-                  ? "rgba(71,85,105,0.26)"
-                  : "rgba(100,116,139,0.24)";
-
-              return (
-                <g key={connection.key}>
-                  <path
-                    d={connection.path}
-                    fill="none"
-                    stroke="rgba(2,6,23,0.88)"
-                    strokeWidth={5.4}
-                    strokeLinecap="round"
-                  />
-                  <path
-                    d={connection.path}
-                    fill="none"
-                    stroke={structureStroke}
-                    strokeWidth={connection.isReachableBranch ? 2.8 : 2.2}
-                    strokeLinecap="round"
-                    strokeDasharray={
-                      connection.isReachableBranch ||
-                      connection.isCompleted ||
-                      connection.isActive
-                        ? undefined
-                        : "2 8"
-                    }
-                    data-connection-layer="structure"
-                  />
-                  {connection.isCompleted || connection.isActive ? (
-                    <path
-                      d={connection.path}
-                      fill="none"
-                      stroke={
-                        connection.isActive
-                          ? "rgba(94,234,212,0.96)"
-                          : "rgba(245,158,11,0.82)"
-                      }
-                      strokeWidth={connection.isActive ? 4.2 : 3.3}
-                      strokeLinecap="round"
-                      data-connection-layer="status"
-                      data-connection-state={
-                        connection.isActive ? "active" : "completed"
-                      }
-                    />
-                  ) : null}
-                </g>
-              );
-            })}
-          </svg>
-
-          <div
-            className="relative"
-            style={{ width: `${mapWidth}px`, height: `${mapHeight}px` }}
-          >
-            {currentDepthAnchor ? (
-              <div
-                ref={currentDepthAnchorRef}
-                data-map-current-anchor="true"
-                aria-hidden="true"
-                className="pointer-events-none absolute h-px w-px"
-                style={{
-                  left: `${currentDepthAnchor.x}px`,
-                  top: `${currentDepthAnchor.y}px`,
-                }}
-              />
-            ) : null}
-            {positionedRooms.map((positioned) => {
-              const { room, choiceIndex, depthIndex, nodeId, x, y } =
-                positioned;
-              const isBossRoom = depthIndex === bossRoomIndex;
-              const state = getRoomState(positioned);
-              const isOpen = state === "open";
-              const isForcedChoice =
-                isOpen && choiceIndex === forcedChoiceIndex;
-              const isLockedByTutorial =
-                isOpen &&
-                forcedChoiceIndex !== null &&
-                choiceIndex !== forcedChoiceIndex;
-              const tone = getNodeTone(room, isBossRoom);
-              const isClickable = isOpen && !isLockedByTutorial;
-              const label = `${getRoomTitle(room, isBossRoom, enemyDefs, t)} — ${t(`map.state.${isLockedByTutorial ? "closed" : state}`)}`;
-              const choiceNumber = isOpen
-                ? choiceNumbers.get(choiceIndex)
-                : undefined;
-
-              return (
-                <div
-                  key={nodeId}
-                  className="absolute"
-                  style={{ left: `${x}px`, top: `${y}px` }}
-                >
-                  {isClickable && (
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 animate-ping rounded-full bg-teal-400/40"
-                    />
-                  )}
-                  <button
-                    type="button"
-                    disabled={!isClickable}
-                    onClick={() => onSelectRoom(choiceIndex)}
-                    title={label}
-                    data-room-state={state}
-                    className={cn(
-                      "relative flex items-center justify-center rounded-full border transition-all duration-150",
-                      tone.border,
-                      tone.bg,
-                      tone.text,
-                      tone.glow,
-                      state === "visited" && "ring-2 ring-amber-300/80",
-                      isOpen &&
-                        "scale-[1.18] shadow-[0_0_44px_rgba(94,234,212,0.42)] ring-2 ring-teal-300/90",
-                      isForcedChoice &&
-                        "shadow-[0_0_30px_rgba(34,211,238,0.28)] ring-2 ring-cyan-300/90",
-                      isLockedByTutorial && "cursor-not-allowed opacity-35",
-                      state === "closed" &&
-                        "cursor-default border-dashed border-slate-300 opacity-35 grayscale",
-                      state === "later" && "opacity-90",
-                      isClickable &&
-                        "hover:scale-[1.1] hover:border-amber-300/55"
-                    )}
-                    aria-label={label}
-                    style={{
-                      width: `${nodeSize}px`,
-                      height: `${nodeSize}px`,
-                    }}
-                  >
-                    <NodeGlyph
-                      room={room}
-                      isBossRoom={isBossRoom}
-                      className="h-5 w-5"
-                    />
-                    {state === "visited" && <VisitedMark />}
-                    {choiceNumber !== undefined && (
-                      <ChoiceNumber
-                        value={choiceNumber}
-                        className="absolute -left-2 -top-2"
-                      />
-                    )}
-                  </button>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-
-      {currentRoom < map.length ? (
-        <div
-          className={cn(
-            "flex w-full max-w-5xl justify-center",
-            layout.listChoices
-              ? "map-choice-list sticky bottom-0 z-20 flex-wrap gap-2 rounded-t-2xl border border-b-0 border-amber-100/20 bg-slate-950/95 p-2 shadow-[0_-12px_30px_rgba(0,0,0,0.6)]"
-              : "flex-wrap gap-4"
-          )}
-        >
-          {currentChoices.map(({ room, choiceIndex }) => {
-            const isBossRoom = currentRoom === bossRoomIndex;
-            const roomTitle = getRoomTitle(room, isBossRoom, enemyDefs, t);
-            const enemyCount = room.enemyIds?.length ?? 0;
-            const gains = getGains(room, isBossRoom);
-            const isForcedChoice =
-              forcedChoiceIndex !== null && choiceIndex === forcedChoiceIndex;
-            const isLockedByTutorial =
-              forcedChoiceIndex !== null && !isForcedChoice;
-            const purpose = getPurpose(room, isBossRoom);
-            const choiceNumber = choiceNumbers.get(choiceIndex);
-            const kindLabel = t(`map.short.${getRoomKind(room, isBossRoom)}`);
-            const subtitle =
-              room.type === "COMBAT" && !isBossRoom && enemyCount > 0
-                ? t("map.enemyCount", { count: enemyCount })
-                : purpose;
-
-            if (layout.listChoices) {
-              return (
-                <RogueButton
-                  key={getNodeId(room, choiceIndex)}
-                  type="text"
-                  disabled={isLockedByTutorial}
-                  onClick={() => onSelectRoom(choiceIndex)}
-                  className={cn(
-                    "!flex !h-auto !min-h-12 !min-w-[15rem] !flex-1 !items-center !justify-start !gap-3 !whitespace-normal !rounded-xl !border !border-amber-100/25 !bg-slate-900 !px-3 !py-1.5 !text-left",
-                    isForcedChoice && "!border-cyan-300 !ring-2 !ring-cyan-300"
-                  )}
-                >
-                  {choiceNumber !== undefined && (
-                    <ChoiceNumber value={choiceNumber} />
-                  )}
-                  <NodeGlyph
-                    room={room}
-                    isBossRoom={isBossRoom}
-                    className="h-6 w-6 shrink-0 text-amber-100"
-                  />
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-bold leading-tight text-amber-100">
-                      {isBossRoom ? roomTitle : kindLabel}
-                    </span>
-                    <span className="block text-xs font-normal leading-snug text-slate-200">
-                      {[
-                        subtitle,
-                        ...gains
-                          .filter(({ tone }) => tone !== "resource")
-                          .map(({ text }) => text),
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </span>
-                  </span>
-                  <span aria-hidden="true" className="text-lg text-teal-300">
-                    ›
-                  </span>
-                </RogueButton>
-              );
-            }
-
+          if (!sideChoices) {
             return (
               <RogueButton
                 key={getNodeId(room, choiceIndex)}
                 type="text"
                 disabled={isLockedByTutorial}
-                className={cn(
-                  "!flex !h-auto !w-[19rem] !flex-col !items-start !gap-4 !whitespace-normal !rounded-2xl !border !border-amber-100/12 !bg-slate-950/82 !p-5 !text-left !transition-all !duration-150",
-                  isForcedChoice &&
-                    "!border-cyan-300/75 !ring-2 !ring-cyan-300/75 !ring-offset-2 !ring-offset-slate-950",
-                  "hover:!border-amber-300/35 hover:!bg-slate-900/92"
-                )}
                 onClick={() => onSelectRoom(choiceIndex)}
-              >
-                {room.type === "COMBAT" && room.enemyIds?.[0] ? (
-                  <EnemyArtwork
-                    enemyId={room.enemyIds[0]}
-                    alt=""
-                    className="h-28 w-full rounded-lg object-cover object-center"
-                  />
-                ) : (
-                  <RoomArtwork
-                    scene={
-                      room.type === "MERCHANT"
-                        ? "merchant"
-                        : room.specialType === "HEAL"
-                          ? "rest"
-                          : room.specialType === "UPGRADE"
-                            ? "forge"
-                            : room.type === "PRE_BOSS"
-                              ? "atlas"
-                              : "mysterious_tome"
-                    }
-                    className="block h-28 w-full overflow-hidden rounded-lg"
-                  />
+                className={cn(
+                  "!flex !h-auto !min-h-12 !min-w-[15rem] !flex-1 !items-center !justify-start !gap-3 !whitespace-normal !rounded-xl !border !border-amber-100/25 !bg-slate-900 !px-3 !py-1.5 !text-left",
+                  isForcedChoice && "!border-cyan-300 !ring-2 !ring-cyan-300"
                 )}
-                <div className="h-1 w-10 rounded-full bg-gradient-to-r from-amber-300/80 to-transparent" />
+              >
+                {choiceNumber !== undefined && (
+                  <ChoiceNumber value={choiceNumber} />
+                )}
+                <NodeGlyph
+                  room={room}
+                  isBossRoom={isBossRoom}
+                  className="h-6 w-6 shrink-0 text-amber-100"
+                />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-bold leading-tight text-amber-100">
+                    {isBossRoom ? roomTitle : kindLabel}
+                  </span>
+                  <span className="block text-xs font-normal leading-snug text-slate-200">
+                    {[
+                      subtitle,
+                      ...gains
+                        .filter(({ tone }) => tone !== "resource")
+                        .map(({ text }) => text),
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </span>
+                </span>
+                <span aria-hidden="true" className="text-lg text-teal-300">
+                  ›
+                </span>
+              </RogueButton>
+            );
+          }
 
-                <div className="flex w-full items-start justify-between gap-4">
-                  <div>
-                    <div className="font-[family-name:var(--font-cinzel)] text-base font-semibold uppercase tracking-[0.08em] text-amber-100">
-                      {roomTitle}
-                    </div>
-                    {subtitle && (
-                      <div className="mt-1 text-[13px] font-normal leading-snug text-slate-200/85">
-                        {subtitle}
-                      </div>
-                    )}
-                  </div>
-                  <div className="flex shrink-0 items-center gap-2">
-                    <span className="rounded-full border border-amber-400/25 bg-amber-950/60 px-3 py-1 text-xs font-semibold text-amber-200">
+          return (
+            <RogueButton
+              key={getNodeId(room, choiceIndex)}
+              type="text"
+              disabled={isLockedByTutorial}
+              className={cn(
+                "!flex !h-auto !w-full !items-stretch !justify-start !gap-3 !whitespace-normal !rounded-xl !border !border-amber-100/20 !bg-slate-950/90 !p-2.5 !text-left !transition-colors !duration-150",
+                isForcedChoice &&
+                  "!border-cyan-300/75 !ring-2 !ring-cyan-300/75 !ring-offset-2 !ring-offset-slate-950",
+                "hover:!border-amber-300/55 hover:!bg-slate-900"
+              )}
+              onClick={() => onSelectRoom(choiceIndex)}
+            >
+              {room.type === "COMBAT" && room.enemyIds?.[0] ? (
+                <EnemyArtwork
+                  enemyId={room.enemyIds[0]}
+                  alt=""
+                  className="h-24 w-28 shrink-0 rounded-lg object-cover object-top"
+                />
+              ) : (
+                <RoomArtwork
+                  scene={
+                    room.type === "MERCHANT"
+                      ? "merchant"
+                      : room.specialType === "HEAL"
+                        ? "rest"
+                        : room.specialType === "UPGRADE"
+                          ? "forge"
+                          : room.type === "PRE_BOSS"
+                            ? "atlas"
+                            : "mysterious_tome"
+                  }
+                  className="block h-24 w-28 shrink-0 overflow-hidden rounded-lg"
+                />
+              )}
+              <span className="flex min-w-0 flex-1 flex-col justify-center gap-1.5">
+                <span className="flex items-center gap-2">
+                  {choiceNumber !== undefined && (
+                    <ChoiceNumber value={choiceNumber} />
+                  )}
+                  <span className="min-w-0 flex-1 font-[family-name:var(--font-cinzel)] text-base font-semibold leading-tight text-amber-100">
+                    {roomTitle}
+                  </span>
+                  {kindLabel !== roomTitle && (
+                    <span className="shrink-0 rounded-full border border-amber-400/25 bg-amber-950/60 px-2 py-0.5 text-xs font-semibold text-amber-200">
                       {kindLabel}
                     </span>
-                    {choiceNumber !== undefined && (
-                      <ChoiceNumber value={choiceNumber} />
-                    )}
-                  </div>
-                </div>
-
+                  )}
+                </span>
+                {subtitle && (
+                  <span className="text-[13px] font-normal leading-snug text-slate-200">
+                    {subtitle}
+                  </span>
+                )}
                 {gains.length > 0 && (
-                  <div className="flex flex-wrap gap-2">
+                  <span className="flex flex-wrap gap-1.5">
                     {gains.map(({ tone, text }) => (
                       <RogueTag
                         key={tone}
                         bordered
                         className={cn(
-                          "rounded px-2 py-0.5 text-[0.62rem] font-semibold uppercase tracking-[0.16em]",
+                          "!m-0 whitespace-normal rounded px-1.5 py-0.5 text-xs font-medium",
                           GAIN_TONES[tone]
                         )}
                       >
                         {text}
                       </RogueTag>
                     ))}
-                  </div>
+                  </span>
                 )}
-              </RogueButton>
-            );
-          })}
+              </span>
+            </RogueButton>
+          );
+        })}
+      </div>
+    ) : (
+      <div className="flex flex-col items-center gap-3">
+        <div className="h-px w-32 bg-gradient-to-r from-transparent via-amber-500/25 to-transparent" />
+        <p className="font-[family-name:var(--font-cinzel)] text-base uppercase tracking-[0.3em] text-amber-100/40">
+          {t("map.floorComplete")}
+        </p>
+      </div>
+    );
+
+  return (
+    <div
+      className={cn(
+        "relative isolate flex min-h-full flex-col items-center px-4 sm:px-6",
+        sideChoices ? "justify-center py-4" : "gap-8 pt-6"
+      )}
+    >
+      <RoomArtwork
+        scene="atlas"
+        background
+        className="pointer-events-none absolute inset-x-0 top-0 -z-20 block h-[85vh] opacity-55"
+      />
+      <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-slate-950/25 via-slate-950/80 to-slate-950" />
+      {sideChoices ? (
+        <div className="flex w-full items-start justify-center gap-6">
+          <div className="shrink-0">{floorPlan}</div>
+          <div className="sticky top-4 flex min-w-0 max-w-[27rem] flex-1 flex-col gap-4">
+            {heading}
+            {tutorial}
+            {roomChoices}
+            {legend}
+          </div>
         </div>
       ) : (
-        <div className="flex flex-col items-center gap-3">
-          <div className="h-px w-32 bg-gradient-to-r from-transparent via-amber-500/25 to-transparent" />
-          <p className="font-[family-name:var(--font-cinzel)] text-base uppercase tracking-[0.3em] text-amber-100/40">
-            {t("map.floorComplete")}
-          </p>
-        </div>
+        <>
+          <div className="flex w-full max-w-5xl flex-col items-center gap-4">
+            {heading}
+            {tutorial}
+            {legend}
+          </div>
+          {floorPlan}
+          {roomChoices}
+        </>
       )}
     </div>
   );

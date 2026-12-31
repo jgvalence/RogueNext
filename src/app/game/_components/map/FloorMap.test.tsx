@@ -172,6 +172,22 @@ describe("FloorMap readability", () => {
     expect(layout.nodeSize).toBeGreaterThanOrEqual(44);
   });
 
+  it.each([
+    [1920, 855, true],
+    [1366, 768, true],
+    [1000, 700, true],
+    [844, 390, false],
+    [768, 1024, false],
+  ])("at %i × %i, choices beside the map: %s", (width, height, beside) => {
+    const layout = getMapLayout(width, height);
+    const used =
+      4 * layout.laneWidth +
+      layout.nodeSize +
+      2 * (layout.paddingX + layout.frame);
+    expect(layout.sideChoices).toBe(beside);
+    expect(used + (beside ? 336 : 0)).toBeLessThanOrEqual(width);
+  });
+
   it("separates visited, open, later and closed rooms", () => {
     const room = (
       id: string,

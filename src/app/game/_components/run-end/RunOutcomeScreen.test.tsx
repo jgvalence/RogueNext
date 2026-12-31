@@ -146,6 +146,22 @@ describe("run outcome screen", () => {
     expect(onNewRun).toHaveBeenCalledOnce();
   });
 
+  it("keeps the way out in sight, without hiding an open door", async () => {
+    const scrollIntoView = vi.fn();
+    Object.defineProperty(HTMLElement.prototype, "scrollIntoView", {
+      configurable: true,
+      value: scrollIntoView,
+    });
+    const bar = () => document.querySelector("[data-outcome-actions]")!;
+    await show("fr", { status: "VICTORY" });
+    expect(bar().className).toContain("sticky");
+    expect(screen.queryByRole("button", { name: "Voir la porte" })).toBeNull();
+    cleanup();
+    await show("fr", { status: "VICTORY", door: "la porte", isDoorOpen: true });
+    fireEvent.click(screen.getByRole("button", { name: "Voir la porte" }));
+    expect(scrollIntoView.mock.contexts[0]).toHaveTextContent("la porte");
+  });
+
   it("adds nothing when there is nothing to say", async () => {
     await show("fr", { defeatCause: null });
     expect(screen.queryByText(/Combat perdu/)).toBeNull();

@@ -1117,6 +1117,7 @@ function GameContent({
                 />
               )
             }
+            isDoorOpen={censorDoor === "OPEN" && !censor.fight}
             realm={state.currentBiome}
             floor={state.floor}
             currentRoom={state.currentRoom}
