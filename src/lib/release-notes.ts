@@ -48,8 +48,8 @@ export const RELEASE_NOTES: readonly ReleaseNote[] = [
     date: "2026-12-31",
     rulesVersion: "2026-12-31.5",
     title: {
-      fr: "Mode infini : une pente, plus un mur",
-      en: "Infinite mode: a slope, no longer a wall",
+      fr: "Des boss qui se montrent, un infini qui monte",
+      en: "Bosses that show themselves, an Infinite mode that climbs",
     },
     sections: [
       {
@@ -58,6 +58,22 @@ export const RELEASE_NOTES: readonly ReleaseNote[] = [
           {
             fr: "Mode infini : après l’étage 3, les ennemis gagnent 30 % de PV et 20 % de dégâts par étage, au lieu de 85 % et 60 %. Chaque étage reste nettement plus dur que le précédent.",
             en: "Infinite mode: after floor 3, enemies gain 30% HP and 20% damage per floor, instead of 85% and 60%. Each floor is still clearly harder than the last.",
+          },
+          {
+            fr: "L’Ombre de Dagda, l’Aspect de l’Hydre et Méduse tombaient trop souvent avant leur phase 2. À partir de la D1, vos coups s’arrêtent au seuil de cette phase tant que le boss n’a pas agi, comme contre la Cabane de Baba Yaga : les dégâts en trop sont perdus.",
+            en: "Dagda’s Shadow, the Aspect of the Hydra and Medusa fell too often before their phase 2. From D1 on, your blows stop at the threshold of that phase until the boss has acted, as against Baba Yaga’s Hut: the extra damage is lost.",
+          },
+          {
+            fr: "Scribe : Calligraphie améliore 2 cartes en main pour le combat, au lieu d’une.",
+            en: "Scribe: Calligraphy upgrades 2 cards in hand for the fight, instead of one.",
+          },
+          {
+            fr: "Griot : Vers du Blizzard devient une carte rare. Ses effets ne changent pas.",
+            en: "Griot: Blizzard Verse becomes a rare card. Its effects stay the same.",
+          },
+          {
+            fr: "Au Caveau des Civilisations, une relique coûte 75, 100 ou 140 or selon sa rareté, au lieu de 75 or pour toutes. Le prix est écrit sur chacune.",
+            en: "In the Vault of Civilizations, a relic costs 75, 100 or 140 gold depending on its rarity, instead of 75 gold for all. Each one shows its price.",
           },
         ],
       },

@@ -105,3 +105,54 @@ Règles en ligne (`2026-12-29.6`), puis version complète avec les dix histoires
 | `2026-12-30.1` | 72  | 70  | 65  | 45  | 41  |
 
 Par héros, sur ces 1 920 parties : Scribe 49 → 52, Bibliothécaire 43 → 56, Griot 72 → 67, Fou 60 → 57. L'écart entre le premier et le dernier passe de 29 à 15 points.
+
+## Reprise du 31 décembre
+
+Règles `2026-12-31.5`.
+
+### Le Scribe : Calligraphie améliore deux cartes
+
+400 parties de la D1 à la D5 par version pour le pilote « tour entier », 800 pour l'autre.
+
+| Pilote              | Une carte | Deux cartes |
+| ------------------- | :-------: | :---------: |
+| Tour entier         |   47 %    |    54 %     |
+| Une carte à la fois |   16 %    |    15 %     |
+
+- Contre Le Censeur, avec 99 decks gagnants : 17 victoires, puis 22.
+- **Le gain ne profite qu'au pilote qui prépare son tour.** L'autre n'y gagne rien : l'écart d'un point est dans la marge d'erreur.
+
+### Dagda, l'Hydre et Méduse vus jusqu'à leur phase 2
+
+152 decks gagnants, pilote « tour entier », sans puis avec l'arrêt des coups au seuil de la phase 2 (`GATED_BOSSES`).
+
+| Boss   | Phase 2 vue | Combats de 3 tours ou moins |   Tours   | Victoires |
+| ------ | :---------: | :-------------------------: | :-------: | :-------: |
+| Dagda  |   86 → 95   |           43 → 26           | 3,9 → 4,4 | 100 → 100 |
+| Hydre  |   90 → 96   |           49 → 36           | 3,6 → 4,1 |  99 → 99  |
+| Méduse |   90 → 95   |           51 → 43           | 3,4 → 3,8 | 100 → 100 |
+
+Phase 2, combats courts et victoires en pourcentage. Ces decks sont tous gagnants : les victoires ne disent rien d'un deck plus faible.
+
+### Le Griot en D4 et D5 : Vers du Blizzard devient rare
+
+Pilote « tour entier », D4 et D5 réunies. Marge de 4 à 5 points sur 480 parties, 6 à 7 sur 240.
+
+| Un seul changement                                        | Parties | Victoires |
+| --------------------------------------------------------- | :-----: | :-------: |
+| Aucun                                                     |   480   |   48 %    |
+| Refrain : Énergie donnée 2 fois par tour au plus          |   240   |   46 %    |
+| Refrain : Énergie donnée 1 fois par tour au plus          |   240   |   45 %    |
+| Vers du Blizzard retiré du jeu                            |   480   |   40 %    |
+| Vers du Blizzard à 6 Armure au lieu de 10                 |   240   |   49 %    |
+| Vers du Blizzard, Faible pendant un tour au lieu de deux  |   240   |   44 %    |
+| Faible pendant un tour et 7 Armure                        |   240   |   47 %    |
+| Faible pendant un tour, 7 Armure et 7 dégâts au lieu de 9 |   240   |   45 %    |
+| Vers du Blizzard à 3 Énergie                              |   240   |   44 %    |
+| **Vers du Blizzard rare, mêmes chiffres**                 | **480** | **44 %**  |
+
+- Les autres héros gagnent 32 à 39 % de ces parties (Scribe avec Calligraphie à deux cartes : 39 %).
+- La carte était dans 49 % des decks passés à l'étage 2, et dans 36 % une fois rare. Ceux qui l'ont gagnent 64 %, les autres 36 %.
+- **L'écart se réduit, il ne disparaît pas**, et 4 points restent dans la marge d'erreur. L'effet de la carte, lui, est confirmé sur deux séries de graines (9 et 7 points).
+- Le pilote « une carte à la fois » ne trouve pas le Griot trop fort : 13 % en D4 et D5, 10 % sans la carte. Un réglage plus dur le pénaliserait d'abord. La force du Griot vient surtout d'un tour bien préparé.
+- Aucune partie d'une vraie personne avec lui n'est enregistrée à ce jour : ces chiffres viennent du robot seul.
