@@ -351,4 +351,10 @@ describe("rules of the elites", () => {
     expect(losses).toEqual([25, 23, 21, 19, 17, 17]);
     expect(badge(next(state))!.steps).toBe(0);
   });
+
+  it("the Domovoi Titan wants 1 Energy left", () => {
+    const start = fight("domovoi_titan", 1, "Hearth Smash");
+    expect(lose(withPlayer(start, { energyCurrent: 1 }))).toBe(18);
+    expect(lose(withPlayer(start, { energyCurrent: 0 }))).toBe(21);
+  });
 });

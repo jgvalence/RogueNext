@@ -2440,6 +2440,11 @@ export const en = {
         label: "The Hunt",
         text: "Each turn, it takes {{max}} cards played to shake it off. Each missing card adds {{stride}} damage to its hits. Damage added: {{value}}",
       },
+      domovoi_titan: {
+        badge: "OFFERING",
+        label: "Offering",
+        text: "End your turn with at least 1 Energy and it is content. Otherwise, its attack deals {{max}}% more",
+      },
       scroll_serpent: {
         badge: "SWALLOWER",
         label: "Card Swallower",

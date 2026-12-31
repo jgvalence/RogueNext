@@ -3,6 +3,7 @@ import type { EnemyAbility, EnemyState } from "../../schemas/entities";
 import type { EnemyIntentExtraEffect } from "../enemy-intent-preview";
 import type { RNG } from "../rng";
 import { ANUBIS_CHAMPION } from "./anubis-champion";
+import { DOMOVOI_TITAN } from "./domovoi-titan";
 import { ELDER_HYBRID } from "./elder-hybrid";
 import { HUITZILOPOCHTLI_ENFORCER } from "./huitzilopochtli-enforcer";
 import { JORMUNGANDR_SPAWN } from "./jormungandr-spawn";
@@ -25,6 +26,7 @@ const ELITE_RULE_LEVEL = 1;
 const FULL_ELITE_RULE_LEVEL = 2;
 const RULES: Partial<Record<string, EliteRule>> = {
   anubis_champion: ANUBIS_CHAMPION,
+  domovoi_titan: DOMOVOI_TITAN,
   elder_hybrid: ELDER_HYBRID,
   huitzilopochtli_enforcer: HUITZILOPOCHTLI_ENFORCER,
   jormungandr_spawn: JORMUNGANDR_SPAWN,

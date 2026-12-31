@@ -2308,6 +2308,11 @@ export const fr = {
         label: "Traque",
         text: "À chaque tour, il faut {{max}} cartes jouées pour le semer. Chaque carte qui manque ajoute {{stride}} dégâts à ses coups. Dégâts ajoutés : {{value}}",
       },
+      domovoi_titan: {
+        badge: "OFFRANDE",
+        label: "Offrande",
+        text: "Finissez votre tour avec au moins 1 Énergie : il s’en contente. Sinon, son attaque fait {{max}} % de plus",
+      },
       scroll_serpent: {
         badge: "AVALEUR",
         label: "Avaleur de cartes",
