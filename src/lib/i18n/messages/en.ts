@@ -2446,6 +2446,11 @@ export const en = {
         label: "Drunk on Ink",
         text: "Its hits deal {{value}} more damage, but each Ink you keep takes {{extra}} off, up to {{max}}",
       },
+      morrigan_chosen: {
+        badge: "OMEN {{max}}/{{value}}",
+        label: "Morrigan's Omen",
+        text: "Play exactly {{value}} cards this turn: its next attack loses a third of its damage. Otherwise it hits {{extra}}% harder. Cards played: {{max}}",
+      },
     },
     late: {
       embalmer: {

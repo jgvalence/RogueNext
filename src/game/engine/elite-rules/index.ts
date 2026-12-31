@@ -2,6 +2,7 @@ import type { CombatState } from "../../schemas/combat-state";
 import type { EnemyAbility, EnemyState } from "../../schemas/entities";
 import type { EnemyIntentExtraEffect } from "../enemy-intent-preview";
 import type { RNG } from "../rng";
+import { MORRIGAN_CHOSEN } from "./morrigan-chosen";
 import { SEKHMET_CHOSEN } from "./sekhmet-chosen";
 import { alive, flag, setFlags } from "./shared";
 import type { EliteRule } from "./types";
@@ -10,6 +11,7 @@ import type { EliteRule } from "./types";
 const ELITE_RULE_LEVEL = 1;
 const FULL_ELITE_RULE_LEVEL = 2;
 const RULES: Partial<Record<string, EliteRule>> = {
+  morrigan_chosen: MORRIGAN_CHOSEN,
   sekhmet_chosen: SEKHMET_CHOSEN,
 };
 

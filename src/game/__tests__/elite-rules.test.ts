@@ -2,8 +2,9 @@
 import { describe, expect, it } from "vitest";
 import { makeTestCombat, makeTestRunState } from "@/test/factories/game-state";
 import { buildAllyDefsMap, buildCardDefsMap, buildEnemyDefsMap } from "../data";
-import { beginFirstTurn, initCombat } from "../engine/combat";
-import { synchronizeEliteRules } from "../engine/elite-rules";
+import { playCard } from "../engine/cards";
+import { beginFirstTurn, initCombat, startPlayerTurn } from "../engine/combat";
+import { getEliteRule, synchronizeEliteRules } from "../engine/elite-rules";
 import { executeOneEnemyTurn } from "../engine/enemies";
 import { computeIncomingDamage } from "../engine/incoming-damage";
 import { createRNG } from "../engine/rng";
@@ -57,6 +58,9 @@ const withPlayer = (
   synchronizeEliteRules({ ...state, player: { ...state.player, ...player } });
 const withInk = (state: CombatState, inkCurrent: number) =>
   withPlayer(state, { inkCurrent });
+/** The hero has no Block left when the blow lands. */
+const bare = (state: CombatState) =>
+  withPlayer(state, { block: 0, buffs: [], energyCurrent: 9 });
 const act = (state: CombatState) =>
   executeOneEnemyTurn(
     state,
@@ -71,6 +75,22 @@ function lose(state: CombatState): number {
   expect(computeIncomingDamage(state, enemyDefs).player.hpLoss).toBe(lost);
   return lost;
 }
+const play = (state: CombatState, definitionId: string, id = "played") =>
+  playCard(
+    {
+      ...state,
+      hand: [
+        ...state.hand.filter(({ instanceId }) => instanceId !== id),
+        { instanceId: id, definitionId, upgraded: false },
+      ],
+    },
+    id,
+    state.enemies[0]!.instanceId,
+    false,
+    cardDefs,
+    createRNG("play")
+  );
+const badge = (state: CombatState) => getEliteRule(state, state.enemies[0]!);
 
 describe("rules of the elites", () => {
   it("each Ink kept calms Sekhmet's Chosen, three at most", () => {
@@ -81,5 +101,26 @@ describe("rules of the elites", () => {
     expect(losses(0)).toEqual([14, 14, 14, 14]);
     expect(losses(1)).toEqual([17, 15, 11, 11]);
     expect(losses(2)).toEqual([19, 17, 13, 13]);
+  });
+
+  it("the exact number of cards softens the blow of Morrigan's Chosen", () => {
+    const start = fight("morrigan_chosen", 2, "War Crow");
+    const { value } = badge(start)!;
+    expect(value).toBeGreaterThanOrEqual(2);
+    let state = start;
+    const losses = [lose(state)];
+    for (let card = 1; card <= value + 1; card++) {
+      state = play(state, "defend", `c${card}`);
+      expect(badge(state)).toMatchObject({ value, max: card });
+      losses.push(lose(bare(state)));
+    }
+    // 17 written: 24 when angry, 12 with the right number.
+    expect(losses).toEqual([...Array<number>(value).fill(24), 12, 24]);
+    // Another number each turn, counted from zero.
+    const later = startPlayerTurn(act(state), createRNG("turn"));
+    expect(badge(later)!.max).toBe(0);
+    expect(badge(later)!.value).not.toBe(value);
+    expect(lose(fight("morrigan_chosen", 1, "War Crow"))).toBe(24);
+    expect(lose(fight("morrigan_chosen", 0, "War Crow"))).toBe(17);
   });
 });

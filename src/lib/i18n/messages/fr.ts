@@ -2314,6 +2314,11 @@ export const fr = {
         label: "Ivresse d’encre",
         text: "Ses coups font {{value}} dégâts de plus, mais chaque Encre que vous gardez en enlève {{extra}}, {{max}} au plus",
       },
+      morrigan_chosen: {
+        badge: "PRÉSAGE {{max}}/{{value}}",
+        label: "Présage de Morrigan",
+        text: "Jouez exactement {{value}} cartes ce tour : sa prochaine attaque perd un tiers de ses dégâts. Sinon, elle frappe {{extra}} % plus fort. Cartes jouées : {{max}}",
+      },
     },
     late: {
       embalmer: {

@@ -264,6 +264,24 @@ describe("enemy intent previews", () => {
     expect(summary.remaining).toBe(1);
   });
 
+  it("writes the rule of an elite on it, with the cards already played", async () => {
+    await i18n.changeLanguage("fr");
+    const enemy = buildEnemyState("morrigan_chosen", 0, {
+      mechanicFlags: { eliteRule: 1, omen: 3, omenCards: 2 },
+    });
+    const combat = buildCombatState(enemy, { difficultyLevel: 1 });
+    expect(
+      buildEnemyStatusMarkers(enemy, combat)
+        .filter(({ key }) => key.startsWith("rule-"))
+        .map(({ compactLabel, detailText }) => [compactLabel, detailText])
+    ).toEqual([
+      [
+        "PRÉSAGE 2/3",
+        "Jouez exactement 3 cartes ce tour : sa prochaine attaque perd un tiers de ses dégâts. Sinon, elle frappe 40 % plus fort. Cartes jouées : 2",
+      ],
+    ]);
+  });
+
   it("writes the rule of an ordinary enemy and announces it", async () => {
     await i18n.changeLanguage("fr");
     const enemy = buildEnemyState("sidhe_raider", 0, {
