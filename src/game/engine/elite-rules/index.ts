@@ -2,6 +2,7 @@ import type { CombatState } from "../../schemas/combat-state";
 import type { EnemyAbility, EnemyState } from "../../schemas/entities";
 import type { EnemyIntentExtraEffect } from "../enemy-intent-preview";
 import type { RNG } from "../rng";
+import { JORMUNGANDR_SPAWN } from "./jormungandr-spawn";
 import { KOSCHEI_HERALD } from "./koschei-herald";
 import { MORRIGAN_CHOSEN } from "./morrigan-chosen";
 import { SEKHMET_CHOSEN } from "./sekhmet-chosen";
@@ -15,6 +16,7 @@ export { SOUL_CARD_ID } from "./koschei-herald";
 const ELITE_RULE_LEVEL = 1;
 const FULL_ELITE_RULE_LEVEL = 2;
 const RULES: Partial<Record<string, EliteRule>> = {
+  jormungandr_spawn: JORMUNGANDR_SPAWN,
   koschei_herald: KOSCHEI_HERALD,
   morrigan_chosen: MORRIGAN_CHOSEN,
   sekhmet_chosen: SEKHMET_CHOSEN,

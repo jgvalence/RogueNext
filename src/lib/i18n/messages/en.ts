@@ -2395,6 +2395,11 @@ export const en = {
         label: "Call of Valhalla",
         text: "Each turn, she calls a card from your hand. If you do not play it, she exhausts it and her attack deals {{value}}% more",
       },
+      jormungandr_spawn: {
+        badge: "COIL",
+        label: "Coil",
+        text: "Each turn, it squeezes a card in your hand: you can no longer play it. Make it lose {{max}} HP this turn to free the card. {{value}} HP to go",
+      },
       scroll_serpent: {
         badge: "SWALLOWER",
         label: "Card Swallower",

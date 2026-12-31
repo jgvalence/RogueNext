@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { makeTestCombat, makeTestRunState } from "@/test/factories/game-state";
 import { buildAllyDefsMap, buildCardDefsMap, buildEnemyDefsMap } from "../data";
 import { getBuffStacks } from "../engine/buffs";
-import { playCard } from "../engine/cards";
+import { canPlayCard, playCard } from "../engine/cards";
 import { beginFirstTurn, endPlayerTurn, initCombat, startPlayerTurn } from "../engine/combat";
 import { getEliteRule, SOUL_CARD_ID, synchronizeEliteRules } from "../engine/elite-rules";
 import { executeOneEnemyTurn } from "../engine/enemies";
@@ -60,6 +60,10 @@ const withPlayer = (
   synchronizeEliteRules({ ...state, player: { ...state.player, ...player } });
 const withInk = (state: CombatState, inkCurrent: number) =>
   withPlayer(state, { inkCurrent });
+const withHp = (state: CombatState, currentHp: number): CombatState => ({
+  ...state,
+  enemies: state.enemies.map((e, i) => (i === 0 ? { ...e, currentHp } : e)),
+});
 /** The hero has no Block left when the blow lands. */
 const bare = (state: CombatState) =>
   withPlayer(state, { block: 0, buffs: [], energyCurrent: 9 });
@@ -93,6 +97,7 @@ const play = (state: CombatState, definitionId: string, id = "played") =>
     createRNG("play")
   );
 const badge = (state: CombatState) => getEliteRule(state, state.enemies[0]!);
+const elite = (state: CombatState) => state.enemies[0]!;
 const next = (state: CombatState) =>
   startPlayerTurn(act(endPlayerTurn(state)), createRNG("turn"));
 
@@ -193,5 +198,22 @@ describe("rules of the elites", () => {
     expect(ignored.exhaustPile.map((c) => c.instanceId)).toEqual([cardId]);
     expect(act(ignored).player.currentHp).toBe(60 - 25);
     expect(next(start).markedCard).toBeDefined();
+  });
+
+  it("the Jormungandr Spawn lets the card go once hurt enough", () => {
+    const start = fight("jormungandr_spawn", 1, "Serpent Crush");
+    const { cardId } = start.markedCard!;
+    const grip = Number(badge(start)!.max);
+    expect(canPlayCard(start, cardId, cardDefs)).toBe(false);
+    expect(play(start, "strike", cardId).discardPile).toEqual([]);
+    const hurt = (hp: number) =>
+      synchronizeEliteRules(withHp(start, elite(start).maxHp - hp));
+    expect(canPlayCard(hurt(grip - 1), cardId, cardDefs)).toBe(false);
+    expect(badge(hurt(grip - 1))!.value).toBe(1);
+    expect(canPlayCard(hurt(grip), cardId, cardDefs)).toBe(true);
+    // The hand is discarded as usual at the end of the turn.
+    const ended = endPlayerTurn(start);
+    expect(ended.discardPile.map((c) => c.instanceId)).toContain(cardId);
+    expect(ended.markedCard).toBeUndefined();
   });
 });

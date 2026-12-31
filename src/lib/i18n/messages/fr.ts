@@ -2263,6 +2263,11 @@ export const fr = {
         label: "Appel du Valhalla",
         text: "À chaque tour, elle appelle une carte de votre main. Si vous ne la jouez pas, elle l’épuise et son attaque fait {{value}} % de plus",
       },
+      jormungandr_spawn: {
+        badge: "ÉTREINTE",
+        label: "Étreinte",
+        text: "À chaque tour, il serre une carte de votre main : vous ne pouvez plus la jouer. Faites-lui perdre {{max}} PV dans le tour pour la libérer. Encore {{value}} PV",
+      },
       scroll_serpent: {
         badge: "AVALEUR",
         label: "Avaleur de cartes",
