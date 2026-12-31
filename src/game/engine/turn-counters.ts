@@ -31,6 +31,9 @@ export function addTurnCounter(
   return setTurnCounter(state, name, getTurnCounter(state, name) + value);
 }
 
+/** Ink that cards made the hero lose, on top of `analyticsInkSpent`. */
+export const INK_BURNT = "ink_burnt";
+
 /** Counters kept until the end of the fight. */
 export function getFightCounter(state: Counters, name: string): number {
   return Math.max(0, state.relicCounters?.[name] ?? 0);

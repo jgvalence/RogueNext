@@ -8,6 +8,7 @@ import type {
   RewriteWord,
 } from "../schemas/entities";
 import { shouldHideEnemyIntent } from "./difficulty";
+import { applyEliteStrike } from "./elite-rules";
 import { strengthenAbilityBlock } from "./enemy-block";
 import {
   getEnemyIntentAbilityExtraEffects,
@@ -134,15 +135,18 @@ function rewriteEffects(effects: Effect[], word: RewriteWord): Effect[] {
 }
 
 /**
- * The action as it now reads: the definition, with the Block of a tougher enemy,
- * plus the player's rewriting.
+ * The action as it now reads: the definition, with the Block of a tougher enemy
+ * and the omen of an elite, plus the player's rewriting.
  */
 export function readAbility(
   enemy: EnemyState,
   def: EnemyDefinition,
   definedAbility: EnemyAbility
 ): EnemyAbility {
-  const ability = strengthenAbilityBlock(enemy, def, definedAbility);
+  const ability = applyEliteStrike(
+    enemy,
+    strengthenAbilityBlock(enemy, def, definedAbility)
+  );
   const rewrite = getActiveRewrite(enemy);
   if (!rewrite) return ability;
   return { ...ability, effects: rewriteEffects(ability.effects, rewrite.word) };

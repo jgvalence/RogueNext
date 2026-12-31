@@ -64,6 +64,11 @@ import {
 } from "./medusa";
 import { beginHydraPlayerAction, synchronizeHydraCombatState } from "./hydra";
 import { synchronizeKoscheiCombatState } from "./koschei";
+import {
+  beginEliteCard,
+  isCardSqueezed,
+  registerEliteCardPlayed,
+} from "./elite-rules";
 import { registerWeaverCardPlayed } from "./late-enemies";
 import { registerOrdinaryCardPlayed } from "./ordinary-rules";
 import { synchronizeOsirisCombatState } from "./osiris-judgment";
@@ -150,6 +155,7 @@ export function canPlayCard(
     return false;
   if (state.playerDisruption?.frozenHandCardIds?.includes(instanceId))
     return false;
+  if (isCardSqueezed(state, instanceId)) return false;
 
   const effectiveEnergyCost =
     getEffectiveCardEnergyCost(
@@ -292,6 +298,7 @@ export function playCard(
   energyCost += getArchivistCardCostModifier(state, instanceId);
   if (state.playerDisruption?.frozenHandCardIds?.includes(instanceId))
     return state;
+  if (isCardSqueezed(state, instanceId)) return state;
 
   // Validate costs
   const missingEnergy = Math.max(0, energyCost - state.player.energyCurrent);
@@ -300,7 +307,7 @@ export function playCard(
 
   // Deduct costs
   let current: CombatState = {
-    ...beginDagdaCard(beginHydraPlayerAction(state)),
+    ...beginDagdaCard(beginHydraPlayerAction(beginEliteCard(state))),
     analyticsInkSpent: (state.analyticsInkSpent ?? 0) + inkCost,
     analyticsInkedCardsPlayed:
       (state.analyticsInkedCardsPlayed ?? 0) + (isUsingInkedVariant ? 1 : 0),
@@ -430,7 +437,11 @@ export function playCard(
     inkCost
   );
   current = registerOrdinaryCardPlayed(
-    registerWeaverCardPlayed(anansiCardResult.state),
+    registerEliteCardPlayed(registerWeaverCardPlayed(anansiCardResult.state), {
+      instanceId,
+      definitionId: cardInst.definitionId,
+      type: effectiveDefinition.type,
+    }),
     instanceId
   );
 

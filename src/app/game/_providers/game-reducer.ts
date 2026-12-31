@@ -361,7 +361,7 @@ export function createGameReducer(deps: ReducerDeps) {
         }
 
         if (state.rewriting) combat = { ...combat, rewritingEnabled: true };
-        combat = beginFirstTurn(combat);
+        combat = beginFirstTurn(combat, rng);
 
         return applySurvivalOnceIfNeeded(
           {
@@ -489,9 +489,8 @@ export function createGameReducer(deps: ReducerDeps) {
         return state.combat
           ? {
               ...state,
-              combat: resolveHandDiscard(
-                state.combat,
-                action.payload.cardInstanceId
+              combat: synchronizeBossStates(
+                resolveHandDiscard(state.combat, action.payload.cardInstanceId)
               ),
             }
           : state;
@@ -502,7 +501,9 @@ export function createGameReducer(deps: ReducerDeps) {
           state.combat,
           action.payload.cardInstanceId
         );
-        const combat = triggerExhaustPowers(state.combat, exhausted);
+        const combat = synchronizeBossStates(
+          triggerExhaustPowers(state.combat, exhausted)
+        );
         return {
           ...state,
           combat: combat === exhausted ? combat : checkCombatEnd(combat),

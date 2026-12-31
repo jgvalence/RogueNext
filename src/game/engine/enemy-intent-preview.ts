@@ -4,6 +4,7 @@ import { maybeTriggerBossPhase } from "./boss-mechanics";
 import { getPhaseTwoHp, hasEnteredPhaseTwo } from "./boss-mechanics/phase-two";
 import { getCounterplayStrike } from "./counterplay";
 import type { EffectTarget } from "./effects";
+import { getEliteIntentExtras } from "./elite-rules";
 import { getOrdinaryIntentExtras } from "./ordinary-rules";
 import { getEnemyHitModifier } from "./opening-traits";
 import {
@@ -104,6 +105,8 @@ export type EnemyIntentExtraEffect =
         | "STEAL_POTION"
         | "STEAL_GOLD"
         | "EAT_ENERGY"
+        | "STEAL_INK"
+        | "EXPOSE"
         | "FLEE";
       value: number;
     }
@@ -1342,6 +1345,7 @@ export const getEnemyIntentRuleExtras = (
   state: CombatState,
   enemy: EnemyState
 ): EnemyIntentExtraEffect[] => [
+  ...getEliteIntentExtras(state, enemy),
   ...getOrdinaryIntentExtras(state, enemy),
 ];
 

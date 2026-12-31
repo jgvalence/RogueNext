@@ -15,6 +15,7 @@ import { getBuffStacks } from "./buffs";
 import { applyBuff } from "./buffs";
 import { registerBossBlockGain, registerBossInkSpent } from "./boss-progress";
 import { addInk, gainInk } from "./ink-gain";
+import { registerEliteBlow } from "./elite-rules";
 import { triggerInkRage } from "./ink-rage";
 import { triggerExhaustPowers } from "./lasting-power-triggers";
 import {
@@ -321,6 +322,7 @@ function applyInkPowerInternal(
           "player"
         );
         current = registerCernunnosDamage(current, enemy.instanceId, "player");
+        current = registerEliteBlow(current, enemy);
       }
       return synchronizeBossStates(current);
     }
@@ -496,6 +498,7 @@ function applyInkPowerInternal(
             targetInstanceId,
             "player"
           );
+          current = registerEliteBlow(current, targetEnemy);
         }
       }
       return synchronizeBossStates(advanceGriotRefrain(current, rng));

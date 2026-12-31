@@ -754,7 +754,7 @@ export const fr = {
         subtitle: "Les Tomes se contaminent",
         name: "Veilleur",
         description:
-          "Les ennemis deviennent un peu plus menaçants. Certains ennemis vont par deux et s’entraident.",
+          "Les ennemis deviennent un peu plus menaçants. Chaque élite suit une règle à elle, à lire sur l’ennemi. Certains ennemis vont par deux et s’entraident.",
       },
       2: {
         chapter: "Chapitre III — Corruption",
@@ -1249,6 +1249,9 @@ export const fr = {
       current: "Actuelle",
       upgraded: "Améliorée",
       gazed: "Regard −{{value}} PV",
+      called: "Appelée",
+      squeezed: "Serrée",
+      winded: "Vent +{{value}}",
       petrified: "Pétrifiée",
       frozen: "Gelée",
       webbed: "Piégée",
@@ -2242,6 +2245,8 @@ export const fr = {
     embalmEnemy: "Poison de {{enemy}} changé en {{value}} Armure",
     sacrificeEnemy: "Sacrifie {{enemy}} : +{{heal}} PV, +{{value}} Force",
     ruleIntent: {
+      STEAL_INK: "Vole {{value}} Encre",
+      EXPOSE: "Se découvre",
       SWALLOW_CARD: "Avale votre dernière carte",
       STEAL_POTION: "Vole une potion",
       STEAL_GOLD: "Vole {{value}} or",

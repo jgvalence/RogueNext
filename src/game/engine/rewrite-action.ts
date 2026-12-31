@@ -2,6 +2,7 @@ import type { CombatState } from "../schemas/combat-state";
 import type { EnemyDefinition, RewriteWord } from "../schemas/entities";
 import { registerBossBlockGain, registerBossInkSpent } from "./boss-progress";
 import { appendCombatFeedback } from "./combat-feedback";
+import { synchronizeEliteRules } from "./elite-rules";
 import { spendInk } from "./ink";
 import { triggerInkRage } from "./ink-rage";
 import { getRewriteOptions, markRewrite } from "./intent-rewrite";
@@ -47,9 +48,11 @@ export function rewriteIntent(
     markRewrite(next, enemyInstanceId, word, targetId)
   );
   return appendCombatFeedback(
-    registerBossBlockGain(
-      rewritten,
-      rewritten.player.block - next.player.block
+    synchronizeEliteRules(
+      registerBossBlockGain(
+        rewritten,
+        rewritten.player.block - next.player.block
+      )
     ),
     [{ kind: "ink", target: enemyInstanceId, source: "player" }]
   );

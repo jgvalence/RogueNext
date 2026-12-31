@@ -1,3 +1,4 @@
+import { applyEliteAction } from "./elite-rules";
 import { applyEmbalming, applySunRise } from "./late-enemies";
 import { applyOrdinaryRule } from "./ordinary-rules";
 import {
@@ -359,13 +360,17 @@ export function executeOneEnemyTurn(
   current = collectCombatFeedback(
     current,
     applyOrdinaryRule(
-      applySunRise(
-        applyEmbalming(
-          applyPackSynergy(current, freshEnemy, ability, enemyDefs),
-          freshEnemy,
-          ability
+      applyEliteAction(
+        applySunRise(
+          applyEmbalming(
+            applyPackSynergy(current, freshEnemy, ability, enemyDefs),
+            freshEnemy,
+            ability
+          ),
+          freshEnemy
         ),
-        freshEnemy
+        freshEnemy,
+        state
       ),
       freshEnemy
     ),

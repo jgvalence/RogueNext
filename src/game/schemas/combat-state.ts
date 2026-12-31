@@ -157,6 +157,15 @@ export const CombatStateSchema = z.object({
     .array(z.object({ enemyId: z.string(), item: UsableItemInstanceSchema }))
     .optional(),
   goldCarriedOff: z.number().int().min(0).optional(),
+  // The card an elite watches in hand, and those its wind weighs on.
+  markedCard: z
+    .object({
+      enemyId: z.string(),
+      cardId: z.string(),
+      mark: z.enum(["CALLED", "SQUEEZED"]),
+    })
+    .optional(),
+  windedCardIds: z.array(z.string()).optional(),
 });
 type ParsedCombatState = z.infer<typeof CombatStateSchema>;
 export type CombatState = Omit<

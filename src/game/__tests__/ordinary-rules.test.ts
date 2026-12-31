@@ -40,7 +40,7 @@ function fight(ids: string[], level: number): CombatState {
     cardDefs,
     rng
   );
-  const combat = beginFirstTurn(start);
+  const combat = beginFirstTurn(start, rng);
   return {
     ...combat,
     enemyDamageScale: 1,

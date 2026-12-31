@@ -7,6 +7,7 @@ import {
   TURN_BONUSES,
 } from "@/game/engine/creature-effects";
 import { getStains } from "@/game/engine/ink-gambles";
+import { getEliteRule } from "@/game/engine/elite-rules";
 import { getLateRule } from "@/game/engine/late-enemies";
 import { getOrdinaryRule } from "@/game/engine/ordinary-rules";
 import { getPackRule } from "@/game/engine/pack-synergies";
@@ -1601,7 +1602,9 @@ function buildEnemyRuleMarkers(
   enemy: CombatState["enemies"][number],
   context?: CombatState
 ): StatusMarker[] {
-  const ownRule = context ? getOrdinaryRule(context, enemy) : null;
+  const ownRule = context
+    ? (getEliteRule(context, enemy) ?? getOrdinaryRule(context, enemy))
+    : null;
   const lateRule = getLateRule(enemy);
   const rule =
     ownRule ?? lateRule ?? (context ? getPackRule(context, enemy) : null);

@@ -1150,7 +1150,7 @@ function startCombat(
   const drawCountBeforeRelics = combat.player.drawCount;
   combat = applyRelicsOnCombatStart(combat, runState.relicIds, rng);
   combat = adjustOpeningHandForRelics(combat, drawCountBeforeRelics, rng);
-  combat = beginFirstTurn(combat);
+  combat = beginFirstTurn(combat, rng);
   return createCtx(
     runState,
     combat,

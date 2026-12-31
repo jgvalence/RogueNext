@@ -740,7 +740,7 @@ export const en = {
         subtitle: "The Tomes grow corrupt",
         name: "Watcher",
         description:
-          "Enemies are a bit more dangerous. Some enemies come in pairs and help each other.",
+          "Enemies are a bit more dangerous. Each elite follows a rule of its own, written on it. Some enemies come in pairs and help each other.",
       },
       2: {
         chapter: "Chapter III — Corruption",
@@ -1414,6 +1414,9 @@ export const en = {
       current: "Current",
       upgraded: "Upgraded",
       gazed: "Stare −{{value}} HP",
+      called: "Called",
+      squeezed: "Squeezed",
+      winded: "Wind +{{value}}",
       petrified: "Petrified",
       frozen: "Frozen",
       webbed: "Webbed",
@@ -2374,6 +2377,8 @@ export const en = {
     embalmEnemy: "Poison of {{enemy}} turned into {{value}} Block",
     sacrificeEnemy: "Sacrifices {{enemy}}: +{{heal}} HP, +{{value}} Strength",
     ruleIntent: {
+      STEAL_INK: "Steals {{value}} Ink",
+      EXPOSE: "Leaves itself open",
       SWALLOW_CARD: "Swallows your last card",
       STEAL_POTION: "Steals a potion",
       STEAL_GOLD: "Steals {{value}} gold",

@@ -95,9 +95,11 @@ export function getCardEnergyCost(
 ): number {
   if (!state) return printed;
   const cost = getOwnEnergyCost(state, card, printed, instanceId);
+  // The wind of an elite weighs on some cards of the hand.
+  const wind = instanceId && state.windedCardIds?.includes(instanceId) ? 1 : 0;
   return cost >= COSTLY_CARD_ENERGY
-    ? Math.max(1, cost - getStoryDiscount(state, "COSTLY_CARD_DISCOUNT"))
-    : cost;
+    ? Math.max(1, cost - getStoryDiscount(state, "COSTLY_CARD_DISCOUNT")) + wind
+    : cost + wind;
 }
 
 /** What a card of the hand costs right now, its upgrade included. */

@@ -55,6 +55,11 @@ import {
 } from "./archivist";
 import { initializeFenrirCombat, resetFenrirHuntForPlayerTurn } from "./fenrir";
 import { initializeHelQueenCombat } from "./hel-queen";
+import {
+  endEliteTurn,
+  initializeEliteRules,
+  startEliteTurn,
+} from "./elite-rules";
 import { registerUnspokenCards } from "./late-enemies";
 import { initializeOrdinaryRules, startOrdinaryTurn } from "./ordinary-rules";
 import { initializeBabaYagaCombat, resetBabaYagaTurnState } from "./baba-yaga";
@@ -483,6 +488,7 @@ export function initCombat(
   const combatWithMeta = bonuses
     ? applyMetaBonusesToCombat(combatWithAnansi, bonuses)
     : combatWithAnansi;
+  const combatWithEliteRules = initializeEliteRules(combatWithMeta, rng);
   const startCombatCards = buildConditionCombatStartCards(
     runState.selectedRunConditionId,
     cardDefs
@@ -495,10 +501,10 @@ export function initCombat(
   const combatWithOpeningCards =
     openingHandCards.length > 0
       ? {
-          ...combatWithMeta,
-          hand: [...combatWithMeta.hand, ...openingHandCards],
+          ...combatWithEliteRules,
+          hand: [...combatWithEliteRules.hand, ...openingHandCards],
         }
-      : combatWithMeta;
+      : combatWithEliteRules;
 
   // Draw initial hand (extraHandAtStart included via drawCount bonus)
   const extraHand = bonuses?.extraHandAtStart ?? 0;
@@ -521,8 +527,8 @@ export function initCombat(
  * What the enemies' own rules do on the first turn. Call it last, once relics
  * have changed the opening hand and the HP of the enemies.
  */
-export function beginFirstTurn(state: CombatState): CombatState {
-  return startOrdinaryTurn(state);
+export function beginFirstTurn(state: CombatState, rng: RNG): CombatState {
+  return startEliteTurn(startOrdinaryTurn(state), rng);
 }
 
 /**
@@ -618,7 +624,10 @@ export function startPlayerTurn(
     "SYSTEM",
     "TURN_START_BASE_DRAW"
   );
-  current = startOrdinaryTurn(triggerExhaustPowers(beforeDraw, current));
+  current = startEliteTurn(
+    startOrdinaryTurn(triggerExhaustPowers(beforeDraw, current)),
+    rng
+  );
   // A power or a stain can strike the last enemy down before the hero plays.
   if (
     state.enemies.some(({ currentHp }) => currentHp > 0) &&
@@ -665,7 +674,7 @@ export function endPlayerTurn(
   const afterGuardian = finalizeChapterGuardianPlayerTurn(afterRelics);
   const afterDiscard = triggerExhaustPowers(
     afterGuardian,
-    discardHand(registerUnspokenCards(afterGuardian))
+    discardHand(registerUnspokenCards(endEliteTurn(afterGuardian)))
   );
   const afterHydra = finalizeHydraPlayerTurn(afterDiscard);
   const afterQuetzalcoatl = finalizeQuetzalcoatlPlayerTurn(afterHydra);

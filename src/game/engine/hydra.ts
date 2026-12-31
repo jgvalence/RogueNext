@@ -1,3 +1,4 @@
+import { synchronizeEliteRules } from "./elite-rules";
 import { synchronizeLateEnemies } from "./late-enemies";
 import { synchronizeOrdinaryRules } from "./ordinary-rules";
 import { nanoid } from "nanoid";
@@ -332,7 +333,9 @@ export function finalizeHydraPlayerTurn(state: CombatState): CombatState {
 }
 
 export function synchronizeHydraCombatState(before: CombatState): CombatState {
-  const state = synchronizeLateEnemies(synchronizeOrdinaryRules(before));
+  const state = synchronizeEliteRules(
+    synchronizeLateEnemies(synchronizeOrdinaryRules(before))
+  );
   const hydra = getHydraEnemy(state);
   if (!hydra) return state;
 

@@ -60,7 +60,7 @@ import {
   scheduleReturn,
 } from "./creature-effects";
 import { noteBrokenBlock, openNestingDoll } from "./late-relics";
-import { getTurnCounter } from "./turn-counters";
+import { addFightCounter, getTurnCounter, INK_BURNT } from "./turn-counters";
 import {
   addLastingPower,
   getLastingPower,
@@ -98,6 +98,7 @@ import {
   registerSoundiataInterruptDamage,
   synchronizeSoundiataCombatState,
 } from "./soundiata-spirit";
+import { registerEliteBlow } from "./elite-rules";
 import { getDamageAfterHiding } from "./ordinary-rules";
 import { synchronizeShubCombatState } from "./shub-spawn";
 import { synchronizeTezcatlipocaCombatState } from "./tezcatlipoca";
@@ -279,7 +280,10 @@ function registerFriendlyEnemyDamage(
     appliedDamage,
     source
   );
-  return registerOsirisDamageDealt(current, appliedDamage, source);
+  return registerEliteBlow(
+    registerOsirisDamageDealt(current, appliedDamage, source),
+    previousEnemy
+  );
 }
 
 function updateAlly(
@@ -1409,7 +1413,13 @@ function applyDamagePerThisCardPlayedToTarget(
 
 /** Ink a card burns counts as spent, for relics and for bosses. */
 function registerInkLost(state: CombatState, amount: number): CombatState {
-  return registerBossInkSpent(applyRelicsOnInkSpent(state, amount), amount);
+  return registerBossInkSpent(
+    applyRelicsOnInkSpent(
+      amount > 0 ? addFightCounter(state, INK_BURNT, amount) : state,
+      amount
+    ),
+    amount
+  );
 }
 
 function applyDamagePerCurrentInkToTarget(
