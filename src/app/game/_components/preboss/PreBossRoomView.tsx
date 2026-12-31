@@ -120,7 +120,7 @@ export function PreBossRoomView({
   ];
 
   return (
-    <div className="relative isolate flex min-h-full flex-col items-center gap-5 overflow-hidden px-4 py-10">
+    <div className="relative isolate flex min-h-full flex-col items-center gap-5 overflow-hidden px-4 py-10 wide:max-lg:gap-2 wide:max-lg:py-2.5">
       <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_50%_18%,rgba(244,63,94,0.13),transparent_38%),linear-gradient(180deg,#080910,#12090d_68%,#050609)]" />
       <div className="pointer-events-none absolute left-1/2 top-10 -z-10 h-[27rem] w-72 -translate-x-1/2 rounded-t-[9rem] border border-rose-300/10 bg-gradient-to-b from-rose-950/24 to-black/60 shadow-[0_0_90px_rgba(136,19,55,0.16)]" />
       <div className="pointer-events-none absolute left-1/2 top-24 -z-10 h-72 w-px -translate-x-1/2 bg-rose-200/10" />
@@ -129,7 +129,7 @@ export function PreBossRoomView({
       <p
         className={cn(
           cinzel.className,
-          "max-w-[min(100%,22rem)] text-center text-[0.55rem] font-semibold uppercase leading-relaxed tracking-[0.35em] text-amber-400/50 [overflow-wrap:anywhere] sm:tracking-[0.55em]"
+          "max-w-[min(100%,22rem)] text-center text-[0.55rem] font-semibold uppercase leading-relaxed tracking-[0.35em] text-amber-400/50 [overflow-wrap:anywhere] wide:max-lg:hidden sm:tracking-[0.55em]"
         )}
       >
         {t("preBoss.label")}
@@ -144,17 +144,17 @@ export function PreBossRoomView({
         {t("preBoss.title")}
       </h2>
 
-      <div className="flex h-16 w-16 items-center justify-center rounded-full border border-rose-300/25 bg-rose-950/45 text-3xl text-rose-200 shadow-[0_0_35px_rgba(244,63,94,0.14)]">
+      <div className="flex h-16 w-16 items-center justify-center rounded-full border border-rose-300/25 bg-rose-950/45 text-3xl text-rose-200 shadow-[0_0_35px_rgba(244,63,94,0.14)] wide:max-lg:hidden">
         ⚔
       </div>
 
-      <div className="h-px w-10 bg-gradient-to-r from-amber-500/60 to-transparent" />
+      <div className="h-px w-10 bg-gradient-to-r from-amber-500/60 to-transparent wide:max-lg:hidden" />
 
-      <p className="max-w-lg text-center text-sm italic leading-relaxed text-amber-200/60">
+      <p className="max-w-lg text-center text-sm italic leading-relaxed text-amber-200/75 wide:max-lg:hidden">
         {t("preBoss.flavorText")}
       </p>
 
-      <p className="max-w-md text-center text-sm text-amber-100/70">
+      <p className="max-w-md text-center text-sm text-amber-100/85 wide:max-lg:hidden">
         {t("preBoss.subtitle")}
       </p>
 
@@ -162,7 +162,7 @@ export function PreBossRoomView({
         {t("preBoss.hp", { current: playerCurrentHp, max: playerMaxHp })}
       </div>
 
-      <div className="grid w-full max-w-4xl gap-3 md:grid-cols-3">
+      <div className="grid w-full max-w-4xl gap-3 wide:grid-cols-3 wide:max-lg:gap-2 md:grid-cols-3">
         {choices.map((choice) => (
           <RogueButton
             key={choice.key}
@@ -171,7 +171,7 @@ export function PreBossRoomView({
             type="text"
             className={cn(
               "!group !flex !h-auto !min-h-48 !flex-col !items-start !gap-3 !whitespace-normal !rounded-2xl !border",
-              "!bg-gradient-to-b !to-slate-950/92 !px-5 !py-5 !text-left !shadow-[0_18px_45px_rgba(0,0,0,0.28)]",
+              "!bg-gradient-to-b !to-slate-950/92 !px-5 !py-5 !text-left !shadow-[0_18px_45px_rgba(0,0,0,0.28)] wide:max-lg:!min-h-0 wide:max-lg:!gap-2 wide:max-lg:!px-3.5 wide:max-lg:!py-3",
               "!transition-all !duration-200",
               choice.disabled ? "!cursor-not-allowed" : "hover:!-translate-y-1",
               choice.tone
@@ -179,7 +179,7 @@ export function PreBossRoomView({
           >
             <span
               className={cn(
-                "flex h-11 w-11 items-center justify-center rounded-xl border text-xl",
+                "flex h-11 w-11 items-center justify-center rounded-xl border text-xl wide:max-lg:hidden",
                 choice.iconTone
               )}
             >

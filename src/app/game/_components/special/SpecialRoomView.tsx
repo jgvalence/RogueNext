@@ -33,6 +33,7 @@ import { buildArchetypeEventCardChoices } from "@/game/engine/archetype-offers";
 import { relicDefinitions, type RelicDefinitionData } from "@/game/data/relics";
 import { sampleRelicsByRarity } from "@/game/engine/loot";
 import { cn } from "@/lib/utils/cn";
+import { keepFrenchSpacing } from "@/lib/i18n/french-spacing";
 import { UpgradePicker } from "../shared/UpgradePicker";
 import { CardPickerModal } from "../shared/CardPickerModal";
 import { useTranslation } from "react-i18next";
@@ -174,17 +175,6 @@ export function SpecialRoomView({
 
 // ── Shared decorative elements ────────────────────────────────────────────────
 
-function Divider({ dim = false }: { dim?: boolean }) {
-  return (
-    <div
-      className={cn(
-        "h-px w-full max-w-md bg-gradient-to-r from-transparent to-transparent",
-        dim ? "via-amber-500/20" : "via-amber-500/40"
-      )}
-    />
-  );
-}
-
 function RoomLabel({ label }: { label: string }) {
   return (
     <p
@@ -214,7 +204,7 @@ function RoomTitle({
     <h2
       className={cn(
         cinzel.className,
-        "max-w-[min(100%,24rem)] text-center text-2xl font-bold uppercase leading-snug tracking-[0.08em] [overflow-wrap:anywhere] sm:tracking-[0.1em]",
+        "max-w-[min(100%,24rem)] text-center text-2xl font-bold uppercase leading-snug tracking-[0.08em] [overflow-wrap:anywhere] wide:max-lg:text-lg sm:tracking-[0.1em]",
         colorClass
       )}
     >
@@ -250,25 +240,47 @@ function RoomBackdrop({
   );
 }
 
-function RoomEmblem({
+/**
+ * The picture and the story, then the choices. On a wide screen they stand side
+ * by side, so that every choice is in sight without scrolling.
+ */
+function RoomFrame({
   kind,
   eventId,
-  compact = false,
+  label,
+  title,
+  story,
+  children,
 }: {
   kind: RoomSceneKind;
   eventId?: string;
-  /** Leaves the first phone screen to the choices below. */
-  compact?: boolean;
+  label: string;
+  title: string;
+  story: React.ReactNode;
+  children: React.ReactNode;
 }) {
   return (
-    <RoomArtwork
-      scene={eventId ?? ROOM_SCENES[kind]}
-      className={cn(
-        "room-encounter-art block h-[clamp(180px,32vh,360px)] w-full max-w-3xl overflow-hidden rounded-2xl border border-amber-300/25 shadow-[0_18px_60px_#0008]",
-        compact &&
-          "max-lg:h-28 [@media(max-width:1023px)_and_(max-height:540px)]:hidden"
-      )}
-    />
+    <div className="relative isolate flex min-h-full flex-col items-center justify-center overflow-hidden px-4 py-8 wide:py-4 wide:max-lg:justify-start wide:max-lg:py-2.5">
+      <RoomBackdrop kind={kind} eventId={eventId} />
+      <div className="flex w-full max-w-3xl flex-col items-center gap-5 wide:grid wide:max-w-[82rem] wide:grid-cols-2 wide:items-start wide:gap-x-8 lg:wide:items-center lg:wide:gap-x-14">
+        <div className="flex w-full min-w-0 flex-col items-center gap-4 wide:gap-3 lg:wide:gap-4">
+          {label !== title && (
+            <div className="wide:max-lg:hidden">
+              <RoomLabel label={label} />
+            </div>
+          )}
+          <RoomArtwork
+            scene={eventId ?? ROOM_SCENES[kind]}
+            className="block h-[clamp(180px,32vh,360px)] w-full overflow-hidden rounded-2xl border border-amber-300/25 shadow-[0_18px_60px_#0008] wide:h-[clamp(96px,38vh,440px)] wide:max-lg:h-[30vh]"
+          />
+          <RoomTitle>{title}</RoomTitle>
+          {story}
+        </div>
+        <div className="flex w-full min-w-0 flex-col items-center gap-4 wide:gap-3 lg:wide:gap-4">
+          {children}
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -301,7 +313,7 @@ function RestChoice({
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        "!flex !h-auto !min-h-28 !flex-col !items-start !justify-start !gap-2 !whitespace-normal !rounded-2xl !border !bg-slate-950/80 !px-5 !py-4 !text-left",
+        "!flex !h-auto !min-h-28 !flex-col !items-start !justify-start !gap-2 !whitespace-normal !rounded-2xl !border !bg-slate-950/80 !px-5 !py-4 !text-left wide:max-lg:!px-3.5 wide:max-lg:!py-3",
         tone === "heal"
           ? "!border-emerald-300/40 hover:!border-emerald-300/75"
           : "!border-rose-300/40 hover:!border-rose-300/75",
@@ -361,25 +373,21 @@ function HealRoom({
   const canBloodPurge = hasPurgeableCard && playerCurrentHp > bloodPurgeHpCost;
 
   return (
-    <div className="relative isolate flex min-h-full flex-col items-center gap-5 overflow-hidden px-4 py-10">
-      <RoomBackdrop kind="heal" />
-      <Divider />
-      <RoomLabel label={t("special.healTitle")} />
-
-      <RoomEmblem kind="heal" />
-
-      <RoomTitle>{t("special.healTitle")}</RoomTitle>
-
-      <div className="h-px w-10 bg-gradient-to-r from-amber-500/60 to-transparent" />
-
-      <p className="max-w-md text-center text-sm italic leading-relaxed text-amber-200/60">
-        {t("special.healDesc")}
-      </p>
-      <p className="max-w-md text-center text-sm leading-relaxed text-amber-100/75">
+    <RoomFrame
+      kind="heal"
+      label={t("special.healTitle")}
+      title={t("special.healTitle")}
+      story={
+        <p className="max-w-md text-center text-sm italic leading-relaxed text-amber-200/75 wide:max-lg:hidden">
+          {t("special.healDesc")}
+        </p>
+      }
+    >
+      <p className="max-w-md text-center text-sm leading-relaxed text-amber-100/85">
         {t("special.healChoiceHint")}
       </p>
 
-      <div className="grid w-full max-w-2xl gap-3 sm:grid-cols-2">
+      <div className="grid w-full max-w-2xl gap-3 sm:grid-cols-2 lg:wide:grid-cols-1 xl:wide:grid-cols-2">
         <RestChoice
           tone="heal"
           title={t("special.healAction")}
@@ -414,7 +422,6 @@ function HealRoom({
         />
       </div>
 
-      <Divider dim />
       {showBloodPurgePicker && (
         <CardPickerModal
           title={t("special.purgePickerTitle")}
@@ -430,7 +437,7 @@ function HealRoom({
           onCancel={() => setShowBloodPurgePicker(false)}
         />
       )}
-    </div>
+    </RoomFrame>
   );
 }
 
@@ -452,16 +459,9 @@ function UpgradeRoom({
   return (
     <div className="relative isolate flex min-h-full flex-col items-center gap-5 overflow-hidden px-4 py-10">
       <RoomBackdrop kind="upgrade" />
-      <Divider />
-      <RoomLabel label={t("special.upgradeTitle")} />
-
-      <RoomEmblem kind="upgrade" compact />
-
       <RoomTitle>{t("special.upgradeTitle")}</RoomTitle>
 
-      <div className="h-px w-10 bg-gradient-to-r from-amber-500/60 to-transparent" />
-
-      <p className="max-w-md text-center text-sm italic text-amber-200/50">
+      <p className="max-w-md text-center text-sm text-amber-100/85">
         {t("special.upgradeHint")}
       </p>
 
@@ -481,8 +481,6 @@ function UpgradeRoom({
       >
         {t("reward.skip")}
       </RogueButton>
-
-      <Divider dim />
     </div>
   );
 }
@@ -544,17 +542,16 @@ function RelicBazaarRoom({
   };
 
   return (
-    <div className="relative isolate flex min-h-full flex-col items-center gap-5 overflow-hidden px-4 py-10">
-      <RoomBackdrop kind="bazaar" />
-      <Divider />
-      <RoomLabel label={t("special.bazaar.label")} />
-      <RoomEmblem kind="bazaar" />
-      <RoomTitle>{t("special.bazaar.title")}</RoomTitle>
-      <div className="h-px w-10 bg-gradient-to-r from-amber-500/60 to-transparent" />
-      <p className="max-w-md text-center text-sm italic leading-relaxed text-amber-200/60">
-        {t("special.bazaar.description")}
-      </p>
-
+    <RoomFrame
+      kind="bazaar"
+      label={t("special.bazaar.label")}
+      title={t("special.bazaar.title")}
+      story={
+        <p className="max-w-md text-center text-sm italic leading-relaxed text-amber-200/75">
+          {t("special.bazaar.description")}
+        </p>
+      }
+    >
       {/* Offered relics */}
       <div className="w-full max-w-lg">
         <p
@@ -718,9 +715,7 @@ function RelicBazaarRoom({
           {t("reward.skip")}
         </RogueButton>
       </div>
-
-      <Divider dim />
-    </div>
+    </RoomFrame>
   );
 }
 
@@ -861,7 +856,7 @@ function EventChoiceButton({
       type="text"
       className={cn(
         "!group !flex !h-auto !flex-col !items-start !gap-2 !whitespace-normal !rounded-xl !border !border-amber-500/30",
-        "!bg-gradient-to-r !from-amber-950/20 !to-slate-950/55 !px-5 !py-4 !text-left",
+        "!bg-gradient-to-r !from-amber-950/20 !to-slate-950/55 !px-5 !py-4 !text-left wide:max-lg:!gap-1.5 wide:max-lg:!px-4 wide:max-lg:!py-2",
         "!shadow-[0_12px_28px_rgba(0,0,0,0.18)] !transition-all !duration-150",
         isUnavailable
           ? "!cursor-not-allowed"
@@ -1099,21 +1094,17 @@ export function EventRoom({
   if (chosenIndex !== null) {
     const choice = event.choices[chosenIndex];
     return (
-      <div
-        className="relative isolate flex min-h-full flex-col items-center gap-5 overflow-hidden px-4 py-10"
-        aria-live="polite"
+      <RoomFrame
+        kind="event"
+        eventId={event.id}
+        label={t("special.eventLabel")}
+        title={t(event.title)}
+        story={null}
       >
-        <RoomBackdrop kind="event" eventId={event.id} />
-        <Divider />
-        <RoomLabel label={t("special.eventLabel")} />
-
-        <RoomEmblem kind="event" eventId={event.id} />
-
-        <RoomTitle>{t(event.title)}</RoomTitle>
-
-        <div className="h-px w-10 bg-gradient-to-r from-amber-500/60 to-transparent" />
-
-        <div className="relative w-full max-w-xl animate-screen-enter overflow-hidden rounded-2xl border border-amber-400/25 bg-slate-950/70 px-6 py-6 text-center shadow-[0_22px_60px_rgba(0,0,0,0.38),0_0_35px_rgba(245,158,11,0.06)]">
+        <div
+          aria-live="polite"
+          className="relative w-full max-w-xl animate-screen-enter overflow-hidden rounded-2xl border border-amber-400/25 bg-slate-950/70 px-6 py-6 text-center shadow-[0_22px_60px_rgba(0,0,0,0.38),0_0_35px_rgba(245,158,11,0.06)] wide:max-lg:py-4"
+        >
           <div className="pointer-events-none absolute inset-x-12 top-0 h-px bg-gradient-to-r from-transparent via-amber-300/70 to-transparent" />
           <div
             className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-amber-300/30 bg-amber-500/10 text-2xl text-amber-200"
@@ -1130,8 +1121,8 @@ export function EventRoom({
             {t(choice?.label ?? event.title)}
           </p>
           {choice?.outcomeText && (
-            <p className="mx-auto mt-3 max-w-lg text-sm italic leading-relaxed text-amber-100/75">
-              {t(choice.outcomeText)}
+            <p className="mx-auto mt-3 max-w-lg text-base italic leading-relaxed text-amber-100/90 wide:max-lg:text-sm">
+              {keepFrenchSpacing(t(choice.outcomeText))}
             </p>
           )}
           {outcomeSignals.length > 0 && (
@@ -1181,38 +1172,32 @@ export function EventRoom({
             }}
           />
         )}
-
-        <Divider dim />
-      </div>
+      </RoomFrame>
     );
   }
 
   // ── Phase CHOOSING ────────────────────────────────────────────────────────
   return (
-    <div className="relative isolate flex min-h-full flex-col items-center gap-5 overflow-hidden px-4 py-10">
-      <RoomBackdrop kind="event" eventId={event.id} />
-      <Divider />
-
-      <RoomLabel label={t("special.eventLabel")} />
-
-      <RoomEmblem kind="event" eventId={event.id} />
-
-      <RoomTitle>{t(event.title)}</RoomTitle>
-
-      <div className="h-px w-10 bg-gradient-to-r from-amber-500/60 to-transparent" />
-
-      {event.flavorText && (
-        <p className="max-w-xl text-center text-sm italic leading-relaxed text-amber-200/90">
-          {t(event.flavorText)}
-        </p>
-      )}
-
-      {event.description && (
-        <p className="max-w-xl text-center text-base leading-relaxed text-amber-50/95">
-          {t(event.description)}
-        </p>
-      )}
-
+    <RoomFrame
+      kind="event"
+      eventId={event.id}
+      label={t("special.eventLabel")}
+      title={t(event.title)}
+      story={
+        <>
+          {event.flavorText && (
+            <p className="max-w-xl text-center text-sm italic leading-relaxed text-amber-200/90">
+              {keepFrenchSpacing(t(event.flavorText))}
+            </p>
+          )}
+          {event.description && (
+            <p className="max-w-xl text-center text-base leading-relaxed text-amber-50/95 wide:max-lg:text-sm">
+              {keepFrenchSpacing(t(event.description))}
+            </p>
+          )}
+        </>
+      }
+    >
       {/* The relic at stake, before the choice */}
       {relicPreview && (
         <div
@@ -1260,7 +1245,7 @@ export function EventRoom({
       </div>
 
       {/* Choices */}
-      <div className="flex w-full max-w-md flex-col gap-3">
+      <div className="flex w-full max-w-md flex-col gap-3 wide:max-lg:gap-2 lg:wide:max-w-xl">
         {displayedChoices.map(
           ({
             choice,
@@ -1283,8 +1268,6 @@ export function EventRoom({
           )
         )}
       </div>
-
-      <Divider dim />
 
       {pendingArchetypeChoiceIndex !== null && (
         <CardPickerModal
@@ -1322,7 +1305,7 @@ export function EventRoom({
           onCancel={() => setPendingRelicChoiceIndex(null)}
         />
       )}
-    </div>
+    </RoomFrame>
   );
 }
 

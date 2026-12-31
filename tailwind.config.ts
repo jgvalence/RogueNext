@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import plugin from "tailwindcss/plugin";
 
 const config: Config = {
   content: [
@@ -226,7 +227,18 @@ const config: Config = {
       },
     },
   },
-  plugins: [],
+  plugins: [
+    // Wider than high: a computer, or a phone held sideways. Not a `screen`,
+    // which would take the `max-*` variants away.
+    // Short: a browser window on a laptop, where a tall page hides its buttons.
+    plugin(({ addVariant }) => {
+      addVariant(
+        "wide",
+        "@media (min-width: 640px) and (orientation: landscape)"
+      );
+      addVariant("short", "@media (min-width: 640px) and (max-height: 920px)");
+    }),
+  ],
 };
 
 export default config;
