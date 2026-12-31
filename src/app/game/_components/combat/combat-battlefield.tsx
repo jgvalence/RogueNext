@@ -60,7 +60,6 @@ interface CombatBattlefieldProps {
   markEnemyArtFailure: (enemyDefinitionId: string) => void;
   isDefendTutorialStep: boolean;
   allySlots: Array<CombatState["allies"][number] | null>;
-  enemySlots: Array<CombatState["enemies"][number] | null>;
   incomingDamage: IncomingDamagePreview;
   incomingDamageByEnemyId: Map<string, number>;
   onAllyClick: (allyInstanceId: string) => void;
@@ -108,7 +107,6 @@ export function CombatBattlefield({
   markEnemyArtFailure,
   isDefendTutorialStep,
   allySlots,
-  enemySlots,
   incomingDamage,
   incomingDamageByEnemyId,
   onAllyClick,
@@ -306,7 +304,6 @@ export function CombatBattlefield({
           contactShadowClass={depthTheme.contactShadow}
           combat={combat}
           allySlots={allySlots}
-          enemySlots={enemySlots}
           allyDefs={allyDefs}
           enemyDefs={enemyDefs}
           selectingEnemyTarget={selectingEnemyTarget}

@@ -8,10 +8,8 @@ import type {
   EnemyState,
   PlayerState,
 } from "@/game/schemas/entities";
-import {
-  CombatMobileGrid,
-  MOBILE_DEFEATED_ENEMY_LINGER_MS,
-} from "./combat-mobile-grid";
+import { CombatMobileGrid } from "./combat-mobile-grid";
+import { DEFEATED_ENEMY_LINGER_MS } from "./use-standing-enemies";
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
@@ -248,7 +246,7 @@ describe("CombatMobileGrid defeated enemies", () => {
     view.rerender(gridElement(threeSlimes([10, 0, 10])));
     expect(ids()).toEqual(["enemy-0", "enemy-1", "enemy-2"]);
 
-    act(() => vi.advanceTimersByTime(MOBILE_DEFEATED_ENEMY_LINGER_MS));
+    act(() => vi.advanceTimersByTime(DEFEATED_ENEMY_LINGER_MS));
     expect(ids()).toEqual(["enemy-0", "enemy-2"]);
     expect(
       view.container.querySelector(".combat-mobile-enemies")

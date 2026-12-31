@@ -15,6 +15,7 @@ import {
   getTurnRank,
   TurnRankBadge,
 } from "./combat-badges";
+import { useStandingEnemies } from "./use-standing-enemies";
 import {
   buildEnemyStatusMarkers,
   buildEnemyIntentChips,
@@ -56,7 +57,6 @@ interface CombatDesktopGridProps {
   contactShadowClass: string;
   combat: CombatState;
   allySlots: Array<CombatState["allies"][number] | null>;
-  enemySlots: Array<CombatState["enemies"][number] | null>;
   allyDefs: Map<string, AllyDefinition>;
   enemyDefs: Map<string, EnemyDefinition>;
   selectingEnemyTarget: boolean;
@@ -88,7 +88,6 @@ export function CombatDesktopGrid({
   contactShadowClass,
   combat,
   allySlots,
-  enemySlots,
   allyDefs,
   enemyDefs,
   selectingEnemyTarget,
@@ -124,6 +123,7 @@ export function CombatDesktopGrid({
   );
 
   const turnOrder = getEnemyTurnOrder(combat);
+  const standingEnemies = useStandingEnemies(combat.enemies);
 
   return (
     <div className="combat-desktop-grid hidden w-full max-w-[1500px] items-end justify-center gap-5 px-4 lg:flex xl:gap-8">
@@ -337,11 +337,7 @@ export function CombatDesktopGrid({
         </div>
       </Tooltip>
 
-      {enemySlots.map((enemy) => {
-        if (!enemy) {
-          return null;
-        }
-
+      {standingEnemies.map((enemy) => {
         const def = enemyDefs.get(enemy.definitionId);
         if (!def) return null;
         const isDead = enemy.currentHp <= 0;
@@ -465,7 +461,7 @@ export function CombatDesktopGrid({
                 isDefendTutorialStep &&
                   "ring-2 ring-rose-300/80 ring-offset-2 ring-offset-slate-950",
                 isDead
-                  ? "border-slate-800 opacity-45 grayscale"
+                  ? "animate-enemy-death border-slate-800"
                   : "border-rose-700/80",
                 (isTargetable || isCheatSelectable) &&
                   "border-red-400 shadow-[0_0_20px_rgba(248,113,113,0.45)]",

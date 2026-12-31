@@ -406,11 +406,6 @@ export function CombatView({
     () => Array.from({ length: 3 }, (_, index) => combat.allies[index] ?? null),
     [combat.allies]
   );
-  const enemySlots = useMemo(
-    () =>
-      Array.from({ length: 4 }, (_, index) => combat.enemies[index] ?? null),
-    [combat.enemies]
-  );
   const hasMarginTabs = runState.relicIds.includes(MARGIN_TABS_ID);
   // Use the same order as the engine for Block from multiple end-turn relics.
   const projectedCombat = useMemo(
@@ -582,7 +577,6 @@ export function CombatView({
         markEnemyArtFailure={markEnemyArtFailure}
         isDefendTutorialStep={tutorialStep === "defend"}
         allySlots={allySlots}
-        enemySlots={enemySlots}
         incomingDamage={incomingDamage}
         incomingDamageByEnemyId={incomingDamageByEnemyId}
         onAllyClick={handleAllyClick}

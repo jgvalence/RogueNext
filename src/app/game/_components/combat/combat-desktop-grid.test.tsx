@@ -1,10 +1,11 @@
 import type { ReactElement } from "react";
-import { render as renderBare } from "@testing-library/react";
+import { act, render as renderBare } from "@testing-library/react";
 import { I18nextProvider } from "react-i18next";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { i18n } from "@/lib/i18n";
 import { makeCombat, makeEnemy, enemyDefs } from "./combat-test-kit";
 import { CombatDesktopGrid } from "./combat-desktop-grid";
+import { DEFEATED_ENEMY_LINGER_MS } from "./use-standing-enemies";
 import { RewriteButton, RewritePanel } from "./RewritePanel";
 import type { CombatState } from "@/game/schemas/combat-state";
 
@@ -12,16 +13,17 @@ beforeAll(async () => {
   await i18n.changeLanguage("fr");
 });
 
-const render = (element: ReactElement) =>
-  renderBare(<I18nextProvider i18n={i18n}>{element}</I18nextProvider>);
+const inFrench = (element: ReactElement) => (
+  <I18nextProvider i18n={i18n}>{element}</I18nextProvider>
+);
+const render = (element: ReactElement) => renderBare(inFrench(element));
 
-function renderGrid(combat: CombatState) {
-  return render(
+function grid(combat: CombatState) {
+  return inFrench(
     <CombatDesktopGrid
       contactShadowClass=""
       combat={combat}
       allySlots={[]}
-      enemySlots={combat.enemies}
       allyDefs={new Map()}
       enemyDefs={enemyDefs}
       selectingEnemyTarget={false}
@@ -49,10 +51,31 @@ function renderGrid(combat: CombatState) {
       isDefendTutorialStep={false}
       aoeFlashMap={new Map()}
     />
-  ).container;
+  );
 }
+const renderGrid = (combat: CombatState) => renderBare(grid(combat)).container;
 
 describe("enemies on a computer", () => {
+  afterEach(() => vi.useRealTimers());
+
+  it("gives the place of a defeated enemy to the others", () => {
+    vi.useFakeTimers();
+    const fight = (secondHp: number) =>
+      makeCombat([
+        makeEnemy("ink_slime", { instanceId: "a" }),
+        makeEnemy("ink_slime", { instanceId: "b", currentHp: secondHp }),
+      ]);
+    const { container, rerender } = renderBare(grid(fight(10)));
+    const ids = () =>
+      [...container.querySelectorAll("button[data-fx-target]")].map((enemy) =>
+        enemy.getAttribute("data-fx-target")
+      );
+    rerender(grid(fight(0)));
+    expect(ids()).toEqual(["a", "b"]);
+    act(() => vi.advanceTimersByTime(DEFEATED_ENEMY_LINGER_MS));
+    expect(ids()).toEqual(["a"]);
+  });
+
   it("shows the enemy's own rule even when it has many states", () => {
     const container = renderGrid(
       makeCombat([
