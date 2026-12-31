@@ -4,6 +4,7 @@ import { makeTestCombat, makeTestRunState } from "@/test/factories/game-state";
 import { buildAllyDefsMap, buildCardDefsMap, buildEnemyDefsMap } from "../data";
 import { getBuffStacks } from "../engine/buffs";
 import { canPlayCard, playCard } from "../engine/cards";
+import { getCardEnergyCost } from "../engine/card-cost";
 import { beginFirstTurn, checkCombatEnd, endPlayerTurn, initCombat, startPlayerTurn } from "../engine/combat";
 import { getEliteRule, SOUL_CARD_ID, synchronizeEliteRules } from "../engine/elite-rules";
 import { executeOneEnemyTurn } from "../engine/enemies";
@@ -367,5 +368,21 @@ describe("rules of the elites", () => {
     const peace = play(start, "defend", "c1");
     expect(elite(peace).block).toBe(7);
     expect(lose(bare(play(peace, "strike", "c2")))).toBe(18);
+  });
+
+  it("the wind of Oya's Harbinger weighs on the right of the hand", () => {
+    const start = fight("oya_harbinger", 2, "Storm Spear");
+    const cost = (state: CombatState, id: string) =>
+      getCardEnergyCost(state, {}, 1, id);
+    const ids = start.hand.map(({ instanceId }) => instanceId);
+    expect(ids.map((id) => cost(start, id))).toEqual([
+      ...ids.slice(2).map(() => 1),
+      2,
+      2,
+    ]);
+    const played = play(start, "strike", ids.at(-1)!);
+    expect(played.player.energyCurrent).toBe(9 - 2);
+    const won = play(withHp(start, 1), "strike");
+    expect(cost(won, ids.at(-1)!)).toBe(1);
   });
 });

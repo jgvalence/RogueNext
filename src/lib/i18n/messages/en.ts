@@ -2450,6 +2450,11 @@ export const en = {
         label: "Crossroads",
         text: "The first card of your turn picks the road. A Skill or a Power: it gains {{block}} Block. Otherwise, its hits deal {{hit}} more damage",
       },
+      oya_harbinger: {
+        badge: "WIND",
+        label: "Headwind",
+        text: "Each turn, its wind weighs on the right of your hand: the marked cards, up to {{count}}, cost 1 more Energy",
+      },
       scroll_serpent: {
         badge: "SWALLOWER",
         label: "Card Swallower",

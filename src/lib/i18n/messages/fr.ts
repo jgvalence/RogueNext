@@ -2318,6 +2318,11 @@ export const fr = {
         label: "Carrefour",
         text: "La première carte de votre tour choisit le chemin. Une Compétence ou un Pouvoir : il gagne {{block}} Armure. Sinon, ses coups font {{hit}} dégâts de plus",
       },
+      oya_harbinger: {
+        badge: "VENT",
+        label: "Vent contraire",
+        text: "À chaque tour, son vent pèse sur la droite de votre main : les cartes marquées, {{count}} au plus, coûtent 1 Énergie de plus",
+      },
       scroll_serpent: {
         badge: "AVALEUR",
         label: "Avaleur de cartes",

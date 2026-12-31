@@ -13,6 +13,7 @@ import { LERNAEAN_BROODLING } from "./lernaean-broodling";
 import { MI_GO_SURGEON } from "./mi-go-surgeon";
 import { MINOTAUR } from "./minotaur";
 import { MORRIGAN_CHOSEN } from "./morrigan-chosen";
+import { OYA_HARBINGER } from "./oya-harbinger";
 import { QUETZAL_HARBINGER } from "./quetzal-harbinger";
 import { SEKHMET_CHOSEN } from "./sekhmet-chosen";
 import { VALKYRIE } from "./valkyrie";
@@ -37,6 +38,7 @@ const RULES: Partial<Record<string, EliteRule>> = {
   mi_go_surgeon: MI_GO_SURGEON,
   minotaur: MINOTAUR,
   morrigan_chosen: MORRIGAN_CHOSEN,
+  oya_harbinger: OYA_HARBINGER,
   quetzal_harbinger: QUETZAL_HARBINGER,
   sekhmet_chosen: SEKHMET_CHOSEN,
   valkyrie: VALKYRIE,
