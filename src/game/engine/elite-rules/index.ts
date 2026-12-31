@@ -8,6 +8,7 @@ import { ELDER_HYBRID } from "./elder-hybrid";
 import { HUITZILOPOCHTLI_ENFORCER } from "./huitzilopochtli-enforcer";
 import { JORMUNGANDR_SPAWN } from "./jormungandr-spawn";
 import { KOSCHEI_HERALD } from "./koschei-herald";
+import { LEGBA_EMISSARY } from "./legba-emissary";
 import { LERNAEAN_BROODLING } from "./lernaean-broodling";
 import { MI_GO_SURGEON } from "./mi-go-surgeon";
 import { MINOTAUR } from "./minotaur";
@@ -31,6 +32,7 @@ const RULES: Partial<Record<string, EliteRule>> = {
   huitzilopochtli_enforcer: HUITZILOPOCHTLI_ENFORCER,
   jormungandr_spawn: JORMUNGANDR_SPAWN,
   koschei_herald: KOSCHEI_HERALD,
+  legba_emissary: LEGBA_EMISSARY,
   lernaean_broodling: LERNAEAN_BROODLING,
   mi_go_surgeon: MI_GO_SURGEON,
   minotaur: MINOTAUR,

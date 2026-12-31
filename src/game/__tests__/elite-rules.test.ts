@@ -357,4 +357,15 @@ describe("rules of the elites", () => {
     expect(lose(withPlayer(start, { energyCurrent: 1 }))).toBe(18);
     expect(lose(withPlayer(start, { energyCurrent: 0 }))).toBe(21);
   });
+
+  it("the first card picks the road of Legba's Emissary", () => {
+    const start = fight("legba_emissary", 1, "Crossroad Spear");
+    expect(lose(start)).toBe(20);
+    const war = play(start, "strike", "c1");
+    expect(lose(bare(war))).toBe(20);
+    expect(elite(war).block).toBe(0);
+    const peace = play(start, "defend", "c1");
+    expect(elite(peace).block).toBe(7);
+    expect(lose(bare(play(peace, "strike", "c2")))).toBe(18);
+  });
 });

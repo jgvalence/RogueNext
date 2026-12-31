@@ -2313,6 +2313,11 @@ export const fr = {
         label: "Offrande",
         text: "Finissez votre tour avec au moins 1 Énergie : il s’en contente. Sinon, son attaque fait {{max}} % de plus",
       },
+      legba_emissary: {
+        badge: "CARREFOUR",
+        label: "Carrefour",
+        text: "La première carte de votre tour choisit le chemin. Une Compétence ou un Pouvoir : il gagne {{block}} Armure. Sinon, ses coups font {{hit}} dégâts de plus",
+      },
       scroll_serpent: {
         badge: "AVALEUR",
         label: "Avaleur de cartes",

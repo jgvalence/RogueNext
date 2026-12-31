@@ -2445,6 +2445,11 @@ export const en = {
         label: "Offering",
         text: "End your turn with at least 1 Energy and it is content. Otherwise, its attack deals {{max}}% more",
       },
+      legba_emissary: {
+        badge: "CROSSROADS",
+        label: "Crossroads",
+        text: "The first card of your turn picks the road. A Skill or a Power: it gains {{block}} Block. Otherwise, its hits deal {{hit}} more damage",
+      },
       scroll_serpent: {
         badge: "SWALLOWER",
         label: "Card Swallower",
