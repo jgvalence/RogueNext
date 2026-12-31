@@ -49,7 +49,10 @@ describe("attacks of their own", () => {
     for (const def of enemyDefinitions)
       for (const { name } of def.abilities)
         owners.set(name, (owners.get(name) ?? new Set()).add(def.id));
-    for (const boss of enemyDefinitions.filter((def) => def.isBoss)) {
+    // The Censor hits harder, and answers allies too: see censor.test.ts.
+    for (const boss of enemyDefinitions.filter(
+      (def) => def.isBoss && !def.isScriptedOnly
+    )) {
       const own = boss.abilities.filter(({ name }) => {
         const strike = getCounterplayStrike(name, 2);
         return strike !== null && owners.get(name)!.size === 1;

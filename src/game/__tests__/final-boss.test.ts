@@ -31,7 +31,8 @@ import { RunStateSchema, type RunState } from "../schemas/run-state";
 const defs = buildEnemyDefsMap();
 const allies = buildAllyDefsMap();
 const cards = buildCardDefsMap();
-const bosses = [...defs.values()].filter((e) => e.isBoss);
+// The Censor comes after the finale, with a rule of his own.
+const bosses = [...defs.values()].filter((e) => e.isBoss && !e.isScriptedOnly);
 
 function open(id: string, overrides: Partial<RunState> = {}) {
   const base = makeTestRunState();

@@ -8,6 +8,10 @@ import {
 } from "@/game/engine/creature-effects";
 import { getStains } from "@/game/engine/ink-gambles";
 import { getEliteRule } from "@/game/engine/elite-rules";
+import {
+  getCensorUiState,
+  type CensorUiState,
+} from "@/game/engine/elite-rules/the-censor";
 import { getLateRule } from "@/game/engine/late-enemies";
 import { getOrdinaryRule } from "@/game/engine/ordinary-rules";
 import { getPackRule } from "@/game/engine/pack-synergies";
@@ -1610,10 +1614,46 @@ function buildBossCounterMarkers(
 }
 
 /** What this enemy does for its group, or a rule of its own. */
+const CENSOR_MARKER = {
+  colorClass: "border border-red-300/60 bg-red-950/90 text-red-100",
+};
+
+/** What the Censor copies from the hero, then what he erases. */
+function buildCensorMarkers(censor: CensorUiState): StatusMarker[] {
+  const text = (key: string, values: Record<string, unknown> = {}) =>
+    i18n.t(`enemyCard.censor.${key}`, values);
+  if (censor.nextPhaseHp === null) {
+    const badge = text("eraseBadge", { value: censor.erased });
+    return [
+      {
+        ...CENSOR_MARKER,
+        key: "censor-erase",
+        compactLabel: badge,
+        symbolLabel: badge,
+        detailLabel: text("eraseLabel"),
+        detailText: text("eraseText", { value: censor.erased }),
+      },
+    ];
+  }
+  return censor.copies.map(({ style, rate, percent, value }) => {
+    const badge = text("copyBadge", { style: text(`short.${style}`), value });
+    return {
+      ...CENSOR_MARKER,
+      key: `censor-copy-${style}`,
+      compactLabel: badge,
+      symbolLabel: badge,
+      detailLabel: text(`label.${style}`),
+      detailText: text(`text.${style}`, { rate, percent, value }),
+    };
+  });
+}
+
 function buildEnemyRuleMarkers(
   enemy: CombatState["enemies"][number],
   context?: CombatState
 ): StatusMarker[] {
+  const censor = context ? getCensorUiState(context, enemy) : null;
+  if (censor) return buildCensorMarkers(censor);
   const ownRule = context
     ? (getEliteRule(context, enemy) ?? getOrdinaryRule(context, enemy))
     : null;

@@ -14,7 +14,10 @@ import { getEnemyIntentPendingPhaseExtraEffects } from "../engine/enemy-intent-p
 import { createRNG } from "../engine/rng";
 
 const defs = buildEnemyDefsMap();
-const bosses = enemyDefinitions.filter(({ isBoss }) => isBoss);
+// The Censor has three phases of his own: see censor.test.ts.
+const bosses = enemyDefinitions.filter(
+  ({ isBoss, isScriptedOnly }) => isBoss && !isScriptedOnly
+);
 
 const fight = (id: string, currentHp: number, difficultyLevel?: number) => {
   const def = defs.get(id)!;

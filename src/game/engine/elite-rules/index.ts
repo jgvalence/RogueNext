@@ -17,6 +17,7 @@ import { MORRIGAN_CHOSEN } from "./morrigan-chosen";
 import { OYA_HARBINGER } from "./oya-harbinger";
 import { QUETZAL_HARBINGER } from "./quetzal-harbinger";
 import { SEKHMET_CHOSEN } from "./sekhmet-chosen";
+import { THE_CENSOR } from "./the-censor";
 import { TOME_COLOSSUS } from "./tome-colossus";
 import { VALKYRIE } from "./valkyrie";
 import { VENOM_WYRM } from "./venom-wyrm";
@@ -25,8 +26,9 @@ import { alive, flag, setFlags } from "./shared";
 import type { EliteRule } from "./types";
 
 export { SOUL_CARD_ID } from "./koschei-herald";
+export { eraseCardPlayed } from "./the-censor";
 
-/** Each elite plays by a rule of its own, from D1 on. */
+/** Each elite plays by a rule of its own, from D1 on, and so does the Censor. */
 const ELITE_RULE_LEVEL = 1;
 const FULL_ELITE_RULE_LEVEL = 2;
 const RULES: Partial<Record<string, EliteRule>> = {
@@ -45,6 +47,7 @@ const RULES: Partial<Record<string, EliteRule>> = {
   oya_harbinger: OYA_HARBINGER,
   quetzal_harbinger: QUETZAL_HARBINGER,
   sekhmet_chosen: SEKHMET_CHOSEN,
+  the_censor: THE_CENSOR,
   tome_colossus: TOME_COLOSSUS,
   valkyrie: VALKYRIE,
   venom_wyrm: VENOM_WYRM,

@@ -422,7 +422,7 @@ function getBossStartConditionMetaBonuses(
 
 function buildBossStartRunConditions(): RunConditionDefinition[] {
   return enemyDefinitions
-    .filter((enemy) => enemy.isBoss)
+    .filter((enemy) => enemy.isBoss && !enemy.isScriptedOnly)
     .map((boss) => ({
       id: `${BOSS_START_OPTION_CONDITION_PREFIX}${boss.id}`,
       category: "UNIQUE_MECHANIC" as const,

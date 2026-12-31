@@ -26,7 +26,9 @@ interface BiomeSelectScreenProps {
 }
 
 const getBosses = (biome: BiomeType) =>
-  enemyDefinitions.filter((enemy) => enemy.isBoss && enemy.biome === biome);
+  enemyDefinitions.filter(
+    (enemy) => enemy.isBoss && !enemy.isScriptedOnly && enemy.biome === biome
+  );
 
 export function BiomeSelectScreen({
   choices,

@@ -127,6 +127,7 @@ export const fr = {
       "Les anciens records se trouvent sous « 16 salles (ancien format) ».",
     playerFallback: "Archiviste {{id}}",
     you: "Vous",
+    censorBeaten: "Censeur vaincu D{{difficulty}}",
     noTime: "-",
     none: "-",
     filters: {
@@ -183,6 +184,8 @@ export const fr = {
       VICTORY: "Victoire",
       DEFEAT: "Défaite",
     },
+    censorBeaten: "Censeur vaincu",
+    censorMet: "Censeur affronté",
   },
   releaseNotes: {
     kicker: "Notes de version",
@@ -1624,6 +1627,59 @@ export const fr = {
     backToMenu: "Retour au menu",
   },
   run: {
+    censor: {
+      kicker: "Derrière le dernier rayon",
+      title: "Une porte est restée entrouverte",
+      closed:
+        "Il y a de la lumière dessous. Quelqu’un écrit de l’autre côté, et il raye plus qu’il n’écrit. Vous poussez : elle résiste. Elle s’ouvrira après une victoire en difficulté 1 ou plus.",
+      open: "Il y a de la lumière dessous. Quelqu’un écrit de l’autre côté, et il raye plus qu’il n’écrit. C’est lui qui efface les histoires. La plume s’arrête : il sait que vous êtes là.",
+      read: "Il a déjà lu votre deck. Il recopiera d’abord {{style}}.",
+      style: {
+        BLOCK: "votre Armure",
+        STRENGTH: "votre Force",
+        POISON: "votre Poison",
+        BLEED: "votre Saignement",
+        INK: "votre Encre",
+        DRAW: "votre Pioche",
+        EXHAUST: "vos Épuisements",
+      },
+      stakes:
+        "Votre victoire est déjà enregistrée : perdre ici ne vous enlève rien. Vous et vos alliés retrouvez tous vos PV, et vos objets restants peuvent servir. Un seul essai par victoire ; fermer la page y met fin.",
+      enter: "Pousser la porte",
+      opening: "La porte s’ouvre…",
+      beaten: "Le Censeur est vaincu en difficulté {{difficulty}}.",
+      stillThere:
+        "La porte s’est refermée. Le Censeur vous attend après votre prochaine victoire.",
+      wonKicker: "Le Censeur est vaincu",
+      lostKicker: "Le Censeur a barré votre nom",
+      wonNote:
+        "Vous avez terminé Panlibrarium en difficulté {{difficulty}}. Cette victoire est inscrite dans votre historique, au Bestiaire et au classement.",
+      lostNote:
+        "Votre expédition reste une victoire : rien n’est perdu. La porte se rouvrira à la prochaine.",
+      continue: "Refermer le livre",
+      endings: {
+        DEFEND: {
+          title: "Les histoires s’appartiennent",
+          text: "« Rien. Les histoires s’appartiennent. C’est ce que tu m’avais répondu. » Il regarde sa main : elle ne tremble plus. « J’ai barré pendant si longtemps que j’avais oublié la fin de la mienne. »\nIl pose la plume devant vous et se lève. Derrière lui, les rayons se rallument l’un après l’autre, jusqu’au fond de la salle, plus loin que vous ne l’auriez cru.\nDans la marge du dernier livre, un prénom recommence à s’écrire. Il commence par un E.",
+        },
+        NUANCE: {
+          title: "Une seule, la pire",
+          text: "« Ça dépend de l’histoire. C’est ce que tu m’avais répondu. J’ai commencé comme ça. Une seule, la pire. Puis la suivante. »\nIl vous tend la plume, le manche en avant. Vous la prenez. Elle est légère, et elle connaît déjà votre main.\nVous la cassez en deux. Il hoche la tête, presque soulagé. « Alors tu as lu plus loin que moi. » Derrière lui, un rayon se rallume, puis un autre.",
+        },
+        ERASE: {
+          title: "Le fauteuil est encore chaud",
+          text: "« Les effacer. Protéger les lecteurs. C’est ce que tu m’avais répondu. » Il sourit, et c’est pire que ses coups. « Je t’attendais. »\nIl se défait ligne par ligne, sans se plaindre. La plume roule sur le bureau et s’arrête contre votre main.\nLes rayons se rallument, et des milliers d’histoires attendent en silence. Certaines sont vraiment terribles. Vous restez debout longtemps, à côté du fauteuil.",
+        },
+        UNKNOWN: {
+          title: "Celui qui écrivait",
+          text: "« Tu ne sais même pas qui tu viens de battre. » Il le dit sans colère. « J’étais Archiviste, avant toi. J’ai voulu protéger les histoires d’elles-mêmes. »\nIl regarde les rayons se rallumer derrière vous. « Un homme erre encore là-bas. Il écrit dans l’air et cherche son nom. C’est tout ce que je n’ai pas réussi à effacer. Parle-lui. »\nLa plume tombe. Personne ne la ramasse.",
+        },
+      },
+      lost: {
+        title: "Une ligne bien droite",
+        text: "Il ne vous tue pas. Il prend sa règle, trempe sa plume, et tire une ligne bien droite.\nVous êtes de nouveau devant la porte. Elle est fermée. De l’autre côté, la plume reprend.\n« Reviens quand tu auras mieux à me faire lire. »",
+      },
+    },
     ending: {
       kicker: "Le dernier feuillet",
       title: "Une histoire sauvée de l’effacement",
@@ -2249,6 +2305,50 @@ export const fr = {
     },
   },
   enemyCard: {
+    censor: {
+      copyBadge: "COPIE {{style}} +{{value}}",
+      short: {
+        BLOCK: "ARMURE",
+        STRENGTH: "FORCE",
+        POISON: "POISON",
+        BLEED: "SAIGNEMENT",
+        INK: "ENCRE",
+        DRAW: "PIOCHE",
+        EXHAUST: "ÉPUISEMENT",
+      },
+      label: {
+        BLOCK: "Il recopie votre Armure",
+        STRENGTH: "Il recopie votre Force",
+        POISON: "Il recopie votre Poison",
+        BLEED: "Il recopie votre Saignement",
+        INK: "Il recopie votre Encre",
+        DRAW: "Il recopie votre Pioche",
+        EXHAUST: "Il recopie vos Épuisements",
+      },
+      text: {
+        BLOCK:
+          "Chacun de ses coups gagne {{percent}} % de l’Armure que vous gagnez pendant votre tour. Pour l’instant : +{{value}} dégâts",
+        STRENGTH:
+          "Chacun de ses coups gagne {{percent}} % de votre Force. Pour l’instant : +{{value}} dégâts",
+        POISON:
+          "Chacun de ses coups gagne {{percent}} % du Poison qu’il porte. Pour l’instant : +{{value}} dégâts",
+        BLEED:
+          "Chacun de ses coups gagne {{percent}} % du Saignement qu’il porte. Pour l’instant : +{{value}} dégâts",
+        INK: "Chaque Encre dépensée pendant votre tour ajoute {{rate}} dégâts à chacun de ses prochains coups. Pour l’instant : +{{value}} dégâts",
+        DRAW: "Chaque carte piochée pendant votre tour lui donne {{rate}} Armure après son action. Pour l’instant : {{value}} Armure",
+        EXHAUST:
+          "Chaque carte épuisée depuis le début du combat ajoute {{rate}} dégât à chacun de ses coups. Pour l’instant : +{{value}} dégâts",
+      },
+      eraseBadge: "EFFACÉES {{value}}",
+      eraseLabel: "Il efface tout",
+      eraseText:
+        "Chaque carte que vous jouez disparaît pour ce combat et ajoute 1 dégât à chacun de ses coups. Cartes effacées : {{value}}",
+      phase1: "Phase 1 sur 3 : il a lu votre deck.",
+      phase2:
+        "Phase 2 sur 3 : il recopie aussi ce que vous avez le plus fait dans ce combat.",
+      phase3: "Phase 3 sur 3 : la dernière.",
+      nextPhase: "La suivante commence à {{hp}} PV.",
+    },
     embalmEnemy: "Poison de {{enemy}} changé en {{value}} Armure",
     sacrificeEnemy: "Sacrifie {{enemy}} : +{{heal}} PV, +{{value}} Force",
     ruleIntent: {

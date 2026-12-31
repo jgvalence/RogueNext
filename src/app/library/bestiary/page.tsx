@@ -7,6 +7,7 @@ import {
   readEnemyKillCountsFromResources,
   readEncounteredEnemiesFromResources,
 } from "@/game/engine/bestiary";
+import { CENSOR_ID } from "@/game/data/censor";
 import { enemyDefinitions } from "@/game/data/enemies";
 import { isLateEnemy, LATE_ENEMY_LEVEL } from "@/game/data/late-enemies";
 import { getEnemyImageSrc } from "@/lib/assets";
@@ -47,7 +48,11 @@ export default async function BestiaryPage() {
   );
 
   const enemies: BestiaryEnemyRow[] = enemyDefinitions
-    .filter((definition) => !definition.isScriptedOnly)
+    // The Censor stays a secret until the hero has stood before him.
+    .filter(
+      ({ id, isScriptedOnly }) =>
+        !isScriptedOnly || (id === CENSOR_ID && encounteredEnemies[id])
+    )
     .map((definition) => {
       const derivedType = deriveEncounteredEnemyType({
         isBoss: definition.isBoss,

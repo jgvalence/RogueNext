@@ -342,6 +342,12 @@ const FR_ENEMY_ABILITY_NAMES: Record<string, string> = {
   "Winter's Grasp": "Emprise de l'hiver",
   Witchfire: "Feu de sorcière",
   "World's End": "Fin du monde",
+  // The Censor
+  Blackout: "Caviardage",
+  "Placed on the Index": "Mise à l’index",
+  "Ready for Press": "Bon à tirer",
+  "Red Pencil": "Crayon rouge",
+  "Struck Lines": "Lignes barrées",
 };
 
 const ENEMY_ABILITY_TEXT_RESOURCES: Record<

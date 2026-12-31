@@ -17,8 +17,10 @@ export function getCounterplayStrike(
     case "Predator Formation":
       return strikeAllies(6);
     case "Dominion Sweep":
+    case "Struck Lines":
       return strikeAllies(8);
     case "Ally Reckoning":
+    case "Placed on the Index":
       return {
         target: "player",
         effects: [

@@ -76,6 +76,10 @@ export const priorityFrenchLore: Record<string, [string, string]> = {
     "L’Archiviste corrige les voyageurs comme des manuscrits fautifs. Ses encriers décident de ce qu’une carte a le droit de dire.",
     "Privé d’encre, il laisse une annotation intacte : certaines erreurs étaient des tentatives de sauver quelqu’un.",
   ],
+  the_censor: [
+    "Il ne brûle pas les livres. Il les corrige, une ligne après l’autre, jusqu’à ce qu’ils ne disent plus rien.",
+    "Dans la marge de son propre registre, une écriture plus ancienne : la vôtre, ou presque.",
+  ],
   fenrir: [
     "La marge ne suffit plus à contenir le loup. Chaque échange tire un peu davantage sur les chaînes du récit.",
     "Une fois le silence revenu, les chaînes restent tendues vers une page blanche. La chasse avait commencé bien avant votre arrivée.",

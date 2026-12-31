@@ -1372,7 +1372,7 @@ function pickGuardianId(
   if (!bossOnlyCombats)
     return pickEliteEnemyId(floor, biome, rng) ?? "ink_archon";
   const pool = enemyDefinitions.filter(
-    (enemy) => enemy.isBoss && enemy.biome === biome
+    (enemy) => enemy.isBoss && !enemy.isScriptedOnly && enemy.biome === biome
   );
   if (pool.length === 0) return "chapter_guardian";
   return weightedPick(
@@ -1971,7 +1971,7 @@ function generateRoomEnemies(
 
   if (isBoss || bossOnlyCombats) {
     const bossPool = enemyDefinitions
-      .filter((e) => e.isBoss && e.biome === biome)
+      .filter((e) => e.isBoss && !e.isScriptedOnly && e.biome === biome)
       .map((e) => e.id);
     // Fallback to Library boss if biome has none
     if (bossPool.length === 0) {

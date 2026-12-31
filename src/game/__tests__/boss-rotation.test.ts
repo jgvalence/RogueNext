@@ -7,7 +7,10 @@ import type { RunState } from "../schemas/run-state";
 import { makeTestRunState } from "@/test/factories/game-state";
 
 const bosses = enemyDefinitions
-  .filter((enemy) => enemy.isBoss && enemy.biome === "LIBRARY")
+  .filter(
+    (enemy) =>
+      enemy.isBoss && enemy.biome === "LIBRARY" && !enemy.isScriptedOnly
+  )
   .map((enemy) => enemy.id);
 
 describe("bosses from one floor to the next", () => {

@@ -72,4 +72,8 @@ export const bossGuides: Record<string, { fr: string; en: string }> = {
     fr: "Chaque tour, la toile demande une combinaison (ex. Attaque + Encre, dans n’importe quel ordre). La compléter capture votre dernière carte, qui reviendra gelée, et ajoute un Présage voilé (plus une Malédiction de lien en phase 2). Jouer une carte qui ne correspond pas bloque la toile pour le tour, mais si la combinaison demandait de l’Encre, vous recevez quand même le Présage voilé.",
     en: "Each turn, the web demands a combination (e.g. Attack + Ink, in any order). Completing it webs your last card, which will come back frozen, and adds a Shrouded Omen (plus a Binding Curse in phase 2). Playing a card that does not match stalls the web for the turn, but if the combination required Ink, you still get the Shrouded Omen.",
   },
+  the_censor: {
+    fr: "Le Censeur a lu votre deck : il recopie ce que vous faites le mieux, à chaque tour. Jouez votre point fort quand il ne vous attaque pas. Dans la dernière phase, il ne recopie plus rien, mais chaque carte jouée disparaît pour ce combat et renforce ses coups.",
+    en: "The Censor has read your deck: he copies what you do best, every turn. Use your strong point when he does not attack. In the last phase he copies nothing any more, but each card you play is gone for this fight and strengthens his hits.",
+  },
 };

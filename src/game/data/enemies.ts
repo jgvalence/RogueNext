@@ -1,3 +1,4 @@
+import { censorDefinition } from "./censor";
 import { lateEnemyDefinitions } from "./late-enemies";
 import { giveExtraAttack, giveOwnAttacks } from "./signature-attacks";
 import type { EnemyAbility, EnemyDefinition } from "../schemas/entities";
@@ -2548,4 +2549,5 @@ const builtEnemyDefinitions = assignEnemyRoles(
 export const enemyDefinitions: EnemyDefinition[] = [
   ...builtEnemyDefinitions.map(giveOwnAttacks).map(giveExtraAttack),
   ...lateEnemyDefinitions,
+  censorDefinition,
 ];

@@ -124,6 +124,7 @@ export const en = {
     formerTimesHint: "Former records are under “16 rooms (former format)”.",
     playerFallback: "Archivist {{id}}",
     you: "You",
+    censorBeaten: "Censor beaten D{{difficulty}}",
     noTime: "-",
     none: "-",
     filters: {
@@ -179,6 +180,8 @@ export const en = {
       VICTORY: "Victory",
       DEFEAT: "Defeat",
     },
+    censorBeaten: "Censor beaten",
+    censorMet: "Censor fought",
   },
   releaseNotes: {
     kicker: "Release notes",
@@ -1777,6 +1780,59 @@ export const en = {
     backToMenu: "Back to menu",
   },
   run: {
+    censor: {
+      kicker: "Behind the last shelf",
+      title: "A door was left ajar",
+      closed:
+        "There is light under it. Someone is writing on the other side, and strikes out more than they write. You push: it holds. It will open after a victory at difficulty 1 or higher.",
+      open: "There is light under it. Someone is writing on the other side, and strikes out more than they write. This is who erases the stories. The pen stops: he knows you are there.",
+      read: "He has already read your deck. He will copy {{style}} first.",
+      style: {
+        BLOCK: "your Block",
+        STRENGTH: "your Strength",
+        POISON: "your Poison",
+        BLEED: "your Bleed",
+        INK: "your Ink",
+        DRAW: "your Draw",
+        EXHAUST: "your Exhaust",
+      },
+      stakes:
+        "Your victory is already saved: losing here takes nothing away. You and your allies are back to full HP, and the items you have left can be used. One attempt for each victory; closing the page ends it.",
+      enter: "Push the door",
+      opening: "The door opens…",
+      beaten: "The Censor is beaten at difficulty {{difficulty}}.",
+      stillThere:
+        "The door has closed. The Censor will be waiting after your next victory.",
+      wonKicker: "The Censor is beaten",
+      lostKicker: "The Censor has struck out your name",
+      wonNote:
+        "You have finished Panlibrarium at difficulty {{difficulty}}. This victory is written in your history, in the Bestiary and on the leaderboard.",
+      lostNote:
+        "Your expedition is still a victory: nothing is lost. The door will open again after the next one.",
+      continue: "Close the book",
+      endings: {
+        DEFEND: {
+          title: "Stories belong to themselves",
+          text: "“Nothing. Stories belong to themselves. That was your answer.” He looks at his hand: it no longer shakes. “I have been striking out for so long that I had forgotten how mine ends.”\nHe lays the pen in front of you and stands up. Behind him the shelves light up again one after the other, to the far end of the hall, farther than you would have thought.\nIn the margin of the last book, a name starts writing itself again. It begins with an E.",
+        },
+        NUANCE: {
+          title: "Only one, the worst",
+          text: "“It depends on the story. That was your answer. That is how I began. Only one, the worst. Then the next.”\nHe holds out the pen to you, handle first. You take it. It is light, and it already knows your hand.\nYou break it in two. He nods, almost relieved. “Then you have read further than I did.” Behind him a shelf lights up again, then another.",
+        },
+        ERASE: {
+          title: "The chair is still warm",
+          text: "“Erase them. Protect the readers. That was your answer.” He smiles, and it is worse than his blows. “I was waiting for you.”\nHe comes undone line by line, without complaint. The pen rolls across the desk and stops against your hand.\nThe shelves light up again, and thousands of stories wait in silence. Some of them are truly terrible. You stand there for a long time, next to the chair.",
+        },
+        UNKNOWN: {
+          title: "The one who was writing",
+          text: "“You do not even know who you have just beaten.” He says it without anger. “I was an Archivist, before you. I wanted to protect the stories from themselves.”\nHe watches the shelves light up again behind you. “A man still wanders out there. He writes in the air and looks for his name. He is all I never managed to erase. Talk to him.”\nThe pen falls. Nobody picks it up.",
+        },
+      },
+      lost: {
+        title: "A very straight line",
+        text: "He does not kill you. He takes his ruler, dips his pen, and draws a very straight line.\nYou are in front of the door again. It is closed. On the other side, the pen starts again.\n“Come back when you have something better for me to read.”",
+      },
+    },
     ending: {
       kicker: "The final leaf",
       title: "A story saved from erasure",
@@ -2381,6 +2437,50 @@ export const en = {
     },
   },
   enemyCard: {
+    censor: {
+      copyBadge: "COPIES {{style}} +{{value}}",
+      short: {
+        BLOCK: "BLOCK",
+        STRENGTH: "STRENGTH",
+        POISON: "POISON",
+        BLEED: "BLEED",
+        INK: "INK",
+        DRAW: "DRAW",
+        EXHAUST: "EXHAUST",
+      },
+      label: {
+        BLOCK: "He copies your Block",
+        STRENGTH: "He copies your Strength",
+        POISON: "He copies your Poison",
+        BLEED: "He copies your Bleed",
+        INK: "He copies your Ink",
+        DRAW: "He copies your Draw",
+        EXHAUST: "He copies your Exhaust",
+      },
+      text: {
+        BLOCK:
+          "Each of his hits gains {{percent}}% of the Block you gain during your turn. So far: +{{value}} damage",
+        STRENGTH:
+          "Each of his hits gains {{percent}}% of your Strength. So far: +{{value}} damage",
+        POISON:
+          "Each of his hits gains {{percent}}% of the Poison he carries. So far: +{{value}} damage",
+        BLEED:
+          "Each of his hits gains {{percent}}% of the Bleed he carries. So far: +{{value}} damage",
+        INK: "Each Ink spent during your turn adds {{rate}} damage to each of his next hits. So far: +{{value}} damage",
+        DRAW: "Each card drawn during your turn gives him {{rate}} Block after his action. So far: {{value}} Block",
+        EXHAUST:
+          "Each card exhausted since the fight began adds {{rate}} damage to each of his hits. So far: +{{value}} damage",
+      },
+      eraseBadge: "ERASED {{value}}",
+      eraseLabel: "He erases everything",
+      eraseText:
+        "Each card you play is gone for this fight and adds 1 damage to each of his hits. Cards erased: {{value}}",
+      phase1: "Phase 1 of 3: he has read your deck.",
+      phase2:
+        "Phase 2 of 3: he also copies what you have done the most in this fight.",
+      phase3: "Phase 3 of 3: the last one.",
+      nextPhase: "The next one starts at {{hp}} HP.",
+    },
     embalmEnemy: "Poison of {{enemy}} turned into {{value}} Block",
     sacrificeEnemy: "Sacrifices {{enemy}}: +{{heal}} HP, +{{value}} Strength",
     ruleIntent: {

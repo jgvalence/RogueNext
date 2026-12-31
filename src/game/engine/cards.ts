@@ -66,6 +66,7 @@ import { beginHydraPlayerAction, synchronizeHydraCombatState } from "./hydra";
 import { synchronizeKoscheiCombatState } from "./koschei";
 import {
   beginEliteCard,
+  eraseCardPlayed,
   isCardSqueezed,
   registerEliteCardPlayed,
 } from "./elite-rules";
@@ -518,5 +519,7 @@ export function playCard(
   current = triggerExhaustPowers(state, current);
   current = rewardReceivedClog(state, current);
 
-  return synchronizeBossStates(endDagdaCard(current));
+  return synchronizeBossStates(
+    eraseCardPlayed(endDagdaCard(current), instanceId)
+  );
 }
