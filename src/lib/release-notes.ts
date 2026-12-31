@@ -44,6 +44,59 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    id: "2026-12-31.3",
+    date: "2026-12-31",
+    rulesVersion: "2026-12-31.3",
+    title: {
+      fr: "Le Censeur, boss final",
+      en: "The Censor, final boss",
+    },
+    summary: {
+      fr: "Une porte s’ouvre derrière le dernier boss, et le Scribe Effacé raconte enfin son histoire.",
+      en: "A door opens behind the last boss, and the Erased Scribe tells his story at last.",
+    },
+    sections: [
+      {
+        kind: "gameplay",
+        items: [
+          {
+            fr: "Après une victoire en difficulté 1 ou plus, vous pouvez affronter Le Censeur. Il a lu votre deck et recopie, à chaque tour, ce que vous faites le mieux.",
+            en: "After a victory at difficulty 1 or higher, you can face The Censor. He has read your deck and copies, every turn, what you do best.",
+          },
+          {
+            fr: "Votre victoire est enregistrée avant ce combat : perdre contre lui ne vous enlève rien. Vous y entrez avec tous vos PV.",
+            en: "Your victory is saved before this fight: losing to him takes nothing away. You go in at full HP.",
+          },
+          {
+            fr: "Le vaincre termine l’histoire, avec quatre fins possibles. L’historique, le Bestiaire et le classement en gardent la trace.",
+            en: "Beating him ends the story, with four possible endings. History, Bestiary and leaderboard keep a record of it.",
+          },
+          {
+            fr: "Le Scribe Effacé : ses dix rencontres sont réécrites. Il dit ce qu’est le Panlibrarium, qui efface les histoires, et pourquoi il faut les rapporter.",
+            en: "The Erased Scribe: his ten meetings are rewritten. He says what the Panlibrarium is, who erases the stories, and why they must be brought back.",
+          },
+          {
+            fr: "L’aider coûte tout de suite, vous servir rapporte tout de suite. Il s’en souvient : chaque réponse affaiblit ou renforce Le Censeur.",
+            en: "Helping him costs you at once, taking for yourself pays at once. He remembers it: each answer weakens or strengthens The Censor.",
+          },
+          {
+            fr: "Toute son histoire se raconte dès la difficulté 1, au lieu de la difficulté 5. Il peut aussi revenir une seconde fois au dernier étage.",
+            en: "His whole story is told from difficulty 1 on, instead of difficulty 5. He may also come back a second time on the last floor.",
+          },
+        ],
+      },
+      {
+        kind: "interface",
+        items: [
+          {
+            fr: "Les textes des événements sont plus grands et plus clairs.",
+            en: "The texts of events are larger and brighter.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "2026-12-31.2",
     date: "2026-12-31",
     title: {

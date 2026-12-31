@@ -651,7 +651,9 @@ Les sceaux sont une forme de métaprogression — comme les `histoireDefinitions
 
 ---
 
-### Phase 9 — Boss final : Le Censeur _(objectif long terme)_
+### Phase 9 — Boss final : Le Censeur _(fait le 31 décembre 2026)_
+
+> **Ce qui a été codé** : trois phases (il recopie le deck, il recopie le combat, il efface les cartes jouées), une porte facultative après une victoire en D1 ou plus, quatre fins selon la réponse à la scène 9 du Scribe Effacé. Le Scribe est ce que le Censeur a effacé de lui-même : celui qui aimait les histoires. La liste ci-dessous reste la vision de mars, non suivie à la lettre.
 
 > Nécessite toutes les phases précédentes. Durée : plusieurs sessions.
 
@@ -675,7 +677,7 @@ Phase 5     Scribe Effacé (3 events PNJ)                      [narration visibl
 Phase 6     maatBalance + boss réactif (EGYPTIAN)             [validation modèle]
 Phase 7     Quêtes de run — serments (VIKING)                 [format quest]
 Phase 8     Sceaux de Tome (métaprogression narrative)        [macro-histoire]
-Phase 9     Boss final — Le Censeur                           [endgame]
+Phase 9  ✅ Boss final — Le Censeur                           [endgame]
 ```
 
 > **Règle d'or :** chaque phase doit être jouable et satisfaisante en elle-même. Ne jamais attendre la Phase 9 pour que le jeu "ait du sens".
