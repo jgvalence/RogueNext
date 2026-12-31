@@ -5,6 +5,7 @@ import type { TFunction } from "i18next";
 import {
   getPhaseTwoHp,
   hasEnteredPhaseTwo,
+  hasPhaseGate,
 } from "@/game/engine/boss-mechanics/phase-two";
 import { getChapterGuardianUiState } from "@/game/engine/chapter-guardian";
 import type { CombatState } from "@/game/schemas/combat-state";
@@ -97,6 +98,7 @@ export function BossMechanicsPanel({
                 {t("combat.phaseTwoAt", {
                   hp: getPhaseTwoHp(enemy, combat.difficultyLevel),
                 })}
+                {hasPhaseGate(enemy) && ` ${t("combat.phaseGate")}`}
               </p>
             )}
             {combat.enemies.some(

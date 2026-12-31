@@ -91,6 +91,8 @@ export function scaleEnemyDamage(baseDamage: number, scale = 1): number {
 
 /** HP that a target cannot lose to the card being played. */
 export const CARD_HP_FLOOR_FLAG = "card_hp_floor";
+/** HP that no blow takes from a boss until it enters phase 2. */
+export const PHASE_GATE_FLAG = "phase_gate";
 
 interface StruckTarget {
   currentHp: number;
@@ -104,7 +106,13 @@ const loseHp = (
 ): number =>
   Math.max(
     currentHp - damage,
-    Math.min(currentHp, mechanicFlags?.[CARD_HP_FLOOR_FLAG] ?? -Infinity)
+    Math.min(
+      currentHp,
+      Math.max(
+        mechanicFlags?.[CARD_HP_FLOOR_FLAG] ?? -Infinity,
+        mechanicFlags?.[PHASE_GATE_FLAG] ?? -Infinity
+      )
+    )
   );
 
 /**

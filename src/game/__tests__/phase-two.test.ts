@@ -3,10 +3,15 @@ import { makeTestCombat } from "@/test/factories/game-state";
 import { buildEnemyDefsMap, enemyDefinitions } from "../data";
 import { maybeTriggerBossPhase } from "../engine/boss-mechanics";
 import {
+  closePhaseGate,
   getPhaseTwoHp,
   hasEnteredPhaseTwo,
+  hasPhaseGate,
 } from "../engine/boss-mechanics/phase-two";
+import { startPlayerTurn } from "../engine/combat";
+import { applyDamage } from "../engine/damage";
 import { getEnemyIntentPendingPhaseExtraEffects } from "../engine/enemy-intent-preview";
+import { createRNG } from "../engine/rng";
 
 const defs = buildEnemyDefsMap();
 const bosses = enemyDefinitions.filter(({ isBoss }) => isBoss);
@@ -66,5 +71,39 @@ describe("the start of phase 2", () => {
     expect(announced(twoThirds, 4)).toBe(0);
     expect(announced(twoThirds, 5)).toBeGreaterThan(0);
     expect(announced(twoThirds + 1, 5)).toBe(0);
+  });
+
+  it("holds the blows on the two bosses that fell too fast", () => {
+    for (const { id } of bosses) {
+      const [enemy] = fight(id, defs.get(id)!.maxHp).enemies;
+      const gate = getPhaseTwoHp(enemy!, 2);
+      const gated = closePhaseGate(enemy!, 2);
+      const isGated = ["baba_yaga_hut", "cernunnos_shade"].includes(id);
+      expect(hasPhaseGate(gated)).toBe(isGated);
+      expect(hasPhaseGate(closePhaseGate(enemy!, 0))).toBe(false);
+      expect(applyDamage(gated, 999).currentHp).toBe(
+        isGated ? gate : enemy!.maxHp - 999
+      );
+      if (!isGated) continue;
+      // Its action opens the gate, and the next blows count again.
+      const combat = { ...fight(id, gate, 2) };
+      combat.enemies = [{ ...gated, currentHp: gate }];
+      const [entered] = maybeTriggerBossPhase(
+        combat,
+        combat.enemies[0]!,
+        defs
+      ).enemies;
+      expect(hasEnteredPhaseTwo(entered!)).toBe(true);
+      expect(hasPhaseGate(entered!)).toBe(false);
+      expect(applyDamage(entered!, gate).currentHp).toBeLessThanOrEqual(0);
+      // So does a gate that Poison reached after its action.
+      const after = (currentHp: number) =>
+        startPlayerTurn(
+          { ...combat, enemies: [{ ...gated, currentHp }] },
+          createRNG("gate")
+        ).enemies[0]!;
+      expect(hasPhaseGate(after(gate + 1))).toBe(true);
+      expect(hasPhaseGate(after(gate - 5))).toBe(false);
+    }
   });
 });

@@ -55,6 +55,7 @@ import {
 } from "./archivist";
 import { initializeFenrirCombat, resetFenrirHuntForPlayerTurn } from "./fenrir";
 import { initializeHelQueenCombat } from "./hel-queen";
+import { closePhaseGate, openReachedGates } from "./boss-mechanics/phase-two";
 import {
   endEliteTurn,
   initializeEliteRules,
@@ -335,7 +336,7 @@ export function initCombat(
         isElite: def.isElite,
       }
     );
-    return {
+    const enemy: EnemyState = {
       instanceId: nanoid(),
       definitionId: id,
       name: def.name,
@@ -349,6 +350,7 @@ export function initCombat(
       buffs: [],
       intentIndex: initialIntentIndex,
     };
+    return closePhaseGate(enemy, difficultyLevel);
   });
 
   const enemies = isInfinite
@@ -613,6 +615,7 @@ export function startPlayerTurn(
   current = startQuetzalcoatlPlayerTurn(current);
   current = startMedusaPlayerTurn(current, rng);
   current = startAnansiPlayerTurn(current, rng);
+  current = openReachedGates(current);
   const beforeDraw = current;
   current = drawCards(
     current,

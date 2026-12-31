@@ -13,6 +13,7 @@ import { egyptianBossMechanicsById } from "./egyptian";
 import { greekBossMechanicsById } from "./greek";
 import { libraryBossMechanicsById } from "./library";
 import { lovecraftianBossMechanicsById } from "./lovecraftian";
+import { PHASE_GATE_FLAG } from "../damage";
 import { getPhaseTwoHp } from "./phase-two";
 import { russianBossMechanicsById } from "./russian";
 import type { BossMechanicsById } from "./types";
@@ -41,7 +42,13 @@ function markBossPhaseTriggered(
       enemy.instanceId === enemyInstanceId
         ? {
             ...enemy,
-            mechanicFlags: { ...(enemy.mechanicFlags ?? {}), [phaseKey]: 1 },
+            mechanicFlags: {
+              ...(enemy.mechanicFlags ?? {}),
+              [phaseKey]: 1,
+              ...(enemy.mechanicFlags?.[PHASE_GATE_FLAG]
+                ? { [PHASE_GATE_FLAG]: 0 }
+                : {}),
+            },
           }
         : enemy
     ),
