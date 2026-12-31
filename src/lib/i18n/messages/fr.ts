@@ -2309,6 +2309,11 @@ export const fr = {
         label: "Caillou d’invisibilité",
         text: "Ce tour, une attaque qui le vise seul ne lui fait aucun dégât. Les attaques sur tous les ennemis, le Poison et le Saignement le blessent",
       },
+      sekhmet_chosen: {
+        badge: "IVRESSE",
+        label: "Ivresse d’encre",
+        text: "Ses coups font {{value}} dégâts de plus, mais chaque Encre que vous gardez en enlève {{extra}}, {{max}} au plus",
+      },
     },
     late: {
       embalmer: {

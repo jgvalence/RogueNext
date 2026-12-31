@@ -2441,6 +2441,11 @@ export const en = {
         label: "Pebble of Invisibility",
         text: "This turn, an attack aimed at it alone deals no damage to it. Attacks on all enemies, Poison and Bleed do hurt it",
       },
+      sekhmet_chosen: {
+        badge: "DRUNK ON INK",
+        label: "Drunk on Ink",
+        text: "Its hits deal {{value}} more damage, but each Ink you keep takes {{extra}} off, up to {{max}}",
+      },
     },
     late: {
       embalmer: {

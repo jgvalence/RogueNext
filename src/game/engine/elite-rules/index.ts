@@ -2,6 +2,7 @@ import type { CombatState } from "../../schemas/combat-state";
 import type { EnemyAbility, EnemyState } from "../../schemas/entities";
 import type { EnemyIntentExtraEffect } from "../enemy-intent-preview";
 import type { RNG } from "../rng";
+import { SEKHMET_CHOSEN } from "./sekhmet-chosen";
 import { alive, flag, setFlags } from "./shared";
 import type { EliteRule } from "./types";
 
@@ -9,6 +10,7 @@ import type { EliteRule } from "./types";
 const ELITE_RULE_LEVEL = 1;
 const FULL_ELITE_RULE_LEVEL = 2;
 const RULES: Partial<Record<string, EliteRule>> = {
+  sekhmet_chosen: SEKHMET_CHOSEN,
 };
 
 const getRule = (enemy: EnemyState) =>
