@@ -2425,6 +2425,11 @@ export const en = {
         label: "Extraction",
         text: "Each turn, it takes the costliest card in your hand and can keep {{max}}. Spend Ink to make it give them back. Defeated, it gives them back too",
       },
+      quetzal_harbinger: {
+        badge: "FEATHERS {{value}}",
+        label: "Golden Feathers",
+        text: "Each turn, it has {{max}} feathers. Each hit it takes makes it lose one, and each feather left adds {{hit}} damage to its hits. Feathers: {{value}}",
+      },
       scroll_serpent: {
         badge: "SWALLOWER",
         label: "Card Swallower",

@@ -310,4 +310,16 @@ describe("rules of the elites", () => {
     const two = next(fight("mi_go_surgeon", 2, "Psychic Scalpel"));
     expect(two.swallowedCards).toHaveLength(2);
   });
+
+  it("each blow takes a feather off the Quetzal Harbinger", () => {
+    let state = fight("quetzal_harbinger", 2, "Solar Talon");
+    // 18 written, 2 for each of the 4 feathers.
+    const losses = [lose(state)];
+    for (const id of ["c1", "c2"]) {
+      state = play(state, "strike", id);
+      losses.push(lose(bare(state)));
+    }
+    expect(losses).toEqual([26, 24, 22]);
+    expect(badge(next(state))!.value).toBe(4);
+  });
 });

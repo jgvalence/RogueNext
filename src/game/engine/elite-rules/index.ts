@@ -10,6 +10,7 @@ import { LERNAEAN_BROODLING } from "./lernaean-broodling";
 import { MI_GO_SURGEON } from "./mi-go-surgeon";
 import { MINOTAUR } from "./minotaur";
 import { MORRIGAN_CHOSEN } from "./morrigan-chosen";
+import { QUETZAL_HARBINGER } from "./quetzal-harbinger";
 import { SEKHMET_CHOSEN } from "./sekhmet-chosen";
 import { VALKYRIE } from "./valkyrie";
 import { alive, flag, setFlags } from "./shared";
@@ -29,6 +30,7 @@ const RULES: Partial<Record<string, EliteRule>> = {
   mi_go_surgeon: MI_GO_SURGEON,
   minotaur: MINOTAUR,
   morrigan_chosen: MORRIGAN_CHOSEN,
+  quetzal_harbinger: QUETZAL_HARBINGER,
   sekhmet_chosen: SEKHMET_CHOSEN,
   valkyrie: VALKYRIE,
 };

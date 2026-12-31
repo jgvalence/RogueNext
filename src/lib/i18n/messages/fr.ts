@@ -2293,6 +2293,11 @@ export const fr = {
         label: "Prélèvement",
         text: "À chaque tour, il prend la carte la plus chère de votre main et peut en garder {{max}}. Dépensez de l’Encre pour qu’il les rende. Vaincu, il les rend aussi",
       },
+      quetzal_harbinger: {
+        badge: "PLUMES {{value}}",
+        label: "Plumes d’or",
+        text: "À chaque tour, il a {{max}} plumes. Chaque coup reçu lui en fait perdre une, et chaque plume restante ajoute {{hit}} dégâts à ses coups. Plumes : {{value}}",
+      },
       scroll_serpent: {
         badge: "AVALEUR",
         label: "Avaleur de cartes",
