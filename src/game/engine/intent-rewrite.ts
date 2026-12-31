@@ -14,14 +14,14 @@ import {
   getEnemyIntentDamageBonuses,
 } from "./enemy-intent-preview";
 import { applyBuff, getBuffStacks } from "./buffs";
-import { SECOND_REWRITE_FLAG } from "./relics";
+import { EXTRA_REWRITE_FLAGS } from "./relics";
 
 /**
  * Rewriting an announced attack with Ink.
  *
  * An attack reads as a sentence: "the Golem DEALS 12 to YOU". Ink changes one
- * of its three words, once per fight (twice with Blank Margin). It needs
- * `rewritingEnabled`, set at combat start when the run has `rewriting`.
+ * of its three words, once per fight, plus once per relic that allows it. It
+ * needs `rewritingEnabled`, set at combat start when the run has `rewriting`.
  */
 export const REWRITE_COSTS: Record<RewriteWord, number> = {
   NUMBER: 3,
@@ -32,7 +32,15 @@ export const REWRITE_COSTS: Record<RewriteWord, number> = {
 /** How many attacks can still be rewritten in this fight. */
 export function getRewritesLeft(state: CombatState): number {
   if (state.rewriteUsed) return 0;
-  return state.relicFlags?.[SECOND_REWRITE_FLAG] ? 2 : 1;
+  return 1 + EXTRA_REWRITE_FLAGS.filter((f) => state.relicFlags?.[f]).length;
+}
+
+/** An attack was already rewritten in this fight. */
+export function hasRewritten(state: CombatState): boolean {
+  return (
+    Boolean(state.rewriteUsed) ||
+    EXTRA_REWRITE_FLAGS.some((flag) => state.relicFlags?.[flag] === false)
+  );
 }
 
 /** Why a word cannot be changed, in the order the player is told about it. */
@@ -277,11 +285,11 @@ export function markRewrite(
   word: RewriteWord,
   targetId?: string
 ): CombatState {
-  const hasAnother = getRewritesLeft(state) > 1;
+  const extra = EXTRA_REWRITE_FLAGS.find((flag) => state.relicFlags?.[flag]);
   return {
     ...state,
-    ...(hasAnother
-      ? { relicFlags: { ...state.relicFlags, [SECOND_REWRITE_FLAG]: false } }
+    ...(extra
+      ? { relicFlags: { ...state.relicFlags, [extra]: false } }
       : { rewriteUsed: true }),
     enemies: state.enemies.map((enemy) =>
       enemy.instanceId === enemyInstanceId

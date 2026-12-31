@@ -1540,11 +1540,11 @@ export const RELIC_TEXTS: Record<
   scribe_opening_glyph: {
     fr: [
       "Glyphe d'Ouverture",
-      "Première carte de chaque tour : une Attaque donne 6 Armure, une Compétence donne 1 Encre.",
+      "Première carte de chaque tour : une Attaque donne 6 Armure, une Compétence donne 1 Encre. Contre un boss, vous pouvez réécrire une attaque de plus.",
     ],
     en: [
       "Opening Glyph",
-      "First card each turn: an Attack grants 6 Block, a Skill grants 1 Ink.",
+      "First card each turn: an Attack grants 6 Block, a Skill grants 1 Ink. Against a boss, you can rewrite one more attack.",
     ],
   },
   scribe_last_word: {
@@ -1747,12 +1747,9 @@ export const RELIC_TEXTS: Record<
   blank_margin: {
     fr: [
       "Marge blanche",
-      "Vous pouvez réécrire deux attaques par combat au lieu d'une.",
+      "Vous pouvez réécrire une attaque de plus par combat.",
     ],
-    en: [
-      "Blank Margin",
-      "You can rewrite two attacks per combat instead of one.",
-    ],
+    en: ["Blank Margin", "You can rewrite one more attack per combat."],
   },
   correctors_blotter: {
     fr: [

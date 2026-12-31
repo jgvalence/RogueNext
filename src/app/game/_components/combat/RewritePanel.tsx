@@ -16,13 +16,13 @@ import {
   getRewriteBlocker,
   getRewriteOptions,
   getRewritesLeft,
+  hasRewritten,
   hasLegibleAttack,
   REWRITE_COSTS,
   stumbles,
   withoutRewrite,
   markRewrite,
 } from "@/game/engine/intent-rewrite";
-import { SECOND_REWRITE_FLAG } from "@/game/engine/relics";
 import { RogueButton, RogueModal } from "@/components/ui/rogue";
 import { cn } from "@/lib/utils/cn";
 import { keepFrenchSpacing } from "@/lib/i18n/french-spacing";
@@ -82,10 +82,8 @@ function readSentence(
 function getHelpKey(combat: CombatState): string {
   const left = getRewritesLeft(combat);
   if (left === 0) return "rewrite.done";
-  if (left > 1) return "rewrite.helpTwo";
-  return combat.relicFlags?.[SECOND_REWRITE_FLAG] === false
-    ? "rewrite.helpLast"
-    : "rewrite.help";
+  if (left > 1) return "rewrite.helpMany";
+  return hasRewritten(combat) ? "rewrite.helpLast" : "rewrite.help";
 }
 
 function Word({ children, tone }: { children: ReactNode; tone: string }) {
@@ -120,7 +118,9 @@ export function RewriteButton({
       type="button"
       data-keep-selection="true"
       data-rewrite-open
-      title={reason ?? t(getHelpKey(combat))}
+      title={
+        reason ?? t(getHelpKey(combat), { count: getRewritesLeft(combat) })
+      }
       aria-label={`${t("rewrite.open")} (${reason ?? t("rewrite.cost", { count: cost })})`}
       onClick={(event) => {
         event.stopPropagation();
@@ -240,7 +240,7 @@ export function RewritePanel({
           onClick={(event) => event.stopPropagation()}
         >
           <p className="text-sm text-slate-300">
-            {t(getHelpKey(combat))}{" "}
+            {t(getHelpKey(combat), { count: getRewritesLeft(combat) })}{" "}
             <strong className="text-cyan-200">
               {t("rewrite.ink", {
                 current: combat.player.inkCurrent,

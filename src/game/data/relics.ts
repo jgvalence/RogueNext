@@ -1250,7 +1250,7 @@ export const relicDefinitions: RelicDefinitionData[] = [
     id: "scribe_opening_glyph",
     name: "Glyphe d Ouverture",
     description:
-      "Premiere carte de chaque tour: si ATTACK, gagnez 6 Block; si SKILL, gagnez 1 Ink.",
+      "Premiere carte de chaque tour: si ATTACK, gagnez 6 Block; si SKILL, gagnez 1 Ink. Contre un boss: une reecriture de plus.",
     rarity: "COMMON",
     archetypeTags: ["BLOCK", "INK"],
   },

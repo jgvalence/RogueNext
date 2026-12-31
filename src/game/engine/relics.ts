@@ -108,8 +108,16 @@ export function canRelicStillServe(
 }
 const MENDERS_INKWELL_FLAG = "menders_inkwell_owned";
 const ECHOING_INKSTONE_FLAG = "echoing_inkstone_owned";
-/** Blank Margin: true while the extra rewriting of this fight is unspent. */
-export const SECOND_REWRITE_FLAG = "second_rewrite_ready";
+/**
+ * Relics that allow one more rewriting: the Opening Glyph against a boss, then
+ * Blank Margin. True while that extra rewriting is unspent, false once it is.
+ */
+const BOSS_REWRITE_FLAG = "boss_rewrite_ready";
+const SECOND_REWRITE_FLAG = "second_rewrite_ready";
+export const EXTRA_REWRITE_FLAGS = [
+  BOSS_REWRITE_FLAG,
+  SECOND_REWRITE_FLAG,
+] as const;
 const CORRECTORS_BLOTTER_FLAG = "correctors_blotter_owned";
 const CORRECTORS_BLOTTER_BLOCK = 8;
 const INK_RELIC_MULTIPLIER = 2;
@@ -559,6 +567,12 @@ export function applyRelicsOnCombatStart(
 
       case "menders_inkwell":
         current = setFlag(current, MENDERS_INKWELL_FLAG, true);
+        break;
+
+      case "scribe_opening_glyph":
+        if (current.enemies.some((enemy) => enemy.isBoss)) {
+          current = setFlag(current, BOSS_REWRITE_FLAG, true);
+        }
         break;
 
       case "blank_margin":

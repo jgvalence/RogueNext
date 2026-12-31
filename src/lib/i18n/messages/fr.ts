@@ -753,7 +753,8 @@ export const fr = {
         chapter: "Chapitre II — Perturbation",
         subtitle: "Les Tomes se contaminent",
         name: "Veilleur",
-        description: "Les ennemis deviennent un peu plus menaçants.",
+        description:
+          "Les ennemis deviennent un peu plus menaçants.",
       },
       2: {
         chapter: "Chapitre III — Corruption",
@@ -2019,10 +2020,10 @@ export const fr = {
     open: "Réécrire",
     title: "Ce que les ennemis vont faire",
     help: "Une fois par combat, changez un mot d’une attaque.",
-    done: "Vous avez déjà réécrit une attaque dans ce combat.",
-    helpTwo:
-      "Marge blanche : changez un mot dans deux attaques pendant ce combat.",
-    helpLast: "Marge blanche : il vous reste une réécriture dans ce combat.",
+    done: "Vous n’avez plus de réécriture dans ce combat.",
+    helpMany:
+      "Vous pouvez encore changer un mot dans {{count}} attaques pendant ce combat.",
+    helpLast: "Il vous reste une réécriture dans ce combat.",
     // Shown the first time the button appears, before the Ink to use it.
     intro: {
       title: "« Réécrire » change l’attaque d’un ennemi",
@@ -2053,7 +2054,7 @@ export const fr = {
     nothing: "n’a aucune attaque à lire.",
     // Why the button is greyed out: in full in the window, short on the button.
     blocked: {
-      DONE: "Vous avez déjà réécrit une attaque dans ce combat.",
+      DONE: "Vous n’avez plus de réécriture dans ce combat.",
       NO_ATTACK: "Aucun ennemi n’annonce d’attaque à réécrire ce tour.",
       INK_LOCKED: "Votre Encre est bloquée ce tour.",
       INK: "Il faut au moins {{cost}} Encre.",

@@ -26,6 +26,7 @@ import {
   getEnemyTurnOrder,
 } from "@/game/engine/enemies";
 import { applyInkPower } from "@/game/engine/ink";
+import { hasRewritten } from "@/game/engine/intent-rewrite";
 import { rewriteIntent } from "@/game/engine/rewrite-action";
 import type { RewriteWord } from "@/game/schemas/entities";
 import { synchronizeHydraCombatState } from "@/game/engine/hydra";
@@ -47,7 +48,6 @@ import {
   applyRelicsOnCombatStart,
   applyRelicsOnCardPlayed,
   getRelicExhaustKeepChance,
-  SECOND_REWRITE_FLAG,
   setRunRelicFlag,
 } from "@/game/engine/relics";
 import { resolveHandDiscard } from "@/game/engine/creature-effects";
@@ -600,9 +600,8 @@ export function createGameReducer(deps: ReducerDeps) {
         );
         if (combat === state.combat) return state;
         const { fights, fightsWithRewrite, words } = state.rewriting;
-        // Blank Margin allows a second one: the fight still counts once.
-        const isFirst =
-          state.combat.relicFlags?.[SECOND_REWRITE_FLAG] !== false;
+        // Relics can allow several: the fight still counts once.
+        const isFirst = !hasRewritten(state.combat);
         return {
           ...state,
           combat,

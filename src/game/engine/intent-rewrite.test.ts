@@ -18,6 +18,8 @@ import {
   getAnnouncedAbility,
   getRewriteOptions,
   getRewritesLeft,
+  hasRewritten,
+  markRewrite,
   withoutRewrite,
 } from "./intent-rewrite";
 import { addInkRage } from "./ink-rage";
@@ -192,6 +194,27 @@ describe("rewriting an announced attack", () => {
       "a"
     );
     expect(canRewriteAnAttack(later, defs())).toBe(false);
+  });
+
+  it("the Opening Glyph allows one more attack against a boss only", () => {
+    const start = (isBoss: boolean, ...relicIds: string[]) =>
+      applyRelicsOnCombatStart(
+        makeCombat({
+          enemies: makeCombat().enemies.map((e) => ({ ...e, isBoss })),
+        }),
+        relicIds,
+        createRNG("glyph")
+      );
+    expect(getRewritesLeft(start(false, "scribe_opening_glyph"))).toBe(1);
+    expect(getRewritesLeft(start(true, "scribe_opening_glyph"))).toBe(2);
+    // It adds up with Blank Margin, and each one is spent once.
+    let combat = start(true, "scribe_opening_glyph", "blank_margin");
+    for (const left of [3, 2, 1]) {
+      expect(getRewritesLeft(combat)).toBe(left);
+      expect(hasRewritten(combat)).toBe(left < 3);
+      combat = markRewrite(combat, "a", "NUMBER");
+    }
+    expect(getRewritesLeft(combat)).toBe(0);
   });
 
   it("sets off the Rage of Ages, like any other Ink", () => {

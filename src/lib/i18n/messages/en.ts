@@ -739,13 +739,15 @@ export const en = {
         chapter: "Chapter II — Disruption",
         subtitle: "The Tomes grow corrupt",
         name: "Watcher",
-        description: "Enemies are a bit more dangerous.",
+        description:
+          "Enemies are a bit more dangerous.",
       },
       2: {
         chapter: "Chapter III — Corruption",
         subtitle: "Stories bleed into one another",
         name: "Curator",
-        description: "Pressure rises and fights require cleaner play.",
+        description:
+          "Pressure rises and fights require cleaner play.",
       },
       3: {
         chapter: "Chapter IV — Erasure",
@@ -2157,9 +2159,9 @@ export const en = {
     open: "Rewrite",
     title: "What the enemies are about to do",
     help: "Once per fight, change one word of an attack.",
-    done: "You have already rewritten an attack this fight.",
-    helpTwo: "Blank Margin: change one word in two attacks this fight.",
-    helpLast: "Blank Margin: you have one rewriting left this fight.",
+    done: "You have no rewriting left this fight.",
+    helpMany: "You can still change one word in {{count}} attacks this fight.",
+    helpLast: "You have one rewriting left this fight.",
     // Shown the first time the button appears, before the Ink to use it.
     intro: {
       title: "“Rewrite” changes an enemy’s attack",
@@ -2190,7 +2192,7 @@ export const en = {
     nothing: "has no attack to read.",
     // Why the button is greyed out: in full in the window, short on the button.
     blocked: {
-      DONE: "You have already rewritten an attack in this fight.",
+      DONE: "You have no rewriting left in this fight.",
       NO_ATTACK: "No enemy announces an attack to rewrite this turn.",
       INK_LOCKED: "Your Ink is locked this turn.",
       INK: "It takes at least {{cost}} Ink.",
