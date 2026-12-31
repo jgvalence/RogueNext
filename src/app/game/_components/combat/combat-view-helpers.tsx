@@ -1561,15 +1561,28 @@ export function buildEnemyStatusMarkers(
   enemy: CombatState["enemies"][number],
   context?: CombatState
 ): StatusMarker[] {
-  // Its states first: the counters of a boss have a panel of their own.
+  // Its own rule first: it has no other place, and only a few markers fit. The
+  // counters of a boss come last: they have a panel of their own.
   return [
+    ...buildEnemyRuleMarkers(enemy, context),
     ...buildBuffStatusMarkers(enemy.buffs),
-    ...buildEnemyMechanicMarkers(enemy, context),
+    ...buildBossCounterMarkers(enemy, context),
   ];
 }
 
-/** Boss mechanics only (crown, cauldron, verse…), without ordinary buffs. */
+/** What this enemy does of its own, without ordinary buffs. */
 export function buildEnemyMechanicMarkers(
+  enemy: CombatState["enemies"][number],
+  context?: CombatState
+): StatusMarker[] {
+  return [
+    ...buildBossCounterMarkers(enemy, context),
+    ...buildEnemyRuleMarkers(enemy, context),
+  ];
+}
+
+/** Boss mechanics only: crown, cauldron, verse… */
+function buildBossCounterMarkers(
   enemy: CombatState["enemies"][number],
   context?: CombatState
 ): StatusMarker[] {
@@ -1593,7 +1606,6 @@ export function buildEnemyMechanicMarkers(
     ...buildHydraStatusMarkers(enemy),
     ...buildBabaYagaStatusMarkers(enemy),
     ...buildKoscheiStatusMarkers(enemy),
-    ...buildEnemyRuleMarkers(enemy, context),
   ];
 }
 

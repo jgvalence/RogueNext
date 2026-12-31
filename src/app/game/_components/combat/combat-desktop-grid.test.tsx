@@ -53,6 +53,22 @@ function renderGrid(combat: CombatState) {
 }
 
 describe("enemies on a computer", () => {
+  it("shows the enemy's own rule even when it has many states", () => {
+    const container = renderGrid(
+      makeCombat([
+        makeEnemy("valkyrie", {
+          mechanicFlags: { eliteRule: 1 },
+          buffs: (["STRENGTH", "POISON", "WEAK", "VULNERABLE"] as const).map(
+            (type) => ({ type, stacks: 2, duration: 2 })
+          ),
+        }),
+      ])
+    );
+    expect(
+      container.querySelector("[data-enemy-status]")?.firstElementChild
+    ).toHaveTextContent("APPEL");
+  });
+
   it("announces nothing for a defeated enemy", () => {
     const attack = enemyDefs
       .get("soundiata_spirit")!
