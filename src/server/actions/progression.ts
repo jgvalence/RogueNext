@@ -28,6 +28,7 @@ import {
   getSpendableResources,
   getStartMerchantReservedResources,
 } from "@/game/engine/merchant";
+import { readBestCensorDifficulty } from "@/game/engine/censor-fight";
 import type { RunState } from "@/game/schemas/run-state";
 
 export interface LeaderboardEntry {
@@ -39,6 +40,8 @@ export interface LeaderboardEntry {
   wonRuns: number;
   winRate: number;
   bestInfiniteFloor: number;
+  /** Highest difficulty at which the Censor was beaten, 0 when never. */
+  censorDifficulty: number;
   highestDifficulty: number | null;
   bestTimeAtHighestDifficultyMs: number | null;
   bestTimesByDifficulty: Array<{
@@ -372,6 +375,7 @@ export async function getLeaderboardAction(
           wonRuns,
           winRate: totalRuns > 0 ? wonRuns / totalRuns : 0,
           bestInfiniteFloor,
+          censorDifficulty: readBestCensorDifficulty(resources),
           highestDifficulty,
           bestTimeAtHighestDifficultyMs:
             bestTimeAtHighestDifficultyMs ?? bestTimeMs,

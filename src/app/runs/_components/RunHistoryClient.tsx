@@ -146,6 +146,16 @@ function RunCard({ entry }: { entry: RunHistoryEntry }) {
         {/* Left: status + perso + biome */}
         <div className="flex min-w-0 items-center gap-3">
           <StatusBadge status={entry.status} />
+          {entry.censorFight && (
+            <RogueTag
+              bordered
+              className="inline-flex items-center rounded-full border border-red-300/50 bg-red-900/40 px-2.5 py-0.5 text-xs font-semibold text-red-50"
+            >
+              {t(
+                entry.censorFight.won ? "runs.censorBeaten" : "runs.censorMet"
+              )}
+            </RogueTag>
+          )}
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold text-amber-50">
               {characterName}

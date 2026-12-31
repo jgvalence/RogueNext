@@ -56,6 +56,20 @@ function getRankTagClass(rank: number): string {
   return "!border-amber-100/20 !bg-amber-100/5 !text-amber-100/80";
 }
 
+/** The title of the players who have finished the game. */
+function CensorTag({ difficulty }: { difficulty: number }) {
+  const { t } = useTranslation();
+  if (!difficulty) return null;
+  return (
+    <RogueTag
+      bordered
+      className="ml-2 rounded border border-red-300/50 bg-red-900/50 px-2 py-0.5 text-xs font-semibold text-red-50"
+    >
+      {t("leaderboard.censorBeaten", { difficulty })}
+    </RogueTag>
+  );
+}
+
 function buildLeaderboardHref(
   pathname: string,
   searchParams: { toString(): string },
@@ -283,6 +297,7 @@ export function LeaderboardClient({
                 {t("leaderboard.you")}
               </RogueTag>
             )}
+            <CensorTag difficulty={entry.censorDifficulty} />
           </div>
         );
       },
@@ -500,6 +515,7 @@ export function LeaderboardClient({
                     >
                       #{entry.rank}
                     </RogueTag>
+                    <CensorTag difficulty={entry.censorDifficulty} />
                     {isCurrentUser && (
                       <RogueTag
                         bordered

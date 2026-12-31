@@ -23,13 +23,14 @@ import { useCombatTurnFlow } from "../_hooks/use-combat-turn-flow";
 import { useCombatOutcome } from "../_hooks/use-combat-outcome";
 import { useCombatDebugInfo } from "../_hooks/use-combat-debug-info";
 import { useRewardPhaseHandlers } from "../_hooks/use-reward-phase-handlers";
+import { useCensorFight } from "../_hooks/use-censor-fight";
 import { useRunRoomActions } from "../_hooks/use-run-room-actions";
 import { useRunPhaseViewHandlers } from "../_hooks/use-run-phase-view-handlers";
 import { useStableSpecialRoomType } from "../_hooks/use-stable-special-room-type";
 import { GameLayout } from "../_components/shared/GameLayout";
 import { FreeUpgradeModal } from "../_components/shared/FreeUpgradeModal";
 import { StartingCardRemovalModal } from "../_components/shared/StartingCardRemovalModal";
-import { CombatView } from "../_components/combat/CombatView";
+import { RunCombat } from "../_components/combat/RunCombat";
 import { BossRoomSelector } from "../_components/map/BossRoomSelector";
 import { FloorMap } from "../_components/map/FloorMap";
 import { RewardScreen } from "../_components/rewards/RewardScreen";
@@ -43,7 +44,7 @@ import {
 } from "../_services/run-phase";
 import type { AllyDefinition, EnemyDefinition } from "@/game/schemas/entities";
 import { GAME_CONSTANTS } from "@/game/constants";
-import { getCharacterById } from "@/game/data/characters";
+import { getCensorDoor, getCensorEnding } from "@/game/engine/censor-fight";
 import { RogueButton } from "@/components/ui/rogue";
 import { cn } from "@/lib/utils/cn";
 import {
@@ -75,7 +76,6 @@ import {
 } from "@/game/engine/rewards";
 import type { CardDefinition } from "@/game/schemas/cards";
 import { startMusic, stopMusic } from "@/lib/music";
-import { getUsableItemDefinitionsMap } from "@/game/engine/items";
 import {
   addEncounteredEnemies,
   getBossRoomIndexForMap,
@@ -121,6 +121,18 @@ const RunOutcomeScreen = dynamic(() =>
   import("../_components/run-end/RunOutcomeScreen").then(
     (m) => m.RunOutcomeScreen
   )
+);
+
+const CensorFightScreen = dynamic(() =>
+  import("../_components/censor/CensorFightScreen").then(
+    (m) => m.CensorFightScreen
+  )
+);
+const CensorEpilogue = dynamic(() =>
+  import("../_components/censor/CensorEpilogue").then((m) => m.CensorEpilogue)
+);
+const CensorDoorPanel = dynamic(() =>
+  import("../_components/censor/CensorDoor").then((m) => m.CensorDoorPanel)
 );
 
 export default function RunPage() {
@@ -243,18 +255,11 @@ function GameContent({
   // Always-current ref to avoid stale closures in callbacks
   const stateRef = useRef(state);
   stateRef.current = state;
-  const {
-    actingEnemyId,
-    attackingEnemyId,
-    isDiscarding,
-    isResolvingEndTurn,
-    handleEndTurn,
-    cancelEnemyTurnFlow,
-  } = useCombatTurnFlow({ dispatch, stateRef });
+  const turnFlow = useCombatTurnFlow({ dispatch, stateRef });
+  const { cancelEnemyTurnFlow } = turnFlow;
   const isInfiniteMode = isInfiniteRunConditionId(state.selectedRunConditionId);
   const isDevBuild = process.env.NODE_ENV !== "production";
   const isDevToolsEnabled = isDevBuild;
-  const usableItemDefs = useMemo(() => getUsableItemDefinitionsMap(), []);
   const showGuidedFirstRunMapTutorial = shouldShowFirstRunMapTutorial(state);
   const forcedFirstRunMapChoiceIndex = getFirstRunForcedMapChoiceIndex(state);
   const isRunOver =
@@ -593,6 +598,18 @@ function GameContent({
     });
   }, [victoryEndPending, state, buildEndRunPayload, queueVictoryRunEnd]);
 
+  const saveVictory = useCallback(async () => {
+    const result = await endRunAction({
+      runId: stateRef.current.runId,
+      status: "VICTORY",
+      ...buildEndRunPayload(),
+    });
+    if (result.success) runEndedRef.current = true;
+    return result.success;
+  }, [buildEndRunPayload]);
+  const censor = useCensorFight(state, saveVictory);
+  const censorDoor = getCensorDoor(state);
+
   // After rewards, go back to map — or biome select — or victory
   const {
     handlePickCard,
@@ -716,10 +733,13 @@ function GameContent({
       isGuardian
     )[BIOME_RESOURCE[state.currentBiome]] ?? 0;
 
+  if (phase === "VICTORY" && censor.stage === "FIGHT")
+    return <CensorFightScreen run={state} onEnd={censor.end} />;
+
   return (
     <GameLayout
       elapsedMs={elapsedMs}
-      screenKey={phase}
+      screenKey={phase === "VICTORY" ? censor.stage : phase}
       isLeavingRoom={phase === "REWARDS"}
       onSaveAndQuit={isRunOver ? undefined : handleSaveAndQuit}
       onAbandonRun={handleAbandonRun}
@@ -897,11 +917,8 @@ function GameContent({
         )}
 
         {phase === "COMBAT" && state.combat && (
-          <CombatView
-            combat={state.combat}
-            cardDefs={cardDefs}
-            enemyDefs={enemyDefs}
-            allyDefs={allyDefs}
+          <RunCombat
+            turnFlow={turnFlow}
             showFirstCombatTutorial={
               isFirstRun &&
               !firstCombatTutorialDismissed &&
@@ -911,44 +928,6 @@ function GameContent({
             onDismissFirstCombatTutorial={() =>
               setFirstCombatTutorialDismissed(true)
             }
-            onPlayCard={(instanceId, targetId, useInked) =>
-              dispatch({
-                type: "PLAY_CARD",
-                payload: { instanceId, targetId, useInked },
-              })
-            }
-            onEndTurn={handleEndTurn}
-            onUseItem={(itemInstanceId, targetId) =>
-              dispatch({
-                type: "USE_USABLE_ITEM",
-                payload: { itemInstanceId, targetId },
-              })
-            }
-            onUseInkPower={(power, targetId) =>
-              dispatch({
-                type: "USE_INK_POWER",
-                payload: { power, targetId },
-              })
-            }
-            onResolveHandOverflowExhaust={(cardInstanceId) =>
-              dispatch({
-                type: "RESOLVE_HAND_OVERFLOW_EXHAUST",
-                payload: { cardInstanceId },
-              })
-            }
-            onResolveHandDiscard={(cardInstanceId) =>
-              dispatch({
-                type: "RESOLVE_HAND_DISCARD",
-                payload: { cardInstanceId },
-              })
-            }
-            usableItems={state.usableItems ?? []}
-            usableItemDefs={usableItemDefs}
-            unlockedInkPowers={(() => {
-              const char = getCharacterById(state.characterId ?? "scribe");
-              const slots = state.metaBonuses?.unlockedPowerSlots ?? [1];
-              return char.powers.filter((_, i) => slots.includes(i + 1));
-            })()}
             onCheatKillEnemy={
               isDevToolsEnabled
                 ? (enemyInstanceId) =>
@@ -958,12 +937,6 @@ function GameContent({
                     })
                 : undefined
             }
-            actingEnemyId={actingEnemyId}
-            attackingEnemyId={attackingEnemyId}
-            isDiscarding={isDiscarding}
-            isResolvingEndTurn={isResolvingEndTurn}
-            attackBonus={state.metaBonuses?.attackBonus ?? 0}
-            biome={state.combat.encounterContext?.biome ?? state.currentBiome}
             shouldAutoLoseFirstRunElite={isFirstRunScriptedEliteRoom(state)}
             debugEnemySelection={debugEnemySelection ?? undefined}
             debugDrawInfo={debugDrawInfo ?? undefined}
@@ -1121,9 +1094,29 @@ function GameContent({
           />
         )}
 
-        {phase === "VICTORY" && (
+        {phase === "VICTORY" && censor.stage === "EPILOGUE" && censor.fight && (
+          <CensorEpilogue
+            won={censor.fight.won}
+            ending={getCensorEnding(state)}
+            difficulty={state.selectedDifficultyLevel ?? 0}
+            onContinue={censor.close}
+          />
+        )}
+
+        {phase === "VICTORY" && censor.stage !== "EPILOGUE" && (
           <RunOutcomeScreen
             status="VICTORY"
+            door={
+              censorDoor !== "NONE" && (
+                <CensorDoorPanel
+                  door={censorDoor}
+                  deck={state.deck}
+                  fight={censor.fight}
+                  difficulty={state.selectedDifficultyLevel ?? 0}
+                  onEnter={censor.enter}
+                />
+              )
+            }
             realm={state.currentBiome}
             floor={state.floor}
             currentRoom={state.currentRoom}

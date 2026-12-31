@@ -1,6 +1,6 @@
 "use server";
 
-import type { RunState } from "@/game/schemas/run-state";
+import type { CensorFight, RunState } from "@/game/schemas/run-state";
 import { CardInstanceSchema } from "@/game/schemas/cards";
 import { buildCardDefsMap } from "@/game/data";
 import { requireAuth } from "@/lib/auth/helpers";
@@ -22,6 +22,8 @@ export interface RunHistoryEntry {
   relicCount: number;
   createdAt: Date;
   activePlayMs: number | null;
+  /** The fight behind the last door, when this run went through it. */
+  censorFight?: CensorFight;
   deck: Array<{
     definitionId: string;
     name: string;
@@ -90,6 +92,7 @@ export async function getRunHistoryAction() {
         relicCount: state.relicIds.length,
         createdAt: run.endedAt ?? run.createdAt,
         activePlayMs: state.activePlayMs > 0 ? state.activePlayMs : null,
+        censorFight: state.censorFight,
         deck: describeDeck(state.deck),
       };
     });

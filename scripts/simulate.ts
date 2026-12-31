@@ -22,6 +22,9 @@
  *   --climb PATH        Replay the account at the selected difficulty (use meta preset "none")
  *   --json PATH         Export per-run results, draft exposures/picks and upgrade branches
  *   --no-armor-payoffs   Decline base armor payoff rewards and never play armor damage/thorns card forms
+ *   --save-wins PATH    Keep the final state of each run won, one JSON per line
+ *   --fight ENEMY_ID    Play only this fight, from the runs of --from, at full HP
+ *   --from PATH         File written by --save-wins, for --fight
  *   --cards id1,id2     Pre-add card IDs to starting deck (build testing)
  *   --validate-checkpoints Round-trip every room through the persisted state schema
  *   --pilot RULE        step (default: weighs one card at a time) | turn (plans the whole turn, such as
@@ -156,6 +159,7 @@ import {
 import { DEFAULT_RUN_ANALYTICS } from "../src/game/schemas/analytics";
 import { GAME_CONSTANTS } from "../src/game/constants";
 import { getFinalBossChallenge } from "../src/game/engine/final-boss";
+import { prepareCensorRun } from "../src/game/engine/censor-fight";
 import type { RunState } from "../src/game/schemas/run-state";
 import { RunStateSchema } from "../src/game/schemas/run-state";
 import type { CombatState } from "../src/game/schemas/combat-state";
@@ -198,6 +202,9 @@ for (let index = 0; index < args.length; index++) {
       "--biomes",
       "--routes",
       "--pilot",
+      "--save-wins",
+      "--fight",
+      "--from",
     ].includes(arg) &&
     args[index + 1] &&
     !args[index + 1]!.startsWith("--")
@@ -218,6 +225,9 @@ for (const name of [
   "--biomes",
   "--routes",
   "--pilot",
+  "--save-wins",
+  "--fight",
+  "--from",
 ]) {
   if (flags.has(name)) throw new Error(`${name} requires a value`);
 }
@@ -1549,7 +1559,7 @@ function main() {
   for (let i = 0; i < config.numRuns; i++) {
     if (config.verbose)
       console.log(`\n── Run ${i + 1} ─────────────────────────────────────`);
-    const r = simulateRun(i, config, history);
+    const r = simulateRun(i, config, history, saveWin);
     results.push(r);
     if (r.error) errors.push(`run ${i}: ${r.error}`);
     if (config.verbose) {
@@ -1692,6 +1702,45 @@ function main() {
   }
 }
 
+const saveWinsPath = getFlagValue("save-wins");
+
+function saveWin(run: RunState) {
+  if (saveWinsPath && run.status === "VICTORY")
+    fs.appendFileSync(
+      saveWinsPath,
+      `${JSON.stringify({ ...run, combat: null })}\n`
+    );
+}
+
+/** One fight, from saved runs: tuning a boss does not need whole runs. */
+function replayFight(enemyId: string, path: string) {
+  const outcomes: Array<Record<string, unknown>> = [];
+  const lines = fs.readFileSync(path, "utf8").split("\n").filter(Boolean);
+  lines.forEach((line, index) => {
+    const run = prepareCensorRun(JSON.parse(line) as RunState);
+    const rng = createRNG(`${config.seed}-${enemyId}-${index}`);
+    const { combat, turns } = simulateCombat(run, [enemyId], rng, true);
+    const boss = combat.enemies.find((e) => e.definitionId === enemyId)!;
+    outcomes.push({
+      index,
+      hero: run.characterId,
+      difficulty: run.selectedDifficultyLevel ?? 0,
+      won: combat.phase === "COMBAT_WON",
+      turns,
+      hpLeft: combat.player.currentHp,
+      maxHp: combat.player.maxHp,
+      bossHpLeft: Math.max(0, boss.currentHp),
+      bossMaxHp: boss.maxHp,
+      flags: boss.mechanicFlags,
+      counters: combat.relicCounters,
+    });
+  });
+  const out = getFlagValue("json");
+  if (out) fs.writeFileSync(out, JSON.stringify(outcomes));
+  const wins = outcomes.filter((o) => o.won).length;
+  console.log(`${enemyId}: ${wins}/${outcomes.length} won`);
+}
+
 function saveClimb(path: string) {
   let account = newHistory();
   const stages = [account];
@@ -1765,5 +1814,7 @@ function saveClimb(path: string) {
   }
 }
 
+const fightId = getFlagValue("fight");
 if (saveClimbPath) saveClimb(saveClimbPath);
+else if (fightId) replayFight(fightId, getFlagValue("from")!);
 else main();

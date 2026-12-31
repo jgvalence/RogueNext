@@ -4,7 +4,11 @@ import { z } from "zod";
 import { requireAuth } from "@/lib/auth/helpers";
 import { handleServerActionError, success } from "@/lib/errors/handlers";
 import { revalidatePath } from "next/cache";
-import { RunStateSchema, type RunState } from "@/game/schemas/run-state";
+import {
+  CensorFightSchema,
+  RunStateSchema,
+  type RunState,
+} from "@/game/schemas/run-state";
 import { saveRunStateSchema } from "@/server/services/run/run-validation";
 import {
   createRunForUser,
@@ -12,6 +16,7 @@ import {
   getActiveRunSnapshotForUser,
 } from "@/server/services/run/run-lifecycle.service";
 import { saveRunStateForUser } from "@/server/services/run/run-persistence.service";
+import { recordCensorFightForUser } from "@/server/services/run/censor-fight.service";
 import { FIRST_RUN_GUIDED_STORY_TUTORIAL_OUTCOME } from "@/game/engine/first-run-script";
 
 const createRunSchema = z.object({
@@ -106,6 +111,28 @@ export async function endRunAction(input: z.input<typeof endRunSchema>) {
 
     revalidatePath("/game");
     return success({ ended: true });
+  } catch (error) {
+    return handleServerActionError(error);
+  }
+}
+
+const recordCensorFightSchema = z.object({
+  runId: z.string().min(1).max(128),
+  fight: CensorFightSchema,
+});
+
+/** The outcome of the fight behind the door, after a victory already saved. */
+export async function recordCensorFightAction(
+  input: z.infer<typeof recordCensorFightSchema>
+) {
+  try {
+    const validated = recordCensorFightSchema.parse(input);
+    const user = await requireAuth();
+    const recorded = await recordCensorFightForUser({
+      userId: user.id!,
+      ...validated,
+    });
+    return success({ recorded });
   } catch (error) {
     return handleServerActionError(error);
   }

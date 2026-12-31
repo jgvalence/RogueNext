@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
 import type { CardDefinition } from "@/game/schemas/cards";
@@ -60,6 +61,8 @@ interface RunOutcomeScreenProps {
   storyOutlook?: StoryOutlook;
   /** Enemies the last fight added to the Bestiary. */
   newBestiaryNames?: string[];
+  /** What is left behind the last boss, on a victory. */
+  door?: ReactNode;
   onBackToLibrary: () => Promise<void> | void;
   onNewRun: () => Promise<void> | void;
 }
@@ -86,6 +89,7 @@ export function RunOutcomeScreen({
   defeatCause = null,
   storyOutlook = NO_OUTLOOK,
   newBestiaryNames = [],
+  door,
   onBackToLibrary,
   onNewRun,
 }: RunOutcomeScreenProps) {
@@ -171,7 +175,7 @@ export function RunOutcomeScreen({
         )}
         <div className="pointer-events-none absolute inset-0 opacity-[0.07] [background-image:linear-gradient(rgba(251,191,36,0.24)_1px,transparent_1px),linear-gradient(90deg,rgba(251,191,36,0.24)_1px,transparent_1px)] [background-size:34px_34px]" />
 
-        <div className="relative flex flex-col gap-8 p-6 sm:p-8 xl:flex-row xl:items-end xl:justify-between">
+        <div className="relative flex flex-col gap-4 p-6 sm:p-8 lg:gap-8 xl:flex-row xl:items-end xl:justify-between">
           <div className="max-w-2xl space-y-4">
             <span
               className={cn(
@@ -208,7 +212,7 @@ export function RunOutcomeScreen({
             <NewBestiaryEntries names={newBestiaryNames} />
           </div>
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:min-w-[32rem]">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:gap-3 xl:min-w-[32rem]">
             <OutcomeStatCard label={t("layout.gold")} value={`${gold}`} />
             <OutcomeStatCard label={t("layout.deck")} value={`${deckSize}`} />
             <OutcomeStatCard
@@ -239,6 +243,8 @@ export function RunOutcomeScreen({
           </div>
         </div>
       </section>
+
+      {door}
 
       {status === "VICTORY" && (
         <section className="relative mt-6 grid gap-x-10 rounded-[24px] border border-emerald-300/25 bg-gradient-to-br from-emerald-950/50 to-slate-950 p-6 sm:p-8 lg:grid-cols-[1.4fr_1fr]">
@@ -484,11 +490,13 @@ function DefeatCausePanel({ cause }: { cause: DefeatCause }) {
 
 function OutcomeStatCard({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-2xl border border-white/10 bg-slate-950/70 p-4 backdrop-blur-sm">
+    <div className="rounded-2xl border border-white/10 bg-slate-950/70 px-3 py-2 backdrop-blur-sm lg:p-4">
       <p className="text-[10px] uppercase tracking-[0.3em] text-slate-400">
         {label}
       </p>
-      <p className="mt-2 text-2xl font-semibold text-amber-50">{value}</p>
+      <p className="text-xl font-semibold text-amber-50 lg:mt-2 lg:text-2xl">
+        {value}
+      </p>
     </div>
   );
 }

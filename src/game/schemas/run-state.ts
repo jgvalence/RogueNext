@@ -57,6 +57,13 @@ export type RoomNode = Omit<
   specialType?: "HEAL" | "UPGRADE" | "EVENT";
 };
 
+export const CensorFightSchema = z.object({
+  won: z.boolean(),
+  turns: z.number().int().min(0).max(1000),
+  hpLeft: z.number().int().min(0).max(100_000),
+});
+export type CensorFight = z.infer<typeof CensorFightSchema>;
+
 export const RunStateSchema = z.object({
   runId: z.string(),
   // Optimistic save revision. Legacy snapshots start at zero.
@@ -179,6 +186,8 @@ export const RunStateSchema = z.object({
   // (key = event id, value = -1/0/+1). Absent key = unknown, never neutral.
   // Optional: saves created before this field behave as before.
   scribeMemory: z.record(z.string(), z.number().int()).optional(),
+  // The fight behind the door, once the victory is saved. Written by the server.
+  censorFight: CensorFightSchema.optional(),
   // Bestiary discovery map (key = enemy id, value = discovered category)
   encounteredEnemies: z
     .record(z.string(), EncounteredEnemyTypeSchema)
