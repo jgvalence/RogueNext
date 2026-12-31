@@ -2390,6 +2390,11 @@ export const en = {
       FLEE: "Flees",
     },
     ownRule: {
+      valkyrie: {
+        badge: "CALL",
+        label: "Call of Valhalla",
+        text: "Each turn, she calls a card from your hand. If you do not play it, she exhausts it and her attack deals {{value}}% more",
+      },
       scroll_serpent: {
         badge: "SWALLOWER",
         label: "Card Swallower",

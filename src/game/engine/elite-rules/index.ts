@@ -5,6 +5,7 @@ import type { RNG } from "../rng";
 import { KOSCHEI_HERALD } from "./koschei-herald";
 import { MORRIGAN_CHOSEN } from "./morrigan-chosen";
 import { SEKHMET_CHOSEN } from "./sekhmet-chosen";
+import { VALKYRIE } from "./valkyrie";
 import { alive, flag, setFlags } from "./shared";
 import type { EliteRule } from "./types";
 
@@ -17,6 +18,7 @@ const RULES: Partial<Record<string, EliteRule>> = {
   koschei_herald: KOSCHEI_HERALD,
   morrigan_chosen: MORRIGAN_CHOSEN,
   sekhmet_chosen: SEKHMET_CHOSEN,
+  valkyrie: VALKYRIE,
 };
 
 const getRule = (enemy: EnemyState) =>

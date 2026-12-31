@@ -4,7 +4,7 @@ import { makeTestCombat, makeTestRunState } from "@/test/factories/game-state";
 import { buildAllyDefsMap, buildCardDefsMap, buildEnemyDefsMap } from "../data";
 import { getBuffStacks } from "../engine/buffs";
 import { playCard } from "../engine/cards";
-import { beginFirstTurn, initCombat, startPlayerTurn } from "../engine/combat";
+import { beginFirstTurn, endPlayerTurn, initCombat, startPlayerTurn } from "../engine/combat";
 import { getEliteRule, SOUL_CARD_ID, synchronizeEliteRules } from "../engine/elite-rules";
 import { executeOneEnemyTurn } from "../engine/enemies";
 import { getEnemyIntentRuleExtras } from "../engine/enemy-intent-preview";
@@ -93,6 +93,8 @@ const play = (state: CombatState, definitionId: string, id = "played") =>
     createRNG("play")
   );
 const badge = (state: CombatState) => getEliteRule(state, state.enemies[0]!);
+const next = (state: CombatState) =>
+  startPlayerTurn(act(endPlayerTurn(state)), createRNG("turn"));
 
 describe("rules of the elites", () => {
   it("each Ink kept calms Sekhmet's Chosen, three at most", () => {
@@ -177,5 +179,19 @@ describe("rules of the elites", () => {
     const calm = fight("koschei_herald", 0, "Bone Lance");
     expect(souls(calm)).toBe(0);
     expect(badge(calm)).toBeNull();
+  });
+
+  it("the Valkyrie takes the card she called, or lets it be played", () => {
+    const start = fight("valkyrie", 2, "Divine Spear");
+    const { cardId } = start.markedCard!;
+    // 18 written, 40 % more until the card is played.
+    expect(lose(start)).toBe(25);
+    const answered = play(start, "strike", cardId);
+    expect(answered.markedCard).toBeUndefined();
+    expect(lose(bare(answered))).toBe(18);
+    const ignored = endPlayerTurn(start);
+    expect(ignored.exhaustPile.map((c) => c.instanceId)).toEqual([cardId]);
+    expect(act(ignored).player.currentHp).toBe(60 - 25);
+    expect(next(start).markedCard).toBeDefined();
   });
 });

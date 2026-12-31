@@ -2258,6 +2258,11 @@ export const fr = {
       FLEE: "S’enfuit",
     },
     ownRule: {
+      valkyrie: {
+        badge: "APPEL",
+        label: "Appel du Valhalla",
+        text: "À chaque tour, elle appelle une carte de votre main. Si vous ne la jouez pas, elle l’épuise et son attaque fait {{value}} % de plus",
+      },
       scroll_serpent: {
         badge: "AVALEUR",
         label: "Avaleur de cartes",
