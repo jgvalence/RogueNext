@@ -2258,6 +2258,11 @@ export const fr = {
       FLEE: "S’enfuit",
     },
     ownRule: {
+      ink_archon: {
+        badge: "ENCRE {{value}}",
+        label: "Voleur d’encre",
+        text: "Après chaque action, il vous vole {{theft}} Encre. Chaque Encre qu’il a volée ajoute {{hit}} dégâts à ses coups, {{max}} au plus. Faites-lui perdre {{spill}} PV en un tour : il rend tout. Encre volée : {{value}}",
+      },
       valkyrie: {
         badge: "APPEL",
         label: "Appel du Valhalla",

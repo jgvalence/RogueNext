@@ -187,6 +187,26 @@ describe("rules of the elites", () => {
     expect(badge(calm)).toBeNull();
   });
 
+  it("the Ink Archon strikes with the Ink it steals, and spills it", () => {
+    const start = withInk(fight("ink_archon", 2, "Ink Flood"), 5);
+    // 16 written, 2 Ink already stolen.
+    expect(lose(start)).toBe(20);
+    const robbed = act(start);
+    expect(robbed.player.inkCurrent).toBe(3);
+    expect(badge(robbed)!.value).toBe(4);
+    const spill = Number(badge(robbed)!.spill);
+    const full = elite(robbed).currentHp;
+    const almost = synchronizeEliteRules(withHp(robbed, full - spill + 1));
+    expect(badge(almost)!.value).toBe(4);
+    const spilt = synchronizeEliteRules(withHp(robbed, full - spill));
+    expect(badge(spilt)!.value).toBe(0);
+    expect(spilt.player.inkCurrent).toBe(5);
+    // A heavy turn empties it, but the Ink it steals right after is kept.
+    const after = synchronizeEliteRules(act(spilt));
+    expect(after.player.inkCurrent).toBe(3);
+    expect(badge(after)!.value).toBe(2);
+  });
+
   it("the Valkyrie takes the card she called, or lets it be played", () => {
     const start = fight("valkyrie", 2, "Divine Spear");
     const { cardId } = start.markedCard!;

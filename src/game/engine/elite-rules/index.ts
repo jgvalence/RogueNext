@@ -6,6 +6,7 @@ import { ANUBIS_CHAMPION } from "./anubis-champion";
 import { DOMOVOI_TITAN } from "./domovoi-titan";
 import { ELDER_HYBRID } from "./elder-hybrid";
 import { HUITZILOPOCHTLI_ENFORCER } from "./huitzilopochtli-enforcer";
+import { INK_ARCHON } from "./ink-archon";
 import { JORMUNGANDR_SPAWN } from "./jormungandr-spawn";
 import { KOSCHEI_HERALD } from "./koschei-herald";
 import { LEGBA_EMISSARY } from "./legba-emissary";
@@ -31,6 +32,7 @@ const RULES: Partial<Record<string, EliteRule>> = {
   domovoi_titan: DOMOVOI_TITAN,
   elder_hybrid: ELDER_HYBRID,
   huitzilopochtli_enforcer: HUITZILOPOCHTLI_ENFORCER,
+  ink_archon: INK_ARCHON,
   jormungandr_spawn: JORMUNGANDR_SPAWN,
   koschei_herald: KOSCHEI_HERALD,
   legba_emissary: LEGBA_EMISSARY,

@@ -2390,6 +2390,11 @@ export const en = {
       FLEE: "Flees",
     },
     ownRule: {
+      ink_archon: {
+        badge: "INK {{value}}",
+        label: "Ink Thief",
+        text: "After each action, it steals {{theft}} Ink from you. Each Ink it has stolen adds {{hit}} damage to its hits, up to {{max}}. Make it lose {{spill}} HP in one turn: it gives everything back. Ink stolen: {{value}}",
+      },
       valkyrie: {
         badge: "CALL",
         label: "Call of Valhalla",
