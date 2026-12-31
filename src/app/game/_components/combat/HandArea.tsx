@@ -778,6 +778,7 @@ export function HandArea({
       </div>
 
       <div
+        data-hand-row
         data-ink-prompt={inkPrompt}
         data-crowded={hand.length >= CROWDED_HAND_SIZE || undefined}
         style={{ "--hand-size": hand.length } as CSSProperties}
@@ -837,7 +838,7 @@ export function HandArea({
             <div
               key={card.instanceId}
               data-hand-place
-              className="w-[144px] min-w-0 shrink last:shrink-0 xl:w-[176px]"
+              className="w-[var(--card-width)] min-w-0 shrink last:shrink-0"
             >
               <div
                 data-hand-slot={isOpen ? "open" : "resting"}
@@ -848,7 +849,7 @@ export function HandArea({
                 // Always the size of a card at rest: an open card is larger, and
                 // nothing around it must move.
                 className={[
-                  "relative h-[258px] w-[144px] origin-bottom transition-all duration-200 ease-out xl:h-[314px] xl:w-[176px]",
+                  "relative h-[258px] w-[var(--card-width)] origin-bottom transition-all duration-200 ease-out xl:h-[314px]",
                   animationClass,
                 ]
                   .filter(Boolean)
