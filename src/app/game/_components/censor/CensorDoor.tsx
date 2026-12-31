@@ -6,11 +6,12 @@ import {
   getCensorFirstCopy,
   type CensorDoor,
 } from "@/game/engine/censor-fight";
+import { getCensorHpShare } from "@/game/engine/scribe-memory";
 import type { CensorFight, RunState } from "@/game/schemas/run-state";
 
 interface CensorDoorPanelProps {
   door: Exclude<CensorDoor, "NONE">;
-  deck: RunState["deck"];
+  run: RunState;
   /** Set once the fight is over. */
   fight: CensorFight | null;
   difficulty: number;
@@ -21,13 +22,14 @@ interface CensorDoorPanelProps {
 /** Behind the last boss of a won run: closed in D0, one fight from D1 on. */
 export function CensorDoorPanel({
   door,
-  deck,
+  run,
   fight,
   difficulty,
   onEnter,
 }: CensorDoorPanelProps) {
   const { t } = useTranslation();
   const [isOpening, setIsOpening] = useState(false);
+  const hpPercent = Math.round((getCensorHpShare(run) - 1) * 100);
 
   if (fight)
     return (
@@ -62,9 +64,19 @@ export function CensorDoorPanel({
         <div>
           <p className="text-base leading-7 text-red-100">
             {t("run.censor.read", {
-              style: t(`run.censor.style.${getCensorFirstCopy({ deck })}`),
+              style: t(`run.censor.style.${getCensorFirstCopy(run)}`),
             })}
           </p>
+          {hpPercent !== 0 && (
+            <p
+              data-censor-memory
+              className="mt-2 text-base leading-7 text-amber-100"
+            >
+              {t(hpPercent < 0 ? "run.censor.helped" : "run.censor.taken", {
+                percent: Math.abs(hpPercent),
+              })}
+            </p>
+          )}
           <button
             type="button"
             disabled={isOpening}

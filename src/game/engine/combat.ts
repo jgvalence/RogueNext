@@ -9,6 +9,7 @@ import type {
 import type { CardDefinition } from "../schemas/cards";
 import type { ComputedMetaBonuses } from "../schemas/meta";
 import { GAME_CONSTANTS } from "../constants";
+import { CENSOR_ID } from "../data/censor";
 import { getCharacterById } from "../data/characters";
 import { countArchivedTurn, countArchiveMoves } from "./card-cost";
 import {
@@ -33,6 +34,7 @@ import {
 } from "./lasting-power-triggers";
 import { rewardReceivedClog } from "./lasting-powers";
 import { applyRelicsOnTurnStart, applyRelicsOnTurnEnd } from "./relics";
+import { getCensorHpShare } from "./scribe-memory";
 import {
   getDifficultyFloorRamp,
   getDifficultyModifiers,
@@ -283,7 +285,8 @@ export function initCombat(
       Math.max(minimumHp, floorEnemyHpMultiplier * hpShare) *
       (kind === "boss" ? finaleMultiplier : 1) *
       (kind === "normal" ? 1 : challenge.enemyHpMultiplier) *
-      (isTough ? TOUGH_GUARDIAN_HP_MULTIPLIER : 1)
+      (isTough ? TOUGH_GUARDIAN_HP_MULTIPLIER : 1) *
+      (id === CENSOR_ID ? getCensorHpShare(runState) : 1)
     );
   };
   const enemyDamageScale =

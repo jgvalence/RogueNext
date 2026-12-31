@@ -1110,7 +1110,7 @@ function GameContent({
               censorDoor !== "NONE" && (
                 <CensorDoorPanel
                   door={censorDoor}
-                  deck={state.deck}
+                  run={state}
                   fight={censor.fight}
                   difficulty={state.selectedDifficultyLevel ?? 0}
                   onEnter={censor.enter}

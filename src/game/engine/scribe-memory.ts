@@ -14,6 +14,8 @@ import type { RunState } from "../schemas/run-state";
 //   Une scène déjà mémorisée n'est plus proposée ; la suivante peut l'être.
 // - L'attitude d'une partie (`scribeAttitude`) ne contient que les réponses de
 //   cette partie. L'attitude du compte compte chaque scène une seule fois.
+// - Aider coûte tout de suite, se servir rapporte tout de suite (run-events.ts).
+//   L'attitude du compte se retrouve dans les PV du Censeur (getCensorHpShare).
 
 /** Les dix rencontres, dans l'ordre narratif. */
 export const SCRIBE_SCENE_IDS = [
@@ -169,6 +171,17 @@ export function getScribeAccountAttitude(state: RunState): number {
     (total, sceneId) => total + (getScribeSceneResponse(state, sceneId) ?? 0),
     0
   );
+}
+
+/** Part of his HP the Censor loses, or gains, for each scene. */
+export const CENSOR_HP_PER_SCENE = 0.02;
+
+/**
+ * What the answers given to the Scribe do to the Censor: each scene where the
+ * hero helped the stories weakens him, each one where they took strengthens him.
+ */
+export function getCensorHpShare(state: RunState): number {
+  return 1 - getScribeAccountAttitude(state) * CENSOR_HP_PER_SCENE;
 }
 
 const RECALL_SUFFIX: Record<ScribeResponse, string> = {

@@ -13,6 +13,8 @@ import {
   getRememberedScribeResponse,
   isScribeSceneId,
   withScribeRecall,
+  type ScribeResponse,
+  type ScribeSceneId,
 } from "./scribe-memory";
 
 // ============================
@@ -165,6 +167,12 @@ export function isGuaranteedRelicRoom(
   return runState.floor === 1 && runState.currentRoom === 2;
 }
 
+/** Events with one relic, always the same: the screen shows it beforehand. */
+export const SHOWN_RELIC_EVENT_IDS = new Set<string>([
+  "sealed_reliquary",
+  "scribe_10_the_reveal",
+]);
+
 export function createGuaranteedRelicEvent(): GameEvent {
   return {
     id: "sealed_reliquary",
@@ -209,6 +217,173 @@ function createArchetypeChoice(
     apply: (state) => ({ ...state, currentRoom: state.currentRoom + 1 }),
   };
 }
+
+type ScribeSceneChoice = Omit<
+  EventChoice,
+  "label" | "description" | "outcomeText" | "apply"
+> & { effect: (state: RunState) => RunState };
+
+const payScribeHp = (amount: number): ScribeSceneChoice => ({
+  canApply: (state) => state.playerCurrentHp > amount,
+  effect: (state) => ({
+    ...state,
+    playerCurrentHp: state.playerCurrentHp - amount,
+  }),
+});
+
+const payScribeGold = (amount: number): ScribeSceneChoice => ({
+  goldCost: amount,
+  effect: (state) => ({ ...state, gold: state.gold - amount }),
+});
+
+const takeScribeGold = (amount: number): ScribeSceneChoice => ({
+  effect: (state) => ({
+    ...state,
+    gold: state.gold + amount,
+    maxGoldReached: Math.max(state.maxGoldReached ?? 0, state.gold + amount),
+  }),
+});
+
+const takeScribeCard = (tag: CardArchetypeTag): ScribeSceneChoice => ({
+  rewardArchetypeTag: tag,
+  minimumRewardChoices: 1,
+  effect: (state) => state,
+});
+
+const eraseOneCard: ScribeSceneChoice = {
+  requiresPurge: true,
+  effect: (state) => state,
+};
+
+const carryCurse = (definitionId: string): ScribeSceneChoice => ({
+  effect: (state) => addDeckCard(state, definitionId),
+});
+
+/**
+ * One meeting with the Erased Scribe. Helping the stories costs something at
+ * once (+1), taking for oneself pays at once (-1), and one answer is free (0).
+ * He remembers it: the Censor is weaker or stronger for it (scribe-memory.ts).
+ */
+function createScribeScene(
+  id: ScribeSceneId,
+  help: ScribeSceneChoice,
+  take: ScribeSceneChoice,
+  condition: (state: RunState) => boolean,
+  biome?: BiomeType
+): GameEvent {
+  const answer = (
+    index: number,
+    response: ScribeResponse,
+    { effect, ...choice }: ScribeSceneChoice
+  ): EventChoice => ({
+    ...choice,
+    label: `events.${id}.choices.${index}.label`,
+    description: `events.${id}.choices.${index}.description`,
+    outcomeText: `events.${id}.choices.${index}.outcomeText`,
+    apply: (state) => ({
+      ...effect(state),
+      scribeAttitude: state.scribeAttitude + response,
+      // Removing the card leaves the room, as in the other events.
+      currentRoom: state.currentRoom + (choice.requiresPurge ? 0 : 1),
+    }),
+  });
+  return {
+    id,
+    title: `events.${id}.title`,
+    flavorText: `events.${id}.flavorText`,
+    description: `events.${id}.description`,
+    biome,
+    once: true,
+    condition: (state) => canOfferScribeScene(state, id) && condition(state),
+    choices: [
+      answer(0, 1, help),
+      answer(1, 0, { effect: (state) => state }),
+      answer(2, -1, take),
+    ],
+  };
+}
+
+/** The second half of the story leads to the door, which opens in D1. */
+const isPastFirstLevel = (state: RunState) =>
+  (state.selectedDifficultyLevel ?? 0) >= 1;
+
+/**
+ * Le Scribe Effacé, ten meetings in a row. Each asks for the one before, seen
+ * in this run or remembered by the account.
+ */
+const SCRIBE_SCENES: GameEvent[] = [
+  createScribeScene(
+    "scribe_1_first_meeting",
+    payScribeHp(8),
+    takeScribeGold(30),
+    (state) => state.floor <= 2,
+    "LIBRARY"
+  ),
+  createScribeScene(
+    "scribe_2_lost_words",
+    payScribeGold(30),
+    takeScribeCard("INK"),
+    // In the run of the first meeting he stays in the Library. Afterwards he
+    // may be met in any world, so the story never waits for the Library.
+    (state) =>
+      state.floor <= 2 &&
+      (state.currentBiome === "LIBRARY" ||
+        getRememberedScribeResponse(state, "scribe_1_first_meeting") !== null)
+  ),
+  createScribeScene(
+    "scribe_3_familiar_face",
+    payScribeHp(10),
+    takeScribeGold(45),
+    (state) => state.floor >= 2
+  ),
+  createScribeScene(
+    "scribe_4_torn_pages",
+    payScribeGold(40),
+    eraseOneCard,
+    (state) => state.floor >= 2
+  ),
+  createScribeScene(
+    "scribe_5_the_name",
+    carryCurse("haunting_regret"),
+    { effect: (state) => ({ ...state, ...gainEventMaxHp(state, 8) }) },
+    (state) => state.floor >= 2 && isPastFirstLevel(state)
+  ),
+  createScribeScene(
+    "scribe_6_the_warning",
+    payScribeHp(12),
+    takeScribeGold(60),
+    (state) => state.floor >= 2 && isPastFirstLevel(state)
+  ),
+  createScribeScene(
+    "scribe_7_the_other",
+    payScribeGold(50),
+    takeScribeCard("EXHAUST"),
+    (state) => state.floor >= 2 && isPastFirstLevel(state)
+  ),
+  createScribeScene(
+    "scribe_8_the_truth",
+    payScribeHp(12),
+    takeScribeGold(70),
+    (state) => state.floor >= 2 && isPastFirstLevel(state)
+  ),
+  createScribeScene(
+    "scribe_9_the_choice",
+    carryCurse("hexed_parchment"),
+    eraseOneCard,
+    (state) => state.floor >= LATE_RUN_SCRIBE_FLOOR && isPastFirstLevel(state)
+  ),
+  createScribeScene(
+    "scribe_10_the_reveal",
+    payScribeHp(15),
+    {
+      effect: (state) => {
+        const relicId = pickGuaranteedEventRelicId(state);
+        return relicId ? addRelicToRun(state, relicId) : state;
+      },
+    },
+    (state) => state.floor >= LATE_RUN_SCRIBE_FLOOR && isPastFirstLevel(state)
+  ),
+];
 
 export const EVENTS: GameEvent[] = [
   {
@@ -1521,403 +1696,7 @@ export const EVENTS: GameEvent[] = [
     ],
   },
 
-  // ── Le Scribe Effacé — PNJ récurrent, 10 rencontres en chaîne (Phase 5) ────
-  // Chaque rencontre requiert la précédente, vue dans la partie ou mémorisée par
-  // le compte (canOfferScribeScene, scribe-memory.ts). Une scène déjà mémorisée
-  // n'est plus proposée.
-  // scribeAttitude : +1 compassion / 0 neutre / -1 hostilité — lu par le boss final.
-  {
-    id: "scribe_1_first_meeting",
-    title: "events.scribe_1_first_meeting.title",
-    flavorText: "events.scribe_1_first_meeting.flavorText",
-    description: "events.scribe_1_first_meeting.description",
-    biome: "LIBRARY",
-    once: true,
-    condition: (s) =>
-      canOfferScribeScene(s, "scribe_1_first_meeting") && s.floor <= 2,
-    choices: [
-      {
-        label: "events.scribe_1_first_meeting.choices.0.label",
-        description: "events.scribe_1_first_meeting.choices.0.description",
-        outcomeText: "events.scribe_1_first_meeting.choices.0.outcomeText",
-        apply: (s) => ({
-          ...s,
-          scribeAttitude: s.scribeAttitude + 0,
-          currentRoom: s.currentRoom + 1,
-        }),
-      },
-      {
-        label: "events.scribe_1_first_meeting.choices.1.label",
-        description: "events.scribe_1_first_meeting.choices.1.description",
-        outcomeText: "events.scribe_1_first_meeting.choices.1.outcomeText",
-        apply: (s) => ({
-          ...s,
-          scribeAttitude: s.scribeAttitude + 1,
-          currentRoom: s.currentRoom + 1,
-        }),
-      },
-      {
-        label: "events.scribe_1_first_meeting.choices.2.label",
-        description: "events.scribe_1_first_meeting.choices.2.description",
-        outcomeText: "events.scribe_1_first_meeting.choices.2.outcomeText",
-        apply: (s) => ({
-          ...s,
-          scribeAttitude: s.scribeAttitude - 1,
-          currentRoom: s.currentRoom + 1,
-        }),
-      },
-    ],
-  },
-  {
-    id: "scribe_2_lost_words",
-    title: "events.scribe_2_lost_words.title",
-    flavorText: "events.scribe_2_lost_words.flavorText",
-    description: "events.scribe_2_lost_words.description",
-    once: true,
-    // In the run of the first meeting he stays in the Library. Afterwards he
-    // may be met in any world, so the story never waits for the Library.
-    condition: (s) =>
-      canOfferScribeScene(s, "scribe_2_lost_words") &&
-      s.floor <= 2 &&
-      (s.currentBiome === "LIBRARY" ||
-        getRememberedScribeResponse(s, "scribe_1_first_meeting") !== null),
-    choices: [
-      {
-        label: "events.scribe_2_lost_words.choices.0.label",
-        description: "events.scribe_2_lost_words.choices.0.description",
-        outcomeText: "events.scribe_2_lost_words.choices.0.outcomeText",
-        apply: (s) => ({
-          ...s,
-          scribeAttitude: s.scribeAttitude + 1,
-          currentRoom: s.currentRoom + 1,
-        }),
-      },
-      {
-        label: "events.scribe_2_lost_words.choices.1.label",
-        description: "events.scribe_2_lost_words.choices.1.description",
-        outcomeText: "events.scribe_2_lost_words.choices.1.outcomeText",
-        apply: (s) => ({ ...s, currentRoom: s.currentRoom + 1 }),
-      },
-      {
-        label: "events.scribe_2_lost_words.choices.2.label",
-        description: "events.scribe_2_lost_words.choices.2.description",
-        outcomeText: "events.scribe_2_lost_words.choices.2.outcomeText",
-        apply: (s) => ({
-          ...s,
-          scribeAttitude: s.scribeAttitude - 1,
-          currentRoom: s.currentRoom + 1,
-        }),
-      },
-    ],
-  },
-  {
-    id: "scribe_3_familiar_face",
-    title: "events.scribe_3_familiar_face.title",
-    flavorText: "events.scribe_3_familiar_face.flavorText",
-    description: "events.scribe_3_familiar_face.description",
-    once: true,
-    condition: (s) =>
-      canOfferScribeScene(s, "scribe_3_familiar_face") && s.floor >= 2,
-    choices: [
-      {
-        label: "events.scribe_3_familiar_face.choices.0.label",
-        description: "events.scribe_3_familiar_face.choices.0.description",
-        outcomeText: "events.scribe_3_familiar_face.choices.0.outcomeText",
-        apply: (s) => ({
-          ...s,
-          scribeAttitude: s.scribeAttitude + 1,
-          currentRoom: s.currentRoom + 1,
-        }),
-      },
-      {
-        label: "events.scribe_3_familiar_face.choices.1.label",
-        description: "events.scribe_3_familiar_face.choices.1.description",
-        outcomeText: "events.scribe_3_familiar_face.choices.1.outcomeText",
-        apply: (s) => ({ ...s, currentRoom: s.currentRoom + 1 }),
-      },
-      {
-        label: "events.scribe_3_familiar_face.choices.2.label",
-        description: "events.scribe_3_familiar_face.choices.2.description",
-        outcomeText: "events.scribe_3_familiar_face.choices.2.outcomeText",
-        apply: (s) => ({
-          ...s,
-          scribeAttitude: s.scribeAttitude - 1,
-          currentRoom: s.currentRoom + 1,
-        }),
-      },
-    ],
-  },
-  {
-    id: "scribe_4_torn_pages",
-    title: "events.scribe_4_torn_pages.title",
-    flavorText: "events.scribe_4_torn_pages.flavorText",
-    description: "events.scribe_4_torn_pages.description",
-    once: true,
-    condition: (s) =>
-      canOfferScribeScene(s, "scribe_4_torn_pages") && s.floor >= 2,
-    choices: [
-      {
-        label: "events.scribe_4_torn_pages.choices.0.label",
-        description: "events.scribe_4_torn_pages.choices.0.description",
-        outcomeText: "events.scribe_4_torn_pages.choices.0.outcomeText",
-        apply: (s) => ({
-          ...s,
-          scribeAttitude: s.scribeAttitude + 1,
-          currentRoom: s.currentRoom + 1,
-        }),
-      },
-      {
-        label: "events.scribe_4_torn_pages.choices.1.label",
-        description: "events.scribe_4_torn_pages.choices.1.description",
-        outcomeText: "events.scribe_4_torn_pages.choices.1.outcomeText",
-        apply: (s) => ({ ...s, currentRoom: s.currentRoom + 1 }),
-      },
-      {
-        label: "events.scribe_4_torn_pages.choices.2.label",
-        description: "events.scribe_4_torn_pages.choices.2.description",
-        outcomeText: "events.scribe_4_torn_pages.choices.2.outcomeText",
-        apply: (s) => ({
-          ...s,
-          scribeAttitude: s.scribeAttitude - 1,
-          currentRoom: s.currentRoom + 1,
-        }),
-      },
-    ],
-  },
-  {
-    id: "scribe_5_the_name",
-    title: "events.scribe_5_the_name.title",
-    flavorText: "events.scribe_5_the_name.flavorText",
-    description: "events.scribe_5_the_name.description",
-    once: true,
-    condition: (s) =>
-      canOfferScribeScene(s, "scribe_5_the_name") &&
-      s.floor >= 3 &&
-      (s.selectedDifficultyLevel ?? 0) >= 1,
-    choices: [
-      {
-        label: "events.scribe_5_the_name.choices.0.label",
-        description: "events.scribe_5_the_name.choices.0.description",
-        outcomeText: "events.scribe_5_the_name.choices.0.outcomeText",
-        apply: (s) => ({
-          ...s,
-          scribeAttitude: s.scribeAttitude + 1,
-          currentRoom: s.currentRoom + 1,
-        }),
-      },
-      {
-        label: "events.scribe_5_the_name.choices.1.label",
-        description: "events.scribe_5_the_name.choices.1.description",
-        outcomeText: "events.scribe_5_the_name.choices.1.outcomeText",
-        apply: (s) => ({ ...s, currentRoom: s.currentRoom + 1 }),
-      },
-      {
-        label: "events.scribe_5_the_name.choices.2.label",
-        description: "events.scribe_5_the_name.choices.2.description",
-        outcomeText: "events.scribe_5_the_name.choices.2.outcomeText",
-        apply: (s) => ({
-          ...s,
-          scribeAttitude: s.scribeAttitude - 1,
-          currentRoom: s.currentRoom + 1,
-        }),
-      },
-    ],
-  },
-  {
-    id: "scribe_6_the_warning",
-    title: "events.scribe_6_the_warning.title",
-    flavorText: "events.scribe_6_the_warning.flavorText",
-    description: "events.scribe_6_the_warning.description",
-    once: true,
-    condition: (s) =>
-      canOfferScribeScene(s, "scribe_6_the_warning") &&
-      s.floor >= 3 &&
-      (s.selectedDifficultyLevel ?? 0) >= 2,
-    choices: [
-      {
-        label: "events.scribe_6_the_warning.choices.0.label",
-        description: "events.scribe_6_the_warning.choices.0.description",
-        outcomeText: "events.scribe_6_the_warning.choices.0.outcomeText",
-        apply: (s) => ({
-          ...s,
-          scribeAttitude: s.scribeAttitude + 1,
-          currentRoom: s.currentRoom + 1,
-        }),
-      },
-      {
-        label: "events.scribe_6_the_warning.choices.1.label",
-        description: "events.scribe_6_the_warning.choices.1.description",
-        outcomeText: "events.scribe_6_the_warning.choices.1.outcomeText",
-        apply: (s) => ({ ...s, currentRoom: s.currentRoom + 1 }),
-      },
-      {
-        label: "events.scribe_6_the_warning.choices.2.label",
-        description: "events.scribe_6_the_warning.choices.2.description",
-        outcomeText: "events.scribe_6_the_warning.choices.2.outcomeText",
-        apply: (s) => ({
-          ...s,
-          scribeAttitude: s.scribeAttitude - 1,
-          currentRoom: s.currentRoom + 1,
-        }),
-      },
-    ],
-  },
-  {
-    id: "scribe_7_the_other",
-    title: "events.scribe_7_the_other.title",
-    flavorText: "events.scribe_7_the_other.flavorText",
-    description: "events.scribe_7_the_other.description",
-    once: true,
-    condition: (s) =>
-      canOfferScribeScene(s, "scribe_7_the_other") &&
-      s.floor >= 3 &&
-      (s.selectedDifficultyLevel ?? 0) >= 2,
-    choices: [
-      {
-        label: "events.scribe_7_the_other.choices.0.label",
-        description: "events.scribe_7_the_other.choices.0.description",
-        outcomeText: "events.scribe_7_the_other.choices.0.outcomeText",
-        apply: (s) => ({
-          ...s,
-          scribeAttitude: s.scribeAttitude + 1,
-          currentRoom: s.currentRoom + 1,
-        }),
-      },
-      {
-        label: "events.scribe_7_the_other.choices.1.label",
-        description: "events.scribe_7_the_other.choices.1.description",
-        outcomeText: "events.scribe_7_the_other.choices.1.outcomeText",
-        apply: (s) => ({ ...s, currentRoom: s.currentRoom + 1 }),
-      },
-      {
-        label: "events.scribe_7_the_other.choices.2.label",
-        description: "events.scribe_7_the_other.choices.2.description",
-        outcomeText: "events.scribe_7_the_other.choices.2.outcomeText",
-        apply: (s) => ({
-          ...s,
-          scribeAttitude: s.scribeAttitude - 1,
-          currentRoom: s.currentRoom + 1,
-        }),
-      },
-    ],
-  },
-  {
-    id: "scribe_8_the_truth",
-    title: "events.scribe_8_the_truth.title",
-    flavorText: "events.scribe_8_the_truth.flavorText",
-    description: "events.scribe_8_the_truth.description",
-    once: true,
-    condition: (s) =>
-      canOfferScribeScene(s, "scribe_8_the_truth") &&
-      s.floor >= LATE_RUN_SCRIBE_FLOOR &&
-      (s.selectedDifficultyLevel ?? 0) >= 3,
-    choices: [
-      {
-        label: "events.scribe_8_the_truth.choices.0.label",
-        description: "events.scribe_8_the_truth.choices.0.description",
-        outcomeText: "events.scribe_8_the_truth.choices.0.outcomeText",
-        apply: (s) => ({
-          ...s,
-          scribeAttitude: s.scribeAttitude + 1,
-          currentRoom: s.currentRoom + 1,
-        }),
-      },
-      {
-        label: "events.scribe_8_the_truth.choices.1.label",
-        description: "events.scribe_8_the_truth.choices.1.description",
-        outcomeText: "events.scribe_8_the_truth.choices.1.outcomeText",
-        apply: (s) => ({ ...s, currentRoom: s.currentRoom + 1 }),
-      },
-      {
-        label: "events.scribe_8_the_truth.choices.2.label",
-        description: "events.scribe_8_the_truth.choices.2.description",
-        outcomeText: "events.scribe_8_the_truth.choices.2.outcomeText",
-        apply: (s) => ({
-          ...s,
-          scribeAttitude: s.scribeAttitude - 1,
-          currentRoom: s.currentRoom + 1,
-        }),
-      },
-    ],
-  },
-  {
-    id: "scribe_9_the_choice",
-    title: "events.scribe_9_the_choice.title",
-    flavorText: "events.scribe_9_the_choice.flavorText",
-    description: "events.scribe_9_the_choice.description",
-    once: true,
-    condition: (s) =>
-      canOfferScribeScene(s, "scribe_9_the_choice") &&
-      s.floor >= LATE_RUN_SCRIBE_FLOOR &&
-      (s.selectedDifficultyLevel ?? 0) >= 4,
-    choices: [
-      {
-        label: "events.scribe_9_the_choice.choices.0.label",
-        description: "events.scribe_9_the_choice.choices.0.description",
-        outcomeText: "events.scribe_9_the_choice.choices.0.outcomeText",
-        apply: (s) => ({
-          ...s,
-          scribeAttitude: s.scribeAttitude + 1,
-          currentRoom: s.currentRoom + 1,
-        }),
-      },
-      {
-        label: "events.scribe_9_the_choice.choices.1.label",
-        description: "events.scribe_9_the_choice.choices.1.description",
-        outcomeText: "events.scribe_9_the_choice.choices.1.outcomeText",
-        apply: (s) => ({ ...s, currentRoom: s.currentRoom + 1 }),
-      },
-      {
-        label: "events.scribe_9_the_choice.choices.2.label",
-        description: "events.scribe_9_the_choice.choices.2.description",
-        outcomeText: "events.scribe_9_the_choice.choices.2.outcomeText",
-        apply: (s) => ({
-          ...s,
-          scribeAttitude: s.scribeAttitude - 1,
-          currentRoom: s.currentRoom + 1,
-        }),
-      },
-    ],
-  },
-  {
-    id: "scribe_10_the_reveal",
-    title: "events.scribe_10_the_reveal.title",
-    flavorText: "events.scribe_10_the_reveal.flavorText",
-    description: "events.scribe_10_the_reveal.description",
-    once: true,
-    condition: (s) =>
-      canOfferScribeScene(s, "scribe_10_the_reveal") &&
-      s.floor >= LATE_RUN_SCRIBE_FLOOR &&
-      (s.selectedDifficultyLevel ?? 0) >= 5,
-    choices: [
-      {
-        label: "events.scribe_10_the_reveal.choices.0.label",
-        description: "events.scribe_10_the_reveal.choices.0.description",
-        outcomeText: "events.scribe_10_the_reveal.choices.0.outcomeText",
-        apply: (s) => ({
-          ...s,
-          scribeAttitude: s.scribeAttitude + 1,
-          currentRoom: s.currentRoom + 1,
-        }),
-      },
-      {
-        label: "events.scribe_10_the_reveal.choices.1.label",
-        description: "events.scribe_10_the_reveal.choices.1.description",
-        outcomeText: "events.scribe_10_the_reveal.choices.1.outcomeText",
-        apply: (s) => ({ ...s, currentRoom: s.currentRoom + 1 }),
-      },
-      {
-        label: "events.scribe_10_the_reveal.choices.2.label",
-        description: "events.scribe_10_the_reveal.choices.2.description",
-        outcomeText: "events.scribe_10_the_reveal.choices.2.outcomeText",
-        apply: (s) => ({
-          ...s,
-          scribeAttitude: s.scribeAttitude - 1,
-          currentRoom: s.currentRoom + 1,
-        }),
-      },
-    ],
-  },
+  ...SCRIBE_SCENES,
   // ── Rare unique events ─────────────────────────────────────────────────────
   {
     id: "arcane_library",
@@ -1991,11 +1770,15 @@ export function pickEvent(
       (!e.biome || !currentBiome || e.biome === currentBiome) &&
       (!e.once || !safeState || !safeState.seenEventIds.includes(e.id))
   );
-  // One meeting with the Scribe is kept for each run: drawn at random among
-  // some forty events, the ten scenes were almost never seen past the second.
-  const scribeScene = safeState?.seenEventIds.some(isScribeSceneId)
-    ? undefined
-    : safeState && eligible.find((event) => isScribeSceneId(event.id));
+  // One meeting with the Scribe is kept for each run, and a second one on the
+  // last floor: drawn at random among some forty events, the ten scenes were
+  // almost never seen past the second.
+  const metScenes = safeState?.seenEventIds.filter(isScribeSceneId).length ?? 0;
+  const keptScenes = (safeState?.floor ?? 0) >= LATE_RUN_SCRIBE_FLOOR ? 2 : 1;
+  const scribeScene =
+    safeState && metScenes < keptScenes
+      ? eligible.find((event) => isScribeSceneId(event.id))
+      : undefined;
   if (scribeScene) return withScribeRecall(scribeScene, safeState);
   // The same event does not come back while the run has others to offer.
   const fresh = eligible.filter(

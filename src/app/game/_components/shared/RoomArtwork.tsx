@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { getRoomArtSrc } from "@/lib/room-art";
+import { cn } from "@/lib/utils/cn";
 
 export function RoomArtwork({
   scene,
@@ -32,7 +33,11 @@ export function RoomArtwork({
         width={1536}
         height={1024}
         decoding="async"
-        className="h-full w-full object-cover object-center"
+        // A wide, low frame would cut the Scribe's face.
+        className={cn(
+          "h-full w-full object-cover",
+          scene.startsWith("scribe_") ? "object-[50%_12%]" : "object-center"
+        )}
         onError={() => setFailed(scene)}
       />
     </picture>

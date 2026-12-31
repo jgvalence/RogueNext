@@ -1796,6 +1796,10 @@ export const en = {
         DRAW: "your Draw",
         EXHAUST: "your Exhaust",
       },
+      helped:
+        "In the margin, a hand you know: the Erased Scribe is holding back his pen. The Censor has {{percent}}% less HP.",
+      taken:
+        "“I wrote down everything you took from the Scribe.” The Censor has {{percent}}% more HP.",
       stakes:
         "Your victory is already saved: losing here takes nothing away. You and your allies are back to full HP, and the items you have left can be used. One attempt for each victory; closing the page ends it.",
       enter: "Push the door",
@@ -3396,6 +3400,7 @@ export const en = {
     relicLabel: "Revealed Relic",
     eventStats: "HP: {{current}}/{{max}} - Gold: {{gold}}",
     choiceSignals: {
+      scribeRemembers: "He will remember it",
       goldCost: "-{{amount}} gold",
       hpCost: "-{{amount}} HP ({{left}} left)",
       hpCostOnly: "-{{amount}} HP",
@@ -4665,274 +4670,279 @@ export const en = {
     scribe_1_first_meeting: {
       title: "The Erased Scribe",
       flavorText:
-        "Between two shelves, nearly invisible. Not a ghost — something between a man and a margin note. He writes in the air, but his quill leaves no trace.",
-      description: "He does not seem to see you. Or does not want to be seen.",
+        "Between two shelves, a man you can almost see through is writing in the air. His pen is dry: no word stays.",
+      description:
+        "“You are in the home of every story,” he says without turning round. “The ones in books, and the ones told to children at night. The Panlibrarium keeps them, so that nobody has to remember them alone.”",
       choices: [
         {
-          label: "Observe him in silence",
-          description: "Watch without intervening.",
+          label: "Give him some of your ink",
+          description: "Your ink comes from you: it costs HP.",
           outcomeText:
-            "He keeps writing in the void. You leave with the certainty of having missed something, without knowing what.",
+            "He dips his pen in your palm and writes a whole line. On the shelf, a book gets its color back. “That is what ink is for. A book without it turns pale, and its characters forget their part. Then they strike at anything that comes in.”",
         },
         {
-          label: "Speak to him",
-          description: "Attempt contact.",
+          label: "Watch him write",
+          description: "You give nothing, you take nothing.",
           outcomeText:
-            "He startles. Opens his mouth. Closes it. Opens it again. 'There was a word,' he finally says. 'I can no longer find it.' You do not know what to say to that.",
+            "He starts the same line ten times, without ink. “Come back,” he says. “I may have found the beginning by then.”",
         },
         {
-          label: "Ignore him and walk on",
-          description: "Not your concern.",
+          label: "Take the coins on his desk",
+          description: "He is not using them.",
           outcomeText:
-            "He vanishes from your field of vision before you have even turned your back. Nothing happened. And yet.",
+            "He watches the coins go into your pocket. “They were for the binding,” he says. On the next shelf, a book loses its cover.",
         },
       ],
     },
     scribe_2_lost_words: {
-      title: "The Torn Pages",
+      title: "The Torn-Out Pages",
       flavorText:
-        "He is sitting on the floor, surrounded by pages he has torn himself, trying to reassemble them. He does not look up when you approach.",
+        "He is sitting on the floor among torn-out pages. He is trying to put them back in order, and he cannot.",
       description:
-        "The fragments match nothing. He is searching for something he lost himself.",
+        "“When a page goes, the story does not stop,” he says. “It goes on, but wrong. A king forgets that he was just. A monster forgets that it was meant to lose.”",
       // Replaces the description once the answer to the first meeting is known.
       recall: {
         compassionate:
-          "He looks up at you. 'You spoke to me. That much, at least, I remember.' The fragments match nothing, but he makes room for you among the pages.",
+          "“You helped me. That, I remember.” He makes room for you among the pages. “When a page goes, the story does not stop,” he says. “It goes on, but wrong. A king forgets that he was just. A monster forgets that it was meant to lose.”",
         neutral:
-          "He glances up briefly. 'You were watching, last time. You are watching again.' The fragments match nothing. He is searching for something he lost himself.",
+          "“You watched me write, last time.” He shows you the pages. “When one goes, the story does not stop,” he says. “It goes on, but wrong. A king forgets that he was just. A monster forgets that it was meant to lose.”",
         hostile:
-          "When he sees you, he pulls the pages close. 'You walked on, last time.' The fragments match nothing, and he has no intention of showing them to you.",
+          "When he sees you, he pulls the pages close. “You did not help me. That, I remember too.” In the end, he speaks all the same. “When a page goes, the story goes on, but wrong. A king forgets that he was just. A monster forgets that it was meant to lose.”",
       },
       choices: [
         {
-          label: "Help him gather the pages",
-          description: "Reach out.",
+          label: "Pay for the binding",
+          description: "Glue and thread cost gold.",
           outcomeText:
-            "He lets you help without protest. The pages do not fit together — the fragments correspond to nothing. But he watches you with something that looks like gratitude.",
+            "You sew them back together. The pages hold, and somewhere a king remembers that he was just. “That is your work,” he says. “Going to fetch the pages, and bringing them back. Nobody has found another way.”",
         },
         {
-          label: "Watch without intervening",
-          description: "Keep your distance.",
+          label: "Let him search",
+          description: "You give nothing, you take nothing.",
           outcomeText:
-            "The pages are covered in handwriting that vaguely resembles your own. You decide it is a coincidence.",
+            "The pages all come from different books. He knows it. He tries anyway.",
         },
         {
-          label: "Tell him it is pointless",
-          description: "Be blunt.",
+          label: "Keep a page for yourself",
+          description: "A well-written page makes a good card.",
           outcomeText:
-            "He stops. Looks at you. 'Perhaps you are right,' he says. 'But I must try anyway.' He resumes. You leave.",
+            "He counts the pages again. One is missing, and he knows which one. “It told the ending,” he says.",
         },
       ],
     },
     scribe_3_familiar_face: {
       title: "The Known Face",
       flavorText:
-        "He stops you in a corridor, and this time he takes the initiative. 'I know you,' he says. 'Not from this expedition. From the other one. Or perhaps... the next.'",
+        "This time, he is the one who stops you. “I know your face. One day, there was blood on it.”",
       description:
-        "He speaks of you as a recurring character. He is not wrong.",
+        "“Archivists fall, like everyone else,” he says. “But the Library keeps their story too. So it copies it out again, and you start from the first page.”",
       choices: [
         {
-          label: "Play along",
-          description: "Nod in agreement.",
+          label: "Carry him to his bench",
+          description: "He is heavy, for someone you can see through.",
           outcomeText:
-            "Your agreement relaxes him. 'I knew it. Good Archivists always return.' He says 'good' in a strange way, as though the word carries a price.",
+            "He sits down and gets his breath back. “There used to be one of us for each shelf. One morning, the others were no longer copied. Only a handful are left, and what is left of me.”",
         },
         {
-          label: "Correct him: you have never met",
-          description: "Be honest.",
+          label: "Tell him he is mistaken",
+          description: "You give nothing, you take nothing.",
           outcomeText:
-            "He thinks it over. 'No,' he says. 'Perhaps you are right. Perhaps it was someone else.' He nods as though this is a satisfying answer. It is not.",
+            "“Perhaps,” he says. “Faces fade quickly here.” He keeps his eyes on you to the end of the corridor.",
         },
         {
-          label: "Leave without answering",
-          description: "Do not stop.",
+          label: "Ask for your purse back",
+          description: "If he knows you, he must owe you something.",
           outcomeText:
-            "He says nothing. You feel his gaze on your back for the entire length of the next corridor.",
+            "He takes a purse from behind a dictionary. “You left it with me to buy books back.” He waits a moment, in case you change your mind.",
         },
       ],
     },
     scribe_4_torn_pages: {
-      title: "The Erased Ink",
+      title: "The Scraped Ink",
       flavorText:
-        "He shows you a page. Up close, you can see the traces — something was there. Not a stain: a deliberately erased text. Someone took the time to remove every word.",
-      description: "These pages were censored. Not by accident.",
+        "He puts a page in front of you. Against the light, you can still see the lines: someone scraped them off one by one, with a ruler.",
+      description:
+        "“You were told about a disaster,” he says. “It is easier to say. A disaster does not draw straight lines. This comes from here, from the inside.”",
       choices: [
         {
-          label: "Try to read the traces",
-          description: "Look more closely.",
+          label: "Pay for ink that holds",
+          description: "It takes a good one to bring the lines back.",
           outcomeText:
-            "With enough light and attention, a few words surface. Names. Places. And one title that recurs: Chief Archivist. You look up. He is waiting.",
+            "A title comes up, three times on the same page: Chief Archivist. “He had all the keys,” he says. “Nobody checked his work.” He hides his hands. They are stained with red.",
         },
         {
-          label: "Ask him who did this",
-          description: "Ask the question.",
+          label: "Put the page down",
+          description: "You give nothing, you take nothing.",
           outcomeText:
-            "'Someone who believed certain stories were too dangerous.' He folds the page carefully. 'Someone who thought themselves reasonable.'",
+            "“You do not ask who,” he notes. “You are right to be wary of the answer.”",
         },
         {
-          label: "Look away",
-          description: "Do not look.",
+          label: "Borrow his scraper",
+          description: "It erases a card as well as a sentence.",
           outcomeText:
-            "He folds the page without a word. He will not hold it against you. He did not expect otherwise.",
+            "The card turns white in a single stroke. It is very easy, and that is what worries you. “Yes,” he says. “The first time, it is always easy.”",
         },
       ],
     },
     scribe_5_the_name: {
       title: "The Lost Name",
       flavorText:
-        "He approaches murmuring something. One syllable. Then two. He is trying to reconstruct something essential he lost before he knew he had it.",
+        "He murmurs a syllable, then loses it. He is looking for his first name.",
       description:
-        "He is looking for his name. What remains of a man when the name is gone.",
+        "“When a story fades here, it fades outside too,” he says. “I saw a village light a fire every winter, no longer knowing for whom. The next year, they did not light it.”",
       choices: [
         {
-          label: "Encourage him to keep searching",
-          description: "Stay with him.",
+          label: "Search with him",
+          description: "You will carry a part of what he lost.",
           outcomeText:
-            "You wait. He tries. 'E...' He stops. 'I think it started with an E. Or perhaps that was someone else.' He smiles, undone. You stay until he gives up.",
+            "You search all night. “It starts with an E.” He weeps with joy over a single letter. The rest of the name follows you, faceless, and you cannot shake it off.",
         },
         {
           label: "Wait in silence",
-          description: "Let silence do its work.",
+          description: "You give nothing, you take nothing.",
           outcomeText:
-            "The silence between you is comfortable. He eventually gives up for tonight — if this place has nights. 'Thank you for staying,' he says without explanation.",
+            "Nothing comes. “Thank you for the silence,” he says. “The others speak in my place.”",
         },
         {
-          label: "Tell him it no longer matters",
-          description: "Close the subject.",
+          label: "Drink the ink from his inkwell",
+          description: "With no name to write, he has no use for it.",
           outcomeText:
-            "He looks at you for a long moment. 'That's true,' he finally says. 'And that may be the problem.' He leaves before you do.",
+            "The ink is warm, and you stand more firmly. He turns the empty inkwell over above the page. “I almost had it,” he says.",
         },
       ],
     },
     scribe_6_the_warning: {
-      title: "What Lies Ahead",
+      title: "What Awaits You",
       flavorText:
-        "He intercepts you with unusual urgency. His face is sharper than usual, more present. 'I remember something,' he says. 'I must tell you before it goes.'",
-      description: "He has something precise to pass on. One last time.",
+        "He runs to catch up with you. His face is clear, for once. “I remember something. Listen, quickly.”",
+      description:
+        "“Someone lives behind the last shelf. He does not hate stories: he is afraid of them. He says a simple story hurts nobody. So he makes them all simple, down to the blank page.”",
       choices: [
         {
-          label: "Listen carefully",
-          description: "Give him your full attention.",
+          label: "Keep him clear with your ink",
+          description: "He will have time to finish his sentence.",
           outcomeText:
-            "He speaks of a force — not an enemy, a direction. Something that decided to simplify everything. 'Simple stories hurt no one,' this thing says. 'It is wrong. Simple stories do not exist.' He looks at you as though you should understand something more.",
+            "“He reads before he strikes. He looks for what you do best, and he copies it. In front of him, do not rely on one thing only.” Then his face blurs. “What was I saying?”",
         },
         {
-          label: "Listen without answering",
-          description: "Absorb without commenting.",
+          label: "Listen to what comes",
+          description: "You give nothing, you take nothing.",
           outcomeText:
-            "He speaks. You absorb. You are not sure you understand everything, but the tone is enough. Something serious is coming.",
+            "He loses the thread in the middle of a sentence. You only remember three words: the last shelf.",
         },
         {
-          label: "Tell him he is raving",
-          description: "Dismiss his words.",
+          label: "Ask him where the gold is instead",
+          description: "He knows every flagstone of the Library.",
           outcomeText:
-            "His gaze empties for a moment. 'Yes,' he says. 'Perhaps.' He leaves. That night, you do not sleep — if this place permits sleep.",
+            "He lifts a flagstone without a word. When he stands up again, his face is blurred. He has forgotten why he was running.",
         },
       ],
     },
     scribe_7_the_other: {
-      title: "The One Who Began",
+      title: "The One Who Started It",
       flavorText:
-        "Without preamble: 'There was an Archivist before you. Before me too, I think. He decided that certain stories were too... complicated.' A pause. 'He must be found.'",
+        "“There was an Archivist before you. Have I told you? A good man,” he says. “He read everything twice.”",
       description:
-        "He speaks of someone without realizing he is speaking of himself.",
+        "“One evening, a reader closed a book and did what was in it. Someone died of it. The next day, the Archivist took a ruler and struck out that book. Only one. The worst.”",
       choices: [
         {
-          label: "Ask him to say more",
-          description: "Dig deeper.",
+          label: "Have the struck-out book bound",
+          description: "The ending can still be read.",
           outcomeText:
-            "He searches. The memory is fragmented. 'His name was...' He stops. Something in his eyes shifts — a second of panic, then it closes again. 'I no longer remember. I'm sorry.' You believe him.",
+            "The ending is one page long. The story was not giving an idea: it was giving a warning. “He did not read that far,” he says very quietly. “He was too sad to read that far.”",
         },
         {
-          label: "Observe his reaction",
-          description: "Watch him speak about himself.",
+          label: "Ask him what came next",
+          description: "You give nothing, you take nothing.",
           outcomeText:
-            "What is striking is that he speaks of this man with anger. Not guilt. Not yet.",
+            "“The next day, he struck out a second one. That one was only sad.” He stops, his eyes on his hands.",
         },
         {
-          label: "Cut him short",
-          description: "No time for this.",
+          label: "Keep a page of the struck-out book",
+          description: "It still cuts.",
           outcomeText:
-            "He stops mid-sentence. Nods. 'You're right. Perhaps we don't have time.' But he had something to finish. He will not finish it today.",
+            "It works very well. He looks away. “That is how a book becomes a weapon,” he says.",
         },
       ],
     },
     scribe_8_the_truth: {
       title: "The Archivist Before",
       flavorText:
-        "His voice is steady. Steadier than all the previous times. 'I remember my role. Not my name yet. But my role: Chief Archivist of the Panlibrarium. Before you.'",
-      description: "He knows what he was. Not yet what he did.",
+        "He stands straight, and his voice does not shake. “I know what I was. Chief Archivist of the Panlibrarium. Before you.”",
+      description:
+        "“He struck lines out, and it hurt him every time. So he struck out, in himself, the one who loved stories, so that his hand would stop shaking. What he struck out is me.”",
       choices: [
         {
-          label: "Tell him you believe him",
-          description: "Grant him your trust.",
+          label: "Believe him, and take his hand",
+          description: "It is cold, and he needs ink.",
           outcomeText:
-            "He closes his eyes for a second. 'That is more than I hoped for.' You are not entirely sure what you believe. But you believe it anyway.",
+            "His hand gets a little warmer. “Without me, he will not stop. He no longer even knows why he started. Someone will have to remind him.”",
         },
         {
           label: "Keep your distance",
-          description: "Stay cautious.",
+          description: "You give nothing, you take nothing.",
           outcomeText:
-            "It is not distrust — it is caution. He understands. 'You are right to wait,' he says. 'I have not told you everything yet.'",
+            "“You are right,” he says. “In your place, I would be wary of me too.”",
         },
         {
-          label: "Accuse him: he is the one who broke everything",
-          description: "Say what you think.",
+          label: "Make him pay for the lost books",
+          description: "He admits his debt.",
           outcomeText:
-            "He pales. Or rather, what serves as his presence contracts. 'I do not rule out that possibility,' he says after a silence. It is not a denial.",
+            "He empties his pockets without arguing. “It does not make up for anything,” he says. “But take it.” He is a little paler than before.",
         },
       ],
     },
     scribe_9_the_choice: {
       title: "What You Would Do",
       flavorText:
-        "'Suppose,' he says, 'that you had read all the stories. That you knew which ones make people violent. Which ones give them bad ideas. Dangerous ideas. What would you do?'",
+        "“Imagine,” he says. “You have read every story. You know which ones make people violent. What do you do?”",
       description:
-        "He is not asking a rhetorical question. He genuinely wants to know.",
+        "“Long ago, he asked me that question, and we did not give the same answer. That is the day he struck me out. Think it over: what you say here, he will know.”",
       choices: [
         {
           label: "Nothing. Stories belong to themselves.",
-          description: "Defend the freedom of narratives.",
+          description: "Then you will have to keep the worst one with you.",
           outcomeText:
-            "He nods slowly. 'That is what I would have said, once.' A pause. 'Before I saw what certain stories did to people.' But he does not seem to be contradicting you.",
+            "He takes a parchment out of his sleeve and hands it to you. “Then keep this one. It is the worst of all.” Then he nods. “That is what I had answered.”",
         },
         {
           label: "It depends on the story.",
-          description: "Be nuanced.",
+          description: "You give nothing, you take nothing.",
           outcomeText:
-            "'A reasonable answer,' he says. 'That is exactly how it begins.'",
+            "“A reasonable answer,” he says. “That is exactly how it starts.”",
         },
         {
           label: "Erase them. Protect the readers.",
-          description: "Choose censorship.",
+          description: "Starting with a card from your deck.",
           outcomeText:
-            "Something in his face changes — not satisfaction. Pain. 'Yes,' he says. 'That is what I would have said too.'",
+            "The card turns white. The Scribe’s face closes. “Yes,” he says. “That is what he had answered.”",
         },
       ],
     },
     scribe_10_the_reveal: {
       title: "What Cannot Be Erased",
       flavorText:
-        "He is entirely present. Lucid, steady, frightening in his clarity. 'I am the one I told you about. The Archivist who began it. I sought you through all these encounters because I did not yet remember. Now I do.'",
-      description: "He knows. He tells you everything. He has a few minutes.",
+        "He is all there, clear and calm. “The one behind the last shelf and I are the same man. They call him the Censor now. He has forgotten that he had a first name.”",
+      description:
+        "“As long as a story is missing, he is right, and he goes on. Each page you bring back proves him wrong. That is why you walk all this way. After a victory, look behind the last shelf: there is a door.”",
       choices: [
         {
-          label: "Tell him you already knew",
-          description: "Offer him that grace.",
+          label: "Give him the ink for his name",
+          description: "He needs a lot of it.",
           outcomeText:
-            "You were lying — you suspected, but you did not truly know. He smiles. 'No matter. Now you must go further than I did. What you find ahead is what I became. Kill it if you can. Or... no. Listen to it first.'",
+            "He writes the whole name and closes his hand over it. “I will give it back to him once you have beaten him. Strike him without hesitation. I will hold back his pen.”",
         },
         {
-          label: "Stay silent",
-          description: "Let the weight of truth exist.",
+          label: "Say nothing",
+          description: "You give nothing, you take nothing.",
           outcomeText:
-            "He does not wait for an answer. He knows that certain truths call for no words. He fades slowly — literally, not as a metaphor. His ink dissolves. 'Good luck, Archivist.'",
+            "“Good luck, Archivist.” He fades slowly, from his feet to his head, with his eyes open.",
         },
         {
-          label: "Turn your back on him",
-          description: "Refuse to hear it.",
+          label: "Take his pen and leave",
+          description: "A very fine object.",
           outcomeText:
-            "He does not call you back. When you look behind you, he is gone. In the empty corridor, a page still floats — covered in handwriting you now recognize as his.",
+            "He lets you have it. Without it, he is gone in a few seconds. In the empty corridor, you look at what you have gained.",
         },
       ],
     },

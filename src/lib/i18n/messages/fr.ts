@@ -1643,6 +1643,10 @@ export const fr = {
         DRAW: "votre Pioche",
         EXHAUST: "vos Épuisements",
       },
+      helped:
+        "Dans la marge, une écriture que vous connaissez : le Scribe Effacé retient sa plume. Le Censeur a {{percent}} % de PV en moins.",
+      taken:
+        "« J’ai noté tout ce que tu as pris au Scribe. » Le Censeur a {{percent}} % de PV en plus.",
       stakes:
         "Votre victoire est déjà enregistrée : perdre ici ne vous enlève rien. Vous et vos alliés retrouvez tous vos PV, et vos objets restants peuvent servir. Un seul essai par victoire ; fermer la page y met fin.",
       enter: "Pousser la porte",
@@ -3283,6 +3287,7 @@ export const fr = {
     relicLabel: "Relique révélée",
     eventStats: "PV : {{current}}/{{max}} - Or : {{gold}}",
     choiceSignals: {
+      scribeRemembers: "Il s’en souviendra",
       goldCost: "-{{amount}} or",
       hpCost: "-{{amount}} PV (reste {{left}})",
       hpCostOnly: "-{{amount}} PV",
@@ -4569,275 +4574,280 @@ export const fr = {
     scribe_1_first_meeting: {
       title: "Le Scribe Effacé",
       flavorText:
-        "Entre deux rayons, presque invisible. Pas un fantôme — quelque chose entre un homme et une annotation dans les marges. Il écrit dans l'air, mais sa plume ne laisse aucune trace.",
-      description: "Il ne semble pas vous voir. Ou ne veut pas être vu.",
+        "Entre deux rayons, un homme presque transparent écrit dans l’air. Sa plume est sèche : aucun mot ne reste.",
+      description:
+        "« Tu es ici chez toutes les histoires, dit-il sans se retourner. Celles des livres, et celles qu’on raconte le soir aux enfants. Le Panlibrarium les garde, pour que personne n’ait à s’en souvenir tout seul. »",
       choices: [
         {
-          label: "L'observer en silence",
-          description: "Le regarder sans intervenir.",
+          label: "Lui donner de votre encre",
+          description: "Votre encre vient de vous : elle coûte des PV.",
           outcomeText:
-            "Il continue d'écrire dans le vide. Vous repartez avec la certitude d'avoir manqué quelque chose, sans savoir quoi.",
+            "Il trempe sa plume dans votre paume et trace une ligne entière. Sur le rayon, un livre reprend sa couleur. « Voilà à quoi sert l’encre. Un livre qui en manque pâlit, et ses personnages oublient leur rôle. Alors ils frappent tout ce qui entre. »",
         },
         {
-          label: "Lui adresser la parole",
-          description: "Tenter le contact.",
+          label: "Le regarder écrire",
+          description: "Vous ne donnez rien, vous ne prenez rien.",
           outcomeText:
-            "Il sursaute. Ouvre la bouche. La referme. L'ouvre encore. « Il y avait un mot, dit-il finalement. Je ne retrouve plus lequel. » Vous ne savez pas quoi répondre à ça.",
+            "Il recommence dix fois la même ligne, sans encre. « Reviens, dit-il. J’aurai peut-être retrouvé le début. »",
         },
         {
-          label: "L'ignorer et passer",
-          description: "Ce n'est pas votre affaire.",
+          label: "Prendre les pièces sur son bureau",
+          description: "Il ne s’en sert pas.",
           outcomeText:
-            "Il disparaît de votre champ de vision avant même que vous ayez tourné le dos. Rien ne s'est passé. Et pourtant.",
+            "Il regarde les pièces partir dans votre poche. « C’était pour la reliure », dit-il. Sur le rayon d’à côté, un livre perd sa couverture.",
         },
       ],
     },
     scribe_2_lost_words: {
-      title: "Les Pages Déchirées",
+      title: "Les Pages Arrachées",
       flavorText:
-        "Il est assis par terre, entouré de pages qu'il a lui-même arrachées, essayant de les réassembler. Il ne lève pas les yeux quand vous approchez.",
+        "Il est assis par terre au milieu de pages arrachées. Il essaie de les remettre dans l’ordre, et il n’y arrive pas.",
       description:
-        "Les fragments ne correspondent à rien. Il cherche quelque chose qu'il a perdu lui-même.",
+        "« Quand une page part, l’histoire ne s’arrête pas, dit-il. Elle continue de travers. Un roi oublie qu’il était juste. Un monstre oublie qu’il devait perdre. »",
       // Remplace la description quand la réponse à la première rencontre est connue.
       recall: {
         compassionate:
-          "Il lève les yeux vers vous. « Toi, tu m'as parlé. De ça au moins, je me souviens. » Les fragments ne correspondent à rien, mais il vous fait une place parmi les pages.",
+          "« Toi, tu m’as aidé. De ça, je me souviens. » Il vous fait une place au milieu des pages. « Quand une page part, l’histoire ne s’arrête pas, dit-il. Elle continue de travers. Un roi oublie qu’il était juste. Un monstre oublie qu’il devait perdre. »",
         neutral:
-          "Il lève brièvement les yeux. « Tu regardais, la dernière fois. Tu regardes encore. » Les fragments ne correspondent à rien. Il cherche quelque chose qu'il a perdu lui-même.",
+          "« Tu me regardais écrire, la dernière fois. » Il vous montre les pages. « Quand il en part une, l’histoire ne s’arrête pas, dit-il. Elle continue de travers. Un roi oublie qu’il était juste. Un monstre oublie qu’il devait perdre. »",
         hostile:
-          "En vous voyant, il ramène les pages contre lui. « Tu as continué ton chemin, la dernière fois. » Les fragments ne correspondent à rien, et il ne compte pas vous les montrer.",
+          "En vous voyant, il ramène les pages contre lui. « Toi, tu ne m’as pas aidé. De ça aussi, je me souviens. » Il finit quand même par parler. « Quand une page part, l’histoire continue de travers. Un roi oublie qu’il était juste. Un monstre oublie qu’il devait perdre. »",
       },
       choices: [
         {
-          label: "L'aider à rassembler les pages",
-          description: "Tendre la main.",
+          label: "Payer la reliure",
+          description: "La colle et le fil coûtent de l’or.",
           outcomeText:
-            "Il vous laisse faire sans protester. Les pages ne s'assemblent pas — les fragments ne correspondent à rien. Mais il vous regarde faire avec quelque chose qui ressemble à de la gratitude.",
+            "Vous recousez ensemble. Les pages tiennent, et quelque part un roi se rappelle qu’il était juste. « C’est ça, ton travail, dit-il. Aller chercher les pages, et les rapporter. Personne n’a trouvé d’autre façon. »",
         },
         {
-          label: "Regarder sans intervenir",
-          description: "Observer de loin.",
+          label: "Le laisser chercher",
+          description: "Vous ne donnez rien, vous ne prenez rien.",
           outcomeText:
-            "Les pages sont couvertes d'une écriture qui ressemble vaguement à la vôtre. Vous décidez que c'est une coïncidence.",
+            "Les pages viennent toutes de livres différents. Il le sait. Il essaie quand même.",
         },
         {
-          label: "Lui dire que c'est inutile",
-          description: "Être direct.",
+          label: "Garder une page pour vous",
+          description: "Une page bien écrite fait une bonne carte.",
           outcomeText:
-            "Il s'arrête. Vous regarde. « Tu as peut-être raison, dit-il. Mais je dois essayer quand même. » Il reprend. Vous partez.",
+            "Il recompte les pages. Il en manque une, et il sait laquelle. « Elle racontait la fin », dit-il.",
         },
       ],
     },
     scribe_3_familiar_face: {
       title: "Le Visage Connu",
       flavorText:
-        "Il vous arrête dans un couloir, et cette fois c'est lui qui prend l'initiative. « Je te connais, dit-il. Pas de cette expédition. De l'autre. Ou peut-être... de la prochaine. »",
+        "Cette fois, c’est lui qui vous arrête. « Je connais ton visage. Un jour, il y avait du sang dessus. »",
       description:
-        "Il parle de vous comme d'un personnage récurrent. Il n'a pas tort.",
+        "« Les Archivistes tombent, comme tout le monde, dit-il. Mais la Bibliothèque garde aussi leur histoire. Alors elle la recopie, et tu repars de la première page. »",
       choices: [
         {
-          label: "Jouer le jeu",
-          description: "Hocher la tête.",
+          label: "Le porter jusqu’à son banc",
+          description: "Il est lourd, pour quelqu’un de transparent.",
           outcomeText:
-            "Votre acquiescement le détend. « Je savais. Les bons Archivistes reviennent toujours. » Il dit 'bons' d'une façon étrange, comme si le mot avait un prix.",
+            "Il s’assoit et reprend son souffle. « Nous étions un par rayon, avant. Un matin, on a cessé de recopier les autres. Il n’en reste qu’une poignée, et ce qui reste de moi. »",
         },
         {
-          label: "Le corriger : vous ne vous êtes jamais vus",
-          description: "Être honnête.",
+          label: "Lui dire qu’il se trompe",
+          description: "Vous ne donnez rien, vous ne prenez rien.",
           outcomeText:
-            "Il réfléchit. « Non, dit-il. Peut-être que tu as raison. Peut-être que c'était quelqu'un d'autre. » Il hoche la tête comme si c'était une réponse satisfaisante. Ce n'en est pas une.",
+            "« Peut-être, dit-il. Les visages s’effacent vite, ici. » Il garde les yeux sur vous jusqu’au bout du couloir.",
         },
         {
-          label: "Partir sans répondre",
-          description: "Ne pas s'arrêter.",
+          label: "Lui réclamer votre bourse",
+          description:
+            "S’il vous connaît, il vous doit sûrement quelque chose.",
           outcomeText:
-            "Il ne dit rien. Vous sentez son regard dans votre dos pendant tout le couloir suivant.",
+            "Il sort une bourse de derrière un dictionnaire. « Tu me l’avais confiée pour racheter des livres. » Il attend un moment, au cas où vous changeriez d’avis.",
         },
       ],
     },
     scribe_4_torn_pages: {
-      title: "L'Encre Effacée",
+      title: "L’Encre Grattée",
       flavorText:
-        "Il vous montre une page. De près, on distingue les traces — quelque chose était là. Pas une tache : une écriture délibérément effacée. Quelqu'un a pris le temps de tout retirer.",
-      description: "Ces pages ont été censurées. Pas par accident.",
+        "Il pose une page devant vous. À contre-jour, on voit encore les lignes : quelqu’un les a grattées une par une, à la règle.",
+      description:
+        "« On t’a parlé d’une catastrophe, dit-il. C’est plus facile à dire. Une catastrophe ne tire pas des traits droits. Ça vient d’ici, de l’intérieur. »",
       choices: [
         {
-          label: "Essayer de lire les traces",
-          description: "Regarder de plus près.",
+          label: "Payer une encre qui tient",
+          description: "Il en faut une bonne pour faire revenir les lignes.",
           outcomeText:
-            "Avec assez de lumière et d'attention, quelques mots ressortent. Des noms. Des lieux. Et un titre qui revient plusieurs fois : Archiviste Principal. Vous relevez les yeux. Il attend.",
+            "Un titre remonte, trois fois sur la même page : Archiviste Principal. « Il avait toutes les clés, dit-il. Personne ne vérifiait derrière lui. » Il cache ses mains. Elles sont tachées de rouge.",
         },
         {
-          label: "Lui demander qui a fait ça",
-          description: "Poser la question.",
+          label: "Reposer la page",
+          description: "Vous ne donnez rien, vous ne prenez rien.",
           outcomeText:
-            "« Quelqu'un qui croyait que certaines histoires étaient trop dangereuses. » Il replie la page soigneusement. « Quelqu'un qui se croyait raisonnable. »",
+            "« Tu ne demandes pas qui, remarque-t-il. Tu fais bien de te méfier de la réponse. »",
         },
         {
-          label: "Détourner le regard",
-          description: "Ne pas regarder.",
+          label: "Lui emprunter son grattoir",
+          description: "Il efface une carte aussi bien qu’une phrase.",
           outcomeText:
-            "Il replie la page sans un mot. Il ne vous en voudra pas. Il ne s'y attend pas.",
+            "La carte devient blanche en un seul geste. C’est très facile, et c’est ce qui vous inquiète. « Oui, dit-il. La première fois, c’est toujours facile. »",
         },
       ],
     },
     scribe_5_the_name: {
       title: "Le Prénom Perdu",
       flavorText:
-        "Il vous aborde en murmurant quelque chose. Une syllabe. Puis deux. Il essaie de reconstituer quelque chose d'essentiel qu'il a perdu avant de savoir qu'il l'avait.",
+        "Il murmure une syllabe, puis la perd. Il cherche son prénom.",
       description:
-        "Il cherche son nom. Ce qui reste d'un homme quand le nom s'en va.",
+        "« Quand une histoire s’efface ici, elle s’efface aussi dehors, dit-il. J’ai vu un village allumer un feu chaque hiver, sans plus savoir pour qui. L’année d’après, ils ne l’ont pas allumé. »",
       choices: [
         {
-          label: "L'encourager à chercher",
-          description: "Rester avec lui.",
+          label: "Chercher avec lui",
+          description: "Vous porterez une part de ce qu’il a perdu.",
           outcomeText:
-            "Vous attendez. Il essaie. « E... » Il s'arrête. « Il me semble que ça commençait par un E. Ou peut-être que c'est quelqu'un d'autre. » Il sourit, défait. Vous restez là jusqu'à ce qu'il renonce.",
+            "Vous cherchez toute la nuit. « Ça commence par un E. » Il pleure de joie pour une seule lettre. Le reste du prénom vous suit, sans visage, et vous n’arrivez pas à vous en défaire.",
         },
         {
           label: "Attendre en silence",
-          description: "Laisser le silence faire son travail.",
+          description: "Vous ne donnez rien, vous ne prenez rien.",
           outcomeText:
-            "Le silence entre vous deux est confortable. Il finit par renoncer pour ce soir — si ce lieu a des soirs. « Merci d'être resté », dit-il sans explication.",
+            "Rien ne vient. « Merci pour le silence, dit-il. Les autres parlent à ma place. »",
         },
         {
-          label: "Lui dire que ça n'a plus d'importance",
-          description: "Clore le sujet.",
+          label: "Boire l’encre de son encrier",
+          description: "Sans prénom à écrire, elle ne lui sert à rien.",
           outcomeText:
-            "Il vous regarde longuement. « C'est vrai, finit-il par dire. Et c'est peut-être le problème. » Il part avant vous.",
+            "L’encre est tiède, et vous tenez mieux debout. Il retourne l’encrier vide au-dessus de la page. « Je l’avais presque », dit-il.",
         },
       ],
     },
     scribe_6_the_warning: {
       title: "Ce qui Vous Attend",
       flavorText:
-        "Il vous intercepte avec une urgence inhabituelle. Son visage est plus net que d'habitude, plus présent. « Je me souviens de quelque chose, dit-il. Je dois te le dire avant que ça parte. »",
+        "Il vous rattrape en courant. Son visage est net, pour une fois. « Je me souviens de quelque chose. Écoute vite. »",
       description:
-        "Il a quelque chose de précis à transmettre. Une dernière fois.",
+        "« Quelqu’un vit derrière le dernier rayon. Il ne déteste pas les histoires : il en a peur. Il dit qu’une histoire simple ne blesse personne. Alors il les simplifie toutes, jusqu’à la page blanche. »",
       choices: [
         {
-          label: "Écouter attentivement",
-          description: "Lui donner toute votre attention.",
+          label: "Le garder net avec votre encre",
+          description: "Il aura le temps de finir sa phrase.",
           outcomeText:
-            "Il vous parle d'une force — pas un ennemi, une direction. Quelque chose qui s'est décidé à tout simplifier. « Les histoires simples ne blessent personne, dit cette chose. Elle a tort. Les histoires simples n'existent pas. » Il vous regarde comme si vous deviez comprendre quelque chose de plus.",
+            "« Il lit avant de frapper. Il cherche ce que tu fais le mieux, et il le recopie. Devant lui, ne compte pas sur une seule chose. » Puis son visage se trouble. « Qu’est-ce que je disais ? »",
         },
         {
-          label: "Écouter sans répondre",
-          description: "Absorber sans commenter.",
+          label: "Écouter ce qui vient",
+          description: "Vous ne donnez rien, vous ne prenez rien.",
           outcomeText:
-            "Il parle. Vous absorbez. Vous n'êtes pas sûr de tout comprendre, mais le ton suffit. Quelque chose de grave arrive.",
+            "Il perd le fil au milieu d’une phrase. Vous n’avez retenu que trois mots : le dernier rayon.",
         },
         {
-          label: "Lui dire qu'il délire",
-          description: "Rejeter ses mots.",
+          label: "Lui demander plutôt où est l’or",
+          description: "Il connaît chaque dalle de la Bibliothèque.",
           outcomeText:
-            "Son regard se vide un instant. « Oui, dit-il. Peut-être. » Il repart. Ce soir-là, vous ne dormez pas — si ce lieu permet le sommeil.",
+            "Il soulève une dalle sans discuter. Quand il se relève, son visage est redevenu flou. Il a oublié pourquoi il courait.",
         },
       ],
     },
     scribe_7_the_other: {
       title: "Celui qui a Commencé",
       flavorText:
-        "Sans préambule : « Il y avait un Archiviste avant toi. Avant moi aussi, je crois. Il a décidé que certaines histoires étaient trop... compliquées. » Une pause. « Il faut le retrouver. »",
+        "« Il y avait un Archiviste avant toi. Je t’ai raconté ? Un homme bien, dit-il. Il relisait tout deux fois. »",
       description:
-        "Il parle de quelqu'un sans réaliser qu'il parle de lui-même.",
+        "« Un soir, un lecteur a refermé un livre et il a fait ce qu’il y avait dedans. Quelqu’un en est mort. Le lendemain, l’Archiviste a pris une règle et il a rayé ce livre. Un seul. Le pire. »",
       choices: [
         {
-          label: "Lui demander d'en dire plus",
-          description: "Creuser.",
+          label: "Faire relier le livre rayé",
+          description: "On peut encore en lire la fin.",
           outcomeText:
-            "Il cherche. Le souvenir est fragmenté. « Il s'appelait... » Il s'arrête. Quelque chose dans ses yeux change — une seconde de panique, puis ça se referme. « Je ne me souviens plus. Désolé. » Vous le croyez.",
+            "La fin tient en une page. L’histoire ne donnait pas une idée : elle mettait en garde. « Il ne l’a pas lue jusque-là, dit-il très bas. Il avait trop de peine pour lire jusque-là. »",
         },
         {
-          label: "Observer sa réaction",
-          description: "Le regarder parler de lui-même.",
+          label: "Lui demander la suite",
+          description: "Vous ne donnez rien, vous ne prenez rien.",
           outcomeText:
-            "Ce qui est frappant, c'est qu'il parle de cet homme avec de la colère. Pas de la culpabilité. Pas encore.",
+            "« Le lendemain, il en a rayé un deuxième. Celui-là était seulement triste. » Il s’arrête, les yeux sur ses mains.",
         },
         {
-          label: "Couper court",
-          description: "Pas le temps pour ça.",
+          label: "Garder une page du livre rayé",
+          description: "Elle coupe encore.",
           outcomeText:
-            "Il s'arrête à mi-phrase. Hoche la tête. « Tu as raison. On n'a peut-être pas le temps. » Mais il avait quelque chose à finir. Il ne finira pas aujourd'hui.",
+            "Elle marche très bien. Il détourne les yeux. « C’est comme ça qu’un livre devient une arme », dit-il.",
         },
       ],
     },
     scribe_8_the_truth: {
-      title: "L'Archiviste d'Avant",
+      title: "L’Archiviste d’Avant",
       flavorText:
-        "Sa voix est stable. Plus stable que toutes les fois précédentes. « Je me souviens de mon rôle. Pas de mon nom encore. Mais mon rôle : Archiviste Principal du Panlibrarium. Avant toi. »",
-      description: "Il sait ce qu'il était. Pas encore ce qu'il a fait.",
+        "Il se tient droit, et sa voix ne tremble pas. « Je sais ce que j’étais. Archiviste Principal du Panlibrarium. Avant toi. »",
+      description:
+        "« Il rayait, et il avait mal à chaque fois. Alors il a rayé en lui celui qui aimait les histoires, pour que sa main ne tremble plus. Ce qu’il a rayé, c’est moi. »",
       choices: [
         {
-          label: "Lui dire que vous le croyez",
-          description: "Lui accorder votre confiance.",
+          label: "Le croire, et lui prendre la main",
+          description: "Elle est froide, et il a besoin d’encre.",
           outcomeText:
-            "Il ferme les yeux une seconde. « C'est plus que ce que j'espérais. » Vous ne savez pas exactement à quoi vous croyez. Mais vous y croyez quand même.",
+            "Sa main se réchauffe un peu. « Sans moi, il ne s’arrêtera pas. Il ne sait même plus pourquoi il a commencé. Il faudra bien que quelqu’un le lui rappelle. »",
         },
         {
-          label: "Garder votre distance",
-          description: "Rester prudent.",
+          label: "Garder vos distances",
+          description: "Vous ne donnez rien, vous ne prenez rien.",
           outcomeText:
-            "Ce n'est pas de la méfiance — c'est de la prudence. Il comprend. « Tu as raison d'attendre, dit-il. Je n'ai pas encore tout dit. »",
+            "« Tu fais bien, dit-il. À ta place, je me méfierais de moi aussi. »",
         },
         {
-          label: "L'accuser : c'est lui qui a tout cassé",
-          description: "Dire ce que vous pensez.",
+          label: "Lui faire payer les livres perdus",
+          description: "Il reconnaît sa dette.",
           outcomeText:
-            "Il pâlit. Ou plutôt, ce qui lui sert de présence se contracte. « Je n'exclus pas cette possibilité », dit-il après un silence. Ce n'est pas un déni.",
+            "Il vide ses poches sans discuter. « Ça ne rachète rien, dit-il. Mais prends. » Il est un peu plus pâle qu’avant.",
         },
       ],
     },
     scribe_9_the_choice: {
       title: "Ce que Tu Ferais",
       flavorText:
-        "« Supposons, dit-il, que tu aies lu toutes les histoires. Que tu saches lesquelles rendent les gens violents. Lesquelles leur donnent de mauvaises idées. Des idées dangereuses. Qu'est-ce que tu ferais ? »",
+        "« Imagine, dit-il. Tu as lu toutes les histoires. Tu sais lesquelles rendent les gens violents. Qu’est-ce que tu fais ? »",
       description:
-        "Il ne pose pas une question rhétorique. Il veut vraiment savoir.",
+        "« Autrefois, il m’a posé cette question, et nous n’avons pas répondu pareil. C’est ce jour-là qu’il m’a rayé. Réfléchis : ce que tu diras ici, il le saura. »",
       choices: [
         {
-          label: "Rien. Les histoires s'appartiennent.",
-          description: "Défendre la liberté des récits.",
+          label: "Rien. Les histoires s’appartiennent.",
+          description: "Il faudra alors garder la pire avec vous.",
           outcomeText:
-            "Il hoche la tête lentement. « C'est ce que j'aurais dit, autrefois. » Une pause. « Avant de voir ce que certaines histoires faisaient aux gens. » Mais il n'a pas l'air de vous contredire.",
+            "Il sort un parchemin de sa manche et vous le tend. « Alors garde celle-là. C’est la pire de toutes. » Puis il hoche la tête. « C’est ce que j’avais répondu. »",
         },
         {
-          label: "Ça dépend de l'histoire.",
-          description: "Être nuancé.",
+          label: "Ça dépend de l’histoire.",
+          description: "Vous ne donnez rien, vous ne prenez rien.",
           outcomeText:
-            "« Une réponse raisonnable, dit-il. C'est exactement comme ça que ça commence. »",
+            "« Une réponse raisonnable, dit-il. C’est exactement comme ça que ça commence. »",
         },
         {
           label: "Les effacer. Protéger les lecteurs.",
-          description: "Choisir la censure.",
+          description: "En commençant par une carte de votre deck.",
           outcomeText:
-            "Quelque chose dans son visage change — pas de la satisfaction, de la douleur. « Oui, dit-il. C'est ce que j'aurais dit aussi. »",
+            "La carte blanchit. Le visage du Scribe se ferme. « Oui, dit-il. C’est ce qu’il avait répondu. »",
         },
       ],
     },
     scribe_10_the_reveal: {
       title: "Ce qui ne Peut pas être Effacé",
       flavorText:
-        "Il est entièrement là. Lucide, stable, effrayant dans sa clarté. « Je suis celui dont je t'ai parlé. L'Archiviste qui a commencé. Je t'ai cherché pendant toutes ces rencontres parce que je ne me souvenais pas encore. Maintenant oui. »",
-      description: "Il sait. Il dit tout. Il a quelques minutes.",
+        "Il est là tout entier, net et calme. « Celui du dernier rayon et moi, nous sommes le même homme. On l’appelle le Censeur, maintenant. Il a oublié qu’il avait un prénom. »",
+      description:
+        "« Tant qu’il manque une histoire, il a raison, et il continue. Chaque page que tu rapportes lui donne tort. C’est pour ça que tu fais tout ce chemin. Après une victoire, regarde derrière le dernier rayon : il y a une porte. »",
       choices: [
         {
-          label: "Lui dire que vous le saviez",
-          description: "Lui offrir cette grâce.",
+          label: "Lui donner l’encre de son prénom",
+          description: "Il lui en faut beaucoup.",
           outcomeText:
-            "Vous mentiez — vous le suspectez, mais vous ne le saviez pas vraiment. Il sourit. « Peu importe. Maintenant tu dois aller plus loin que moi. Ce que tu trouveras là-bas, c'est ce que je suis devenu. Tue-le si tu peux. Ou... non. Écoute-le d'abord. »",
+            "Il écrit le prénom en entier et referme la main dessus. « Je le lui rendrai quand tu l’auras battu. Frappe-le sans hésiter. Moi, je retiendrai sa plume. »",
         },
         {
-          label: "Rester silencieux",
-          description: "Laisser le poids de la vérité exister.",
+          label: "Vous taire",
+          description: "Vous ne donnez rien, vous ne prenez rien.",
           outcomeText:
-            "Il n'attend pas de réponse. Il sait que certaines vérités n'appellent pas de mots. Il disparaît lentement — littéralement, pas par métaphore. Son encre se dissout. « Bonne chance, Archiviste. »",
+            "« Bonne chance, Archiviste. » Il s’efface lentement, des pieds à la tête, les yeux ouverts.",
         },
         {
-          label: "Lui tourner le dos",
-          description: "Ne pas vouloir entendre.",
+          label: "Prendre sa plume et partir",
+          description: "Un très bel objet.",
           outcomeText:
-            "Il ne vous rappelle pas. Quand vous regardez derrière vous, il n'est plus là. Dans le couloir vide, une page flotte encore — couverte d'une écriture que vous reconnaissez maintenant comme la sienne.",
+            "Il vous la laisse. Sans elle, il disparaît en quelques secondes. Dans le couloir vide, vous regardez ce que vous avez gagné.",
         },
       ],
     },

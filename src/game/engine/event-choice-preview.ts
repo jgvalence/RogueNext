@@ -15,6 +15,8 @@ export interface EventChoicePreview {
   allies: number;
   /** Cards put in the deck by the choice itself, not those picked afterwards. */
   addedCards: Array<{ definitionId: string; count: number }>;
+  /** The Erased Scribe will not forget this answer. */
+  isRemembered: boolean;
 }
 
 export type EventChoiceBlock = "gold" | "deck" | "hp" | "other";
@@ -62,6 +64,7 @@ export function previewEventChoice(
       definitionId,
       count,
     })),
+    isRemembered: next.scribeAttitude !== base.scribeAttitude,
   };
 }
 

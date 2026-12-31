@@ -17,6 +17,7 @@ import {
   pickSpecialRoomTypeWithDifficulty,
   pickEvent,
   pickGuaranteedEventRelicId,
+  SHOWN_RELIC_EVENT_IDS,
   pickVaultRelics,
   isEventChoiceAvailable,
   type EventChoice,
@@ -807,6 +808,7 @@ export function buildChoiceSignals(
     add("gain", "chooseCard", { count: offeredCardCount });
   if (choice.requiresRelicChoice) add("gain", "chooseRelic");
   else if (preview.relics > 0) add("gain", "relic");
+  if (preview.isRemembered) add("action", "scribeRemembers");
   // The badge already supplies the sign; avoid displaying "− -15 PV".
   return signals.map((signal) => ({
     ...signal,
@@ -953,7 +955,7 @@ export function EventRoom({
 
   // Pre-compute the relic preview for sealed_reliquary
   const relicPreview = useMemo(() => {
-    if (event.id !== "sealed_reliquary" || !runState) return null;
+    if (!SHOWN_RELIC_EVENT_IDS.has(event.id) || !runState) return null;
     const relicId = pickGuaranteedEventRelicId(runState);
     if (!relicId) return null;
     return relicDefinitions.find((r) => r.id === relicId) ?? null;
@@ -1199,18 +1201,18 @@ export function EventRoom({
       <div className="h-px w-10 bg-gradient-to-r from-amber-500/60 to-transparent" />
 
       {event.flavorText && (
-        <p className="max-w-lg text-center text-sm italic leading-relaxed text-amber-200/60">
+        <p className="max-w-xl text-center text-sm italic leading-relaxed text-amber-200/90">
           {t(event.flavorText)}
         </p>
       )}
 
       {event.description && (
-        <p className="max-w-md text-center text-sm text-amber-100/70">
+        <p className="max-w-xl text-center text-base leading-relaxed text-amber-50/95">
           {t(event.description)}
         </p>
       )}
 
-      {/* Relic preview card (sealed_reliquary only) */}
+      {/* The relic at stake, before the choice */}
       {relicPreview && (
         <div
           className={cn(

@@ -1,8 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { applyEventChoice, EVENTS, pickEvent } from "@/game/engine/run-events";
+import { initCombat } from "@/game/engine/combat";
+import { previewEventChoice } from "@/game/engine/event-choice-preview";
+import {
+  applyEventChoice,
+  EVENTS,
+  isEventChoiceAvailable,
+  pickEvent,
+} from "@/game/engine/run-events";
 import {
   canOfferScribeScene,
   decodeScribeMemoryValue,
+  getCensorHpShare,
   getScribeAccountAttitude,
   getScribeRecallTextKey,
   getScribeSceneResponse,
@@ -15,7 +23,11 @@ import {
 } from "@/game/engine/scribe-memory";
 import { createNewRun } from "@/game/engine/run";
 import { createRNG } from "@/game/engine/rng";
-import { buildCardDefsMap } from "@/game/data";
+import {
+  buildAllyDefsMap,
+  buildCardDefsMap,
+  buildEnemyDefsMap,
+} from "@/game/data";
 import { getCharacterById } from "@/game/data/characters";
 import { RunStateSchema, type RunState } from "@/game/schemas/run-state";
 import { makeTestRunState } from "@/test/factories/game-state";
@@ -29,15 +41,15 @@ const scene1 = EVENTS.find((event) => event.id === SCENE_1)!;
 const scene2 = EVENTS.find((event) => event.id === SCENE_2)!;
 const scene3 = EVENTS.find((event) => event.id === SCENE_3)!;
 
-// Index des réponses de la scène 1 : 0 observer (neutre), 1 parler
-// (compassion), 2 « l'ignorer et passer » (réponse hostile, pas une absence).
+// Index des réponses de chaque scène : 0 aider (coûte), 1 ne rien donner,
+// 2 se servir (réponse hostile, pas une absence).
 const SCENE_1_ANSWERS: {
   index: number;
   response: ScribeResponse;
   suffix: string;
 }[] = [
-  { index: 1, response: 1, suffix: "compassionate" },
-  { index: 0, response: 0, suffix: "neutral" },
+  { index: 0, response: 1, suffix: "compassionate" },
+  { index: 1, response: 0, suffix: "neutral" },
   { index: 2, response: -1, suffix: "hostile" },
 ];
 
@@ -142,7 +154,7 @@ describe("NAR-02a · contrat de mémoire du Scribe", () => {
     delete legacy.scribeAttitude;
     delete legacy.scribeChoices;
     delete legacy.scribeMemory;
-    const result = applyEventChoice(legacy as RunState, scene1, 1);
+    const result = applyEventChoice(legacy as RunState, scene1, 0);
     expect(result.scribeAttitude).toBe(1);
     expect(result.scribeChoices).toEqual({ [SCENE_1]: 1 });
   });
@@ -291,7 +303,7 @@ describe("NAR-02b · premier lien entre deux parties", () => {
   });
 
   it("reconnaît aussi la réponse donnée plus tôt dans la même partie", () => {
-    const run = applyEventChoice(startRun({}), scene1, 1);
+    const run = applyEventChoice(startRun({}), scene1, 0);
     expect(isOffered(scene2, run)).toBe(true);
     expect(withScribeRecall(scene2, run).description).toBe(
       `events.${SCENE_2}.recall.compassionate`
@@ -316,9 +328,9 @@ describe("NAR-02d · deux suites de même attitude totale", () => {
       const afterSecond = applyEventChoice(afterFirst, scene2, second);
       return { run: afterSecond, account: closeRun({}, afterSecond) };
     };
-    // A : parler (+1) puis « c'est inutile » (-1). B : observer (0) puis regarder (0).
-    const a = sequence(1, 2);
-    const b = sequence(0, 1);
+    // A : aider (+1) puis se servir (-1). B : ne rien donner, deux fois.
+    const a = sequence(0, 2);
+    const b = sequence(1, 1);
     expect(a.run.scribeAttitude).toBe(0);
     expect(b.run.scribeAttitude).toBe(0);
     expect(a.account).toEqual({ __SCRIBE_1_ATT: 3, __SCRIBE_2_ATT: 1 });
@@ -336,6 +348,124 @@ describe("NAR-02d · deux suites de même attitude totale", () => {
   });
 });
 
+describe("ce que coûte et rapporte chaque scène", () => {
+  const scenes = EVENTS.filter(({ id }) => id.startsWith("scribe_"));
+  const run = {
+    ...startRun({}),
+    floor: 3,
+    selectedDifficultyLevel: 1,
+    playerCurrentHp: 60,
+    playerMaxHp: 80,
+    gold: 200,
+  };
+  const preview = (scene: (typeof EVENTS)[number], index: number) =>
+    previewEventChoice(run, scene.choices[index]!);
+
+  it.each(scenes.map((scene) => [scene.id, scene] as const))(
+    "%s : aider coûte, ne rien donner est gratuit, se servir rapporte",
+    (_id, scene) => {
+      const help = preview(scene, 0);
+      expect(help.gold < 0 || help.hp < 0 || help.addedCards.length > 0).toBe(
+        true
+      );
+      expect(help.gold <= 0 && help.hp <= 0 && help.relics === 0).toBe(true);
+      expect(help.isRemembered).toBe(true);
+
+      const free = preview(scene, 1);
+      expect(free).toMatchObject({ hp: 0, gold: 0, maxHp: 0, relics: 0 });
+      expect(free.addedCards).toEqual([]);
+      expect(free.isRemembered).toBe(false);
+      expect(
+        isEventChoiceAvailable({ ...run, gold: 0 }, scene.choices[1]!)
+      ).toBe(true);
+
+      const take = preview(scene, 2);
+      const { rewardArchetypeTag, requiresPurge } = scene.choices[2]!;
+      expect(
+        take.gold > 0 ||
+          take.maxHp > 0 ||
+          take.relics > 0 ||
+          Boolean(rewardArchetypeTag ?? requiresPurge)
+      ).toBe(true);
+      expect(take.gold >= 0 && take.hp >= 0).toBe(true);
+      expect(take.isRemembered).toBe(true);
+    }
+  );
+
+  it("avance d'une seule salle : un retrait de carte s'en charge après", () => {
+    for (const scene of scenes)
+      scene.choices.forEach((choice, index) => {
+        const after = applyEventChoice(run, scene, index);
+        const isPending = choice.requiresPurge ?? false;
+        expect([scene.id, index, after.currentRoom]).toEqual([
+          scene.id,
+          index,
+          run.currentRoom + (isPending ? 0 : 1),
+        ]);
+        expect(after.pendingEventPurge ?? false).toBe(isPending);
+      });
+  });
+
+  it("n'est jamais mortel, et le dit quand les PV ou l'or manquent", () => {
+    const poor = { ...run, playerCurrentHp: 8, gold: 0 };
+    for (const scene of scenes) {
+      const help = scene.choices[0]!;
+      if (help.goldCost || preview(scene, 0).hp < 0)
+        expect(isEventChoiceAvailable(poor, help)).toBe(false);
+    }
+  });
+
+  it("raconte toute l'histoire dès la D1, et sa moitié en D0", () => {
+    const offered = (level: number) => {
+      let state = { ...run, selectedDifficultyLevel: level };
+      return scenes
+        .slice(2)
+        .filter((scene) => {
+          const known = SCRIBE_SCENE_IDS.slice(
+            0,
+            SCRIBE_SCENE_IDS.indexOf(scene.id as never)
+          );
+          state = { ...state, seenEventIds: [...known] };
+          return isOffered(scene, state);
+        })
+        .map(({ id }) => id);
+    };
+    expect(offered(1)).toEqual(SCRIBE_SCENE_IDS.slice(2));
+    expect(offered(0)).toEqual(SCRIBE_SCENE_IDS.slice(2, 4));
+  });
+});
+
+describe("la mémoire du Scribe face au Censeur", () => {
+  const share = (answers: ScribeResponse[]) =>
+    getCensorHpShare({
+      ...startRun({}),
+      scribeMemory: Object.fromEntries(
+        answers.map((response, i) => [SCRIBE_SCENE_IDS[i], response])
+      ),
+    });
+
+  it("lui retire 2 % de PV par scène aidée, et en rend autant sinon", () => {
+    expect(share([])).toBe(1);
+    expect(share([1, 1, 0])).toBeCloseTo(0.96);
+    expect(share([-1, 0, -1])).toBeCloseTo(1.04);
+    expect(share(Array(10).fill(1))).toBeCloseTo(0.8);
+  });
+
+  it("ne change les PV d'aucun autre ennemi", () => {
+    const hp = (enemyId: string, response: ScribeResponse) =>
+      initCombat(
+        { ...startRun({}), scribeMemory: { [SCENE_1]: response } },
+        [enemyId],
+        buildEnemyDefsMap(),
+        buildAllyDefsMap(),
+        buildCardDefsMap(),
+        createRNG("hp")
+      ).enemies[0]!.maxHp;
+    expect(hp("the_archivist", 1)).toBe(hp("the_archivist", -1));
+    expect(hp("the_censor", 1)).toBeLessThan(hp("the_censor", -1));
+  });
+});
+
 describe("une rencontre du Scribe par partie (NAR-02c)", () => {
   const draws = (run: RunState) =>
     Array.from({ length: 40 }, (_, i) =>
@@ -350,10 +480,34 @@ describe("une rencontre du Scribe par partie (NAR-02c)", () => {
   });
 
   it("rend les salles suivantes au tirage ordinaire", () => {
-    const met = applyEventChoice({ ...startRun({}), ...library }, scene1, 1);
+    const met = applyEventChoice({ ...startRun({}), ...library }, scene1, 0);
     const ids = draws(met).map((event) => event.id);
     expect(ids).not.toContain(SCENE_1);
     expect(ids.filter((id) => id === SCENE_2).length).toBeLessThan(10);
+  });
+
+  it("réserve une seconde rencontre au dernier étage", () => {
+    const met = {
+      ...startRun({}),
+      ...elsewhere,
+      selectedDifficultyLevel: 1,
+      seenEventIds: SCRIBE_SCENE_IDS.slice(0, 1),
+      scribeMemory: Object.fromEntries(
+        SCRIBE_SCENE_IDS.slice(0, 5).map((id) => [id, 1])
+      ),
+    };
+    const isScene6 = (floor: number) =>
+      draws({ ...met, floor }).every(({ id }) => id === SCRIBE_SCENE_IDS[5]);
+    expect(isScene6(2)).toBe(false);
+    expect(isScene6(3)).toBe(true);
+    const twice = {
+      ...met,
+      floor: 3,
+      seenEventIds: [SCRIBE_SCENE_IDS[0], SCRIBE_SCENE_IDS[1]],
+    };
+    expect(draws(twice).every(({ id }) => id === SCRIBE_SCENE_IDS[5])).toBe(
+      false
+    );
   });
 
   it("n'impose rien quand aucune scène n'est possible", () => {
@@ -364,7 +518,7 @@ describe("une rencontre du Scribe par partie (NAR-02c)", () => {
   });
 
   it("laisse la scène 2 hors de la Bibliothèque seulement aux parties suivantes", () => {
-    const first = applyEventChoice({ ...startRun({}), ...library }, scene1, 1);
+    const first = applyEventChoice({ ...startRun({}), ...library }, scene1, 0);
     expect(scene2.condition!({ ...first, ...elsewhere })).toBe(false);
 
     const next = { ...startRun(closeRun({}, first)), ...elsewhere };

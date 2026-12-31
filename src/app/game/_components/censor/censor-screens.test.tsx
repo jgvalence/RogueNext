@@ -14,6 +14,7 @@ import {
   buildEnemyDefsMap,
 } from "@/game/data";
 import { CENSOR_STYLES } from "@/game/engine/elite-rules/the-censor";
+import { SCRIBE_SCENE_IDS } from "@/game/engine/scribe-memory";
 import { i18n } from "@/lib/i18n";
 import { makeTestRunState } from "@/test/factories/game-state";
 import { useCensorFight } from "../../_hooks/use-censor-fight";
@@ -47,6 +48,7 @@ const deck = Array.from({ length: 10 }, (_, i) => ({
   definitionId: "strike",
   upgraded: false,
 }));
+const run = makeTestRunState({ deck, status: "VICTORY" });
 
 beforeEach(async () => {
   recordFight.mockReset().mockResolvedValue({ success: true });
@@ -57,7 +59,7 @@ describe("the door behind the last boss", () => {
   const door = (props: Partial<Parameters<typeof CensorDoorPanel>[0]>) => (
     <CensorDoorPanel
       door="OPEN"
-      deck={deck}
+      run={run}
       fight={null}
       difficulty={1}
       onEnter={vi.fn()}
@@ -69,6 +71,21 @@ describe("the door behind the last boss", () => {
     render(door({ door: "CLOSED" }));
     expect(screen.getByText(/difficulté 1 ou plus/)).toBeInTheDocument();
     expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  it("says what the Scribe remembers, and nothing when it evens out", () => {
+    const remembers = (scribeMemory: Record<string, number>) => {
+      const { unmount } = render(door({ run: { ...run, scribeMemory } }));
+      const line = document.querySelector("[data-censor-memory]")?.textContent;
+      unmount();
+      return line;
+    };
+    const [first, second] = SCRIBE_SCENE_IDS;
+    expect(remembers({ [first]: 1, [second]: 1 })).toMatch(
+      /4 % de PV en moins/
+    );
+    expect(remembers({ [first]: -1 })).toMatch(/2 % de PV en plus/);
+    expect(remembers({ [first]: 1, [second]: -1 })).toBeUndefined();
   });
 
   it("names what he will copy, and waits for the save", async () => {

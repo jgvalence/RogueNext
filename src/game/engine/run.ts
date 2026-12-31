@@ -2913,6 +2913,7 @@ export function applyFreeUpgradeInDeck(
 export type { GameEvent, EventChoice } from "./run-events";
 export {
   pickGuaranteedEventRelicId,
+  SHOWN_RELIC_EVENT_IDS,
   pickVaultRelics,
   createGuaranteedRelicEvent,
   isGuaranteedRelicRoom,

@@ -187,7 +187,7 @@ async function save(runId: string, state: RunState) {
   });
 }
 
-async function playScene(runId: string, event = scene1, choiceIndex = 1) {
+async function playScene(runId: string, event = scene1, choiceIndex = 0) {
   const before = storedState(runId);
   const after = applyEventChoice(before, event, choiceIndex);
   expect(await save(runId, after)).toBe(true);
@@ -238,7 +238,7 @@ describe("NAR-02d · reprise et intégrité du souvenir du Scribe", () => {
 
   it("enregistre une seule fois malgré une seconde validation et une seconde clôture", async () => {
     const { runId } = await createRunForUser(USER, "double");
-    const played = await playScene(runId, scene1, 1);
+    const played = await playScene(runId, scene1, 0);
     expect(applyEventChoice(played, scene1, 2)).toBe(played);
 
     expect(
@@ -257,7 +257,7 @@ describe("NAR-02d · reprise et intégrité du souvenir du Scribe", () => {
   it("refuse une synchronisation tardive après la clôture", async () => {
     const { runId } = await createRunForUser(USER, "late");
     const beforeChoice = storedState(runId);
-    await playScene(runId, scene1, 1);
+    await playScene(runId, scene1, 0);
     await endRunForUser({ userId: USER, runId, status: "ABANDONED" });
 
     // Un onglet resté ouvert renvoie une autre réponse après la fin.
@@ -269,7 +269,7 @@ describe("NAR-02d · reprise et intégrité du souvenir du Scribe", () => {
   it("refuse une sauvegarde concurrente qui remplacerait la réponse", async () => {
     const { runId } = await createRunForUser(USER, "concurrent");
     const beforeChoice = storedState(runId);
-    await playScene(runId, scene1, 1);
+    await playScene(runId, scene1, 0);
     const stale = applyEventChoice(beforeChoice, scene1, 2);
     expect(await save(runId, stale)).toBe(false);
     expect(storedState(runId).scribeChoices).toEqual({
@@ -279,7 +279,7 @@ describe("NAR-02d · reprise et intégrité du souvenir du Scribe", () => {
 
   it("conserve la réponse après une défaite et la relit au départ suivant", async () => {
     const { runId } = await createRunForUser(USER, "defeat");
-    const played = await playScene(runId, scene1, 0);
+    const played = await playScene(runId, scene1, 1);
     const defeated = { ...played, status: "DEFEAT" as const };
     expect(
       await endRunForUser({
@@ -299,7 +299,7 @@ describe("NAR-02d · reprise et intégrité du souvenir du Scribe", () => {
 
   it("abandonne la partie précédente au départ et lit aussitôt son souvenir", async () => {
     const { runId } = await createRunForUser(USER, "implicit-abandon");
-    await playScene(runId, scene1, 1);
+    await playScene(runId, scene1, 0);
     const next = await createRunForUser(USER, "next");
     expect(store.runs.find((run) => run.id === runId)?.status).toBe(
       "ABANDONED"
@@ -310,7 +310,7 @@ describe("NAR-02d · reprise et intégrité du souvenir du Scribe", () => {
   it("ne retient pas un choix jamais sauvegardé (limite connue)", async () => {
     const { runId } = await createRunForUser(USER, "unsaved");
     // Le choix existe côté client mais la sauvegarde n'est pas partie.
-    applyEventChoice(storedState(runId), scene1, 1);
+    applyEventChoice(storedState(runId), scene1, 0);
     const next = await createRunForUser(USER, "unsaved-next");
     expect(scribeResources()).toEqual({});
     expect(next.state.scribeMemory).toEqual({});
@@ -353,7 +353,7 @@ describe("NAR-02d · reprise et intégrité du souvenir du Scribe", () => {
     // Comportement d'avant : la chaîne repart de la scène 1 dans cette partie.
     expect(scene1.condition?.(resumed.run!.state)).toBe(true);
 
-    await playScene(runId, scene1, 1);
+    await playScene(runId, scene1, 0);
     await endRunForUser({ userId: USER, runId, status: "ABANDONED" });
     expect(scribeResources()).toEqual({ __SCRIBE_1_ATT: 1, __SCRIBE_2_ATT: 3 });
 
