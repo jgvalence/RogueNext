@@ -51,10 +51,9 @@ const calligraphy = (state: CombatState) =>
 
 describe("Rage of Ages", () => {
   it("gives Strength once per turn when Ink is spent, not when played", () => {
-    let state = play(
-      scene(["rage_of_ages", "strike", "strike", "strike"]),
-      "h0"
-    );
+    // Calligraphy upgrades two cards each time: enough of them for three uses.
+    const strikes = Array.from({ length: 6 }, () => "strike");
+    let state = play(scene(["rage_of_ages", ...strikes]), "h0");
     expect(state.player.strength).toBe(1);
     expect(isInkRageReady(state)).toBe(true);
     state = calligraphy(state);
