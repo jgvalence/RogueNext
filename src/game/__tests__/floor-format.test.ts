@@ -30,9 +30,12 @@ import { createRNG } from "../engine/rng";
 import {
   advanceFloor,
   applyRunConditionToRun,
+  applyEventChoice,
   generateFloorMap,
+  getVaultRelicPrice,
   pickVaultRelics,
 } from "../engine/run";
+import { EVENTS } from "../engine/run-events";
 import { RunStateSchema, type RunState } from "../schemas/run-state";
 
 const enemyDefs = buildEnemyDefsMap();
@@ -633,6 +636,49 @@ describe("reward sources slowed down with the floors", () => {
       )
     );
     expect(others.size).toBeGreaterThan(20);
+  });
+
+  it("sells the vault relics by rarity, still below the merchant", () => {
+    expect(
+      (["COMMON", "UNCOMMON", "RARE"] as const).map((rarity) =>
+        getVaultRelicPrice({ rarity })
+      )
+    ).toEqual([75, 100, 140]);
+
+    const vault = EVENTS.find((event) => event.id === "forbidden_vault")!;
+    // Seeds drawn until the three rarities have been on sale.
+    const paid = new Map<string, number>();
+    for (let index = 0; index < 60 && paid.size < 3; index++) {
+      const run = makeRun(8, {
+        currentRoom: 4,
+        gold: 140,
+        seed: `vault-${index}`,
+      });
+      for (const relic of pickVaultRelics(run)) {
+        const next = applyEventChoice(run, vault, 0, relic.id);
+        expect(next.relicIds).toEqual([...run.relicIds, relic.id]);
+        expect(next.currentRoom).toBe(5);
+        paid.set(relic.rarity, run.gold - next.gold);
+
+        const price = getVaultRelicPrice(relic);
+        const poor = { ...run, gold: price - 1 };
+        expect(applyEventChoice(poor, vault, 0, relic.id)).toBe(poor);
+      }
+    }
+    expect(Object.fromEntries(paid)).toEqual({
+      COMMON: 75,
+      UNCOMMON: 100,
+      RARE: 140,
+    });
+  });
+
+  it("sells no relic that the vault does not show", () => {
+    const vault = EVENTS.find((event) => event.id === "forbidden_vault")!;
+    const run = makeRun(8, { currentRoom: 4, gold: 500 });
+    const shown = new Set(pickVaultRelics(run).map((relic) => relic.id));
+    const hidden = relicDefinitions.find((relic) => !shown.has(relic.id))!;
+    expect(applyEventChoice(run, vault, 0, hidden.id)).toBe(run);
+    expect(applyEventChoice(run, vault, 0)).toBe(run);
   });
 
   it("doubles damage and Block with the Echoing Inkstone, not what feeds the next card", () => {

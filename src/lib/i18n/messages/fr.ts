@@ -3366,6 +3366,7 @@ export const fr = {
       bossWeakened: "Boss final affaibli (−{{percent}} % de PV)",
       bossStrengthened: "Boss final renforcé (+{{percent}} % de PV)",
       goldCost: "-{{amount}} or",
+      goldCostFrom: "Dès {{amount}} or",
       hpCost: "-{{amount}} PV (reste {{left}})",
       hpCostOnly: "-{{amount}} PV",
       hpCostCapped: "-{{amount}} PV au lieu de {{full}} (vous gardez 1 PV)",
@@ -4958,8 +4959,9 @@ export const fr = {
         "Des reliques de tous les peuples, entassées dans l'oubli. Certaines attendent d'être réclamées.",
       choices: [
         {
-          label: "Acheter une relique (75 or)",
-          description: "Choisissez une relique parmi trois. Payez 75 or.",
+          label: "Acheter une relique",
+          description:
+            "Choisissez une relique parmi trois. Commune : 75 or. Inhabituelle : 100 or. Rare : 140 or.",
           outcomeText:
             "Vous déposez les pièces sur le cartel. Elles disparaissent avant même d'avoir touché la surface. La relique que vous avez choisie est froide dans votre main — froide et vivante, comme si elle avait attendu ce moment depuis longtemps.",
         },

@@ -18,6 +18,7 @@ import {
   pickEvent,
   pickGuaranteedEventRelicId,
   SHOWN_RELIC_EVENT_IDS,
+  getVaultRelicPrice,
   pickVaultRelics,
   isEventChoiceAvailable,
   type EventChoice,
@@ -72,10 +73,13 @@ interface SpecialRoomViewProps {
   onUpgrade: (cardInstanceId: string, branch: CardUpgradeBranch) => void;
   onHealRoomBloodPurge: (cardInstanceId: string) => void;
   onPurgeCard: (cardInstanceId: string) => void;
-  onEventChoice: (event: GameEvent, choiceIndex: number) => void;
+  onEventChoice: (
+    event: GameEvent,
+    choiceIndex: number,
+    relicId?: string
+  ) => void;
   onPickCardReward: (definitionId: string) => void;
   onEventContinue: () => void;
-  onEventRelicPick?: (relicId: string) => void;
   onRelicExchange: (giveRelicId: string, takeRelicId: string) => void;
   onSkip: () => void;
 }
@@ -98,7 +102,6 @@ export function SpecialRoomView({
   onEventChoice,
   onPickCardReward,
   onEventContinue,
-  onEventRelicPick,
   onRelicExchange,
   onSkip,
 }: SpecialRoomViewProps) {
@@ -161,7 +164,6 @@ export function SpecialRoomView({
           cardDefs={cardDefs}
           onEventChoice={onEventChoice}
           onPickCardReward={onPickCardReward}
-          onEventRelicPick={onEventRelicPick}
           onPurgeCard={onPurgeCard}
           onEventContinue={onEventContinue}
         />
@@ -793,7 +795,10 @@ export function buildChoiceSignals(
     values?: Record<string, number>
   ) => signals.push({ kind, text: t(`special.choiceSignals.${key}`, values) });
 
-  if (preview.gold < 0) add("cost", "goldCost", { amount: -preview.gold });
+  if (preview.gold < 0)
+    add("cost", choice.requiresRelicChoice ? "goldCostFrom" : "goldCost", {
+      amount: -preview.gold,
+    });
   if (preview.hp < 0) {
     const amount = -preview.hp;
     if (preview.hpAfter === null) add("cost", "hpCostOnly", { amount });
@@ -943,7 +948,6 @@ export function EventRoom({
   cardDefs,
   onEventChoice,
   onPickCardReward,
-  onEventRelicPick,
   onPurgeCard,
   onEventContinue,
 }: {
@@ -956,9 +960,12 @@ export function EventRoom({
   playerMaxHp: number;
   deck: CardInstance[];
   cardDefs: Map<string, CardDefinition>;
-  onEventChoice: (event: GameEvent, choiceIndex: number) => void;
+  onEventChoice: (
+    event: GameEvent,
+    choiceIndex: number,
+    relicId?: string
+  ) => void;
   onPickCardReward: (definitionId: string) => void;
-  onEventRelicPick?: (relicId: string) => void;
   onPurgeCard: (cardInstanceId: string) => void;
   onEventContinue: () => void;
 }) {
@@ -1087,28 +1094,51 @@ export function EventRoom({
       offeredCards === 0;
     const hasNoRelics =
       Boolean(choice.requiresRelicChoice) && vaultRelics.length === 0;
+    const lowestPrice = choice.requiresRelicChoice
+      ? Math.min(...vaultRelics.map(getVaultRelicPrice))
+      : 0;
+    const isTooDear = !hasNoRelics && lowestPrice > (runState?.gold ?? 0);
     return {
       choice,
       index,
       signals: preview
-        ? buildChoiceSignals(choice, preview, cardDefs, offeredCards, t)
+        ? buildChoiceSignals(
+            choice,
+            lowestPrice > 0 && !hasNoRelics
+              ? { ...preview, gold: -lowestPrice }
+              : preview,
+            cardDefs,
+            offeredCards,
+            t
+          )
         : [],
       addedCards: (preview?.addedCards ?? [])
         .map(({ definitionId }) => cardDefs.get(definitionId))
         .filter((def): def is CardDefinition => !!def && isClogCard(def)),
       unavailableReason:
-        block && block !== "other"
-          ? t(`shop.unavailable.${block}`)
+        isTooDear || (block && block !== "other")
+          ? t(`shop.unavailable.${isTooDear ? "gold" : block}`)
           : hasNoCards
             ? t("special.choiceNoCards")
             : hasNoRelics
               ? t("special.choiceNoRelics")
               : t("special.choiceUnavailable"),
-      isUnavailable: block !== null || hasNoCards || hasNoRelics,
+      isUnavailable: block !== null || hasNoCards || hasNoRelics || isTooDear,
     };
   });
-  const showOutcome = (choiceIndex: number) => {
-    setOutcomeSignals(displayedChoices[choiceIndex]?.signals ?? []);
+  const showOutcome = (choiceIndex: number, paidGold?: number) => {
+    const signals = displayedChoices[choiceIndex]?.signals ?? [];
+    setOutcomeSignals(
+      paidGold === undefined
+        ? signals
+        : [
+            {
+              kind: "cost",
+              text: t("special.choiceSignals.goldCost", { amount: paidGold }),
+            },
+            { kind: "gain", text: t("special.choiceSignals.relic") },
+          ]
+    );
     setChosenIndex(choiceIndex);
   };
 
@@ -1327,12 +1357,12 @@ export function EventRoom({
       {pendingRelicChoiceIndex !== null && (
         <RelicPickerModal
           relics={vaultRelics}
-          onPick={(relicId) => {
+          gold={runState?.gold ?? 0}
+          onPick={(relic) => {
             if (choiceCommitted.current) return;
             choiceCommitted.current = true;
-            onEventRelicPick?.(relicId);
-            onEventChoice(event, pendingRelicChoiceIndex);
-            showOutcome(pendingRelicChoiceIndex);
+            onEventChoice(event, pendingRelicChoiceIndex, relic.id);
+            showOutcome(pendingRelicChoiceIndex, getVaultRelicPrice(relic));
             setPendingRelicChoiceIndex(null);
           }}
           onCancel={() => setPendingRelicChoiceIndex(null)}
@@ -1346,11 +1376,13 @@ export function EventRoom({
 
 function RelicPickerModal({
   relics,
+  gold,
   onPick,
   onCancel,
 }: {
   relics: RelicDefinitionData[];
-  onPick: (relicId: string) => void;
+  gold: number;
+  onPick: (relic: RelicDefinitionData) => void;
   onCancel: () => void;
 }) {
   const { t } = useTranslation();
@@ -1388,16 +1420,30 @@ function RelicPickerModal({
           <div className="flex flex-col gap-2">
             {relics.map((relic) => {
               const rs = RARITY_STYLES[relic.rarity];
+              const price = getVaultRelicPrice(relic);
+              const isTooDear = price > gold;
               return (
                 <button
                   key={relic.id}
-                  onClick={() => onPick(relic.id)}
+                  disabled={isTooDear}
+                  onClick={() => onPick(relic)}
                   className={cn(
                     "w-full rounded border px-4 py-3 text-left transition-all duration-150",
                     rs?.border ?? "border-gray-500/20",
-                    "bg-amber-950/10 hover:border-amber-500/35 hover:bg-amber-950/25"
+                    "bg-amber-950/10",
+                    isTooDear
+                      ? "cursor-not-allowed opacity-60"
+                      : "hover:border-amber-500/35 hover:bg-amber-950/25"
                   )}
                 >
+                  <span className="float-right ml-3 text-sm font-bold text-amber-300">
+                    {t("shop.priceGold", { price })}
+                    {isTooDear && (
+                      <span className="block text-right text-xs font-normal text-red-300">
+                        {t("shop.unavailable.gold")}
+                      </span>
+                    )}
+                  </span>
                   <p
                     className={cn(
                       cinzel.className,

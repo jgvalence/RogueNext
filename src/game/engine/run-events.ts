@@ -48,7 +48,7 @@ export interface EventChoice {
   minimumRewardChoices?: number;
   /** Show a picker with ALL eligible cards for this character (no archetype filter). */
   rewardAllCards?: boolean;
-  /** Show a picker with ALL available (non-owned, non-boss) relics. */
+  /** Show the relics on sale in the vault. `goldCost` is the lowest price. */
   requiresRelicChoice?: boolean;
   canApply?: (state: RunState) => boolean;
   apply: (state: RunState) => RunState;
@@ -148,6 +148,17 @@ export function pickVaultRelics(state: RunState): RelicDefinitionData[] {
     createRNG(`${state.seed}-vault-${state.floor}-${state.currentRoom}`),
     getTotalLootLuck(state.relicIds, state.metaBonuses?.lootLuck ?? 0)
   );
+}
+
+/** Rarer relics cost more, still less than at the merchant's. */
+const VAULT_RELIC_PRICES = { COMMON: 75, UNCOMMON: 100, RARE: 140 } as const;
+
+export function getVaultRelicPrice({
+  rarity,
+}: Pick<RelicDefinitionData, "rarity">): number {
+  return rarity === "UNCOMMON" || rarity === "RARE"
+    ? VAULT_RELIC_PRICES[rarity]
+    : VAULT_RELIC_PRICES.COMMON;
 }
 
 export function pickGuaranteedEventRelicId(state: RunState): string | null {
@@ -1750,10 +1761,10 @@ export const EVENTS: GameEvent[] = [
         description: "events.forbidden_vault.choices.0.description",
         outcomeText: "events.forbidden_vault.choices.0.outcomeText",
         requiresRelicChoice: true,
-        goldCost: 75,
+        goldCost: VAULT_RELIC_PRICES.COMMON,
         apply: (s) => ({
           ...s,
-          gold: s.gold - 75,
+          gold: s.gold - VAULT_RELIC_PRICES.COMMON,
           currentRoom: s.currentRoom + 1,
         }),
       },
@@ -1844,15 +1855,35 @@ export function getRoomEvent(runState: RunState): GameEvent {
   );
 }
 
+/** Pays what the relic costs above the price of the choice, and takes it. */
+function takeVaultRelic(
+  state: RunState,
+  choice: EventChoice,
+  relicId: string | undefined
+): RunState | null {
+  const relic = pickVaultRelics(state).find(({ id }) => id === relicId);
+  if (!relic) return null;
+  const price = getVaultRelicPrice(relic);
+  if (price > state.gold) return null;
+  const extra = price - (choice.goldCost ?? 0);
+  return addRelicToRunState({ ...state, gold: state.gold - extra }, relic.id);
+}
+
 export function applyEventChoice(
   runState: RunState,
   event: GameEvent,
-  choiceIndex: number
+  choiceIndex: number,
+  relicId?: string
 ): RunState {
   const choice = event.choices[choiceIndex];
   if (event.once && runState.seenEventIds?.includes(event.id)) return runState;
   if (!choice) return runState;
   if (!isEventChoiceAvailable(runState, choice)) return runState;
+  if (choice.requiresRelicChoice) {
+    const withRelic = takeVaultRelic(runState, choice, relicId);
+    if (!withRelic) return runState;
+    runState = withRelic;
+  }
   const isScribeScene = isScribeSceneId(event.id);
   // Older saves may lack the Scribe fields: start from 0 instead of NaN.
   const baseState: RunState = isScribeScene

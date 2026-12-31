@@ -239,7 +239,10 @@ export type GameAction =
   | { type: "MARK_FREE_UPGRADE_USED" }
   | { type: "SET_RELIC_RUN_FLAG"; payload: { flag: string; value?: boolean } }
   | { type: "REMOVE_CARD_FROM_DECK"; payload: { cardInstanceId: string } }
-  | { type: "APPLY_EVENT"; payload: { event: GameEvent; choiceIndex: number } }
+  | {
+      type: "APPLY_EVENT";
+      payload: { event: GameEvent; choiceIndex: number; relicId?: string };
+    }
   | { type: "CHOOSE_BIOME"; payload: { biome: BiomeType } }
   | { type: "CHOOSE_CHARACTER"; payload: { characterId: string } }
   | {
@@ -1128,7 +1131,8 @@ export function createGameReducer(deps: ReducerDeps) {
         return applyEventChoice(
           state,
           action.payload.event,
-          action.payload.choiceIndex
+          action.payload.choiceIndex,
+          action.payload.relicId
         );
 
       case "PICK_RELIC_REWARD": {

@@ -119,10 +119,14 @@ export function useRunPhaseViewHandlers<TEndPayload extends object>({
   );
 
   const handleSpecialEventChoice = useCallback(
-    (event: ApplyEventPayload["event"], choiceIndex: number) => {
+    (
+      event: ApplyEventPayload["event"],
+      choiceIndex: number,
+      relicId?: string
+    ) => {
       dispatch({
         type: "APPLY_EVENT",
-        payload: { event, choiceIndex },
+        payload: { event, choiceIndex, relicId },
       });
     },
     [dispatch]
@@ -138,13 +142,6 @@ export function useRunPhaseViewHandlers<TEndPayload extends object>({
   const handleSpecialEventContinue = useCallback(() => {
     setPhase("MAP");
   }, [setPhase]);
-
-  const handleSpecialEventRelicPick = useCallback(
-    (relicId: string) => {
-      dispatch({ type: "PICK_RELIC_REWARD", payload: { relicId } });
-    },
-    [dispatch]
-  );
 
   const handleSpecialHealRoomBloodPurge = useCallback(
     (cardInstanceId: string) => {
@@ -221,7 +218,6 @@ export function useRunPhaseViewHandlers<TEndPayload extends object>({
     handleSpecialEventChoice,
     handleSpecialEventCardReward,
     handleSpecialEventContinue,
-    handleSpecialEventRelicPick,
     handleSpecialHealRoomBloodPurge,
     handleSpecialEventPurge,
     handleRelicExchange,

@@ -17,6 +17,7 @@ import {
   EVENTS,
   getRoomEvent,
   isEventChoiceAvailable,
+  pickVaultRelics,
 } from "../engine/run-events";
 import { SCRIBE_SCENE_IDS } from "../engine/scribe-memory";
 import type { RoomNode } from "../schemas/run-state";
@@ -93,7 +94,12 @@ describe("events", () => {
         isEventChoiceAvailable(entered, option)
       );
       run = {
-        ...applyEventChoice(entered, event, choice),
+        ...applyEventChoice(
+          entered,
+          event,
+          choice,
+          pickVaultRelics(entered)[0]?.id
+        ),
         pendingEventPurge: undefined,
         playerCurrentHp: 60,
         gold: 500,

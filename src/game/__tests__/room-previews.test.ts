@@ -10,7 +10,9 @@ import { applyHealRoom, createNewRun, getHpAfterHealRoom } from "../engine/run";
 import {
   EVENTS,
   applyEventChoice,
+  getVaultRelicPrice,
   isEventChoiceAvailable,
+  pickVaultRelics,
 } from "../engine/run-events";
 import type { RunState } from "../schemas/run-state";
 
@@ -48,7 +50,10 @@ describe("event choices announce what they do", () => {
             return;
           }
 
-          const after = applyEventChoice(state, event, index);
+          const relic = choice.requiresRelicChoice
+            ? pickVaultRelics(state)[0]!
+            : undefined;
+          const after = applyEventChoice(state, event, index, relic?.id);
           expect(shown.hpAfter, where).toBe(after.playerCurrentHp);
           // HP above a lowered maximum belong to the max HP price.
           expect(shown.hp, where).toBe(
@@ -58,8 +63,12 @@ describe("event choices announce what they do", () => {
           expect(shown.maxHp, where).toBe(
             after.playerMaxHp - state.playerMaxHp
           );
-          expect(shown.gold, where).toBe(after.gold - state.gold);
-          expect(shown.relics, where).toBe(
+          // The relic comes with its own price, shown when it is chosen.
+          const extraPrice = relic
+            ? getVaultRelicPrice(relic) - choice.goldCost!
+            : 0;
+          expect(shown.gold - extraPrice, where).toBe(after.gold - state.gold);
+          expect(shown.relics + (relic ? 1 : 0), where).toBe(
             after.relicIds.length - state.relicIds.length
           );
           expect(shown.allies, where).toBe(

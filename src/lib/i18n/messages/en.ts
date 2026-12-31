@@ -3479,6 +3479,7 @@ export const en = {
       bossWeakened: "Final boss weakened (−{{percent}}% HP)",
       bossStrengthened: "Final boss strengthened (+{{percent}}% HP)",
       goldCost: "-{{amount}} gold",
+      goldCostFrom: "From {{amount}} gold",
       hpCost: "-{{amount}} HP ({{left}} left)",
       hpCostOnly: "-{{amount}} HP",
       hpCostCapped: "-{{amount}} HP instead of {{full}} (you keep 1 HP)",
@@ -5053,8 +5054,9 @@ export const en = {
         "Relics from every people, gathered in forgotten depths. Some wait to be claimed.",
       choices: [
         {
-          label: "Purchase a relic (75 gold)",
-          description: "Choose one relic out of three. Pay 75 gold.",
+          label: "Purchase a relic",
+          description:
+            "Choose one relic out of three. Common: 75 gold. Uncommon: 100 gold. Rare: 140 gold.",
           outcomeText:
             "You set the coins on the placard. They vanish before they touch the surface. The relic you chose is cold in your hand — cold and alive, as though it had been waiting for this moment for a long time.",
         },

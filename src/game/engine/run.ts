@@ -2914,6 +2914,7 @@ export type { GameEvent, EventChoice } from "./run-events";
 export {
   pickGuaranteedEventRelicId,
   SHOWN_RELIC_EVENT_IDS,
+  getVaultRelicPrice,
   pickVaultRelics,
   createGuaranteedRelicEvent,
   isGuaranteedRelicRoom,
