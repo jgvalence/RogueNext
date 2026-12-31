@@ -589,7 +589,12 @@ export function createGameReducer(deps: ReducerDeps) {
           cardDefs,
           rng
         );
-        return applySurvivalOnceIfNeeded({ ...state, combat }, rng);
+        if (combat === state.combat) return state;
+        // An Ink power can strike down the last enemy.
+        return applySurvivalOnceIfNeeded(
+          { ...state, combat: checkCombatEnd(combat) },
+          rng
+        );
       }
 
       case "REWRITE_INTENT": {

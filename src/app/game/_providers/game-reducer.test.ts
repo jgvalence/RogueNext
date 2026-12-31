@@ -73,6 +73,23 @@ describe("gameReducer", () => {
     expect(next).toBe(state);
   });
 
+  it("ends the fight when an Ink power strikes down the last enemy", () => {
+    const reducer = createGameReducer({
+      cardDefs: buildCardDefsMap(),
+      enemyDefs: buildEnemyDefsMap(),
+      allyDefs: buildAllyDefsMap(),
+      rng: createRNG("ink-power"),
+    });
+    const combat = makeTestCombat();
+    combat.player.inkCurrent = combat.player.inkMax;
+    combat.enemies = [{ ...combat.enemies[0]!, currentHp: 1, block: 0 }];
+    const next = reducer(makeTestRunState({ combat }), {
+      type: "USE_INK_POWER",
+      payload: { power: "ENCRE_NOIRE", targetId: null },
+    });
+    expect(next.combat!.phase).toBe("COMBAT_WON");
+  });
+
   it.each([
     [0, "SPECIAL"],
     [1, "MERCHANT"],
