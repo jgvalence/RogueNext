@@ -3064,7 +3064,7 @@ describe("Ink system", () => {
     expect(result.player.inkCurrent).toBe(3); // 5 - 2
   });
 
-  it("applyInkPower CALLIGRAPHIE upgrades a random card in hand", () => {
+  it("applyInkPower CALLIGRAPHIE upgrades what is left to upgrade in hand", () => {
     const rng = createRNG("calligraphie-test");
     const statusCardId = statusCardDefinitionIds[0]!;
     const state = makeMinimalCombat({
@@ -3093,6 +3093,26 @@ describe("Ink system", () => {
     const upgradedCount = result.hand.filter((c) => c.upgraded).length;
     expect(upgradedCount).toBe(2);
     expect(result.player.inkCurrent).toBe(3); // 5 - 2
+  });
+
+  it("applyInkPower CALLIGRAPHIE upgrades two random cards of the hand", () => {
+    const state = makeMinimalCombat({
+      player: { ...makeMinimalCombat().player, inkCurrent: 2 },
+      hand: ["h1", "h2", "h3", "h4"].map((instanceId) => ({
+        instanceId,
+        definitionId: "strike",
+        upgraded: false,
+      })),
+    });
+    const upgradedIds = (seed: string) =>
+      applyInkPower(state, "CALLIGRAPHIE", null, cardDefs, createRNG(seed))
+        .hand.filter((card) => card.upgraded)
+        .map((card) => card.instanceId)
+        .join();
+    const drawn = Array.from({ length: 40 }, (_, i) => upgradedIds(`two-${i}`));
+    expect(drawn.every((ids) => ids.split(",").length === 2)).toBe(true);
+    // Any pair can come out: 4 cards make 6 of them.
+    expect(new Set(drawn).size).toBe(6);
   });
 
   it("cannot use CALLIGRAPHIE when only STATUS cards are in hand", () => {

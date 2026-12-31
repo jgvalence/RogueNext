@@ -2061,7 +2061,7 @@ export const fr = {
       // Scribe
       CALLIGRAPHIE: {
         label: "Calligraphie",
-        desc: "Améliore une carte aléatoire en main (ce combat)",
+        desc: "Améliore 2 cartes aléatoires en main (ce combat)",
       },
       ENCRE_NOIRE: {
         label: "Encre Noire",
@@ -3562,7 +3562,7 @@ export const fr = {
           {
             power: "Calligraphie",
             cost: "2 encre",
-            effect: "Améliore une carte aléatoire en main (ce combat).",
+            effect: "Améliore 2 cartes aléatoires en main (ce combat).",
           },
           {
             power: "Encre Noire",

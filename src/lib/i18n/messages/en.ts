@@ -2200,7 +2200,7 @@ export const en = {
       // Scribe
       CALLIGRAPHIE: {
         label: "Calligraphy",
-        desc: "Upgrade a random card in hand (this combat)",
+        desc: "Upgrade 2 random cards in hand (this combat)",
       },
       ENCRE_NOIRE: {
         label: "Black Ink",
@@ -3672,7 +3672,7 @@ export const en = {
           {
             power: "Calligraphy",
             cost: "2 ink",
-            effect: "Upgrade a random card in hand (this combat).",
+            effect: "Upgrade 2 random cards in hand (this combat).",
           },
           {
             power: "Black Ink",

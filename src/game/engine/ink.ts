@@ -170,7 +170,7 @@ export function canUseInkPower(
 
 /**
  * Use an ink power.
- * - CALLIGRAPHIE : améliore une carte aléatoire en main (ce combat)
+ * - CALLIGRAPHIE : améliore 2 cartes aléatoires en main (ce combat)
  * - ENCRE_NOIRE: deals twice the Ink before spending to all enemies
  * - SEAL         : gagne 8 armure
  * - VISION       : pioche 2 cartes
@@ -252,16 +252,19 @@ function applyInkPowerInternal(
 
   switch (power) {
     case "CALLIGRAPHIE": {
-      // Améliore une carte aléatoire en main (combat uniquement)
+      // Améliore 2 cartes aléatoires en main (combat uniquement)
       const upgradable = marked.hand.filter(
         (card) => !card.upgraded && !isClogCardDefinitionId(card.definitionId)
       );
       if (upgradable.length === 0) return state;
-      const target = rng.pick(upgradable);
+      const chosenIds = rng
+        .shuffle(upgradable)
+        .slice(0, GAME_CONSTANTS.CALLIGRAPHIE_CARDS)
+        .map((card) => card.instanceId);
       return synchronizeBossStates({
         ...markedWithRussianState,
         hand: markedWithRussianState.hand.map((c) =>
-          c.instanceId === target.instanceId ? { ...c, upgraded: true } : c
+          chosenIds.includes(c.instanceId) ? { ...c, upgraded: true } : c
         ),
       });
     }
