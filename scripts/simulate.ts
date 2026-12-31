@@ -116,7 +116,11 @@ import {
   getReachableRoomChoiceIndexes,
   getBossRoomIndexForMap,
 } from "../src/game/engine/run";
-import { initCombat, checkCombatEnd } from "../src/game/engine/combat";
+import {
+  beginFirstTurn,
+  checkCombatEnd,
+  initCombat,
+} from "../src/game/engine/combat";
 import { getEnergyPerTurn } from "../src/game/engine/energy-per-turn";
 import { computeIncomingDamage } from "../src/game/engine/incoming-damage";
 import { getCombatUnlocks } from "../src/game/engine/combat-unlocks";
@@ -491,6 +495,7 @@ function simulateCombat(
   const drawCountBeforeRelics = combat.player.drawCount;
   combat = applyRelicsOnCombatStart(combat, runState.relicIds, rng);
   combat = adjustOpeningHandForRelics(combat, drawCountBeforeRelics, rng);
+  combat = beginFirstTurn(combat);
 
   // Track potion usage separately (consumed during combat)
   let usableItems = [...(runState.usableItems ?? [])];

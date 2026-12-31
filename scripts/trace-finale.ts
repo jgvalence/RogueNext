@@ -71,7 +71,11 @@ import {
   getReachableRoomChoiceIndexes,
   getBossRoomIndexForMap,
 } from "../src/game/engine/run";
-import { initCombat, checkCombatEnd } from "../src/game/engine/combat";
+import {
+  beginFirstTurn,
+  checkCombatEnd,
+  initCombat,
+} from "../src/game/engine/combat";
 import {
   generateCombatRewards,
   addCardToRunDeck,
@@ -1146,6 +1150,7 @@ function startCombat(
   const drawCountBeforeRelics = combat.player.drawCount;
   combat = applyRelicsOnCombatStart(combat, runState.relicIds, rng);
   combat = adjustOpeningHandForRelics(combat, drawCountBeforeRelics, rng);
+  combat = beginFirstTurn(combat);
   return createCtx(
     runState,
     combat,

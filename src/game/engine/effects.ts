@@ -98,6 +98,7 @@ import {
   registerSoundiataInterruptDamage,
   synchronizeSoundiataCombatState,
 } from "./soundiata-spirit";
+import { getDamageAfterHiding } from "./ordinary-rules";
 import { synchronizeShubCombatState } from "./shub-spawn";
 import { synchronizeTezcatlipocaCombatState } from "./tezcatlipoca";
 import { nanoid } from "nanoid";
@@ -111,7 +112,8 @@ export type EffectTarget =
   | "player"
   | "all_enemies"
   | "all_allies"
-  | { type: "enemy"; instanceId: string }
+  // `isArea`: one of the enemies a blow aimed at all of them reaches.
+  | { type: "enemy"; instanceId: string; isArea?: boolean }
   | { type: "ally"; instanceId: string };
 
 export interface EffectContext {
@@ -661,12 +663,16 @@ function applyDamageToTargetInternal(
       source,
       finalDmg
     );
-    const modifiedDamage = modifyCernunnosIncomingDamage(
+    const cernunnosModifiedDamage = modifyCernunnosIncomingDamage(
       state,
       target.instanceId,
       source,
       quetzalModifiedDamage
     );
+    const modifiedDamage =
+      target.isArea || isEnemySource(source)
+        ? cernunnosModifiedDamage
+        : getDamageAfterHiding(state, enemy, cernunnosModifiedDamage);
     const result = applyDamage(enemy, modifiedDamage);
     let nextState = updateEnemy(state, target.instanceId, (e) => ({
       ...e,
@@ -983,12 +989,16 @@ function applyDirectDamageToTarget(
       source,
       finalDmg
     );
-    const modifiedDamage = modifyCernunnosIncomingDamage(
+    const cernunnosModifiedDamage = modifyCernunnosIncomingDamage(
       state,
       target.instanceId,
       source,
       quetzalModifiedDamage
     );
+    const modifiedDamage =
+      target.isArea || isEnemySource(source)
+        ? cernunnosModifiedDamage
+        : getDamageAfterHiding(state, enemy, cernunnosModifiedDamage);
     const result = applyDirectDamage(enemy, modifiedDamage);
     let nextState = updateEnemy(state, target.instanceId, (e) => ({
       ...e,
@@ -1070,7 +1080,7 @@ function applyDamagePerTargetBlockToTarget(
       if (enemy.currentHp <= 0) continue;
       current = applyDirectDamageToTarget(
         current,
-        { type: "enemy", instanceId: enemy.instanceId },
+        { type: "enemy", instanceId: enemy.instanceId, isArea: true },
         computeDamageFromTargetBlock(enemy.block, safeDivisor),
         source
       );
@@ -1298,7 +1308,7 @@ function applyDamagePerDebuffToTarget(
       if (stacks <= 0) continue;
       current = applyDamageToTarget(
         current,
-        { type: "enemy", instanceId: enemy.instanceId },
+        { type: "enemy", instanceId: enemy.instanceId, isArea: true },
         stacks * perStackDamage,
         source
       );

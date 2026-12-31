@@ -1413,6 +1413,7 @@ export const en = {
       ink: "Ink",
       current: "Current",
       upgraded: "Upgraded",
+      gazed: "Stare −{{value}} HP",
       petrified: "Petrified",
       frozen: "Frozen",
       webbed: "Webbed",
@@ -2372,6 +2373,70 @@ export const en = {
   enemyCard: {
     embalmEnemy: "Poison of {{enemy}} turned into {{value}} Block",
     sacrificeEnemy: "Sacrifices {{enemy}}: +{{heal}} HP, +{{value}} Strength",
+    ruleIntent: {
+      SWALLOW_CARD: "Swallows your last card",
+      STEAL_POTION: "Steals a potion",
+      STEAL_GOLD: "Steals {{value}} gold",
+      EAT_ENERGY: "−{{value}} Energy next turn",
+      FLEE: "Flees",
+    },
+    ownRule: {
+      scroll_serpent: {
+        badge: "SWALLOWER",
+        label: "Card Swallower",
+        text: "After its action, it swallows the last card you played, if it is in your discard pile. Defeated, it gives everything back. Cards swallowed: {{value}}",
+      },
+      draugr: {
+        badge: "RISES AGAIN",
+        label: "Undead",
+        text: "Defeated a first time, it rises again with {{value}} HP",
+      },
+      satyr: {
+        badge: "THIEF",
+        label: "Potion Thief",
+        text: "It is about to steal a potion from you, or to take out its flask if you have none. On its next action, it drinks: +{{value}} HP and +{{max}} Strength",
+      },
+      satyr_drinks: {
+        badge: "WILL DRINK",
+        label: "Potion Thief",
+        text: "After its next action, it drinks: +{{value}} HP and +{{max}} Strength. Defeated before that, it gives the stolen potion back",
+      },
+      scarab_swarm: {
+        badge: "SWARMS",
+        label: "Second Swarm",
+        text: "If it lost no HP during your turn, a second swarm with {{value}} HP arrives. This happens only once",
+      },
+      star_spawn: {
+        badge: "STARE",
+        label: "Stare of the Stars",
+        text: "At the start of each turn, it stares at the costliest card in your hand: playing it costs you {{value}} HP",
+      },
+      tzitzimitl: {
+        badge: "ECLIPSE",
+        label: "Light Eater",
+        text: "If it lost no HP during your turn, it takes 1 Energy from you next turn",
+      },
+      sidhe_raider: {
+        badge: "LOOT {{max}}",
+        label: "Gold Thief",
+        text: "It steals {{value}} gold with each action, and flees with it on the third. Defeated before that, it gives everything back. Gold stolen: {{max}}",
+      },
+      kikimora: {
+        badge: "HIDDEN",
+        label: "Behind the Others",
+        text: "While another enemy stands, an attack aimed at it alone deals half damage to it",
+      },
+      tokoloshe: {
+        badge: "PEBBLE",
+        label: "Pebble of Invisibility",
+        text: "Every other turn, it turns invisible. Next turn, only attacks on all enemies will hurt it",
+      },
+      tokoloshe_hidden: {
+        badge: "INVISIBLE",
+        label: "Pebble of Invisibility",
+        text: "This turn, an attack aimed at it alone deals no damage to it. Attacks on all enemies, Poison and Bleed do hurt it",
+      },
+    },
     late: {
       embalmer: {
         badge: "EMBALMS",

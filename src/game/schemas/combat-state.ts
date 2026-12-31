@@ -1,6 +1,7 @@
 import { CombatFeedbackSchema } from "./combat-feedback";
 import { z } from "zod";
 import { CardInstanceSchema } from "./cards";
+import { UsableItemInstanceSchema } from "./items";
 import {
   PlayerStateSchema,
   EnemyStateSchema,
@@ -146,6 +147,16 @@ export const CombatStateSchema = z.object({
   archivedCards: z.array(CardInstanceSchema).default([]),
   retainedHandCardIds: z.array(z.string()).optional(),
   revealedDrawCards: z.number().int().min(0).default(0),
+  // What the rules of some ordinary enemies keep: see `ordinary-rules.ts`.
+  lastPlayedCardInstanceId: z.string().optional(),
+  swallowedCards: z
+    .array(z.object({ enemyId: z.string(), card: CardInstanceSchema }))
+    .optional(),
+  gazedCardId: z.string().optional(),
+  stolenItems: z
+    .array(z.object({ enemyId: z.string(), item: UsableItemInstanceSchema }))
+    .optional(),
+  goldCarriedOff: z.number().int().min(0).optional(),
 });
 type ParsedCombatState = z.infer<typeof CombatStateSchema>;
 export type CombatState = Omit<

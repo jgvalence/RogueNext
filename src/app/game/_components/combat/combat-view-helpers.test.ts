@@ -4,16 +4,7 @@ import { buildEnemyDefsMap } from "@/game/data";
 import { resolveEnemyAbilityTarget } from "@/game/engine/enemies";
 import type { CombatState, TurnDisruption } from "@/game/schemas/combat-state";
 import type { EnemyState, PlayerState } from "@/game/schemas/entities";
-import {
-  buildEnemyStatusMarkers,
-  buildEnemyIntentChips,
-  buildPlayerStatusMarkers,
-  computeEnemyEffectDamagePreview,
-  getAnnouncedTarget,
-  localizeCardStepPattern,
-  resolveEnemyIntentTargetLabel,
-  summarizeEnemyIntentChips,
-} from "./combat-view-helpers";
+import { buildEnemyStatusMarkers, buildEnemyIntentChips, buildPlayerStatusMarkers, computeEnemyEffectDamagePreview, getAnnouncedTarget, localizeCardStepPattern, resolveEnemyIntentTargetLabel, summarizeEnemyIntentChips } from "./combat-view-helpers";
 
 const emptyDisruption = (): TurnDisruption => ({
   extraCardCost: 0,
@@ -271,6 +262,33 @@ describe("enemy intent previews", () => {
 
     expect(summary.visibleChips).toEqual(chips.slice(0, 3));
     expect(summary.remaining).toBe(1);
+  });
+
+  it("writes the rule of an ordinary enemy and announces it", async () => {
+    await i18n.changeLanguage("fr");
+    const enemy = buildEnemyState("sidhe_raider", 0, {
+      mechanicFlags: { goldPerRaid: 8, raids: 2, wanted: 16, loot: 16 },
+    });
+    const combat = buildCombatState(enemy, { difficultyLevel: 1 });
+    expect(
+      buildEnemyStatusMarkers(enemy, combat)
+        .filter(({ key }) => key.startsWith("rule-"))
+        .map(({ compactLabel, detailText }) => [compactLabel, detailText])
+    ).toEqual([
+      [
+        "BUTIN 16",
+        "Il vole 8 or à chaque action, et s’enfuit avec à la troisième. Vaincu avant, il rend tout. Or volé : 16",
+      ],
+    ]);
+    const labels = buildEnemyIntentChips(
+      combat,
+      enemy,
+      "player",
+      buildEnemyDefsMap().get("sidhe_raider")!.abilities[0],
+      false,
+      i18n.t.bind(i18n)
+    ).map(({ label }) => label);
+    expect(labels).toEqual(expect.arrayContaining(["Vole 8 or", "S’enfuit"]));
   });
 
   it("shows tezcatlipoca mirror markers and mirror echo chips", async () => {

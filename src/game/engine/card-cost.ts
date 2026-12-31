@@ -1,6 +1,8 @@
-import type { CardDefinition } from "../schemas/cards";
+import { getCardDefinitionById } from "../data";
+import type { CardDefinition, CardInstance } from "../schemas/cards";
 import type { CombatState } from "../schemas/combat-state";
 import { getBuffStacks } from "./buffs";
+import { getCardUpgrade } from "./card-upgrades";
 import { REFRAINS_CLOSED } from "./rhythm";
 import {
   COSTLY_CARD_ENERGY,
@@ -96,6 +98,19 @@ export function getCardEnergyCost(
   return cost >= COSTLY_CARD_ENERGY
     ? Math.max(1, cost - getStoryDiscount(state, "COSTLY_CARD_DISCOUNT"))
     : cost;
+}
+
+/** What a card of the hand costs right now, its upgrade included. */
+export function getHandCardCost(
+  state: CombatState,
+  { definitionId, instanceId, upgraded, upgradeBranch }: CardInstance
+): number {
+  const definition = getCardDefinitionById(definitionId);
+  if (!definition) return 0;
+  const { energyCost = definition.energyCost } = upgraded
+    ? getCardUpgrade(definition, upgradeBranch ?? "A")
+    : definition;
+  return getCardEnergyCost(state, definition, energyCost, instanceId);
 }
 
 /** The story's discount is for the first costly card of the fight. */

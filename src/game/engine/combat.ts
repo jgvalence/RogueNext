@@ -56,6 +56,7 @@ import {
 import { initializeFenrirCombat, resetFenrirHuntForPlayerTurn } from "./fenrir";
 import { initializeHelQueenCombat } from "./hel-queen";
 import { registerUnspokenCards } from "./late-enemies";
+import { initializeOrdinaryRules, startOrdinaryTurn } from "./ordinary-rules";
 import { initializeBabaYagaCombat, resetBabaYagaTurnState } from "./baba-yaga";
 import {
   finalizeHydraPlayerTurn,
@@ -508,10 +509,20 @@ export function initCombat(
     "SYSTEM",
     "COMBAT_INIT_OPENING_HAND"
   );
-  const ready = initializeArchivistCombat(combatWithOpeningDraw);
+  const ready = initializeOrdinaryRules(
+    initializeArchivistCombat(combatWithOpeningDraw)
+  );
   return difficultyLevel >= 3 && isCampaignFinale
     ? initializeFinalBossChallenge(ready, enemyDefs)
     : ready;
+}
+
+/**
+ * What the enemies' own rules do on the first turn. Call it last, once relics
+ * have changed the opening hand and the HP of the enemies.
+ */
+export function beginFirstTurn(state: CombatState): CombatState {
+  return startOrdinaryTurn(state);
 }
 
 /**
@@ -607,7 +618,7 @@ export function startPlayerTurn(
     "SYSTEM",
     "TURN_START_BASE_DRAW"
   );
-  current = triggerExhaustPowers(beforeDraw, current);
+  current = startOrdinaryTurn(triggerExhaustPowers(beforeDraw, current));
   // A power or a stain can strike the last enemy down before the hero plays.
   if (
     state.enemies.some(({ currentHp }) => currentHp > 0) &&

@@ -8,6 +8,7 @@ import {
 } from "@/game/engine/creature-effects";
 import { getStains } from "@/game/engine/ink-gambles";
 import { getLateRule } from "@/game/engine/late-enemies";
+import { getOrdinaryRule } from "@/game/engine/ordinary-rules";
 import { getPackRule } from "@/game/engine/pack-synergies";
 import { getLastingPower, LASTING_POWERS } from "@/game/engine/lasting-powers";
 import {
@@ -34,6 +35,7 @@ import {
 } from "@/game/engine/damage";
 import {
   getEnemyIntentAbilityExtraEffects,
+  getEnemyIntentRuleExtras,
   getEnemyIntentDamageBonuses,
   getEnemyIntentPendingPhaseExtraEffects,
   getEnemyIntentActiveDamageBonusTotal,
@@ -1594,19 +1596,21 @@ export function buildEnemyMechanicMarkers(
   ];
 }
 
-/** What this enemy does for its group, or the rule of one met from D3 on. */
+/** What this enemy does for its group, or a rule of its own. */
 function buildEnemyRuleMarkers(
   enemy: CombatState["enemies"][number],
   context?: CombatState
 ): StatusMarker[] {
+  const ownRule = context ? getOrdinaryRule(context, enemy) : null;
   const lateRule = getLateRule(enemy);
-  const rule = lateRule ?? (context ? getPackRule(context, enemy) : null);
+  const rule =
+    ownRule ?? lateRule ?? (context ? getPackRule(context, enemy) : null);
   if (!rule) return [];
+  const kind = ownRule ? "ownRule" : lateRule ? "late" : "pack";
   const text = (part: string) =>
-    i18n.t(`enemyCard.${lateRule ? "late" : "pack"}.${rule.id}.${part}`, {
-      value: rule.value,
+    i18n.t(`enemyCard.${kind}.${rule.id}.${part}`, {
+      ...rule,
       count: rule.value,
-      max: lateRule?.max,
     });
   return [
     {
@@ -2169,6 +2173,10 @@ function buildExtraIntentEntry(
   let colorClass = "bg-slate-700 text-slate-100";
 
   switch (extra.type) {
+    case "OWN_RULE":
+      label = t(`enemyCard.ruleIntent.${extra.rule}`, { value: extra.value });
+      colorClass = "bg-amber-950/85 text-amber-100";
+      break;
     case "SUMMON_ENEMY":
       label = `${t("enemyCard.summon")} ${getLocalizedIntentEnemyName(
         extra.enemyId
@@ -2626,6 +2634,7 @@ function buildEnemyIntentEntries(
       ability,
       resolvedTarget
     ),
+    ...getEnemyIntentRuleExtras(combat, enemy),
     ...getEnemyIntentPendingPhaseExtraEffects(combat, enemy),
   ]
     // What the hero will suffer comes before what the enemy gives itself.

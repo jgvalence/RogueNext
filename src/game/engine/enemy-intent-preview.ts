@@ -4,6 +4,7 @@ import { maybeTriggerBossPhase } from "./boss-mechanics";
 import { getPhaseTwoHp, hasEnteredPhaseTwo } from "./boss-mechanics/phase-two";
 import { getCounterplayStrike } from "./counterplay";
 import type { EffectTarget } from "./effects";
+import { getOrdinaryIntentExtras } from "./ordinary-rules";
 import { getEnemyHitModifier } from "./opening-traits";
 import {
   getEmbalmingIntentExtras,
@@ -95,6 +96,17 @@ export type EnemyIntentDamageBonus =
     };
 
 export type EnemyIntentExtraEffect =
+  | {
+      source: "ability" | "phase2";
+      type: "OWN_RULE";
+      rule:
+        | "SWALLOW_CARD"
+        | "STEAL_POTION"
+        | "STEAL_GOLD"
+        | "EAT_ENERGY"
+        | "FLEE";
+      value: number;
+    }
   | {
       source: "ability" | "phase2";
       type: "SUMMON_ENEMY";
@@ -1321,6 +1333,17 @@ export function getEnemyIntentAbilityExtraEffects(
       return passiveExtras;
   }
 }
+
+/**
+ * What the rule written on an enemy does after its action. It follows the enemy
+ * and not the blow: a rewritten attack can still be sent to somebody else.
+ */
+export const getEnemyIntentRuleExtras = (
+  state: CombatState,
+  enemy: EnemyState
+): EnemyIntentExtraEffect[] => [
+  ...getOrdinaryIntentExtras(state, enemy),
+];
 
 export function getEnemyIntentStrength(
   state: CombatState,

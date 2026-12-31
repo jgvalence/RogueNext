@@ -25,6 +25,7 @@ import { isCardWebbed } from "@/game/engine/anansi-weaver";
 import { getCardPetrifiedCostBonus } from "@/game/engine/medusa";
 import { RogueButton, RogueModal } from "@/components/ui/rogue";
 import { CardArtwork } from "../shared/CardArtwork";
+import { getCardMarks } from "./card-marks";
 import { GameCard } from "./GameCard";
 import { useLongPress } from "../shared/use-long-press";
 import { useTranslation } from "react-i18next";
@@ -196,7 +197,9 @@ function MobileHandCard({
     combatState,
     displayDefinition.inkedVariant?.inkMarkCost ?? 0
   );
+  const marks = getCardMarks(combatState, instanceId);
   const hasStatusBadge =
+    marks.length > 0 ||
     isFrozen ||
     isRetained ||
     isWebbed ||
@@ -291,6 +294,14 @@ function MobileHandCard({
           </p>
           {hasStatusBadge && (
             <div className="mobile-card-badges mt-1 flex flex-wrap gap-1">
+              {marks.map(({ id, value }) => (
+                <span
+                  key={id}
+                  className="inline-flex rounded-full border border-rose-300/50 bg-rose-950 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-[0.04em] text-rose-100"
+                >
+                  {t(`gameCard.labels.${id}`, { value })}
+                </span>
+              ))}
               {isFrozen && (
                 <span className="inline-flex rounded-full border border-cyan-200/45 bg-cyan-300/12 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-[0.04em] text-cyan-50">
                   {t("gameCard.labels.frozen")}

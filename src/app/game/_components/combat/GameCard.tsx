@@ -9,6 +9,7 @@ import type {
 } from "@/game/schemas/combat-state";
 import type { CardDefinition, CardUpgradeBranch } from "@/game/schemas/cards";
 import type { BiomeType, CardType, Rarity } from "@/game/schemas/enums";
+import { getCardMarks } from "./card-marks";
 import { CardArtwork } from "../shared/CardArtwork";
 import { Tooltip } from "../shared/Tooltip";
 import { parseDescriptionWithTooltips } from "../shared/parse-description";
@@ -367,6 +368,7 @@ export function GameCard({
   const displayedInkCost = combatState
     ? getInkCost(combatState, printedInkCost)
     : printedInkCost;
+  const marks = getCardMarks(combatState, instanceId);
   const hasModifiedCost = costModifier > 0;
   const hasReducedCost = displayedEnergyCost < displayDefinition.energyCost;
   const hasInteractiveAction = canPlay || canPlayInked;
@@ -752,6 +754,21 @@ export function GameCard({
                     : "bg-[linear-gradient(180deg,rgba(255,255,255,0.07),transparent_36%,rgba(2,6,23,0.22)_78%,rgba(2,6,23,0.72))]"
                 )}
               />
+              {marks.length > 0 && (
+                <div className="absolute left-1.5 top-1.5 z-10 flex flex-wrap gap-1">
+                  {marks.map(({ id, value }) => (
+                    <span
+                      key={id}
+                      className={cn(
+                        "whitespace-nowrap rounded-full border border-rose-300/60 bg-rose-950 px-1.5 py-0.5 font-black uppercase tracking-[0.08em] text-rose-50",
+                        sizeStyle.badge
+                      )}
+                    >
+                      {t(`gameCard.labels.${id}`, { value })}
+                    </span>
+                  ))}
+                </div>
+              )}
               {showArtworkMeta && (
                 <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-1 border-t border-white/10 bg-slate-950/60 px-2 py-1 backdrop-blur-sm">
                   <div className="flex min-w-0 items-center gap-1">

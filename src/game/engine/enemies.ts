@@ -1,4 +1,5 @@
 import { applyEmbalming, applySunRise } from "./late-enemies";
+import { applyOrdinaryRule } from "./ordinary-rules";
 import {
   appendCombatFeedback,
   collectCombatFeedback,
@@ -357,11 +358,14 @@ export function executeOneEnemyTurn(
   current = applyCounterplayAbilityMechanics(current, freshEnemy, ability, rng);
   current = collectCombatFeedback(
     current,
-    applySunRise(
-      applyEmbalming(
-        applyPackSynergy(current, freshEnemy, ability, enemyDefs),
-        freshEnemy,
-        ability
+    applyOrdinaryRule(
+      applySunRise(
+        applyEmbalming(
+          applyPackSynergy(current, freshEnemy, ability, enemyDefs),
+          freshEnemy,
+          ability
+        ),
+        freshEnemy
       ),
       freshEnemy
     ),

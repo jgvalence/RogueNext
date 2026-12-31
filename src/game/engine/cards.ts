@@ -65,6 +65,7 @@ import {
 import { beginHydraPlayerAction, synchronizeHydraCombatState } from "./hydra";
 import { synchronizeKoscheiCombatState } from "./koschei";
 import { registerWeaverCardPlayed } from "./late-enemies";
+import { registerOrdinaryCardPlayed } from "./ordinary-rules";
 import { synchronizeOsirisCombatState } from "./osiris-judgment";
 import { synchronizeQuetzalcoatlCombatState } from "./quetzalcoatl";
 import { synchronizeRaCombatState } from "./ra-avatar";
@@ -428,7 +429,10 @@ export function playCard(
     effectiveDefinition,
     inkCost
   );
-  current = registerWeaverCardPlayed(anansiCardResult.state);
+  current = registerOrdinaryCardPlayed(
+    registerWeaverCardPlayed(anansiCardResult.state),
+    instanceId
+  );
 
   // Chance-based extra ink on card play.
   if (

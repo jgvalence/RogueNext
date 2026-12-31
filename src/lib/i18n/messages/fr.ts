@@ -1248,6 +1248,7 @@ export const fr = {
       ink: "Encre",
       current: "Actuelle",
       upgraded: "Améliorée",
+      gazed: "Regard −{{value}} PV",
       petrified: "Pétrifiée",
       frozen: "Gelée",
       webbed: "Piégée",
@@ -2240,6 +2241,70 @@ export const fr = {
   enemyCard: {
     embalmEnemy: "Poison de {{enemy}} changé en {{value}} Armure",
     sacrificeEnemy: "Sacrifie {{enemy}} : +{{heal}} PV, +{{value}} Force",
+    ruleIntent: {
+      SWALLOW_CARD: "Avale votre dernière carte",
+      STEAL_POTION: "Vole une potion",
+      STEAL_GOLD: "Vole {{value}} or",
+      EAT_ENERGY: "−{{value}} Énergie au prochain tour",
+      FLEE: "S’enfuit",
+    },
+    ownRule: {
+      scroll_serpent: {
+        badge: "AVALEUR",
+        label: "Avaleur de cartes",
+        text: "Après son action, il avale la dernière carte que vous avez jouée, si elle est dans votre défausse. Vaincu, il rend tout. Cartes avalées : {{value}}",
+      },
+      draugr: {
+        badge: "SE RELÈVE",
+        label: "Mort-vivant",
+        text: "Vaincu une première fois, il se relève avec {{value}} PV",
+      },
+      satyr: {
+        badge: "VOLEUR",
+        label: "Voleur de potions",
+        text: "Il va vous voler une potion, ou sortir sa gourde si vous n’en avez pas. À l’action suivante, il boit : +{{value}} PV et +{{max}} Force",
+      },
+      satyr_drinks: {
+        badge: "VA BOIRE",
+        label: "Voleur de potions",
+        text: "Après sa prochaine action, il boit : +{{value}} PV et +{{max}} Force. Vaincu avant, il rend la potion volée",
+      },
+      scarab_swarm: {
+        badge: "ESSAIME",
+        label: "Second essaim",
+        text: "S’il n’a perdu aucun PV pendant votre tour, un second essaim de {{value}} PV arrive. Cela n’arrive qu’une fois",
+      },
+      star_spawn: {
+        badge: "REGARD",
+        label: "Regard des étoiles",
+        text: "Au début de chaque tour, elle fixe la carte la plus chère de votre main : la jouer vous coûte {{value}} PV",
+      },
+      tzitzimitl: {
+        badge: "ÉCLIPSE",
+        label: "Mangeuse de lumière",
+        text: "Si elle n’a perdu aucun PV pendant votre tour, elle vous prend 1 Énergie au tour suivant",
+      },
+      sidhe_raider: {
+        badge: "BUTIN {{max}}",
+        label: "Voleur d’or",
+        text: "Il vole {{value}} or à chaque action, et s’enfuit avec à la troisième. Vaincu avant, il rend tout. Or volé : {{max}}",
+      },
+      kikimora: {
+        badge: "CACHÉE",
+        label: "Derrière les autres",
+        text: "Tant qu’un autre ennemi est debout, une attaque qui la vise seule lui fait moitié moins de dégâts",
+      },
+      tokoloshe: {
+        badge: "CAILLOU",
+        label: "Caillou d’invisibilité",
+        text: "Un tour sur deux, il devient invisible. Au prochain tour, seules les attaques sur tous les ennemis le blesseront",
+      },
+      tokoloshe_hidden: {
+        badge: "INVISIBLE",
+        label: "Caillou d’invisibilité",
+        text: "Ce tour, une attaque qui le vise seul ne lui fait aucun dégât. Les attaques sur tous les ennemis, le Poison et le Saignement le blessent",
+      },
+    },
     late: {
       embalmer: {
         badge: "EMBAUME",

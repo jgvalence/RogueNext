@@ -504,7 +504,7 @@
   .combat-view [data-mobile-hand-card] .mobile-card-heading > p { font-size: 13px; line-height: 1.1; }
   .combat-view [data-mobile-hand-card] .mobile-card-heading > div:not(.mobile-card-badges) { display: none; }
   .combat-view [data-mobile-hand-card][data-has-status] .mobile-card-heading > p { -webkit-line-clamp: 1 !important; max-height: 1.15em; }
-  .combat-view .mobile-card-badges { flex-wrap: nowrap; overflow: hidden; margin-top: 3px; }
+  .combat-view .mobile-card-badges { flex-wrap: nowrap; overflow: hidden; margin-top: 1px; padding-left: 32px; }
   .combat-view .mobile-card-badges > span { padding-block: 0; white-space: nowrap; }
 }
 @media (max-width: 359px) {

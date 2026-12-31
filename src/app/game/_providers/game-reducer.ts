@@ -13,6 +13,7 @@ import { countFallenAllies } from "@/game/engine/ally-actions";
 import { registerBossBlockGain } from "@/game/engine/boss-progress";
 import { playCard, canPlayCard } from "@/game/engine/cards";
 import {
+  beginFirstTurn,
   initCombat,
   startPlayerTurn,
   endPlayerTurn,
@@ -27,6 +28,7 @@ import {
 } from "@/game/engine/enemies";
 import { applyInkPower } from "@/game/engine/ink";
 import { hasRewritten } from "@/game/engine/intent-rewrite";
+import { settleThefts } from "@/game/engine/ordinary-rules";
 import { rewriteIntent } from "@/game/engine/rewrite-action";
 import type { RewriteWord } from "@/game/schemas/entities";
 import { synchronizeHydraCombatState } from "@/game/engine/hydra";
@@ -300,7 +302,7 @@ export function createGameReducer(deps: ReducerDeps) {
     };
   };
 
-  return function gameReducer(state: RunState, action: GameAction): RunState {
+  function reduce(state: RunState, action: GameAction): RunState {
     const { cardDefs, enemyDefs, allyDefs, rng } = deps;
 
     switch (action.type) {
@@ -359,6 +361,7 @@ export function createGameReducer(deps: ReducerDeps) {
         }
 
         if (state.rewriting) combat = { ...combat, rewritingEnabled: true };
+        combat = beginFirstTurn(combat);
 
         return applySurvivalOnceIfNeeded(
           {
@@ -1158,6 +1161,11 @@ export function createGameReducer(deps: ReducerDeps) {
       default:
         return state;
     }
+  }
+
+  // Thieves of a fight take from the bag of the run: settled after each action.
+  return function gameReducer(state: RunState, action: GameAction): RunState {
+    return settleThefts(reduce(state, action));
   };
 }
 
