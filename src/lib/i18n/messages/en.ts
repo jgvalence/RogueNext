@@ -28,6 +28,7 @@ export const en = {
     library: "Library",
     collection: "Collection",
     bestiary: "Bestiary",
+    scribe: "Erased Scribe",
     history: "History",
     leaderboard: "Leaderboard",
     rules: "Rules",
@@ -427,6 +428,29 @@ export const en = {
       unlockRunsAndWins:
         "Complete at least {{runs}} expedition(s) and win {{wins}} expedition(s)",
     },
+  },
+  scribeStory: {
+    title: "The Erased Scribe",
+    met_one: "{{count}} meeting out of {{total}}",
+    met_other: "{{count}} meetings out of {{total}}",
+    intro: "Read again what he told you.",
+    lastBoss: "The final boss",
+    censor: "The Censor",
+    effectTitle: "What your answers have changed",
+    effectNone: "{{boss}} keeps all his HP.",
+    effectWeaker: "{{boss}} has {{percent}}% less HP.",
+    effectStronger: "{{boss}} has {{percent}}% more HP.",
+    answers:
+      "{{helped}} for him · {{taken}} for yourself · {{free}} with nothing given or taken",
+    door: "The final boss waits behind a door. It opens after a victory at difficulty {{level}} or higher.",
+    meeting: "Meeting {{number}}",
+    first:
+      "He writes between two shelves of the Library. Look for him in an event room, on the first floor.",
+    next: "This is the next one. It may come up in an event room, from difficulty {{level}} on.",
+    later: "From difficulty {{level}} on.",
+    yourAnswer: "Your answer: {{answer}}",
+    bossUnchanged: "Final boss unchanged",
+    ending: "The end of the story",
   },
   bestiary: {
     title: "Realm Bestiary",
@@ -1783,8 +1807,16 @@ export const en = {
     censor: {
       kicker: "Behind the last shelf",
       title: "A door was left ajar",
-      closed:
-        "There is light under it. Someone is writing on the other side, and strikes out more than they write. You push: it holds. It will open after a victory at difficulty 1 or higher.",
+      closedTitle: "A closed door",
+      // One more sign with each difficulty, as long as it stays shut.
+      closed: [
+        "There is light under it. Someone is writing on the other side, and strikes out more than they write. You push: it holds.",
+        "The same light, the same pen. A sheet sticks out under the wood. Your expedition is told on it, then struck out, line after line, with a ruler.",
+        "This time, the pen stops when you come near. He is listening. You hear someone breathe, then the ruler slides over the paper again.",
+        "A title was carved in the wood, then scratched off: Chief Archivist. “Not yet,” says a calm voice. “I have not finished reading you.”",
+      ],
+      opensAt:
+        "It will open after a victory at difficulty {{level}} or higher.",
       open: "There is light under it. Someone is writing on the other side, and strikes out more than they write. This is who erases the stories. The pen stops: he knows you are there.",
       read: "He has already read your deck. He will copy {{style}} first.",
       style: {
@@ -1807,13 +1839,13 @@ export const en = {
       opening: "The door opens…",
       beaten: "The Censor is beaten at difficulty {{difficulty}}.",
       stillThere:
-        "The door has closed. The Censor will be waiting after your next victory.",
+        "The door has closed. The Censor will be waiting after your next victory at difficulty 4 or 5.",
       wonKicker: "The Censor is beaten",
       lostKicker: "The Censor has struck out your name",
       wonNote:
         "You have finished Panlibrarium at difficulty {{difficulty}}. This victory is written in your history, in the Bestiary and on the leaderboard.",
       lostNote:
-        "Your expedition is still a victory: nothing is lost. The door will open again after the next one.",
+        "Your expedition is still a victory: nothing is lost. The door will open again after the next one, at difficulty 4 or 5.",
       continue: "Close the book",
       endings: {
         DEFEND: {
@@ -3398,10 +3430,12 @@ export const en = {
     upgradeHint: "Choose a card to compare its two upgrades",
     upgradeAction: "Upgrade",
     eventLabel: "Event",
+    scribeMeeting: "Meeting {{number}} of {{total}}",
     relicLabel: "Revealed Relic",
     eventStats: "HP: {{current}}/{{max}} - Gold: {{gold}}",
     choiceSignals: {
-      scribeRemembers: "He will remember it",
+      bossWeakened: "Final boss weakened (−{{percent}}% HP)",
+      bossStrengthened: "Final boss strengthened (+{{percent}}% HP)",
       goldCost: "-{{amount}} gold",
       hpCost: "-{{amount}} HP ({{left}} left)",
       hpCostOnly: "-{{amount}} HP",

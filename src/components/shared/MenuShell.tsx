@@ -35,6 +35,7 @@ export function MenuShell({ children }: { children: ReactNode }) {
     ["/library", "library"],
     ["/library/collection", "collection"],
     ["/library/bestiary", "bestiary"],
+    ["/library/scribe", "scribe"],
     ["/runs", "history"],
     ["/leaderboard", "leaderboard"],
     ["/rules", "rules"],

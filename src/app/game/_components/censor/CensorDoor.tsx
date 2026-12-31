@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  CENSOR_DOOR_LEVEL,
   getCensorFirstCopy,
   type CensorDoor,
 } from "@/game/engine/censor-fight";
@@ -19,7 +20,7 @@ interface CensorDoorPanelProps {
   onEnter: () => Promise<boolean>;
 }
 
-/** Behind the last boss of a won run: closed in D0, one fight from D1 on. */
+/** Behind the last boss of a won run: closed up to D3, one fight from D4 on. */
 export function CensorDoorPanel({
   door,
   run,
@@ -54,10 +55,19 @@ export function CensorDoorPanel({
           {t("run.censor.kicker")}
         </p>
         <h3 className="mt-3 font-serif text-2xl text-red-50">
-          {t("run.censor.title")}
+          {t(door === "OPEN" ? "run.censor.title" : "run.censor.closedTitle")}
         </h3>
         <p className="mt-4 text-base leading-7 text-slate-200">
-          {t(door === "OPEN" ? "run.censor.open" : "run.censor.closed")}
+          {door === "OPEN" ? (
+            t("run.censor.open")
+          ) : (
+            <>
+              {t(`run.censor.closed.${Math.max(0, difficulty)}`)}{" "}
+              <strong className="font-semibold text-red-100">
+                {t("run.censor.opensAt", { level: CENSOR_DOOR_LEVEL })}
+              </strong>
+            </>
+          )}
         </p>
       </div>
       {door === "OPEN" && (

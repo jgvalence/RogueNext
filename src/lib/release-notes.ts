@@ -103,8 +103,8 @@ export const RELEASE_NOTES: readonly ReleaseNote[] = [
         kind: "gameplay",
         items: [
           {
-            fr: "Après une victoire en difficulté 1 ou plus, vous pouvez affronter Le Censeur. Il a lu votre deck et recopie, à chaque tour, ce que vous faites le mieux.",
-            en: "After a victory at difficulty 1 or higher, you can face The Censor. He has read your deck and copies, every turn, what you do best.",
+            fr: "Après une victoire en difficulté 4 ou 5, vous pouvez affronter Le Censeur. Il a lu votre deck et recopie, à chaque tour, ce que vous faites le mieux.",
+            en: "After a victory at difficulty 4 or 5, you can face The Censor. He has read your deck and copies, every turn, what you do best.",
           },
           {
             fr: "Votre victoire est enregistrée avant ce combat : perdre contre lui ne vous enlève rien. Vous y entrez avec tous vos PV.",
@@ -119,18 +119,22 @@ export const RELEASE_NOTES: readonly ReleaseNote[] = [
             en: "The Erased Scribe: his ten meetings are rewritten. He says what the Panlibrarium is, who erases the stories, and why they must be brought back.",
           },
           {
-            fr: "L’aider coûte tout de suite, vous servir rapporte tout de suite. Il s’en souvient : chaque réponse affaiblit ou renforce Le Censeur.",
-            en: "Helping him costs you at once, taking for yourself pays at once. He remembers it: each answer weakens or strengthens The Censor.",
+            fr: "L’aider coûte tout de suite, vous servir rapporte tout de suite. Chaque choix dit aussi s’il affaiblit ou renforce le boss final.",
+            en: "Helping him costs you at once, taking for yourself pays at once. Each choice also says whether it weakens or strengthens the final boss.",
           },
           {
-            fr: "Toute son histoire se raconte dès la difficulté 1, au lieu de la difficulté 5. Il peut aussi revenir une seconde fois au dernier étage.",
-            en: "His whole story is told from difficulty 1 on, instead of difficulty 5. He may also come back a second time on the last floor.",
+            fr: "Son histoire avance avec vous : deux rencontres de plus à chaque difficulté, jusqu’à la 4. Si vous montez vite, il revient plus souvent pour rattraper son retard.",
+            en: "His story moves on with you: two more meetings with each difficulty, up to 4. If you climb fast, he comes back more often to catch up.",
           },
         ],
       },
       {
         kind: "interface",
         items: [
+          {
+            fr: "Nouvelle page « Scribe Effacé » dans la Bibliothèque : relisez ses rencontres, vos réponses, et ce qu’elles ont changé.",
+            en: "New “Erased Scribe” page in the Library: read his meetings again, your answers, and what they have changed.",
+          },
           {
             fr: "Les textes des événements sont plus grands et plus clairs.",
             en: "The texts of events are larger and brighter.",

@@ -50,7 +50,7 @@ beforeEach(() => {
     id: "run-1",
     userId: "hero",
     status: "VICTORY",
-    state: { ...makeTestRunState({ selectedDifficultyLevel: 2 }) },
+    state: { ...makeTestRunState({ selectedDifficultyLevel: 4 }) },
   };
 });
 
@@ -62,19 +62,19 @@ describe("recording the last fight", () => {
       status: "VICTORY",
       state: { ...before, censorFight: won },
     });
-    expect(readBestCensorDifficulty(db.store.resources)).toBe(2);
+    expect(readBestCensorDifficulty(db.store.resources)).toBe(4);
 
     expect(await record({ won: false, turns: 1, hpLeft: 0 })).toBe(false);
     expect(db.store.run!.state.censorFight).toEqual(won);
   });
 
-  it("refuses a run that is not won, a D0 run and the run of another", async () => {
+  it("refuses a run that is not won, a D3 run and the run of another", async () => {
     db.store.run!.status = "DEFEAT";
     expect(await record()).toBe(false);
     db.store.run!.status = "VICTORY";
-    db.store.run!.state.selectedDifficultyLevel = 0;
+    db.store.run!.state.selectedDifficultyLevel = 3;
     expect(await record()).toBe(false);
-    db.store.run!.state.selectedDifficultyLevel = 1;
+    db.store.run!.state.selectedDifficultyLevel = 4;
     await expect(record(won, "someone else")).rejects.toThrow();
     expect(db.store.resources).toEqual({ PAGES: 5 });
   });

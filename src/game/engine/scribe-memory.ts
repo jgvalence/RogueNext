@@ -51,6 +51,13 @@ export const SCRIBE_MEMORY_RESOURCE_KEYS: Record<ScribeSceneId, string> = {
   scribe_10_the_reveal: "__SCRIBE_10_ATT",
 };
 
+/**
+ * Lowest difficulty of a meeting: two more with each level. The last two come
+ * in D4, where the door of the Censor opens. A meeting missed waits higher up.
+ */
+export const getScribeSceneLevel = (sceneId: ScribeSceneId): number =>
+  Math.floor(SCRIBE_SCENE_IDS.indexOf(sceneId) / 2);
+
 const SCRIBE_SCENE_ID_SET = new Set<string>(SCRIBE_SCENE_IDS);
 
 export function isScribeSceneId(id: string): id is ScribeSceneId {
@@ -107,7 +114,12 @@ export function writeScribeChoicesToResources(
   return next;
 }
 
-function readRunMemory(state: RunState): ScribeMemory {
+/** Enough to know the answers: a run, or the account outside of a run. */
+export type ScribeAnswers = Partial<
+  Pick<RunState, "scribeMemory" | "scribeChoices">
+>;
+
+function readRunMemory(state: ScribeAnswers): ScribeMemory {
   const raw = state.scribeMemory ?? {};
   const memory: ScribeMemory = {};
   for (const sceneId of SCRIBE_SCENE_IDS) {
@@ -119,7 +131,7 @@ function readRunMemory(state: RunState): ScribeMemory {
 
 /** Réponse donnée lors d'une partie précédente (souvenir figé au départ). */
 export function getRememberedScribeResponse(
-  state: RunState,
+  state: ScribeAnswers,
   sceneId: ScribeSceneId
 ): ScribeResponse | null {
   return readRunMemory(state)[sceneId] ?? null;
@@ -130,7 +142,7 @@ export function getRememberedScribeResponse(
  * donnée dans cette partie. null = inconnu (jamais rencontré ou pas de choix).
  */
 export function getScribeSceneResponse(
-  state: RunState,
+  state: ScribeAnswers,
   sceneId: ScribeSceneId
 ): ScribeResponse | null {
   const remembered = getRememberedScribeResponse(state, sceneId);
@@ -166,7 +178,7 @@ export function canOfferScribeScene(
 }
 
 /** Attitude du compte : chaque scène compte une fois, souvenir prioritaire. */
-export function getScribeAccountAttitude(state: RunState): number {
+export function getScribeAccountAttitude(state: ScribeAnswers): number {
   return SCRIBE_SCENE_IDS.reduce(
     (total, sceneId) => total + (getScribeSceneResponse(state, sceneId) ?? 0),
     0
@@ -180,7 +192,7 @@ export const CENSOR_HP_PER_SCENE = 0.02;
  * What the answers given to the Scribe do to the Censor: each scene where the
  * hero helped the stories weakens him, each one where they took strengthens him.
  */
-export function getCensorHpShare(state: RunState): number {
+export function getCensorHpShare(state: ScribeAnswers): number {
   return 1 - getScribeAccountAttitude(state) * CENSOR_HP_PER_SCENE;
 }
 
@@ -197,7 +209,7 @@ const SCENES_WITH_RECALL: Partial<Record<ScribeSceneId, ScribeSceneId>> = {
 
 /** Clé i18n du rappel de la réponse précédente, ou null si inconnue. */
 export function getScribeRecallTextKey(
-  state: RunState,
+  state: ScribeAnswers,
   sceneId: string
 ): string | null {
   if (!isScribeSceneId(sceneId)) return null;

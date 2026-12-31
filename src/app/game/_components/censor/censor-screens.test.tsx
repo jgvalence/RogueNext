@@ -67,10 +67,19 @@ describe("the door behind the last boss", () => {
     />
   );
 
-  it("stays closed in D0 and says when it opens", () => {
-    render(door({ door: "CLOSED" }));
-    expect(screen.getByText(/difficulté 1 ou plus/)).toBeInTheDocument();
-    expect(screen.queryByRole("button")).toBeNull();
+  it("stays closed up to D3, with another sign each time", () => {
+    const signs = [0, 1, 2, 3].map((difficulty) => {
+      const { container, unmount } = render(
+        door({ door: "CLOSED", difficulty })
+      );
+      expect(screen.getByText(/difficulté 4 ou plus/)).toBeInTheDocument();
+      expect(screen.queryByRole("button")).toBeNull();
+      expect(container.textContent).not.toContain("run.censor");
+      const sign = container.textContent;
+      unmount();
+      return sign;
+    });
+    expect(new Set(signs).size).toBe(4);
   });
 
   it("says what the Scribe remembers, and nothing when it evens out", () => {

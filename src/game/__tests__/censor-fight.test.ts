@@ -15,18 +15,20 @@ import {
 } from "../engine/bestiary";
 
 describe("the fight behind the last door", () => {
-  it("opens from D1 on, and does not exist in the endless mode", () => {
+  it("opens from D4 on, and does not exist in the endless mode", () => {
     const door = (level: number, condition: string | null = null) =>
       getCensorDoor({
         selectedDifficultyLevel: level,
         selectedRunConditionId: condition,
       });
-    expect([0, 1, 5].map((level) => door(level))).toEqual([
+    expect([0, 1, 3, 4, 5].map((level) => door(level))).toEqual([
+      "CLOSED",
+      "CLOSED",
       "CLOSED",
       "OPEN",
       "OPEN",
     ]);
-    expect(door(3, INFINITE_RUN_CONDITION_ID)).toBe("NONE");
+    expect(door(4, INFINITE_RUN_CONDITION_ID)).toBe("NONE");
   });
 
   it("starts at full HP, allies included, and leaves the run as it was", () => {
@@ -60,19 +62,19 @@ describe("the fight behind the last door", () => {
   });
 
   it("keeps the meeting, the victories and the best difficulty", () => {
-    const lost = recordCensorFight({ PAGES: 12, "enemyKills.x": 3 }, false, 2);
+    const lost = recordCensorFight({ PAGES: 12, "enemyKills.x": 3 }, false, 4);
     expect(readEncounteredEnemiesFromResources(lost)).toEqual({
       the_censor: "BOSS",
     });
     expect(readEnemyKillCountsFromResources(lost)).toEqual({ x: 3 });
     expect(readBestCensorDifficulty(lost)).toBe(0);
 
-    const won = recordCensorFight(recordCensorFight(lost, true, 3), true, 1);
+    const won = recordCensorFight(recordCensorFight(lost, true, 5), true, 4);
     expect(readEnemyKillCountsFromResources(won)).toEqual({
       x: 3,
       the_censor: 2,
     });
-    expect(readBestCensorDifficulty(won)).toBe(3);
+    expect(readBestCensorDifficulty(won)).toBe(5);
     expect(won.PAGES).toBe(12);
   });
 });

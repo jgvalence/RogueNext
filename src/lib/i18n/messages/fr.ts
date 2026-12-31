@@ -29,6 +29,7 @@ export const fr = {
     library: "Bibliothèque",
     collection: "Collection",
     bestiary: "Bestiaire",
+    scribe: "Scribe Effacé",
     history: "Historique",
     leaderboard: "Classement",
     rules: "Règles",
@@ -437,6 +438,29 @@ export const fr = {
       unlockRunsAndWins:
         "Terminer au moins {{runs}} expédition(s) et gagner {{wins}} expédition(s)",
     },
+  },
+  scribeStory: {
+    title: "Le Scribe Effacé",
+    met_one: "{{count}} rencontre sur {{total}}",
+    met_other: "{{count}} rencontres sur {{total}}",
+    intro: "Relisez ici ce qu’il vous a raconté.",
+    lastBoss: "Le boss final",
+    censor: "Le Censeur",
+    effectTitle: "Ce que vos réponses ont changé",
+    effectNone: "{{boss}} garde tous ses PV.",
+    effectWeaker: "{{boss}} a {{percent}} % de PV en moins.",
+    effectStronger: "{{boss}} a {{percent}} % de PV en plus.",
+    answers:
+      "{{helped}} pour lui · {{taken}} pour vous · {{free}} sans rien donner ni prendre",
+    door: "Le boss final attend derrière une porte. Elle s’ouvre après une victoire en difficulté {{level}} ou plus.",
+    meeting: "Rencontre {{number}}",
+    first:
+      "Il écrit entre deux rayons de la Bibliothèque. Cherchez-le dans une salle d’événement, au premier étage.",
+    next: "C’est la prochaine. Elle peut arriver dans une salle d’événement, à partir de la difficulté {{level}}.",
+    later: "À partir de la difficulté {{level}}.",
+    yourAnswer: "Votre réponse : {{answer}}",
+    bossUnchanged: "Boss final inchangé",
+    ending: "La fin de l’histoire",
   },
   bestiary: {
     title: "Bestiaire des royaumes",
@@ -1630,8 +1654,16 @@ export const fr = {
     censor: {
       kicker: "Derrière le dernier rayon",
       title: "Une porte est restée entrouverte",
-      closed:
-        "Il y a de la lumière dessous. Quelqu’un écrit de l’autre côté, et il raye plus qu’il n’écrit. Vous poussez : elle résiste. Elle s’ouvrira après une victoire en difficulté 1 ou plus.",
+      closedTitle: "Une porte fermée",
+      // One more sign with each difficulty, as long as it stays shut.
+      closed: [
+        "Il y a de la lumière dessous. Quelqu’un écrit de l’autre côté, et il raye plus qu’il n’écrit. Vous poussez : elle résiste.",
+        "La même lumière, la même plume. Une feuille dépasse sous le bois. Votre expédition y est racontée, puis barrée, ligne après ligne, à la règle.",
+        "Cette fois, la plume s’arrête quand vous approchez. Il écoute. Vous entendez quelqu’un respirer, puis la règle glisse de nouveau sur le papier.",
+        "Un titre est gravé dans le bois, puis gratté : Archiviste Principal. « Pas encore, dit une voix calme. Je n’ai pas fini de te lire. »",
+      ],
+      opensAt:
+        "Elle s’ouvrira après une victoire en difficulté {{level}} ou plus.",
       open: "Il y a de la lumière dessous. Quelqu’un écrit de l’autre côté, et il raye plus qu’il n’écrit. C’est lui qui efface les histoires. La plume s’arrête : il sait que vous êtes là.",
       read: "Il a déjà lu votre deck. Il recopiera d’abord {{style}}.",
       style: {
@@ -1654,13 +1686,13 @@ export const fr = {
       opening: "La porte s’ouvre…",
       beaten: "Le Censeur est vaincu en difficulté {{difficulty}}.",
       stillThere:
-        "La porte s’est refermée. Le Censeur vous attend après votre prochaine victoire.",
+        "La porte s’est refermée. Le Censeur vous attend après votre prochaine victoire en difficulté 4 ou 5.",
       wonKicker: "Le Censeur est vaincu",
       lostKicker: "Le Censeur a barré votre nom",
       wonNote:
         "Vous avez terminé Panlibrarium en difficulté {{difficulty}}. Cette victoire est inscrite dans votre historique, au Bestiaire et au classement.",
       lostNote:
-        "Votre expédition reste une victoire : rien n’est perdu. La porte se rouvrira à la prochaine.",
+        "Votre expédition reste une victoire : rien n’est perdu. La porte se rouvrira à la prochaine, en difficulté 4 ou 5.",
       continue: "Refermer le livre",
       endings: {
         DEFEND: {
@@ -3285,10 +3317,12 @@ export const fr = {
     upgradeHint: "Choisissez une carte pour comparer ses deux améliorations",
     upgradeAction: "Améliorer",
     eventLabel: "Événement",
+    scribeMeeting: "Rencontre {{number}} sur {{total}}",
     relicLabel: "Relique révélée",
     eventStats: "PV : {{current}}/{{max}} - Or : {{gold}}",
     choiceSignals: {
-      scribeRemembers: "Il s’en souviendra",
+      bossWeakened: "Boss final affaibli (−{{percent}} % de PV)",
+      bossStrengthened: "Boss final renforcé (+{{percent}} % de PV)",
       goldCost: "-{{amount}} or",
       hpCost: "-{{amount}} PV (reste {{left}})",
       hpCostOnly: "-{{amount}} PV",

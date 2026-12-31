@@ -10,6 +10,7 @@ import { isInfiniteRunConditionId } from "./run-conditions";
 import { markCardAcquiredForRunConditionUnlock } from "./rewards";
 import {
   canOfferScribeScene,
+  getScribeSceneLevel,
   getRememberedScribeResponse,
   isScribeSceneId,
   withScribeRecall,
@@ -303,7 +304,10 @@ function createScribeScene(
     description: `events.${id}.description`,
     biome,
     once: true,
-    condition: (state) => canOfferScribeScene(state, id) && condition(state),
+    condition: (state) =>
+      canOfferScribeScene(state, id) &&
+      (state.selectedDifficultyLevel ?? 0) >= getScribeSceneLevel(id) &&
+      condition(state),
     choices: [
       answer(0, 1, help),
       answer(1, 0, { effect: (state) => state }),
@@ -311,10 +315,6 @@ function createScribeScene(
     ],
   };
 }
-
-/** The second half of the story leads to the door, which opens in D1. */
-const isPastFirstLevel = (state: RunState) =>
-  (state.selectedDifficultyLevel ?? 0) >= 1;
 
 /**
  * Le Scribe Effacé, ten meetings in a row. Each asks for the one before, seen
@@ -355,32 +355,32 @@ const SCRIBE_SCENES: GameEvent[] = [
     "scribe_5_the_name",
     payScribeMaxHp(6),
     { effect: (state) => ({ ...state, ...gainEventMaxHp(state, 8) }) },
-    (state) => state.floor >= 2 && isPastFirstLevel(state)
+    (state) => state.floor >= 2
   ),
   createScribeScene(
     "scribe_6_the_warning",
     payScribeHp(12),
     takeScribeGold(60),
-    (state) => state.floor >= 2 && isPastFirstLevel(state)
+    (state) => state.floor >= 2
   ),
   createScribeScene(
     "scribe_7_the_other",
     payScribeGold(50),
     takeScribeCard("EXHAUST"),
-    (state) => state.floor >= 2 && isPastFirstLevel(state)
+    (state) => state.floor >= 2
   ),
   createScribeScene(
     "scribe_8_the_truth",
     payScribeHp(12),
     takeScribeGold(70),
-    (state) => state.floor >= 2 && isPastFirstLevel(state)
+    (state) => state.floor >= 2
   ),
   createScribeScene(
     "scribe_9_the_choice",
     // This answer decides the ending: its price can always be paid.
     payScribeMaxHp(6),
     eraseOneCard,
-    (state) => state.floor >= LATE_RUN_SCRIBE_FLOOR && isPastFirstLevel(state)
+    (state) => state.floor >= LATE_RUN_SCRIBE_FLOOR
   ),
   createScribeScene(
     "scribe_10_the_reveal",
@@ -391,7 +391,7 @@ const SCRIBE_SCENES: GameEvent[] = [
         return relicId ? addRelicToRun(state, relicId) : state;
       },
     },
-    (state) => state.floor >= LATE_RUN_SCRIBE_FLOOR && isPastFirstLevel(state)
+    (state) => state.floor >= LATE_RUN_SCRIBE_FLOOR
   ),
 ];
 
@@ -1782,14 +1782,20 @@ export function pickEvent(
   );
   // One meeting with the Scribe is kept for each run, and a second one on the
   // last floor: drawn at random among some forty events, the ten scenes were
-  // almost never seen past the second.
+  // almost never seen past the second. A hero who climbed faster than the
+  // story gets one more, to know who waits behind the door when it opens.
   const metScenes = safeState?.seenEventIds.filter(isScribeSceneId).length ?? 0;
-  const keptScenes = (safeState?.floor ?? 0) >= LATE_RUN_SCRIBE_FLOOR ? 2 : 1;
-  const scribeScene =
-    safeState && metScenes < keptScenes
-      ? eligible.find((event) => isScribeSceneId(event.id))
-      : undefined;
-  if (scribeScene) return withScribeRecall(scribeScene, safeState);
+  const nextScene = eligible.find((event) => isScribeSceneId(event.id));
+  const isStoryLate =
+    nextScene !== undefined &&
+    isScribeSceneId(nextScene.id) &&
+    getScribeSceneLevel(nextScene.id) <
+      (safeState?.selectedDifficultyLevel ?? 0);
+  const keptScenes =
+    ((safeState?.floor ?? 0) >= LATE_RUN_SCRIBE_FLOOR ? 2 : 1) +
+    (isStoryLate ? 1 : 0);
+  if (safeState && nextScene && metScenes < keptScenes)
+    return withScribeRecall(nextScene, safeState);
   // The same event does not come back while the run has others to offer.
   const fresh = eligible.filter(
     (event) => !safeState?.seenEventIds.includes(event.id)

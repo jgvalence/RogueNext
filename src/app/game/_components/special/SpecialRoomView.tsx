@@ -25,6 +25,11 @@ import {
 } from "@/game/engine/run";
 import { canRelicStillServe } from "@/game/engine/relics";
 import {
+  CENSOR_HP_PER_SCENE,
+  isScribeSceneId,
+  SCRIBE_SCENE_IDS,
+} from "@/game/engine/scribe-memory";
+import {
   getEventChoiceBlock,
   previewEventChoice,
   type EventChoicePreview,
@@ -175,12 +180,21 @@ export function SpecialRoomView({
 
 // ── Shared decorative elements ────────────────────────────────────────────────
 
-function RoomLabel({ label }: { label: string }) {
+function RoomLabel({
+  label,
+  isStrong = false,
+}: {
+  label: string;
+  isStrong?: boolean;
+}) {
   return (
     <p
       className={cn(
         cinzel.className,
-        "max-w-[min(100%,22rem)] text-center text-[0.55rem] font-semibold uppercase leading-relaxed tracking-[0.35em] text-amber-400/50 [overflow-wrap:anywhere] sm:tracking-[0.55em]"
+        "max-w-[min(100%,22rem)] text-center font-semibold uppercase leading-relaxed [overflow-wrap:anywhere]",
+        isStrong
+          ? "text-xs tracking-[0.18em] text-amber-200/90"
+          : "text-[0.55rem] tracking-[0.35em] text-amber-400/50 sm:tracking-[0.55em]"
       )}
     >
       {label}
@@ -248,6 +262,7 @@ function RoomFrame({
   kind,
   eventId,
   label,
+  isLabelStrong = false,
   title,
   story,
   children,
@@ -255,6 +270,8 @@ function RoomFrame({
   kind: RoomSceneKind;
   eventId?: string;
   label: string;
+  /** The label carries real news: brighter, and kept on a phone held sideways. */
+  isLabelStrong?: boolean;
   title: string;
   story: React.ReactNode;
   children: React.ReactNode;
@@ -265,8 +282,8 @@ function RoomFrame({
       <div className="flex w-full max-w-3xl flex-col items-center gap-5 wide:grid wide:max-w-[82rem] wide:grid-cols-2 wide:items-start wide:gap-x-8 lg:wide:items-center lg:wide:gap-x-14">
         <div className="flex w-full min-w-0 flex-col items-center gap-4 wide:gap-3 lg:wide:gap-4">
           {label !== title && (
-            <div className="wide:max-lg:hidden">
-              <RoomLabel label={label} />
+            <div className={cn(!isLabelStrong && "wide:max-lg:hidden")}>
+              <RoomLabel label={label} isStrong={isLabelStrong} />
             </div>
           )}
           <RoomArtwork
@@ -804,7 +821,12 @@ export function buildChoiceSignals(
     add("gain", "chooseCard", { count: offeredCardCount });
   if (choice.requiresRelicChoice) add("gain", "chooseRelic");
   else if (preview.relics > 0) add("gain", "relic");
-  if (preview.isRemembered) add("action", "scribeRemembers");
+  if (preview.scribeResponse !== 0)
+    add(
+      "action",
+      preview.scribeResponse > 0 ? "bossWeakened" : "bossStrengthened",
+      { percent: Math.round(CENSOR_HP_PER_SCENE * 100) }
+    );
   // The badge already supplies the sign; avoid displaying "− -15 PV".
   return signals.map((signal) => ({
     ...signal,
@@ -1090,6 +1112,15 @@ export function EventRoom({
     setChosenIndex(choiceIndex);
   };
 
+  // Ten meetings tell one story: say how far it has come.
+  const scribeSceneId = isScribeSceneId(event.id) ? event.id : null;
+  const eventLabel = scribeSceneId
+    ? t("special.scribeMeeting", {
+        number: SCRIBE_SCENE_IDS.indexOf(scribeSceneId) + 1,
+        total: SCRIBE_SCENE_IDS.length,
+      })
+    : t("special.eventLabel");
+
   // ── Phase OUTCOME ─────────────────────────────────────────────────────────
   if (chosenIndex !== null) {
     const choice = event.choices[chosenIndex];
@@ -1097,7 +1128,8 @@ export function EventRoom({
       <RoomFrame
         kind="event"
         eventId={event.id}
-        label={t("special.eventLabel")}
+        label={eventLabel}
+        isLabelStrong={scribeSceneId !== null}
         title={t(event.title)}
         story={null}
       >
@@ -1181,7 +1213,8 @@ export function EventRoom({
     <RoomFrame
       kind="event"
       eventId={event.id}
-      label={t("special.eventLabel")}
+      label={eventLabel}
+      isLabelStrong={scribeSceneId !== null}
       title={t(event.title)}
       story={
         <>

@@ -18,8 +18,8 @@ export interface EventChoicePreview {
   allies: number;
   /** Cards put in the deck by the choice itself, not those picked afterwards. */
   addedCards: Array<{ definitionId: string; count: number }>;
-  /** The Erased Scribe will not forget this answer. */
-  isRemembered: boolean;
+  /** Answer to the Erased Scribe: 1 weakens the last boss, -1 strengthens it. */
+  scribeResponse: number;
 }
 
 export type EventChoiceBlock = "gold" | "deck" | "hp" | "other";
@@ -70,7 +70,7 @@ export function previewEventChoice(
       definitionId,
       count,
     })),
-    isRemembered: next.scribeAttitude !== base.scribeAttitude,
+    scribeResponse: next.scribeAttitude - base.scribeAttitude,
   };
 }
 

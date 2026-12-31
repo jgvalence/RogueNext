@@ -312,11 +312,15 @@ describe("NAR-02b · premier lien entre deux parties", () => {
 
   it("conserve les paliers : la scène 3 reste à l'étage 2 au moins", () => {
     const account = { __SCRIBE_1_ATT: 3, __SCRIBE_2_ATT: 3 };
-    const run = startRun(account);
+    const run = { ...startRun(account), selectedDifficultyLevel: 1 };
     expect(isOffered(scene2, run)).toBe(false);
     expect(canOfferScribeScene(run, SCENE_3)).toBe(true);
     expect(isOffered(scene3, run)).toBe(false);
     expect(isOffered(scene3, { ...run, floor: 2 })).toBe(true);
+    // Elle attend aussi la D1 : l'histoire s'étale sur les difficultés.
+    expect(
+      isOffered(scene3, { ...run, floor: 2, selectedDifficultyLevel: 0 })
+    ).toBe(false);
   });
 });
 
@@ -369,12 +373,12 @@ describe("ce que coûte et rapporte chaque scène", () => {
       // Une malédiction resterait dans le deck face au Censeur.
       expect(help.addedCards).toEqual([]);
       expect(help.gold <= 0 && help.hp <= 0 && help.relics === 0).toBe(true);
-      expect(help.isRemembered).toBe(true);
+      expect(help.scribeResponse).toBe(1);
 
       const free = preview(scene, 1);
       expect(free).toMatchObject({ hp: 0, gold: 0, maxHp: 0, relics: 0 });
       expect(free.addedCards).toEqual([]);
-      expect(free.isRemembered).toBe(false);
+      expect(free.scribeResponse).toBe(0);
       expect(
         isEventChoiceAvailable({ ...run, gold: 0 }, scene.choices[1]!)
       ).toBe(true);
@@ -388,7 +392,7 @@ describe("ce que coûte et rapporte chaque scène", () => {
           Boolean(rewardArchetypeTag ?? requiresPurge)
       ).toBe(true);
       expect(take.gold >= 0 && take.hp >= 0).toBe(true);
-      expect(take.isRemembered).toBe(true);
+      expect(take.scribeResponse).toBe(-1);
     }
   );
 
@@ -439,23 +443,19 @@ describe("ce que coûte et rapporte chaque scène", () => {
     }
   });
 
-  it("raconte toute l'histoire dès la D1, et sa moitié en D0", () => {
-    const offered = (level: number) => {
-      let state = { ...run, selectedDifficultyLevel: level };
-      return scenes
-        .slice(2)
-        .filter((scene) => {
-          const known = SCRIBE_SCENE_IDS.slice(
-            0,
-            SCRIBE_SCENE_IDS.indexOf(scene.id as never)
-          );
-          state = { ...state, seenEventIds: [...known] };
-          return isOffered(scene, state);
+  it("ouvre deux scènes de plus à chaque difficulté, jusqu'à la D4", () => {
+    const offered = (level: number) =>
+      scenes.filter((scene, index) =>
+        isOffered(scene, {
+          ...run,
+          // Les deux premières se vivent aux étages 1 et 2.
+          floor: index < 2 ? 1 : 3,
+          currentBiome: "LIBRARY",
+          selectedDifficultyLevel: level,
+          seenEventIds: SCRIBE_SCENE_IDS.slice(0, index),
         })
-        .map(({ id }) => id);
-    };
-    expect(offered(1)).toEqual(SCRIBE_SCENE_IDS.slice(2));
-    expect(offered(0)).toEqual(SCRIBE_SCENE_IDS.slice(2, 4));
+      ).length;
+    expect([0, 1, 2, 3, 4, 5].map(offered)).toEqual([2, 4, 6, 8, 10, 10]);
   });
 });
 
@@ -514,7 +514,7 @@ describe("une rencontre du Scribe par partie (NAR-02c)", () => {
     const met = {
       ...startRun({}),
       ...elsewhere,
-      selectedDifficultyLevel: 1,
+      selectedDifficultyLevel: 2,
       seenEventIds: SCRIBE_SCENE_IDS.slice(0, 1),
       scribeMemory: Object.fromEntries(
         SCRIBE_SCENE_IDS.slice(0, 5).map((id) => [id, 1])
@@ -532,6 +532,23 @@ describe("une rencontre du Scribe par partie (NAR-02c)", () => {
     expect(draws(twice).every(({ id }) => id === SCRIBE_SCENE_IDS[5])).toBe(
       false
     );
+  });
+
+  it("en garde une de plus quand l'histoire est en retard sur la difficulté", () => {
+    const met = {
+      ...startRun({}),
+      ...elsewhere,
+      floor: 2,
+      seenEventIds: SCRIBE_SCENE_IDS.slice(0, 1),
+      scribeMemory: Object.fromEntries(
+        SCRIBE_SCENE_IDS.slice(0, 5).map((id) => [id, 1])
+      ),
+    };
+    const isKept = (selectedDifficultyLevel: number) =>
+      draws({ ...met, selectedDifficultyLevel }).every(
+        ({ id }) => id === SCRIBE_SCENE_IDS[5]
+      );
+    expect([2, 3, 4].map(isKept)).toEqual([false, true, true]);
   });
 
   it("n'impose rien quand aucune scène n'est possible", () => {

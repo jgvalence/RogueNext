@@ -7,7 +7,7 @@ import {
 } from "./bestiary";
 import { readDeckStyle } from "./elite-rules/the-censor";
 import { isInfiniteRunConditionId } from "./run-conditions";
-import { getScribeSceneResponse } from "./scribe-memory";
+import { getScribeSceneResponse, type ScribeAnswers } from "./scribe-memory";
 import type { RunState } from "../schemas/run-state";
 
 /*
@@ -15,8 +15,11 @@ import type { RunState } from "../schemas/run-state";
  * the door opens, and nothing that happens behind it can take it back.
  */
 
-/** The door is there after each victory, but opens from this difficulty on. */
-export const CENSOR_DOOR_LEVEL = 1;
+/**
+ * The door is there after each victory, but opens from this difficulty on: the
+ * same as the last meetings with the Erased Scribe, who tells who is behind.
+ */
+export const CENSOR_DOOR_LEVEL = 4;
 
 export type CensorDoor = "NONE" | "CLOSED" | "OPEN";
 
@@ -84,7 +87,7 @@ export function recordCensorFight(
 /** How the story ends, from what the hero answered to the Erased Scribe. */
 export type CensorEnding = "DEFEND" | "NUANCE" | "ERASE" | "UNKNOWN";
 
-export function getCensorEnding(run: RunState): CensorEnding {
+export function getCensorEnding(run: ScribeAnswers): CensorEnding {
   switch (getScribeSceneResponse(run, "scribe_9_the_choice")) {
     case 1:
       return "DEFEND";

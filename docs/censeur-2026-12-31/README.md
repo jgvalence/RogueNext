@@ -20,7 +20,31 @@ Règles `2026-12-31.3`. Code : `src/game/data/censor.ts`, `src/game/engine/elite
 
 Les dégâts s’ajoutent à chacun de ses coups.
 
+## Quand il se bat, et quand l’histoire avance
+
+Demande du joueur, le 31 décembre : l’histoire s’étale sur les difficultés. Deux rencontres du Scribe Effacé s’ouvrent à chaque niveau, de la D0 à la D4 (`getScribeSceneLevel`). La porte est fermée jusqu’à la D3, avec un indice différent à chaque difficulté, puis ouverte en D4 et D5 (`CENSOR_DOOR_LEVEL`). Avant ce choix, elle s’ouvrait dès la D1, et le joueur battait un inconnu.
+
+Une rencontre par partie, deux au dernier étage, et une de plus quand l’histoire est en retard sur la difficulté. Quarante comptes simulés, routes au hasard, chaque partie menée jusqu’au bout :
+
+| Parties jouées de la D0 à la D3 | Première partie en D4 | Scène 9 (médiane) | Scène 10 (médiane) |
+| ------------------------------- | :-------------------: | :---------------: | :----------------: |
+| 1, 1, 1, 1                      |           5           |         8         |         10         |
+| 2, 2, 2, 2                      |           9           |        10         |         12         |
+| 3, 3, 4, 4                      |          15           |        16         |         18         |
+
+Sans la rencontre de la scène 9, la fin reste « Celui qui écrivait », qui renvoie le joueur vers le Scribe. La page « Scribe Effacé » de la Bibliothèque garde les rencontres, les réponses et leur effet.
+
 ## Mesures
+
+Les niveaux D1 à D3 ne servent plus en jeu ; ils restent ici comme repères. Sur les 119 decks de la D4 et de la D5, les seuls qui passent encore la porte :
+
+| Réponses données          | Ensemble | Scribe | Bibliothécaire |   Fou   |  Griot  |
+| ------------------------- | :------: | :----: | :------------: | :-----: | :-----: |
+| Aucun souvenir            |   40 %   | 2 / 24 |    15 / 33     | 8 / 29  | 23 / 33 |
+| Aidé dans les dix scènes  |   50 %   | 6 / 24 |    19 / 33     | 13 / 29 | 22 / 33 |
+| Servi dans les dix scènes |   29 %   | 1 / 24 |    12 / 33     | 4 / 29  | 18 / 33 |
+
+Toutes difficultés confondues :
 
 Le robot a gagné 440 parties de la D1 à la D5. Le combat est rejoué avec 299 de ces decks, répartis entre les difficultés et les héros.
 
@@ -57,7 +81,7 @@ Dans les scènes 5 et 9, l’aide mettait une malédiction dans le deck. Elle co
 
 ## Limites
 
-- L’écart entre le Scribe et le Griot est trop grand. Il existe déjà dans les parties entières, et un combat long l’agrandit. À reprendre avec l’équilibre des héros (NAR-03d).
+- L’écart entre le Scribe et le Griot est trop grand, surtout en D4 et D5 (2 victoires sur 24 contre 23 sur 33). Il existe déjà dans les parties entières, et un combat long l’agrandit. À reprendre avec l’équilibre des héros (NAR-03d).
 - Un robot plus faible, qui choisit ses cartes une par une, gagne 18 fois sur 100.
 - Seuls 15 des 299 decks ont un allié : les alliés face au Censeur sont peu mesurés.
 - Aucun joueur ne l’a encore affronté.
