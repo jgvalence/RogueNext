@@ -44,6 +44,49 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    id: "2026-12-31.4",
+    date: "2026-12-31",
+    title: {
+      fr: "Tout se voit d’un coup d’œil",
+      en: "Everything at a glance",
+    },
+    summary: {
+      fr: "Seul l’affichage change : les règles du jeu restent les mêmes.",
+      en: "Only the display changes: the rules of the game stay the same.",
+    },
+    sections: [
+      {
+        kind: "interface",
+        items: [
+          {
+            fr: "La carte montre les salles à choisir juste à côté du plan : plus besoin de faire défiler la page. Le boss a son propre signe, une couronne.",
+            en: "The map shows the rooms to choose right beside the plan: no more scrolling. The boss has its own sign, a crown.",
+          },
+          {
+            fr: "Événements, repos, coffres et antichambre : l’histoire et tous les choix tiennent ensemble à l’écran, aussi sur un téléphone tenu en largeur.",
+            en: "Events, rest, vaults and anteroom: the story and all the choices fit on screen together, also on a phone held sideways.",
+          },
+          {
+            fr: "Choix du royaume, victoire et défaite : les boutons restent toujours visibles.",
+            en: "Realm choice, victory and defeat: the buttons always stay in sight.",
+          },
+          {
+            fr: "Chaque lieu garde le même nom partout : combat, élite, événement, halte de repos, forge des marges, antichambre, boss. On parle partout de « royaume » et de « retirer une carte ».",
+            en: "Each place keeps the same name everywhere: fight, elite, event, rest site, forge, anteroom, boss. The game now always says “realm” and “remove a card”.",
+          },
+          {
+            fr: "Sur téléphone, les cartes proposées après un combat montrent leur illustration.",
+            en: "On phones, the cards offered after a fight show their picture.",
+          },
+          {
+            fr: "L’Encre est toujours bleue et les PV toujours rouges, dans tous les royaumes et sur tous les écrans.",
+            en: "Ink is always blue and HP always red, in every realm and on every screen.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "2026-12-31.3",
     date: "2026-12-31",
     rulesVersion: "2026-12-31.3",
