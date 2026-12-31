@@ -5,8 +5,18 @@ import { buildAllyDefsMap, buildCardDefsMap, buildEnemyDefsMap } from "../data";
 import { getBuffStacks } from "../engine/buffs";
 import { canPlayCard, playCard } from "../engine/cards";
 import { getCardEnergyCost } from "../engine/card-cost";
-import { beginFirstTurn, checkCombatEnd, endPlayerTurn, initCombat, startPlayerTurn } from "../engine/combat";
-import { getEliteRule, SOUL_CARD_ID, synchronizeEliteRules } from "../engine/elite-rules";
+import {
+  beginFirstTurn,
+  checkCombatEnd,
+  endPlayerTurn,
+  initCombat,
+  startPlayerTurn,
+} from "../engine/combat";
+import {
+  getEliteRule,
+  SOUL_CARD_ID,
+  synchronizeEliteRules,
+} from "../engine/elite-rules";
 import { executeOneEnemyTurn } from "../engine/enemies";
 import { getEnemyIntentRuleExtras } from "../engine/enemy-intent-preview";
 import { computeIncomingDamage } from "../engine/incoming-damage";
@@ -223,6 +233,29 @@ describe("rules of the elites", () => {
     expect(elite(next(broken)).block).toBe(cover);
   });
 
+  it("the Venom Wyrm sheds its ailments once, at half its HP", () => {
+    const start = fight("venom_wyrm", 1, "Serpent Strike");
+    const buffs = [
+      { type: "POISON" as const, stacks: 9 },
+      { type: "WEAK" as const, stacks: 1, duration: 2 },
+    ];
+    const half = Math.floor(elite(start).maxHp / 2);
+    const sick = (hp: number) =>
+      synchronizeEliteRules({
+        ...start,
+        enemies: [{ ...elite(start), currentHp: hp, buffs }],
+      });
+    expect(elite(sick(half + 1)).buffs).toEqual(buffs);
+    const molted = sick(half);
+    expect(elite(molted).buffs.map(({ type }) => type)).toEqual(["STRENGTH"]);
+    expect(badge(molted)).toBeNull();
+    const again = {
+      ...molted,
+      enemies: [{ ...elite(molted), currentHp: 5, buffs }],
+    };
+    expect(elite(synchronizeEliteRules(again)).buffs).toEqual(buffs);
+  });
+
   it("the Valkyrie takes the card she called, or lets it be played", () => {
     const start = fight("valkyrie", 2, "Divine Spear");
     const { cardId } = start.markedCard!;
@@ -378,6 +411,18 @@ describe("rules of the elites", () => {
     expect(elite(endPlayerTurn(withHp(empty, 2))).currentHp).toBe(1);
   });
 
+  it("the heaviest elites are softer in D1", () => {
+    const colossus = fight("tome_colossus", 1, "Titan Crush");
+    expect(badge(colossus)).toMatchObject({
+      cover: Math.ceil(elite(colossus).maxHp * 0.1),
+      thorns: 1,
+      anger: 25,
+    });
+    // 4 feathers worth 1 each, and a tribute of 1.
+    expect(lose(fight("quetzal_harbinger", 1, "Solar Talon"))).toBe(22);
+    expect(lose(fight("huitzilopochtli_enforcer", 1, "Sun Cleave"))).toBe(19);
+  });
+
   it("each card played is a step away from the Wild Hunt Hound", () => {
     let state = fight("wild_hunt_hound", 1, "Hunt Strike");
     const losses = [lose(state)];
@@ -421,4 +466,23 @@ describe("rules of the elites", () => {
     const won = play(withHp(start, 1), "strike");
     expect(cost(won, ids.at(-1)!)).toBe(1);
   });
+
+  it.each([...enemyDefs.values()].filter((e) => e.isElite).map(({ id }) => id))(
+    "%s has a rule from D1 on, and none in an older save",
+    (id) => {
+      const ability = enemyDefs.get(id)!.abilities[0]!.name;
+      expect(badge(fight(id, 1, ability))).not.toBeNull();
+      expect(badge(fight(id, 0, ability))).toBeNull();
+      const start = fight(id, 2, ability);
+      const old = {
+        ...start,
+        markedCard: undefined,
+        enemies: [{ ...elite(start), mechanicFlags: {}, buffs: [], block: 0 }],
+      };
+      expect(badge(old)).toBeNull();
+      const after = next(old);
+      expect(elite(after).mechanicFlags?.strikeHit).toBeUndefined();
+      expect(after.markedCard).toBeUndefined();
+    }
+  );
 });

@@ -2268,6 +2268,11 @@ export const fr = {
         label: "Reliure de fer",
         text: "À chaque tour, il se couvre de {{cover}} Armure et a {{thorns}} Épines tant qu’elle tient. Si elle tient encore à la fin de votre tour, son attaque fait {{anger}} % de plus",
       },
+      venom_wyrm: {
+        badge: "VA MUER",
+        label: "Mue",
+        text: "À {{max}} PV, il mue une fois : il perd tous ses malus et gagne {{value}} Force",
+      },
       valkyrie: {
         badge: "APPEL",
         label: "Appel du Valhalla",

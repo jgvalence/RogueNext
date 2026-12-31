@@ -2400,6 +2400,11 @@ export const en = {
         label: "Iron Binding",
         text: "Each turn, it covers itself with {{cover}} Block and has {{thorns}} Thorns while it holds. If it still holds at the end of your turn, its attack deals {{anger}}% more",
       },
+      venom_wyrm: {
+        badge: "WILL MOLT",
+        label: "Molt",
+        text: "At {{max}} HP, it molts once: it loses all its debuffs and gains {{value}} Strength",
+      },
       valkyrie: {
         badge: "CALL",
         label: "Call of Valhalla",

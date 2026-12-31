@@ -19,6 +19,7 @@ import { QUETZAL_HARBINGER } from "./quetzal-harbinger";
 import { SEKHMET_CHOSEN } from "./sekhmet-chosen";
 import { TOME_COLOSSUS } from "./tome-colossus";
 import { VALKYRIE } from "./valkyrie";
+import { VENOM_WYRM } from "./venom-wyrm";
 import { WILD_HUNT_HOUND } from "./wild-hunt-hound";
 import { alive, flag, setFlags } from "./shared";
 import type { EliteRule } from "./types";
@@ -46,6 +47,7 @@ const RULES: Partial<Record<string, EliteRule>> = {
   sekhmet_chosen: SEKHMET_CHOSEN,
   tome_colossus: TOME_COLOSSUS,
   valkyrie: VALKYRIE,
+  venom_wyrm: VENOM_WYRM,
   wild_hunt_hound: WILD_HUNT_HOUND,
 };
 

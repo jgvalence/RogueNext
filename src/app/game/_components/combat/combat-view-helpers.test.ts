@@ -1,10 +1,26 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { i18n } from "@/lib/i18n";
-import { buildEnemyDefsMap } from "@/game/data";
+import {
+  buildAllyDefsMap,
+  buildCardDefsMap,
+  buildEnemyDefsMap,
+} from "@/game/data";
+import { initCombat } from "@/game/engine/combat";
+import { createRNG } from "@/game/engine/rng";
+import { makeTestRunState } from "@/test/factories/game-state";
 import { resolveEnemyAbilityTarget } from "@/game/engine/enemies";
 import type { CombatState, TurnDisruption } from "@/game/schemas/combat-state";
 import type { EnemyState, PlayerState } from "@/game/schemas/entities";
-import { buildEnemyStatusMarkers, buildEnemyIntentChips, buildPlayerStatusMarkers, computeEnemyEffectDamagePreview, getAnnouncedTarget, localizeCardStepPattern, resolveEnemyIntentTargetLabel, summarizeEnemyIntentChips } from "./combat-view-helpers";
+import {
+  buildEnemyStatusMarkers,
+  buildEnemyIntentChips,
+  buildPlayerStatusMarkers,
+  computeEnemyEffectDamagePreview,
+  getAnnouncedTarget,
+  localizeCardStepPattern,
+  resolveEnemyIntentTargetLabel,
+  summarizeEnemyIntentChips,
+} from "./combat-view-helpers";
 
 const emptyDisruption = (): TurnDisruption => ({
   extraCardCost: 0,
@@ -281,6 +297,48 @@ describe("enemy intent previews", () => {
       ],
     ]);
   });
+
+  it.each(["fr", "en"])(
+    "writes every number of every rule in %s",
+    async (l) => {
+      await i18n.changeLanguage(l);
+      const ruled = [
+        ...[...buildEnemyDefsMap().values()].filter((e) => e.isElite),
+        ...[...buildEnemyDefsMap().values()].filter((e) =>
+          [
+            "scroll_serpent",
+            "draugr",
+            "satyr",
+            "scarab_swarm",
+            "star_spawn",
+            "tzitzimitl",
+            "sidhe_raider",
+            "kikimora",
+            "tokoloshe",
+          ].includes(e.id)
+        ),
+      ];
+      expect(ruled).toHaveLength(28);
+      const texts = ruled.map(({ id }) => {
+        const combat = initCombat(
+          makeTestRunState({ floor: 1, selectedDifficultyLevel: 2 }),
+          [id, "ink_slime"],
+          buildEnemyDefsMap(),
+          buildAllyDefsMap(),
+          buildCardDefsMap(),
+          createRNG(id)
+        );
+        const marker = buildEnemyStatusMarkers(combat.enemies[0]!, combat).find(
+          ({ key }) => key.startsWith("rule-")
+        );
+        expect(marker, id).toBeDefined();
+        const text = `${marker!.compactLabel} | ${marker!.detailText}`;
+        expect(text).not.toMatch(/\{\{|enemyCard\.|undefined|NaN/);
+        return text;
+      });
+      expect(new Set(texts).size).toBe(28);
+    }
+  );
 
   it("writes the rule of an ordinary enemy and announces it", async () => {
     await i18n.changeLanguage("fr");
