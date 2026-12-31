@@ -44,6 +44,62 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    id: "2026-12-31.2",
+    date: "2026-12-31",
+    title: {
+      fr: "Des combats plus faciles à lire",
+      en: "Fights that are easier to read",
+    },
+    summary: {
+      fr: "Seul l’affichage change : les règles du jeu restent les mêmes.",
+      en: "Only the display changes: the rules of the game stay the same.",
+    },
+    sections: [
+      {
+        kind: "interface",
+        items: [
+          {
+            fr: "Boss, sur téléphone : la règle s’ouvre par-dessus le combat et se ferme avec « Compris ». Elle ne repousse plus vos cartes hors de l’écran.",
+            en: "Bosses, on a phone: the rule opens over the fight and closes with “Got it”. It no longer pushes your cards off the screen.",
+          },
+          {
+            fr: "Cartes en main, sur ordinateur : elles sont plus larges et leur texte est plus grand, surtout sur un grand écran. Au survol, il grandit encore et s’affiche en entier.",
+            en: "Cards in hand, on a computer: they are wider and their text is larger, above all on a big screen. Under the mouse, it grows again and shows in full.",
+          },
+          {
+            fr: "PV, Armure, intentions des ennemis, Énergie et Encre s’écrivent en plus grand. L’Armure n’est plus écrite deux fois.",
+            en: "HP, Block, enemy intents, Energy and Ink are written larger. Block is no longer written twice.",
+          },
+          {
+            fr: "Sur ordinateur, la règle propre à un ennemi s’affiche avant ses états : elle ne se cache plus derrière « +2 ».",
+            en: "On a computer, an enemy’s own rule shows before its states: it no longer hides behind “+2”.",
+          },
+          {
+            fr: "Sur ordinateur, un ennemi vaincu laisse sa place, et les autres se recentrent.",
+            en: "On a computer, a defeated enemy leaves its place, and the others move back to the centre.",
+          },
+          {
+            fr: "Téléphone tenu debout : les cartes sont un peu plus étroites, pour en voir deux entières et le début de la troisième.",
+            en: "Phone held upright: cards are a little narrower, so that you see two whole ones and the start of the third.",
+          },
+        ],
+      },
+      {
+        kind: "fixes",
+        items: [
+          {
+            fr: "Sur un écran d’ordinateur peu haut, le bas des fiches ennemies n’est plus caché par la main.",
+            en: "On a short computer screen, the hand no longer hides the bottom of the enemies.",
+          },
+          {
+            fr: "Sur téléphone, les boutons du haut sont plus faciles à toucher.",
+            en: "On a phone, the buttons at the top are easier to tap.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "2026-12-31.1",
     date: "2026-12-31",
     rulesVersion: "2026-12-31.1",
