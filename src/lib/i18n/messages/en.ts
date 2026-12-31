@@ -281,11 +281,11 @@ export const en = {
         "The Library is your long-term progression hub. Resources earned during expeditions are spent here to unlock stories that strengthen every future expedition.",
       resourcesTitle: "Resources",
       resourcesDescription:
-        "Elites and bosses grant the resource of their biome, more on each difficulty. The bar at the top shows your current stock so you can see which stories you can afford.",
+        "Elites and bosses grant the resource of their realm, more on each difficulty. The bar at the top shows your current stock so you can see which stories you can afford.",
       treeTitle: "Skill tree",
       treeDescription:
         "Each book is a node in the tree. Unlocking a story grants a permanent bonus, but deeper branches require prerequisites or more resources first.",
-      tip: "Start with the accessible Library biome nodes, then branch out as your expeditions bring back more resources.",
+      tip: "Start with the accessible Library realm nodes, then branch out as your expeditions bring back more resources.",
       gotIt: "Explore the library",
     },
     guidedStoryTutorial: {
@@ -371,7 +371,7 @@ export const en = {
       cards: "Cards",
       relics: "Relics",
     },
-    allBiomes: "All biomes",
+    allBiomes: "All realms",
     allTypes: "All types",
     attack: "Attack",
     defenseSkill: "Defense (Skill)",
@@ -435,7 +435,7 @@ export const en = {
     discoveredCount: "{{discovered}}/{{total}} entries discovered",
     backToLibrary: "Back to Library",
     startRun: "Start Expedition",
-    allBiomes: "All biomes",
+    allBiomes: "All realms",
     allTypes: "All types",
     noEntries: "No entries match this filter.",
     type: {
@@ -624,7 +624,7 @@ export const en = {
       infinite_mode: {
         name: "Infinite Mode",
         description:
-          "No floor cap. No biome resources are granted at the end of the expedition. Difficulty spikes hard after floor 3.",
+          "No floor cap. No realm resources are granted at the end of the expedition. Difficulty spikes hard after floor 3.",
       },
     },
   },
@@ -654,7 +654,7 @@ export const en = {
         journey: {
           symbol: "→",
           title: "Every attempt matters",
-          text: "Cross rooms, choose your battles, and build a deck that can reach the biome guardian. Defeat ends the expedition, but recovered stories, knowledge, and some unlocks prepare your next return.",
+          text: "Cross rooms, choose your battles, and build a deck that can reach the boss of the realm. Defeat ends the expedition, but recovered stories, knowledge, and some unlocks prepare your next return.",
         },
       },
       goals: {
@@ -710,7 +710,7 @@ export const en = {
       "Standard 3-floor expedition with regular progression and end-of-expedition rewards.",
     modeInfinite: "Infinite",
     modeInfiniteDescription:
-      "No floor cap. Designed for leaderboard climbs. No biome resources are awarded.",
+      "No floor cap. Designed for leaderboard climbs. No realm resources are awarded.",
     continue: "Start Expedition",
     missingDifficulty: "Choose a difficulty.",
     missingStartingCard: "Choose your story card.",
@@ -783,10 +783,10 @@ export const en = {
     devBossSelector: {
       kicker: "DEV Boss Room",
       subtitle:
-        "Override the next boss encounter by choosing a biome and one of its bosses.",
-      biomeLabel: "Biome",
+        "Override the next boss encounter by choosing a realm and one of its bosses.",
+      biomeLabel: "Realm",
       bossLabel: "Boss",
-      plannedBoss: "Planned room boss: {{boss}} from {{biome}}",
+      plannedBoss: "Planned room boss: {{boss}} ({{biome}})",
     },
     devShortcut: {
       kicker: "DEV Shortcut",
@@ -796,13 +796,13 @@ export const en = {
     relicBossSelector: {
       kicker: "Relic Boss Choice",
       subtitle:
-        "Spend your relic charge to choose which boss of this biome you face.",
-      biomeLabel: "Biome",
+        "Spend your relic charge to choose which boss of this realm you face.",
+      biomeLabel: "Realm",
       bossLabel: "Boss",
-      plannedBoss: "Planned room boss: {{boss}} from {{biome}}",
+      plannedBoss: "Planned room boss: {{boss}} ({{biome}})",
       readyKicker: "Relic Ready",
       readySubtitle:
-        "Hunter's Signet is unused. You can spend it here to choose the biome boss.",
+        "Hunter's Signet is unused. You can spend it here to choose the boss of the realm.",
       useAction: "Use Hunter's Signet",
       cancelAction: "Keep It For Later",
     },
@@ -811,15 +811,15 @@ export const en = {
     enemyCount_other: "{{count}} enemies",
     combatPreview: {
       resourcesLabel: "Resources",
-      resourcesBonusHint: "Random bonus: +1 other biome",
+      resourcesBonusHint: "Random bonus: +1 other realm",
       resourcesBonusShort: "+1?",
     },
     floorComplete: "Floor complete!",
     roomType: {
-      COMBAT: "Encounter",
-      COMBAT_ELITE: "Elite Trial",
+      COMBAT: "Fight",
+      COMBAT_ELITE: "Elite",
       MERCHANT: "Merchant",
-      SPECIAL: "Chronicle",
+      SPECIAL: "Event",
       SPECIAL_EVENT: "Event",
       SPECIAL_HEAL: "Rest Site",
       SPECIAL_UPGRADE: "Forge",
@@ -833,7 +833,7 @@ export const en = {
       EVENT: "Event",
       HEAL: "Rest",
       UPGRADE: "Forge",
-      PRE_BOSS: "Before the boss",
+      PRE_BOSS: "Anteroom",
       BOSS: "Boss",
     },
     purpose: {
@@ -851,7 +851,7 @@ export const en = {
       later: "Further along your route",
       closed: "Out of reach",
     },
-    bossRoom: "Boss Lair",
+    bossRoom: "Boss",
     reward: {
       goldRange: "+{{min}} to {{max}} gold",
       card: "Card",
@@ -1803,6 +1803,7 @@ export const en = {
       stakes:
         "Your victory is already saved: losing here takes nothing away. You and your allies are back to full HP, and the items you have left can be used. One attempt for each victory; closing the page ends it.",
       enter: "Push the door",
+      seeDoor: "See the door",
       opening: "The door opens…",
       beaten: "The Censor is beaten at difficulty {{difficulty}}.",
       stillThere:
@@ -1876,11 +1877,11 @@ export const en = {
       },
       elite: {
         title: "The elite still guards this chapter",
-        text: "You reached a guardian more dangerous than ordinary creatures, but it broke your expedition. This was never meant to be a fair fight: elites demand a prepared deck, reliable defense, and the right moment to spend your ink.",
+        text: "You reached an elite, more dangerous than ordinary creatures, and it broke your expedition. This was never meant to be a fair fight: elites demand a prepared deck, reliable defense, and the right moment to spend your ink.",
       },
       boss: {
-        title: "The guardian refuses to yield the story",
-        text: "The heart of the tale was within reach. Its guardian closed the chapter before you could free it. You now know part of its design; your next expedition can be built to answer it.",
+        title: "The boss refuses to yield the story",
+        text: "The heart of the tale was within reach. The boss closed the chapter before you could free it. You now know part of its design; your next expedition can be built to answer it.",
       },
       returnPromise:
         "The Panlibrarium will remember this attempt. Return to the Library, learn, then open the book again.",
@@ -3349,12 +3350,12 @@ export const en = {
       "The torches flicker without reason. The room beyond presses heavy on the air — patient, dense, waiting.",
     subtitle: "One path. Choose it carefully.",
     hp: "HP: {{current}}/{{max}}",
-    healTitle: "Restoration Basin",
+    healTitle: "Rest Site",
     healDesc:
       "The water flowing over these stones smells of ink. Something written into these walls can still close your wounds.",
-    upgradeTitle: "The Copyist's Table",
+    upgradeTitle: "Forge",
     upgradeDesc:
-      "A workbench covered in illuminator's tools. Refine one card before the final trial.",
+      "A workbench covered in illuminator's tools. Upgrade a card before the boss.",
     upgradeHint: "Choose a card to compare its two upgrades",
     upgradeNone: "No card left to upgrade",
     healFull: "Already at full HP: move on with no gain",
@@ -3392,7 +3393,7 @@ export const en = {
     healAction: "Heal",
     healChoiceHint:
       "Choose between healing for free or purging a card through a costly blood sacrifice.",
-    healPurgeAction: "Purge a card",
+    healPurgeAction: "Remove a card",
     upgradeTitle: "Forge",
     upgradeHint: "Choose a card to compare its two upgrades",
     upgradeAction: "Upgrade",
@@ -3479,8 +3480,8 @@ export const en = {
     itemName: {
       heal: "Heal",
       maxHp: "Max HP",
-      purge: "Purge",
-      bloodPurge: "Blood Purge",
+      purge: "Remove a card",
+      bloodPurge: "Remove for HP",
       ally: "Ally",
       relic: "Relic",
       item: "Item",
@@ -3489,9 +3490,9 @@ export const en = {
       heal: "Restore {{amount}} HP",
       maxHp: "+{{amount}} Max HP",
       purge:
-        "Remove 1 card from your deck. Each purge you buy makes the next ones dearer.",
+        "Remove 1 card from your deck. Each removal you buy makes the next ones dearer.",
       bloodPurge:
-        "Remove 1 card from your deck by sacrificing {{amount}} HP. Each purge you buy makes the next ones dearer.",
+        "Remove 1 card from your deck by sacrificing {{amount}} HP. Each removal you buy makes the next ones dearer.",
     },
     lockedAlly: {
       title: "Closed slot",
@@ -3516,12 +3517,12 @@ export const en = {
     },
     priceGold: "{{price}} gold",
     priceHp: "{{price}} HP",
-    purgesLeft: "Purges left: {{count}}",
-    reroll: "Reroll shop ({{price}} gold)",
-    rerollFree: "Reroll shop (free)",
+    purgesLeft: "Removals left: {{count}}",
+    reroll: "Renew the offers ({{price}} gold)",
+    rerollFree: "Renew the offers (free)",
     autoRestock: "Haggler's Satchel: auto-restock {{count}} charge left.",
-    leave: "Leave shop",
-    purgePickerTitle: "Purge - choose a card to remove",
+    leave: "Leave the merchant",
+    purgePickerTitle: "Choose a card to remove",
     purgePickerSubtitle:
       "This card will be permanently removed from your deck.",
     purgePickerPrice:
@@ -3537,7 +3538,7 @@ export const en = {
       overview: {
         title: "Overview",
         emoji: "📚",
-        text: "Panlibrarium is a roguelike deck-builder: you progress room by room, strengthen your deck, then face a biome boss. Every decision matters: chosen cards, relics, resource management, and combat order. Your goal is to survive all 3 floors and defeat the bosses.",
+        text: "Panlibrarium is a roguelike deck-builder: you progress room by room, strengthen your deck, then face the boss of the realm. Every decision matters: chosen cards, relics, resource management, and combat order. Your goal is to survive all 3 floors and defeat the bosses.",
       },
       runStructure: {
         title: "Run structure",
@@ -3546,7 +3547,7 @@ export const en = {
           "An expedition spans 3 floors.",
           "Each floor has 8 rooms, climbed from bottom to top.",
           "Difficulty ramps up progressively until the boss fight.",
-          "After a boss, you move to the next biome with new enemies and themes.",
+          "After a boss, you move to the next realm with new enemies and themes.",
         ],
       },
       combat: {
@@ -3647,7 +3648,7 @@ export const en = {
           },
           {
             room: "Merchant",
-            content: "Shop: cards, relics (one per visit), items, heal, purge",
+            content: "Cards, relics (one per visit), items, heal, card removal",
             reward: "-",
           },
           {
@@ -3662,8 +3663,8 @@ export const en = {
           },
           {
             room: "Boss",
-            content: "Biome boss",
-            reward: "1 rare card, 1 relic out of 3 and biome resources",
+            content: "Boss of the realm",
+            reward: "1 rare card, 1 relic out of 3 and realm resources",
           },
         ],
       },

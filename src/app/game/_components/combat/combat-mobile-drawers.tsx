@@ -68,10 +68,6 @@ export function MobileInkPanelOverlay({
           onUsePower={onUsePower}
           unlockedPowers={unlockedInkPowers}
           allowedPowers={allowedInkPowers}
-          shellClassName={theme.inkGaugeShell}
-          labelClassName={theme.inkGaugeLabel}
-          fillClassName={theme.inkGaugeFill}
-          readyPowerClassName={theme.inkPowerReady}
         />
         <RogueButton
           type="text"

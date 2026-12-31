@@ -33,13 +33,9 @@ interface InkGaugeProps {
   onUsePower: (power: InkPowerType) => void;
   unlockedPowers?: InkPowerType[];
   allowedPowers?: InkPowerType[] | null;
-  compact?: boolean;
+  /** On a phone: the gauge is a button that opens the powers. */
   onOpenPowers?: () => void;
   showDescriptions?: boolean;
-  shellClassName?: string;
-  labelClassName?: string;
-  fillClassName?: string;
-  readyPowerClassName?: string;
   /** Another way to spend Ink, listed under the powers. */
   footer?: ReactNode;
 }
@@ -299,13 +295,8 @@ export function InkGauge({
   onUsePower,
   unlockedPowers = ["REWRITE"],
   allowedPowers = null,
-  compact = false,
   onOpenPowers,
   showDescriptions = false,
-  shellClassName,
-  labelClassName,
-  fillClassName,
-  readyPowerClassName,
   footer,
 }: InkGaugeProps) {
   const { t } = useTranslation();
@@ -335,112 +326,32 @@ export function InkGauge({
     Math.min(100, (player.inkCurrent / player.inkMax) * 100)
   );
 
-  if (compact) {
-    if (onOpenPowers) {
-      return (
-        <RogueButton
-          type="text"
-          onClick={onOpenPowers}
-          className="!flex !h-11 !w-full !min-w-0 !flex-col !items-center !justify-center !gap-0 !rounded-lg !border !border-cyan-600/50 !bg-cyan-950/60 !px-2 !text-[13px] !leading-4 !text-cyan-100"
-        >
-          <span className="font-bold tabular-nums">
-            {t("inkGauge.ink")} {player.inkCurrent}/{player.inkMax}
-          </span>
-          <span className="text-xs">{t("visual.powers")} ›</span>
-        </RogueButton>
-      );
-    }
+  if (onOpenPowers) {
     return (
-      <div
-        className={cn(
-          "space-y-1 rounded-lg border border-cyan-700/70 bg-cyan-950/35 p-1",
-          shellClassName
-        )}
+      <RogueButton
+        type="text"
+        onClick={onOpenPowers}
+        className="!flex !h-11 !w-full !min-w-0 !flex-col !items-center !justify-center !gap-0 !rounded-lg !border !border-cyan-600/50 !bg-cyan-950/60 !px-2 !text-[13px] !leading-4 !text-cyan-100"
       >
-        <div className="flex items-center gap-1">
-          <span
-            className={cn(
-              "text-[9px] font-semibold text-cyan-300",
-              labelClassName
-            )}
-          >
-            {t("inkGauge.ink")} {player.inkCurrent}/{player.inkMax}
-          </span>
-          <div className="relative h-1.5 flex-1 rounded bg-slate-700">
-            <div
-              className={cn(
-                "h-full rounded bg-cyan-500 transition-all duration-300",
-                fillClassName
-              )}
-              style={{ width: `${percent}%` }}
-            />
-          </div>
-        </div>
-        <div className="flex gap-1 overflow-x-auto">
-          {inkPowers.map((power) => {
-            const isAllowedByTutorial =
-              allowedPowers == null || allowedPowers.includes(power.type);
-            const canUse =
-              isAllowedByTutorial && canUseInkPower(combatState, power.type);
-            const cost = GAME_CONSTANTS.INK_POWER_COSTS[power.type];
-            const tooltip =
-              t("inkGauge.powerTooltip", {
-                description: powerDescription(power),
-                cost,
-              }) + powerRequirement(power.type, cost);
-
-            return (
-              <RogueTooltip key={power.type} title={tooltip}>
-                <RogueButton
-                  type="text"
-                  className={cn(
-                    "!h-auto !max-w-full !shrink-0 !whitespace-normal !rounded !px-1.5 !py-0.5 !text-[9px] !font-semibold !leading-tight !transition",
-                    canUse
-                      ? (readyPowerClassName ??
-                          "!bg-cyan-700 !text-cyan-100 hover:!bg-cyan-600")
-                      : "!cursor-not-allowed !bg-gray-700 !text-gray-500"
-                  )}
-                  disabled={!canUse}
-                  data-tutorial-power={
-                    allowedPowers?.includes(power.type) || undefined
-                  }
-                  onClick={() => onUsePower(power.type)}
-                >
-                  {t(`inkGauge.powers.${power.type}.label`, power.label)} (
-                  {cost})
-                </RogueButton>
-              </RogueTooltip>
-            );
-          })}
-        </div>
-      </div>
+        <span className="font-bold tabular-nums">
+          {t("inkGauge.ink")} {player.inkCurrent}/{player.inkMax}
+        </span>
+        <span className="text-xs">{t("visual.powers")} ›</span>
+      </RogueButton>
     );
   }
 
   return (
-    <div
-      className={cn(
-        "space-y-1 rounded-lg border border-cyan-700/70 bg-cyan-950/40 p-1.5 lg:space-y-1.5 lg:p-2",
-        shellClassName
-      )}
-    >
+    <div className="space-y-1 rounded-lg border border-cyan-700/70 bg-cyan-950/40 p-1.5 lg:space-y-1.5 lg:p-2">
       {/* Ink bar */}
       <div className="flex items-center gap-1.5 lg:gap-2">
-        <span
-          className={cn(
-            "text-[10px] font-medium text-cyan-400 lg:text-[13px]",
-            labelClassName
-          )}
-        >
+        <span className="text-[10px] font-medium text-cyan-400 lg:text-[13px]">
           {t("inkGauge.ink")}
         </span>
         <RogueTooltip title={showDescriptions ? undefined : t("inkGauge.help")}>
           <div className="relative h-2.5 flex-1 rounded bg-slate-700 lg:h-4">
             <div
-              className={cn(
-                "h-full rounded bg-cyan-500 transition-all duration-300",
-                fillClassName
-              )}
+              className="h-full rounded bg-cyan-500 transition-all duration-300"
               style={{ width: `${percent}%` }}
             />
             <span className="absolute inset-0 flex items-center justify-center text-[10px] font-bold text-white drop-shadow lg:text-[13px]">
@@ -491,8 +402,7 @@ export function InkGauge({
                   "!h-auto !w-full !min-w-0 !overflow-hidden !rounded !px-1 !py-1 !text-center !transition lg:!py-1.5",
                   "[&>span]:!inline-flex [&>span]:!w-full [&>span]:!min-w-0 [&>span]:!items-center [&>span]:!justify-center",
                   canUse
-                    ? (readyPowerClassName ??
-                        "!bg-cyan-700 !text-cyan-100 hover:!bg-cyan-600")
+                    ? "!bg-cyan-700 !text-cyan-100 hover:!bg-cyan-600"
                     : "!cursor-not-allowed !bg-gray-700 !text-gray-500"
                 )}
                 disabled={!canUse}

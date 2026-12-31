@@ -120,7 +120,7 @@ export const fr = {
     subtitle:
       "Comparez la progression infinie ou les meilleurs temps de victoire par difficulté.",
     backHome: "Accueil",
-    loadError: "Impossible de charger le classement: {{message}}",
+    loadError: "Impossible de charger le classement : {{message}}",
     empty: "Aucune statistique d'expédition disponible pour le moment.",
     emptyTimes: "Aucun temps de victoire pour ce choix.",
     formerTimesHint:
@@ -142,7 +142,7 @@ export const fr = {
         long: "16 salles (ancien format)",
       },
       summaryProgression:
-        "Classement progression: étage infini, puis victoires, difficulté max et temps.",
+        "Classement progression : étage infini, puis victoires, difficulté max et temps.",
       summaryVictoryTimeAll:
         "Classement par meilleur temps de victoire, toutes difficultés confondues.",
       summaryVictoryTimeDifficulty:
@@ -285,11 +285,11 @@ export const fr = {
         "La Bibliothèque est le lieu de votre progression permanente. Les ressources gagnées pendant vos expéditions sont dépensées ici pour débloquer des histoires qui renforceront les suivantes.",
       resourcesTitle: "Ressources",
       resourcesDescription:
-        "Les élites et les boss donnent la ressource de leur biome, davantage à chaque difficulté. Le bandeau en haut montre votre stock actuel pour savoir quelles histoires vous pouvez acheter.",
+        "Les élites et les boss donnent la ressource de leur royaume, davantage à chaque difficulté. Le bandeau en haut montre votre stock actuel pour savoir quelles histoires vous pouvez acheter.",
       treeTitle: "Arbre de compétences",
       treeDescription:
         "Chaque livre est un nœud de l'arbre. Débloquer une histoire accorde un bonus permanent, mais certaines branches demandent d'abord des prérequis ou plus de ressources.",
-      tip: "Commencez par les nœuds accessibles du biome Bibliothèque, puis ouvrez les autres branches au fil de vos expéditions.",
+      tip: "Commencez par les nœuds accessibles du royaume Bibliothèque, puis ouvrez les autres branches au fil de vos expéditions.",
       gotIt: "Explorer la bibliothèque",
     },
     guidedStoryTutorial: {
@@ -342,8 +342,8 @@ export const fr = {
         "Commencez chaque expédition avec {{count}} objets au hasard",
       startOptions_one: "+{{count}} option de départ proposée",
       startOptions_other: "+{{count}} options de départ proposées",
-      realmChoices_one: "+{{count}} monde au choix entre les étages",
-      realmChoices_other: "+{{count}} mondes au choix entre les étages",
+      realmChoices_one: "+{{count}} royaume au choix entre les étages",
+      realmChoices_other: "+{{count}} royaumes au choix entre les étages",
       cardRefusalGold: "Refuser une récompense de cartes : +{{value}} or",
       unlockInkPower: "Débloque le pouvoir d'encre {{power}}",
       unlockPowerSlot: "Débloque le pouvoir de rang {{slot}}",
@@ -381,7 +381,7 @@ export const fr = {
       cards: "Cartes",
       relics: "Reliques",
     },
-    allBiomes: "Tous les biomes",
+    allBiomes: "Tous les royaumes",
     allTypes: "Tous les types",
     attack: "Attaque",
     defenseSkill: "Défense (Compétence)",
@@ -445,7 +445,7 @@ export const fr = {
     discoveredCount: "{{discovered}}/{{total}} entrées découvertes",
     backToLibrary: "Retour bibliothèque",
     startRun: "Commencer une expédition",
-    allBiomes: "Tous les biomes",
+    allBiomes: "Tous les royaumes",
     allTypes: "Tous les types",
     noEntries: "Aucune entrée pour ce filtre.",
     type: {
@@ -637,7 +637,7 @@ export const fr = {
       infinite_mode: {
         name: "Mode infini",
         description:
-          "Pas de limite d'étages. Aucune ressource de biome en fin d'expédition. La difficulté explose après l'étage 3.",
+          "Pas de limite d'étages. Aucune ressource de royaume en fin d'expédition. La difficulté explose après l'étage 3.",
       },
     },
   },
@@ -667,7 +667,7 @@ export const fr = {
         journey: {
           symbol: "→",
           title: "Chaque tentative compte",
-          text: "Traversez les salles, choisissez vos combats et construisez un deck capable d'atteindre le gardien du biome. Une défaite met fin à l'expédition, mais les histoires retrouvées, les connaissances et certains déblocages vous préparent à revenir plus loin.",
+          text: "Traversez les salles, choisissez vos combats et construisez un deck capable d'atteindre le boss du royaume. Une défaite met fin à l'expédition, mais les histoires retrouvées, les connaissances et certains déblocages vous préparent à revenir plus loin.",
         },
       },
       goals: {
@@ -707,14 +707,14 @@ export const fr = {
     },
     sections: {
       character: "Personnage",
-      startingStoryCard: "Carte de chronique",
+      startingStoryCard: "Carte d’histoire",
       difficulty: "Difficulté",
       runType: "Type d'expédition",
       runCondition: "Option de départ",
       preGameOptions: "Options d'avant-partie",
     },
     startingStoryCardHint:
-      "Ce bonus de chronique vous laisse choisir 1 carte inhabituelle avant le départ.",
+      "Une histoire restaurée vous laisse choisir 1 carte inhabituelle avant le départ.",
     selected: "Sélectionné",
     modeType: "Mode",
     modeLockedHint:
@@ -724,10 +724,10 @@ export const fr = {
       "Expédition classique en 3 étages, avec progression standard et ressources de fin d'expédition.",
     modeInfinite: "Infini",
     modeInfiniteDescription:
-      "Pas de limite d'étages. Conçu pour grimper dans le classement. Aucune ressource de biome n'est accordée.",
+      "Pas de limite d'étages. Conçu pour grimper dans le classement. Aucune ressource de royaume n'est accordée.",
     continue: "Lancer l'expédition",
     missingDifficulty: "Choisissez une difficulté.",
-    missingStartingCard: "Choisissez votre carte de chronique.",
+    missingStartingCard: "Choisissez votre carte d’histoire.",
     characterLocked: "Personnage verrouillé",
     unlockAtRuns: "Disponible après {{count}} parties",
     difficultyLocked: "Niveau verrouillé",
@@ -764,14 +764,14 @@ export const fr = {
         subtitle: "Les histoires se mélangent",
         name: "Conservateur",
         description:
-          "La pression monte : les ennemis d’un même monde forment des groupes qui s’entraident.",
+          "La pression monte : les ennemis d’un même royaume forment des groupes qui s’entraident.",
       },
       3: {
         chapter: "Chapitre IV — Effacement",
         subtitle: "La Censure agit",
         name: "Censeur",
         description:
-          "De nouveaux ennemis apparaissent dans chaque monde. Les élites peuvent venir avec un renfort. Leurs intentions et celles des boss sont cachées tous les 3 tours. Davantage de contrôles.",
+          "De nouveaux ennemis apparaissent dans chaque royaume. Les élites peuvent venir avec un renfort. Leurs intentions et celles des boss sont cachées tous les 3 tours. Davantage de contrôles.",
       },
       4: {
         chapter: "Chapitre V — Amnésie",
@@ -797,10 +797,10 @@ export const fr = {
     devBossSelector: {
       kicker: "DEV Salle Boss",
       subtitle:
-        "Remplace le prochain combat de boss en choisissant un biome et l'un de ses boss.",
-      biomeLabel: "Biome",
+        "Remplace le prochain combat de boss en choisissant un royaume et l'un de ses boss.",
+      biomeLabel: "Royaume",
       bossLabel: "Boss",
-      plannedBoss: "Boss prévu dans la salle : {{boss}} du biome {{biome}}",
+      plannedBoss: "Boss prévu dans la salle : {{boss}} ({{biome}})",
     },
     devShortcut: {
       kicker: "Raccourci DEV",
@@ -810,13 +810,13 @@ export const fr = {
     relicBossSelector: {
       kicker: "Choix de Boss",
       subtitle:
-        "Dépensez la charge de la relique pour choisir quel boss de ce biome vous affrontez.",
-      biomeLabel: "Biome",
+        "Dépensez la charge de la relique pour choisir quel boss de ce royaume vous affrontez.",
+      biomeLabel: "Royaume",
       bossLabel: "Boss",
-      plannedBoss: "Boss prévu dans la salle : {{boss}} du biome {{biome}}",
+      plannedBoss: "Boss prévu dans la salle : {{boss}} ({{biome}})",
       readyKicker: "Relique prête",
       readySubtitle:
-        "Le Sceau du Chasseur n'a pas encore été utilisé. Vous pouvez le dépenser ici pour choisir le boss du biome.",
+        "Le Sceau du Chasseur n'a pas encore été utilisé. Vous pouvez le dépenser ici pour choisir le boss du royaume.",
       useAction: "Utiliser le Sceau du Chasseur",
       cancelAction: "Le garder pour plus tard",
     },
@@ -825,15 +825,15 @@ export const fr = {
     enemyCount_other: "{{count}} ennemis",
     combatPreview: {
       resourcesLabel: "Ressources",
-      resourcesBonusHint: "Bonus aléatoire: +1 autre biome",
+      resourcesBonusHint: "Bonus au hasard : +1 autre royaume",
       resourcesBonusShort: "+1?",
     },
     floorComplete: "Étage terminé !",
     roomType: {
-      COMBAT: "Affrontement",
-      COMBAT_ELITE: "Épreuve d'Élite",
+      COMBAT: "Combat",
+      COMBAT_ELITE: "Élite",
       MERCHANT: "Marchand",
-      SPECIAL: "Chronique",
+      SPECIAL: "Événement",
       SPECIAL_EVENT: "Événement",
       SPECIAL_HEAL: "Halte de repos",
       SPECIAL_UPGRADE: "Forge des marges",
@@ -847,7 +847,7 @@ export const fr = {
       EVENT: "Événement",
       HEAL: "Repos",
       UPGRADE: "Forge",
-      PRE_BOSS: "Avant le boss",
+      PRE_BOSS: "Antichambre",
       BOSS: "Boss",
     },
     purpose: {
@@ -865,7 +865,7 @@ export const fr = {
       later: "Plus loin sur votre route",
       closed: "Hors d’atteinte",
     },
-    bossRoom: "Antre du Boss",
+    bossRoom: "Boss",
     reward: {
       goldRange: "+{{min}} à {{max}} or",
       card: "Carte",
@@ -1504,7 +1504,7 @@ export const fr = {
     lost: "Allié mort : {{name}} quitte votre expédition.",
   },
   reward: {
-    victory: "Victoire!",
+    victory: "Victoire !",
     gold: "Or",
     step: "Récompense {{current}} sur {{total}}",
     chooseRareCard: "Choisissez une carte rare",
@@ -1514,7 +1514,7 @@ export const fr = {
     cardPicked: "Carte ajoutée au deck.",
     chooseOne: "Choisissez une seule récompense",
     noRewardChoices: "Aucune récompense disponible.",
-    chooseCardToAdd: "Choisissez une carte à ajouter à votre deck:",
+    chooseCardToAdd: "Choisissez une carte à ajouter à votre deck :",
     pickThisCard: "Choisir cette carte",
     pickThisRelic: "Choisir cette relique",
     pickThisAlly: "Choisir cet allié",
@@ -1557,7 +1557,7 @@ export const fr = {
       damage: "dégâts {{value}}",
       damageEqualBlock: "dégâts égaux à votre armure",
       damagePerDebuff: "dégâts {{value}} par {{buff}}",
-      damageIfTargetHasDebuff: "si la cible a déjà {{buff}}: dégâts {{value}}",
+      damageIfTargetHasDebuff: "si la cible a déjà {{buff}} : dégâts {{value}}",
       damagePerThisCardPlayed:
         "dégâts {{value}} par fois où cette carte a été jouée ce combat",
       damagePerCurrentInk: "dégâts {{value}} par encre actuelle, retire tout",
@@ -1650,6 +1650,7 @@ export const fr = {
       stakes:
         "Votre victoire est déjà enregistrée : perdre ici ne vous enlève rien. Vous et vos alliés retrouvez tous vos PV, et vos objets restants peuvent servir. Un seul essai par victoire ; fermer la page y met fin.",
       enter: "Pousser la porte",
+      seeDoor: "Voir la porte",
       opening: "La porte s’ouvre…",
       beaten: "Le Censeur est vaincu en difficulté {{difficulty}}.",
       stillThere:
@@ -1727,11 +1728,11 @@ export const fr = {
       },
       elite: {
         title: "L'élite gardait encore ce chapitre",
-        text: "Vous avez atteint un gardien plus dangereux que les créatures ordinaires, mais il a brisé votre expédition. Les élites exigent un deck préparé, de la défense et le bon moment pour dépenser votre Encre.",
+        text: "Vous avez atteint une élite, plus dangereuse que les créatures ordinaires, et elle a brisé votre expédition. Les élites exigent un deck préparé, de la défense et le bon moment pour dépenser votre Encre.",
       },
       boss: {
-        title: "Le gardien refuse de céder l'histoire",
-        text: "Le cœur du récit était devant vous. Son gardien a refermé le chapitre avant que vous puissiez le libérer. Vous connaissez maintenant une partie de ses mécanismes ; la prochaine expédition pourra être construite pour les contrer.",
+        title: "Le boss refuse de céder l'histoire",
+        text: "Le cœur du récit était devant vous. Le boss a refermé le chapitre avant que vous puissiez le libérer. Vous connaissez maintenant une partie de ses mécanismes ; la prochaine expédition pourra être construite pour les contrer.",
       },
       returnPromise:
         "Le Panlibrarium se souviendra de cette tentative. Retournez à la Bibliothèque, apprenez, puis ouvrez de nouveau le livre.",
@@ -3236,16 +3237,16 @@ export const fr = {
       "Les torches vacillent sans raison. La salle suivante pèse déjà sur l'air — dense, patiente, immobile.",
     subtitle: "Une seule voie. Choisissez-la avec soin.",
     hp: "PV : {{current}}/{{max}}",
-    healTitle: "Vasque de restauration",
+    healTitle: "Halte de repos",
     healDesc:
       "L'eau qui coule sur ces pierres porte l'odeur de l'encre. Quelque chose d'écrit dans ces murs peut encore vous refermer.",
-    upgradeTitle: "Table du copiste",
+    upgradeTitle: "Forge des marges",
     upgradeDesc:
-      "Un établi chargé d'outils d'enlumineur. Parfaire une carte avant l'épreuve finale.",
+      "Un établi chargé d'outils d'enlumineur. Améliorez une carte avant le boss.",
     upgradeHint: "Choisissez une carte pour comparer ses deux améliorations",
     upgradeNone: "Aucune carte à améliorer",
     healFull: "PV déjà au maximum : passer sans gain",
-    upgradeAction: "Parfaire",
+    upgradeAction: "Améliorer",
     huntTitle: "Le défi du gardien",
     huntDesc:
       "Un adversaire veille à l'entrée. Le vaincre libère un fragment de relique perdue.",
@@ -3278,8 +3279,8 @@ export const fr = {
     currentHp: "Actuel : {{current}}/{{max}}",
     healAction: "Soigner",
     healChoiceHint:
-      "Choisissez entre vous soigner gratuitement ou purifier une carte contre un lourd sacrifice de PV.",
-    healPurgeAction: "Purifier une carte",
+      "Choisissez entre vous soigner gratuitement ou retirer une carte contre un lourd sacrifice de PV.",
+    healPurgeAction: "Retirer une carte",
     upgradeTitle: "Forge des marges",
     upgradeHint: "Choisissez une carte pour comparer ses deux améliorations",
     upgradeAction: "Améliorer",
@@ -3368,8 +3369,8 @@ export const fr = {
     itemName: {
       heal: "Soin",
       maxHp: "PV max",
-      purge: "Purge",
-      bloodPurge: "Purge de sang",
+      purge: "Retirer une carte",
+      bloodPurge: "Retirer contre des PV",
       ally: "Allié",
       relic: "Relique",
       item: "Objet",
@@ -3378,9 +3379,9 @@ export const fr = {
       heal: "Restaure {{amount}} PV",
       maxHp: "+{{amount}} PV max",
       purge:
-        "Retire 1 carte de votre deck. Chaque purge achetée rend les suivantes plus chères.",
+        "Retire 1 carte de votre deck. Chaque retrait acheté rend les suivants plus chers.",
       bloodPurge:
-        "Retire 1 carte de votre deck en sacrifiant {{amount}} PV. Chaque purge achetée rend les suivantes plus chères.",
+        "Retire 1 carte de votre deck en sacrifiant {{amount}} PV. Chaque retrait acheté rend les suivants plus chers.",
     },
     lockedAlly: {
       title: "Place fermée",
@@ -3405,13 +3406,13 @@ export const fr = {
     },
     priceGold: "{{price}} or",
     priceHp: "{{price}} PV",
-    purgesLeft: "Purges restantes : {{count}}",
-    reroll: "Relancer la boutique ({{price}} or)",
-    rerollFree: "Relancer la boutique (gratuit)",
+    purgesLeft: "Retraits restants : {{count}}",
+    reroll: "Renouveler les offres ({{price}} or)",
+    rerollFree: "Renouveler les offres (gratuit)",
     autoRestock:
       "Besace du négociant : réapprovisionnement auto, {{count}} charge restante.",
-    leave: "Quitter la boutique",
-    purgePickerTitle: "Purge - choisissez une carte à retirer",
+    leave: "Quitter le marchand",
+    purgePickerTitle: "Choisissez une carte à retirer",
     purgePickerSubtitle:
       "Cette carte sera définitivement supprimée de votre deck.",
     purgePickerPrice:
@@ -3427,7 +3428,7 @@ export const fr = {
       overview: {
         title: "Aperçu",
         emoji: "📚",
-        text: "Panlibrarium est un roguelike deck-builder: vous progressez salle après salle, vous renforcez votre deck, puis vous affrontez un boss de biome. Chaque décision compte: cartes choisies, reliques, gestion de vos ressources et ordre des combats. Le but est de survivre aux 3 étages et vaincre les boss.",
+        text: "Panlibrarium est un roguelike deck-builder : vous progressez salle après salle, vous renforcez votre deck, puis vous affrontez le boss du royaume. Chaque décision compte : cartes choisies, reliques, gestion de vos ressources et ordre des combats. Le but est de survivre aux 3 étages et vaincre les boss.",
       },
       runStructure: {
         title: "Structure d'une partie",
@@ -3436,7 +3437,7 @@ export const fr = {
           "Une expédition se compose de 3 étages.",
           "Chaque étage contient 8 salles, à parcourir de bas en haut.",
           "La difficulté monte progressivement jusqu'au combat de boss.",
-          "Après un boss, vous passez au biome suivant avec de nouveaux ennemis et thèmes.",
+          "Après un boss, vous passez au royaume suivant avec de nouveaux ennemis et thèmes.",
         ],
       },
       combat: {
@@ -3446,10 +3447,10 @@ export const fr = {
           "Le combat repose sur l'énergie, la main, la pioche et la défausse. Vous jouez vos cartes pendant votre tour, puis les ennemis agissent.",
         turnTitle: "Déroulé d'un tour",
         steps: [
-          "Début de tour: énergie restaurée (3), effets des reliques appliqués.",
-          "Tour joueur: jouer des cartes depuis la main (coût en énergie).",
-          "Fin de tour: la main est défaussée, puis phase ennemie.",
-          "Phase ennemie: attaques par ordre de vitesse.",
+          "Début de tour : énergie restaurée (3), effets des reliques appliqués.",
+          "Tour joueur : jouer des cartes depuis la main (coût en énergie).",
+          "Fin de tour : la main est défaussée, puis phase ennemie.",
+          "Phase ennemie : attaques par ordre de vitesse.",
         ],
       },
       cardTypes: {
@@ -3539,7 +3540,7 @@ export const fr = {
           {
             room: "Marchand",
             content:
-              "Boutique : cartes, reliques (une par visite), objets, soins, purge",
+              "Cartes, reliques (une par visite), objets, soins, retrait d'une carte",
             reward: "-",
           },
           {
@@ -3556,9 +3557,9 @@ export const fr = {
           },
           {
             room: "Boss",
-            content: "Boss du biome",
+            content: "Boss du royaume",
             reward:
-              "1 carte rare, 1 relique parmi 3 et des ressources du biome",
+              "1 carte rare, 1 relique parmi 3 et des ressources du royaume",
           },
         ],
       },
@@ -3614,10 +3615,10 @@ export const fr = {
         title: "Conseils de départ",
         emoji: "💡",
         bullets: [
-          "Gardez un deck compact au début: moins de cartes, plus de cohérence.",
+          "Gardez un deck compact au début : moins de cartes, plus de cohérence.",
           "Priorisez les cartes de défense avant le premier boss.",
           "Dépensez l'encre quand l'impact est décisif, pas automatiquement.",
-          "Le marchand est idéal pour purger les cartes faibles et stabiliser votre plan.",
+          "Le marchand est idéal pour retirer les cartes faibles et stabiliser votre plan.",
         ],
       },
     },
@@ -3694,7 +3695,7 @@ export const fr = {
           label: "Relire les campagnes d'attrition",
           description: "Choisissez 1 carte axée sur le saignement.",
           outcomeText:
-            "Des cartes de blessures lentes, de pressions répétées et de coupures méthodiques glissent hors des pages. Rien ici n'est rapide; tout y est fatal.",
+            "Des cartes de blessures lentes, de pressions répétées et de coupures méthodiques glissent hors des pages. Rien ici n'est rapide ; tout y est fatal.",
         },
         {
           label: "Examiner les doctrines de sacrifice",
@@ -3823,7 +3824,7 @@ export const fr = {
       flavorText:
         "Assis à son pupitre, il révise un manuscrit avec une précision chirurgicale, biffant des passages entiers sans hésiter. En vous voyant entrer, il lève des yeux pales comme du papier. « Votre deck est trop verbeux. Je peux le corriger. »",
       description:
-        "La purge coûte du sang. Mais un deck allégé vaut parfois le prix.",
+        "Retirer une carte coûte du sang. Mais un deck allégé vaut parfois le prix.",
       choices: [
         {
           label: "Payer en sang",

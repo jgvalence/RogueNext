@@ -148,7 +148,7 @@ function MiniHpBar({
   return (
     <div className={cn("overflow-hidden rounded-full bg-white/15", className)}>
       <div
-        className="h-full rounded-full bg-emerald-400/80 transition-all duration-500"
+        className="h-full rounded-full bg-red-500 transition-all duration-500"
         style={{ width: `${pct}%` }}
       />
     </div>

@@ -163,7 +163,6 @@ export function CombatPlayerZone({
               onUsePower={onUseInkPower}
               unlockedPowers={unlockedInkPowers}
               allowedPowers={allowedInkPowers}
-              compact
               onOpenPowers={() =>
                 window.dispatchEvent(
                   new CustomEvent("game:mobile-combat-action", {
@@ -171,10 +170,6 @@ export function CombatPlayerZone({
                   })
                 )
               }
-              shellClassName={theme.inkGaugeShell}
-              labelClassName={theme.inkGaugeLabel}
-              fillClassName={theme.inkGaugeFill}
-              readyPowerClassName={theme.inkPowerReady}
             />
           </div>
           {usableItems.length > 0 && (
@@ -245,10 +240,6 @@ export function CombatPlayerZone({
                 onUsePower={onUseInkPower}
                 unlockedPowers={unlockedInkPowers}
                 allowedPowers={allowedInkPowers}
-                shellClassName={theme.inkGaugeShell}
-                labelClassName={theme.inkGaugeLabel}
-                fillClassName={theme.inkGaugeFill}
-                readyPowerClassName={theme.inkPowerReady}
                 footer={rewriteButton}
               />
             </div>

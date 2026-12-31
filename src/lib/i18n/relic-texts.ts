@@ -124,11 +124,11 @@ export const RELIC_TEXTS: Record<
   haggler_satchel: {
     fr: [
       "Besace du négociant",
-      "Chez chaque marchand, le premier achat (hors purge) réapprovisionne tout le stock.",
+      "Chez chaque marchand, le premier achat, sauf le retrait d’une carte, réapprovisionne tout le stock.",
     ],
     en: [
       "Haggler's Satchel",
-      "In each shop, the first purchase other than a purge refreshes the full stock.",
+      "At each merchant, the first purchase other than a card removal refreshes the full stock.",
     ],
   },
   hound_amber_fang: {
@@ -161,11 +161,11 @@ export const RELIC_TEXTS: Record<
   hunters_signet: {
     fr: [
       "Sceau du chasseur",
-      "Une fois par expédition, dans une salle de boss, vous pouvez choisir quel boss du biome actuel vous affrontez.",
+      "Une fois par expédition, dans une salle de boss, vous pouvez choisir quel boss du royaume actuel vous affrontez.",
     ],
     en: [
       "Hunter's Signet",
-      "Once per run, at a boss room, you may choose which boss of the current biome you face.",
+      "Once per run, at a boss room, you may choose which boss of the current realm you face.",
     ],
   },
   ink_stamp: {
@@ -539,12 +539,9 @@ export const RELIC_TEXTS: Record<
   atlas_of_realms: {
     fr: [
       "Atlas des royaumes",
-      "Lors du choix du prochain biome, choisissez parmi les 9 royaumes.",
+      "Pour le prochain royaume, choisissez parmi les 9.",
     ],
-    en: [
-      "Atlas of Realms",
-      "When choosing the next biome, choose from all 9 realms.",
-    ],
+    en: ["Atlas of Realms", "For the next realm, choose from all 9."],
   },
   sprite_quill_charm: {
     fr: [
@@ -566,11 +563,11 @@ export const RELIC_TEXTS: Record<
   surgeons_quill: {
     fr: [
       "Plume du chirurgien",
-      "Vous pouvez purger jusqu'à 3 fois par visite chez le marchand.",
+      "Vous pouvez retirer jusqu'à 3 cartes par visite chez le marchand.",
     ],
     en: [
       "Surgeon's Quill",
-      "You can Purge up to 3 times at each merchant visit.",
+      "You can remove up to 3 cards at each merchant visit.",
     ],
   },
   archivists_lens: {
@@ -837,11 +834,11 @@ export const RELIC_TEXTS: Record<
   library_catalog_discount: {
     fr: [
       "Remise du Catalogueur",
-      "Chez le marchand, purger une carte contre de l'or coûte 50 % de moins.",
+      "Chez le marchand, retirer une carte contre de l'or coûte 50 % de moins.",
     ],
     en: [
       "Cataloguer's Discount",
-      "At the merchant, purging a card for gold costs 50% less.",
+      "At the merchant, removing a card for gold costs 50% less.",
     ],
   },
   library_midnight_press: {
@@ -1105,11 +1102,11 @@ export const RELIC_TEXTS: Record<
   egypt_golden_canopic: {
     fr: [
       "Canopique Doré",
-      "Toutes les 5 ressources de biome gagnées en combat, gagnez-en 1 de plus. Le compte continue d'un combat à l'autre.",
+      "Toutes les 5 ressources de royaume gagnées en combat, gagnez-en 1 de plus. Le compte continue d'un combat à l'autre.",
     ],
     en: [
       "Golden Canopic",
-      "For every 5 biome resources gained in combat, gain 1 more. The count carries over between fights.",
+      "For every 5 realm resources gained in combat, gain 1 more. The count carries over between fights.",
     ],
   },
   love_deep_one_idol: {

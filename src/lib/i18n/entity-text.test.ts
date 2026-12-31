@@ -93,10 +93,10 @@ describe("relic fallback localization", () => {
     expect(
       localizeRelicDescription(
         "hunters_signet",
-        "Once per run, at a boss room, you may choose which boss of the current biome you face."
+        "Once per run, at a boss room, you may choose which boss of the current realm you face."
       )
     ).toBe(
-      "Une fois par expédition, dans une salle de boss, vous pouvez choisir quel boss du biome actuel vous affrontez."
+      "Une fois par expédition, dans une salle de boss, vous pouvez choisir quel boss du royaume actuel vous affrontez."
     );
     expect(localizeRelicName("atlas_of_realms", "Atlas of Realms")).toBe(
       "Atlas des royaumes"
@@ -106,7 +106,7 @@ describe("relic fallback localization", () => {
         "atlas_of_realms",
         "When choosing the next biome, choose from all 8 realms."
       )
-    ).toBe("Lors du choix du prochain biome, choisissez parmi les 9 royaumes.");
+    ).toBe("Pour le prochain royaume, choisissez parmi les 9.");
     expect(
       localizeRelicDescription(
         "colossus_tome_plate",

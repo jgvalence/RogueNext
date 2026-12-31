@@ -18,10 +18,6 @@ export interface CombatBiomeTheme {
   inventoryButtonSelected: string;
   endTurnReady: string;
   endTurnDisabled: string;
-  inkGaugeShell: string;
-  inkGaugeLabel: string;
-  inkGaugeFill: string;
-  inkPowerReady: string;
   drawerShell: string;
   drawerHandle: string;
   drawerClose: string;
@@ -139,11 +135,6 @@ export const COMBAT_BIOME_THEMES: Record<BiomeType, CombatBiomeTheme> = {
     endTurnReady:
       "border border-amber-200/30 bg-gradient-to-r from-amber-600 to-orange-500 text-white shadow-[0_0_18px_rgba(245,158,11,0.35)] hover:from-amber-500 hover:to-orange-400",
     endTurnDisabled: DISABLED_ACTION_CLASS,
-    inkGaugeShell: "border-amber-400/25 bg-amber-950/28",
-    inkGaugeLabel: "text-amber-200/85",
-    inkGaugeFill: "bg-amber-400",
-    inkPowerReady:
-      "!border-amber-200/35 !bg-amber-500/18 !text-amber-50 hover:!bg-amber-500/28",
     drawerShell: "border-amber-400/35 bg-slate-950/96",
     drawerHandle: "bg-amber-200/30",
     drawerClose:
@@ -177,11 +168,6 @@ export const COMBAT_BIOME_THEMES: Record<BiomeType, CombatBiomeTheme> = {
     endTurnReady:
       "border border-cyan-200/30 bg-gradient-to-r from-sky-700 to-cyan-500 text-white shadow-[0_0_18px_rgba(14,165,233,0.32)] hover:from-sky-600 hover:to-cyan-400",
     endTurnDisabled: DISABLED_ACTION_CLASS,
-    inkGaugeShell: "border-cyan-300/25 bg-sky-950/28",
-    inkGaugeLabel: "text-cyan-200/85",
-    inkGaugeFill: "bg-cyan-400",
-    inkPowerReady:
-      "!border-cyan-200/35 !bg-cyan-500/18 !text-cyan-50 hover:!bg-cyan-500/28",
     drawerShell: "border-cyan-300/35 bg-slate-950/96",
     drawerHandle: "bg-cyan-200/30",
     drawerClose:
@@ -215,11 +201,6 @@ export const COMBAT_BIOME_THEMES: Record<BiomeType, CombatBiomeTheme> = {
     endTurnReady:
       "border border-sky-200/30 bg-gradient-to-r from-sky-700 to-blue-500 text-white shadow-[0_0_18px_rgba(56,189,248,0.30)] hover:from-sky-600 hover:to-blue-400",
     endTurnDisabled: DISABLED_ACTION_CLASS,
-    inkGaugeShell: "border-sky-300/25 bg-indigo-950/28",
-    inkGaugeLabel: "text-sky-200/85",
-    inkGaugeFill: "bg-sky-400",
-    inkPowerReady:
-      "!border-sky-200/35 !bg-sky-500/18 !text-sky-50 hover:!bg-sky-500/28",
     drawerShell: "border-sky-300/35 bg-slate-950/96",
     drawerHandle: "bg-sky-200/30",
     drawerClose:
@@ -253,11 +234,6 @@ export const COMBAT_BIOME_THEMES: Record<BiomeType, CombatBiomeTheme> = {
     endTurnReady:
       "border border-yellow-200/32 bg-gradient-to-r from-yellow-600 to-orange-500 text-white shadow-[0_0_18px_rgba(251,191,36,0.34)] hover:from-yellow-500 hover:to-orange-400",
     endTurnDisabled: DISABLED_ACTION_CLASS,
-    inkGaugeShell: "border-yellow-300/25 bg-yellow-950/26",
-    inkGaugeLabel: "text-yellow-200/85",
-    inkGaugeFill: "bg-yellow-400",
-    inkPowerReady:
-      "!border-yellow-200/35 !bg-yellow-500/18 !text-yellow-50 hover:!bg-yellow-500/28",
     drawerShell: "border-yellow-300/35 bg-slate-950/96",
     drawerHandle: "bg-yellow-200/30",
     drawerClose:
@@ -291,11 +267,6 @@ export const COMBAT_BIOME_THEMES: Record<BiomeType, CombatBiomeTheme> = {
     endTurnReady:
       "border border-emerald-200/30 bg-gradient-to-r from-emerald-700 to-teal-500 text-white shadow-[0_0_18px_rgba(16,185,129,0.30)] hover:from-emerald-600 hover:to-teal-400",
     endTurnDisabled: DISABLED_ACTION_CLASS,
-    inkGaugeShell: "border-emerald-300/25 bg-emerald-950/24",
-    inkGaugeLabel: "text-emerald-200/85",
-    inkGaugeFill: "bg-emerald-400",
-    inkPowerReady:
-      "!border-emerald-200/35 !bg-emerald-500/18 !text-emerald-50 hover:!bg-emerald-500/28",
     drawerShell: "border-emerald-300/35 bg-slate-950/96",
     drawerHandle: "bg-emerald-200/30",
     drawerClose:
@@ -329,11 +300,6 @@ export const COMBAT_BIOME_THEMES: Record<BiomeType, CombatBiomeTheme> = {
     endTurnReady:
       "border border-orange-200/32 bg-gradient-to-r from-orange-700 to-amber-500 text-white shadow-[0_0_18px_rgba(249,115,22,0.32)] hover:from-orange-600 hover:to-amber-400",
     endTurnDisabled: DISABLED_ACTION_CLASS,
-    inkGaugeShell: "border-orange-300/25 bg-orange-950/24",
-    inkGaugeLabel: "text-orange-200/85",
-    inkGaugeFill: "bg-orange-400",
-    inkPowerReady:
-      "!border-orange-200/35 !bg-orange-500/18 !text-orange-50 hover:!bg-orange-500/28",
     drawerShell: "border-orange-300/35 bg-slate-950/96",
     drawerHandle: "bg-orange-200/30",
     drawerClose:
@@ -367,11 +333,6 @@ export const COMBAT_BIOME_THEMES: Record<BiomeType, CombatBiomeTheme> = {
     endTurnReady:
       "border border-emerald-200/30 bg-gradient-to-r from-emerald-700 to-lime-500 text-white shadow-[0_0_18px_rgba(16,185,129,0.30)] hover:from-emerald-600 hover:to-lime-400",
     endTurnDisabled: DISABLED_ACTION_CLASS,
-    inkGaugeShell: "border-emerald-300/25 bg-emerald-950/24",
-    inkGaugeLabel: "text-emerald-200/85",
-    inkGaugeFill: "bg-emerald-400",
-    inkPowerReady:
-      "!border-emerald-200/35 !bg-emerald-500/18 !text-emerald-50 hover:!bg-emerald-500/28",
     drawerShell: "border-emerald-300/35 bg-slate-950/96",
     drawerHandle: "bg-emerald-200/30",
     drawerClose:
@@ -405,11 +366,6 @@ export const COMBAT_BIOME_THEMES: Record<BiomeType, CombatBiomeTheme> = {
     endTurnReady:
       "border border-rose-200/30 bg-gradient-to-r from-rose-700 to-red-500 text-white shadow-[0_0_18px_rgba(244,63,94,0.30)] hover:from-rose-600 hover:to-red-400",
     endTurnDisabled: DISABLED_ACTION_CLASS,
-    inkGaugeShell: "border-rose-300/25 bg-rose-950/22",
-    inkGaugeLabel: "text-rose-200/85",
-    inkGaugeFill: "bg-rose-400",
-    inkPowerReady:
-      "!border-rose-200/35 !bg-rose-500/18 !text-rose-50 hover:!bg-rose-500/28",
     drawerShell: "border-rose-300/35 bg-slate-950/96",
     drawerHandle: "bg-rose-200/30",
     drawerClose:
@@ -443,11 +399,6 @@ export const COMBAT_BIOME_THEMES: Record<BiomeType, CombatBiomeTheme> = {
     endTurnReady:
       "border border-amber-200/32 bg-gradient-to-r from-amber-700 to-orange-500 text-white shadow-[0_0_18px_rgba(245,158,11,0.30)] hover:from-amber-600 hover:to-orange-400",
     endTurnDisabled: DISABLED_ACTION_CLASS,
-    inkGaugeShell: "border-amber-300/25 bg-amber-950/24",
-    inkGaugeLabel: "text-amber-200/85",
-    inkGaugeFill: "bg-amber-400",
-    inkPowerReady:
-      "!border-amber-200/35 !bg-amber-500/18 !text-amber-50 hover:!bg-amber-500/28",
     drawerShell: "border-amber-300/35 bg-slate-950/96",
     drawerHandle: "bg-amber-200/30",
     drawerClose:
