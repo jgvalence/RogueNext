@@ -2273,6 +2273,11 @@ export const fr = {
         label: "Charge",
         text: "Son attaque fait {{max}} % de plus, sauf si la dernière carte de votre tour est une Compétence. Si c’est une Attaque, il devient Vulnérable après avoir frappé",
       },
+      lernaean_broodling: {
+        badge: "TÊTES {{value}}/{{max}}",
+        label: "Têtes qui repoussent",
+        text: "Une carte qui lui fait perdre plus de {{cut}} PV lui donne une tête de plus : chaque tête ajoute une morsure de {{bite}} à ses attaques. Têtes : {{value}}, {{max}} au plus",
+      },
       scroll_serpent: {
         badge: "AVALEUR",
         label: "Avaleur de cartes",

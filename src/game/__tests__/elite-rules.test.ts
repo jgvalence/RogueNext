@@ -228,4 +228,35 @@ describe("rules of the elites", () => {
     expect(getBuffStacks(elite(act(guarded)).buffs, "VULNERABLE")).toBe(0);
     expect(getEnemyIntentRuleExtras(rash, elite(rash))).toHaveLength(1);
   });
+
+  it("a heavy card gives the Lernaean Broodling another head", () => {
+    const start = fight("lernaean_broodling", 2, "Acid Spew");
+    expect(badge(start)!.cut).toBe(Math.ceil(elite(start).maxHp * 0.15));
+    const withCut = (state: CombatState, cut: number): CombatState => ({
+      ...state,
+      enemies: [
+        {
+          ...elite(state),
+          currentHp: 90,
+          mechanicFlags: { ...elite(state).mechanicFlags, cut },
+        },
+      ],
+    });
+    // Strike deals 8. What an Ink power dealt before the card does not count.
+    const light = play(withHp(withCut(start, 8), 60), "strike", "c1");
+    expect(elite(light).currentHp).toBe(52);
+    expect(badge(light)!.value).toBe(0);
+    let state = play(withCut(light, 7), "strike", "c2");
+    expect(badge(state)!.value).toBe(1);
+    const buffs = { ...bare(state), enemies: [{ ...elite(state) }] };
+    // 11 written and one bite of 4.
+    expect(lose(buffs)).toBe(15);
+    // The bite lands before the Vulnerable of this attack: 13 and 4.
+    const overwhelm = fight("lernaean_broodling", 2, "Venomous Overwhelm");
+    const headed = play(withCut(overwhelm, 7), "strike", "c1");
+    expect(lose(bare(headed))).toBe(17);
+    for (const id of ["c3", "c4", "c5"])
+      state = play(withCut(state, 7), "strike", id);
+    expect(badge(state)!.value).toBe(3);
+  });
 });

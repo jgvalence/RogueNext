@@ -2405,6 +2405,11 @@ export const en = {
         label: "Charge",
         text: "Its attack deals {{max}}% more, unless the last card of your turn is a Skill. If it is an Attack, it becomes Vulnerable after striking",
       },
+      lernaean_broodling: {
+        badge: "HEADS {{value}}/{{max}}",
+        label: "Heads Grow Back",
+        text: "A card that makes it lose more than {{cut}} HP gives it one more head: each head adds a bite of {{bite}} to its attacks. Heads: {{value}}, up to {{max}}",
+      },
       scroll_serpent: {
         badge: "SWALLOWER",
         label: "Card Swallower",
