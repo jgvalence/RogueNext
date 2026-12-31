@@ -2204,6 +2204,14 @@ export const fr = {
   },
   combat: {
     phaseTwoAt: "La phase 2 commence à {{hp}} PV.",
+    phaseScene: {
+      kicker: "{{boss}} · phase {{phase}}",
+      last: "{{boss}} · dernière phase",
+      badge: "Phase {{phase}}",
+      arrivals: "En renfort : {{names}}.",
+      fall: "Le Censeur tombe.",
+      skip: "Cliquez ou touchez pour continuer",
+    },
     bossRule: "Règle",
     phaseGate:
       "Vos coups s’arrêtent à ce seuil jusqu’à la prochaine action du boss : les dégâts en trop sont perdus.",

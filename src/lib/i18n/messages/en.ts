@@ -2342,6 +2342,14 @@ export const en = {
   },
   combat: {
     phaseTwoAt: "Phase 2 starts at {{hp}} HP.",
+    phaseScene: {
+      kicker: "{{boss}} · phase {{phase}}",
+      last: "{{boss}} · last phase",
+      badge: "Phase {{phase}}",
+      arrivals: "Reinforcements: {{names}}.",
+      fall: "The Censor falls.",
+      skip: "Click or tap to continue",
+    },
     bossRule: "Rule",
     phaseGate:
       "Your hits stop at this threshold until the boss’s next action: the extra damage is lost.",

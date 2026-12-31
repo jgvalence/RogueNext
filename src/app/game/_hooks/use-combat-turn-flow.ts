@@ -5,9 +5,11 @@ import {
   useState,
   type MutableRefObject,
 } from "react";
+import { isBossPhaseDue } from "@/game/engine/boss-mechanics/phase-shift";
 import { getEnemyTurnOrder } from "@/game/engine/enemies";
 import type { RunState } from "@/game/schemas/run-state";
 import type { GameAction } from "../_providers/game-reducer";
+import { bossPhaseDuration } from "@/lib/boss-phase-timing";
 import {
   COMBAT_SPEED_EVENT,
   readCombatSpeed,
@@ -31,6 +33,10 @@ export function useCombatTurnFlow({
 
   const enemyTurnCancelledRef = useRef(false);
   const endTurnInFlightRef = useRef(false);
+
+  // A boss that changes phase strikes only once the player has seen it.
+  const goOnRef = useRef<(() => void) | null>(null);
+  const onPhaseSceneSeen = useCallback(() => goOnRef.current?.(), []);
 
   useEffect(() => {
     setCombatSpeed(readCombatSpeed());
@@ -80,6 +86,23 @@ export function useCombatTurnFlow({
         await sleep(350);
 
         if (enemyTurnCancelledRef.current) break;
+
+        const now = stateRef.current.combat;
+        if (now && isBossPhaseDue(now, instanceId)) {
+          const seen = new Promise<void>((resolve) => {
+            goOnRef.current = resolve;
+            // The fight never stays stuck behind a scene that did not show.
+            setTimeout(resolve, bossPhaseDuration() + 1000);
+          });
+          dispatch({
+            type: "ENTER_BOSS_PHASE",
+            payload: { enemyInstanceId: instanceId },
+          });
+          await seen;
+          goOnRef.current = null;
+          await sleep(250);
+          if (enemyTurnCancelledRef.current) break;
+        }
 
         setAttackingEnemyId(instanceId);
         dispatch({
@@ -131,5 +154,6 @@ export function useCombatTurnFlow({
     isResolvingEndTurn,
     handleEndTurn,
     cancelEnemyTurnFlow,
+    onPhaseSceneSeen,
   };
 }

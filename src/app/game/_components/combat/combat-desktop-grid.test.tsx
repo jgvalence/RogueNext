@@ -33,6 +33,7 @@ function grid(combat: CombatState) {
       attackingEnemyId={null}
       isSelectingCheatKillTarget={false}
       newlySummonedIds={new Set()}
+      phaseChangingEnemyId={null}
       enemyArtFailures={new Set()}
       incomingDamage={{
         player: { total: 0, hpLoss: 0 },

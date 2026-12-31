@@ -148,17 +148,17 @@ const judge = (enemy: EnemyState): CensorStyle =>
   );
 
 /** HP at which the next phase starts; no blow goes further before it does. */
-const getThreshold = (enemy: EnemyState, phase: number) =>
+export const getCensorPhaseHp = (enemy: EnemyState, phase: number) =>
   Math.floor((enemy.maxHp * (CENSOR_LAST_PHASE - phase)) / CENSOR_LAST_PHASE);
 
 function enterNextPhase(state: CombatState, enemy: EnemyState): CombatState {
   const phase = flag(enemy, "censorPhase") + 1;
   if (
     phase > CENSOR_LAST_PHASE ||
-    enemy.currentHp > getThreshold(enemy, phase - 1)
+    enemy.currentHp > getCensorPhaseHp(enemy, phase - 1)
   )
     return state;
-  const next = getThreshold(enemy, phase);
+  const next = getCensorPhaseHp(enemy, phase);
   return setFlags(state, enemy, {
     censorPhase: phase,
     [PHASE_GATE_FLAG]: enemy.currentHp > next ? next : 0,
@@ -211,7 +211,7 @@ export const THE_CENSOR: EliteRule = {
       ready,
       {
         censorPhase: 1,
-        [PHASE_GATE_FLAG]: getThreshold(ready, 1),
+        [PHASE_GATE_FLAG]: getCensorPhaseHp(ready, 1),
         copy1: indexOf(readDeckStyle([...state.hand, ...state.drawPile])),
       }
     );
@@ -302,7 +302,8 @@ export function getCensorUiState(
   if (enemy.definitionId !== CENSOR_ID || !phase) return null;
   return {
     phase,
-    nextPhaseHp: phase < CENSOR_LAST_PHASE ? getThreshold(enemy, phase) : null,
+    nextPhaseHp:
+      phase < CENSOR_LAST_PHASE ? getCensorPhaseHp(enemy, phase) : null,
     erased: flag(enemy, "erased"),
     copies: copied(enemy).map((style) => ({
       style,

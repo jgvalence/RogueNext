@@ -41,6 +41,7 @@ interface CombatBattlefieldProps {
   attackingEnemyId: string | null;
   isSelectingCheatKillTarget: boolean;
   newlySummonedIds: Set<string>;
+  phaseChangingEnemyId: string | null;
   enemyArtFailures: Set<string>;
   attackBonus: number;
   playerHit: boolean;
@@ -90,6 +91,7 @@ export function CombatBattlefield({
   attackingEnemyId,
   isSelectingCheatKillTarget,
   newlySummonedIds,
+  phaseChangingEnemyId,
   enemyArtFailures,
   attackBonus,
   playerHit,
@@ -279,6 +281,7 @@ export function CombatBattlefield({
           attackingEnemyId={attackingEnemyId}
           isSelectingCheatKillTarget={isSelectingCheatKillTarget}
           newlySummonedIds={newlySummonedIds}
+          phaseChangingEnemyId={phaseChangingEnemyId}
           enemyArtFailures={enemyArtFailures}
           attackBonus={attackBonus}
           playerHit={playerHit}
@@ -313,6 +316,7 @@ export function CombatBattlefield({
           attackingEnemyId={attackingEnemyId}
           isSelectingCheatKillTarget={isSelectingCheatKillTarget}
           newlySummonedIds={newlySummonedIds}
+          phaseChangingEnemyId={phaseChangingEnemyId}
           enemyArtFailures={enemyArtFailures}
           incomingDamage={incomingDamage}
           incomingDamageByEnemyId={incomingDamageByEnemyId}

@@ -11,6 +11,7 @@ import { getChapterGuardianUiState } from "@/game/engine/chapter-guardian";
 import type { CombatState } from "@/game/schemas/combat-state";
 import type { EnemyState } from "@/game/schemas/entities";
 import { bossGuides } from "@/game/data/boss-guides";
+import { getBossPhaseText } from "@/game/data/boss-phase-texts";
 import { CENSOR_ID } from "@/game/data/censor";
 import { MISBOUND_ID } from "@/game/data/misbound";
 import { getCensorUiState } from "@/game/engine/elite-rules/the-censor";
@@ -52,6 +53,25 @@ function bindingsSummary(
 /** They have no phase 2, and what they are doing now is their whole rule. */
 const isLastBoss = ({ definitionId }: EnemyState) =>
   definitionId === CENSOR_ID || definitionId === MISBOUND_ID;
+
+/** What phase 2 changed for good, still there once its scene is over. */
+function phaseTwoRule(
+  { definitionId }: EnemyState,
+  t: TFunction,
+  language: "fr" | "en"
+) {
+  const text = getBossPhaseText(definitionId, 2);
+  if (!text?.rule) return null;
+  return (
+    <p>
+      <strong>
+        {t("combat.phaseScene.badge", { phase: 2 })} · {text.title[language]}
+      </strong>
+      <br />
+      {text.rule[language]}
+    </p>
+  );
+}
 
 /** The Censor has three phases: which one, and what opens the next. */
 function censorPhase(combat: CombatState, enemy: EnemyState, t: TFunction) {
@@ -130,6 +150,9 @@ export function BossMechanicsPanel({
                 {hasPhaseGate(enemy) && ` ${t("combat.phaseGate")}`}
               </p>
             )}
+            {!isLastBoss(enemy) &&
+              hasEnteredPhaseTwo(enemy) &&
+              phaseTwoRule(enemy, t, french ? "fr" : "en")}
             {combat.enemies.some(
               (other) => !other.isBoss && other.currentHp > 0
             ) && <p>{t("combat.creaturesFallWithBoss")}</p>}

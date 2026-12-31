@@ -147,6 +147,7 @@ function gridElement(
       attackingEnemyId={null}
       isSelectingCheatKillTarget={false}
       newlySummonedIds={new Set()}
+      phaseChangingEnemyId={null}
       enemyArtFailures={
         new Set(combat.enemies.map((enemy) => enemy.definitionId))
       }

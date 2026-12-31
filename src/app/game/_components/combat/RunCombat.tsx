@@ -74,6 +74,7 @@ export function RunCombat({ turnFlow, ...extras }: RunCombatProps) {
       attackingEnemyId={turnFlow.attackingEnemyId}
       isDiscarding={turnFlow.isDiscarding}
       isResolvingEndTurn={turnFlow.isResolvingEndTurn}
+      onPhaseSceneSeen={turnFlow.onPhaseSceneSeen}
       attackBonus={state.metaBonuses?.attackBonus ?? 0}
       biome={state.combat.encounterContext?.biome ?? state.currentBiome}
     />

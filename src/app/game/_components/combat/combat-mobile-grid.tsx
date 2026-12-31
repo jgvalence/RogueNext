@@ -33,6 +33,10 @@ import {
   resolveEnemyAbilityTarget,
 } from "@/game/engine/enemies";
 import { getAnnouncedAbility } from "@/game/engine/intent-rewrite";
+import {
+  getBossPhase,
+  getComingPhaseHps,
+} from "@/game/engine/boss-mechanics/phase-shift";
 import { shouldHideEnemyIntent } from "@/game/engine/difficulty";
 import type { IncomingDamagePreview } from "@/game/engine/incoming-damage";
 import {
@@ -47,6 +51,7 @@ import { usePointerContext } from "../../_hooks/use-media-query";
 import { getEnemyImageSrc } from "@/lib/assets";
 import { MisboundFaces } from "../censor/MisboundFaces";
 import { EnemyArtwork } from "../shared/EnemyArtwork";
+import { HpMarks } from "../shared/HpBar";
 import { localizeAllyName } from "@/lib/i18n/entity-text";
 import { buffMeta } from "../shared/buff-meta";
 import { vibrate } from "@/lib/haptics";
@@ -103,6 +108,7 @@ interface CombatMobileGridProps {
   attackingEnemyId: string | null;
   isSelectingCheatKillTarget: boolean;
   newlySummonedIds: Set<string>;
+  phaseChangingEnemyId: string | null;
   enemyArtFailures: Set<string>;
   attackBonus: number;
   playerHit: boolean;
@@ -140,18 +146,26 @@ function MiniHpBar({
   current,
   max,
   className,
+  marks = [],
 }: {
   current: number;
   max: number;
   className?: string;
+  marks?: number[];
 }) {
   const pct = Math.max(0, Math.min(100, (current / max) * 100));
   return (
-    <div className={cn("overflow-hidden rounded-full bg-white/15", className)}>
+    <div
+      className={cn(
+        "relative overflow-hidden rounded-full bg-white/15",
+        className
+      )}
+    >
       <div
         className="h-full rounded-full bg-red-500 transition-all duration-500"
         style={{ width: `${pct}%` }}
       />
+      <HpMarks marks={marks} max={max} />
     </div>
   );
 }
@@ -183,12 +197,14 @@ interface MobileEnemyPortraitProps {
   roleLabel: string | null;
   intents: EnemyIntentChip[];
   turnRank: ReturnType<typeof getTurnRank>;
+  comingPhaseHps: number[];
   isDead: boolean;
   isTargetable: boolean;
   isCheatSelectable: boolean;
   isActing: boolean;
   attackingEnemyId: string | null;
   newlySummonedIds: Set<string>;
+  phaseChangingEnemyId: string | null;
   enemyArtSrc: string;
   enemyArtFailed: boolean;
   cardRounding: string;
@@ -208,12 +224,14 @@ function MobileEnemyPortrait({
   roleLabel,
   intents,
   turnRank,
+  comingPhaseHps,
   isDead,
   isTargetable,
   isCheatSelectable,
   isActing,
   attackingEnemyId,
   newlySummonedIds,
+  phaseChangingEnemyId,
   enemyArtSrc,
   enemyArtFailed,
   cardRounding,
@@ -231,13 +249,6 @@ function MobileEnemyPortrait({
   const [isDying, setIsDying] = useState(false);
   const prevBuffCount = useRef((enemy.buffs ?? []).length);
   const [buffFlash, setBuffFlash] = useState<"buff" | "debuff" | null>(null);
-  const phase2Key = def.isBoss ? `${def.id}_phase2` : "";
-  const phase2Flag = phase2Key
-    ? ((enemy.mechanicFlags ?? {})[phase2Key] ?? 0)
-    : 0;
-  const prevPhase2 = useRef(phase2Flag > 0);
-  const [bossPhaseFlash, setBossPhaseFlash] = useState(false);
-
   useEffect(() => {
     const diff = prevHp.current - enemy.currentHp;
     prevHp.current = enemy.currentHp;
@@ -275,22 +286,6 @@ function MobileEnemyPortrait({
     const timer = setTimeout(() => setBuffFlash(null), scaleCombatDelay(600));
     return () => clearTimeout(timer);
   }, [enemy.buffs, enemy.currentHp]);
-
-  useEffect(() => {
-    if (!phase2Key) return undefined;
-    const isPhase2 = phase2Flag > 0;
-    if (!prevPhase2.current && isPhase2) {
-      setBossPhaseFlash(true);
-      prevPhase2.current = true;
-      const timer = setTimeout(
-        () => setBossPhaseFlash(false),
-        scaleCombatDelay(1100)
-      );
-      return () => clearTimeout(timer);
-    }
-    prevPhase2.current = isPhase2;
-    return undefined;
-  }, [phase2Flag, phase2Key]);
 
   const visibleBuffs = (enemy.buffs ?? []).filter((b: BuffInstance) =>
     VISIBLE_BUFF_TYPES.has(b.type)
@@ -338,7 +333,8 @@ function MobileEnemyPortrait({
           "animate-enemy-idle",
         isActing && "animate-enemy-acting",
         attackingEnemyId === enemy.instanceId && "animate-enemy-attack",
-        newlySummonedIds.has(enemy.instanceId) && "animate-enemy-summon-enter"
+        newlySummonedIds.has(enemy.instanceId) && "animate-enemy-summon-enter",
+        phaseChangingEnemyId === enemy.instanceId && "boss-phase-shake"
       )}
     >
       <div className="mobile-enemy-art">
@@ -389,6 +385,7 @@ function MobileEnemyPortrait({
         <MiniHpBar
           current={Math.max(0, enemy.currentHp)}
           max={enemy.maxHp}
+          marks={comingPhaseHps}
           className="mobile-hp-track"
         />
         {intents.length > 0 && !isDead && (
@@ -450,12 +447,6 @@ function MobileEnemyPortrait({
               ? "animate-debuff-gain-flash"
               : "animate-buff-gain-flash"
           )}
-        />
-      )}
-      {bossPhaseFlash && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-20 animate-boss-phase-flash rounded-[inherit] bg-amber-500/55"
         />
       )}
     </button>
@@ -596,6 +587,7 @@ export function CombatMobileGrid({
   attackingEnemyId,
   isSelectingCheatKillTarget,
   newlySummonedIds,
+  phaseChangingEnemyId,
   enemyArtFailures,
   playerHit,
   onMobileAllyPress,
@@ -691,8 +683,11 @@ export function CombatMobileGrid({
               const enemyArtSrc = getEnemyImageSrc(enemy.definitionId);
               const enemyArtFailed = enemyArtFailures.has(enemy.definitionId);
               const name = getEnemyDisplayName(enemy);
+              const phase = getBossPhase(enemy) ?? 1;
               const roleLabel = def.isBoss
-                ? t("enemyCard.boss")
+                ? phase > 1
+                  ? t("combat.phaseScene.badge", { phase })
+                  : t("enemyCard.boss")
                 : def.isElite
                   ? t("enemyCard.elite")
                   : null;
@@ -717,12 +712,17 @@ export function CombatMobileGrid({
                   roleLabel={roleLabel}
                   intents={intents}
                   turnRank={getTurnRank(turnOrder, enemy.instanceId)}
+                  comingPhaseHps={getComingPhaseHps(
+                    enemy,
+                    combat.difficultyLevel
+                  )}
                   isDead={isDead}
                   isTargetable={isTargetable}
                   isCheatSelectable={isCheatSelectable}
                   isActing={isActing}
                   attackingEnemyId={attackingEnemyId}
                   newlySummonedIds={newlySummonedIds}
+                  phaseChangingEnemyId={phaseChangingEnemyId}
                   enemyArtSrc={enemyArtSrc}
                   enemyArtFailed={enemyArtFailed}
                   cardRounding={cardRounding}

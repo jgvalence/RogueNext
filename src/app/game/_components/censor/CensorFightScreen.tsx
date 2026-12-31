@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { CENSOR_ID } from "@/game/data/censor";
 import { prepareCensorRun } from "@/game/engine/censor-fight";
-import { getMisboundUiState } from "@/game/engine/elite-rules/the-misbound";
 import type { CensorFight, RunState } from "@/game/schemas/run-state";
 import { startMusic, stopMusic } from "@/lib/music";
 import { playSound } from "@/lib/sound";
@@ -13,10 +12,6 @@ import { useCombatTurnFlow } from "../../_hooks/use-combat-turn-flow";
 import { GameProvider, useGame } from "../../_providers/game-provider";
 import { RunCombat } from "../combat/RunCombat";
 import { GameLayout } from "../shared/GameLayout";
-import { CensorRises } from "./CensorRises";
-
-/** The last blow is seen before the page that tells what it did. */
-const RISE_DELAY_MS = 900;
 
 interface CensorFightScreenProps {
   run: RunState;
@@ -64,20 +59,6 @@ function Arena({ onEnd }: Pick<CensorFightScreenProps, "onEnd">) {
     return () => stopMusic();
   }, []);
 
-  const bossIds = combat?.enemies.flatMap(
-    (enemy) => getMisboundUiState(enemy)?.bossIds ?? []
-  );
-  const hasRisen = Boolean(bossIds?.length);
-  const [rise, setRise] = useState<"WAITING" | "TOLD" | "READ">("WAITING");
-  useEffect(() => {
-    if (!hasRisen) return;
-    const timer = setTimeout(() => {
-      playSound("ENEMY_DEATH", 0.8);
-      setRise("TOLD");
-    }, RISE_DELAY_MS);
-    return () => clearTimeout(timer);
-  }, [hasRisen]);
-
   const hasEnded = useRef(false);
   useEffect(() => {
     if (!combat || !isSettled || hasEnded.current) return;
@@ -98,11 +79,6 @@ function Arena({ onEnd }: Pick<CensorFightScreenProps, "onEnd">) {
       <div className="flex h-full min-h-0 animate-screen-enter flex-col overflow-hidden">
         <RunCombat turnFlow={turnFlow} />
       </div>
-      <CensorRises
-        isOpen={rise === "TOLD"}
-        bossIds={bossIds ?? []}
-        onContinue={() => setRise("READ")}
-      />
     </GameLayout>
   );
 }

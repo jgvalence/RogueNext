@@ -18,6 +18,8 @@ import { useFirstTimeHelp } from "./use-first-time-help";
 import { CombatBattlefield } from "./combat-battlefield";
 import { CombatTargetPrompts } from "./combat-target-prompts";
 import { RewriteButton, RewritePanel } from "./RewritePanel";
+import { BossPhaseSceneLayer } from "./BossPhaseSceneLayer";
+import { useBossPhaseScene } from "./use-boss-phase-scene";
 import { useCombatVisualEffects } from "./use-combat-visual-effects";
 import { useFirstCombatTutorial } from "./use-first-combat-tutorial";
 import { useCombatInteractions } from "./use-combat-interactions";
@@ -82,6 +84,8 @@ interface CombatViewProps {
   unlockedInkPowers?: InkPowerType[];
   isDiscarding?: boolean;
   isResolvingEndTurn?: boolean;
+  /** The enemies' turn waits for it when a boss changes phase. */
+  onPhaseSceneSeen?: () => void;
   attackBonus?: number;
   biome?: BiomeType;
   showFirstCombatTutorial?: boolean;
@@ -133,6 +137,7 @@ export function CombatView({
   allyDefs,
   onPlayCard,
   onEndTurn,
+  onPhaseSceneSeen,
   onUseItem,
   onUseInkPower,
   onResolveHandOverflowExhaust,
@@ -462,6 +467,12 @@ export function CombatView({
     getEnemyDisplayName,
   });
 
+  const {
+    scene: phaseScene,
+    goOn: goOnPhaseScene,
+    skip: skipPhaseScene,
+  } = useBossPhaseScene(combat, onPhaseSceneSeen);
+
   const allowedInkPowers = !tutorial
     ? null
     : tutorialStep === "inkPowers" && tutorialInkPower
@@ -538,6 +549,16 @@ export function CombatView({
         />
       )}
       <CombatFeedbackLayer combat={combat} />
+      {phaseScene && (
+        <BossPhaseSceneLayer
+          scene={phaseScene}
+          combat={combat}
+          enemyDefs={enemyDefs}
+          getEnemyDisplayName={getEnemyDisplayName}
+          onContinue={goOnPhaseScene}
+          onSkip={skipPhaseScene}
+        />
+      )}
       <CombatBattlefield
         characterId={runState.characterId}
         biome={biome}
@@ -546,7 +567,12 @@ export function CombatView({
         turnNumber={combat.turnNumber}
         turnBadgeClass={turnBadgeClass}
         turnLabel={turnLabel}
-        summonAnnouncement={summonAnnouncement}
+        summonAnnouncement={phaseScene ? null : summonAnnouncement}
+        phaseChangingEnemyId={
+          phaseScene?.step === "PHASE" || phaseScene?.step === "RISE"
+            ? phaseScene.enemyId
+            : null
+        }
         fallenAllyAnnouncement={fallenAllyAnnouncement}
         enemyRowRef={enemyRowRef}
         combat={combat}

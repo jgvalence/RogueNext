@@ -10,6 +10,7 @@ import type {
 import { GAME_CONSTANTS } from "@/game/constants";
 import { createRNG, type RNG } from "@/game/engine/rng";
 import { countFallenAllies } from "@/game/engine/ally-actions";
+import { enterBossPhase } from "@/game/engine/boss-mechanics/phase-shift";
 import { registerBossBlockGain } from "@/game/engine/boss-progress";
 import { playCard, canPlayCard } from "@/game/engine/cards";
 import {
@@ -159,6 +160,7 @@ export type GameAction =
       payload: { itemInstanceId: string; targetId: string | null };
     }
   | { type: "BEGIN_ENEMY_TURN" }
+  | { type: "ENTER_BOSS_PHASE"; payload: { enemyInstanceId: string } }
   | { type: "EXECUTE_ENEMY_STEP"; payload: { enemyInstanceId: string } }
   | { type: "FINALIZE_ENEMY_TURN" }
   | {
@@ -522,6 +524,18 @@ export function createGameReducer(deps: ReducerDeps) {
         combat = executeAlliesTurn(combat, allyDefs, rng);
         combat = checkCombatEnd(combat);
         return applySurvivalOnceIfNeeded({ ...state, combat }, rng);
+      }
+
+      case "ENTER_BOSS_PHASE": {
+        if (state.combat?.phase !== "ALLIES_ENEMIES_TURN") return state;
+        return {
+          ...state,
+          combat: enterBossPhase(
+            state.combat,
+            action.payload.enemyInstanceId,
+            enemyDefs
+          ),
+        };
       }
 
       case "EXECUTE_ENEMY_STEP": {

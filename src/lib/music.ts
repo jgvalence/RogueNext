@@ -210,6 +210,20 @@ export function startMusic(theme: MusicTheme): void {
     });
 }
 
+/**
+ * The fight gets harder: the track sinks under the scene, then comes back a
+ * little faster and higher. The next track starts at its own pace.
+ */
+export function quicken(): void {
+  const track = _currentTrack;
+  if (!track || !_currentTheme) return;
+  const volume =
+    THEME_TRACKS[_currentTheme].volume * readAudioPreferences().music;
+  track.audio.preservesPitch = false;
+  track.audio.playbackRate = Math.min(1.12, track.audio.playbackRate + 0.05);
+  fadeTrack(track, volume * 0.3, 200, () => fadeTrack(track, volume, 1800));
+}
+
 export function stopMusic(fadeOutSec = 1.5): void {
   _pendingTheme = null;
 

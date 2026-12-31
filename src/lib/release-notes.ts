@@ -59,6 +59,14 @@ export const RELEASE_NOTES: readonly ReleaseNote[] = [
         kind: "interface",
         items: [
           {
+            fr: "Un boss qui change de phase ne passe plus inaperçu : le combat s’arrête, sa page se déchire, et un bandeau dit la règle qui change. Il frappe seulement ensuite. Un clic ou une touche passe la scène.",
+            en: "A boss changing phase no longer goes unnoticed: the fight stops, its page tears, and a banner tells the rule that changes. Only then does it strike. A click or a key skips the scene.",
+          },
+          {
+            fr: "Un repère sur la barre de PV des boss montre où commence leur prochaine phase. Une fois passée, elle reste écrite sur le boss, et sa nouvelle règle dans son panneau.",
+            en: "A mark on the HP bar of bosses shows where their next phase starts. Once it has begun, it stays written on the boss, and its new rule in its panel.",
+          },
+          {
             fr: "La carte montre les salles à choisir juste à côté du plan : plus besoin de faire défiler la page. Le boss a son propre signe, une couronne.",
             en: "The map shows the rooms to choose right beside the plan: no more scrolling. The boss has its own sign, a crown.",
           },

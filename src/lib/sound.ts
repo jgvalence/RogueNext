@@ -108,6 +108,8 @@ export type SoundKey =
   | "ENEMY_ATTACK"
   | "ENEMY_HIT"
   | "ENEMY_DEATH"
+  | "BOSS_PHASE"
+  | "BOSS_FALL"
   | "VICTORY"
   | "DEFEAT"
   | "SHOP_BUY"
@@ -138,6 +140,23 @@ const SOUND_SYNTHS: Record<SoundKey, (c: AudioContext, vol: number) => void> = {
   INK_FX: (c, vol) => {
     noiseBlip(c, c.currentTime, 0.14, vol * 0.1, 2800);
     tone(c, 520, "sine", c.currentTime, 0.2, vol * 0.18, 1040);
+  },
+  // A page torn from top to bottom, then a low gong with a sour second voice
+  BOSS_PHASE: (c, vol) => {
+    const t = c.currentTime;
+    noiseBlip(c, t, 0.34, vol * 0.3, 5200);
+    noiseBlip(c, t + 0.3, 0.22, vol * 0.3, 700);
+    tone(c, 62, "sine", t + 0.3, 1.7, vol * 0.6, 44);
+    tone(c, 146, "triangle", t + 0.3, 1.3, vol * 0.2, 138);
+    tone(c, 155, "triangle", t + 0.34, 1.2, vol * 0.16, 146);
+    tone(c, 70, "sawtooth", t + 0.42, 0.9, vol * 0.07, 210);
+  },
+  // Everything goes down, and nothing answers
+  BOSS_FALL: (c, vol) => {
+    const t = c.currentTime;
+    tone(c, 220, "triangle", t, 1.1, vol * 0.28, 42);
+    tone(c, 110, "sine", t + 0.1, 1.4, vol * 0.45, 28);
+    noiseBlip(c, t + 0.05, 0.4, vol * 0.2, 420);
   },
   // Soft "fwip" — quick triangle sweep + noise transient
   CARD_PLAY: (c, vol) => {

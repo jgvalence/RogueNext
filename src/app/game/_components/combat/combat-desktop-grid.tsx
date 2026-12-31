@@ -39,6 +39,10 @@ import {
   resolveEnemyAbilityTarget,
 } from "@/game/engine/enemies";
 import { getAnnouncedAbility } from "@/game/engine/intent-rewrite";
+import {
+  getBossPhase,
+  getComingPhaseHps,
+} from "@/game/engine/boss-mechanics/phase-shift";
 import { shouldHideEnemyIntent } from "@/game/engine/difficulty";
 import { getEnemyImageSrc } from "@/lib/assets";
 import { MisboundFaces } from "../censor/MisboundFaces";
@@ -67,6 +71,7 @@ interface CombatDesktopGridProps {
   attackingEnemyId: string | null;
   isSelectingCheatKillTarget: boolean;
   newlySummonedIds: Set<string>;
+  phaseChangingEnemyId: string | null;
   enemyArtFailures: Set<string>;
   incomingDamage: IncomingDamagePreview;
   incomingDamageByEnemyId: Map<string, number>;
@@ -98,6 +103,7 @@ export function CombatDesktopGrid({
   attackingEnemyId,
   isSelectingCheatKillTarget,
   newlySummonedIds,
+  phaseChangingEnemyId,
   enemyArtFailures,
   incomingDamage,
   incomingDamageByEnemyId,
@@ -354,6 +360,7 @@ export function CombatDesktopGrid({
         const isCheatSelectable =
           isSelectingCheatKillTarget && enemy.currentHp > 0;
         const isActing = actingEnemyId === enemy.instanceId;
+        const phase = isDead ? 1 : (getBossPhase(enemy) ?? 1);
         const enemyArtSrc = getEnemyImageSrc(enemy.definitionId);
         const enemyArtFailed = enemyArtFailures.has(enemy.definitionId);
         // A defeated enemy has nothing left to announce.
@@ -460,7 +467,9 @@ export function CombatDesktopGrid({
                   "ring-2 ring-rose-300/80 ring-offset-2 ring-offset-slate-950",
                 isDead
                   ? "animate-enemy-death border-slate-800"
-                  : "border-rose-700/80",
+                  : phase > 1
+                    ? "border-amber-300/90 shadow-[0_0_30px_rgba(251,146,60,0.45)]"
+                    : "border-rose-700/80",
                 (isTargetable || isCheatSelectable) &&
                   "border-red-400 shadow-[0_0_20px_rgba(248,113,113,0.45)]",
                 !isDead && !isActing && "cursor-pointer hover:-translate-y-1",
@@ -472,7 +481,8 @@ export function CombatDesktopGrid({
                 isActing && "animate-enemy-acting",
                 attackingEnemyId === enemy.instanceId && "animate-enemy-attack",
                 newlySummonedIds.has(enemy.instanceId) &&
-                  "animate-enemy-summon-enter"
+                  "animate-enemy-summon-enter",
+                phaseChangingEnemyId === enemy.instanceId && "boss-phase-shake"
               )}
             >
               {/* In the flow, above the picture: the name of the announced
@@ -525,6 +535,14 @@ export function CombatDesktopGrid({
                     {incomingDamageByEnemyId.get(enemy.instanceId)}
                   </span>
                 ) : null}
+                {phase > 1 && (
+                  <span
+                    data-boss-phase={phase}
+                    className="absolute bottom-1 right-1 rounded border border-amber-300/70 bg-slate-950/90 px-1.5 py-0.5 text-[13px] font-bold text-amber-200"
+                  >
+                    {t("combat.phaseScene.badge", { phase })}
+                  </span>
+                )}
               </div>
               <p className="shrink-0 truncate px-1 text-sm font-bold text-rose-100">
                 {turnRank && <TurnRankBadge {...turnRank} />}
@@ -566,6 +584,7 @@ export function CombatDesktopGrid({
               <HpBar
                 current={Math.max(0, enemy.currentHp)}
                 max={enemy.maxHp}
+                marks={getComingPhaseHps(enemy, combat.difficultyLevel)}
                 showText={false}
                 className="mx-1 mt-1 h-2.5 shrink-0 bg-slate-800"
               />

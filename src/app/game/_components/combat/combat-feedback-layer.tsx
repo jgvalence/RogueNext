@@ -10,6 +10,7 @@ import {
   combatFeedbackStagger,
 } from "@/lib/combat-feedback-timing";
 import { playSound, type SoundKey } from "@/lib/sound";
+import { getFighterRect } from "./fighter-rect";
 import "./combat-feedback.css";
 
 type Point = { x: number; y: number; width: number };
@@ -46,27 +47,14 @@ const SOUNDS: Partial<Record<CombatFeedbackEvent["kind"], SoundKey>> = {
 };
 
 function locate(target: string): Point | undefined {
-  for (const element of document.querySelectorAll<HTMLElement>(
-    "[data-fx-target]"
-  )) {
-    if (element.dataset.fxTarget !== target) continue;
-    const r = element.getBoundingClientRect();
-    if (
-      r.width <= 0 ||
-      r.height <= 0 ||
-      r.bottom <= 0 ||
-      r.top >= innerHeight ||
-      r.right <= 0 ||
-      r.left >= innerWidth
-    )
-      continue;
-    return {
-      x: r.x + r.width / 2,
-      y: r.y + r.height / 2,
-      width: Math.max(96, Math.min(210, r.width)),
-    };
-  }
-  return undefined;
+  const rect = getFighterRect(target);
+  return (
+    rect && {
+      x: rect.x + rect.width / 2,
+      y: rect.y + rect.height / 2,
+      width: Math.max(96, Math.min(210, rect.width)),
+    }
+  );
 }
 
 function Glyph({ kind }: { kind: CombatFeedbackEvent["kind"] }) {
