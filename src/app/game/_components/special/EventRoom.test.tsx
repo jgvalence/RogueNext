@@ -134,6 +134,9 @@ describe("EventRoom", () => {
       0,
       pickVaultRelics(run)[affordable]!.id
     );
+    // Once bought, the room says the price paid instead of the lowest one.
+    expect(screen.queryByText(/goldCostFrom/)).toBeNull();
+    expect(screen.getByText(/choiceSignals\.goldCost$/)).toBeTruthy();
     cleanup();
 
     const dear = seeds.find((seed) => Math.min(...getPrices(seed)) > 75)!;

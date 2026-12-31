@@ -1101,6 +1101,7 @@ export function EventRoom({
     return {
       choice,
       index,
+      preview,
       signals: preview
         ? buildChoiceSignals(
             choice,
@@ -1126,18 +1127,19 @@ export function EventRoom({
       isUnavailable: block !== null || hasNoCards || hasNoRelics || isTooDear,
     };
   });
-  const showOutcome = (choiceIndex: number, paidGold?: number) => {
-    const signals = displayedChoices[choiceIndex]?.signals ?? [];
+  const showOutcome = (choiceIndex: number, relicPrice?: number) => {
+    const displayed = displayedChoices[choiceIndex];
+    // The relic is chosen now: say its own price, not the lowest one.
     setOutcomeSignals(
-      paidGold === undefined
-        ? signals
-        : [
-            {
-              kind: "cost",
-              text: t("special.choiceSignals.goldCost", { amount: paidGold }),
-            },
-            { kind: "gain", text: t("special.choiceSignals.relic") },
-          ]
+      relicPrice !== undefined && displayed?.preview
+        ? buildChoiceSignals(
+            { ...displayed.choice, requiresRelicChoice: false },
+            { ...displayed.preview, gold: -relicPrice, relics: 1 },
+            cardDefs,
+            0,
+            t
+          )
+        : (displayed?.signals ?? [])
     );
     setChosenIndex(choiceIndex);
   };
@@ -1436,10 +1438,10 @@ function RelicPickerModal({
                       : "hover:border-amber-500/35 hover:bg-amber-950/25"
                   )}
                 >
-                  <span className="float-right ml-3 text-sm font-bold text-amber-300">
+                  <span className="float-right ml-3 text-right text-sm font-bold text-amber-300">
                     {t("shop.priceGold", { price })}
                     {isTooDear && (
-                      <span className="block text-right text-xs font-normal text-red-300">
+                      <span className="block text-xs font-normal text-red-300">
                         {t("shop.unavailable.gold")}
                       </span>
                     )}
