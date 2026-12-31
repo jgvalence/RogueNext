@@ -64,7 +64,10 @@ export function BossMechanicsPanel({
     (enemy) => enemy.currentHp > 0 && bossGuides[enemy.definitionId]
   );
   if (!bosses.length) return null;
+  const show = (enemyId: string, open: boolean) =>
+    setAsked({ ...asked, [enemyId]: open });
   return (
+    // On a phone the open rule lies over the fight, and moves nothing in it.
     <div className="combat-boss-mechanics relative z-20 w-full shrink-0 space-y-1 text-xs lg:absolute lg:right-4 lg:top-1.5 lg:z-30 lg:w-[min(440px,42%)]">
       {bosses.map((enemy) => (
         <details
@@ -80,18 +83,22 @@ export function BossMechanicsPanel({
               event.preventDefault();
               const details = event.currentTarget.parentElement;
               const isOpen = (details as HTMLDetailsElement).open;
-              setAsked({ ...asked, [enemy.instanceId]: !isOpen });
+              show(enemy.instanceId, !isOpen);
             }}
             className="cursor-pointer font-semibold focus-visible:outline focus-visible:outline-2"
           >
-            {bindingsSummary(enemy, t, i18n.language) ?? (
-              <>
-                {localizeEnemyName(enemy.definitionId, enemy.definitionId)} —{" "}
-                {french ? "Objectif et progression" : "Goal and progress"}
-              </>
-            )}
+            <span className="boss-rule-title">
+              {bindingsSummary(enemy, t, i18n.language) ?? (
+                <>
+                  {localizeEnemyName(enemy.definitionId, enemy.definitionId)} —{" "}
+                  {french ? "Objectif et progression" : "Goal and progress"}
+                </>
+              )}
+            </span>
+            {/* A phone held sideways has no line to spare: a small button. */}
+            <span className="boss-rule-button">{t("combat.bossRule")}</span>
           </summary>
-          <div className="max-h-44 space-y-2 overflow-y-auto py-2 text-sm leading-relaxed lg:max-h-[55dvh]">
+          <div className="max-h-44 space-y-2 overflow-y-auto py-2 text-sm leading-relaxed lg:max-h-[max(150px,calc(100dvh-495px))]">
             <p>{bossGuides[enemy.definitionId]![french ? "fr" : "en"]}</p>
             {!hasEnteredPhaseTwo(enemy) && (
               <p>
@@ -110,6 +117,13 @@ export function BossMechanicsPanel({
                 buildEnemyStatusMarkers(enemy, combat)
               )}
           </div>
+          <button
+            type="button"
+            onClick={() => show(enemy.instanceId, false)}
+            className="sticky bottom-0 ml-auto block min-h-11 rounded-lg border border-amber-300/50 bg-slate-950 px-4 text-sm font-semibold text-amber-100 lg:hidden"
+          >
+            {t("combat.gotIt")}
+          </button>
         </details>
       ))}
     </div>

@@ -2225,6 +2225,7 @@ export const en = {
   },
   combat: {
     phaseTwoAt: "Phase 2 starts at {{hp}} HP.",
+    bossRule: "Rule",
     phaseGate:
       "Your hits stop at this threshold until the boss’s next action: the extra damage is lost.",
     creaturesFallWithBoss: "When the boss falls, its creatures fall with it.",

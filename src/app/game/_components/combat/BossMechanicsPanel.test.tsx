@@ -68,6 +68,11 @@ it("opens on turn 1 of a boss never beaten, and folds as asked", async () => {
   fireEvent.click(document.querySelector("summary")!);
   rerender(view(1));
   expect(panel().open).toBe(false);
+
+  // On a phone the open rule covers the fight: it has a button to close it.
+  fireEvent.click(document.querySelector("summary")!);
+  fireEvent.click(screen.getByRole("button", { name: "Compris" }));
+  expect(panel().open).toBe(false);
 });
 
 it("says at how many HP phase 2 starts, until it does", async () => {

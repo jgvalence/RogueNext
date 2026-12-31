@@ -2087,6 +2087,7 @@ export const fr = {
   },
   combat: {
     phaseTwoAt: "La phase 2 commence à {{hp}} PV.",
+    bossRule: "Règle",
     phaseGate:
       "Vos coups s’arrêtent à ce seuil jusqu’à la prochaine action du boss : les dégâts en trop sont perdus.",
     creaturesFallWithBoss:

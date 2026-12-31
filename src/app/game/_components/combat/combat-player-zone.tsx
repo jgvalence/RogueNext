@@ -119,34 +119,36 @@ export function CombatPlayerZone({
     >
       <div
         className={cn(
-          "pb-0.75 pt-0.75 [@media(max-height:540px)]:px-1.25 relative border-t px-1.5 lg:px-4 lg:pb-3 lg:pt-2.5 [@media(max-height:540px)]:pb-0.5 [@media(max-height:540px)]:pt-0.5",
+          "combat-player-panel pb-0.75 pt-0.75 [@media(max-height:540px)]:px-1.25 relative border-t px-1.5 lg:px-4 lg:pb-3 lg:pt-2.5 [@media(max-height:540px)]:pb-0.5 [@media(max-height:540px)]:pt-0.5",
           theme.playerZoneRule
         )}
       >
-        <FinalBossChallenge combat={combat} />
-        {marginTabsBlock !== null && (
-          <MarginTabsStatus combat={combat} block={marginTabsBlock} />
-        )}
-        {/* One lesson at a time: the hero's own power waits for the guide. */}
-        {!tutorial && (
-          <>
-            <ScribeOpeningStatus combat={combat} cardDefs={cardDefs} />
-            <PassiveReadyStatus
-              combat={combat}
-              cardDefs={cardDefs}
-              unlockedPowers={unlockedInkPowers}
-            />
-          </>
-        )}
-        <RefrainStatus
-          combatState={combat}
-          unlockedPowers={unlockedInkPowers}
-        />
-        {(combat.pendingEnergyDebt ?? 0) > 0 && (
-          <p role="status" className="mb-1 text-xs text-amber-200">
-            {t("gameCard.energyDebt", { value: combat.pendingEnergyDebt })}
-          </p>
-        )}
+        <div className="combat-hints">
+          <FinalBossChallenge combat={combat} />
+          {marginTabsBlock !== null && (
+            <MarginTabsStatus combat={combat} block={marginTabsBlock} />
+          )}
+          {/* One lesson at a time: the hero's own power waits for the guide. */}
+          {!tutorial && (
+            <>
+              <ScribeOpeningStatus combat={combat} cardDefs={cardDefs} />
+              <PassiveReadyStatus
+                combat={combat}
+                cardDefs={cardDefs}
+                unlockedPowers={unlockedInkPowers}
+              />
+            </>
+          )}
+          <RefrainStatus
+            combatState={combat}
+            unlockedPowers={unlockedInkPowers}
+          />
+          {(combat.pendingEnergyDebt ?? 0) > 0 && (
+            <p role="status" className="mb-1 text-xs text-amber-200">
+              {t("gameCard.energyDebt", { value: combat.pendingEnergyDebt })}
+            </p>
+          )}
+        </div>
         <div className="combat-action-bar mb-1.5 flex items-center gap-1.5 lg:hidden [@media(max-height:540px)]:mb-1">
           <div className="shrink-0 rounded-lg border border-amber-600/50 bg-amber-950/35 px-2 py-1.5">
             <span className="text-[10px] font-black leading-none text-amber-200">
@@ -207,7 +209,7 @@ export function CombatPlayerZone({
           </RogueButton>
         </div>
 
-        <div className="flex items-start gap-2 lg:gap-4">
+        <div className="combat-hand-row flex items-start gap-2 lg:gap-4">
           <div className="combat-resources hidden w-40 flex-shrink-0 flex-col gap-2 lg:flex">
             <div
               className={cn(
