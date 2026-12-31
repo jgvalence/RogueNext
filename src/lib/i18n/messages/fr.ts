@@ -2303,6 +2303,11 @@ export const fr = {
         label: "Tribut",
         text: "S’il vous reste une carte en main à la fin du tour, hors Statut et Malédiction, il épuise la moins chère et ses coups font {{tribute}} dégâts de plus, pour tout le combat. Main vide : il perd {{wound}} PV. Déjà gagné : {{value}}",
       },
+      wild_hunt_hound: {
+        badge: "PISTE {{steps}}/{{max}}",
+        label: "Traque",
+        text: "À chaque tour, il faut {{max}} cartes jouées pour le semer. Chaque carte qui manque ajoute {{stride}} dégâts à ses coups. Dégâts ajoutés : {{value}}",
+      },
       scroll_serpent: {
         badge: "AVALEUR",
         label: "Avaleur de cartes",

@@ -14,6 +14,7 @@ import { MORRIGAN_CHOSEN } from "./morrigan-chosen";
 import { QUETZAL_HARBINGER } from "./quetzal-harbinger";
 import { SEKHMET_CHOSEN } from "./sekhmet-chosen";
 import { VALKYRIE } from "./valkyrie";
+import { WILD_HUNT_HOUND } from "./wild-hunt-hound";
 import { alive, flag, setFlags } from "./shared";
 import type { EliteRule } from "./types";
 
@@ -35,6 +36,7 @@ const RULES: Partial<Record<string, EliteRule>> = {
   quetzal_harbinger: QUETZAL_HARBINGER,
   sekhmet_chosen: SEKHMET_CHOSEN,
   valkyrie: VALKYRIE,
+  wild_hunt_hound: WILD_HUNT_HOUND,
 };
 
 const getRule = (enemy: EnemyState) =>

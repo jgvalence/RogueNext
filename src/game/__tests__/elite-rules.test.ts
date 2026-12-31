@@ -340,4 +340,15 @@ describe("rules of the elites", () => {
     );
     expect(elite(endPlayerTurn(withHp(empty, 2))).currentHp).toBe(1);
   });
+
+  it("each card played is a step away from the Wild Hunt Hound", () => {
+    let state = fight("wild_hunt_hound", 1, "Hunt Strike");
+    const losses = [lose(state)];
+    for (const id of ["c1", "c2", "c3", "c4", "c5"]) {
+      state = play(state, "defend", id);
+      losses.push(lose(bare(state)));
+    }
+    expect(losses).toEqual([25, 23, 21, 19, 17, 17]);
+    expect(badge(next(state))!.steps).toBe(0);
+  });
 });

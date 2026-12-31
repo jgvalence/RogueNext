@@ -2435,6 +2435,11 @@ export const en = {
         label: "Tribute",
         text: "If you still hold a card at the end of the turn, other than a Status or a Curse, it exhausts the cheapest one and its hits deal {{tribute}} more damage for the whole fight. Empty hand: it loses {{wound}} HP. Already gained: {{value}}",
       },
+      wild_hunt_hound: {
+        badge: "TRAIL {{steps}}/{{max}}",
+        label: "The Hunt",
+        text: "Each turn, it takes {{max}} cards played to shake it off. Each missing card adds {{stride}} damage to its hits. Damage added: {{value}}",
+      },
       scroll_serpent: {
         badge: "SWALLOWER",
         label: "Card Swallower",
