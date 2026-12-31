@@ -156,3 +156,17 @@ Pilote « tour entier », D4 et D5 réunies. Marge de 4 à 5 points sur 480 part
 - **L'écart se réduit, il ne disparaît pas**, et 4 points restent dans la marge d'erreur. L'effet de la carte, lui, est confirmé sur deux séries de graines (9 et 7 points).
 - Le pilote « une carte à la fois » ne trouve pas le Griot trop fort : 13 % en D4 et D5, 10 % sans la carte. Un réglage plus dur le pénaliserait d'abord. La force du Griot vient surtout d'un tour bien préparé.
 - Aucune partie d'une vraie personne avec lui n'est enregistrée à ce jour : ces chiffres viennent du robot seul.
+
+### Tout réuni
+
+Version `2026-12-31.5` complète, pilote « tour entier », 40 parties par case (marge de 15 points), 160 par difficulté (8 points).
+
+| Héros          | D1  | D2  | D3  | D4  | D5  | Total |
+| -------------- | :-: | :-: | :-: | :-: | :-: | :---: |
+| Scribe         | 72  | 67  | 52  | 37  | 20  |  50   |
+| Bibliothécaire | 67  | 60  | 50  | 37  | 30  |  49   |
+| Griot          | 72  | 70  | 42  | 52  | 35  |  54   |
+| Fou            | 87  | 62  | 40  | 35  | 25  |  50   |
+| **Ensemble**   | 75  | 65  | 46  | 41  | 28  |       |
+
+La D3 semblait plus dure (46 %, contre 58 % sur une ancienne série). Rejouée avec les mêmes graines, 480 parties par version : 54 % pour la version `2026-12-31.4`, 51 % pour celle-ci. La différence est dans la marge d'erreur.
