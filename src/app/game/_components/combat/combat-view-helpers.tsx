@@ -39,6 +39,7 @@ import {
   scaleEnemyDamage,
 } from "@/game/engine/damage";
 import {
+  getBuffsAfterAbility,
   getEnemyIntentAbilityExtraEffects,
   getEnemyIntentRuleExtras,
   getEnemyIntentDamageBonuses,
@@ -2607,12 +2608,21 @@ function buildEnemyIntentEntries(
     ability.name,
     combat.allies.filter((ally) => ally.currentHp > 0).length
   );
+  const afterAbility = {
+    ...combat,
+    player: {
+      ...combat.player,
+      buffs: getBuffsAfterAbility(ability, combat.player.buffs),
+    },
+  };
   const secondHits =
     resolvedTarget === "player"
       ? [
           ...(strike?.target === "player" ? strike.effects : [])
             .filter(({ type }) => type === "DAMAGE")
-            .map(({ value }) => computeHit(combat, enemy, "player", value)),
+            .map(({ value }) =>
+              computeHit(afterAbility, enemy, "player", value)
+            ),
           ...getTezcatlipocaEchoes(combat, enemy, ability, resolvedTarget)
             .filter(({ family }) => family === "ATTACK")
             .map(({ value }) => value),

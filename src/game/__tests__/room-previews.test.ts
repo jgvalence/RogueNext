@@ -50,8 +50,10 @@ describe("event choices announce what they do", () => {
 
           const after = applyEventChoice(state, event, index);
           expect(shown.hpAfter, where).toBe(after.playerCurrentHp);
+          // HP above a lowered maximum belong to the max HP price.
           expect(shown.hp, where).toBe(
-            after.playerCurrentHp - state.playerCurrentHp
+            after.playerCurrentHp -
+              Math.min(state.playerCurrentHp, after.playerMaxHp)
           );
           expect(shown.maxHp, where).toBe(
             after.playerMaxHp - state.playerMaxHp

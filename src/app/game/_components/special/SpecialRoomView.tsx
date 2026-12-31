@@ -789,6 +789,7 @@ export function buildChoiceSignals(
       add("cost", "hpCostCapped", { amount, full: preview.fullHpCost });
     else add("cost", "hpCost", { amount, left: preview.hpAfter });
   }
+  if (preview.maxHp < 0) add("cost", "maxHpCost", { amount: -preview.maxHp });
   for (const { definitionId, count } of preview.addedCards) {
     const def = cardDefs.get(definitionId);
     const name = def ? localizeCardName(def, t) : definitionId;

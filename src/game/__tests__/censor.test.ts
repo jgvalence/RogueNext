@@ -293,4 +293,19 @@ describe("the Censor", () => {
       "Placed on the Index",
     ]);
   });
+
+  it("announces the second blow on a hero he has just made Vulnerable", () => {
+    const state = fight("BLOCK", 2, "Placed on the Index");
+    const allies = [...buildAllyDefsMap().values()].slice(0, 2).map((def) => ({
+      ...def,
+      instanceId: def.id,
+      definitionId: def.id,
+      currentHp: 300,
+      maxHp: 300,
+      block: 0,
+      buffs: [],
+      intentIndex: 0,
+    }));
+    expect(lose({ ...state, allies })).toBeGreaterThan(lose(state));
+  });
 });

@@ -365,9 +365,9 @@ describe("ce que coûte et rapporte chaque scène", () => {
     "%s : aider coûte, ne rien donner est gratuit, se servir rapporte",
     (_id, scene) => {
       const help = preview(scene, 0);
-      expect(help.gold < 0 || help.hp < 0 || help.addedCards.length > 0).toBe(
-        true
-      );
+      expect(help.gold < 0 || help.hp < 0 || help.maxHp < 0).toBe(true);
+      // Une malédiction resterait dans le deck face au Censeur.
+      expect(help.addedCards).toEqual([]);
       expect(help.gold <= 0 && help.hp <= 0 && help.relics === 0).toBe(true);
       expect(help.isRemembered).toBe(true);
 
@@ -412,6 +412,30 @@ describe("ce que coûte et rapporte chaque scène", () => {
       const help = scene.choices[0]!;
       if (help.goldCost || preview(scene, 0).hp < 0)
         expect(isEventChoiceAvailable(poor, help)).toBe(false);
+    }
+  });
+
+  it("laisse toujours les trois réponses dont dépend la fin", () => {
+    const question = scenes.find(({ id }) => id === "scribe_9_the_choice")!;
+    const spent = { ...run, playerCurrentHp: 1, gold: 0 };
+    for (const choice of question.choices)
+      expect(isEventChoiceAvailable(spent, choice)).toBe(true);
+  });
+
+  it("annonce les PV max perdus une seule fois, blessé ou non", () => {
+    const search = scenes.find(({ id }) => id === "scribe_5_the_name")!;
+    for (const [current, left] of [
+      [80, 74],
+      [77, 74],
+      [40, 40],
+    ] as const) {
+      const hurt = { ...run, playerCurrentHp: current };
+      expect(previewEventChoice(hurt, search.choices[0]!)).toMatchObject({
+        maxHp: -6,
+        hp: 0,
+        hpAfter: left,
+        fullHpCost: null,
+      });
     }
   });
 

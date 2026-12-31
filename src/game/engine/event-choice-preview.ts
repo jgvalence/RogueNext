@@ -8,7 +8,10 @@ export interface EventChoicePreview {
   hpAfter: number | null;
   /** The HP asked for, when the hero has too few: the choice leaves 1 HP. */
   fullHpCost: number | null;
-  /** Current HP rises by the same amount when no HP is paid. */
+  /**
+   * Current HP rises by the same amount when no HP is paid. When it is lost,
+   * the HP above the new maximum belong to this price, not to `hp`.
+   */
   maxHp: number;
   gold: number;
   relics: number;
@@ -43,9 +46,12 @@ export function previewEventChoice(
         }),
   };
   const next = choice.apply(base);
-  const hp = next.playerCurrentHp - base.playerCurrentHp;
+  const maxHp = next.playerMaxHp - base.playerMaxHp;
+  const hp =
+    next.playerCurrentHp - Math.min(base.playerCurrentHp, next.playerMaxHp);
   const healthy = choice.apply({ ...base, playerCurrentHp: base.playerMaxHp });
-  const fullHpCost = base.playerMaxHp - healthy.playerCurrentHp;
+  const fullHpCost =
+    base.playerMaxHp + Math.min(0, maxHp) - healthy.playerCurrentHp;
   const counts = new Map<string, number>();
   const known = new Set(base.deck.map((card) => card.instanceId));
   for (const card of next.deck) {
@@ -56,7 +62,7 @@ export function previewEventChoice(
     hp,
     fullHpCost: hp < 0 && fullHpCost > -hp ? fullHpCost : null,
     hpAfter: available ? next.playerCurrentHp : null,
-    maxHp: next.playerMaxHp - base.playerMaxHp,
+    maxHp,
     gold: next.gold - base.gold,
     relics: next.relicIds.length - base.relicIds.length,
     allies: next.allyIds.length - base.allyIds.length,

@@ -3405,6 +3405,7 @@ export const en = {
       hpCost: "-{{amount}} HP ({{left}} left)",
       hpCostOnly: "-{{amount}} HP",
       hpCostCapped: "-{{amount}} HP instead of {{full}} (you keep 1 HP)",
+      maxHpCost: "-{{amount}} max HP",
       maxHpGain: "+{{amount}} max HP",
       ally: "New ally",
       hpGain: "+{{amount}} HP",
@@ -4793,9 +4794,9 @@ export const en = {
       choices: [
         {
           label: "Search with him",
-          description: "You will carry a part of what he lost.",
+          description: "You will leave a part of yourself in it.",
           outcomeText:
-            "You search all night. “It starts with an E.” He weeps with joy over a single letter. The rest of the name follows you, faceless, and you cannot shake it off.",
+            "You search all night. “It starts with an E.” He weeps with joy over a single letter. In the morning, one of your memories is missing, and you do not know which.",
         },
         {
           label: "Wait in silence",
@@ -4903,7 +4904,7 @@ export const en = {
           label: "Nothing. Stories belong to themselves.",
           description: "Then you will have to keep the worst one with you.",
           outcomeText:
-            "He takes a parchment out of his sleeve and hands it to you. “Then keep this one. It is the worst of all.” Then he nods. “That is what I had answered.”",
+            "He takes a parchment out of his sleeve and hands it to you. “Then keep this one. It is the worst of all.” It already weighs on you. Then he nods. “That is what I had answered.”",
         },
         {
           label: "It depends on the story.",

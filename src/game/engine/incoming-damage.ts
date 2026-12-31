@@ -10,6 +10,7 @@ import { getCounterplayStrike } from "./counterplay";
 import { getEnemyTurnOrder, resolveEnemyAbilityTarget } from "./enemies";
 import { getAnnouncedAbility } from "./intent-rewrite";
 import {
+  getBuffsAfterAbility,
   getEnemyIntentBonusHit,
   getEnemyIntentStrength,
   getTezcatlipocaEchoes,
@@ -216,7 +217,17 @@ export function computeIncomingDamage(
       const damage = scaleEnemyDamage(effect.value, state.enemyDamageScale);
       if (strike!.target === "player") {
         addPlayerIncoming(
-          calculateDamage(damage, sourceStats, hero, hero),
+          calculateDamage(
+            damage,
+            sourceStats,
+            {
+              buffs:
+                target === "player"
+                  ? getBuffsAfterAbility(ability, hero.buffs)
+                  : hero.buffs,
+            },
+            hero
+          ),
           true
         );
         continue;

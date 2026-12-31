@@ -3292,6 +3292,7 @@ export const fr = {
       hpCost: "-{{amount}} PV (reste {{left}})",
       hpCostOnly: "-{{amount}} PV",
       hpCostCapped: "-{{amount}} PV au lieu de {{full}} (vous gardez 1 PV)",
+      maxHpCost: "-{{amount}} PV max",
       maxHpGain: "+{{amount}} PV max",
       ally: "Nouvel allié",
       hpGain: "+{{amount}} PV",
@@ -4698,9 +4699,9 @@ export const fr = {
       choices: [
         {
           label: "Chercher avec lui",
-          description: "Vous porterez une part de ce qu’il a perdu.",
+          description: "Vous y laisserez une part de vous.",
           outcomeText:
-            "Vous cherchez toute la nuit. « Ça commence par un E. » Il pleure de joie pour une seule lettre. Le reste du prénom vous suit, sans visage, et vous n’arrivez pas à vous en défaire.",
+            "Vous cherchez toute la nuit. « Ça commence par un E. » Il pleure de joie pour une seule lettre. Au matin, il vous manque un souvenir, et vous ne savez pas lequel.",
         },
         {
           label: "Attendre en silence",
@@ -4808,7 +4809,7 @@ export const fr = {
           label: "Rien. Les histoires s’appartiennent.",
           description: "Il faudra alors garder la pire avec vous.",
           outcomeText:
-            "Il sort un parchemin de sa manche et vous le tend. « Alors garde celle-là. C’est la pire de toutes. » Puis il hoche la tête. « C’est ce que j’avais répondu. »",
+            "Il sort un parchemin de sa manche et vous le tend. « Alors garde celle-là. C’est la pire de toutes. » Elle pèse déjà. Puis il hoche la tête. « C’est ce que j’avais répondu. »",
         },
         {
           label: "Ça dépend de l’histoire.",

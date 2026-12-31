@@ -231,6 +231,19 @@ const payScribeHp = (amount: number): ScribeSceneChoice => ({
   }),
 });
 
+/** Lost for the whole run. Lost HP above the new maximum go with it. */
+const payScribeMaxHp = (amount: number): ScribeSceneChoice => ({
+  canApply: (state) => state.playerMaxHp > amount,
+  effect: (state) => ({
+    ...state,
+    playerMaxHp: state.playerMaxHp - amount,
+    playerCurrentHp: Math.min(
+      state.playerCurrentHp,
+      state.playerMaxHp - amount
+    ),
+  }),
+});
+
 const payScribeGold = (amount: number): ScribeSceneChoice => ({
   goldCost: amount,
   effect: (state) => ({ ...state, gold: state.gold - amount }),
@@ -254,10 +267,6 @@ const eraseOneCard: ScribeSceneChoice = {
   requiresPurge: true,
   effect: (state) => state,
 };
-
-const carryCurse = (definitionId: string): ScribeSceneChoice => ({
-  effect: (state) => addDeckCard(state, definitionId),
-});
 
 /**
  * One meeting with the Erased Scribe. Helping the stories costs something at
@@ -344,7 +353,7 @@ const SCRIBE_SCENES: GameEvent[] = [
   ),
   createScribeScene(
     "scribe_5_the_name",
-    carryCurse("haunting_regret"),
+    payScribeMaxHp(6),
     { effect: (state) => ({ ...state, ...gainEventMaxHp(state, 8) }) },
     (state) => state.floor >= 2 && isPastFirstLevel(state)
   ),
@@ -368,7 +377,8 @@ const SCRIBE_SCENES: GameEvent[] = [
   ),
   createScribeScene(
     "scribe_9_the_choice",
-    carryCurse("hexed_parchment"),
+    // This answer decides the ending: its price can always be paid.
+    payScribeMaxHp(6),
     eraseOneCard,
     (state) => state.floor >= LATE_RUN_SCRIBE_FLOOR && isPastFirstLevel(state)
   ),

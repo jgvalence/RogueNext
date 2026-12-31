@@ -1,4 +1,5 @@
 import type { CombatState } from "../schemas/combat-state";
+import type { Effect } from "../schemas/effects";
 import { calculateDamage, scaleEnemyDamage } from "./damage";
 import { maybeTriggerBossPhase } from "./boss-mechanics";
 import { getPhaseTwoHp, hasEnteredPhaseTwo } from "./boss-mechanics/phase-two";
@@ -699,6 +700,21 @@ export function getEnemyIntentActiveDamageBonusTotal(
   );
 }
 
+const makesVulnerable = (effects: Effect[]) =>
+  effects.some(
+    ({ type, buff }) => type === "APPLY_DEBUFF" && buff === "VULNERABLE"
+  );
+
+/** The hero as the second blow finds them: the ability has just landed. */
+export function getBuffsAfterAbility(
+  ability: EnemyAbility,
+  buffs: BuffInstance[]
+): BuffInstance[] {
+  return makesVulnerable(ability.effects)
+    ? [...buffs, { type: "VULNERABLE", stacks: 1 }]
+    : buffs;
+}
+
 /**
  * The bonus of a boss is a hit of its own, without its Strength. It comes last,
  * on a target that the ability may just have made Vulnerable.
@@ -721,17 +737,15 @@ export function getEnemyIntentBonusHit(
     ability.name,
     state.allies.filter((ally) => ally.currentHp > 0).length
   );
-  const makesVulnerable = [
-    ...ability.effects,
-    ...(strike?.target === "player" ? strike.effects : []),
-  ].some(({ type, buff }) => type === "APPLY_DEBUFF" && buff === "VULNERABLE");
+  const afterStrike =
+    strike?.target === "player" && makesVulnerable(strike.effects);
   return calculateDamage(
     scaleEnemyDamage(bonus, state.enemyDamageScale),
     { strength: 0, buffs: enemy.buffs },
     {
-      buffs: makesVulnerable
+      buffs: afterStrike
         ? [...target.buffs, { type: "VULNERABLE", stacks: 1 }]
-        : target.buffs,
+        : getBuffsAfterAbility(ability, target.buffs),
     },
     { vulnerableMultiplier: target.vulnerableMultiplier }
   );
