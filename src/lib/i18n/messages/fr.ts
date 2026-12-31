@@ -2278,6 +2278,11 @@ export const fr = {
         label: "Têtes qui repoussent",
         text: "Une carte qui lui fait perdre plus de {{cut}} PV lui donne une tête de plus : chaque tête ajoute une morsure de {{bite}} à ses attaques. Têtes : {{value}}, {{max}} au plus",
       },
+      anubis_champion: {
+        badge: "PESÉE",
+        label: "Pesée des âmes",
+        text: "Vaincu, il se relève une fois avec {{value}} PV, sauf si le dernier coup fait au moins {{max}} dégâts de trop",
+      },
       scroll_serpent: {
         badge: "AVALEUR",
         label: "Avaleur de cartes",

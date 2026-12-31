@@ -2410,6 +2410,11 @@ export const en = {
         label: "Heads Grow Back",
         text: "A card that makes it lose more than {{cut}} HP gives it one more head: each head adds a bite of {{bite}} to its attacks. Heads: {{value}}, up to {{max}}",
       },
+      anubis_champion: {
+        badge: "WEIGHING",
+        label: "Weighing of Souls",
+        text: "Defeated, it rises again once with {{value}} HP, unless the last blow deals at least {{max}} damage too much",
+      },
       scroll_serpent: {
         badge: "SWALLOWER",
         label: "Card Swallower",

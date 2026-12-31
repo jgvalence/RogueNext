@@ -2,6 +2,7 @@ import type { CombatState } from "../../schemas/combat-state";
 import type { EnemyAbility, EnemyState } from "../../schemas/entities";
 import type { EnemyIntentExtraEffect } from "../enemy-intent-preview";
 import type { RNG } from "../rng";
+import { ANUBIS_CHAMPION } from "./anubis-champion";
 import { JORMUNGANDR_SPAWN } from "./jormungandr-spawn";
 import { KOSCHEI_HERALD } from "./koschei-herald";
 import { LERNAEAN_BROODLING } from "./lernaean-broodling";
@@ -18,6 +19,7 @@ export { SOUL_CARD_ID } from "./koschei-herald";
 const ELITE_RULE_LEVEL = 1;
 const FULL_ELITE_RULE_LEVEL = 2;
 const RULES: Partial<Record<string, EliteRule>> = {
+  anubis_champion: ANUBIS_CHAMPION,
   jormungandr_spawn: JORMUNGANDR_SPAWN,
   koschei_herald: KOSCHEI_HERALD,
   lernaean_broodling: LERNAEAN_BROODLING,

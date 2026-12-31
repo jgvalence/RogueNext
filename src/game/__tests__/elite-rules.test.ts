@@ -4,7 +4,7 @@ import { makeTestCombat, makeTestRunState } from "@/test/factories/game-state";
 import { buildAllyDefsMap, buildCardDefsMap, buildEnemyDefsMap } from "../data";
 import { getBuffStacks } from "../engine/buffs";
 import { canPlayCard, playCard } from "../engine/cards";
-import { beginFirstTurn, endPlayerTurn, initCombat, startPlayerTurn } from "../engine/combat";
+import { beginFirstTurn, checkCombatEnd, endPlayerTurn, initCombat, startPlayerTurn } from "../engine/combat";
 import { getEliteRule, SOUL_CARD_ID, synchronizeEliteRules } from "../engine/elite-rules";
 import { executeOneEnemyTurn } from "../engine/enemies";
 import { getEnemyIntentRuleExtras } from "../engine/enemy-intent-preview";
@@ -258,5 +258,22 @@ describe("rules of the elites", () => {
     for (const id of ["c3", "c4", "c5"])
       state = play(withCut(state, 7), "strike", id);
     expect(badge(state)!.value).toBe(3);
+  });
+
+  it("Anubis' Champion rises unless the last blow is heavy enough", () => {
+    const start = fight("anubis_champion", 1, "Judgment");
+    const { value, max } = badge(start)!;
+    const risen = checkCombatEnd(
+      synchronizeEliteRules(withHp(start, 1 - Number(max)))
+    );
+    expect(elite(risen).currentHp).toBe(value);
+    expect(risen.phase).not.toBe("COMBAT_WON");
+    expect(badge(risen)).toBeNull();
+    const dead = (state: CombatState, hp: number) =>
+      checkCombatEnd(synchronizeEliteRules(withHp(state, hp))).phase;
+    expect(dead(start, -Number(max))).toBe("COMBAT_WON");
+    expect(dead(risen, 0)).toBe("COMBAT_WON");
+    // The engine does leave the excess of a real blow below zero.
+    expect(elite(play(withHp(start, 1), "strike")).currentHp).toBe(value);
   });
 });
