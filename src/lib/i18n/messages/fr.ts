@@ -2268,6 +2268,11 @@ export const fr = {
         label: "Étreinte",
         text: "À chaque tour, il serre une carte de votre main : vous ne pouvez plus la jouer. Faites-lui perdre {{max}} PV dans le tour pour la libérer. Encore {{value}} PV",
       },
+      minotaur: {
+        badge: "CHARGE",
+        label: "Charge",
+        text: "Son attaque fait {{max}} % de plus, sauf si la dernière carte de votre tour est une Compétence. Si c’est une Attaque, il devient Vulnérable après avoir frappé",
+      },
       scroll_serpent: {
         badge: "AVALEUR",
         label: "Avaleur de cartes",

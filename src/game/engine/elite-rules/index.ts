@@ -4,6 +4,7 @@ import type { EnemyIntentExtraEffect } from "../enemy-intent-preview";
 import type { RNG } from "../rng";
 import { JORMUNGANDR_SPAWN } from "./jormungandr-spawn";
 import { KOSCHEI_HERALD } from "./koschei-herald";
+import { MINOTAUR } from "./minotaur";
 import { MORRIGAN_CHOSEN } from "./morrigan-chosen";
 import { SEKHMET_CHOSEN } from "./sekhmet-chosen";
 import { VALKYRIE } from "./valkyrie";
@@ -18,6 +19,7 @@ const FULL_ELITE_RULE_LEVEL = 2;
 const RULES: Partial<Record<string, EliteRule>> = {
   jormungandr_spawn: JORMUNGANDR_SPAWN,
   koschei_herald: KOSCHEI_HERALD,
+  minotaur: MINOTAUR,
   morrigan_chosen: MORRIGAN_CHOSEN,
   sekhmet_chosen: SEKHMET_CHOSEN,
   valkyrie: VALKYRIE,

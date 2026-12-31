@@ -216,4 +216,16 @@ describe("rules of the elites", () => {
     expect(ended.discardPile.map((c) => c.instanceId)).toContain(cardId);
     expect(ended.markedCard).toBeUndefined();
   });
+
+  it("the last card of the turn decides the charge of the Minotaur", () => {
+    const start = fight("minotaur", 2, "Axe Swing");
+    expect(lose(start)).toBe(21);
+    const guarded = play(start, "defend", "c1");
+    expect(lose(bare(guarded))).toBe(15);
+    const rash = play(guarded, "strike", "c2");
+    expect(lose(bare(rash))).toBe(21);
+    expect(getBuffStacks(elite(act(rash)).buffs, "VULNERABLE")).toBe(1);
+    expect(getBuffStacks(elite(act(guarded)).buffs, "VULNERABLE")).toBe(0);
+    expect(getEnemyIntentRuleExtras(rash, elite(rash))).toHaveLength(1);
+  });
 });

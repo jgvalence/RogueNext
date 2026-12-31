@@ -2400,6 +2400,11 @@ export const en = {
         label: "Coil",
         text: "Each turn, it squeezes a card in your hand: you can no longer play it. Make it lose {{max}} HP this turn to free the card. {{value}} HP to go",
       },
+      minotaur: {
+        badge: "CHARGE",
+        label: "Charge",
+        text: "Its attack deals {{max}}% more, unless the last card of your turn is a Skill. If it is an Attack, it becomes Vulnerable after striking",
+      },
       scroll_serpent: {
         badge: "SWALLOWER",
         label: "Card Swallower",
