@@ -4052,7 +4052,7 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     energyCost: 2,
     inkCost: 0,
     targeting: "ALL_ENEMIES",
-    rarity: "UNCOMMON",
+    rarity: "RARE",
     description:
       "Deal 9 damage to ALL enemies. Apply 3 Weak to ALL enemies. Gain 10 block.",
     effects: [
