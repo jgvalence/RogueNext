@@ -293,4 +293,21 @@ describe("rules of the elites", () => {
     expect(losses).toEqual([19, 19, 21, 21, 23, 23]);
     expect(badge(next(state))!.value).toBe(0);
   });
+
+  it("the Mi-Go Surgeon gives the cards back when Ink is spent", () => {
+    const start = fight("mi_go_surgeon", 1, "Psychic Scalpel");
+    expect(start.swallowedCards).toHaveLength(1);
+    const { card } = start.swallowedCards![0]!;
+    expect(start.hand).not.toContainEqual(card);
+    // Only one jar in D1.
+    expect(next(start).swallowedCards).toHaveLength(1);
+    const spent = synchronizeEliteRules({ ...start, analyticsInkSpent: 1 });
+    expect(spent.swallowedCards).toEqual([]);
+    expect(spent.hand).toContainEqual(card);
+    const won = play(withHp(start, 1), "strike");
+    expect(won.swallowedCards).toEqual([]);
+    expect(won.hand).toContainEqual(card);
+    const two = next(fight("mi_go_surgeon", 2, "Psychic Scalpel"));
+    expect(two.swallowedCards).toHaveLength(2);
+  });
 });

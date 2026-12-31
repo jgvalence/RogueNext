@@ -2288,6 +2288,11 @@ export const fr = {
         label: "Il apprend vos gestes",
         text: "À chaque tour, chaque carte du même type que la précédente ajoute {{lesson}} dégâts à ses coups, {{max}} au plus. Dégâts ajoutés : {{value}}",
       },
+      mi_go_surgeon: {
+        badge: "BOCAUX {{value}}/{{max}}",
+        label: "Prélèvement",
+        text: "À chaque tour, il prend la carte la plus chère de votre main et peut en garder {{max}}. Dépensez de l’Encre pour qu’il les rende. Vaincu, il les rend aussi",
+      },
       scroll_serpent: {
         badge: "AVALEUR",
         label: "Avaleur de cartes",

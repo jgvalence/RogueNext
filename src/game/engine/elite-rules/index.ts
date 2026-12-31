@@ -7,6 +7,7 @@ import { ELDER_HYBRID } from "./elder-hybrid";
 import { JORMUNGANDR_SPAWN } from "./jormungandr-spawn";
 import { KOSCHEI_HERALD } from "./koschei-herald";
 import { LERNAEAN_BROODLING } from "./lernaean-broodling";
+import { MI_GO_SURGEON } from "./mi-go-surgeon";
 import { MINOTAUR } from "./minotaur";
 import { MORRIGAN_CHOSEN } from "./morrigan-chosen";
 import { SEKHMET_CHOSEN } from "./sekhmet-chosen";
@@ -25,6 +26,7 @@ const RULES: Partial<Record<string, EliteRule>> = {
   jormungandr_spawn: JORMUNGANDR_SPAWN,
   koschei_herald: KOSCHEI_HERALD,
   lernaean_broodling: LERNAEAN_BROODLING,
+  mi_go_surgeon: MI_GO_SURGEON,
   minotaur: MINOTAUR,
   morrigan_chosen: MORRIGAN_CHOSEN,
   sekhmet_chosen: SEKHMET_CHOSEN,
