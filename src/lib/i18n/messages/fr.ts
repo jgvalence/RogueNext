@@ -952,6 +952,10 @@ export const fr = {
       name: "Regret hantant",
       rule: "Quand vous la piochez, la prochaine carte piochée ce tour va à la défausse.",
     },
+    herald_soul: {
+      name: "Âme du Héraut",
+      rule: "Le Héraut de Koschei ne se soigne plus et devient Vulnérable.",
+    },
     binding_curse: {
       name: "Malédiction de lien",
       rule: "Quand vous la piochez, une carte jouable au hasard de votre main est gelée ce tour.",
@@ -2318,6 +2322,11 @@ export const fr = {
         badge: "PRÉSAGE {{max}}/{{value}}",
         label: "Présage de Morrigan",
         text: "Jouez exactement {{value}} cartes ce tour : sa prochaine attaque perd un tiers de ses dégâts. Sinon, elle frappe {{extra}} % plus fort. Cartes jouées : {{max}}",
+      },
+      koschei_herald: {
+        badge: "ÂME CACHÉE",
+        label: "Âme cachée",
+        text: "Son âme est une carte de votre pioche. Tant qu’elle n’est pas jouée, il récupère {{value}} PV après chaque action. La jouer le rend aussi Vulnérable",
       },
     },
     late: {

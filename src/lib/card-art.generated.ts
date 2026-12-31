@@ -36,6 +36,8 @@ export const PAINTED_CARD_IMAGES: Record<string, string> = {
   "bestiary_elite_sekhmet_chosen": "/images/cards/painted-v1/bestiary_elite_sekhmet_chosen.webp",
   "bestiary_elite_valkyrie": "/images/cards/painted-v1/bestiary_elite_valkyrie.webp",
   "bestiary_elite_wild_hunt_hound": "/images/cards/painted-v1/bestiary_elite_wild_hunt_hound.webp",
+  "bestiary_normal_abyssal_whisperer": "/images/cards/painted-v1/bestiary_normal_abyssal_whisperer.webp",
+  "bestiary_normal_arachne_daughter": "/images/cards/painted-v1/bestiary_normal_arachne_daughter.webp",
   "bestiary_normal_briar_beast": "/images/cards/painted-v1/bestiary_normal_briar_beast.webp",
   "bestiary_normal_byakhee": "/images/cards/painted-v1/bestiary_normal_byakhee.webp",
   "bestiary_normal_cultist_scribe": "/images/cards/painted-v1/bestiary_normal_cultist_scribe.webp",
@@ -48,6 +50,7 @@ export const PAINTED_CARD_IMAGES: Record<string, string> = {
   "bestiary_normal_harpy": "/images/cards/painted-v1/bestiary_normal_harpy.webp",
   "bestiary_normal_hyena_pack": "/images/cards/painted-v1/bestiary_normal_hyena_pack.webp",
   "bestiary_normal_jaguar_warrior": "/images/cards/painted-v1/bestiary_normal_jaguar_warrior.webp",
+  "bestiary_normal_kishi": "/images/cards/painted-v1/bestiary_normal_kishi.webp",
   "bestiary_normal_mask_hunter": "/images/cards/painted-v1/bestiary_normal_mask_hunter.webp",
   "bestiary_normal_morrigan_wisp": "/images/cards/painted-v1/bestiary_normal_morrigan_wisp.webp",
   "bestiary_normal_rusalka": "/images/cards/painted-v1/bestiary_normal_rusalka.webp",
@@ -62,6 +65,7 @@ export const PAINTED_CARD_IMAGES: Record<string, string> = {
   "bestiary_normal_tomb_priest": "/images/cards/painted-v1/bestiary_normal_tomb_priest.webp",
   "bestiary_normal_tzitzimitl": "/images/cards/painted-v1/bestiary_normal_tzitzimitl.webp",
   "bestiary_normal_ushabti_servant": "/images/cards/painted-v1/bestiary_normal_ushabti_servant.webp",
+  "bestiary_normal_valravn": "/images/cards/painted-v1/bestiary_normal_valravn.webp",
   "bestiary_normal_winter_wolf": "/images/cards/painted-v1/bestiary_normal_winter_wolf.webp",
   "binding_curse": "/images/cards/painted-v1/binding_curse.webp",
   "black_page": "/images/cards/painted-v1/black_page.webp",
@@ -148,6 +152,7 @@ export const PAINTED_CARD_IMAGES: Record<string, string> = {
   "healing_rhythm": "/images/cards/painted-v1/healing_rhythm.webp",
   "healing_script": "/images/cards/painted-v1/healing_script.webp",
   "heavy_strike": "/images/cards/painted-v1/heavy_strike.webp",
+  "herald_soul": "/images/cards/painted-v1/herald_soul.webp",
   "herb_lore": "/images/cards/painted-v1/herb_lore.webp",
   "hermes_dash": "/images/cards/painted-v1/hermes_dash.webp",
   "heros_challenge": "/images/cards/painted-v1/heros_challenge.webp",
@@ -291,9 +296,5 @@ export const PAINTED_CARD_IMAGES: Record<string, string> = {
   "written_order": "/images/cards/painted-v1/written_order.webp",
   "written_prophecy": "/images/cards/painted-v1/written_prophecy.webp",
   "xipe_shield": "/images/cards/painted-v1/xipe_shield.webp",
-  "zhar_ptitsa": "/images/cards/painted-v1/zhar_ptitsa.webp",
-  "bestiary_normal_valravn": "/images/cards/painted-v1/bestiary_normal_valravn.webp",
-  "bestiary_normal_arachne_daughter": "/images/cards/painted-v1/bestiary_normal_arachne_daughter.webp",
-  "bestiary_normal_abyssal_whisperer": "/images/cards/painted-v1/bestiary_normal_abyssal_whisperer.webp",
-  "bestiary_normal_kishi": "/images/cards/painted-v1/bestiary_normal_kishi.webp"
+  "zhar_ptitsa": "/images/cards/painted-v1/zhar_ptitsa.webp"
 };

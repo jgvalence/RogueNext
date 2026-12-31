@@ -6508,6 +6508,28 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     biome: "AZTEC",
   },
 
+  // Added to the draw pile by Koschei's Herald, for the time of the fight.
+  {
+    id: "herald_soul",
+    name: "Herald's Soul",
+    type: "SKILL",
+    energyCost: 1,
+    inkCost: 0,
+    targeting: "SELF",
+    rarity: "STARTER",
+    description: "Exhaust.",
+    effects: [{ type: "EXHAUST", value: 0 }],
+    inkedVariant: null,
+    upgrade: {
+      energyCost: 0,
+      description: "Exhaust.",
+      effects: [{ type: "EXHAUST", value: 0 }],
+    },
+    isStarterCard: false,
+    isCollectible: false,
+    biome: "RUSSIAN",
+  },
+
   // =========================================================
   // Status / Curse cards (non-collectible, non-upgradeable)
   // =========================================================

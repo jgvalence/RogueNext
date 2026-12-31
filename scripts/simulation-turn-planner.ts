@@ -94,6 +94,10 @@ function scoreBoard(
       score += KILL;
       continue;
     }
+    // Breaking the soul of the Herald saves its next recovery.
+    score +=
+      (enemy.mechanicFlags?.soulHeal ?? 0) -
+      (next.mechanicFlags?.soulHeal ?? 0);
     for (const type of ["POISON", "BLEED"] as const) {
       const gained =
         getBuffStacks(next.buffs, type) - getBuffStacks(enemy.buffs, type);

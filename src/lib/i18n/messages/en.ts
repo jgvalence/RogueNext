@@ -1143,6 +1143,10 @@ export const en = {
       name: "Haunting Regret",
       rule: "When drawn, the next card you draw this turn goes to discard.",
     },
+    herald_soul: {
+      name: "Herald's Soul",
+      rule: "Koschei's Herald stops healing and becomes Vulnerable.",
+    },
     binding_curse: {
       name: "Binding Curse",
       rule: "When drawn, freeze 1 random playable card in your hand this turn.",
@@ -2450,6 +2454,11 @@ export const en = {
         badge: "OMEN {{max}}/{{value}}",
         label: "Morrigan's Omen",
         text: "Play exactly {{value}} cards this turn: its next attack loses a third of its damage. Otherwise it hits {{extra}}% harder. Cards played: {{max}}",
+      },
+      koschei_herald: {
+        badge: "HIDDEN SOUL",
+        label: "Hidden Soul",
+        text: "Its soul is a card in your draw pile. Until you play it, it recovers {{value}} HP after each action. Playing it also makes it Vulnerable",
       },
     },
     late: {

@@ -16385,5 +16385,35 @@
       ]
     },
     "isStarterCard": false
+  },
+  {
+    "id": "herald_soul",
+    "name": "Herald's Soul",
+    "rarity": "STARTER",
+    "biome": "RUSSIAN",
+    "type": "SKILL",
+    "energyCost": 1,
+    "inkCost": 0,
+    "targeting": "SELF",
+    "description": "Exhaust.",
+    "effects": [
+      {
+        "type": "EXHAUST",
+        "value": 0
+      }
+    ],
+    "onRandomDiscardEffects": [],
+    "inkedVariant": null,
+    "upgrade": {
+      "energyCost": 0,
+      "description": "Exhaust.",
+      "effects": [
+        {
+          "type": "EXHAUST",
+          "value": 0
+        }
+      ]
+    },
+    "isStarterCard": false
   }
 ]

@@ -2,10 +2,12 @@
 import { describe, expect, it } from "vitest";
 import { makeTestCombat, makeTestRunState } from "@/test/factories/game-state";
 import { buildAllyDefsMap, buildCardDefsMap, buildEnemyDefsMap } from "../data";
+import { getBuffStacks } from "../engine/buffs";
 import { playCard } from "../engine/cards";
 import { beginFirstTurn, initCombat, startPlayerTurn } from "../engine/combat";
-import { getEliteRule, synchronizeEliteRules } from "../engine/elite-rules";
+import { getEliteRule, SOUL_CARD_ID, synchronizeEliteRules } from "../engine/elite-rules";
 import { executeOneEnemyTurn } from "../engine/enemies";
+import { getEnemyIntentRuleExtras } from "../engine/enemy-intent-preview";
 import { computeIncomingDamage } from "../engine/incoming-damage";
 import { createRNG } from "../engine/rng";
 import type { CombatState } from "../schemas/combat-state";
@@ -122,5 +124,58 @@ describe("rules of the elites", () => {
     expect(badge(later)!.value).not.toBe(value);
     expect(lose(fight("morrigan_chosen", 1, "War Crow"))).toBe(24);
     expect(lose(fight("morrigan_chosen", 0, "War Crow"))).toBe(17);
+  });
+
+  it("Koschei's Herald recovers until its soul is played", () => {
+    const start = fight("koschei_herald", 2, "Bone Lance");
+    const cards = [...start.hand, ...start.drawPile];
+    expect(cards.filter((c) => c.definitionId === SOUL_CARD_ID)).toHaveLength(
+      1
+    );
+    const enemy = start.enemies[0]!;
+    const heal = Math.ceil(enemy.maxHp * 0.12);
+    const hurt = {
+      ...start,
+      enemies: [{ ...enemy, currentHp: 20 }],
+    };
+    expect(getEnemyIntentRuleExtras(hurt, hurt.enemies[0]!)).toContainEqual({
+      source: "ability",
+      type: "HEAL_SELF",
+      value: heal,
+    });
+    expect(act(hurt).enemies[0]!.currentHp).toBe(20 + heal);
+    const broken = play(hurt, SOUL_CARD_ID);
+    expect(getBuffStacks(broken.enemies[0]!.buffs, "VULNERABLE")).toBe(1);
+    expect(badge(broken)).toBeNull();
+    expect(act(broken).enemies[0]!.currentHp).toBe(20);
+  });
+
+  it("the soul breaks when exhausted and leaves with the Herald", () => {
+    const start = fight("koschei_herald", 1, "Bone Lance");
+    const souls = ({ hand, drawPile, discardPile }: CombatState) =>
+      [...hand, ...drawPile, ...discardPile].filter(
+        (c) => c.definitionId === SOUL_CARD_ID
+      ).length;
+    const exhausted = play(
+      {
+        ...start,
+        exhaustPile: [
+          { instanceId: "x", definitionId: SOUL_CARD_ID, upgraded: false },
+        ],
+      },
+      "defend"
+    );
+    expect(badge(exhausted)).toBeNull();
+    const last = {
+      ...start,
+      enemies: [{ ...start.enemies[0]!, currentHp: 1 }],
+    };
+    const pile = { ...last, drawPile: [...last.hand, ...last.drawPile] };
+    expect(souls(pile)).toBeGreaterThan(0);
+    expect(souls(play(pile, "strike"))).toBe(0);
+    // D0 plays without it.
+    const calm = fight("koschei_herald", 0, "Bone Lance");
+    expect(souls(calm)).toBe(0);
+    expect(badge(calm)).toBeNull();
   });
 });

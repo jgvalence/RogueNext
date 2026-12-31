@@ -2,15 +2,19 @@ import type { CombatState } from "../../schemas/combat-state";
 import type { EnemyAbility, EnemyState } from "../../schemas/entities";
 import type { EnemyIntentExtraEffect } from "../enemy-intent-preview";
 import type { RNG } from "../rng";
+import { KOSCHEI_HERALD } from "./koschei-herald";
 import { MORRIGAN_CHOSEN } from "./morrigan-chosen";
 import { SEKHMET_CHOSEN } from "./sekhmet-chosen";
 import { alive, flag, setFlags } from "./shared";
 import type { EliteRule } from "./types";
 
+export { SOUL_CARD_ID } from "./koschei-herald";
+
 /** Each elite plays by a rule of its own, from D1 on. */
 const ELITE_RULE_LEVEL = 1;
 const FULL_ELITE_RULE_LEVEL = 2;
 const RULES: Partial<Record<string, EliteRule>> = {
+  koschei_herald: KOSCHEI_HERALD,
   morrigan_chosen: MORRIGAN_CHOSEN,
   sekhmet_chosen: SEKHMET_CHOSEN,
 };
