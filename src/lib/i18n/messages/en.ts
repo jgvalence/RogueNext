@@ -2430,6 +2430,11 @@ export const en = {
         label: "Golden Feathers",
         text: "Each turn, it has {{max}} feathers. Each hit it takes makes it lose one, and each feather left adds {{hit}} damage to its hits. Feathers: {{value}}",
       },
+      huitzilopochtli_enforcer: {
+        badge: "TRIBUTE",
+        label: "Tribute",
+        text: "If you still hold a card at the end of the turn, other than a Status or a Curse, it exhausts the cheapest one and its hits deal {{tribute}} more damage for the whole fight. Empty hand: it loses {{wound}} HP. Already gained: {{value}}",
+      },
       scroll_serpent: {
         badge: "SWALLOWER",
         label: "Card Swallower",

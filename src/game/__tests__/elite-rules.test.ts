@@ -322,4 +322,22 @@ describe("rules of the elites", () => {
     expect(losses).toEqual([26, 24, 22]);
     expect(badge(next(state))!.value).toBe(4);
   });
+
+  it("the Enforcer takes a card in tribute, or bleeds", () => {
+    const start = fight("huitzilopochtli_enforcer", 2, "Sun Cleave");
+    // 18 written, and the tribute of this turn already counts.
+    expect(lose(start)).toBe(20);
+    const paid = endPlayerTurn(start);
+    expect(paid.exhaustPile).toHaveLength(1);
+    expect(act(paid).player.currentHp).toBe(60 - 20);
+    const later = next(start);
+    expect(badge(later)!.value).toBe(2);
+    const empty = synchronizeEliteRules({ ...start, hand: [] });
+    expect(lose(empty)).toBe(18);
+    const bled = endPlayerTurn(empty);
+    expect(elite(bled).currentHp).toBe(
+      elite(start).currentHp - Number(badge(start)!.wound)
+    );
+    expect(elite(endPlayerTurn(withHp(empty, 2))).currentHp).toBe(1);
+  });
 });

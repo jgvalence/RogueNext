@@ -2298,6 +2298,11 @@ export const fr = {
         label: "Plumes d’or",
         text: "À chaque tour, il a {{max}} plumes. Chaque coup reçu lui en fait perdre une, et chaque plume restante ajoute {{hit}} dégâts à ses coups. Plumes : {{value}}",
       },
+      huitzilopochtli_enforcer: {
+        badge: "TRIBUT",
+        label: "Tribut",
+        text: "S’il vous reste une carte en main à la fin du tour, hors Statut et Malédiction, il épuise la moins chère et ses coups font {{tribute}} dégâts de plus, pour tout le combat. Main vide : il perd {{wound}} PV. Déjà gagné : {{value}}",
+      },
       scroll_serpent: {
         badge: "AVALEUR",
         label: "Avaleur de cartes",
