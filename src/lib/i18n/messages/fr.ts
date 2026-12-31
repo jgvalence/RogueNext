@@ -2263,6 +2263,11 @@ export const fr = {
         label: "Voleur d’encre",
         text: "Après chaque action, il vous vole {{theft}} Encre. Chaque Encre qu’il a volée ajoute {{hit}} dégâts à ses coups, {{max}} au plus. Faites-lui perdre {{spill}} PV en un tour : il rend tout. Encre volée : {{value}}",
       },
+      tome_colossus: {
+        badge: "RELIURE",
+        label: "Reliure de fer",
+        text: "À chaque tour, il se couvre de {{cover}} Armure et a {{thorns}} Épines tant qu’elle tient. Si elle tient encore à la fin de votre tour, son attaque fait {{anger}} % de plus",
+      },
       valkyrie: {
         badge: "APPEL",
         label: "Appel du Valhalla",

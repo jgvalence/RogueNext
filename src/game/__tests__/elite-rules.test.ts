@@ -207,6 +207,22 @@ describe("rules of the elites", () => {
     expect(badge(after)!.value).toBe(2);
   });
 
+  it("the Tome Colossus hits harder while its cover holds", () => {
+    const start = fight("tome_colossus", 2, "Titan Crush");
+    const cover = Math.ceil(elite(start).maxHp * 0.12);
+    expect(elite(start).block).toBe(cover);
+    expect(getBuffStacks(elite(start).buffs, "THORNS")).toBe(2);
+    // 17 written, a quarter more.
+    expect(lose(start)).toBe(21);
+    const broken = play(
+      { ...start, enemies: [{ ...elite(start), block: 1 }] },
+      "strike"
+    );
+    expect(getBuffStacks(elite(broken).buffs, "THORNS")).toBe(0);
+    expect(lose(bare(broken))).toBe(17);
+    expect(elite(next(broken)).block).toBe(cover);
+  });
+
   it("the Valkyrie takes the card she called, or lets it be played", () => {
     const start = fight("valkyrie", 2, "Divine Spear");
     const { cardId } = start.markedCard!;

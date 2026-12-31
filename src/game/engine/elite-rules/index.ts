@@ -17,6 +17,7 @@ import { MORRIGAN_CHOSEN } from "./morrigan-chosen";
 import { OYA_HARBINGER } from "./oya-harbinger";
 import { QUETZAL_HARBINGER } from "./quetzal-harbinger";
 import { SEKHMET_CHOSEN } from "./sekhmet-chosen";
+import { TOME_COLOSSUS } from "./tome-colossus";
 import { VALKYRIE } from "./valkyrie";
 import { WILD_HUNT_HOUND } from "./wild-hunt-hound";
 import { alive, flag, setFlags } from "./shared";
@@ -43,6 +44,7 @@ const RULES: Partial<Record<string, EliteRule>> = {
   oya_harbinger: OYA_HARBINGER,
   quetzal_harbinger: QUETZAL_HARBINGER,
   sekhmet_chosen: SEKHMET_CHOSEN,
+  tome_colossus: TOME_COLOSSUS,
   valkyrie: VALKYRIE,
   wild_hunt_hound: WILD_HUNT_HOUND,
 };

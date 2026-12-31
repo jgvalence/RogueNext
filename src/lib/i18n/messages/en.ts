@@ -2395,6 +2395,11 @@ export const en = {
         label: "Ink Thief",
         text: "After each action, it steals {{theft}} Ink from you. Each Ink it has stolen adds {{hit}} damage to its hits, up to {{max}}. Make it lose {{spill}} HP in one turn: it gives everything back. Ink stolen: {{value}}",
       },
+      tome_colossus: {
+        badge: "BINDING",
+        label: "Iron Binding",
+        text: "Each turn, it covers itself with {{cover}} Block and has {{thorns}} Thorns while it holds. If it still holds at the end of your turn, its attack deals {{anger}}% more",
+      },
       valkyrie: {
         badge: "CALL",
         label: "Call of Valhalla",
