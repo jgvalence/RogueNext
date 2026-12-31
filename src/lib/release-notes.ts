@@ -44,6 +44,39 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    id: "2026-12-31.5",
+    date: "2026-12-31",
+    rulesVersion: "2026-12-31.5",
+    title: {
+      fr: "Mode infini : une pente, plus un mur",
+      en: "Infinite mode: a slope, no longer a wall",
+    },
+    sections: [
+      {
+        kind: "balance",
+        items: [
+          {
+            fr: "Mode infini : après l’étage 3, les ennemis gagnent 30 % de PV et 20 % de dégâts par étage, au lieu de 85 % et 60 %. Chaque étage reste nettement plus dur que le précédent.",
+            en: "Infinite mode: after floor 3, enemies gain 30% HP and 20% damage per floor, instead of 85% and 60%. Each floor is still clearly harder than the last.",
+          },
+        ],
+      },
+      {
+        kind: "interface",
+        items: [
+          {
+            fr: "Le classement « Progression » regarde d’abord la difficulté, puis l’étage atteint en mode infini. Dépasser l’étage 3 compte comme une victoire à cette difficulté.",
+            en: "The “Progression” leaderboard looks at difficulty first, then at the floor reached in Infinite mode. Going past floor 3 counts as beating that difficulty.",
+          },
+          {
+            fr: "Chaque record du mode infini montre sa difficulté. Les anciens records restent affichés sans elle, et passent derrière les nouveaux.",
+            en: "Each Infinite mode record shows its difficulty. Former records stay listed without it, and rank behind the new ones.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "2026-12-31.4",
     date: "2026-12-31",
     title: {

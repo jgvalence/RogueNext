@@ -70,6 +70,15 @@ function CensorTag({ difficulty }: { difficulty: number | null }) {
   );
 }
 
+function InfiniteRecord({ entry }: { entry: LeaderboardEntry }) {
+  const { t } = useTranslation();
+  const { bestInfiniteFloor: floor, infiniteDifficulty: difficulty } = entry;
+  if (floor <= 0) return t("leaderboard.none");
+  return difficulty === null
+    ? t("leaderboard.infiniteFloor", { floor })
+    : t("leaderboard.infiniteFloorAt", { floor, difficulty });
+}
+
 function buildLeaderboardHref(
   pathname: string,
   searchParams: { toString(): string },
@@ -313,8 +322,9 @@ export function LeaderboardClient({
     const bestInfiniteFloorColumn = {
       title: t("leaderboard.columns.bestInfiniteFloor"),
       key: "bestInfiniteFloor",
-      dataIndex: "bestInfiniteFloor" as const,
-      render: (value: number) => (value > 0 ? value : t("leaderboard.none")),
+      render: (_: unknown, entry: LeaderboardEntry) => (
+        <InfiniteRecord entry={entry} />
+      ),
     };
 
     const bestDifficultyColumn = {
@@ -547,9 +557,7 @@ export function LeaderboardClient({
                             {t("leaderboard.columns.bestInfiniteFloor")}
                           </p>
                           <p className="mt-1 text-sm text-amber-50">
-                            {entry.bestInfiniteFloor > 0
-                              ? entry.bestInfiniteFloor
-                              : t("leaderboard.none")}
+                            <InfiniteRecord entry={entry} />
                           </p>
                         </div>
                         <div>
@@ -586,9 +594,7 @@ export function LeaderboardClient({
                             {t("leaderboard.columns.bestInfiniteFloor")}
                           </p>
                           <p className="mt-1 text-sm text-amber-50">
-                            {entry.bestInfiniteFloor > 0
-                              ? entry.bestInfiniteFloor
-                              : t("leaderboard.none")}
+                            <InfiniteRecord entry={entry} />
                           </p>
                         </div>
                       </>

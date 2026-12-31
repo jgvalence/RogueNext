@@ -129,6 +129,8 @@ export const fr = {
     playerFallback: "Archiviste {{id}}",
     you: "Vous",
     censorBeaten: "Censeur vaincu D{{difficulty}}",
+    infiniteFloor: "Étage {{floor}}",
+    infiniteFloorAt: "D{{difficulty}} · étage {{floor}}",
     noTime: "-",
     none: "-",
     filters: {
@@ -143,7 +145,7 @@ export const fr = {
         long: "16 salles (ancien format)",
       },
       summaryProgression:
-        "Classement progression : étage infini, puis victoires, difficulté max et temps.",
+        "Classement progression : difficulté max, puis mode infini (difficulté, puis étage), victoires et temps.",
       summaryVictoryTimeAll:
         "Classement par meilleur temps de victoire, toutes difficultés confondues.",
       summaryVictoryTimeDifficulty:
@@ -159,7 +161,7 @@ export const fr = {
       wins: "Victoires",
       runs: "Expéditions",
       winRate: "Taux de victoire",
-      bestInfiniteFloor: "Étage infini max",
+      bestInfiniteFloor: "Mode infini",
       bestDifficulty: "Difficulté max",
       bestTime: "Temps par difficulté",
       bestTimeVictory: "Temps victoire",

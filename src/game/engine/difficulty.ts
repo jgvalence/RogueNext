@@ -309,17 +309,42 @@ export function getBestInfiniteFloor(
   return Math.max(0, Math.floor(resources[BEST_INFINITE_FLOOR_KEY] ?? 0));
 }
 
+const infiniteFloorKeyAt = (difficultyLevel: number): string =>
+  `${BEST_INFINITE_FLOOR_KEY}__${difficultyLevel}`;
+
+export interface InfiniteRecord {
+  floor: number;
+  /** Null when only the former record is known: it had no difficulty. */
+  difficulty: number | null;
+}
+
+/**
+ * The deepest floor at the highest difficulty that went past the end of a
+ * normal run. Failing that, the deepest floor of all.
+ */
+export function getInfiniteRecord(
+  resources: Record<string, number>
+): InfiniteRecord {
+  for (let level = MAX_RUN_DIFFICULTY_LEVEL; level >= 0; level--) {
+    const floor = Math.floor(resources[infiniteFloorKeyAt(level)] ?? 0);
+    if (floor > GAME_CONSTANTS.MAX_FLOORS) return { floor, difficulty: level };
+  }
+  return { floor: getBestInfiniteFloor(resources), difficulty: null };
+}
+
 export function updateBestInfiniteFloor(
   resources: Record<string, number>,
-  runFloor: number
+  runFloor: number,
+  difficultyLevel: number
 ): Record<string, number> {
-  const currentBest = getBestInfiniteFloor(resources);
   const safeRunFloor = Math.max(0, Math.floor(runFloor));
-  if (safeRunFloor <= currentBest) return resources;
-  return {
-    ...resources,
-    [BEST_INFINITE_FLOOR_KEY]: safeRunFloor,
-  };
+  const next = { ...resources };
+  for (const key of [
+    BEST_INFINITE_FLOOR_KEY,
+    infiniteFloorKeyAt(clampDifficulty(difficultyLevel)),
+  ])
+    next[key] = Math.max(safeRunFloor, next[key] ?? 0);
+  return next;
 }
 
 export function getPostFloorCapEscalation(
@@ -342,10 +367,10 @@ export function getPostFloorCapEscalation(
 
   const extraFloors = safeFloor - escalationStartFloor;
   return {
-    // Infinite mode is meant to spike hard immediately after the normal floor cap.
-    // The next floor should feel dramatically harder, then keep ramping quickly.
-    enemyHpMultiplier: Math.pow(1.85, extraFloors),
-    enemyDamageMultiplier: Math.pow(1.6, extraFloors),
+    // A slope, not a wall: with 1.85 and 1.6, one ordinary fight of floor 4 in
+    // two was lost, and nobody saw floor 6. Each floor is still clearly harder.
+    enemyHpMultiplier: Math.pow(1.3, extraFloors),
+    enemyDamageMultiplier: Math.pow(1.2, extraFloors),
     eliteChanceBonus: Math.min(0.6, extraFloors * 0.18),
   };
 }

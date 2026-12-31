@@ -9,6 +9,7 @@ import {
   filterRelicsByDifficulty,
   getBossDebuffBonus,
   getBestInfiniteFloor,
+  getInfiniteRecord,
   getBestGoldInSingleRun,
   getDifficultyModifiers,
   getDifficultyFloorRamp,
@@ -537,18 +538,28 @@ describe("Run difficulty progression", () => {
     ).toEqual(["slime_ink_vial", "harbinger_storm_bell"]);
   });
 
-  it("tracks best floor reached in infinite mode", () => {
-    const emptyResources = {};
-    expect(getBestInfiniteFloor(emptyResources)).toBe(0);
+  it("keeps the deepest infinite floor of each difficulty", () => {
+    expect(getInfiniteRecord({})).toEqual({ floor: 0, difficulty: null });
 
-    const withBest = updateBestInfiniteFloor(emptyResources, 9);
-    expect(getBestInfiniteFloor(withBest)).toBe(9);
+    const easy = updateBestInfiniteFloor({}, 9, 0);
+    expect(getInfiniteRecord(easy)).toEqual({ floor: 9, difficulty: 0 });
+    expect(updateBestInfiniteFloor(easy, 7, 0)).toEqual(easy);
 
-    const noDowngrade = updateBestInfiniteFloor(withBest, 7);
-    expect(getBestInfiniteFloor(noDowngrade)).toBe(9);
+    const both = updateBestInfiniteFloor(easy, 4, 5);
+    expect(getInfiniteRecord(both)).toEqual({ floor: 4, difficulty: 5 });
+    expect(getBestInfiniteFloor(both)).toBe(9);
   });
 
-  it("adds a steep post-floor-cap escalation only when enabled", () => {
+  it("gives no difficulty to a run lost before the end of a normal one, nor to a former record", () => {
+    const short = updateBestInfiniteFloor({}, GAME_CONSTANTS.MAX_FLOORS, 5);
+    expect(getInfiniteRecord(short)).toEqual({ floor: 3, difficulty: null });
+    expect(getInfiniteRecord({ __RUN_INFINITE_BEST_FLOOR: 6 })).toEqual({
+      floor: 6,
+      difficulty: null,
+    });
+  });
+
+  it("makes every floor past the last one harder, only in infinite mode", () => {
     const floorCap = GAME_CONSTANTS.MAX_FLOORS;
 
     expect(getPostFloorCapEscalation(floorCap, false)).toEqual({
@@ -565,14 +576,11 @@ describe("Run difficulty progression", () => {
     const nextFloor = getPostFloorCapEscalation(floorCap + 1, true);
     const laterFloor = getPostFloorCapEscalation(floorCap + 2, true);
 
-    // Immediate spike right after the normal floor cap.
-    expect(nextFloor.enemyHpMultiplier).toBeGreaterThan(1.8);
-    expect(nextFloor.enemyDamageMultiplier).toBeGreaterThan(1.55);
-    expect(nextFloor.eliteChanceBonus).toBeGreaterThan(0.17);
-
-    // Then scaling keeps ramping aggressively each floor.
-    expect(laterFloor.enemyHpMultiplier).toBeGreaterThan(3.4);
-    expect(laterFloor.enemyDamageMultiplier).toBeGreaterThan(2.5);
+    expect(nextFloor).toEqual({
+      enemyHpMultiplier: 1.3,
+      enemyDamageMultiplier: 1.2,
+      eliteChanceBonus: 0.18,
+    });
     expect(laterFloor.enemyHpMultiplier).toBeGreaterThan(
       nextFloor.enemyHpMultiplier
     );

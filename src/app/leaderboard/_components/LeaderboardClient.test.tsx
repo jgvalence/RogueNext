@@ -57,3 +57,58 @@ describe("LeaderboardClient without any entry", () => {
     ).toBeInTheDocument();
   });
 });
+
+describe("LeaderboardClient, Infinite mode", () => {
+  it("tells the difficulty of a floor, when it is known", async () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: false,
+      media: query,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+    }));
+    await i18n.changeLanguage("fr");
+    const entry = {
+      rank: 1,
+      playerName: null,
+      playerTag: "ABC",
+      totalRuns: 3,
+      wonRuns: 1,
+      winRate: 0.3,
+      censorDifficulty: null,
+      highestDifficulty: 4,
+      bestTimeAtHighestDifficultyMs: null,
+      bestTimesByDifficulty: [],
+    };
+    render(
+      <I18nextProvider i18n={i18n}>
+        <LeaderboardClient
+          entries={[
+            {
+              ...entry,
+              userId: "a",
+              bestInfiniteFloor: 5,
+              infiniteDifficulty: 4,
+            },
+            {
+              ...entry,
+              userId: "b",
+              bestInfiniteFloor: 6,
+              infiniteDifficulty: null,
+            },
+          ]}
+          currentUserId={null}
+          loadError={null}
+          entryLimit={50}
+          sortMode="progression"
+          timeDifficulty={null}
+          floorLength={8}
+        />
+      </I18nextProvider>
+    );
+    expect(screen.getAllByText("D4 · étage 5").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Étage 6").length).toBeGreaterThan(0);
+    vi.unstubAllGlobals();
+  });
+});

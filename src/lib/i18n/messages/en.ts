@@ -126,6 +126,8 @@ export const en = {
     playerFallback: "Archivist {{id}}",
     you: "You",
     censorBeaten: "Censor beaten D{{difficulty}}",
+    infiniteFloor: "Floor {{floor}}",
+    infiniteFloorAt: "D{{difficulty}} · floor {{floor}}",
     noTime: "-",
     none: "-",
     filters: {
@@ -140,7 +142,7 @@ export const en = {
         long: "16 rooms (former format)",
       },
       summaryProgression:
-        "Progression ranking: infinite floor first, then wins, highest difficulty, and time.",
+        "Progression ranking: highest difficulty first, then Infinite mode (difficulty, then floor), wins, and time.",
       summaryVictoryTimeAll:
         "Ranking by fastest victory time across all difficulties.",
       summaryVictoryTimeDifficulty:
@@ -156,7 +158,7 @@ export const en = {
       wins: "Wins",
       runs: "Expeditions",
       winRate: "Win Rate",
-      bestInfiniteFloor: "Best Infinite Floor",
+      bestInfiniteFloor: "Infinite Mode",
       bestDifficulty: "Highest Difficulty",
       bestTime: "Times by Difficulty",
       bestTimeVictory: "Victory Time",

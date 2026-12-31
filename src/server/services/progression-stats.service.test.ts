@@ -1,6 +1,7 @@
 // @vitest-environment node
 import type { Prisma } from "@prisma/client";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { updateBestInfiniteFloor } from "@/game/engine/difficulty";
 import { getLeaderboardAction } from "@/server/actions/progression";
 import {
   getBestTimes,
@@ -139,5 +140,42 @@ describe("leaderboard by victory time", () => {
         }),
       })
     );
+  });
+});
+
+describe("leaderboard by progression", () => {
+  it("counts a difficulty beaten on the way to floor 4 of Infinite mode", async () => {
+    const player = (
+      name: string,
+      wins: Record<string, number>,
+      resources: Record<string, number>
+    ) => ({
+      userId: name,
+      totalRuns: 9,
+      wonRuns: 1,
+      resources,
+      winsByDifficulty: wins,
+      bestTimeByDifficultyMs: {},
+      user: { name },
+    });
+    mocks.findMany.mockResolvedValue([
+      player("d0", { "0": 1 }, updateBestInfiniteFloor({}, 9, 0)),
+      player("d4", { "4": 1 }, {}),
+      player("d5", { "4": 1 }, updateBestInfiniteFloor({}, 4, 5)),
+    ]);
+    const result = await getLeaderboardAction({ sort: "progression" });
+    if (!result.success) throw new Error(result.error.message);
+    expect(
+      result.data.leaderboard.map((entry) => [
+        entry.userId,
+        entry.highestDifficulty,
+        entry.infiniteDifficulty,
+        entry.bestInfiniteFloor,
+      ])
+    ).toEqual([
+      ["d5", 5, 5, 4],
+      ["d4", 4, null, 0],
+      ["d0", 0, 0, 9],
+    ]);
   });
 });

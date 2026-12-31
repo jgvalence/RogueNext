@@ -8,11 +8,12 @@ import {
   getBestTimes,
   normalizeDifficultyMap,
 } from "@/server/services/progression-stats.service";
+import { compareProgression } from "@/server/services/leaderboard-ranking";
 import { prisma } from "@/lib/db/prisma";
 import { computeMetaBonuses, planStoryPayment } from "@/game/engine/meta";
 import { histoireDefinitions } from "@/game/data/histoires";
 import type { MetaProgress } from "@/game/schemas/meta";
-import { getBestInfiniteFloor } from "@/game/engine/difficulty";
+import { getInfiniteRecord } from "@/game/engine/difficulty";
 import {
   clearFirstRunGuidedStoryTutorial,
   hasSeenLibraryIntroTutorial,
@@ -40,7 +41,9 @@ export interface LeaderboardEntry {
   wonRuns: number;
   winRate: number;
   bestInfiniteFloor: number;
-  /** Highest difficulty at which the Censor was beaten, 0 when never. */
+  /** Difficulty of that floor, null for the records of before it was kept. */
+  infiniteDifficulty: number | null;
+  /** Highest difficulty at which the Censor was beaten, null when never. */
   censorDifficulty: number | null;
   highestDifficulty: number | null;
   bestTimeAtHighestDifficultyMs: number | null;
@@ -348,7 +351,7 @@ export async function getLeaderboardAction(
           row.bestTimeByDifficultyMs,
           floorLength
         );
-        const highestDifficulty =
+        const highestDifficultyWon =
           computeHighestDifficultyFromWins(winsByDifficulty);
         const bestTimeMs = computeBestTimeAcrossDifficulties(
           bestTimeByDifficultyMs
@@ -357,15 +360,20 @@ export async function getLeaderboardAction(
           bestTimeByDifficultyMs
         );
         const bestTimeAtHighestDifficultyMs =
-          highestDifficulty == null
+          highestDifficultyWon == null
             ? null
             : (bestTimesByDifficulty.find(
-                (entry) => entry.difficulty === highestDifficulty
+                (entry) => entry.difficulty === highestDifficultyWon
               )?.timeMs ?? null);
         const totalRuns = Math.max(0, Math.floor(row.totalRuns));
         const wonRuns = Math.max(0, Math.floor(row.wonRuns));
         const resources = (row.resources as Record<string, number>) ?? {};
-        const bestInfiniteFloor = getBestInfiniteFloor(resources);
+        const infinite = getInfiniteRecord(resources);
+        // Going past floor 3 in Infinite mode beats that difficulty too.
+        const highestDifficulty =
+          infinite.difficulty === null
+            ? highestDifficultyWon
+            : Math.max(infinite.difficulty, highestDifficultyWon ?? 0);
 
         return {
           userId: row.userId,
@@ -374,7 +382,8 @@ export async function getLeaderboardAction(
           totalRuns,
           wonRuns,
           winRate: totalRuns > 0 ? wonRuns / totalRuns : 0,
-          bestInfiniteFloor,
+          bestInfiniteFloor: infinite.floor,
+          infiniteDifficulty: infinite.difficulty,
           censorDifficulty: readBestCensorDifficulty(resources),
           highestDifficulty,
           bestTimeAtHighestDifficultyMs:
@@ -392,65 +401,11 @@ export async function getLeaderboardAction(
           sort !== "victory_time" || entry.selectedVictoryTimeMs != null
       )
       .sort((a, b) => {
-        if (sort === "victory_time") {
-          const timeGap =
-            (a.selectedVictoryTimeMs ?? 0) - (b.selectedVictoryTimeMs ?? 0);
-          if (timeGap !== 0) return timeGap;
-
-          const aDifficulty = a.highestDifficulty ?? -1;
-          const bDifficulty = b.highestDifficulty ?? -1;
-          if (bDifficulty !== aDifficulty) {
-            return bDifficulty - aDifficulty;
-          }
-
-          if (b.bestInfiniteFloor !== a.bestInfiniteFloor) {
-            return b.bestInfiniteFloor - a.bestInfiniteFloor;
-          }
-
-          if (b.wonRuns !== a.wonRuns) {
-            return b.wonRuns - a.wonRuns;
-          }
-
-          return a.userId.localeCompare(b.userId);
-        }
-
-        if (b.bestInfiniteFloor !== a.bestInfiniteFloor) {
-          return b.bestInfiniteFloor - a.bestInfiniteFloor;
-        }
-
-        if (b.wonRuns !== a.wonRuns) {
-          return b.wonRuns - a.wonRuns;
-        }
-
-        const aDifficulty = a.highestDifficulty ?? -1;
-        const bDifficulty = b.highestDifficulty ?? -1;
-        if (bDifficulty !== aDifficulty) {
-          return bDifficulty - aDifficulty;
-        }
-
-        if (
-          a.bestTimeAtHighestDifficultyMs == null &&
-          b.bestTimeAtHighestDifficultyMs != null
-        ) {
-          return 1;
-        }
-        if (
-          a.bestTimeAtHighestDifficultyMs != null &&
-          b.bestTimeAtHighestDifficultyMs == null
-        ) {
-          return -1;
-        }
-        if (
-          a.bestTimeAtHighestDifficultyMs != null &&
-          b.bestTimeAtHighestDifficultyMs != null &&
-          a.bestTimeAtHighestDifficultyMs !== b.bestTimeAtHighestDifficultyMs
-        ) {
-          return (
-            a.bestTimeAtHighestDifficultyMs - b.bestTimeAtHighestDifficultyMs
-          );
-        }
-
-        return a.userId.localeCompare(b.userId);
+        const timeGap =
+          sort === "victory_time"
+            ? (a.selectedVictoryTimeMs ?? 0) - (b.selectedVictoryTimeMs ?? 0)
+            : 0;
+        return timeGap || compareProgression(a, b);
       });
 
     const leaderboard: LeaderboardEntry[] = sorted

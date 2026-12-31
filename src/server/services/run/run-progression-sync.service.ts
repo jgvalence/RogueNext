@@ -287,7 +287,11 @@ export async function syncRunEndProgression(
   );
 
   let nextResources = isInfiniteRun
-    ? updateBestInfiniteFloor(currentResourcesWithEarned, runState.floor)
+    ? updateBestInfiniteFloor(
+        currentResourcesWithEarned,
+        runState.floor,
+        difficultyLevel
+      )
     : buildStandardRunResources(
         currentResourcesWithEarned,
         runState,
