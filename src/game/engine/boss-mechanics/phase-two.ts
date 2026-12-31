@@ -16,7 +16,13 @@ export function getPhaseTwoHp(
 }
 
 /** Bosses that fell before anyone saw their phase 2, from D1 on. */
-const GATED_BOSSES: readonly string[] = ["baba_yaga_hut", "cernunnos_shade"];
+const GATED_BOSSES: readonly string[] = [
+  "baba_yaga_hut",
+  "cernunnos_shade",
+  "dagda_shadow",
+  "hydra_aspect",
+  "medusa",
+];
 const PHASE_GATE_LEVEL = 1;
 
 /** Blows stop at the HP of phase 2, until the boss acts and enters it. */

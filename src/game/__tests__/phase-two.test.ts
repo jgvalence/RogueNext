@@ -76,12 +76,18 @@ describe("the start of phase 2", () => {
     expect(announced(twoThirds + 1, 5)).toBe(0);
   });
 
-  it("holds the blows on the two bosses that fell too fast", () => {
+  it("holds the blows on the bosses that fell too fast", () => {
     for (const { id } of bosses) {
       const [enemy] = fight(id, defs.get(id)!.maxHp).enemies;
       const gate = getPhaseTwoHp(enemy!, 2);
       const gated = closePhaseGate(enemy!, 2);
-      const isGated = ["baba_yaga_hut", "cernunnos_shade"].includes(id);
+      const isGated = [
+        "baba_yaga_hut",
+        "cernunnos_shade",
+        "dagda_shadow",
+        "hydra_aspect",
+        "medusa",
+      ].includes(id);
       expect(hasPhaseGate(gated)).toBe(isGated);
       expect(hasPhaseGate(closePhaseGate(enemy!, 0))).toBe(false);
       expect(applyDamage(gated, 999).currentHp).toBe(
