@@ -142,6 +142,10 @@ export const RELEASE_NOTES: readonly ReleaseNote[] = [
             fr: "Son histoire avance avec vos clés : deux rencontres de plus avec chacune. Si vous les trouvez vite, il revient plus souvent pour rattraper son retard.",
             en: "His story moves on with your keys: two more meetings with each one. If you find them fast, he comes back more often to catch up.",
           },
+          {
+            fr: "Mode infini : après l’étage 3, les ennemis battus ne comptent plus pour les cartes et reliques à débloquer, ni pour le Bestiaire. Vous y jouez pour le classement.",
+            en: "Infinite mode: after floor 3, beaten enemies no longer count towards cards and relics to unlock, nor for the Bestiary. You play on for the leaderboard.",
+          },
         ],
       },
       {
