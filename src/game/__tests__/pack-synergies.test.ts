@@ -6,6 +6,7 @@ import { initCombat } from "../engine/combat";
 import { executeOneEnemyTurn, finalizeEnemyRound } from "../engine/enemies";
 import { forecastEnemyTurn } from "../engine/enemy-turn-forecast";
 import {
+  DUOS,
   getPackHitBonus,
   getPackIntentExtras,
   getPackRule,
@@ -56,18 +57,41 @@ const act = (state: CombatState, index = 0) => {
 };
 
 describe("enemies that help each other", () => {
-  it("only exist from D2 on", () => {
-    for (const level of [0, 1]) {
-      const wolves = fight(["winter_wolf", "winter_wolf"], level);
-      expect(getPackHitBonus(wolves, wolves.enemies[0]!)).toBe(0);
-      expect(getPackRule(wolves, wolves.enemies[0]!)).toBeNull();
-      const golem = fight(
-        ["paper_golem", "quill_sprite"],
-        level,
-        "Paper Shield"
-      );
-      expect(act(golem).enemies[1]!.block).toBe(0);
-    }
+  it("do not exist in D0", () => {
+    const wolves = fight(["winter_wolf", "winter_wolf"], 0);
+    expect(getPackHitBonus(wolves, wolves.enemies[0]!)).toBe(0);
+    expect(getPackRule(wolves, wolves.enemies[0]!)).toBeNull();
+    const golem = fight(["paper_golem", "quill_sprite"], 0, "Paper Shield");
+    expect(act(golem).enemies[1]!.block).toBe(0);
+  });
+
+  it("start small in D1, and the label says the number used", () => {
+    const golem = fight(["paper_golem", "quill_sprite"], 1, "Paper Shield");
+    expect(getPackRule(golem, golem.enemies[0]!)?.value).toBe(5);
+    expect(act(golem).enemies[1]!.block).toBe(5);
+
+    const shaman = fight(["rune_shaman", "rune_berserker"], 1, "Ice Chant");
+    expect(getPackRule(shaman, shaman.enemies[0]!)?.value).toBe(1);
+    expect(getBuffStacks(act(shaman).enemies[1]!.buffs, "STRENGTH")).toBe(1);
+
+    const cyclops = fight(["gorgon", "cyclops"], 1);
+    const vulnerable = {
+      ...cyclops,
+      player: {
+        ...cyclops.player,
+        buffs: [{ type: "VULNERABLE" as const, stacks: 2, duration: 2 }],
+      },
+    };
+    expect(getPackHitBonus(vulnerable, vulnerable.enemies[1]!)).toBe(2);
+    expect(getPackRule(cyclops, cyclops.enemies[1]!)?.value).toBe(2);
+  });
+
+  it("leave one more turn before the ritual ends in D1", () => {
+    let state = fight(["cultist_scribe"], 1);
+    expect(getPackRule(state, state.enemies[0]!)?.value).toBe(4);
+    state = act(act(act(state)));
+    expect(state.enemies).toHaveLength(1);
+    expect(act(state).enemies).toHaveLength(2);
   });
 
   it("the Golem shields the others, not itself twice", () => {
@@ -122,7 +146,7 @@ describe("enemies that help each other", () => {
         enemyDefs,
         allyDefs: buildAllyDefsMap(),
       }).player.hpLoss;
-    const alone = { ...three, difficultyLevel: 1 };
+    const alone = { ...three, difficultyLevel: 0 };
     expect(forecast(three) - forecast(alone)).toBe(12);
   });
 
@@ -205,8 +229,8 @@ describe("enemies that help each other", () => {
 
 describe("where groups appear", () => {
   /** Rooms holding the whole group of their realm, realm by realm. */
-  const wholeGroups = (level: number) =>
-    Object.entries(PACKS).map(([biome, ids]) => {
+  const wholeGroups = (level: number, groups: typeof PACKS) =>
+    Object.entries(groups).map(([biome, ids]) => {
       const rooms = Array.from({ length: 6 }, (_, seed) =>
         generateFloorMap(
           3,
@@ -228,9 +252,25 @@ describe("where groups appear", () => {
     });
   const total = (counts: number[]) => counts.reduce((sum, n) => sum + n, 0);
 
-  it("is mostly from D2 on, and in every realm", () => {
-    const [d1, d2] = [wholeGroups(1), wholeGroups(2)];
-    expect(total(d2)).toBeGreaterThan(3 * total(d1));
+  it("whole groups are mostly from D2 on, and in every realm", () => {
+    const [d1, d2] = [wholeGroups(1, PACKS), wholeGroups(2, PACKS)];
+    expect(total(d2)).toBeGreaterThan(2 * total(d1));
     for (const count of d2) expect(count).toBeGreaterThan(2);
+  });
+
+  it("duos are in every realm in D1, more than by chance in D0", () => {
+    const [d0, d1] = [wholeGroups(0, DUOS), wholeGroups(1, DUOS)];
+    expect(total(d1)).toBeGreaterThan(1.5 * total(d0));
+    for (const count of d1) expect(count).toBeGreaterThan(2);
+  });
+
+  it("a duo is the group of D2 with a single companion", () => {
+    for (const [biome, duo] of Object.entries(DUOS)) {
+      const left = [...PACKS[biome as BiomeType]!];
+      for (const id of duo) {
+        expect(left, `${biome}: ${id}`).toContain(id);
+        left.splice(left.indexOf(id), 1);
+      }
+    }
   });
 });

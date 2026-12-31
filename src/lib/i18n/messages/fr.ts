@@ -754,21 +754,21 @@ export const fr = {
         subtitle: "Les Tomes se contaminent",
         name: "Veilleur",
         description:
-          "Les ennemis deviennent un peu plus menaçants.",
+          "Les ennemis deviennent un peu plus menaçants. Certains ennemis vont par deux et s’entraident.",
       },
       2: {
         chapter: "Chapitre III — Corruption",
         subtitle: "Les histoires se mélangent",
         name: "Conservateur",
         description:
-          "La pression monte: les combats demandent plus de rigueur.",
+          "La pression monte : les ennemis d’un même monde forment des groupes qui s’entraident.",
       },
       3: {
         chapter: "Chapitre IV — Effacement",
         subtitle: "La Censure agit",
         name: "Censeur",
         description:
-          "Les élites peuvent venir avec un renfort. Leurs intentions et celles des boss sont cachées tous les 3 tours. Davantage de contrôles.",
+          "De nouveaux ennemis apparaissent dans chaque monde. Les élites peuvent venir avec un renfort. Leurs intentions et celles des boss sont cachées tous les 3 tours. Davantage de contrôles.",
       },
       4: {
         chapter: "Chapitre V — Amnésie",

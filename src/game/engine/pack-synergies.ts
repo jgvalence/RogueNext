@@ -10,10 +10,12 @@ import type { EnemyIntentExtraEffect } from "./enemy-intent-preview";
 import { healEnemy, summonEnemyIfPossible } from "./boss-mechanics/shared";
 
 /*
- * Enemies of the same realm that help each other, from D2 on. One synergy per
- * group, always readable on the enemy that brings it.
+ * Enemies of the same realm that help each other. D1 introduces them by twos
+ * and with smaller numbers, D2 brings the whole groups. One synergy per group,
+ * always readable on the enemy that brings it.
  */
 
+export const DUO_SYNERGY_LEVEL = 1;
 export const PACK_SYNERGY_LEVEL = 2;
 
 /** The group of each realm: it is offered whole when the room can afford it. */
@@ -28,19 +30,63 @@ export const PACKS: Partial<Record<BiomeType, readonly string[]>> = {
   RUSSIAN: ["winter_wolf", "winter_wolf", "winter_wolf"],
   AFRICAN: ["serpent_oracle", "hyena_pack", "hyena_pack"],
 };
+/** The same leaders with a single companion. */
+export const DUOS: typeof PACKS = {
+  LIBRARY: ["paper_golem", "quill_sprite"],
+  VIKING: ["rune_shaman", "rune_berserker"],
+  GREEK: ["gorgon", "cyclops"],
+  EGYPTIAN: ["tomb_priest", "ushabti_servant"],
+  LOVECRAFTIAN: ["cultist_scribe", "void_tendril"],
+  AZTEC: ["obsidian_priest", "flayed_cultist"],
+  CELTIC: ["druid_apprentice", "amber_hound"],
+  RUSSIAN: ["winter_wolf", "winter_wolf"],
+  AFRICAN: ["serpent_oracle", "hyena_pack"],
+};
 export const PACK_CHANCE = 0.4;
 
-export const GOLEM_BLOCK = 9;
-export const SHAMAN_STRENGTH = 2;
-export const DRUID_THORNS = 2;
-export const CYCLOPS_BONUS = 4;
-export const HYENA_BONUS = 2;
-export const WOLF_BONUS = 2;
-export const RITUAL_TURNS = 3;
-export const SACRIFICE_STRENGTH = 2;
+/** The group a room of this realm can offer whole at this difficulty. */
+export function getPack(
+  biome: BiomeType,
+  difficultyLevel: number
+): readonly string[] {
+  if (difficultyLevel < DUO_SYNERGY_LEVEL) return [];
+  const packs = difficultyLevel < PACK_SYNERGY_LEVEL ? DUOS : PACKS;
+  return packs[biome] ?? [];
+}
 
-const isActive = (state: Pick<CombatState, "difficultyLevel">) =>
-  (state.difficultyLevel ?? 0) >= PACK_SYNERGY_LEVEL;
+/** The number each rule uses, and whose label shows it. */
+const PACK_VALUES = {
+  paper_golem: 9,
+  rune_shaman: 2,
+  druid_apprentice: 2,
+  cyclops: 4,
+  hyena_pack: 2,
+  winter_wolf: 2,
+  tomb_priest: 1,
+  obsidian_priest: 2,
+  /** Actions before its ritual ends. */
+  cultist_scribe: 3,
+} as const;
+export type PackLeaderId = keyof typeof PACK_VALUES;
+
+const DUO_VALUES: Record<PackLeaderId, number> = {
+  ...PACK_VALUES,
+  paper_golem: 5,
+  rune_shaman: 1,
+  druid_apprentice: 1,
+  cyclops: 2,
+  hyena_pack: 1,
+  obsidian_priest: 1,
+  cultist_scribe: 4,
+};
+
+type WithLevel = Pick<CombatState, "difficultyLevel">;
+const isActive = (state: WithLevel) =>
+  (state.difficultyLevel ?? 0) >= DUO_SYNERGY_LEVEL;
+const valueOf = (state: WithLevel, id: PackLeaderId): number =>
+  ((state.difficultyLevel ?? 0) < PACK_SYNERGY_LEVEL
+    ? DUO_VALUES
+    : PACK_VALUES)[id];
 const alive = (enemy: EnemyState) => enemy.currentHp > 0;
 const others = (state: CombatState, self: EnemyState) =>
   state.enemies.filter((e) => alive(e) && e.instanceId !== self.instanceId);
@@ -51,16 +97,18 @@ export function getPackHitBonus(state: CombatState, enemy: EnemyState): number {
   switch (enemy.definitionId) {
     case "winter_wolf":
       return (
-        WOLF_BONUS *
+        valueOf(state, "winter_wolf") *
         others(state, enemy).filter((e) => e.definitionId === "winter_wolf")
           .length
       );
     case "cyclops":
       return getBuffStacks(state.player.buffs, "VULNERABLE") > 0
-        ? CYCLOPS_BONUS
+        ? valueOf(state, "cyclops")
         : 0;
     case "hyena_pack":
-      return getBuffStacks(state.player.buffs, "POISON") > 0 ? HYENA_BONUS : 0;
+      return getBuffStacks(state.player.buffs, "POISON") > 0
+        ? valueOf(state, "hyena_pack")
+        : 0;
     default:
       return 0;
   }
@@ -76,20 +124,6 @@ const mapOthers = (
     alive(e) && e.instanceId !== self.instanceId ? change(e) : e
   ),
 });
-
-/** The enemies whose group rule is worth showing, with the number it uses. */
-const PACK_VALUES = {
-  paper_golem: GOLEM_BLOCK,
-  rune_shaman: SHAMAN_STRENGTH,
-  druid_apprentice: DRUID_THORNS,
-  cyclops: CYCLOPS_BONUS,
-  hyena_pack: HYENA_BONUS,
-  winter_wolf: WOLF_BONUS,
-  tomb_priest: 1,
-  obsidian_priest: SACRIFICE_STRENGTH,
-  cultist_scribe: RITUAL_TURNS,
-} as const;
-export type PackLeaderId = keyof typeof PACK_VALUES;
 
 /** Who the rule needs besides the enemy itself; none: it stands alone. */
 const PARTNERS: Partial<Record<PackLeaderId, string>> = {
@@ -111,16 +145,17 @@ export function getPackRule(
   if (!isActive(state) || !alive(enemy)) return null;
   if (!Object.hasOwn(PACK_VALUES, enemy.definitionId)) return null;
   const id = enemy.definitionId as PackLeaderId;
+  const value = valueOf(state, id);
   const partner = PARTNERS[id];
   const group = others(state, enemy);
   if (id === "tomb_priest") {
     const canRise = state.enemies.some(
       (e) => e.definitionId === partner && !e.mechanicFlags?.risen
     );
-    return canRise ? { id, value: PACK_VALUES[id] } : null;
+    return canRise ? { id, value } : null;
   }
   if (id === "cultist_scribe") {
-    const left = RITUAL_TURNS - (enemy.mechanicFlags?.ritual ?? 0);
+    const left = value - (enemy.mechanicFlags?.ritual ?? 0);
     return left > 0 ? { id, value: left } : null;
   }
   const helps =
@@ -128,7 +163,7 @@ export function getPackRule(
     group.some((e) => !partner || e.definitionId === partner);
   if (!helps) return null;
   const bonus = getPackHitBonus(state, enemy);
-  return { id, value: id === "winter_wolf" ? bonus : PACK_VALUES[id] };
+  return { id, value: id === "winter_wolf" ? bonus : value };
 }
 
 /** Badly hurt, the Obsidian Priest gives up a Cultist for its HP. */
@@ -156,7 +191,8 @@ export function getPackIntentExtras(
   const source = "ability" as const;
   if (
     enemy.definitionId === "cultist_scribe" &&
-    (enemy.mechanicFlags?.ritual ?? 0) === RITUAL_TURNS - 1 &&
+    (enemy.mechanicFlags?.ritual ?? 0) ===
+      valueOf(state, "cultist_scribe") - 1 &&
     state.enemies.length < 4
   )
     return [{ source, type: "SUMMON_ENEMY", enemyId: "deep_one" }];
@@ -169,20 +205,34 @@ export function getPackIntentExtras(
         type: "SACRIFICE_ENEMY",
         enemyId: victim.definitionId,
         heal: Math.min(victim.currentHp, enemy.maxHp - enemy.currentHp),
-        value: SACRIFICE_STRENGTH,
+        value: valueOf(state, "obsidian_priest"),
       },
     ];
   const given = { source, othersOnly: true } as const;
   switch (`${enemy.definitionId}:${ability.name}`) {
     case "paper_golem:Paper Shield":
-      return [{ ...given, type: "GAIN_BLOCK_ALL_ENEMIES", value: GOLEM_BLOCK }];
+      return [
+        {
+          ...given,
+          type: "GAIN_BLOCK_ALL_ENEMIES",
+          value: valueOf(state, "paper_golem"),
+        },
+      ];
     case "rune_shaman:Ice Chant":
       return [
-        { ...given, type: "GAIN_STRENGTH_ALL_ENEMIES", value: SHAMAN_STRENGTH },
+        {
+          ...given,
+          type: "GAIN_STRENGTH_ALL_ENEMIES",
+          value: valueOf(state, "rune_shaman"),
+        },
       ];
     case "druid_apprentice:Bramble Ward":
       return [
-        { ...given, type: "GAIN_THORNS_ALL_ENEMIES", value: DRUID_THORNS },
+        {
+          ...given,
+          type: "GAIN_THORNS_ALL_ENEMIES",
+          value: valueOf(state, "druid_apprentice"),
+        },
       ];
     default:
       return [];
@@ -203,17 +253,17 @@ export function applyPackSynergy(
     case "paper_golem:Paper Shield":
       return mapOthers(state, self, (e) => ({
         ...e,
-        block: e.block + GOLEM_BLOCK,
+        block: e.block + valueOf(state, "paper_golem"),
       }));
     case "rune_shaman:Ice Chant":
       return mapOthers(state, self, (e) => ({
         ...e,
-        buffs: applyBuff(e.buffs, "STRENGTH", SHAMAN_STRENGTH),
+        buffs: applyBuff(e.buffs, "STRENGTH", valueOf(state, "rune_shaman")),
       }));
     case "druid_apprentice:Bramble Ward":
       return mapOthers(state, self, (e) => ({
         ...e,
-        buffs: applyBuff(e.buffs, "THORNS", DRUID_THORNS),
+        buffs: applyBuff(e.buffs, "THORNS", valueOf(state, "druid_apprentice")),
       }));
     case "obsidian_priest:Sun Guard": {
       const victim = getSacrificedEnemy(state, self, ability);
@@ -227,7 +277,11 @@ export function applyPackSynergy(
               : e.instanceId === self.instanceId
                 ? {
                     ...e,
-                    buffs: applyBuff(e.buffs, "STRENGTH", SACRIFICE_STRENGTH),
+                    buffs: applyBuff(
+                      e.buffs,
+                      "STRENGTH",
+                      valueOf(state, "obsidian_priest")
+                    ),
                   }
                 : e
           ),
@@ -239,7 +293,8 @@ export function applyPackSynergy(
   }
   if (enemy.definitionId !== "cultist_scribe") return state;
   const step = (self.mechanicFlags?.ritual ?? 0) + 1;
-  if (step > RITUAL_TURNS) return state;
+  const turns = valueOf(state, "cultist_scribe");
+  if (step > turns) return state;
   const counted = {
     ...state,
     enemies: state.enemies.map((e) =>
@@ -248,7 +303,7 @@ export function applyPackSynergy(
         : e
     ),
   };
-  return step === RITUAL_TURNS
+  return step === turns
     ? summonEnemyIfPossible(counted, "deep_one", enemyDefs)
     : counted;
 }

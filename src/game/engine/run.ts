@@ -12,7 +12,7 @@ import type { CombatState } from "../schemas/combat-state";
 import type { CardDefinition, CardInstance } from "../schemas/cards";
 import type { BiomeType, BiomeResource } from "../schemas/enums";
 import type { ComputedMetaBonuses } from "../schemas/meta";
-import { PACK_CHANCE, PACK_SYNERGY_LEVEL, PACKS } from "./pack-synergies";
+import { getPack, PACK_CHANCE, PACK_SYNERGY_LEVEL } from "./pack-synergies";
 import { DEFAULT_RUN_ANALYTICS } from "../schemas/analytics";
 import { GAME_CONSTANTS } from "../constants";
 import { enemyDefinitions } from "../data/enemies";
@@ -2029,20 +2029,18 @@ function generateRoomEnemies(
   const cheapestEnemyCost = Math.min(...normalPool.map(getEnemyDangerCost));
   const selectedEnemies: EnemyDef[] = [];
   let remainingBudget = dangerBudget;
-  // From D2 on, the group of the realm that helps each other often comes whole.
+  // From D1 on, the enemies of the realm that help each other often come together.
   let isPack = false;
-  const pack = (PACKS[biome] ?? []).flatMap((id) =>
+  const pack = getPack(biome, difficultyLevel).flatMap((id) =>
     normalPool.filter((enemy) => enemy.id === id)
   );
   const packCost = pack.reduce((sum, e) => sum + getEnemyDangerCost(e), 0);
-  if (
-    difficultyLevel >= PACK_SYNERGY_LEVEL &&
-    pack.length > 1 &&
-    packCost <= dangerBudget &&
-    rng.next() < PACK_CHANCE
-  ) {
+  if (pack.length > 1 && packCost <= dangerBudget && rng.next() < PACK_CHANCE) {
     selectedEnemies.push(...pack);
-    remainingBudget -= packCost;
+    // A duo of D1 comes alone: with a third enemy, the first groups that help
+    // each other were the hardest rooms of the floor.
+    remainingBudget =
+      difficultyLevel < PACK_SYNERGY_LEVEL ? 0 : remainingBudget - packCost;
     isPack = true;
   }
 

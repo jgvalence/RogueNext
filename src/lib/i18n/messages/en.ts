@@ -740,21 +740,21 @@ export const en = {
         subtitle: "The Tomes grow corrupt",
         name: "Watcher",
         description:
-          "Enemies are a bit more dangerous.",
+          "Enemies are a bit more dangerous. Some enemies come in pairs and help each other.",
       },
       2: {
         chapter: "Chapter III — Corruption",
         subtitle: "Stories bleed into one another",
         name: "Curator",
         description:
-          "Pressure rises and fights require cleaner play.",
+          "Pressure rises: enemies of the same realm form groups that help each other.",
       },
       3: {
         chapter: "Chapter IV — Erasure",
         subtitle: "The Censure is at work",
         name: "Censor",
         description:
-          "Elites can bring an escort. Elite and boss intents are hidden every 3 turns. More disruption.",
+          "New enemies appear in every realm. Elites can bring an escort. Elite and boss intents are hidden every 3 turns. More disruption.",
       },
       4: {
         chapter: "Chapter V — Amnesia",
