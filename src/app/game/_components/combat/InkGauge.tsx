@@ -341,12 +341,12 @@ export function InkGauge({
         <RogueButton
           type="text"
           onClick={onOpenPowers}
-          className="!flex !h-11 !w-full !min-w-0 !flex-col !items-center !justify-center !gap-0 !rounded-lg !border !border-cyan-600/50 !bg-cyan-950/60 !px-2 !text-xs !text-cyan-100"
+          className="!flex !h-11 !w-full !min-w-0 !flex-col !items-center !justify-center !gap-0 !rounded-lg !border !border-cyan-600/50 !bg-cyan-950/60 !px-2 !text-[13px] !leading-4 !text-cyan-100"
         >
           <span className="font-bold tabular-nums">
             {t("inkGauge.ink")} {player.inkCurrent}/{player.inkMax}
           </span>
-          <span className="text-[10px]">{t("visual.powers")} ›</span>
+          <span className="text-xs">{t("visual.powers")} ›</span>
         </RogueButton>
       );
     }
@@ -428,14 +428,14 @@ export function InkGauge({
       <div className="flex items-center gap-1.5 lg:gap-2">
         <span
           className={cn(
-            "text-[10px] font-medium text-cyan-400 lg:text-xs",
+            "text-[10px] font-medium text-cyan-400 lg:text-[13px]",
             labelClassName
           )}
         >
           {t("inkGauge.ink")}
         </span>
         <RogueTooltip title={showDescriptions ? undefined : t("inkGauge.help")}>
-          <div className="relative h-2.5 flex-1 rounded bg-slate-700 lg:h-3">
+          <div className="relative h-2.5 flex-1 rounded bg-slate-700 lg:h-4">
             <div
               className={cn(
                 "h-full rounded bg-cyan-500 transition-all duration-300",
@@ -443,7 +443,7 @@ export function InkGauge({
               )}
               style={{ width: `${percent}%` }}
             />
-            <span className="absolute inset-0 flex items-center justify-center text-[10px] font-bold text-white drop-shadow lg:text-xs">
+            <span className="absolute inset-0 flex items-center justify-center text-[10px] font-bold text-white drop-shadow lg:text-[13px]">
               {player.inkCurrent}/{player.inkMax}
             </span>
           </div>
@@ -488,7 +488,7 @@ export function InkGauge({
               <RogueButton
                 type="text"
                 className={cn(
-                  "!h-auto !w-full !min-w-0 !overflow-hidden !rounded !px-1 !py-1 !text-center !transition lg:!px-1.5 lg:!py-1.5",
+                  "!h-auto !w-full !min-w-0 !overflow-hidden !rounded !px-1 !py-1 !text-center !transition lg:!py-1.5",
                   "[&>span]:!inline-flex [&>span]:!w-full [&>span]:!min-w-0 [&>span]:!items-center [&>span]:!justify-center",
                   canUse
                     ? (readyPowerClassName ??
@@ -502,7 +502,7 @@ export function InkGauge({
                 onClick={() => onUsePower(power.type)}
               >
                 <span className="flex min-w-0 flex-col items-center gap-1 text-center">
-                  <span className="block max-w-full text-[9px] font-semibold leading-tight [overflow-wrap:anywhere] lg:text-[10px]">
+                  <span className="block max-w-full text-[9px] font-semibold leading-tight [overflow-wrap:anywhere] lg:text-[11px]">
                     {localizedLabel}
                   </span>
                   {showDescriptions && (
@@ -511,7 +511,7 @@ export function InkGauge({
                       {powerRequirement(power.type, cost)}
                     </span>
                   )}
-                  <span className="border-current/20 inline-flex min-w-[22px] items-center justify-center rounded-full border bg-black/20 px-1.5 py-0.5 text-[9px] font-black leading-none text-current">
+                  <span className="border-current/20 inline-flex min-w-[22px] items-center justify-center rounded-full border bg-black/20 px-1.5 py-0.5 text-xs font-black leading-none text-current">
                     {cost}
                   </span>
                 </span>

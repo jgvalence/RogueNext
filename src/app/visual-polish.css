@@ -364,7 +364,7 @@
   .combat-view .combat-resources { width: 128px; gap: 6px; }
   .combat-view .combat-tools { width: 156px; }
   .combat-view .combat-energy-panel > div { height: 32px; width: 32px; }
-  .combat-view .combat-resources > button { height: 40px; }
+  .combat-view .combat-desktop-grid [data-vitals] { margin-top: 2px; font-size: 13px; line-height: 16px; }
   .combat-view .combat-resources button { padding: 4px !important; }
   .combat-view .combat-resources [class*="overflow-wrap:anywhere"] { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; }
   .combat-view .combat-desktop-grid > div > button,
@@ -398,7 +398,7 @@
   }
   .combat-view .combat-mobile-allies p {
     color: #d3dce5;
-    font-size: 10px;
+    font-size: 12px;
   }
   .combat-view .combat-mobile-allies button:last-child {
     grid-column: 1 / -1;

@@ -151,7 +151,7 @@ export function CombatPlayerZone({
         </div>
         <div className="combat-action-bar mb-1.5 flex items-center gap-1.5 lg:hidden [@media(max-height:540px)]:mb-1">
           <div className="shrink-0 rounded-lg border border-amber-600/50 bg-amber-950/35 px-2 py-1.5">
-            <span className="text-[10px] font-black leading-none text-amber-200">
+            <span className="text-[13px] font-black leading-none text-amber-200">
               {t("combat.energy")} {combat.player.energyCurrent}/
               {combat.player.energyMax}
             </span>
@@ -197,7 +197,7 @@ export function CombatPlayerZone({
           <RogueButton
             type="text"
             className={cn(
-              "!h-auto !shrink-0 !rounded-lg !px-3 !py-2 !text-[11px] !font-black !uppercase !tracking-wide !transition-all",
+              "!h-auto !shrink-0 !rounded-lg !px-3 !py-2 !text-xs !font-black !uppercase !tracking-wide !transition-all",
               tutorial?.step === "endTurn" &&
                 "!ring-2 !ring-emerald-300/85 !ring-offset-2 !ring-offset-slate-950",
               endTurnClass
@@ -210,7 +210,7 @@ export function CombatPlayerZone({
         </div>
 
         <div className="combat-hand-row flex items-start gap-2 lg:gap-4">
-          <div className="combat-resources hidden w-40 flex-shrink-0 flex-col gap-2 lg:flex">
+          <div className="combat-resources hidden w-44 flex-shrink-0 flex-col gap-2 lg:flex">
             <div
               className={cn(
                 "combat-energy-panel rounded-xl p-2",
@@ -219,7 +219,7 @@ export function CombatPlayerZone({
             >
               <p
                 className={cn(
-                  "mb-1 text-[9px] font-bold uppercase tracking-[0.16em]",
+                  "mb-1 text-[11px] font-bold uppercase tracking-[0.1em]",
                   theme.sidePanelTitle
                 )}
               >
@@ -228,7 +228,7 @@ export function CombatPlayerZone({
               <EnergyOrb
                 current={combat.player.energyCurrent}
                 max={combat.player.energyMax}
-                className="h-12 w-12 border-yellow-300 bg-yellow-950/80 text-sm text-yellow-200"
+                className="h-12 w-12 border-yellow-300 bg-yellow-950/80 text-base text-yellow-200"
               />
             </div>
 
@@ -266,7 +266,7 @@ export function CombatPlayerZone({
             >
               <span
                 className={cn(
-                  "text-[9px] font-semibold uppercase tracking-wider",
+                  "text-[11px] font-semibold uppercase tracking-wide",
                   theme.sidePanelTitle
                 )}
               >
@@ -279,7 +279,7 @@ export function CombatPlayerZone({
 
             {reshuffleFx && (
               <div className="pointer-events-none flex animate-bounce items-center justify-center">
-                <span className="rounded-full border border-cyan-300/45 bg-cyan-950/85 px-2 py-1 text-[9px] font-black uppercase tracking-[0.14em] text-cyan-100 shadow-[0_0_18px_rgba(34,211,238,0.18)]">
+                <span className="rounded-full border border-cyan-300/45 bg-cyan-950/85 px-2 py-1 text-[11px] font-black uppercase tracking-[0.1em] text-cyan-100 shadow-[0_0_18px_rgba(34,211,238,0.18)]">
                   {t("combat.reshuffle", { defaultValue: "Melange" })}
                 </span>
               </div>
@@ -304,11 +304,11 @@ export function CombatPlayerZone({
             />
           </div>
 
-          <div className="combat-tools hidden w-56 flex-shrink-0 flex-col gap-2 lg:flex">
+          <div className="combat-tools hidden w-52 flex-shrink-0 flex-col gap-2 lg:flex">
             <div className={cn("rounded-xl px-2 py-1.5", theme.sidePanelShell)}>
               <p
                 className={cn(
-                  "mb-1 text-[9px] font-bold uppercase tracking-[0.16em]",
+                  "mb-1 text-[11px] font-bold uppercase tracking-[0.1em]",
                   theme.sidePanelTitle
                 )}
               >
@@ -318,7 +318,7 @@ export function CombatPlayerZone({
                 {usableItems.length === 0 ? (
                   <div
                     className={cn(
-                      "h-9 w-full rounded-lg border px-2 py-2 text-[9px] font-semibold uppercase tracking-wide",
+                      "h-9 w-full rounded-lg border px-2 py-2 text-[11px] font-semibold uppercase tracking-wide",
                       theme.inventoryButton
                     )}
                   >
@@ -353,13 +353,13 @@ export function CombatPlayerZone({
                           <span className="flex min-w-0 items-center gap-1.5">
                             <span
                               className={cn(
-                                "shrink-0 rounded border px-1 py-0.5 text-[8px] font-black leading-none",
+                                "shrink-0 rounded border px-1 py-0.5 text-[11px] font-black leading-none",
                                 itemMeta.className
                               )}
                             >
                               {itemMeta.label}
                             </span>
-                            <span className="min-w-0 truncate text-[9px] font-semibold uppercase tracking-wide">
+                            <span className="min-w-0 truncate text-[11px] font-semibold">
                               {localizeUsableItemName(def.id, def.name)}
                             </span>
                           </span>
@@ -398,7 +398,7 @@ export function CombatPlayerZone({
             >
               <span
                 className={cn(
-                  "text-[9px] font-semibold uppercase tracking-wider",
+                  "text-[11px] font-semibold uppercase tracking-wide",
                   theme.sidePanelTitle
                 )}
               >
@@ -420,7 +420,7 @@ export function CombatPlayerZone({
               >
                 <span
                   className={cn(
-                    "text-[9px] font-semibold uppercase tracking-wider",
+                    "text-[11px] font-semibold uppercase tracking-wide",
                     theme.sidePanelTitle
                   )}
                 >

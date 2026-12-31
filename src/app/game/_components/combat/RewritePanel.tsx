@@ -144,7 +144,7 @@ export function RewriteButton({
           {t(`rewrite.blockedShort.${blocker}`)}
         </span>
       ) : (
-        <span className="inline-flex min-w-[20px] items-center justify-center rounded-full border border-current px-1 py-0.5 text-[10px] font-black leading-none">
+        <span className="inline-flex min-w-[20px] items-center justify-center rounded-full border border-current px-1 py-0.5 text-xs font-black leading-none">
           {cost}
         </span>
       )}

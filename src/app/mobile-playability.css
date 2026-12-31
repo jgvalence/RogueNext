@@ -188,7 +188,7 @@
   .combat-view .combat-mobile-allies p { font-size: 12px; color: #e2e8f0; }
   .combat-view .mobile-enemy-portrait p { font-size: 12px; }
   .combat-view .mobile-enemy-portrait p:first-child { font-size: 13px; }
-  .combat-view .mobile-enemy-intent { font-size: 12px; background: #140d17e8; }
+  .combat-view .mobile-enemy-intent { background: #140d17e8; }
 }
 
 /* Short phones need space for effects and fingers, rather than miniature cards. */
@@ -260,7 +260,7 @@
   .combat-view .combat-scene-art { filter: brightness(.55) saturate(.7); }
   .combat-view .combat-mobile-grid { display: flex; flex-direction: column; gap: 10px; overflow: hidden; padding: 6px 2px; }
   .mobile-enemy-rail { display: flex; flex-direction: column; flex: 1; min-height: 0; min-width: 0; }
-  .mobile-encounter-caption { display: flex; justify-content: space-between; gap: 8px; flex-shrink: 0; padding: 0 4px 6px; color: #f1dfb9; font-size: 11px; line-height: 1.2; text-shadow: 0 1px 3px #000; }
+  .mobile-encounter-caption { display: flex; justify-content: space-between; gap: 8px; flex-shrink: 0; padding: 0 4px 6px; color: #f1dfb9; font-size: 12px; line-height: 1.2; text-shadow: 0 1px 3px #000; }
   .combat-view .combat-mobile-enemies { display: block; flex: 1; min-height: 0; overflow: auto; padding: 4px; scrollbar-width: thin; scrollbar-color: #b4a078 #101722; scroll-padding: 4px; }
   .combat-view .combat-mobile-enemies > .mobile-enemy-roster { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: center; gap: 10px; min-height: 100%; height: auto; }
   .combat-view .combat-mobile-enemies[data-mobile-row="1"] > .mobile-enemy-roster { grid-template-columns: minmax(0, 240px); justify-content: center; }
@@ -277,13 +277,13 @@
   .mobile-enemy-role { left: 5px; border: 1px solid #c49948; }
   .mobile-enemy-preview { right: 5px; color: #fff; background: #922d24; font-size: 15px; }
   .mobile-target-mark { bottom: 5px; top: auto; right: 5px; color: #fff; background: #922d24; font-size: 20px; line-height: 1; }
-  .mobile-enemy-details { display: flex; flex-direction: column; gap: 5px; min-width: 0; width: 100%; padding: 8px; }
+  .mobile-enemy-details { display: flex; flex-direction: column; gap: 5px; min-width: 0; width: 100%; padding: 7px; }
   .combat-view .mobile-enemy-name { margin: 0; color: #fff4dc; font-size: 13px; line-height: 1.2; font-weight: 700; overflow-wrap: anywhere; }
-  .mobile-vitals { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 3px 8px; font-size: 11px; line-height: 1.2; font-variant-numeric: tabular-nums; color: #f1f5f9; }
+  .mobile-vitals { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 3px 8px; font-size: 13px; line-height: 1.2; font-variant-numeric: tabular-nums; color: #f1f5f9; }
   .mobile-armor { color: #a3e4fc; font-weight: 700; }
   .mobile-hp-track { height: 5px; flex-shrink: 0; }
-  .combat-view .mobile-enemy-intent { display: block; border-radius: 5px; padding: 4px 6px; font-size: 12px; line-height: 1.25; color: #ffd4bb; background: #361b20; white-space: normal; overflow-wrap: anywhere; }
-  .mobile-status-chips { display: flex; flex-wrap: wrap; gap: 3px; font-size: 10px; line-height: 1.3; }
+  .combat-view .mobile-enemy-intent { display: block; border-radius: 5px; padding: 4px 6px; font-size: 13px; line-height: 1.25; color: #ffd4bb; background: #361b20; white-space: normal; overflow-wrap: anywhere; }
+  .mobile-status-chips { display: flex; flex-wrap: wrap; gap: 3px; font-size: 11px; line-height: 1.3; }
   .mobile-status-chips > span { padding: 2px 4px; border-radius: 3px; background-color: #172838; }
   .mobile-status-chips > span[data-alert] { background-color: #fcd34d; color: #3b1d04; font-weight: 700; }
   .combat-view .mobile-enemy-portrait[data-targetable] { border-color: #ffb790; outline: 2px solid #ffb790; outline-offset: 1px; box-shadow: 0 0 18px #e68a594d; }
@@ -297,15 +297,15 @@
   .mobile-hero-details { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 0; }
   .combat-view .combat-mobile-allies .mobile-hero-name { margin: 0; font-family: Georgia, serif; font-size: 16px; line-height: 1.1; color: #ffe5aa; }
   .mobile-hero-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 3px 8px; }
-  .mobile-incoming-damage { padding: 2px 7px; border-radius: 5px; font-size: 12px; font-weight: 800; line-height: 1.3; white-space: nowrap; color: #ffe4dc; background: #922d24; }
+  .mobile-incoming-damage { padding: 2px 7px; border-radius: 5px; font-size: 13px; font-weight: 800; line-height: 1.3; white-space: nowrap; color: #ffe4dc; background: #922d24; }
   .mobile-incoming-damage[data-level="covered"] { color: #d3f8de; background: #1c5236; }
   .mobile-incoming-damage[data-level="unknown"] { color: #ffeab8; background: #6b4a12; }
-  .combat-view .mobile-ally-incoming { color: #ffb5a5; font-size: 11px; }
+  .combat-view .mobile-ally-incoming { color: #ffb5a5; font-size: 13px; }
   .mobile-offscreen-count { color: #ffb790; }
   .mobile-ally-portrait { width: 26px; height: 34px; flex-shrink: 0; }
   .combat-view .combat-mobile-allies > button:not(.mobile-player-summary) { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 2px 5px; }
   .combat-mobile-allies .mobile-ally-portrait { grid-row: 1 / 3; }
-  .combat-mobile-allies > button:not(.mobile-player-summary) > span:first-of-type { grid-column: 2 / -1; font-size: 11px; }
+  .combat-mobile-allies > button:not(.mobile-player-summary) > span:first-of-type { grid-column: 2 / -1; font-size: 13px; }
   .combat-mobile-allies > button:not(.mobile-player-summary) > div { grid-column: 3; width: 52px; }
   .combat-mobile-info-sheet { max-height: calc(100dvh - 12px); overflow-y: auto; overscroll-behavior: contain; }
   .combat-mobile-info-sheet button { min-height: 44px; }
@@ -369,7 +369,7 @@
   .combat-view [data-mobile-hand-card] .mobile-card-effect { -webkit-line-clamp: 2; }
   .combat-view .combat-mobile-grid { display: grid; grid-template-columns: minmax(0, 1fr) 180px; gap: 10px; padding: 0; }
   .mobile-enemy-rail { grid-column: 1; min-height: 0; }
-  .mobile-encounter-caption { padding-bottom: 2px; font-size: 10px; }
+  .mobile-encounter-caption { padding-bottom: 2px; }
   .combat-view .combat-mobile-enemies { overflow-x: auto; overflow-y: auto; }
   .combat-view .combat-mobile-enemies > .mobile-enemy-roster,
   .combat-view .combat-mobile-enemies[data-mobile-row="1"] > .mobile-enemy-roster { display: flex; justify-content: flex-start; align-items: center; gap: 10px; width: max-content; min-width: 100%; }
@@ -383,9 +383,9 @@
   .combat-view [data-battlefield] .combat-mobile-enemies[data-crowded] .mobile-enemy-portrait { flex-basis: 124px; width: 124px; min-width: 124px; }
   .mobile-enemy-art { width: 86px; height: auto; min-height: 92px; border-radius: 11px 0 0 11px; align-self: stretch; }
   .mobile-enemy-art > img { position: absolute; inset: 0; }
-  .mobile-enemy-details { flex: 1; padding: 6px; gap: 4px; }
-  .combat-view .mobile-enemy-name { font-size: 12px; }
-  .combat-view .mobile-enemy-intent { font-size: 11px; padding: 3px 4px; }
+  .mobile-enemy-details { flex: 1; padding: 4px 6px; gap: 3px; }
+  .mobile-enemy-details .mobile-hp-track { height: 4px; }
+  .combat-view .mobile-enemy-intent { padding: 2px 4px; line-height: 1.2; }
   .combat-view .combat-mobile-allies { grid-column: 2; grid-row: 1; max-height: none; flex-wrap: nowrap; flex-direction: column; }
   .combat-view .combat-mobile-allies > button { flex: none; min-width: 0; }
   .combat-view .combat-mobile-allies > .mobile-player-summary { flex: 1 0 auto; flex-wrap: nowrap; gap: 6px; padding: 6px; }
@@ -393,7 +393,7 @@
   .combat-view .combat-mobile-allies .mobile-hero-name { font-size: 13px; }
   .mobile-hero-details { gap: 4px; }
   .mobile-hero-details .mobile-vitals { flex-direction: column; align-items: flex-start; }
-  .mobile-incoming-damage { padding: 2px 4px; font-size: 11px; }
+  .mobile-incoming-damage { padding: 2px 4px; }
 }
 @media (max-width: 1023px) and (orientation: portrait) and (max-height: 680px) {
   .combat-view [data-battlefield] { min-height: 200px; }
@@ -409,7 +409,8 @@
 @keyframes mobile-enemy-action { 50% { transform: translateY(3px); filter: brightness(1.3); } }
 @media (max-width: 1023px) and (orientation: portrait) and (min-height: 681px) {
   /* Three or four enemies: a shorter picture keeps every intent on screen. */
-  .combat-mobile-enemies[data-crowded] .mobile-enemy-art { height: 36px; }
+  .combat-mobile-enemies[data-crowded] .mobile-enemy-art { height: 28px; }
+  .combat-mobile-enemies[data-crowded] .mobile-enemy-details { gap: 3px; padding: 5px 7px; }
   .combat-mobile-enemies[data-crowded] .mobile-enemy-art > img { object-fit: cover; object-position: center 35%; }
   .combat-mobile-enemies[data-crowded] .mobile-target-mark { right: 45%; }
   .combat-view .combat-mobile-enemies[data-crowded] > .mobile-enemy-roster { gap: 8px; }

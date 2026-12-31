@@ -59,7 +59,7 @@ export function IncomingDamageBadge({
       data-incoming-damage
       title={uncertain ? t("combat.incomingHiddenHint") : undefined}
       className={cn(
-        "absolute -top-3 right-1 z-20 rounded border px-1 py-0.5 text-[10px] font-bold",
+        "absolute -top-3 right-1 z-20 rounded border px-1 py-0.5 text-[13px] font-bold",
         highlight &&
           "ring-2 ring-rose-200/80 ring-offset-2 ring-offset-slate-950",
         !covered
@@ -100,7 +100,7 @@ export function PlayerForecast({
       data-level={covered ? (uncertain ? "unknown" : "covered") : "danger"}
       title={uncertain ? t("combat.incomingHiddenHint") : undefined}
       className={cn(
-        "mx-1 mt-1 rounded text-xs font-bold leading-4",
+        "mx-1 mt-1 rounded text-[13px] font-bold leading-4",
         highlight &&
           "ring-2 ring-rose-200/80 ring-offset-2 ring-offset-slate-950",
         !covered
@@ -119,7 +119,7 @@ export function PlayerForecast({
         {incoming.total > 0 && uncertain && " + ?"}
       </span>
       {incoming.total > 0 && blockGain > 0 && (
-        <span className="block pr-9 text-[11px] font-semibold text-cyan-200">
+        <span className="block text-xs font-semibold text-cyan-200">
           {t("combat.forecastBlockGain", { block: blockGain })}
         </span>
       )}
@@ -153,36 +153,38 @@ export function MobileIncomingDamage({
   );
 }
 
-export function ArmorBadge({
+/** HP and Armor of a fighter on a computer, on one line. */
+export function VitalsLine({
+  current,
+  max,
   block,
-  compact = false,
   highlight = false,
 }: {
+  current: number;
+  max: number;
   block: number;
-  compact?: boolean;
   highlight?: boolean;
 }) {
-  const value = Math.max(0, block);
-  const hasArmor = value > 0;
-
+  const { t } = useTranslation();
   return (
-    <div
-      className={cn(
-        "pointer-events-none absolute bottom-1 right-1 z-20 inline-flex items-center rounded border font-black leading-none shadow-sm",
-        compact
-          ? "gap-0.5 px-1 py-0.5 text-[9px]"
-          : "gap-1 px-1.5 py-0.5 text-[10px]",
-        highlight &&
-          "ring-2 ring-cyan-200/80 ring-offset-2 ring-offset-slate-950",
-        hasArmor
-          ? "border-cyan-700/80 bg-cyan-950/90 text-cyan-200"
-          : "border-slate-700/80 bg-slate-900/90 text-slate-400"
-      )}
+    <p
+      data-vitals
+      className="mt-1 flex shrink-0 flex-wrap justify-between gap-x-2 px-1 text-sm font-bold leading-5 text-slate-100"
     >
-      <span className={compact ? "text-[9px]" : "text-[10px]"}>
-        {"\uD83D\uDEE1"}
+      <span className="tabular-nums">
+        {Math.max(0, current)}/{max}
       </span>
-      <span>{value}</span>
-    </div>
+      {block > 0 && (
+        <span
+          className={cn(
+            "rounded text-cyan-200",
+            highlight &&
+              "ring-2 ring-cyan-200/80 ring-offset-2 ring-offset-slate-950"
+          )}
+        >
+          {t("combat.block")} {block}
+        </span>
+      )}
+    </p>
   );
 }

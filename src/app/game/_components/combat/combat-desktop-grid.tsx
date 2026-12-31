@@ -9,9 +9,9 @@ import type { AllyDefinition, EnemyDefinition } from "@/game/schemas/entities";
 import { Tooltip } from "../shared/Tooltip";
 import { HpBar } from "../shared/HpBar";
 import {
-  ArmorBadge,
   IncomingDamageBadge,
   PlayerForecast,
+  VitalsLine,
   getTurnRank,
   TurnRankBadge,
 } from "./combat-badges";
@@ -236,11 +236,12 @@ export function CombatDesktopGrid({
                 color="green"
                 className="mx-1 mt-2 h-2.5 bg-slate-800"
               />
-              <p className="mt-1 px-1 pr-10 text-xs font-semibold text-slate-200">
-                {Math.max(0, ally.currentHp)}/{ally.maxHp}
-                {ally.block > 0 ? ` | ${t("combat.block")} ${ally.block}` : ""}
-              </p>
-              <ArmorBadge block={ally.block} highlight={isDefendTutorialStep} />
+              <VitalsLine
+                current={ally.currentHp}
+                max={ally.maxHp}
+                block={ally.block}
+                highlight={isDefendTutorialStep}
+              />
             </button>
           </Tooltip>
         );
@@ -318,20 +319,16 @@ export function CombatDesktopGrid({
             showText={false}
             className="mx-1 mt-2 h-2.5 bg-slate-800"
           />
-          <p className="mt-1 px-1 pr-10 text-xs font-semibold text-slate-200">
-            {Math.max(0, combat.player.currentHp)}/{combat.player.maxHp}
-            {combat.player.block > 0
-              ? ` | ${t("combat.block")} ${combat.player.block}`
-              : ""}
-          </p>
+          <VitalsLine
+            current={combat.player.currentHp}
+            max={combat.player.maxHp}
+            block={combat.player.block}
+            highlight={isDefendTutorialStep}
+          />
           <PlayerForecast
             incoming={incomingDamage.player}
             blockGain={incomingDamage.playerBlockGain}
             uncertain={incomingDamage.hasHiddenIntent}
-            highlight={isDefendTutorialStep}
-          />
-          <ArmorBadge
-            block={combat.player.block}
             highlight={isDefendTutorialStep}
           />
         </div>
@@ -570,13 +567,9 @@ export function CombatDesktopGrid({
                 showText={false}
                 className="mx-1 mt-1 h-2.5 shrink-0 bg-slate-800"
               />
-              <p className="mt-1 px-1 pr-10 text-xs font-semibold text-slate-200">
-                {Math.max(0, enemy.currentHp)}/{enemy.maxHp}
-                {enemy.block > 0
-                  ? ` | ${t("combat.block")} ${enemy.block}`
-                  : ""}
-              </p>
-              <ArmorBadge
+              <VitalsLine
+                current={enemy.currentHp}
+                max={enemy.maxHp}
                 block={enemy.block}
                 highlight={isDefendTutorialStep}
               />
