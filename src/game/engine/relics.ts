@@ -1341,17 +1341,17 @@ export function applyRelicsOnCombatStart(
           ...current,
           player: {
             ...current.player,
-            strength: current.player.strength + 2,
+            strength: current.player.strength + 1,
             energyMax: current.player.energyMax + 1,
             energyCurrent: current.player.energyCurrent + 1,
           },
           discardPile: [
             ...current.discardPile,
-            {
+            ...Array.from({ length: 2 }, () => ({
               instanceId: nanoid(),
               definitionId: "haunting_regret",
               upgraded: false,
-            },
+            })),
           ],
         };
         break;

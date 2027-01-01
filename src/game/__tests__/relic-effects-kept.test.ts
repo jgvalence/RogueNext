@@ -62,6 +62,31 @@ describe("relic effects are not lost", () => {
     }
   });
 
+  it("makes the Philosopher's Tome pay its Strength with one more Curse", () => {
+    const base = makeTestCombat();
+    const gain = (relicId: string) => {
+      const { player, discardPile } = applyRelicsOnCombatStart(base, [relicId]);
+      return {
+        energy: player.energyMax - base.player.energyMax,
+        strength: player.strength - base.player.strength,
+        curses: discardPile
+          .slice(base.discardPile.length)
+          .map((card) => card.definitionId),
+      };
+    };
+    const regret = "haunting_regret";
+    expect(gain("cursed_diacrit")).toEqual({
+      energy: 1,
+      strength: 0,
+      curses: [regret],
+    });
+    expect(gain("philosophers_tome")).toEqual({
+      energy: 1,
+      strength: 1,
+      curses: [regret, regret],
+    });
+  });
+
   it("never shortens a longer debuff", () => {
     const base = makeTestCombat();
     const enemies = base.enemies.map((enemy) => ({

@@ -1704,11 +1704,11 @@ export const RELIC_TEXTS: Record<
   philosophers_tome: {
     fr: [
       "Tome du Philosophe",
-      "+1 Énergie max. Commencez chaque combat avec 2 Force, mais ajoutez la Malédiction « Regret hantant » à votre défausse.",
+      "+1 Énergie max. Commencez chaque combat avec 1 Force, mais ajoutez deux Malédictions « Regret hantant » à votre défausse.",
     ],
     en: [
       "Philosopher's Tome",
-      "+1 max Energy. Start each combat with 2 Strength, but add the Haunting Regret Curse to your discard pile.",
+      "+1 max Energy. Start each combat with 1 Strength, but add two Haunting Regret Curses to your discard pile.",
     ],
   },
   eternal_flow: {

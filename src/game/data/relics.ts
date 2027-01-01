@@ -1379,7 +1379,7 @@ export const relicDefinitions: RelicDefinitionData[] = [
     id: "philosophers_tome",
     name: "Philosopher's Tome",
     description:
-      "Gain 1 Energy per turn and start combat with 2 Strength, but add a Curse to your discard pile.",
+      "Gain 1 Energy per turn and start combat with 1 Strength, but add 2 Curses to your discard pile.",
     rarity: "RARE",
     archetypeTags: ["STRENGTH", "INK", "HEAL"],
   },
