@@ -1,6 +1,6 @@
 # Reliques, déblocages, Censeur, enchaînements et animations · 1er janvier 2027
 
-Règles `2027-01-01.1`, non modifiées : tout ce qui suit est mesuré, rien n’est réglé. Deux pilotes : « tour entier » planifie son tour, « une carte à la fois » non. Les images ont leur [page à part](../character-art-2027-01-01/README.md).
+Mesures faites sur les règles `2027-01-01.1`. Un seul réglage en est sorti : [« Fil du tisseur »](#essais-sur-les-reliques-danansi). Deux pilotes : « tour entier » planifie son tour, « une carte à la fois » non. Les images ont leur [page à part](../character-art-2027-01-01/README.md).
 
 ## Écart entre héros face au Censeur (NAR-03d)
 
@@ -98,21 +98,22 @@ Un boss qui a deux reliques en donne une au hasard. Chacune est mesurée dès le
 
 D3, 160 parties par ligne, mêmes départs pour toutes. Sans relique : 61 %. Marge : environ 8 points, donc 11 entre deux lignes.
 
-| Relique          | Effet essayé                                                                     | Victoires |
-| ---------------- | -------------------------------------------------------------------------------- | --------- |
-| Fil du tisseur   | En ligne : toutes les 3 Compétences, 1 carte et 2 Armure                         | 63 %      |
-|                  | Toutes les 2 Compétences                                                         | 60 %      |
-|                  | Toutes les 2 Compétences, 5 Armure                                               | 63 %      |
-|                  | Toutes les 3 Compétences, 1 carte et 1 Énergie                                   | 59 %      |
-|                  | **Première Compétence de chaque tour**, 1 carte et 2 Armure                      | **70 %**  |
-| Tissage d’Anansi | En ligne : toutes les 4 cartes, la Compétence suivante donne 4 Armure et 1 carte | 62 %      |
-|                  | Toutes les 3 cartes                                                              | 58 %      |
-|                  | Toutes les 3 cartes, 8 Armure                                                    | 58 %      |
-|                  | Toutes les 3 cartes, 1 Énergie et 1 carte                                        | 65 %      |
-|                  | La 3e carte de chaque tour rend 1 Énergie                                        | 66 %      |
+| Relique          | Effet essayé                                                                   | Victoires |
+| ---------------- | ------------------------------------------------------------------------------ | --------- |
+| Fil du tisseur   | Jusqu’ici : toutes les 3 Compétences, 1 carte et 2 Armure                      | 63 %      |
+|                  | Toutes les 2 Compétences                                                       | 60 %      |
+|                  | Toutes les 2 Compétences, 5 Armure                                             | 63 %      |
+|                  | Toutes les 3 Compétences, 1 carte et 1 Énergie                                 | 59 %      |
+|                  | **Première Compétence de chaque tour**, 1 carte et 2 Armure                    | **70 %**  |
+| Tissage d’Anansi | Actuel : toutes les 4 cartes, la Compétence suivante donne 4 Armure et 1 carte | 62 %      |
+|                  | Toutes les 3 cartes                                                            | 58 %      |
+|                  | Toutes les 3 cartes, 8 Armure                                                  | 58 %      |
+|                  | Toutes les 3 cartes, 1 Énergie et 1 carte                                      | 65 %      |
+|                  | La 3e carte de chaque tour rend 1 Énergie                                      | 66 %      |
 
 - **Se déclencher plus souvent ne suffit pas** : en fin de tour, l’Énergie est déjà dépensée et la carte piochée reste en main.
-- Seul « Première Compétence de chaque tour » se détache, de 9 points : un gain probable, encore dans la marge. Rien n’est changé dans le jeu ; à décider.
+- Seul « Première Compétence de chaque tour » se détache, de 9 points. Rejoué sur 320 parties neuves, avec et sans la relique : 65 et 59 %. Sur les 640 parties réunies : **68 et 60 %**, soit 7,5 points de gain, marge de 7.
+- **Codé** pour « Fil du tisseur » (règles `2027-01-01.3`). « Tissage d’Anansi » ne change pas : aucun essai ne se détache.
 
 ## Pouvoirs d’Encre de la Bibliothécaire (META-02)
 
