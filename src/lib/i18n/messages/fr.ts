@@ -1193,6 +1193,8 @@ export const fr = {
     paper_reinforcement: { name: "Renfort de papier" },
     common_charge: { name: "Charge commune" },
     ink_overflow: { name: "Débordement" },
+    blotting_paper: { name: "Buvard" },
+    venomous_ashes: { name: "Cendres vénéneuses" },
     palimpsest: { name: "Palimpseste" },
     great_work: { name: "Le Grand Œuvre" },
     griot_choir: { name: "Chœur" },
@@ -3051,10 +3053,10 @@ export const fr = {
       summary: "Liens · {{progress}}",
       summaryOpen: "Les 3 liens sont brisés : dégâts ×{{multiplier}} ce tour",
       summaryRebind: "Il va refaire ses 3 liens",
-      martialBroken: "Attaques ✓",
-      scriptBroken: "Armure ✓",
       summaryRebindDue: "refaits après ce tour",
       summaryRebindTurn: "refaits au tour {{turn}}",
+      martialBroken: "Attaques ✓",
+      scriptBroken: "Armure ✓",
       inkBroken: "Encre ✓",
       brokenDetail:
         "Brisé : il n'a plus d'effet jusqu'à ce que le Gardien refasse ses liens.",
@@ -3178,6 +3180,16 @@ export const fr = {
       badge: "DÉBORDEMENT {{value}}",
       label: "Débordement",
       text: "Chaque Encre gagnée au-delà de votre maximum inflige {{value}} dégâts à tous les ennemis",
+    },
+    BLOCK_ON_INK_OVERFLOW: {
+      badge: "BUVARD {{value}}",
+      label: "Buvard",
+      text: "Chaque Encre gagnée au-delà de votre maximum donne {{value}} Armure",
+    },
+    POISON_ON_EXHAUST: {
+      badge: "CENDRES {{value}}",
+      label: "Cendres vénéneuses",
+      text: "Chaque carte épuisée applique {{value}} Poison à tous les ennemis",
     },
     SHORT_REFRAIN: {
       badge: "CHŒUR {{value}}/TOUR",

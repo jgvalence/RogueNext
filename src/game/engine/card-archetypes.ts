@@ -13,6 +13,7 @@ const BLOCK_EFFECT_TYPES = new Set([
   "BLOCK_IF_NO_INK",
   "BLOCK_PER_CARD_PLAYED",
   "BLOCK_WITH_BLOCK",
+  "BLOCK_ON_INK_OVERFLOW",
 ]);
 
 const INK_EFFECT_TYPES = new Set([
@@ -26,6 +27,7 @@ const INK_EFFECT_TYPES = new Set([
   "INK_ON_ALLY_ACTION",
   "INK_ON_REFRAIN",
   "DAMAGE_ON_INK_OVERFLOW",
+  "BLOCK_ON_INK_OVERFLOW",
   "FREE_INKED_CARD",
   "BLOCK_IF_NO_INK",
 ]);
@@ -38,6 +40,7 @@ const EXHAUST_EFFECT_TYPES = new Set([
   "DAMAGE_ON_EXHAUST",
   "STRENGTH_ON_EXHAUST",
   "THORNS_ON_EXHAUST",
+  "POISON_ON_EXHAUST",
 ]);
 
 const STRENGTH_EFFECT_TYPES = new Set([
@@ -68,7 +71,11 @@ function collectCardEffects(
 }
 
 function inferTagFromEffect(effect: Effect, tags: Set<CardArchetypeTag>): void {
-  if (effect.type === "DOUBLE_POISON" || effect.buff === "POISON_BURST")
+  if (
+    effect.type === "DOUBLE_POISON" ||
+    effect.type === "POISON_ON_EXHAUST" ||
+    effect.buff === "POISON_BURST"
+  )
     tags.add("POISON");
   if (
     effect.type === "PROPAGATE_DOT" ||

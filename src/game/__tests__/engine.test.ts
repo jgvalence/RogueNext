@@ -2929,7 +2929,8 @@ describe("Card playing", () => {
         )
         .map(() => card.id)
     );
-    expect(unlimited).toEqual([]);
+    // Only the Ink version of the Samovar: a Poison deck is built around it.
+    expect(unlimited).toEqual(["iron_samovar"]);
   });
 
   it("iron_samovar gains at most 10 block from Poison, before Focus", () => {

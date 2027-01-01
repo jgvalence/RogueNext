@@ -2080,7 +2080,23 @@ const baseLootableCardDefinitions: CardDefinition[] = [
       { type: "BLOCK", value: 8 },
       { type: "BLOCK_PER_DEBUFF", value: 1, buff: "POISON", limit: 10 },
     ],
-    inkedVariant: null,
+    inkedVariant: {
+      description:
+        "Apply 4 Poison to ALL enemies. Gain 8 block. Gain 1 block per Poison on enemies.",
+      effects: [
+        { type: "APPLY_DEBUFF", value: 4, buff: "POISON" },
+        { type: "BLOCK", value: 8 },
+        { type: "BLOCK_PER_DEBUFF", value: 1, buff: "POISON" },
+      ],
+      upgradedDescription:
+        "Apply 5 Poison to ALL enemies. Gain 12 block. Gain 1 block per Poison on enemies.",
+      upgradedEffects: [
+        { type: "APPLY_DEBUFF", value: 5, buff: "POISON" },
+        { type: "BLOCK", value: 12 },
+        { type: "BLOCK_PER_DEBUFF", value: 1, buff: "POISON" },
+      ],
+      inkMarkCost: 3,
+    },
     upgrade: {
       description:
         "Apply 4 Poison to ALL enemies. Gain 12 block. Gain 1 block per Poison on enemies, up to 10.",
@@ -3889,7 +3905,9 @@ const baseLootableCardDefinitions: CardDefinition[] = [
       { type: "EXHAUST", value: 0 },
     ],
     inkedVariant: {
-      description: "Gain 9 ink. Draw 4 cards. Apply 5 Poison. Exhaust.",
+      targeting: "ALL_ENEMIES",
+      description:
+        "Gain 9 ink. Draw 4 cards. Apply 5 Poison to ALL enemies. Exhaust.",
       effects: [
         { type: "GAIN_INK", value: 9 },
         { type: "DRAW_CARDS", value: 4 },
@@ -8725,6 +8743,8 @@ function applyCharacterPoolRebalance(card: CardDefinition): CardDefinition {
  */
 const DOT_BLOCK_LIMIT = 10;
 const INKED_DOT_BLOCK_LIMIT = 15;
+/** The one card a Poison deck is built around: its Ink version has no limit. */
+const UNLIMITED_INKED_DOT_BLOCK = "iron_samovar";
 
 function limitDotBlock(effects: Effect[], limit: number): Effect[] {
   return effects.map((effect) =>
@@ -8736,6 +8756,10 @@ function limitDotBlock(effects: Effect[], limit: number): Effect[] {
 }
 
 function applyDotBlockLimit(card: CardDefinition): CardDefinition {
+  const limitInked = (effects: Effect[]) =>
+    card.id === UNLIMITED_INKED_DOT_BLOCK
+      ? effects
+      : limitDotBlock(effects, INKED_DOT_BLOCK_LIMIT);
   return {
     ...card,
     effects: limitDotBlock(card.effects, DOT_BLOCK_LIMIT),
@@ -8749,10 +8773,10 @@ function applyDotBlockLimit(card: CardDefinition): CardDefinition {
     })) as CardDefinition["upgradeBranches"],
     inkedVariant: card.inkedVariant && {
       ...card.inkedVariant,
-      effects: limitDotBlock(card.inkedVariant.effects, INKED_DOT_BLOCK_LIMIT),
+      effects: limitInked(card.inkedVariant.effects),
       upgradedEffects:
         card.inkedVariant.upgradedEffects &&
-        limitDotBlock(card.inkedVariant.upgradedEffects, INKED_DOT_BLOCK_LIMIT),
+        limitInked(card.inkedVariant.upgradedEffects),
     },
   };
 }

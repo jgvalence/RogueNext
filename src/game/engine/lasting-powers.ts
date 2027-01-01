@@ -23,6 +23,8 @@ export const LASTING_POWERS = [
   "INK_ON_ALLY_ACTION",
   "BLOCK_ON_ALLY_ACTION",
   "DAMAGE_ON_INK_OVERFLOW",
+  "BLOCK_ON_INK_OVERFLOW",
+  "POISON_ON_EXHAUST",
   "SHORT_REFRAIN",
   "INK_ON_REFRAIN",
 ] as const satisfies readonly EffectType[];

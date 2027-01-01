@@ -294,6 +294,33 @@ describe("cards about Ink", () => {
     expect(hp(after)).toBe(197);
   });
 
+  it("Blotter turns the Ink above the maximum into Block", () => {
+    const start = scene(["blotting_paper", "ink_on_credit"], {
+      player: { inkCurrent: 2 },
+    });
+    expect(play(start, "h1").player.block).toBe(0);
+    const state = play(play(start), "h1");
+    // 3 Ink gained with room for a single one.
+    expect(state.player).toMatchObject({ inkCurrent: 3, block: 6 });
+    // No Ink lost, no Block.
+    const room = play(
+      play(
+        scene(["blotting_paper", "ink_on_credit"], { player: { inkMax: 9 } })
+      ),
+      "h1"
+    );
+    expect(room.player.block).toBe(0);
+  });
+
+  it("Blotter and Overflow both answer the same Ink", () => {
+    const start = scene(["blotting_paper", "ink_overflow", "ink_on_credit"], {
+      player: { inkCurrent: 2 },
+    });
+    const state = play(play(play(start), "h1"), "h2");
+    expect(state.player.block).toBe(6);
+    expect([hp(state), hp(state, "b")]).toEqual([194, 194]);
+  });
+
   it("Palimpsest pays for one card with Ink, then exhausts it", () => {
     const inked = [...cardDefs.values()].find(
       (def) =>
@@ -464,11 +491,57 @@ describe("cards at 4 and 5 Energy", () => {
   });
 });
 
+describe("cards a deck is built around", () => {
+  const poison = (state: CombatState) =>
+    state.enemies.map(
+      ({ buffs }) => buffs.find(({ type }) => type === "POISON")?.stacks ?? 0
+    );
+
+  it("Venomous Ashes poisons every enemy for each exhausted card", () => {
+    const start = scene(["venomous_ashes", "eldritch_pact", "strike"]);
+    const powered = play(start);
+    // The card that grants the power does not set it off itself.
+    expect(poison(powered)).toEqual([0, 0]);
+    expect(poison(play(powered, "h1"))).toEqual([2, 2]);
+    expect(poison(play(powered, "h2"))).toEqual([0, 0]);
+  });
+
+  it("two Venomous Ashes add up", () => {
+    const start = scene(["venomous_ashes", "venomous_ashes", "eldritch_pact"]);
+    const first = play(start);
+    const second = play(first, "h1");
+    // A power leaves play too: the first one answers the second.
+    expect(poison(second)).toEqual([2, 2]);
+    expect(poison(play(second, "h2"))).toEqual([6, 6]);
+  });
+
+  it("the Ink version of Iron Samovar has no maximum", () => {
+    const start = scene(["iron_samovar"], { player: { inkCurrent: 3 } });
+    const poisoned = {
+      ...start,
+      enemies: start.enemies.map((enemy) => ({
+        ...enemy,
+        buffs: [{ type: "POISON" as const, stacks: 20 }],
+      })),
+    };
+    // 8 and at most 10; then 8 and 1 for each of the 48 Poison.
+    expect(play(poisoned).player.block).toBe(18);
+    expect(play(poisoned, "h0", { inked: true }).player.block).toBe(56);
+  });
+
+  it("the Ink version of Celtic Illumination poisons every enemy", () => {
+    const start = scene(["celtic_illumination"], { player: { inkCurrent: 3 } });
+    expect(poison(play(start))).toEqual([4, 0]);
+    expect(poison(play(start, "h0", { inked: true }))).toEqual([5, 5]);
+  });
+});
+
 it("cheaper upgrades change nothing but the cost", () => {
   for (const [id, branch] of [
     ["road_companion", "A"],
     ["common_charge", "A"],
     ["ink_overflow", "A"],
+    ["venomous_ashes", "A"],
     ["griot_choir", "A"],
     ["heads_or_tails", "B"],
   ] as const) {

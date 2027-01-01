@@ -43,6 +43,7 @@ export function getBuildProfile(card: CardDefinition): BuildProfile {
       type === "BLOCK" ||
       type.startsWith("BLOCK_PER") ||
       type === "BLOCK_EACH_TURN" ||
+      type === "BLOCK_ON_INK_OVERFLOW" ||
       effect.buff === "WARD"
     )
       add("armor", "enabler");
@@ -76,6 +77,7 @@ export function getBuildProfile(card: CardDefinition): BuildProfile {
     }
     if (type === "DOUBLE_POISON" || effect.buff === "POISON_BURST")
       add("poison", "payoff");
+    if (type === "POISON_ON_EXHAUST") add("poison", "enabler");
     if (
       type === "DRAW_CARDS" ||
       type === "SEND_ALLY_AWAY" ||
@@ -97,6 +99,7 @@ export function getBuildProfile(card: CardDefinition): BuildProfile {
       type === "DAMAGE_ON_EXHAUST" ||
       type === "STRENGTH_ON_EXHAUST" ||
       type === "THORNS_ON_EXHAUST" ||
+      type === "POISON_ON_EXHAUST" ||
       effect.buff === "EXHAUST_ENERGY"
     )
       add("exhaust", "payoff");
@@ -164,6 +167,7 @@ export function getBuildProfile(card: CardDefinition): BuildProfile {
       type === "BLOCK_PER_CURRENT_INK" ||
       type === "INK_STAIN" ||
       type === "DAMAGE_ON_INK_OVERFLOW" ||
+      type === "BLOCK_ON_INK_OVERFLOW" ||
       type === "FREE_INKED_CARD"
     )
       add("ink", "payoff");

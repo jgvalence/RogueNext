@@ -27,6 +27,8 @@ const VALUE_PER_TURN: Partial<Record<EffectType, (value: number) => number>> = {
   INK_ON_ALLY_ACTION: (value) => value * 1.4,
   BLOCK_ON_ALLY_ACTION: (value) => value * 0.4,
   DAMAGE_ON_INK_OVERFLOW: (value) => value * 1.2,
+  BLOCK_ON_INK_OVERFLOW: (value) => value * 1.2,
+  POISON_ON_EXHAUST: (value) => value * 1.1,
   SHORT_REFRAIN: (value) => value * 4,
   INK_ON_REFRAIN: (value) => value * 1.2,
 };

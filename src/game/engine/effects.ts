@@ -350,6 +350,27 @@ export function damageAllEnemies(
   );
 }
 
+/** Poison from a power, as if the hero had just applied it to every enemy. */
+export function poisonAllEnemies(
+  state: CombatState,
+  stacks: number
+): CombatState {
+  const enemies = state.enemies.filter(({ currentHp }) => currentHp > 0);
+  const poisoned = enemies.reduce(
+    (current, { instanceId }) =>
+      updateEnemy(current, instanceId, (enemy) => ({
+        ...enemy,
+        buffs: applyBuff(enemy.buffs, "POISON", stacks),
+      })),
+    state
+  );
+  return collectCombatFeedback(
+    state,
+    advancePlayerPoisonBurst(poisoned, "player", stacks * enemies.length),
+    "player"
+  );
+}
+
 /** Same blow, for one enemy. */
 export function damageEnemy(
   state: CombatState,

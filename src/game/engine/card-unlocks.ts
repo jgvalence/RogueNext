@@ -148,6 +148,8 @@ const EXPLICIT_CARD_UNLOCK_RULES: Record<string, CardUnlockRule> = {
   // Cards of 2026-12-29
   palimpsest: { type: "ALWAYS" },
   ink_overflow: { type: "BIOME_ELITE_KILLS", biome: "LIBRARY", count: 1 },
+  blotting_paper: { type: "ALWAYS" },
+  venomous_ashes: { type: "ALWAYS" },
   great_work: { type: "BIOME_BOSS_KILLS", biome: "LIBRARY", count: 1 },
   living_archive: { type: "BIOME_BOSS_KILLS", biome: "LIBRARY", count: 1 },
   griot_choir: { type: "BIOME_ELITE_KILLS", biome: "AFRICAN", count: 1 },

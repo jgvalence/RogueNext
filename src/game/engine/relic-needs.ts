@@ -97,7 +97,8 @@ const givesThorns = ({ type, buff }: Effect) =>
 const applies =
   (debuff?: Effect["buff"]) =>
   ({ type, buff }: Effect) =>
-    type === "APPLY_DEBUFF" && (!debuff || buff === debuff);
+    (type === "APPLY_DEBUFF" && (!debuff || buff === debuff)) ||
+    (type === "POISON_ON_EXHAUST" && (!debuff || debuff === "POISON"));
 const exhausts = ({ type }: Effect) => type === "EXHAUST";
 
 const EFFECT_SOURCES: Record<Need, (effect: Effect) => boolean> = {

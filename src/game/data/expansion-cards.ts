@@ -207,6 +207,55 @@ const scribeCards: CardDefinition[] = [
     },
   }),
   define({
+    id: "blotting_paper",
+    name: "Blotter",
+    type: "POWER",
+    energyCost: 1,
+    targeting: "SELF",
+    rarity: "UNCOMMON",
+    biome: "LIBRARY",
+    characterId: "scribe",
+    description: "Each Ink gained above your maximum grants 3 Block.",
+    effects: [{ type: "BLOCK_ON_INK_OVERFLOW", value: 3 }],
+    a: {
+      description: "Each Ink gained above your maximum grants 4 Block.",
+      effects: [{ type: "BLOCK_ON_INK_OVERFLOW", value: 4 }],
+    },
+    b: {
+      description:
+        "Each Ink gained above your maximum grants 3 Block. Gain 4 Ink.",
+      effects: [
+        { type: "BLOCK_ON_INK_OVERFLOW", value: 3 },
+        { type: "GAIN_INK", value: 4 },
+      ],
+    },
+  }),
+  define({
+    id: "venomous_ashes",
+    name: "Venomous Ashes",
+    type: "POWER",
+    energyCost: 2,
+    targeting: "SELF",
+    rarity: "RARE",
+    biome: "LIBRARY",
+    characterId: "scribe",
+    description: "Each exhausted card applies 2 Poison to ALL enemies.",
+    effects: [{ type: "POISON_ON_EXHAUST", value: 2 }],
+    a: {
+      energyCost: 1,
+      description: "Each exhausted card applies 2 Poison to ALL enemies.",
+      effects: [{ type: "POISON_ON_EXHAUST", value: 2 }],
+    },
+    b: {
+      description:
+        "Each exhausted card applies 3 Poison to ALL enemies. Draw 1 card.",
+      effects: [
+        { type: "POISON_ON_EXHAUST", value: 3 },
+        { type: "DRAW_CARDS", value: 1 },
+      ],
+    },
+  }),
+  define({
     id: "palimpsest",
     name: "Palimpsest",
     type: "SKILL",

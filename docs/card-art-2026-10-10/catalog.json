@@ -15837,6 +15837,65 @@
     "isStarterCard": false
   },
   {
+    "id": "blotting_paper",
+    "name": "Blotter",
+    "rarity": "UNCOMMON",
+    "biome": "LIBRARY",
+    "characterId": "scribe",
+    "type": "POWER",
+    "energyCost": 1,
+    "inkCost": 0,
+    "targeting": "SELF",
+    "description": "Each Ink gained above your maximum grants 3 Block.",
+    "effects": [
+      {
+        "type": "BLOCK_ON_INK_OVERFLOW",
+        "value": 3
+      }
+    ],
+    "inkedVariant": null,
+    "upgrade": {
+      "description": "Each Ink gained above your maximum grants 4 Block.",
+      "effects": [
+        {
+          "type": "BLOCK_ON_INK_OVERFLOW",
+          "value": 4
+        }
+      ]
+    },
+    "isStarterCard": false
+  },
+  {
+    "id": "venomous_ashes",
+    "name": "Venomous Ashes",
+    "rarity": "RARE",
+    "biome": "LIBRARY",
+    "characterId": "scribe",
+    "type": "POWER",
+    "energyCost": 2,
+    "inkCost": 0,
+    "targeting": "SELF",
+    "description": "Each exhausted card applies 2 Poison to ALL enemies.",
+    "effects": [
+      {
+        "type": "POISON_ON_EXHAUST",
+        "value": 2
+      }
+    ],
+    "inkedVariant": null,
+    "upgrade": {
+      "energyCost": 1,
+      "description": "Each exhausted card applies 2 Poison to ALL enemies.",
+      "effects": [
+        {
+          "type": "POISON_ON_EXHAUST",
+          "value": 2
+        }
+      ]
+    },
+    "isStarterCard": false
+  },
+  {
     "id": "palimpsest",
     "name": "Palimpsest",
     "rarity": "UNCOMMON",

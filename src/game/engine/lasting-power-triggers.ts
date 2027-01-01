@@ -5,6 +5,7 @@ import {
   applyBlockToTarget,
   damageAllEnemies,
   damageEnemy,
+  poisonAllEnemies,
   resolveEffect,
 } from "./effects";
 import { rememberDeadEnemies, returnScheduledCards } from "./creature-effects";
@@ -96,6 +97,9 @@ export function triggerExhaustPowers(
     );
     current = heal(gainThorns(state, thorns * uses), uses);
   }
+
+  const poison = getLastingPower(before, "POISON_ON_EXHAUST");
+  if (poison > 0) current = poisonAllEnemies(current, poison * exhausted);
 
   const damage = getLastingPower(before, "DAMAGE_ON_EXHAUST");
   for (let i = 0; damage > 0 && i < exhausted; i += 1) {
