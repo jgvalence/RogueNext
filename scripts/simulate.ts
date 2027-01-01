@@ -32,6 +32,7 @@
  *   --pilot RULE        step (default: weighs one card at a time) | turn (plans the whole turn, such as
  *                       Vulnerable then the big attack; drafts by what a card really does, so it
  *                       ignores --build and --no-armor-payoffs)
+ *   --follow-pillars    With --pilot turn: prefers a card to build a deck around, then those that serve it
  *   --routes RULE       random (default) | careful (seeks rest when wounded, elites when healthy)
  *   --biomes RULE       game (default: same offers as the game, Library possible at D1-D5 and
  *                       on floor 2; see simulation-biomes.ts) | legacy (replays series made
@@ -135,6 +136,7 @@ import {
 } from "../src/game/engine/combat";
 import { getEnergyPerTurn } from "../src/game/engine/energy-per-turn";
 import { computeIncomingDamage } from "../src/game/engine/incoming-damage";
+import { getPillarWish } from "./simulation-pillars";
 import { getCombatUnlocks } from "../src/game/engine/combat-unlocks";
 import {
   generateCombatRewards,
@@ -293,6 +295,8 @@ interface SimConfig {
   routeRule: RouteRule;
   /** "step" weighs one card at a time, "turn" plans the whole turn. */
   pilot: "step" | "turn";
+  /** Drafts as a player who builds the deck around a card. */
+  followsPillars: boolean;
 }
 
 const config: SimConfig = {
@@ -316,6 +320,7 @@ const config: SimConfig = {
   biomeRule: parseBiomeRule(getFlagValue("biomes")),
   routeRule: parseRouteRule(getFlagValue("routes")),
   pilot: parsePilot(getFlagValue("pilot")),
+  followsPillars: flags.has("--follow-pillars"),
 };
 
 // ─── Static data (loaded once) ────────────────────────────────────────────────
@@ -1245,14 +1250,18 @@ function simulateRun(
           : rewards.cardChoices;
         let tookCard = false;
         if (eligibleChoices.length > 0 && !choosesEliteRelic) {
+          const scoreChoice = (card: CardDefinition) =>
+            scoreCardForPilot(run, card) +
+            (config.followsPillars
+              ? getPillarWish(card, run.deck, cardDefs)
+              : 0);
           const best = eligibleChoices.reduce((a, b) =>
-            scoreCardForPilot(run, a) >= scoreCardForPilot(run, b) ? a : b
+            scoreChoice(a) >= scoreChoice(b) ? a : b
           );
           // A card no better than a Strike only makes the deck heavier.
           const isWorthIt =
             config.pilot === "step" ||
-            scoreCardForPilot(run, best) >
-              scoreCardForPilot(run, cardDefs.get("strike"));
+            scoreChoice(best) > scoreCardForPilot(run, cardDefs.get("strike"));
           if (isWorthIt) {
             draftStats[best.id]!.picked++;
             if (best.rarity === "RARE")

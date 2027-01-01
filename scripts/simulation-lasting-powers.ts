@@ -1,5 +1,8 @@
+import { buildCardDefsMap } from "../src/game/data";
 import { getLivingAllies } from "../src/game/engine/ally-actions";
+import { getBuffStacks } from "../src/game/engine/buffs";
 import { getInkDebt, getStains } from "../src/game/engine/ink-gambles";
+import { servesPillar } from "../src/game/engine/pillar-offers";
 import type { CardDefinition } from "../src/game/schemas/cards";
 import type { CombatState } from "../src/game/schemas/combat-state";
 import type { EffectType } from "../src/game/schemas/enums";
@@ -31,6 +34,14 @@ const VALUE_PER_TURN: Partial<Record<EffectType, (value: number) => number>> = {
   POISON_ON_EXHAUST: (value) => value * 1.1,
   SHORT_REFRAIN: (value) => value * 4,
   INK_ON_REFRAIN: (value) => value * 1.2,
+  DAMAGE_ON_UPGRADE: (value) => value * 1.2,
+  BLEED_ON_REFRAIN: () => 3.5,
+  BLEED_BEFORE_REFRAIN: (value) => value * 2,
+  CYCLE_EACH_TURN: (value) => value * 2,
+  DAMAGE_ON_RANDOM_DISCARD: (value) => value * 1.2,
+  DAMAGE_ON_HEAL: (value) => value * 0.35,
+  COSTLY_CARD_REWARD: (value) => (value * 3.5 + 6) * 0.4,
+  HERO_BLOCK_ON_ALLY_ACTION: (value) => value,
 };
 
 const DAMAGE_PER_TURN = 20;
@@ -42,6 +53,52 @@ export function getLastingValue(type: EffectType, value: number) {
   return VALUE_PER_TURN[type]?.(value);
 }
 
+/** Counter that marks the fight used to judge the cards of a reward. */
+export const DRAFT_SAMPLE = "draft_sample";
+const PLAYS_PER_TURN = 4;
+const definitions = buildCardDefsMap();
+
+/** Cards played each turn that set a pillar off, read from what is left. */
+function getTriggersPerTurn(state: CombatState, pillarId: string): number {
+  const cards = [...state.hand, ...state.drawPile, ...state.discardPile];
+  const servants = cards.filter(({ definitionId }) => {
+    const card = definitions.get(definitionId);
+    return card && servesPillar(pillarId, card);
+  }).length;
+  return (PLAYS_PER_TURN * servants) / Math.max(1, cards.length);
+}
+
+const living = (state: CombatState) =>
+  state.enemies.filter((enemy) => enemy.currentHp > 0);
+
+/** Same scale as above, for powers that one deck feeds and another does not. */
+const VALUE_IN_DECK: Partial<
+  Record<EffectType, (value: number, state: CombatState) => number>
+> = {
+  DAMAGE_ON_UPGRADE: (value, state) =>
+    value * living(state).length * getTriggersPerTurn(state, "scriptorium"),
+  // The Refrain closes two turns out of three, on what already bleeds.
+  BLEED_ON_REFRAIN: (_, state) =>
+    0.65 *
+    living(state).reduce(
+      (total, { buffs }) =>
+        total +
+        getBuffStacks(buffs, "BLEED") +
+        getTriggersPerTurn(state, "blood_drum") * 2,
+      0
+    ),
+  BLEED_BEFORE_REFRAIN: (value, state) => value * 1.5 * living(state).length,
+  DAMAGE_ON_RANDOM_DISCARD: (value, state) =>
+    value * (1 + getTriggersPerTurn(state, "tottering_pile") * 0.5),
+  DAMAGE_ON_HEAL: (value, state) =>
+    Math.min(value, 5 * getTriggersPerTurn(state, "herbarium")) *
+    living(state).length,
+  COSTLY_CARD_REWARD: (value, state) =>
+    (value * 4 + 7) * Math.min(1, getTriggersPerTurn(state, "lectern")),
+  HERO_BLOCK_ON_ALLY_ACTION: (value, state) =>
+    value * Math.max(1, getLivingAllies(state).length),
+};
+
 function getTurnsLeft(state: CombatState): number {
   const hp = state.enemies.reduce(
     (total, enemy) => total + Math.max(0, enemy.currentHp),
@@ -50,10 +107,19 @@ function getTurnsLeft(state: CombatState): number {
   return Math.min(LONGEST_FIGHT, hp / DAMAGE_PER_TURN);
 }
 
-function getValuePerTurn({ relicCounters }: CombatState): number {
+/** `board` is the same for both states compared: only the powers differ. */
+function getValuePerTurn(
+  { relicCounters }: CombatState,
+  board: CombatState
+): number {
   return Object.entries(VALUE_PER_TURN).reduce((total, [type, getValue]) => {
     const value = relicCounters?.[`power_${type}`] ?? 0;
-    return value > 0 ? total + getValue(value) : total;
+    if (value <= 0) return total;
+    // A card on offer is judged for the deck it could make, not for the sample.
+    const inDeck = board.relicCounters?.[DRAFT_SAMPLE]
+      ? undefined
+      : VALUE_IN_DECK[type as EffectType]?.(value, board);
+    return total + (inDeck ?? getValue(value));
   }, 0);
 }
 
@@ -94,7 +160,8 @@ export function scorePowersPlayed(
       );
     }).length;
   return (
-    (getValuePerTurn(after) - getValuePerTurn(before)) * getTurnsLeft(after) +
+    (getValuePerTurn(after, after) - getValuePerTurn(before, after)) *
+      getTurnsLeft(after) +
     (countOthers(after) - countOthers(before)) * OTHER_POWER
   );
 }

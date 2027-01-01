@@ -21,7 +21,11 @@ import { getRewriteOptions } from "../src/game/engine/intent-rewrite";
 import { rewriteIntent } from "../src/game/engine/rewrite-action";
 import { createRNG } from "../src/game/engine/rng";
 import { getObservedCombat } from "./simulation-combat-policy";
-import { scorePowersPlayed, scoreSetups } from "./simulation-lasting-powers";
+import {
+  DRAFT_SAMPLE,
+  scorePowersPlayed,
+  scoreSetups,
+} from "./simulation-lasting-powers";
 import { getUsualCost, getWorstCard } from "./simulation-policy";
 
 /**
@@ -382,6 +386,14 @@ export function planNextAction(
 }
 
 const SAMPLE_ENERGY = 3;
+/** Middle of a fight: three realms visited, and 1 Energy borrowed. */
+const SAMPLE_COUNTERS = {
+  [DRAFT_SAMPLE]: 1,
+  "realm_played:GREEK": 1,
+  "realm_played:VIKING": 1,
+  "realm_played:AZTEC": 1,
+  power_turn_energy_borrowed: 1,
+};
 const measuredCards = new Map<string, number>();
 
 /**
@@ -408,6 +420,7 @@ export function measureCard(
       block: 6,
       strength: 1,
     },
+    relicCounters: { ...sample.relicCounters, ...SAMPLE_COUNTERS },
     enemies: sample.enemies.map((enemy, index) => ({
       ...enemy,
       currentHp: 60,
