@@ -18,6 +18,7 @@ import {
   type CardOfferContext,
 } from "./card-offers";
 import { pickRandomUsableItemDefinitionId } from "./items";
+import { bendCardChoices } from "./pillar-offers";
 import { getTotalLootLuck, sampleRelicsByRarity } from "./loot";
 import { canRelicStillServe, type PercentHeals } from "./relics";
 import { getRunConditionCardLootUnlockResourceKey } from "./run-conditions";
@@ -650,6 +651,34 @@ export function generateCombatRewards(
         currentDeck,
         rng
       );
+  }
+  // An elite shows a card or two, and its relic is what the player came for.
+  if (!isElite || isBoss) {
+    cardChoices = bendCardChoices(cardChoices, {
+      floor,
+      room,
+      rooms: floorFormat.rooms,
+      isBoss,
+      characterId,
+      deck: currentDeck,
+      cardDefs: allCardDefs,
+      offeredCardIds,
+      unlockedCards: unlockedRewardCards,
+      freshCards: rewardEligibleCards,
+      rng,
+      sample: (cards) =>
+        weightedSampleCardsForOffers(
+          cards,
+          1,
+          rng,
+          lootLuck,
+          "NORMAL_REWARD",
+          biome,
+          offerContext
+        )[0],
+      isKept: characterId === "griot" ? isRhythmAttack : undefined,
+      isCostly,
+    });
   }
 
   // Combat resources come from the encounter biome.
