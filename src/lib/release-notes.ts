@@ -44,6 +44,26 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    id: "2027-01-01.3",
+    date: "2027-01-01",
+    rulesVersion: "2027-01-01.3",
+    title: {
+      fr: "Le Fil du tisseur sert dès le début du tour",
+      en: "Weaver’s Thread helps from the start of the turn",
+    },
+    sections: [
+      {
+        kind: "balance",
+        items: [
+          {
+            fr: "« Fil du tisseur », une relique d’Anansi : la première Compétence de chaque tour vous fait piocher 1 carte et donne 2 Armure. Avant, il fallait jouer 3 Compétences dans le même tour.",
+            en: "“Weaver’s Thread”, one of Anansi’s relics: the first Skill of each turn draws 1 card and grants 2 Block. Before, you had to play 3 Skills in the same turn.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "2027-01-01.2",
     date: "2027-01-01",
     title: {

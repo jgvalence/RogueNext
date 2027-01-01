@@ -2264,10 +2264,7 @@ export function applyRelicsOnCardPlayed(
         break;
 
       case "weavers_thread":
-        if (
-          cardType === "SKILL" &&
-          getCounter(current, "turn_skill_count") % 3 === 0
-        ) {
+        if (firstSkillThisTurn) {
           current = {
             ...current,
             player: { ...current.player, block: current.player.block + 2 },

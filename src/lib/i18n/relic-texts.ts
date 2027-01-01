@@ -743,11 +743,11 @@ export const RELIC_TEXTS: Record<
   weavers_thread: {
     fr: [
       "Fil du tisseur",
-      "Toutes les 3 Compétences jouées dans un tour, piochez 1 carte et gagnez 2 Armure.",
+      "La première Compétence de chaque tour vous fait piocher 1 carte et donne 2 Armure.",
     ],
     en: [
       "Weaver's Thread",
-      "Every third Skill played each turn draws 1 card and grants 2 Block.",
+      "The first Skill each turn draws 1 card and grants 2 Block.",
     ],
   },
   wolf_fang: {

@@ -633,8 +633,7 @@ export const relicDefinitions: RelicDefinitionData[] = [
   {
     id: "weavers_thread",
     name: "Weaver's Thread",
-    description:
-      "Every third Skill played each turn draws 1 card and grants 2 Block.",
+    description: "The first Skill each turn draws 1 card and grants 2 Block.",
     rarity: "BOSS",
     archetypeTags: ["DRAW"],
     sourceBossId: "anansi_weaver",

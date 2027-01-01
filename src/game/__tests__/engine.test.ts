@@ -7507,7 +7507,7 @@ describe("Relics", () => {
     expect(quetzal.player.inkCurrent).toBe(2);
   });
 
-  it("Griot, Void and Weaver boss relics use visible card cadences", () => {
+  it("Griot and Void boss relics use visible card cadences", () => {
     let griot = makeMinimalCombat();
     for (let index = 0; index < 3; index += 1) {
       griot = applyRelicsOnCardPlayed(griot, ["griot_drum"], "ATTACK");
@@ -7522,19 +7522,31 @@ describe("Relics", () => {
     expect(
       voidState.discardPile.some((card) => card.definitionId === "dazed")
     ).toBe(true);
+  });
 
+  it("Weaver's Thread pays on the first Skill of each turn, and only then", () => {
     let woven = makeMinimalCombat({
-      drawPile: [
-        { instanceId: "thread-1", definitionId: "strike", upgraded: false },
-      ],
+      drawPile: ["thread-1", "thread-2", "thread-3"].map((instanceId) => ({
+        instanceId,
+        definitionId: "strike",
+        upgraded: false,
+      })),
     });
-    for (let index = 0; index < 3; index += 1) {
-      woven = applyRelicsOnCardPlayed(woven, ["weavers_thread"], "SKILL", {
-        rng: createRNG(`weaver-${index}`),
+    const play = (type: "ATTACK" | "SKILL") => {
+      woven = applyRelicsOnCardPlayed(woven, ["weavers_thread"], type, {
+        rng: createRNG(`weaver-${woven.hand.length}`),
       });
-    }
-    expect(woven.player.block).toBe(2);
-    expect(woven.hand).toHaveLength(1);
+      return [woven.player.block, woven.hand.length];
+    };
+
+    expect(play("ATTACK")).toEqual([0, 0]);
+    expect(play("SKILL")).toEqual([2, 1]);
+    expect(play("SKILL")).toEqual([2, 1]);
+    expect(play("SKILL")).toEqual([2, 1]);
+
+    // Block from the last turn is gone, the relic is ready again.
+    woven = applyRelicsOnTurnStart(woven, ["weavers_thread"]);
+    expect(play("SKILL")).toEqual([2, 2]);
   });
 
   it("Cernunnos, Yaga and the Deathless Bone carry meaningful risks", () => {
