@@ -566,9 +566,9 @@ describe("bosses and enemies of an 8-room floor", () => {
     expect(fight(null)).toEqual(fight({ enabled: true, step: "FORCED_ELITE" }));
   });
 
-  it("limits hits on the Chapter Guardian to 14, then 12 in phase 2", () => {
+  it("limits hits on the Chapter Guardian to 20, then 18 in phase 2", () => {
     const [guardian] = open(makeRun(8), "chapter_guardian").enemies;
-    expect(getChapterGuardianDamageCap(guardian!)).toBe(14);
+    expect(getChapterGuardianDamageCap(guardian!)).toBe(20);
     expect(
       getChapterGuardianDamageCap({
         ...guardian!,
@@ -577,7 +577,7 @@ describe("bosses and enemies of an 8-room floor", () => {
           chapter_guardian_phase2: 1,
         },
       })
-    ).toBe(12);
+    ).toBe(18);
   });
 });
 

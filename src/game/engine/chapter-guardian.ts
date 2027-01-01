@@ -18,6 +18,9 @@ const REBIND_PENDING_KEY = `${FLAG_PREFIX}_rebind_pending`;
 const MARTIAL_ATTACKS_TO_BREAK = 3;
 const SCRIPT_BLOCK_TO_BREAK = 12;
 const INK_TO_BREAK = 3;
+/** Any lower, a young deck that leans on one big attack fights for 14 turns. */
+const DAMAGE_CAP = 20;
+const PHASE_TWO_DAMAGE_CAP = 18;
 const OPEN_CHAPTER_DAMAGE_MULTIPLIER = 1.5;
 
 export const CHAPTER_GUARDIAN_REBIND_INTENT_INDEX =
@@ -233,7 +236,7 @@ export function getChapterGuardianDamageCap(enemy: EnemyState): number | null {
   if (!isChapterGuardianEnemy(chapterGuardian)) return null;
   if (isChapterGuardianOpen(chapterGuardian)) return null;
   if (!isBindingActive(chapterGuardian, MARTIAL_ACTIVE_KEY)) return null;
-  return isPhaseTwo(chapterGuardian) ? 12 : 14;
+  return isPhaseTwo(chapterGuardian) ? PHASE_TWO_DAMAGE_CAP : DAMAGE_CAP;
 }
 
 export function getChapterGuardianUiState(

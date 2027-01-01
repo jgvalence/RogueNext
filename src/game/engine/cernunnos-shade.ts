@@ -8,7 +8,7 @@ const FLAG_PREFIX = "cernunnos_shade";
 const ANTLER_LAYERS_KEY = `${FLAG_PREFIX}_antler_layers`;
 
 const MAX_ANTLER_LAYERS = 3;
-const ANTLER_DAMAGE_CAP = 14;
+const ANTLER_DAMAGE_CAP = 20;
 const EXPOSED_DAMAGE_MULTIPLIER = 1.5;
 const ANCIENT_WRATH_DAMAGE_PER_LAYER = 4;
 const PHASE_ONE_REGROW = 1;

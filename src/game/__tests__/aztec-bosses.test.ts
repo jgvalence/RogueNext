@@ -201,7 +201,7 @@ describe("aztec bosses", () => {
 
     state = resolveEffects(
       state,
-      [{ type: "DAMAGE", value: 20 }],
+      [{ type: "DAMAGE", value: 24 }],
       {
         source: "player",
         target: { type: "enemy", instanceId: quetzalcoatlId },
@@ -209,7 +209,7 @@ describe("aztec bosses", () => {
       rng
     );
 
-    expect(getBoss(state, "quetzalcoatl_wrath").currentHp).toBe(148);
+    expect(getBoss(state, "quetzalcoatl_wrath").currentHp).toBe(142);
     expect(
       getQuetzalcoatlUiState(getBoss(state, "quetzalcoatl_wrath"))?.hits
     ).toBe(1);

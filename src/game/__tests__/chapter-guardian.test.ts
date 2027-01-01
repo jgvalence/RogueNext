@@ -86,7 +86,7 @@ describe("chapter guardian", () => {
         ...makeMinimalCombat().player,
         energyCurrent: 10,
         energyMax: 10,
-        strength: 8,
+        strength: 12,
       },
       hand: [
         makeCard("atk-1", "heavy_strike"),
@@ -117,7 +117,7 @@ describe("chapter guardian", () => {
       cardDefs,
       createRNG("guardian-martial-1")
     );
-    expect(state.enemies[0]?.currentHp).toBe(106);
+    expect(state.enemies[0]?.currentHp).toBe(100);
 
     state = playCard(
       state,
@@ -127,7 +127,7 @@ describe("chapter guardian", () => {
       cardDefs,
       createRNG("guardian-martial-2")
     );
-    expect(state.enemies[0]?.currentHp).toBe(92);
+    expect(state.enemies[0]?.currentHp).toBe(80);
 
     state = playCard(
       state,
@@ -137,7 +137,7 @@ describe("chapter guardian", () => {
       cardDefs,
       createRNG("guardian-martial-3")
     );
-    expect(state.enemies[0]?.currentHp).toBe(72);
+    expect(state.enemies[0]?.currentHp).toBe(56);
     expect(
       state.enemies[0]?.mechanicFlags?.chapter_guardian_binding_martial_active
     ).toBe(0);
