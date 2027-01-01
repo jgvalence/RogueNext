@@ -56,6 +56,20 @@ import { localizeAllyName } from "@/lib/i18n/entity-text";
 import { buffMeta } from "../shared/buff-meta";
 import { vibrate } from "@/lib/haptics";
 
+/** How much of a card shows, out of what the rail can show of it at best: a
+    card taller than the rail is cut, it is not off the screen. */
+function getVisibleShare({
+  intersectionRatio,
+  intersectionRect: seen,
+  boundingClientRect: card,
+  rootBounds: rail,
+}: IntersectionObserverEntry): number {
+  const best =
+    Math.min(card.width, rail?.width ?? 0) *
+    Math.min(card.height, rail?.height ?? 0);
+  return best > 0 ? (seen.width * seen.height) / best : intersectionRatio;
+}
+
 /**
  * Living enemies the player cannot fully see without scrolling the rail, or
  * null when the browser cannot tell. It counts enemies, never what they plan.
@@ -79,11 +93,11 @@ function useOffscreenEnemyCount(
           const next = new Map(current);
           for (const entry of entries) {
             const id = entry.target.getAttribute("data-enemy-id");
-            if (id) next.set(id, entry.intersectionRatio >= 0.85);
+            if (id) next.set(id, getVisibleShare(entry) >= 0.85);
           }
           return next;
         }),
-      { root: rail, threshold: [0, 0.85] }
+      { root: rail, threshold: [0, 0.25, 0.5, 0.7, 0.85, 1] }
     );
     for (const card of rail.querySelectorAll("[data-enemy-id]"))
       observer.observe(card);

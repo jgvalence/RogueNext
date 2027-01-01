@@ -350,24 +350,36 @@ describe("CombatMobileGrid threats out of view", () => {
     const { container } = renderGrid(fourEnemies());
     const caption = () =>
       container.querySelector(".mobile-encounter-caption")!.textContent;
-    const report = (ratios: number[]) =>
+    // Cards of 100 × 200 in a rail of 400 pixels across: `seen` is how much of
+    // each one shows, in pixels.
+    const report = (seen: [number, number][], railHeight = 250) =>
       act(() =>
         notify(
-          ratios.map(
-            (intersectionRatio, i) =>
+          seen.map(
+            ([width, height], i) =>
               ({
                 target: container.querySelector(
                   `[data-enemy-id="enemy-${i}"]`
                 )!,
-                intersectionRatio,
+                intersectionRatio: (width * height) / (100 * 200),
+                intersectionRect: { width, height },
+                boundingClientRect: { width: 100, height: 200 },
+                rootBounds: { width: 400, height: railHeight },
               }) as unknown as IntersectionObserverEntry
           ),
           {} as IntersectionObserver
         )
       );
-    report([1, 1, 0.4, 0]);
+    const whole: [number, number] = [100, 200];
+    report([whole, whole, [40, 200], [0, 0]]);
     expect(caption()).toContain("combat.mobileOffscreenEnemies");
-    report([1, 1, 1, 1]);
+    report([whole, whole, whole, whole]);
+    expect(caption()).not.toContain("combat.mobileOffscreenEnemies");
+    // A short phone cuts the cards: the enemies are in front of the player.
+    report(
+      [0, 1, 2, 3].map(() => [100, 110]),
+      110
+    );
     expect(caption()).not.toContain("combat.mobileOffscreenEnemies");
     vi.unstubAllGlobals();
   });
