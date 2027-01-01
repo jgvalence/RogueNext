@@ -38,23 +38,24 @@ Même état, même hasard, deux débuts de tour : attaquer tout de suite, ou emp
 
 ## Rythme des déblocages (META-04)
 
-24 comptes neufs, 20 parties chacun, les héros à tour de rôle, chacun à la plus haute difficulté qu’il a ouverte. Moyennes : « une carte à la fois » / « tour entier ».
+24 comptes neufs, 20 parties chacun, les héros à tour de rôle, chacun à la plus haute difficulté qu’il a ouverte. Comme dans le jeu, la première partie guidée donne 11 Pages dès le premier combat gagné. Moyennes : « une carte à la fois » / « tour entier ».
 
 | Après      | Histoires   | Cartes    | Reliques  | Héros | Options de départ |
 | ---------- | ----------- | --------- | --------- | ----- | ----------------- |
 | 0 partie   | 0           | 90        | 79        | 2     | 8                 |
-| 3 parties  | 0,4 / 1,0   | 110 / 113 | 84 / 87   | 3     | 23 / 24           |
-| 6 parties  | 2,8 / 5,0   | 124 / 129 | 101 / 106 | 4     | 33 / 34           |
-| 10 parties | 7,4 / 9,8   | 148 / 153 | 118 / 124 | 4     | 39 / 40           |
-| 20 parties | 18,1 / 21,5 | 184 / 190 | 153 / 162 | 4     | 45 / 46           |
+| 1 partie   | 1           | 100 / 102 | 80        | 2     | 11                |
+| 3 parties  | 1,2 / 1,9   | 112 / 116 | 84 / 87   | 3     | 24 / 25           |
+| 6 parties  | 3,4 / 5,1   | 129 / 131 | 101 / 103 | 4     | 33                |
+| 10 parties | 7,6 / 9,9   | 149 / 155 | 121 / 124 | 4     | 39                |
+| 20 parties | 19,3 / 22,6 | 187 / 188 | 154 / 162 | 4     | 45 / 46           |
 
-- **Une partie apporte presque toujours du neuf** : 5 parties sur 480 n’ont rien ouvert.
-- Le rythme baisse sans s’arrêter : 7 cartes par partie au début, 4 entre la 11e et la 20e. Après la 10e, aucun nouveau héros et moins d’une option par partie.
-- **La première histoire, donc le premier bonus permanent, arrive à la partie 3 ou 4** (de 2 à 6). Une première partie donne 5 à 14 ressources, réparties entre deux ou trois mondes ; une histoire en demande au moins 11 du même monde.
-- Après 20 parties, 84 à 100 ressources dorment, une dizaine par monde : pas assez pour l’histoire suivante, ou il en manque une autre avant.
-- Pouvoir 2 : ouvert sur 6 comptes sur 24, entre les parties 15 et 20. Pouvoir 3 : sur aucun. Le robot achète la première histoire abordable et ne vise pas l’Égypte.
+- **Une partie apporte presque toujours du neuf** : 14 parties sur 480 n’ont rien ouvert.
+- Le rythme baisse sans s’arrêter : 7 à 8 cartes par partie au début, 3 à 4 entre la 11e et la 20e. Après la 10e, aucun nouveau héros et moins d’une option par partie.
+- La première histoire, l’Encyclopédie du Savoir, arrive dès la première partie. **La deuxième se fait attendre** : partie 3 à 7 pour un pilote, 2 à 7 pour l’autre. Les ressources se répartissent entre neuf mondes, et une histoire en demande au moins 11 du même. L’échange à deux pour une, que le robot n’emploie pas, raccourcit cette attente pour une personne.
+- Après 20 parties, 80 à 100 ressources dorment, une dizaine par monde.
+- Pouvoir 2 : ouvert sur 3 comptes sur 24, entre les parties 15 et 20. Pouvoir 3 : sur aucun. Le robot achète la première histoire abordable et ne vise pas l’Égypte.
 
-Une proposition répond à ce point avec le suivant, voir META-03.
+**Rien à régler.** Une première version de ce rapport plaçait la première histoire entre les parties 3 et 7 : le simulateur ignorait la partie guidée.
 
 ## Cumuls de Poison et de Saignement (REL-01)
 
@@ -93,7 +94,25 @@ Un boss qui a deux reliques en donne une au hasard. Chacune est mesurée dès le
 - **Dans chaque paire, aucun écart ne dépasse la marge** : le tirage au hasard est juste.
 - D’un boss à l’autre, en revanche, tout change : les reliques d’Anansi n’apportent presque rien (+2 et +5), celles de Koschei, de Hel et de Quetzalcoatl ajoutent 24 à 31 points.
 
-Possibilité, non codée : rendre les deux reliques d’Anansi plus faciles à déclencher (2 Compétences au lieu de 3, 3 cartes au lieu de 4).
+### Essais sur les reliques d’Anansi
+
+D3, 160 parties par ligne, mêmes départs pour toutes. Sans relique : 61 %. Marge : environ 8 points, donc 11 entre deux lignes.
+
+| Relique          | Effet essayé                                                                     | Victoires |
+| ---------------- | -------------------------------------------------------------------------------- | --------- |
+| Fil du tisseur   | En ligne : toutes les 3 Compétences, 1 carte et 2 Armure                         | 63 %      |
+|                  | Toutes les 2 Compétences                                                         | 60 %      |
+|                  | Toutes les 2 Compétences, 5 Armure                                               | 63 %      |
+|                  | Toutes les 3 Compétences, 1 carte et 1 Énergie                                   | 59 %      |
+|                  | **Première Compétence de chaque tour**, 1 carte et 2 Armure                      | **70 %**  |
+| Tissage d’Anansi | En ligne : toutes les 4 cartes, la Compétence suivante donne 4 Armure et 1 carte | 62 %      |
+|                  | Toutes les 3 cartes                                                              | 58 %      |
+|                  | Toutes les 3 cartes, 8 Armure                                                    | 58 %      |
+|                  | Toutes les 3 cartes, 1 Énergie et 1 carte                                        | 65 %      |
+|                  | La 3e carte de chaque tour rend 1 Énergie                                        | 66 %      |
+
+- **Se déclencher plus souvent ne suffit pas** : en fin de tour, l’Énergie est déjà dépensée et la carte piochée reste en main.
+- Seul « Première Compétence de chaque tour » se détache, de 9 points : un gain probable, encore dans la marge. Rien n’est changé dans le jeu ; à décider.
 
 ## Pouvoirs d’Encre de la Bibliothécaire (META-02)
 
@@ -128,10 +147,7 @@ Mêmes comptes arrivés en D3, une famille retirée à la fois, 160 parties par 
 
 - **Les bonus permanents décident de la D3** ; la collection et les alliés changent surtout la variété. Ces comptes n’avaient pas encore de second pouvoir : la dernière ligne ne prouve rien.
 - La moitié de l’effet vient d’**une seule histoire**, l’Encyclopédie du Savoir (11 Pages) : une carte de plus à chaque tour.
-- Sur les 24 comptes neufs, elle arrive entre les parties 3 et 7. En D1 et au-delà, le robot gagne 9 parties sur 24 avant de l’avoir, 177 sur 342 après.
-- Une personne qui dépense ses premières ressources ailleurs peut donc trouver le jeu bien plus dur, sans savoir pourquoi.
-
-Possibilité, non codée, qui répond aussi au ticket META-04 : l’Encyclopédie du Savoir à 6 Pages au lieu de 11 (23 comptes sur 24 les ont après la partie 2, au lieu des parties 3 à 7), et signalée « conseillée pour commencer » dans la Bibliothèque.
+- Un débutant l’a dès sa première partie : le premier combat gagné de la partie guidée rapporte 11 Pages, pile son prix, et la Bibliothèque s’ouvre sur elle jusqu’à ce qu’on la prenne. **Son prix ne doit pas baisser** : le guide compte sur ces 11 Pages.
 
 ## Animations (VIS-03)
 
