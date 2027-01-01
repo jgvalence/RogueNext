@@ -44,6 +44,38 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    id: "2027-01-01.4",
+    date: "2027-01-01",
+    title: {
+      fr: "L’écran de défaite laisse repartir",
+      en: "The defeat screen lets you go again",
+    },
+    sections: [
+      {
+        kind: "fixes",
+        items: [
+          {
+            fr: "Après une défaite, « Nouvelle expédition » et « Bibliothèque » ne réagissaient pas : il fallait recharger la page. Les deux boutons marchent de nouveau.",
+            en: "After a defeat, “New expedition” and “Library” did nothing: you had to reload the page. Both buttons work again.",
+          },
+          {
+            fr: "Téléphone tenu droit : sur les écrans de hauteur moyenne, la carte de l’ennemi était coupée et le jeu l’annonçait « hors écran ». Elle tient maintenant en entier, avec ce qu’il va faire.",
+            en: "Phone held upright: on screens of medium height, the enemy’s card was cut off and the game called it “off screen”. It now fits whole, along with what the enemy is about to do.",
+          },
+        ],
+      },
+      {
+        kind: "interface",
+        items: [
+          {
+            fr: "La difficulté de la partie, de D0 à D5, est affichée en haut de l’écran, à côté de l’étage. Le Menu donne son nom.",
+            en: "The difficulty of the run, from D0 to D5, is shown at the top of the screen, next to the floor. The Menu gives its name.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "2027-01-01.3",
     date: "2027-01-01",
     rulesVersion: "2027-01-01.3",
