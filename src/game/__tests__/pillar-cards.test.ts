@@ -126,7 +126,8 @@ describe("cards a deck is built around", () => {
 describe("The Scriptorium", () => {
   it("strikes all enemies for each card upgraded in combat", () => {
     const start = play(scene(["scriptorium", "strike", "defend", "strike"]));
-    expect(lost(start)).toEqual([0, 0]);
+    // Its own upgrade, as it is played.
+    expect(lost(start)).toEqual([5, 5]);
     const inked = { ...start.player, inkCurrent: 5 };
     const calligraphy = applyInkPower(
       { ...start, player: inked },
@@ -136,15 +137,15 @@ describe("The Scriptorium", () => {
       rng()
     );
     // Calligraphy upgrades two cards.
-    expect(lost(calligraphy)).toEqual([8, 8]);
+    expect(lost(calligraphy)).toEqual([15, 15]);
   });
 
-  it("does not answer its own upgrade, nor a card that is already upgraded", () => {
+  it("does not answer a card that is already upgraded", () => {
     const state = play(scene(["scriptorium", "strike"], { branch: "B" }));
     expect(state.hand[0]!.upgraded).toBe(true);
-    expect(lost(state)).toEqual([0, 0]);
-    expect(lost(play(state, "h1"))).not.toEqual([0, 0]);
-    expect(lost(play(state, "h1"))[1]).toBe(0);
+    expect(lost(state)).toEqual([6, 6]);
+    expect(lost(play(state, "h1"))[0]).toBeGreaterThan(6);
+    expect(lost(play(state, "h1"))[1]).toBe(6);
   });
 });
 
@@ -157,23 +158,25 @@ describe("Blood Drum", () => {
 
   it("opens every wound when the Refrain closes, once per turn", () => {
     const start = play(scene(["blood_drum"], { buffs: [bleed(5), bleed(2)] }));
+    // 3 more on each enemy, as it is played.
+    expect(stacks(start, "BLEED")).toEqual([8, 5]);
     const once = close(start);
-    expect(lost(once)).toEqual([5, 2]);
-    expect(stacks(once, "BLEED")).toEqual([5, 2]);
-    expect(lost(close(once))).toEqual([5, 2]);
+    expect(lost(once)).toEqual([8, 5]);
+    expect(stacks(once, "BLEED")).toEqual([8, 5]);
+    expect(lost(close(once))).toEqual([8, 5]);
     // Two drums, two Refrains.
     const two = play(
       play(scene(["blood_drum", "blood_drum"], { buffs: [bleed(5)] })),
       "h1"
     );
-    expect(lost(close(close(close(two))))).toEqual([10, 0]);
+    expect(lost(close(close(close(two))))).toEqual([22, 12]);
   });
 
   it("B makes every enemy bleed first", () => {
     const start = play(
       scene(["blood_drum"], { buffs: [bleed(5)], branch: "B" })
     );
-    expect(lost(close(start))).toEqual([6, 1]);
+    expect(lost(close(start))).toEqual([10, 5]);
   });
 });
 
@@ -203,14 +206,19 @@ describe("The Alembic", () => {
 });
 
 describe("Tottering Pile", () => {
-  it("turns one more card each turn, and strikes with it", () => {
+  const total = (state: CombatState) =>
+    lost(state).reduce((sum, hp) => sum + hp);
+
+  it("strikes at once, then turns one more card each turn", () => {
     const start = play(
       scene(["tottering_pile"], { draw: ["strike", "strike", "defend"] })
     );
+    expect(start.hand).toHaveLength(1);
+    expect(total(start)).toBe(8);
     const next = nextTurn(start);
     expect(next.hand).toHaveLength(0);
-    expect(next.discardPile).toHaveLength(1);
-    expect(lost(next).reduce((sum, hp) => sum + hp)).toBe(6);
+    expect(next.discardPile).toHaveLength(3);
+    expect(total(next)).toBe(16);
   });
 
   it("answers the cards that discard at random", () => {
@@ -219,8 +227,9 @@ describe("Tottering Pile", () => {
         draw: ["strike", "strike", "strike"],
       })
     );
-    const state = play(start, "h1");
-    expect(lost(state).reduce((sum, hp) => sum + hp)).toBe(6);
+    // Two cards of the hand may be the ones thrown: the catalogue is held.
+    const held = { ...start, hand: pile("n", ["catalogue", "strike"]) };
+    expect(total(play(held, "n0")) - total(start)).toBe(8);
   });
 });
 
@@ -250,6 +259,14 @@ describe("Herbarium", () => {
   });
 });
 
+describe("Herbarium B", () => {
+  it("heals, and strikes with it", () => {
+    const state = play(scene(["herbarium"], { branch: "B" }));
+    expect(state.player.currentHp).toBe(53);
+    expect(lost(state)).toEqual([3, 3]);
+  });
+});
+
 describe("Bankruptcy", () => {
   it("strikes harder for each Energy borrowed this turn", () => {
     expect(lost(play(scene(["bankruptcy"])))).toEqual([8, 0]);
@@ -276,8 +293,18 @@ describe("Book Pyre", () => {
     const start = play(
       scene(["book_pyre", "eldritch_pact"], { exhaust: ["strike", "defend"] })
     );
-    expect(stacks(start, "POISON")).toEqual([2, 2]);
-    expect(stacks(play(start, "h1"), "POISON")).toEqual([4, 4]);
+    // 2 for the cards in the exhaust pile, 2 of its own.
+    expect(stacks(start, "POISON")).toEqual([4, 4]);
+    expect(stacks(play(start, "h1"), "POISON")).toEqual([6, 6]);
+  });
+
+  it("B burns the cheapest card of the discard pile for 1 Strength", () => {
+    const state = play(
+      scene(["book_pyre"], { discard: ["strike"], branch: "B" })
+    );
+    expect(state.discardPile).toHaveLength(0);
+    expect(state.player.strength).toBe(1);
+    expect(stacks(state, "POISON")).toEqual([3, 3]);
   });
 });
 
@@ -318,11 +345,11 @@ describe("Travel Journal", () => {
   it("counts each realm once, its own included", () => {
     const hand = ["travel_journal", "strike", "strike", "iron_samovar"];
     const start = scene(hand);
-    expect(lost(play(start))).toEqual([4, 0]);
+    expect(lost(play(start))).toEqual([5, 0]);
     // The Library, the Russian steppes, then Greece.
     const travelled = play(play(play(start, "h1"), "h2"), "h3");
     expect(countRealmsPlayed(travelled)).toBe(2);
-    expect(lost(play(travelled))[0]! - lost(travelled)[0]!).toBe(12);
+    expect(lost(play(travelled))[0]! - lost(travelled)[0]!).toBe(15);
   });
 });
 
@@ -340,16 +367,33 @@ describe("The Lectern", () => {
     );
     expect(play(costly, "h2").hand).toHaveLength(3);
   });
+
+  it("answers a card that costs 2, not one that costs 1", () => {
+    const start = play(scene(["lectern", "permafrost_ward"], { draw }));
+    expect(play(start, "h1").hand).toHaveLength(2);
+  });
 });
 
 describe("The Storyteller's Table", () => {
   it("gives Block each turn without an ally, and when one acts", () => {
     const alone = play(scene(["storytellers_table"]));
+    expect(alone.player.block).toBe(6);
     expect(nextTurn(alone).player.block).toBe(4);
     const together = play(scene(["storytellers_table"], { allies: [ally()] }));
     expect(nextTurn(together).player.block).toBe(0);
     const acted = executeAlliesTurn(together, allyDefs, rng());
     expect(acted.player.block).toBeGreaterThanOrEqual(4);
+  });
+
+  it("B calls an ally at once, or draws without one", () => {
+    const options = { branch: "B" as const, draw: ["strike"] };
+    expect(play(scene(["storytellers_table"], options)).hand).toHaveLength(1);
+    const called = play(
+      scene(["storytellers_table"], { ...options, allies: [ally()] })
+    );
+    expect(called.hand).toHaveLength(0);
+    // 7 as it is played, 5 as the ally acts.
+    expect(called.player.block).toBeGreaterThanOrEqual(12);
   });
 
   it("keeps an ally standing once per fight", () => {

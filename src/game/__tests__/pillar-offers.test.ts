@@ -253,8 +253,8 @@ describe("rewards once the deck has a pillar", () => {
     );
     const deck = (count: number) =>
       deckOf("lectern", ...costly.slice(0, count).map(({ id }) => id));
-    expect(findPillarToServe(deck(1), cardDefs, [])).toBe("lectern");
-    expect(findPillarToServe(deck(2), cardDefs, [])).toBeUndefined();
+    expect(findPillarToServe(deck(3), cardDefs, [])).toBe("lectern");
+    expect(findPillarToServe(deck(4), cardDefs, [])).toBeUndefined();
   });
 
   it("leaves elites alone", () => {

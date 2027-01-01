@@ -26,7 +26,7 @@ const PLAYS = "plays";
 export const ATTACKS_PLAYED = "attacks";
 const REWARDED_PLAY = 3;
 /** From this printed price on, the Lectern answers a card. */
-export const COSTLY_ENERGY = 3;
+export const COSTLY_ENERGY = 2;
 /** Most cards the hero may play in a turn for the next one to count as quiet. */
 const QUIET_TURN_PLAYS = 3;
 const THORNS_ON_EXHAUST_USES = 3;

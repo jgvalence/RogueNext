@@ -175,6 +175,8 @@ function formatEffect(
     const text = t(`identityEffects.${effect.type}`, {
       value: withRealValue(effect, combat, hasInkCost),
       limit: effect.limit,
+      // A power draws nothing before: its text has no "more card".
+      context: cardType === "POWER" ? "power" : undefined,
     });
     const total = getCountedTotal(effect, combat);
     return total === null ? text : `${text} (${total})`;

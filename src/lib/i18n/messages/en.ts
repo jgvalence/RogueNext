@@ -3278,6 +3278,8 @@ export const en = {
     BLOCK_IF_NO_ALLY: "No ally: {{value}} more block",
     ALLY_ACTS_OR_DRAW:
       "An ally acts at once. No ally: draw {{value}} more card(s)",
+    ALLY_ACTS_OR_DRAW_power:
+      "An ally acts at once. No ally: draw {{value}} card(s)",
     TRIGGER_BLEED: "Trigger the target's Bleed",
     THORNS_IF_TARGET_WEAK: "If the target is Weak: {{value}} more Thorns",
     OFFER_CHEAPEST_DISCARD:
@@ -3382,7 +3384,7 @@ export const en = {
     BLEED_BEFORE_REFRAIN: {
       badge: "DRUM: BLEED +{{value}}",
       label: "Blood Drum",
-      text: "The drum first applies {{value}} Bleed to all enemies",
+      text: "Closing the Refrain first applies {{value}} Bleed to all enemies",
     },
     CYCLE_EACH_TURN: {
       badge: "PILE: +{{value}} CARD",
@@ -3405,7 +3407,7 @@ export const en = {
     COSTLY_CARD_REWARD: {
       badge: "LECTERN {{value}}",
       label: "The Lectern",
-      text: "Once per turn, playing a card that costs 3 or more (printed cost) draws {{value}} cards and gives back 1 Energy",
+      text: "Once per turn, playing a card that costs 2 or more (printed cost) draws {{value}} cards and gives back 1 Energy",
     },
     HERO_BLOCK_ON_ALLY_ACTION: {
       badge: "TABLE {{value}}",

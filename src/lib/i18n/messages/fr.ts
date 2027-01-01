@@ -3155,6 +3155,8 @@ export const fr = {
     BLOCK_IF_NO_ALLY: "Sans allié : {{value}} armure de plus",
     ALLY_ACTS_OR_DRAW:
       "Un allié agit aussitôt. Sans allié : pioche {{value}} carte(s) de plus",
+    ALLY_ACTS_OR_DRAW_power:
+      "Un allié agit aussitôt. Sans allié : pioche {{value}} carte(s)",
     TRIGGER_BLEED: "Déclenche le Saignement de la cible",
     THORNS_IF_TARGET_WEAK: "Si la cible est Faible : {{value}} Épines de plus",
     OFFER_CHEAPEST_DISCARD:
@@ -3260,7 +3262,7 @@ export const fr = {
     BLEED_BEFORE_REFRAIN: {
       badge: "TAMBOUR : SAIGNEMENT +{{value}}",
       label: "Tambour de sang",
-      text: "Le tambour applique d’abord {{value}} Saignement à tous les ennemis",
+      text: "Fermer le Refrain applique d’abord {{value}} Saignement à tous les ennemis",
     },
     CYCLE_EACH_TURN: {
       badge: "PILE : +{{value}} CARTE",
@@ -3283,7 +3285,7 @@ export const fr = {
     COSTLY_CARD_REWARD: {
       badge: "PUPITRE {{value}}",
       label: "Le Pupitre",
-      text: "Une fois par tour, jouer une carte à 3 Énergie ou plus (coût de base) fait piocher {{value}} cartes et rend 1 Énergie",
+      text: "Une fois par tour, jouer une carte à 2 Énergie ou plus (coût de base) fait piocher {{value}} cartes et rend 1 Énergie",
     },
     HERO_BLOCK_ON_ALLY_ACTION: {
       badge: "TABLE {{value}}",

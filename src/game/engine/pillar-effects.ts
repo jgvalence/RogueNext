@@ -221,12 +221,15 @@ const countUpgraded = (state: CombatState) =>
       .map(({ instanceId, upgraded }) => [instanceId, upgraded])
   );
 
-/** Scriptorium: every card upgraded between two states, whoever upgraded it. */
+/**
+ * Scriptorium: every card upgraded between two states, whoever upgraded it, the
+ * Scriptorium itself included as it is played.
+ */
 export function triggerUpgradePowers(
   before: CombatState,
   after: CombatState
 ): CombatState {
-  const damage = getLastingPower(before, "DAMAGE_ON_UPGRADE");
+  const damage = getLastingPower(after, "DAMAGE_ON_UPGRADE");
   if (damage <= 0) return after;
   const wasUpgraded = countUpgraded(before);
   const upgrades = [...countUpgraded(after)].filter(

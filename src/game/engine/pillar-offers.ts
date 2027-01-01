@@ -2,6 +2,7 @@ import { GAME_CONSTANTS } from "../constants";
 import type { CardDefinition, CardInstance } from "../schemas/cards";
 import type { BuffType, EffectType } from "../schemas/enums";
 import type { Effect } from "../schemas/effects";
+import { COSTLY_ENERGY } from "./lasting-power-triggers";
 import type { RNG } from "./rng";
 import { isClogCardDefinitionId } from "./status-cards";
 
@@ -25,9 +26,9 @@ export const ENOUGH_SERVANTS = 6;
 const SERVANT_CHANCE = { late: 0.9, early: 0.3 };
 /**
  * The Lectern answers one costly card a turn, and a hand full of them cannot be
- * played: with five, a deck loses far more fights than without.
+ * played: with four, a turn in three holds none and few hold three.
  */
-const ENOUGH_FOR: Readonly<Record<string, number>> = { lectern: 2 };
+const ENOUGH_FOR: Readonly<Record<string, number>> = { lectern: 4 };
 /** A pillar is not served by a third copy of the same card. */
 const MOST_COPIES = 2;
 
@@ -162,7 +163,7 @@ const PILLARS: Readonly<Record<string, Serves | null>> = {
   ),
   // Any deck already reaches five or six realms.
   travel_journal: null,
-  lectern: (card) => card.energyCost >= 3,
+  lectern: (card) => card.energyCost >= COSTLY_ENERGY,
   storytellers_table: any(
     does(
       "CALL_FAMILIAR",
