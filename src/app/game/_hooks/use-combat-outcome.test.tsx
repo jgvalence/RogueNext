@@ -1,4 +1,5 @@
 import { renderHook, waitFor } from "@testing-library/react";
+import { useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { buildCardDefsMap } from "@/game/data";
 import { makeTestCombat, makeTestRunState } from "@/test/factories/game-state";
@@ -114,6 +115,14 @@ function makeParams(
   };
 }
 
+/** The names the page keeps once the hook has run. */
+function getNewBestiaryEntries({
+  setNewBestiaryEntries,
+}: ReturnType<typeof makeParams>) {
+  const update = vi.mocked(setNewBestiaryEntries).mock.calls.at(-1)?.[0];
+  return typeof update === "function" ? update([]) : update;
+}
+
 describe("useCombatOutcome", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -179,7 +188,7 @@ describe("useCombatOutcome", () => {
       expect(generateCombatRewardsMock).toHaveBeenCalledTimes(1);
     });
 
-    expect(params.setNewBestiaryEntries).toHaveBeenCalledWith(["paper_golem"]);
+    expect(getNewBestiaryEntries(params)).toEqual(["paper_golem"]);
     expect(params.setRewards).toHaveBeenCalledWith(mockRewards);
     expect(params.setIsBossRewards).toHaveBeenCalledWith(false);
     expect(params.setIsEliteRewards).toHaveBeenCalledWith(false);
@@ -319,7 +328,7 @@ describe("useCombatOutcome", () => {
       expect(params.queueVictoryRunEnd).toHaveBeenCalledOnce();
       expect(params.setPhase).toHaveBeenCalledOnce();
       expect(params.setPhase).toHaveBeenCalledWith("VICTORY");
-      expect(params.setNewBestiaryEntries).toHaveBeenCalledWith(["ink_slime"]);
+      expect(getNewBestiaryEntries(params)).toEqual(["ink_slime"]);
       expect(playSoundMock).toHaveBeenCalledWith("VICTORY", 0.8);
     });
 
@@ -378,6 +387,35 @@ describe("useCombatOutcome", () => {
     expect(params.onCombatLost).toHaveBeenCalled();
     expect(playSoundMock).toHaveBeenCalledWith("DEFEAT", 0.8);
     expect(playSoundMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("leaves a lost fight at rest, so that the player can leave the screen", async () => {
+    const state = {
+      ...makeTestRunState(),
+      encounteredEnemies: {},
+      combat: makeTestCombat({ phase: "COMBAT_LOST" }),
+    };
+    const params = makeParams({ state });
+    let renders = 0;
+
+    const { result } = renderHook(() => {
+      // A page that never stops rendering never opens the next one.
+      renders += 1;
+      if (renders > 20) throw new Error("The defeat screen renders forever");
+      const [names, setNewBestiaryEntries] = useState<string[]>([]);
+      useCombatOutcome({
+        ...params,
+        setNewBestiaryEntries,
+        // The page gives a new function at each render.
+        onScriptedFirstRunDefeat: () => undefined,
+      });
+      return names;
+    });
+
+    await waitFor(() => expect(endRunActionMock).toHaveBeenCalledTimes(1));
+    expect(result.current).toEqual(
+      state.combat.enemies.map((enemy) => enemy.definitionId)
+    );
   });
 
   it("sends an unconfirmed defeat again by itself, then stops", async () => {

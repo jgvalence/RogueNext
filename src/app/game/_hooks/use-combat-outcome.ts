@@ -108,10 +108,13 @@ export function useCombatOutcome({
 
     if (combat.phase === "COMBAT_WON" || combat.phase === "COMBAT_LOST") {
       const known = state.encounteredEnemies ?? {};
-      setNewBestiaryEntries(
-        Object.keys(addEncounteredEnemies(known, combat)).filter(
-          (enemyId) => !known[enemyId]
-        )
+      const discovered = Object.keys(
+        addEncounteredEnemies(known, combat)
+      ).filter((enemyId) => !known[enemyId]);
+      // A lost fight stays on screen and runs this again at each render: a new
+      // list every time would render forever, and no other page could open.
+      setNewBestiaryEntries((current) =>
+        current.join() === discovered.join() ? current : discovered
       );
     }
 
