@@ -789,7 +789,8 @@ function chooseMeasuredUpgrade(run: RunState) {
 
 /**
  * Isolates one family of unlocks, all else being equal: POWERS=1,2,3 opens
- * those ink powers, WITHOUT=bonuses|powers|allies takes a family away.
+ * those ink powers, WITHOUT=bonuses|powers|allies takes a family away, and
+ * WITHOUT=extraDraw (or any other field) a single bonus.
  */
 function applyUnlockTrial(bonuses: ComputedMetaBonuses): ComputedMetaBonuses {
   const { POWERS, WITHOUT } = process.env;
@@ -807,6 +808,8 @@ function applyUnlockTrial(bonuses: ComputedMetaBonuses): ComputedMetaBonuses {
     ...(WITHOUT === "bonuses" ? {} : bonuses),
     ...allies,
     unlockedPowerSlots: powers,
+    // Left undefined, a field takes its default: no bonus.
+    ...(WITHOUT && WITHOUT in bonuses ? { [WITHOUT]: undefined } : {}),
   });
 }
 
