@@ -2,7 +2,7 @@ import type { CombatState } from "../src/game/schemas/combat-state";
 import type { CardDefinition } from "../src/game/schemas/cards";
 import type { InkPowerType } from "../src/game/schemas/enums";
 import { applyInkPower, canUseInkPower } from "../src/game/engine/ink";
-import type { EnemyDefinition } from "../src/game/schemas/entities";
+import type { EnemyDefinition, EnemyState } from "../src/game/schemas/entities";
 import {
   canPlayCard,
   canPlayCardInked,
@@ -218,6 +218,24 @@ export function chooseRewrite(
   return best && best.score > 0 ? best : null;
 }
 
+/** Some enemies rise once after falling: more HP than before, yet progress. */
+function hasSpentSecondLife(before: EnemyState, after: EnemyState): boolean {
+  const flag = (enemy: EnemyState, name: string) =>
+    enemy.mechanicFlags?.[name] ?? 0;
+  return (
+    (flag(before, "rise") > 0 && flag(after, "rise") === 0) ||
+    (flag(before, "risen") === 0 && flag(after, "risen") > 0)
+  );
+}
+
+/**
+ * From turn 11 on, blocking counts for less and less. Without this, a deck that
+ * blocks everything never attacked again, facing an enemy with 3 HP left.
+ */
+function getPatience(turnNumber: number): number {
+  return Math.min(1, Math.max(0.1, (20 - turnNumber) / 10));
+}
+
 /** One-step heuristic using isolated engine previews, not the run's random stream.
  * Hidden intents use the most common ability as an estimate. This is not optimal play.
  */
@@ -229,7 +247,9 @@ export function chooseCombatCard(
 ) {
   const observed = getObservedCombat(state, enemies);
   const beforeIncoming = computeIncomingDamage(observed, enemies).player.hpLoss;
-  const hpWeight = state.player.currentHp < state.player.maxHp * 0.4 ? 3 : 1.8;
+  const hpWeight =
+    (state.player.currentHp < state.player.maxHp * 0.4 ? 3 : 1.8) *
+    getPatience(state.turnNumber);
   let best: {
     instanceId: string;
     targetId: string | null;
@@ -292,6 +312,7 @@ export function chooseCombatCard(
             score += 10;
             continue;
           }
+          if (hasSpentSecondLife(enemy, next)) score += enemy.currentHp + 10;
           for (const buff of ["POISON", "BLEED"] as const) {
             const previous =
               enemy.buffs.find((b) => b.type === buff)?.stacks ?? 0;
