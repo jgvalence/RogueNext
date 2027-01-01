@@ -169,9 +169,7 @@ src/
 │
 ├── components/
 │   ├── ui/
-│   │   ├── button.tsx            # Button avec variants CVA
-│   │   ├── card.tsx              # Card + sous-composants
-│   │   └── input.tsx             # Input avec label et erreur
+│   │   └── rogue/                # Boutons, listes et fenêtres communs (antd habillé)
 │   ├── auth/
 │   │   └── LogoutButton.tsx
 │   ├── home/
@@ -721,36 +719,19 @@ Si une variable obligatoire est absente ou invalide au démarrage → **crash im
 
 ## 11. Les composants UI
 
-### CVA — Class Variance Authority
+### Composants communs — `Rogue*`
 
-CVA permet de créer des composants avec des variantes de style déclaratives :
+Les boutons, listes et fenêtres viennent d’antd, habillés une fois pour tout le jeu dans `src/components/ui/rogue/` :
 
-```typescript
-// src/components/ui/button.tsx
-const buttonVariants = cva(
-  "base-classes-communes",
-  {
-    variants: {
-      variant: {
-        default: "bg-blue-600 text-white",
-        destructive: "bg-red-600 text-white",
-        outline: "border border-gray-300",
-      },
-      size: {
-        default: "h-10 px-4",
-        sm: "h-8 px-3 text-sm",
-        lg: "h-12 px-6",
-      },
-    },
-    defaultVariants: { variant: "default", size: "default" },
-  }
-);
+```tsx
+import { RogueButton } from "@/components/ui/rogue";
 
-// Utilisation
-<Button variant="destructive" size="lg" isLoading={pending}>
-  Supprimer
-</Button>
+<RogueButton type="primary" size="large" onClick={retry}>
+  Réessayer
+</RogueButton>;
 ```
+
+`npm run antd:first:check` signale tout nouveau bouton ou champ natif. Ceux qui restent sont gardés exprès et listés dans `scripts/antd-first-baseline.json`.
 
 ### `cn()` — Merge de classes Tailwind
 
