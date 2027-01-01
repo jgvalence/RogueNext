@@ -15,13 +15,13 @@ Règles `2027-01-01.1`, non modifiées : tout ce qui suit est mesuré, rien n’
 
 - **Les copies ne créent pas l’écart.** Sans elles, il passe de 29 à 47 points : elles gênent surtout le Griot.
 - La cause est la durée. En D4, un deck du Scribe fait 75 dégâts par tour et perd 15 PV ; celui du Griot en fait 100 et en perd 12. Contre un boss de 743 PV, un quart de dégâts en moins suffit.
-- Dans les parties entières de D4 et D5, l’écart est bien plus petit : 41 % de victoires pour le Scribe, 47 % pour le Griot, 43 % pour le Bibliothécaire, 30 % pour le Fou (80 parties chacun, marge de 11 points).
+- Dans les parties entières de D4 et D5, l’écart est bien plus petit : 41 % de victoires pour le Scribe, 47 % pour le Griot, 43 % pour la Bibliothécaire, 30 % pour le Fou (80 parties chacun, marge de 11 points).
 
 Possibilité, non codée : le Censeur ne recopie pas le Scribe, dont il connaît déjà l’écriture. Le Scribe passerait de 14 à 31 %, les autres ne bougeraient pas. Le Fou resterait le dernier.
 
 ## Ordre des actions (BAL-04b)
 
-Même état, même hasard, deux débuts de tour : attaquer tout de suite, ou employer un pouvoir d’Encre puis attaquer. Decks gagnants du Bibliothécaire en D4 et D5, 190 situations, marge entre parenthèses.
+Même état, même hasard, deux débuts de tour : attaquer tout de suite, ou employer un pouvoir d’Encre puis attaquer. Decks gagnants de la Bibliothécaire en D4 et D5, 190 situations, marge entre parenthèses.
 
 | Enchaînement                 | Dégâts du tour, groupe | Dégâts du tour, boss | PV perdus au tour suivant |
 | ---------------------------- | ---------------------- | -------------------- | ------------------------- |
@@ -51,7 +51,7 @@ Même état, même hasard, deux débuts de tour : attaquer tout de suite, ou emp
 - **Une partie apporte presque toujours du neuf** : 5 parties sur 480 n’ont rien ouvert.
 - Le rythme baisse sans s’arrêter : 7 cartes par partie au début, 4 entre la 11e et la 20e. Après la 10e, aucun nouveau héros et moins d’une option par partie.
 - **La première histoire, donc le premier bonus permanent, arrive à la partie 3 ou 4** (de 2 à 6). Une première partie donne 5 à 14 ressources, réparties entre deux ou trois mondes ; une histoire en demande au moins 11 du même monde.
-- Après 20 parties, 84 à 100 ressources dorment, une dizaine par monde : jamais assez pour l’histoire suivante du même monde.
+- Après 20 parties, 84 à 100 ressources dorment, une dizaine par monde : pas assez pour l’histoire suivante, ou il en manque une autre avant.
 - Pouvoir 2 : ouvert sur 6 comptes sur 24, entre les parties 15 et 20. Pouvoir 3 : sur aucun. Le robot achète la première histoire abordable et ne vise pas l’Égypte.
 
 Une proposition répond à ce point avec le suivant, voir META-03.
@@ -131,7 +131,7 @@ Mêmes comptes arrivés en D3, une famille retirée à la fois, 160 parties par 
 - Sur les 24 comptes neufs, elle arrive entre les parties 3 et 7. En D1 et au-delà, le robot gagne 9 parties sur 24 avant de l’avoir, 177 sur 342 après.
 - Une personne qui dépense ses premières ressources ailleurs peut donc trouver le jeu bien plus dur, sans savoir pourquoi.
 
-Possibilité, non codée, qui répond aussi au ticket META-04 : l’Encyclopédie du Savoir à 6 Pages au lieu de 11, ouverte vers la deuxième partie, et signalée « conseillée pour commencer » dans la Bibliothèque.
+Possibilité, non codée, qui répond aussi au ticket META-04 : l’Encyclopédie du Savoir à 6 Pages au lieu de 11 (23 comptes sur 24 les ont après la partie 2, au lieu des parties 3 à 7), et signalée « conseillée pour commencer » dans la Bibliothèque.
 
 ## Animations (VIS-03)
 
