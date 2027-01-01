@@ -44,6 +44,50 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    id: "2027-01-01.2",
+    date: "2027-01-01",
+    title: {
+      fr: "Des visages pour les héros et leurs alliés",
+      en: "Faces for the heroes and their allies",
+    },
+    sections: [
+      {
+        kind: "interface",
+        items: [
+          {
+            fr: "Les quatre héros et les huit alliés ont chacun leur portrait peint : au choix du héros, en combat et chez le marchand.",
+            en: "The four heroes and the eight allies each have a painted portrait: when you choose your hero, in combat and at the merchant’s.",
+          },
+          {
+            fr: "Chacune des quatre fins face au Censeur a son tableau, et la défaite aussi.",
+            en: "Each of the four endings against the Censor has its own painting, and so does defeat.",
+          },
+          {
+            fr: "« Piège du Labyrinthe » et « Bouclier de Xipe » ont une nouvelle image, qu’on ne confond plus avec une autre carte. Cinq images trop sombres sont éclaircies.",
+            en: "“Labyrinth Trap” and “Xipe Shield” have a new picture that no longer looks like another card. Five pictures that were too dark are now lighter.",
+          },
+        ],
+      },
+      {
+        kind: "fixes",
+        items: [
+          {
+            fr: "Sur un écran d’ordinateur peu haut, le cadre des ennemis ne leur coupe plus la tête.",
+            en: "On a short computer screen, the frame around enemies no longer cuts their heads off.",
+          },
+          {
+            fr: "La croix qui ferme le message d’installation sur iPhone est plus facile à toucher.",
+            en: "The cross that closes the install message on iPhone is easier to tap.",
+          },
+          {
+            fr: "Sur iPhone, les bruitages et la musique reviennent après un appel ou un passage par une autre application.",
+            en: "On iPhone, sound effects and music come back after a call or a switch to another app.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "2027-01-01.1",
     date: "2027-01-01",
     rulesVersion: "2027-01-01.1",
