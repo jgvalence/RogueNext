@@ -46,11 +46,46 @@ export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
     id: "2027-01-01.4",
     date: "2027-01-01",
+    rulesVersion: "2027-01-01.4",
     title: {
-      fr: "L’écran de défaite laisse repartir",
-      en: "The defeat screen lets you go again",
+      fr: "Un Gardien qui se défend, et deux pouvoirs à suivre",
+      en: "A Guardian that fights back, and two powers to build on",
     },
     sections: [
+      {
+        kind: "gameplay",
+        items: [
+          {
+            fr: "Nouvelle carte du Scribe, « Buvard » : chaque Encre gagnée au-delà de votre maximum donne 3 Armure. Gardez votre Encre pleine, elle vous protège.",
+            en: "New Scribe card, “Blotter”: each Ink gained above your maximum grants 3 Block. Keep your Ink full and it protects you.",
+          },
+          {
+            fr: "Nouvelle carte du Scribe, « Cendres vénéneuses » : chaque carte épuisée applique 2 Poison à tous les ennemis.",
+            en: "New Scribe card, “Venomous Ashes”: each exhausted card applies 2 Poison to all enemies.",
+          },
+          {
+            fr: "« Samovar de fer » a maintenant une version encrée, pour 3 Encre : 4 Poison à tous les ennemis, et l’Armure tirée du Poison n’a plus de maximum.",
+            en: "“Iron Samovar” now has an inked version, for 3 Ink: 4 Poison to all enemies, and the Block it takes from Poison has no maximum.",
+          },
+          {
+            fr: "« Enluminure Celtique » encrée empoisonne tous les ennemis, et non plus un seul.",
+            en: "Inked “Celtic Illumination” poisons all enemies instead of one.",
+          },
+        ],
+      },
+      {
+        kind: "balance",
+        items: [
+          {
+            fr: "Le Gardien de chapitre tient à ses liens. Chaque lien intact ajoute 2 dégâts à chacun de ses coups. À la fin des tours 3, 6, 9 et ainsi de suite, il passe son action à refaire ceux que vous avez brisés. C’est annoncé dès le début du tour.",
+            en: "The Chapter Guardian holds on to his bindings. Each intact binding adds 2 damage to each of his hits. At the end of turns 3, 6, 9 and so on, he spends his action restoring the ones you broke. It is announced from the start of the turn.",
+          },
+          {
+            fr: "Chaque élite suit sa propre règle dès la difficulté D0, et non plus à partir de la D1. Elle est écrite sur l’ennemi.",
+            en: "Each elite follows its own rule from difficulty D0 on, instead of D1. It is written on the enemy.",
+          },
+        ],
+      },
       {
         kind: "fixes",
         items: [
