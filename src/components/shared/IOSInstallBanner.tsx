@@ -35,7 +35,7 @@ export function IOSInstallBanner() {
       <button
         onClick={dismiss}
         aria-label={t("layout.iosInstallDismiss")}
-        className="shrink-0 rounded p-1 text-slate-400 transition hover:text-white"
+        className="-m-2 flex h-11 w-11 shrink-0 items-center justify-center rounded text-slate-300 transition hover:text-white"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"

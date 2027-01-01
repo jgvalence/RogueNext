@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
+import { RogueButton } from "@/components/ui/rogue";
 import {
   getPhaseTwoHp,
   hasEnteredPhaseTwo,
@@ -162,13 +163,12 @@ export function BossMechanicsPanel({
                 buildEnemyStatusMarkers(enemy, combat)
               )}
           </div>
-          <button
-            type="button"
+          <RogueButton
             onClick={() => show(enemy.instanceId, false)}
-            className="sticky bottom-0 ml-auto block min-h-11 rounded-lg border border-amber-300/50 bg-slate-950 px-4 text-sm font-semibold text-amber-100 lg:hidden"
+            className="!sticky !bottom-0 !ml-auto !block !min-h-11 lg:!hidden"
           >
             {t("combat.gotIt")}
-          </button>
+          </RogueButton>
         </details>
       ))}
     </div>

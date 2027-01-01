@@ -1,7 +1,7 @@
 "use client";
 
-import type { ChangeEvent } from "react";
 import { useTranslation } from "react-i18next";
+import { RogueSelect } from "@/components/ui/rogue";
 import type { EnemyDefinition } from "@/game/schemas/entities";
 import type { BiomeType } from "@/game/schemas/enums";
 import { localizeEnemyName } from "@/lib/i18n/entity-text";
@@ -40,14 +40,6 @@ export function BossRoomSelector({
     ? localizeEnemyName(plannedBoss.id, plannedBoss.name)
     : null;
 
-  const handleBiomeChange = (event: ChangeEvent<HTMLSelectElement>) => {
-    onBiomeChange(event.target.value as BiomeType);
-  };
-
-  const handleBossChange = (event: ChangeEvent<HTMLSelectElement>) => {
-    onBossChange(event.target.value);
-  };
-
   return (
     <div className="mx-auto mb-4 flex w-full max-w-5xl flex-col gap-3 rounded-xl border border-amber-500/25 bg-stone-950/85 px-4 py-3 shadow-lg shadow-black/30">
       <div className="flex flex-col gap-1">
@@ -69,33 +61,29 @@ export function BossRoomSelector({
         {allowBiomeChange && (
           <label className="flex flex-col gap-1 text-[0.7rem] font-semibold uppercase tracking-[0.22em] text-amber-200/75">
             <span>{t(`${copyKey}.biomeLabel`)}</span>
-            <select
+            <RogueSelect
+              size="large"
               value={selectedBiome}
-              onChange={handleBiomeChange}
-              className="rounded-lg border border-amber-500/20 bg-stone-900 px-3 py-2 text-sm font-medium normal-case tracking-normal text-amber-50 outline-none transition-colors focus:border-amber-400/60"
-            >
-              {biomeOptions.map(([biome]) => (
-                <option key={biome} value={biome}>
-                  {t(`biome.${biome}`)}
-                </option>
-              ))}
-            </select>
+              onChange={(biome: BiomeType) => onBiomeChange(biome)}
+              options={biomeOptions.map(([biome]) => ({
+                value: biome,
+                label: t(`biome.${biome}`),
+              }))}
+            />
           </label>
         )}
 
         <label className="flex flex-col gap-1 text-[0.7rem] font-semibold uppercase tracking-[0.22em] text-amber-200/75">
           <span>{t(`${copyKey}.bossLabel`)}</span>
-          <select
+          <RogueSelect
+            size="large"
             value={selectedBossId}
-            onChange={handleBossChange}
-            className="rounded-lg border border-amber-500/20 bg-stone-900 px-3 py-2 text-sm font-medium normal-case tracking-normal text-amber-50 outline-none transition-colors focus:border-amber-400/60"
-          >
-            {bossOptions.map((boss) => (
-              <option key={boss.id} value={boss.id}>
-                {localizeEnemyName(boss.id, boss.name)}
-              </option>
-            ))}
-          </select>
+            onChange={(bossId: string) => onBossChange(bossId)}
+            options={bossOptions.map((boss) => ({
+              value: boss.id,
+              label: localizeEnemyName(boss.id, boss.name),
+            }))}
+          />
         </label>
       </div>
     </div>

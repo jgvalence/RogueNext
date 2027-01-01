@@ -6,6 +6,7 @@ import { createRunAction } from "@/server/actions/run";
 import { useActiveRun } from "@/lib/query/hooks/use-game-data";
 import { gameKeys } from "@/lib/query/game-keys";
 import { useRouter } from "next/navigation";
+import { RogueButton } from "@/components/ui/rogue";
 import { useTranslation } from "react-i18next";
 
 export default function GameHubPage() {
@@ -57,16 +58,15 @@ export default function GameHubPage() {
         <p className="max-w-xl text-center text-red-300">
           {t("gameHub.failedToStart", { message })}
         </p>
-        <button
-          type="button"
-          className="rounded-lg border border-gray-600 px-4 py-2 text-sm text-gray-200 hover:border-gray-400"
+        <RogueButton
+          size="large"
           onClick={async () => {
             launched.current = false;
             await refetchActiveRun();
           }}
         >
           {t("gameHub.retry")}
-        </button>
+        </RogueButton>
       </div>
     );
   }

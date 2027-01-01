@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
-import Link from "next/link";
 import { useTranslation } from "react-i18next";
+import { RogueButton } from "@/components/ui/rogue";
 
 export default function GameError({
   error,
@@ -31,18 +31,13 @@ export default function GameError({
         </pre>
       )}
       <div className="flex gap-3">
-        <button
-          onClick={reset}
-          className="rounded-lg bg-purple-600 px-6 py-2 font-medium text-white hover:bg-purple-500"
-        >
+        <RogueButton type="primary" size="large" onClick={reset}>
           {t("gameError.tryAgain")}
-        </button>
-        <Link
-          href="/game"
-          className="rounded-lg bg-gray-700 px-6 py-2 font-medium text-white hover:bg-gray-600"
-        >
+        </RogueButton>
+        {/* A plain link: the page is loaded again after an error. */}
+        <RogueButton size="large" href="/game">
           {t("gameError.backToMenu")}
-        </Link>
+        </RogueButton>
       </div>
     </div>
   );
