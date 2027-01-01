@@ -157,6 +157,15 @@ export function GameLayout({
   );
   const listsResources = resourceLabels.length <= MAX_LISTED_RESOURCES;
 
+  const level = state.selectedDifficultyLevel;
+  const difficulty =
+    level === null
+      ? null
+      : t("layout.difficultyFull", {
+          level,
+          name: t(`runDifficulty.levels.${level}.name`),
+        });
+
   const toggleMute = () => {
     const next = !muted;
     setMuted(next);
@@ -199,6 +208,18 @@ export function GameLayout({
           >
             {t("layout.floor", { floor: state.floor })}
           </RogueTag>
+          {difficulty && (
+            <RogueTooltip placement="bottom" title={difficulty}>
+              <RogueTag
+                bordered={false}
+                data-run-difficulty={level}
+                aria-label={difficulty}
+                className="rounded bg-amber-900/50 px-1.5 py-1 text-xs font-bold text-amber-200"
+              >
+                {t("layout.difficulty", { level })}
+              </RogueTag>
+            </RogueTooltip>
+          )}
           <span className="topbar-room-label text-xs text-slate-500 sm:text-sm">
             |
           </span>
@@ -432,6 +453,12 @@ export function GameLayout({
               {t("common.close")}
             </RogueButton>
           </div>
+
+          {difficulty && (
+            <p className="mb-3 text-sm font-semibold text-amber-200">
+              {difficulty}
+            </p>
+          )}
 
           <div className="space-y-2">
             {onSaveAndQuit && (

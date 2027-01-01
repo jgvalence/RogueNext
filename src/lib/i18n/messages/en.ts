@@ -2009,6 +2009,8 @@ export const en = {
     rotateDevice: "Rotate your device",
     rotateHint: "Panlibrarium requires landscape mode",
     floor: "Floor {{floor}}",
+    difficulty: "D{{level}}",
+    difficultyFull: "Difficulty {{level}}: {{name}}",
     room: "Room",
     time: "Time {{value}}",
     hp: "HP",

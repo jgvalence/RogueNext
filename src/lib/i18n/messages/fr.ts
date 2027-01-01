@@ -1861,6 +1861,8 @@ export const fr = {
     rotateDevice: "Tournez votre appareil",
     rotateHint: "Panlibrarium nécessite le mode paysage",
     floor: "Étage {{floor}}",
+    difficulty: "D{{level}}",
+    difficultyFull: "Difficulté {{level}} : {{name}}",
     room: "Salle",
     time: "Temps {{value}}",
     hp: "PV",
