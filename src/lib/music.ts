@@ -50,6 +50,7 @@ let _currentTheme: MusicTheme | null = null;
 let _lastTheme: MusicTheme | null = null;
 let _pendingTheme: MusicTheme | null = null;
 let _autoplayRecoveryBound = false;
+let _interruptionRecoveryBound = false;
 
 function isBrowser(): boolean {
   return typeof window !== "undefined";
@@ -115,6 +116,24 @@ function ensureAutoplayRecovery(): void {
   window.addEventListener("touchstart", retryPendingTheme);
 }
 
+/** A call or another app pauses the track; it starts again with the page. */
+function resumeAfterInterruption(): void {
+  const track = _currentTrack;
+  const theme = _currentTheme;
+  if (document.visibilityState !== "visible" || !theme || !track?.audio.paused)
+    return;
+  _currentTrack = null;
+  _currentTheme = null;
+  disposeTrack(track);
+  startMusic(theme);
+}
+
+function ensureInterruptionRecovery(): void {
+  if (_interruptionRecoveryBound) return;
+  _interruptionRecoveryBound = true;
+  document.addEventListener("visibilitychange", resumeAfterInterruption);
+}
+
 function stopTrack(track: ActiveTrack, fadeOutMs: number): void {
   fadeTrack(track, 0, fadeOutMs, () => disposeTrack(track));
 }
@@ -177,6 +196,7 @@ export function startMusic(theme: MusicTheme): void {
   if (previousTrack) stopTrack(previousTrack, 800);
 
   const track = createTrack(theme);
+  ensureInterruptionRecovery();
   _currentTrack = track;
   _currentTheme = theme;
 

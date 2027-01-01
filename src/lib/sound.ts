@@ -24,8 +24,9 @@ function getCtx(): AudioContext | null {
     if (!AudioContextConstructor) return null;
     _ctx = new AudioContextConstructor();
   }
-  // Resume after browser autoplay policy suspends it
-  if (_ctx.state === "suspended") {
+  // Suspended by the autoplay policy, or "interrupted" on iPhone by a call or
+  // another app: nothing is heard until it is resumed.
+  if (_ctx.state !== "running") {
     void _ctx.resume().catch(() => {});
   }
   return _ctx;
