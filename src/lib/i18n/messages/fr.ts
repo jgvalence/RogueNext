@@ -792,7 +792,7 @@ export const fr = {
         subtitle: "Les Tomes se contaminent",
         name: "Veilleur",
         description:
-          "Les ennemis deviennent un peu plus menaçants. Chaque élite suit une règle à elle, à lire sur l’ennemi. Certains ennemis vont par deux et s’entraident.",
+          "Les ennemis deviennent un peu plus menaçants. Certains ennemis vont par deux et s’entraident.",
       },
       2: {
         chapter: "Chapitre III — Corruption",

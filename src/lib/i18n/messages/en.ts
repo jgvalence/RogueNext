@@ -778,7 +778,7 @@ export const en = {
         subtitle: "The Tomes grow corrupt",
         name: "Watcher",
         description:
-          "Enemies are a bit more dangerous. Each elite follows a rule of its own, written on it. Some enemies come in pairs and help each other.",
+          "Enemies are a bit more dangerous. Some enemies come in pairs and help each other.",
       },
       2: {
         chapter: "Chapter III — Corruption",

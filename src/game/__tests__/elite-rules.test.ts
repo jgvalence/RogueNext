@@ -118,7 +118,8 @@ describe("rules of the elites", () => {
       [0, 1, 3, 5].map((ink) =>
         lose(withInk(fight("sekhmet_chosen", level, "Sun's Wrath"), ink))
       );
-    expect(losses(0)).toEqual([14, 14, 14, 14]);
+    // D0 and D1 play by the same light version.
+    expect(losses(0)).toEqual([17, 15, 11, 11]);
     expect(losses(1)).toEqual([17, 15, 11, 11]);
     expect(losses(2)).toEqual([19, 17, 13, 13]);
   });
@@ -141,7 +142,7 @@ describe("rules of the elites", () => {
     expect(badge(later)!.max).toBe(0);
     expect(badge(later)!.value).not.toBe(value);
     expect(lose(fight("morrigan_chosen", 1, "War Crow"))).toBe(24);
-    expect(lose(fight("morrigan_chosen", 0, "War Crow"))).toBe(17);
+    expect(lose(fight("morrigan_chosen", 0, "War Crow"))).toBe(24);
   });
 
   it("Koschei's Herald recovers until its soul is played", () => {
@@ -191,10 +192,6 @@ describe("rules of the elites", () => {
     const pile = { ...last, drawPile: [...last.hand, ...last.drawPile] };
     expect(souls(pile)).toBeGreaterThan(0);
     expect(souls(play(pile, "strike"))).toBe(0);
-    // D0 plays without it.
-    const calm = fight("koschei_herald", 0, "Bone Lance");
-    expect(souls(calm)).toBe(0);
-    expect(badge(calm)).toBeNull();
   });
 
   it("the Ink Archon strikes with the Ink it steals, and spills it", () => {
@@ -468,11 +465,10 @@ describe("rules of the elites", () => {
   });
 
   it.each([...enemyDefs.values()].filter((e) => e.isElite).map(({ id }) => id))(
-    "%s has a rule from D1 on, and none in an older save",
+    "%s has a rule from D0 on, and none in an older save",
     (id) => {
       const ability = enemyDefs.get(id)!.abilities[0]!.name;
-      expect(badge(fight(id, 1, ability))).not.toBeNull();
-      expect(badge(fight(id, 0, ability))).toBeNull();
+      expect(badge(fight(id, 0, ability))).not.toBeNull();
       const start = fight(id, 2, ability);
       const old = {
         ...start,

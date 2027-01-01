@@ -29,8 +29,7 @@ import type { EliteRule } from "./types";
 export { SOUL_CARD_ID } from "./koschei-herald";
 export { eraseCardPlayed } from "./the-censor";
 
-/** Each elite plays by a rule of its own, from D1 on, and so does the Censor. */
-const ELITE_RULE_LEVEL = 1;
+/** Each elite plays by a rule of its own, and so does the Censor. */
 const FULL_ELITE_RULE_LEVEL = 2;
 const RULES: Partial<Record<string, EliteRule>> = {
   anubis_champion: ANUBIS_CHAMPION,
@@ -106,9 +105,7 @@ export function initializeEliteRules(
   state: CombatState,
   rng: RNG
 ): CombatState {
-  const level = state.difficultyLevel ?? 0;
-  if (level < ELITE_RULE_LEVEL) return state;
-  const full = level >= FULL_ELITE_RULE_LEVEL;
+  const full = (state.difficultyLevel ?? 0) >= FULL_ELITE_RULE_LEVEL;
   const ruled = {
     ...state,
     enemies: state.enemies.map((enemy) =>
