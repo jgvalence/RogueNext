@@ -44,6 +44,34 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    id: "2027-01-01.1",
+    date: "2027-01-01",
+    rulesVersion: "2027-01-01.1",
+    title: {
+      fr: "La Ruée vers les boss devient jouable",
+      en: "Boss Rush becomes playable",
+    },
+    sections: [
+      {
+        kind: "balance",
+        items: [
+          {
+            fr: "Ruée vers les boss : les boss qui vous barrent la route sont affaiblis (55 à 65 % de leurs PV, 70 à 90 % de leurs dégâts, selon l’étage). Le dernier boss de chaque étage garde toute sa force. Avant, la première salle arrêtait presque toutes les expéditions.",
+            en: "Boss Rush: the bosses on your way are weakened (55 to 65% of their HP, 70 to 90% of their damage, depending on the floor). The last boss of each floor keeps its full strength. Before, the first room stopped almost every run.",
+          },
+          {
+            fr: "Le Gardien de chapitre, l’Ombre de Cernunnos et la Colère de Quetzalcoatl limitent vos coups à 20 dégâts au lieu de 14 tant que leur protection tient (18 au lieu de 12 pour le Gardien en phase 2). Un deck encore jeune les bat plus vite.",
+            en: "The Chapter Guardian, Cernunnos’s Shade and Quetzalcoatl’s Wrath cap your hits at 20 damage instead of 14 while their protection holds (18 instead of 12 for the Guardian in phase 2). A young deck beats them faster.",
+          },
+          {
+            fr: "Tome du Philosophe : 1 Force au lieu de 2, et deux Malédictions « Regret hantant » au lieu d’une. Il donne toujours 1 Énergie par tour.",
+            en: "Philosopher’s Tome: 1 Strength instead of 2, and two Haunting Regret Curses instead of one. It still gives 1 Energy per turn.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "2026-12-31.5",
     date: "2026-12-31",
     rulesVersion: "2026-12-31.5",
