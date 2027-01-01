@@ -296,7 +296,7 @@
   .combat-view .combat-mobile-allies > button { min-width: 0; min-height: 44px; flex: 1 1 45%; padding: 5px; }
   .combat-view .combat-mobile-allies > .mobile-player-summary { order: -1; display: flex; flex: 1 0 100%; gap: 10px; padding: 6px 10px; min-height: 80px; border: 1px solid #80a6c278; background: linear-gradient(105deg, #263c51f5, #101b2bf5); border-radius: 12px; }
   .mobile-hero-portrait { width: 58px; height: 70px; flex-shrink: 0; border-radius: 8px; background: radial-gradient(ellipse, #496b82, #1c2c3d); }
-  .mobile-hero-portrait > svg { width: 100%; height: 100%; }
+  .mobile-hero-portrait > svg, .mobile-hero-portrait > img { width: 100%; height: 100%; border-radius: inherit; }
   .mobile-hero-details { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 0; }
   .combat-view .combat-mobile-allies .mobile-hero-name { margin: 0; font-family: Georgia, serif; font-size: 16px; line-height: 1.1; color: #ffe5aa; }
   .mobile-hero-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 3px 8px; }
@@ -305,7 +305,7 @@
   .mobile-incoming-damage[data-level="unknown"] { color: #ffeab8; background: #6b4a12; }
   .combat-view .mobile-ally-incoming { color: #ffb5a5; font-size: 13px; }
   .mobile-offscreen-count { color: #ffb790; }
-  .mobile-ally-portrait { width: 26px; height: 34px; flex-shrink: 0; }
+  .mobile-ally-portrait { width: 26px; height: 34px; flex-shrink: 0; border-radius: 4px; }
   .combat-view .combat-mobile-allies > button:not(.mobile-player-summary) { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 2px 5px; }
   .combat-mobile-allies .mobile-ally-portrait { grid-row: 1 / 3; }
   .combat-mobile-allies > button:not(.mobile-player-summary) > span:first-of-type { grid-column: 2 / -1; font-size: 13px; }
@@ -414,7 +414,7 @@
   /* Three or four enemies: a shorter picture keeps every intent on screen. */
   .combat-mobile-enemies[data-crowded] .mobile-enemy-art { height: 28px; }
   .combat-mobile-enemies[data-crowded] .mobile-enemy-details { gap: 3px; padding: 5px 7px; }
-  .combat-mobile-enemies[data-crowded] .mobile-enemy-art > img { object-fit: cover; object-position: center 35%; }
+  .combat-mobile-enemies[data-crowded] .mobile-enemy-art > img { object-fit: cover; object-position: center 20%; }
   .combat-mobile-enemies[data-crowded] .mobile-target-mark { right: 45%; }
   .combat-view .combat-mobile-enemies[data-crowded] > .mobile-enemy-roster { gap: 8px; }
 }

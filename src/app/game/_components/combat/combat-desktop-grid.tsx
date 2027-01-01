@@ -227,10 +227,10 @@ export function CombatDesktopGrid({
                     highlight={isDefendTutorialStep}
                   />
                 )}
-              <div className="mb-2 flex h-40 items-center justify-center rounded-[1.75rem_1.75rem_0.65rem_0.65rem] border border-cyan-700/20 bg-[radial-gradient(ellipse_at_bottom,rgba(8,145,178,0.24),transparent_68%)] text-5xl text-cyan-200/70 xl:h-44">
+              <div className="mb-2 flex h-40 items-center justify-center overflow-hidden rounded-[1.75rem_1.75rem_0.65rem_0.65rem] border border-cyan-700/20 bg-[radial-gradient(ellipse_at_bottom,rgba(8,145,178,0.24),transparent_68%)] text-5xl text-cyan-200/70 xl:h-44">
                 <AllyPortrait
                   identity={ally.definitionId}
-                  className="h-full w-full object-contain"
+                  className="h-full w-full"
                 />
               </div>
               <p className="truncate px-1 text-sm font-bold text-cyan-100">
@@ -502,7 +502,8 @@ export function CombatDesktopGrid({
                       enemyId={enemy.definitionId}
                       src={enemyArtSrc}
                       alt={getEnemyDisplayName(enemy)}
-                      className="absolute inset-0 h-full w-full object-cover object-center"
+                      // A low frame must cut the feet, never the head.
+                      className="absolute inset-0 h-full w-full object-cover object-[50%_6%]"
                       onError={() => markEnemyArtFailure(enemy.definitionId)}
                     />
                     <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-900/15 to-transparent" />

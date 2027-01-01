@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import type { ReactElement } from "react";
 import {
   act,
@@ -21,6 +22,7 @@ import {
 import { CENSOR_STYLES } from "@/game/engine/elite-rules/the-censor";
 import { SCRIBE_SCENE_IDS } from "@/game/engine/scribe-memory";
 import { i18n } from "@/lib/i18n";
+import { getRoomArtSrc } from "@/lib/room-art";
 import { makeTestCombat, makeTestRunState } from "@/test/factories/game-state";
 import { useCensorFight } from "../../_hooks/use-censor-fight";
 import { GameProvider } from "../../_providers/game-provider";
@@ -182,6 +184,12 @@ describe("the epilogue", () => {
         );
         expect(container.textContent).not.toMatch(/run\.censor|\{\{/);
         expect(container.textContent!.length).toBeGreaterThan(200);
+        // Each ending has its own painting, in the three sizes.
+        const art = container.querySelector("[data-room-art]")!;
+        const scene = won ? `censor_${ending.toLowerCase()}` : "censor_lost";
+        expect(art).toHaveAttribute("data-room-art", scene);
+        for (const size of ["small", "scene", "full"] as const)
+          expect(existsSync(`public${getRoomArtSrc(scene, size)}`)).toBe(true);
         unmount();
       }
     for (const style of CENSOR_STYLES) {

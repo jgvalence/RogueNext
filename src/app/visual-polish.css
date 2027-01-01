@@ -128,6 +128,11 @@
   pointer-events: none;
   opacity: 0.95;
 }
+/* The painting melts into the button instead of ending on a hard edge. */
+img.character-choice-art {
+  height: 100%;
+  mask-image: linear-gradient(to right, transparent, #000 45%);
+}
 .character-choice.ant-btn:disabled .character-choice-art {
   filter: grayscale(1);
   opacity: 0.5;

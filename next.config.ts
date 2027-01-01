@@ -86,6 +86,7 @@ export default withPWA({
     "!noprecache/**/*",
     "!images/cards/painted-v1/**/*",
     "!images/enemies/painted-v1/**/*",
+    "!images/characters/painted-v1/**/*",
     "!images/rooms/painted-v1/**/*",
     "!sounds/music/**/*",
   ],
@@ -113,7 +114,7 @@ export default withPWA({
         },
       },
       {
-        urlPattern: /\/images\/enemies\/painted-v1\/.*\.webp$/,
+        urlPattern: /\/images\/(?:enemies|characters)\/painted-v1\/.*\.webp$/,
         handler: "StaleWhileRevalidate",
         options: {
           cacheName: "enemy-paintings-v1",

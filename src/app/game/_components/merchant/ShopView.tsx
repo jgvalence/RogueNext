@@ -34,6 +34,7 @@ import { localizeStoryTitle } from "@/lib/i18n/stories";
 import { allyDefinitions } from "@/game/data/allies";
 import { FIRST_ALLY_STORY } from "@/game/data/histoires";
 import { playSound } from "@/lib/sound";
+import { AllyPortrait } from "../shared/CharacterPortrait";
 import { RoomArtwork } from "../shared/RoomArtwork";
 
 import type { MerchantVisit } from "@/game/schemas/merchant-checkpoint";
@@ -601,10 +602,17 @@ export function ShopView({
                       tileAccent.artGrad
                     )}
                   >
-                    <ShopItemIcon
-                      type={item.type}
-                      className={cn("h-12 w-12", tileAccent.iconColor)}
-                    />
+                    {isAlly && allyDef ? (
+                      <AllyPortrait
+                        identity={allyDef.id}
+                        className="h-full w-full"
+                      />
+                    ) : (
+                      <ShopItemIcon
+                        type={item.type}
+                        className={cn("h-12 w-12", tileAccent.iconColor)}
+                      />
+                    )}
                     <div className="absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-slate-950 to-transparent" />
                     <div className="absolute left-2 top-2">
                       <span

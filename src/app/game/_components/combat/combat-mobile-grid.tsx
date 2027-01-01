@@ -528,7 +528,7 @@ function MobilePlayerBar({
       )}
     >
       <div className="mobile-hero-portrait">
-        <CharacterPortrait identity={characterId} />
+        <CharacterPortrait identity={characterId} thumbnail />
       </div>
       <div className="mobile-hero-details">
         <div className="mobile-hero-heading">
@@ -783,6 +783,7 @@ export function CombatMobileGrid({
               <AllyPortrait
                 identity={ally.definitionId}
                 className="mobile-ally-portrait"
+                thumbnail
               />
               <span className="min-w-0 flex-1 truncate text-[10px] font-black leading-tight text-cyan-50">
                 {localizedAllyName}

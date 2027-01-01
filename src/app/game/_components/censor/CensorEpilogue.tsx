@@ -3,7 +3,7 @@
 import { useTranslation } from "react-i18next";
 import type { CensorEnding } from "@/game/engine/censor-fight";
 import { MISBOUND_LEVEL } from "@/game/engine/elite-rules/the-misbound";
-import { COMBAT_BACKGROUNDS } from "@/lib/assets";
+import { RoomArtwork } from "../shared/RoomArtwork";
 import { listBossNames } from "./boss-names";
 
 interface CensorEpilogueProps {
@@ -24,6 +24,7 @@ export function CensorEpilogue({
   onContinue,
 }: CensorEpilogueProps) {
   const { t, i18n } = useTranslation();
+  const scene = won ? `censor_${ending.toLowerCase()}` : "censor_lost";
   const key = won ? `run.censor.endings.${ending}` : "run.censor.lost";
   const wasMisbound = difficulty >= MISBOUND_LEVEL;
   const paragraphs = t(`${key}.text`).split("\n");
@@ -36,13 +37,17 @@ export function CensorEpilogue({
       data-censor-ending={won ? ending : "LOST"}
       className="relative flex min-h-full flex-col items-center justify-center px-5 py-10 text-center"
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={COMBAT_BACKGROUNDS.LIBRARY}
-        alt=""
-        className={`pointer-events-none absolute inset-0 h-full w-full object-cover ${won ? "opacity-30" : "opacity-10 grayscale"}`}
+      <RoomArtwork
+        scene={scene}
+        background
+        className="pointer-events-none absolute inset-0 overflow-hidden opacity-20 blur-sm"
       />
       <div className="relative max-w-2xl">
+        <RoomArtwork
+          scene={scene}
+          // The whole painting, whatever the screen: each one tells the end.
+          className="mx-auto mb-6 block aspect-[3/2] w-full max-w-[max(270px,69vh)] overflow-hidden rounded-2xl border border-amber-300/25 shadow-[0_18px_60px_#0008]"
+        />
         <p className="text-xs uppercase tracking-widest text-red-200">
           {t(won ? "run.censor.wonKicker" : "run.censor.lostKicker")}
         </p>

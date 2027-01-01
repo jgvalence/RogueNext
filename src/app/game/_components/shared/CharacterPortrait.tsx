@@ -1,4 +1,65 @@
-import { useId } from "react";
+"use client";
+
+import { useId, useState, type ReactNode } from "react";
+import { getCharacterImageSrc } from "@/lib/assets";
+import { cn } from "@/lib/utils/cn";
+
+interface PortraitProps {
+  identity?: string;
+  className?: string;
+  /** Small file, cut close around the face, for a phone. */
+  thumbnail?: boolean;
+}
+
+/** A painted hero or ally; the engraving stays if the picture cannot load. */
+function PaintedPortrait({
+  identity,
+  className,
+  thumbnail,
+  children,
+}: PortraitProps & { identity: string; children: ReactNode }) {
+  const source = getCharacterImageSrc(identity, thumbnail ? "thumb" : "card");
+  const [failedSource, setFailedSource] = useState<string | null>(null);
+  if (!source || failedSource === source) return children;
+  return (
+    // The name is always written next to the portrait.
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={source}
+      alt=""
+      aria-hidden="true"
+      data-portrait={identity}
+      decoding="async"
+      width={thumbnail ? 240 : 768}
+      height={thumbnail ? 288 : 512}
+      // Faces are in the upper half: a wide, low frame must not cut them.
+      className={cn("object-cover object-[50%_18%]", className)}
+      onError={() => setFailedSource(source)}
+    />
+  );
+}
+
+export function CharacterPortrait({
+  identity = "scribe",
+  ...props
+}: PortraitProps) {
+  return (
+    <PaintedPortrait identity={identity} {...props}>
+      <EngravedCharacter identity={identity} className={props.className} />
+    </PaintedPortrait>
+  );
+}
+
+export function AllyPortrait({
+  identity,
+  ...props
+}: PortraitProps & { identity: string }) {
+  return (
+    <PaintedPortrait identity={identity} {...props}>
+      <EngravedAlly identity={identity} className={props.className} />
+    </PaintedPortrait>
+  );
+}
 
 const identities: Record<string, [string, string, string]> = {
   scribe: ["#294c69", "#82b7cc", "#cfb277"],
@@ -7,8 +68,8 @@ const identities: Record<string, [string, string, string]> = {
   fou: ["#573341", "#c1888f", "#c5b692"],
 };
 
-/** Lightweight engraved portraits, shared by selection and battlefield. */
-export function CharacterPortrait({
+/** Lightweight engravings, drawn in the page: they need no file. */
+function EngravedCharacter({
   identity = "scribe",
   className,
 }: {
@@ -136,7 +197,7 @@ export function CharacterPortrait({
   );
 }
 
-export function AllyPortrait({
+function EngravedAlly({
   identity,
   className,
 }: {
@@ -219,7 +280,7 @@ export function AllyPortrait({
       </svg>
     );
   return (
-    <CharacterPortrait
+    <EngravedCharacter
       identity={identity === "scribe_apprentice" ? "scribe" : "bibliothecaire"}
       className={className}
     />

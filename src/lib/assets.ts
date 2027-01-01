@@ -226,3 +226,27 @@ export const COMBAT_BACKGROUNDS: Record<BiomeType, string> = {
 // â”€â”€â”€ Player â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 export const PLAYER_AVATAR = "/images/player/avatar.svg";
+
+/** Heroes and allies painted by scripts/prepare-character-art.mjs. */
+export const PAINTED_CHARACTER_IDS: ReadonlySet<string> = new Set([
+  "scribe",
+  "bibliothecaire",
+  "griot",
+  "fou",
+  "scribe_apprentice",
+  "ward_knight",
+  "ink_familiar",
+  "margin_oracle",
+  "index_raven",
+  "copyist_mummy",
+  "venom_familiar",
+  "forbidden_archivist",
+]);
+
+export function getCharacterImageSrc(
+  id: string,
+  size: "card" | "thumb" = "card"
+): string | null {
+  if (!PAINTED_CHARACTER_IDS.has(id)) return null;
+  return `/images/characters/painted-v1/${id}${size === "card" ? "" : `-${size}`}.webp`;
+}
