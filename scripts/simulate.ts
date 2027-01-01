@@ -19,6 +19,8 @@
  *   --full-collection   Open all eligible card and relic offers independently of the story preset
  *   --without-story ID  Remove a story and its dependents from the selected preset
  *   --save-climb PATH   Simulate unlocking D1-D5 with all four heroes and save the account at each step
+ *   --save-pace PATH    One new account plays numRuns runs in a row, heroes in turn, each at the highest
+ *                       difficulty it has opened; saves what every run unlocked
  *   --climb PATH        Replay the account at the selected difficulty (use meta preset "none")
  *   --json PATH         Export per-run results, draft exposures/picks and upgrade branches
  *   --no-armor-payoffs   Decline base armor payoff rewards and never play armor damage/thorns card forms
@@ -120,7 +122,11 @@ import {
   getReachableRoomChoiceIndexes,
   getBossRoomIndexForMap,
 } from "../src/game/engine/run";
-import { getRunConditionById } from "../src/game/engine/run-conditions";
+import {
+  computeUnlockedRunConditionIds,
+  getRunConditionById,
+} from "../src/game/engine/run-conditions";
+import { computeUnlockedCardIds } from "../src/game/engine/card-unlocks";
 import {
   beginFirstTurn,
   checkCombatEnd,
@@ -200,6 +206,7 @@ for (let index = 0; index < args.length; index++) {
       "--json",
       "--without-story",
       "--save-climb",
+      "--save-pace",
       "--climb",
       "--biomes",
       "--routes",
@@ -223,6 +230,7 @@ const RAW_META = positionals[4] ?? "none";
 for (const name of [
   "--without-story",
   "--save-climb",
+  "--save-pace",
   "--climb",
   "--biomes",
   "--routes",
@@ -779,6 +787,29 @@ function chooseMeasuredUpgrade(run: RunState) {
 
 // ─── Run simulation ───────────────────────────────────────────────────────────
 
+/**
+ * Isolates one family of unlocks, all else being equal: POWERS=1,2,3 opens
+ * those ink powers, WITHOUT=bonuses|powers|allies takes a family away.
+ */
+function applyUnlockTrial(bonuses: ComputedMetaBonuses): ComputedMetaBonuses {
+  const { POWERS, WITHOUT } = process.env;
+  const { unlockedPowerSlots, allySlots, allyHp, allyHpPercent } = bonuses;
+  const powers = POWERS
+    ? POWERS.split(",").map(Number)
+    : WITHOUT === "powers"
+      ? [1]
+      : unlockedPowerSlots;
+  const allies =
+    WITHOUT === "allies"
+      ? { allySlots: 0, allyHp: 0, allyHpPercent: 0 }
+      : { allySlots, allyHp, allyHpPercent };
+  return ComputedMetaBonusesSchema.parse({
+    ...(WITHOUT === "bonuses" ? {} : bonuses),
+    ...allies,
+    unlockedPowerSlots: powers,
+  });
+}
+
 interface SimRunResult {
   eventMaxHpGained: number;
   startingCards?: number;
@@ -839,6 +870,7 @@ interface SimRunResult {
     endHp: number;
   };
   finalDeck?: Array<{ id: string; upgraded: boolean; branch: string | null }>;
+  finalRelics?: string[];
   /** Biome of each floor actually played, and the choices offered before it. */
   biomes?: BiomeType[];
   biomeOffers?: BiomeType[][];
@@ -883,11 +915,14 @@ function simulateRun(
       .map((id) => cardDefs.get(id))
       .filter((c): c is NonNullable<typeof c> => c != null);
 
-    const metaBonuses: ComputedMetaBonuses = ComputedMetaBonusesSchema.parse(
-      computeMetaBonuses(config.storyIds)
+    const metaBonuses = applyUnlockTrial(
+      ComputedMetaBonusesSchema.parse(computeMetaBonuses(config.storyIds))
     );
+    // WITHOUT=collection keeps the cards and relics of a new account.
+    const collection =
+      process.env.WITHOUT === "collection" ? newHistory() : account;
     const allRelicIds = relicDefinitions.map((relic) => relic.id);
-    const progress = account ?? {
+    const progress = collection ?? {
       totalRuns:
         config.metaPreset === "none"
           ? (character.unlockCondition?.totalRuns ?? 0)
@@ -909,7 +944,7 @@ function simulateRun(
       rng,
       metaBonuses,
       config.storyIds,
-      account?.cardUnlockProgress,
+      collection?.cardUnlockProgress,
       allCardDefinitions,
       [], // no run conditions
       [config.difficulty], // unlocked difficulties
@@ -918,7 +953,7 @@ function simulateRun(
       {},
       {},
       unlockedRelics,
-      account?.enemyKillCounts,
+      collection?.enemyKillCounts,
       [character.id],
       {},
       null,
@@ -932,9 +967,12 @@ function simulateRun(
         rewriting: undefined,
         unlockedRelicIds: getOfferableRelicIds(run.unlockedRelicIds, false),
       };
-    // RELIC=id measures one relic, owned from the first fight.
+    // RELIC=id,id measures relics owned from the first fight.
     if (process.env.RELIC)
-      run = { ...run, relicIds: [...run.relicIds, process.env.RELIC] };
+      run = {
+        ...run,
+        relicIds: [...run.relicIds, ...process.env.RELIC.split(",")],
+      };
 
     // Inject extra cards for build testing
     for (const cardId of config.extraStartCards) {
@@ -1458,6 +1496,7 @@ function simulateRun(
     result.raresAtEnd = run.deck.filter(
       (card) => cardDefs.get(card.definitionId)?.rarity === "RARE"
     ).length;
+    result.finalRelics = run.relicIds;
     result.finalDeck = run.deck.map((c) => ({
       id: c.definitionId,
       upgraded: c.upgraded,
@@ -1831,7 +1870,98 @@ function saveClimb(path: string) {
   }
 }
 
+const NO_CARD_PROGRESS = {
+  enteredBiomes: {},
+  biomeRunsCompleted: {},
+  eliteKillsByBiome: {},
+  bossKillsByBiome: {},
+  byCharacter: {},
+};
+
+/** What an account owns, family by family. */
+function listUnlocks(account: SimulationHistory): Record<string, string[]> {
+  const level = Math.min(
+    MAX_RUN_DIFFICULTY_LEVEL,
+    Math.max(-1, ...Object.keys(account.winsByDifficulty).map(Number)) + 1
+  );
+  return {
+    stories: account.storyIds,
+    cards: computeUnlockedCardIds(
+      allCardDefinitions,
+      account.cardUnlockProgress ?? NO_CARD_PROGRESS,
+      account.storyIds,
+      account.enemyKillCounts
+    ),
+    relics: computeUnlockedRelicIds(
+      relicDefinitions.map((relic) => relic.id),
+      { ...account, unlockedDifficultyMax: level }
+    ),
+    heroes: getAvailableCharacters(account.totalRuns).map((hero) => hero.id),
+    options: computeUnlockedRunConditionIds({
+      totalRuns: account.totalRuns,
+      wonRuns: account.wonRuns,
+      enemyKillCounts: account.enemyKillCounts,
+      resources: account.resources,
+    }),
+  };
+}
+
+function savePace(path: string) {
+  let account = newHistory();
+  let owned = listUnlocks(account);
+  const steps: unknown[] = [{ run: 0, owned, added: {}, resources: {} }];
+  const heroOrder = ["scribe", "bibliothecaire", "griot", "fou"];
+  const played: Record<string, number> = {};
+  for (let run = 1; run <= config.numRuns; run++) {
+    // The hero played least so far, in the order they open.
+    const character = [...owned.heroes!].sort(
+      (a, b) =>
+        (played[a] ?? 0) - (played[b] ?? 0) ||
+        heroOrder.indexOf(a) - heroOrder.indexOf(b)
+    )[0]!;
+    played[character] = (played[character] ?? 0) + 1;
+    const wins = Object.keys(
+      account.characterWinsByDifficulty[character] ?? {}
+    );
+    const difficulty = Math.min(
+      MAX_RUN_DIFFICULTY_LEVEL,
+      Math.max(-1, ...wins.map(Number)) + 1
+    );
+    const result = simulateRun(
+      account.totalRuns,
+      { ...config, character, difficulty, storyIds: account.storyIds },
+      account,
+      (state) => {
+        account = advanceHistory(account, state);
+      }
+    );
+    if (result.error) throw new Error(result.error);
+    const now = listUnlocks(account);
+    const added = Object.fromEntries(
+      Object.entries(now).map(([family, ids]) => [
+        family,
+        ids.filter((id) => !owned[family]!.includes(id)),
+      ])
+    );
+    owned = now;
+    steps.push({
+      run,
+      character,
+      difficulty,
+      won: result.won,
+      turns: result.totalTurns,
+      added,
+      resources: Object.fromEntries(
+        Object.entries(account.resources).filter(([key]) => key[0] !== "_")
+      ),
+    });
+  }
+  fs.writeFileSync(path, JSON.stringify(steps));
+}
+
 const fightId = getFlagValue("fight");
+const savePacePath = getFlagValue("save-pace");
 if (saveClimbPath) saveClimb(saveClimbPath);
+else if (savePacePath) savePace(savePacePath);
 else if (fightId) replayFight(fightId, getFlagValue("from")!);
 else main();
