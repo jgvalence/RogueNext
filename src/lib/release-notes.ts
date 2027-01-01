@@ -56,8 +56,8 @@ export const RELEASE_NOTES: readonly ReleaseNote[] = [
         kind: "balance",
         items: [
           {
-            fr: "Ruée vers les boss : les boss qui vous barrent la route sont affaiblis (55 à 65 % de leurs PV, 70 à 90 % de leurs dégâts, selon l’étage). Le dernier boss de chaque étage garde toute sa force. Avant, la première salle arrêtait presque toutes les expéditions.",
-            en: "Boss Rush: the bosses on your way are weakened (55 to 65% of their HP, 70 to 90% of their damage, depending on the floor). The last boss of each floor keeps its full strength. Before, the first room stopped almost every run.",
+            fr: "Ruée vers les boss : les boss qui vous barrent la route sont affaiblis (55 à 65 % de leurs PV, 70 à 90 % de leurs dégâts, selon l’étage). Le dernier boss de chaque étage garde toute sa force. Avant, presque aucune expédition n’allait au bout.",
+            en: "Boss Rush: the bosses on your way are weakened (55 to 65% of their HP, 70 to 90% of their damage, depending on the floor). The last boss of each floor keeps its full strength. Before, almost no run made it to the end.",
           },
           {
             fr: "Le Gardien de chapitre, l’Ombre de Cernunnos et la Colère de Quetzalcoatl limitent vos coups à 20 dégâts au lieu de 14 tant que leur protection tient (18 au lieu de 12 pour le Gardien en phase 2). Un deck encore jeune les bat plus vite.",
