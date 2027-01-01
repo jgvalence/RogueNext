@@ -109,6 +109,7 @@ import {
 import {
   createNewRun,
   advanceFloor,
+  applyRunConditionToRun,
   selectRoom,
   completeCombat,
   applyHealRoom,
@@ -119,6 +120,7 @@ import {
   getReachableRoomChoiceIndexes,
   getBossRoomIndexForMap,
 } from "../src/game/engine/run";
+import { getRunConditionById } from "../src/game/engine/run-conditions";
 import {
   beginFirstTurn,
   checkCombatEnd,
@@ -940,6 +942,18 @@ function simulateRun(
     }
 
     run = applyDifficultyToRun(run, config.difficulty);
+    // CONDITION=boss_rush plays one starting condition, offered or not.
+    const conditionId = process.env.CONDITION;
+    if (conditionId) {
+      run = applyRunConditionToRun(
+        { ...run, pendingRunConditionChoices: [conditionId] },
+        conditionId,
+        rng,
+        allCardDefinitions
+      );
+      if (run.selectedRunConditionId !== conditionId)
+        throw new Error(`Unknown or refused condition: ${conditionId}`);
+    }
     run = { ...run, pendingRunConditionChoices: [] };
     if (run.metaBonuses?.startingCardRemoval) {
       const plainest = run.deck.find((card) => card.definitionId === "strike");
@@ -1124,7 +1138,8 @@ function simulateRun(
           run.metaBonuses?.lootLuck ?? 0,
           run.selectedDifficultyLevel ?? 0,
           unlocks.unlockedRelicIds,
-          1,
+          getRunConditionById(run.selectedRunConditionId)?.effects
+            .combatRewardMultiplier ?? 1,
           false,
           run.characterId,
           run.deck,
