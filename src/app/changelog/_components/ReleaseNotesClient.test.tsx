@@ -62,7 +62,7 @@ describe("ReleaseNotesClient", () => {
     expect(screen.queryByText(latest.title.fr)).not.toBeInTheDocument();
 
     const date = document.querySelector(`time[datetime="${latest.date}"]`);
-    expect(date?.textContent).toMatch(/2026/);
+    expect(date?.textContent).toContain(latest.date.slice(0, 4));
   });
 
   it("remembers on this device that the newest note was read", () => {
