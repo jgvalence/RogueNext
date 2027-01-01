@@ -351,7 +351,7 @@ Une simulation vérifie une tendance, un navigateur émulé vérifie une interfa
 
 ### P3 · Sortir le jeu du navigateur
 
-Demande du joueur le 01/01/2027. Rien à refaire : le moteur (`src/game`) ne dépend pas du serveur, et l’écran s’adapte déjà à l’ordinateur et au téléphone. À commencer après les essais avec de vraies personnes.
+Demande du joueur le 01/01/2027. Rien à refaire : le moteur (`src/game`) ne dépend pas du serveur, et l’écran s’adapte déjà à l’ordinateur et au téléphone. **Mis de côté par le joueur le 01/01/2027** : le jeu reste dans le navigateur, et quelques personnes y jouent d’abord.
 
 - [ ] **APP-01 · Jouer sans compte ni connexion** — Première étape, utile aussi au site. Sauvegardes, déblocages et fin de partie passent par `src/server/actions/` (`run.ts`, `progression.ts`) et `src/server/services/run/` : leur donner une version qui écrit sur l’appareil, avec les mêmes règles. Prévoir le passage d’une partie locale à un compte, sans double crédit, et garder le classement en ligne en option. Ne casser aucune sauvegarde existante.
 - [ ] **APP-02 · Vérifier que le jeu intéresse** — Après APP-01, avant tout gros travail. D’abord gratuitement, sur itch.io, dans le navigateur. Si l’accueil est bon, page Steam (100 $ par jeu), bande-annonce courte et version d’essai, puis compter les ajouts en liste de souhaits : continuer ou arrêter selon ce nombre. Images faites par IA à déclarer. Repères au 27/09/2026 : 316 jeux de deck sortis dans l’année sur Steam, prix médian 9,99 $, la moitié ont moins de 52 avis.
