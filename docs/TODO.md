@@ -26,6 +26,7 @@
 | Premières parties, ressenti et appareils | QA-02          | [Essais](#essais)                  |
 | Scribe Effacé, décisions et super boss   | NAR-03a        | [Histoire](#histoire)              |
 | Sauvegardes, performances et livraison   | TECH-03        | [Fiabilité](#fiabilite)            |
+| Version Steam, Android et iPhone         | APP-01         | [Fiabilité](#fiabilite)            |
 | Commandes et compte rendu                | SUIVI          | [Boîte à outils](#suivi)           |
 
 ### Consigne courte à copier pour une session
@@ -347,6 +348,15 @@ Une simulation vérifie une tendance, un navigateur émulé vérifie une interfa
 - [ ] **QA-05 · Avant une livraison** — Sur la version retenue, exécuter les tests complets, le contrôle TypeScript, le lint et la compilation. Vérifier un parcours victoire et un parcours défaite, FR/EN, sauvegarde et reprise. Noter les résultats manquants et les erreurs reproductibles. Distinguer vérification locale, publication et essai sur appareil physique.
 - [ ] **AUTH-01 · Si l’authentification évolue** — Réévaluer le besoin de l’adaptateur de base de données commenté. Vérifier inscription, connexion, retour à la partie et isolation des comptes avec des données de test.
 - [ ] **RANK-01 · Si le classement devient compétitif** — Définir comment le serveur valide ou rejoue les actions avant certification. Distinguer les parties historiques et les parties vérifiées. Tester une partie valide et un résultat incohérent.
+
+### P3 · Sortir le jeu du navigateur
+
+Demande du joueur le 01/01/2027. Rien à refaire : le moteur (`src/game`) ne dépend pas du serveur, et l’écran s’adapte déjà à l’ordinateur et au téléphone. À commencer après les essais avec de vraies personnes.
+
+- [ ] **APP-01 · Jouer sans compte ni connexion** — Première étape, utile aussi au site. Sauvegardes, déblocages et fin de partie passent par `src/server/actions/` (`run.ts`, `progression.ts`) et `src/server/services/run/` : leur donner une version qui écrit sur l’appareil, avec les mêmes règles. Prévoir le passage d’une partie locale à un compte, sans double crédit, et garder le classement en ligne en option. Ne casser aucune sauvegarde existante.
+- [ ] **APP-02 · Vérifier que le jeu intéresse** — Après APP-01, avant tout gros travail. D’abord gratuitement, sur itch.io, dans le navigateur. Si l’accueil est bon, page Steam (100 $ par jeu), bande-annonce courte et version d’essai, puis compter les ajouts en liste de souhaits : continuer ou arrêter selon ce nombre. Images faites par IA à déclarer. Repères au 27/09/2026 : 316 jeux de deck sortis dans l’année sur Steam, prix médian 9,99 $, la moitié ont moins de 52 avis.
+- [ ] **APP-03 · Version Steam** — Après APP-01 et si APP-02 est encourageant. Emballage Electron, plein écran, manette et Steam Deck, succès, sauvegarde en ligne de Steam, mise à jour sans perdre une partie.
+- [ ] **APP-04 · Android, puis iPhone** — Emballage Capacitor. Android d’abord. L’iPhone en dernier : un Mac ou un service équivalent, et Apple refuse les sites simplement emballés.
 
 <a id="suivi"></a>
 
