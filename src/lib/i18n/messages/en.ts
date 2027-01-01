@@ -587,7 +587,7 @@ export const en = {
       boss_rush: {
         name: "Boss Rush",
         description:
-          "All combats become boss fights. Combat rewards are doubled.",
+          "Every fight is against a boss. Those on your way are weakened, the last one of the floor keeps its full strength. Combat rewards are doubled.",
       },
       veterans_oath: {
         name: "Snokin's Vow",

@@ -579,6 +579,44 @@ describe("bosses and enemies of an 8-room floor", () => {
       })
     ).toBe(18);
   });
+
+  it("weakens the bosses met on the way in Boss Rush, and only those", () => {
+    const strength = (
+      currentRoom: number,
+      floor: number,
+      selectedRunConditionId: string | null
+    ) =>
+      getFloorStrength(
+        makeRun(8, { currentRoom, floor, selectedRunConditionId }),
+        "boss"
+      );
+    const shares = [1, 2, 3].map((floor) => {
+      const usual = strength(0, floor, null);
+      const passing = strength(0, floor, "boss_rush");
+      expect(strength(7, floor, "boss_rush")).toEqual(usual);
+      return [
+        passing.hpShare / usual.hpShare,
+        passing.damageShare / usual.damageShare,
+      ].map((share) => Math.round(share * 100) / 100);
+    });
+    expect(shares).toEqual([
+      [0.55, 0.7],
+      [0.6, 0.8],
+      [0.65, 0.9],
+    ]);
+  });
+
+  it("opens Boss Rush with a boss a starting deck can face", () => {
+    const fight = (selectedRunConditionId: string | null) => {
+      const run = makeRun(8, { currentRoom: 0, selectedRunConditionId });
+      const combat = open(run, "medusa");
+      return [combat.enemies[0]!.maxHp, combat.enemyDamageScale ?? 1] as const;
+    };
+    const [usualHp, usualDamage] = fight(null);
+    const [hp, damage] = fight("boss_rush");
+    expect(hp / usualHp).toBeCloseTo(0.55, 1);
+    expect(damage / usualDamage).toBeCloseTo(0.7, 5);
+  });
 });
 
 describe("merchant of an 8-room floor", () => {

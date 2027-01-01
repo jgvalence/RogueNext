@@ -2,6 +2,7 @@ import { GAME_CONSTANTS } from "../constants";
 import type { RoomNode, RunState } from "../schemas/run-state";
 import { isFirstRunGuidedRoom } from "./first-run-script";
 import { createRNG } from "./rng";
+import { getRunConditionMapRules } from "./run-conditions";
 
 /** Floors 1, 2 and 3. The next ones (infinite mode) keep the last value. */
 type ByFloor = readonly [number, number, number];
@@ -149,6 +150,28 @@ export const BASE_STRENGTH: FloorStrength = {
   damageShare: 1,
 };
 
+/**
+ * Boss Rush puts a boss in every room. At full strength, the first one fell on
+ * a starting deck: 1 run won out of 240. Those met on the way are weaker, and
+ * the last one of each floor keeps all its strength. The mode stays clearly
+ * harder than an ordinary run: it doubles the rewards.
+ */
+const PASSING_BOSS_HP: ByFloor = [0.55, 0.6, 0.65];
+const PASSING_BOSS_DAMAGE: ByFloor = [0.7, 0.8, 0.9];
+
+function isPassingBoss(
+  runState: Pick<RunState, "currentRoom" | "map" | "selectedRunConditionId">,
+  kind: EnemyKind
+): boolean {
+  return (
+    kind === "boss" &&
+    runState.currentRoom < runState.map.length - 1 &&
+    Boolean(
+      getRunConditionMapRules(runState.selectedRunConditionId).bossOnlyCombats
+    )
+  );
+}
+
 /** The two rooms that teach the game to a new player keep their base values. */
 export function getFloorStrength(
   runState: Pick<
@@ -158,6 +181,7 @@ export function getFloorStrength(
     | "map"
     | "firstRunScript"
     | "selectedDifficultyLevel"
+    | "selectedRunConditionId"
   >,
   kind: EnemyKind
 ): FloorStrength {
@@ -168,8 +192,12 @@ export function getFloorStrength(
     values[Math.min(runState.floor, 3) - 1] ?? values[0];
   const tuning =
     tuningByDifficulty[runState.selectedDifficultyLevel ?? 0]?.[kind];
-  const hp = tuning ? at(tuning.hp) : 1;
-  const damage = tuning ? at(tuning.damage) : 1;
+  const isPassing = isPassingBoss(runState, kind);
+  const hp =
+    (tuning ? at(tuning.hp) : 1) * (isPassing ? at(PASSING_BOSS_HP) : 1);
+  const damage =
+    (tuning ? at(tuning.damage) : 1) *
+    (isPassing ? at(PASSING_BOSS_DAMAGE) : 1);
   return {
     hpShare: at(hpShare[kind]) * hp,
     minimumHp: at(minimumHp[kind]) * hp,

@@ -599,7 +599,7 @@ export const fr = {
       boss_rush: {
         name: "Ruée vers les boss",
         description:
-          "Tous les combats deviennent des combats de boss. Les récompenses de combat sont doublées.",
+          "Chaque combat vous oppose à un boss. Ceux qui vous barrent la route sont affaiblis, le dernier de l'étage garde toute sa force. Les récompenses de combat sont doublées.",
       },
       veterans_oath: {
         name: "Voeu de Snokin",
