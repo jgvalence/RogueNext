@@ -71,6 +71,7 @@ const gainsInk: Serves = ({ effects }) =>
   );
 const exhausts = does(
   "EXHAUST",
+  "OFFER_CHEAPEST_DISCARD",
   "BURN_CLOGS",
   "DAMAGE_ON_EXHAUST",
   "POISON_ON_EXHAUST",
@@ -81,6 +82,8 @@ const exhausts = does(
 );
 const upgradesInCombat = does(
   "UPGRADE_RANDOM_CARD_IN_HAND",
+  "UPGRADE_HAND",
+  "STRIKE_PER_UPGRADED_IN_HAND",
   "DAMAGE_BONUS_IF_UPGRADED_IN_HAND",
   "DAMAGE_ON_UPGRADE"
 );
@@ -164,6 +167,8 @@ const PILLARS: Readonly<Record<string, Serves | null>> = {
     does(
       "CALL_FAMILIAR",
       "ALLY_ACTS",
+      "ALLY_ACTS_OR_DRAW",
+      "BLOCK_ALLIES",
       "ALLY_GUARD",
       "INK_ON_ALLY_ACTION",
       "BLOCK_ON_ALLY_ACTION"

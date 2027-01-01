@@ -1735,7 +1735,7 @@ describe("Card playing", () => {
     ).toBe(true);
   });
 
-  it("sphinx_riddle turns team-wide vulnerable into focus", () => {
+  it("sphinx_riddle reads an attack: every enemy is Vulnerable", () => {
     const rng = createRNG("sphinx-riddle");
     const base = makeMinimalCombat();
     const state = makeMinimalCombat({
@@ -1756,8 +1756,8 @@ describe("Card playing", () => {
 
     const result = playCard(state, "c1", null, false, cardDefs, rng);
 
-    expect(result.player.focus).toBe(1);
-    expect(result.hand).toHaveLength(1);
+    expect(result.hand.map((card) => card.definitionId)).toEqual(["strike"]);
+    expect(result.player.block).toBe(state.player.block);
     expect(getBuffStacks(result.enemies[0]?.buffs ?? [], "VULNERABLE")).toBe(2);
     expect(getBuffStacks(result.enemies[1]?.buffs ?? [], "VULNERABLE")).toBe(2);
   });
@@ -2362,8 +2362,8 @@ describe("Card playing", () => {
 
   it.each([
     ["without Bleed", [], 14],
-    ["with Bleed", [{ type: "BLEED" as const, stacks: 1, duration: 3 }], 8],
-  ])("obsidian_jab hits a target %s", (_label, buffs, hp) => {
+    ["with Bleed", [{ type: "BLEED" as const, stacks: 3, duration: 3 }], 11],
+  ])("obsidian_jab opens the wounds of a target %s", (_label, buffs, hp) => {
     const base = makeMinimalCombat();
     const state = makeMinimalCombat({
       hand: [
@@ -2382,7 +2382,7 @@ describe("Card playing", () => {
     expect(result.enemies[0]?.currentHp).toBe(hp);
   });
 
-  it("frost_nail cashes in existing weak on its target", () => {
+  it("frost_nail covers itself in Thorns against a Weak target", () => {
     const rng = createRNG("frost-nail");
     const base = makeMinimalCombat();
     const state = makeMinimalCombat({
@@ -2399,7 +2399,8 @@ describe("Card playing", () => {
 
     const result = playCard(state, "c1", "e1", false, cardDefs, rng);
 
-    expect(result.enemies[0]?.currentHp).toBe(7);
+    expect(result.enemies[0]?.currentHp).toBe(13);
+    expect(getBuffStacks(result.player.buffs, "THORNS")).toBe(3);
   });
 
   it("iron_verse applies bleed first, then scales damage from total bleed", () => {

@@ -78,7 +78,6 @@ const CHEAPER_UPGRADE: Readonly<Record<string, CardUpgradeBranch>> = {
   leshy_ward: "B",
   quetzal_shield: "B",
   desert_wisdom: "B",
-  permafrost_ward: "B",
   olympian_cleave: "B",
   anubis_strike: "B",
   jaguar_pounce: "B",

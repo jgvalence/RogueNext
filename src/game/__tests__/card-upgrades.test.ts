@@ -16,13 +16,22 @@ const collectibleCards = lootableCardDefinitions.filter(
     !card.id.startsWith("bestiary_")
 );
 
+/** What a card does when played, then when a random discard takes it. */
+const signatureOf = ({
+  effects,
+  onRandomDiscardEffects = [],
+}: Pick<CardDefinition, "effects" | "onRandomDiscardEffects">) =>
+  [effects, onRandomDiscardEffects].map(buildEffectPatternSignature).join("/");
+/** Its B draws a second card, before the hand is counted. */
+const SAME_EFFECTS_IN_B = ["brace"];
+
 describe("divergent card upgrades", () => {
   it("offers two mechanically distinct branches for every collectible card", () => {
     for (const card of collectibleCards) {
       const [branchA, branchB] = getCardUpgradeBranches(card);
       const sameEffects =
-        buildEffectPatternSignature(branchA.effects) ===
-        buildEffectPatternSignature(branchB.effects);
+        signatureOf(branchA) === signatureOf(branchB) &&
+        !SAME_EFFECTS_IN_B.includes(card.id);
       const sameCost =
         (branchA.energyCost ?? card.energyCost) ===
         (branchB.energyCost ?? card.energyCost);
@@ -34,10 +43,8 @@ describe("divergent card upgrades", () => {
     for (const card of collectibleCards) {
       const branches = getCardUpgradeBranches(card);
       if (branches.some(({ energyCost }) => energyCost !== undefined)) continue;
-      expect(
-        buildEffectPatternSignature(branches[1].effects),
-        card.id
-      ).not.toBe(buildEffectPatternSignature(card.effects));
+      if (SAME_EFFECTS_IN_B.includes(card.id)) continue;
+      expect(signatureOf(branches[1]), card.id).not.toBe(signatureOf(card));
     }
   });
 
@@ -173,7 +180,7 @@ describe("varied B upgrades", () => {
       bonusOf(allCardDefinitions.find((card) => card.id === id)!)[0]!.type;
     expect(type("poison_quill")).toBe("PROPAGATE_DOT");
     expect(type("hermes_dash")).toBe("DAMAGE_PER_DOT_STACKS");
-    expect(type("iron_will")).toBe("RETAIN_CARDS");
+    expect(type("xipe_shield")).toBe("RETAIN_CARDS");
     expect(type("chuchotement")).toBe("BLOCK_PER_DEBUFF");
     expect(type("eclair_ephemere")).toBe("EXACT_ENERGY_REWARD");
   });

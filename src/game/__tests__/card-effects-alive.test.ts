@@ -85,6 +85,10 @@ situations.push({
   relicCounters: registerBorrowedEnergy(situations[0]!, 2).relicCounters,
 });
 
+// The Sphinx answers the type of the card it draws.
+for (const next of ["defend", "ancient_grove"])
+  situations.push({ ...situations[0]!, drawPile: [card(next, 30)] });
+
 // Cards that make an ally act need one on the board.
 const [allyDef] = allyDefinitions;
 situations.push({

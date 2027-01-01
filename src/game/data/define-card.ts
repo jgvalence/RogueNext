@@ -1,20 +1,26 @@
-import type { CardDefinition, CardUpgrade } from "../schemas/cards";
+import type {
+  CardDefinition,
+  CardUpgrade,
+  InkedVariant,
+} from "../schemas/cards";
 
 type NewCard = Omit<
   CardDefinition,
   "upgrade" | "upgradeBranches" | "inkedVariant" | "isStarterCard" | "inkCost"
 > & {
+  /** What the card does when written in Ink, if it can be. */
+  inked?: InkedVariant;
   /** A is the stronger card, or the cheaper one. B is another card. */
   a: CardUpgrade;
   b: CardUpgrade;
 };
 
-/** None of these cards has an Ink version: their upgrades are written here. */
-export function defineCard({ a, b, ...card }: NewCard): CardDefinition {
+/** A card whose upgrades are written one by one instead of derived. */
+export function defineCard({ a, b, inked, ...card }: NewCard): CardDefinition {
   return {
     ...card,
     inkCost: 0,
-    inkedVariant: null,
+    inkedVariant: inked ?? null,
     upgrade: a,
     upgradeBranches: [a, b],
     isStarterCard: false,

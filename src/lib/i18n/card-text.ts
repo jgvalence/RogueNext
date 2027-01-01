@@ -11,6 +11,10 @@ import {
   countPlaysWithThisCard,
   isCreatureEffect,
 } from "@/game/engine/creature-effects";
+import {
+  countUpgradedInHand,
+  isIdentityEffect,
+} from "@/game/engine/identity-effects";
 import { isLastingPower } from "@/game/engine/lasting-powers";
 import {
   countRealmsPlayed,
@@ -18,6 +22,7 @@ import {
   isPillarEffect,
   registerRealmPlayed,
 } from "@/game/engine/pillar-effects";
+import { GAME_CONSTANTS } from "@/game/constants";
 import { getCardDefinitionById } from "@/game/data";
 import {
   calculateDamage,
@@ -91,7 +96,11 @@ function withRealValue(
     effect.type === "DAMAGE_IF_ATTACK_PLAYED"
   )
     real = hit(value);
-  else if (effect.type === "BLOCK" || effect.type === "BLOCK_WITH_BLOCK")
+  else if (
+    effect.type === "BLOCK" ||
+    effect.type === "BLOCK_WITH_BLOCK" ||
+    effect.type === "BLOCK_IF_SKILL_READ"
+  )
     real =
       getBuffStacks(player.buffs, "STONEBOUND") > 0 ? 0 : value + player.focus;
   return real === effect.value + extra ? printed : `${printed} (${real})`;
@@ -118,10 +127,19 @@ function getCountedTotal(
     return hand.length <= 1
       ? 0
       : calculateDamage((hand.length - 1) * value, player, { buffs: [] });
-  if (type !== "BLOCK_PER_CARD_PLAYED") return null;
-  return getBuffStacks(player.buffs, "STONEBOUND") > 0
+  // The card itself, still in hand while it is read, is not counted.
+  if (type === "STRIKE_PER_UPGRADED_IN_HAND")
+    return Math.min(limit ?? Infinity, countUpgradedInHand(combat));
+  const counted =
+    type === "BLOCK_PER_CARD_IN_HAND"
+      ? Math.max(0, hand.length - 1)
+      : type === "BLOCK_PER_CARD_PLAYED"
+        ? countPlaysWithThisCard(combat)
+        : null;
+  if (counted === null) return null;
+  return getBuffStacks(player.buffs, "STONEBOUND") > 0 || counted === 0
     ? 0
-    : countPlaysWithThisCard(combat) * value + player.focus;
+    : counted * value + player.focus;
 }
 
 function formatEffect(
@@ -152,6 +170,14 @@ function formatEffect(
         ? `${t("pillarEffects.realms", { count: countRealmsPlayed(combat) })} : ${total}`
         : total;
     return counted === null ? text : `${text} (${counted})`;
+  }
+  if (isIdentityEffect(effect.type)) {
+    const text = t(`identityEffects.${effect.type}`, {
+      value: withRealValue(effect, combat, hasInkCost),
+      limit: effect.limit,
+    });
+    const total = getCountedTotal(effect, combat);
+    return total === null ? text : `${text} (${total})`;
   }
   if (isCreatureEffect(effect.type)) {
     const total = getCountedTotal(effect, combat);
@@ -487,8 +513,32 @@ export function agreeInNumber(text: string): string {
     );
 }
 
+/** Cards an effect brings in hand, as far as the piles can tell. */
+function countCardsTaken(
+  { hand, drawPile, discardPile }: CombatState,
+  { type, value }: Effect
+): number {
+  const available =
+    type === "DRAW_CARDS"
+      ? drawPile.length + discardPile.length
+      : type === "MOVE_RANDOM_NON_CLOG_DISCARD_TO_HAND"
+        ? discardPile.length
+        : 0;
+  const room = Math.max(0, GAME_CONSTANTS.MAX_HAND_SIZE - hand.length);
+  return Math.min(value, available, room);
+}
+
 /** What a card gives its hero already counts for its next effects. */
 function withGainedStats(combat: CombatState, effect: Effect): CombatState {
+  const taken = countCardsTaken(combat, effect);
+  if (taken > 0) {
+    const unknown = { instanceId: "", definitionId: "", upgraded: false };
+    const hand = [
+      ...combat.hand,
+      ...Array.from({ length: taken }, () => unknown),
+    ];
+    return { ...combat, hand };
+  }
   if (effect.type === "APPLY_BUFF" && effect.buff === "THORNS") {
     const { player } = combat;
     const buffs = applyBuff(player.buffs, effect.buff, effect.value);

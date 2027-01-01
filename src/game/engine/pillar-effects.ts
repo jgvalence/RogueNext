@@ -13,6 +13,7 @@ import {
   poisonAllEnemies,
   type EffectContext,
 } from "./effects";
+import { openWounds } from "./identity-effects";
 import { gainInk } from "./ink-gain";
 import {
   countLastingPowerCopies,
@@ -264,17 +265,14 @@ export function beatBloodDrum(state: CombatState): CombatState {
   );
   if (uses <= 0) return state;
   const added = getLastingPower(state, "BLEED_BEFORE_REFRAIN");
-  const multiplier = state.relicModifiers?.enemyBleedDamageMultiplier ?? 1;
-  return updateEnemies(counted, (enemy) => {
-    const buffs =
-      added > 0 ? applyBuff(enemy.buffs, "BLEED", added) : enemy.buffs;
-    const damage = Math.round(getBuffStacks(buffs, "BLEED") * multiplier);
-    return {
-      ...enemy,
-      buffs,
-      currentHp: Math.max(0, enemy.currentHp - damage),
-    };
-  });
+  return openWounds(
+    added > 0
+      ? updateEnemies(counted, (enemy) => ({
+          ...enemy,
+          buffs: applyBuff(enemy.buffs, "BLEED", added),
+        }))
+      : counted
+  );
 }
 
 /** Tottering pile: once the hand of the turn is drawn, one more goes round. */

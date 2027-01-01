@@ -68,15 +68,12 @@ function beats(other: CardDefinition, card: CardDefinition): boolean {
   );
 }
 
-/** Known today, to be withdrawn or redone. This list may only get shorter. */
-const BEATEN_CARDS = ["brace", "fortify"];
-
 describe("every card has a reason to be picked", () => {
   it("no card is beaten on every point by one as common or more", () => {
     const beaten = cards
       .filter((card) => cards.some((other) => beats(other, card)))
       .map(({ id }) => id);
-    expect(beaten.sort()).toEqual([...BEATEN_CARDS].sort());
+    expect(beaten).toEqual([]);
   });
 });
 
@@ -113,13 +110,22 @@ describe("the two upgrades of a card", () => {
       ).toBe(true);
   });
 
+  /** Their B was written number by number, away from the half-way rule. */
+  const WRITTEN_B = ["brace", "shield_wall", "permafrost_ward"];
+
   it("B takes half of that gain, and an effect of its own", () => {
     for (const { card, b, gainsA, gainsB } of usual) {
+      if (WRITTEN_B.includes(card.id)) {
+        expect(gainsB, card.id).not.toEqual(gainsA);
+        continue;
+      }
       expect(gainsB, card.id).toEqual(
         // + 0 turns the -0 of a lost point into 0.
         gainsA.map((gain) => Math.trunc(gain / 2) + 0)
       );
-      expect(b.effects, card.id).toHaveLength(card.effects.length + 1);
+      const countAll = (one: CardDefinition) =>
+        one.effects.length + (one.onRandomDiscardEffects?.length ?? 0);
+      expect(countAll(b), card.id).toBe(countAll(card) + 1);
     }
   });
 

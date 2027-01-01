@@ -16,10 +16,14 @@ const BLOCK_EFFECT_TYPES = new Set([
   "BLOCK_ON_INK_OVERFLOW",
   "HERO_BLOCK_ON_ALLY_ACTION",
   "DISTILL_POISON",
+  "BLOCK_PER_CARD_IN_HAND",
+  "BLOCK_IF_SKILL_READ",
+  "BLOCK_IF_NO_ALLY",
 ]);
 
 const INK_EFFECT_TYPES = new Set([
   "GAIN_INK",
+  "INK_PER_UPGRADE",
   "DRAIN_INK",
   "BLOCK_PER_CURRENT_INK",
   "DAMAGE_PER_CURRENT_INK",
@@ -45,10 +49,12 @@ const EXHAUST_EFFECT_TYPES = new Set([
   "POISON_ON_EXHAUST",
   "POISON_PER_EXHAUSTED_CARD",
   "BURN_CLOGS",
+  "OFFER_CHEAPEST_DISCARD",
 ]);
 
 const STRENGTH_EFFECT_TYPES = new Set([
   "GAIN_STRENGTH",
+  "OFFER_CHEAPEST_DISCARD",
   "STRENGTH_ON_EXHAUST",
   "STRENGTH_ON_CLOG",
   "BLOOD_EACH_TURN",
@@ -92,6 +98,7 @@ function inferTagFromEffect(effect: Effect, tags: Set<CardArchetypeTag>): void {
   }
   if (
     effect.type === "BLEED_ON_REFRAIN" ||
+    effect.type === "TRIGGER_BLEED" ||
     effect.buff === "BLEED" ||
     effect.scalingBuff === "BLEED"
   ) {

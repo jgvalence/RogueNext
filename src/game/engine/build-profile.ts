@@ -31,6 +31,7 @@ export function getBuildProfile(card: CardDefinition): BuildProfile {
     const type = effect.type;
     if (
       type === "GAIN_INK" ||
+      type === "INK_PER_UPGRADE" ||
       type === "RHYTHM_REWARD" ||
       type === "INK_ON_ALLY_ACTION" ||
       type === "INK_ON_REFRAIN" ||
@@ -45,6 +46,9 @@ export function getBuildProfile(card: CardDefinition): BuildProfile {
       type === "BLOCK_EACH_TURN" ||
       type === "BLOCK_ON_INK_OVERFLOW" ||
       type === "HERO_BLOCK_ON_ALLY_ACTION" ||
+      type === "BLOCK_IF_SKILL_READ" ||
+      type === "BLOCK_IF_NO_ALLY" ||
+      type === "KEEP_BLOCK_NEXT_TURN" ||
       type === "DISTILL_POISON" ||
       effect.buff === "WARD"
     )
@@ -53,6 +57,7 @@ export function getBuildProfile(card: CardDefinition): BuildProfile {
       type === "DAMAGE_EQUAL_BLOCK" ||
       effect.buff === "THORNS" ||
       type === "THORNS_EACH_TURN" ||
+      type === "THORNS_IF_TARGET_WEAK" ||
       type === "THORNS_ON_EXHAUST" ||
       type === "FROST_EACH_TURN" ||
       type === "KEEP_BLOCK" ||
@@ -86,9 +91,12 @@ export function getBuildProfile(card: CardDefinition): BuildProfile {
       add("poison", "payoff");
     if (type === "POISON_ON_EXHAUST" || type === "POISON_PER_EXHAUSTED_CARD")
       add("poison", "enabler");
-    if (type === "BLEED_ON_REFRAIN") add("bleed", "payoff");
+    if (type === "BLEED_ON_REFRAIN" || type === "TRIGGER_BLEED")
+      add("bleed", "payoff");
     if (
       type === "DRAW_CARDS" ||
+      type === "DRAW_AND_READ" ||
+      type === "ALLY_ACTS_OR_DRAW" ||
       type === "SEND_ALLY_AWAY" ||
       type === "ARCHIVE_AND_DRAW" ||
       type === "THIRD_CARD_REWARD" ||
@@ -101,10 +109,16 @@ export function getBuildProfile(card: CardDefinition): BuildProfile {
     if (
       type === "DAMAGE_PER_DRAWN_THIS_TURN" ||
       effect.damageBonus?.trigger === "PLAYER_DRAW" ||
-      type === "EMPTY_DRAW_PILE_BLOCK"
+      type === "EMPTY_DRAW_PILE_BLOCK" ||
+      type === "BLOCK_PER_CARD_IN_HAND"
     )
       add("draw", "payoff");
-    if (type === "EXHAUST" || type === "BURN_CLOGS") add("exhaust", "enabler");
+    if (
+      type === "EXHAUST" ||
+      type === "BURN_CLOGS" ||
+      type === "OFFER_CHEAPEST_DISCARD"
+    )
+      add("exhaust", "enabler");
     if (
       type.includes("PER_EXHAUSTED") ||
       type === "DAMAGE_ON_EXHAUST" ||
@@ -131,6 +145,7 @@ export function getBuildProfile(card: CardDefinition): BuildProfile {
       add("discard", "payoff");
     if (
       type === "GAIN_STRENGTH" ||
+      type === "OFFER_CHEAPEST_DISCARD" ||
       type === "STRENGTH_ON_INK_SPENT" ||
       type === "STRENGTH_ON_EXHAUST" ||
       type === "STRENGTH_ON_CLOG" ||
@@ -159,11 +174,16 @@ export function getBuildProfile(card: CardDefinition): BuildProfile {
       type === "DAMAGE_PER_DRAWN_THIS_TURN"
     )
       add("archive", "payoff");
-    if (type === "UPGRADE_RANDOM_CARD_IN_HAND" || type === "ARCHIVE_AND_DRAW")
+    if (
+      type === "UPGRADE_RANDOM_CARD_IN_HAND" ||
+      type === "UPGRADE_HAND" ||
+      type === "ARCHIVE_AND_DRAW"
+    )
       add("upgrade", "enabler");
     if (
       type === "DAMAGE_BONUS_IF_UPGRADED_IN_HAND" ||
       type === "DAMAGE_ON_UPGRADE" ||
+      type === "STRIKE_PER_UPGRADED_IN_HAND" ||
       type === "COPY_LAST_CARD_TO_HAND"
     )
       add("upgrade", "payoff");

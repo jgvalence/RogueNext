@@ -104,11 +104,12 @@ describe("a card that copies the last one played", () => {
   const inkedText = (lastPlayedCardDefinitionId?: string) =>
     localizeCardDescription(
       {
-        ...getCardDefinitionById("iron_will")!,
-        effects: getCardDefinitionById("iron_will")!.inkedVariant!.effects,
+        ...getCardDefinitionById("annotated_thesis")!,
+        effects:
+          getCardDefinitionById("annotated_thesis")!.inkedVariant!.effects,
       },
       i18n.t,
-      hold("iron_will", {}, { lastPlayedCardDefinitionId })
+      hold("annotated_thesis", {}, { lastPlayedCardDefinitionId })
     );
 
   it("names it during a fight, or says there is none", () => {
@@ -205,7 +206,9 @@ describe("the real number in parentheses", () => {
         hits.length !== 1 ||
         hits[0]!.type !== "DAMAGE" ||
         // These change Strength or the target before the hit.
-        card.effects.findIndex((e) => e.type === "DAMAGE") !== 0
+        card.effects.findIndex((e) => e.type === "DAMAGE") !== 0 ||
+        // The wound it opens takes HP too, beyond the hit.
+        card.effects.some((e) => e.type === "TRIGGER_BLEED")
       )
         continue;
       for (const [player, extra] of situations) {

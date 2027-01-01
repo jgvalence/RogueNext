@@ -2,6 +2,7 @@ import type { CardDefinition } from "../schemas/cards";
 import type { Effect } from "../schemas/effects";
 import type { EnemyDefinition } from "../schemas/entities";
 import type { BiomeType } from "../schemas/enums";
+import { defineCard } from "./define-card";
 import { enemyDefinitions } from "./enemies";
 import { ENEMIES_WITHOUT_BESTIARY_CARDS_SET } from "./enemy-mastery";
 import { expansionCardDefinitions } from "./expansion-cards";
@@ -287,30 +288,40 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     biome: "LIBRARY",
     isCollectible: false,
   },
-  {
+  defineCard({
     id: "fortify",
     name: "Archive Seal",
     type: "SKILL",
     energyCost: 1,
-    inkCost: 0,
     targeting: "SELF",
     rarity: "COMMON",
-    description: "Gain 8 block.",
-    archetypeTags: ["BLOCK"],
-    effects: [{ type: "BLOCK", value: 8 }],
-    inkedVariant: {
-      description: "Gain 14 block.",
-      effects: [{ type: "BLOCK", value: 14 }],
-      inkMarkCost: 2,
-    },
-    upgrade: {
-      description: "Gain 12 block.",
-      effects: [{ type: "BLOCK", value: 12 }],
-    },
-    isStarterCard: false,
     biome: "LIBRARY",
     characterId: "bibliothecaire",
-  },
+    archetypeTags: ["BLOCK"],
+    description: "Gain 8 block. If discarded at random: gain 8 block.",
+    effects: [{ type: "BLOCK", value: 8 }],
+    onRandomDiscardEffects: [{ type: "BLOCK", value: 8 }],
+    inked: {
+      description: "Gain 14 block.",
+      effects: [{ type: "BLOCK", value: 14 }],
+      upgradedEffects: [{ type: "BLOCK", value: 21 }],
+      inkMarkCost: 2,
+    },
+    a: {
+      description: "Gain 12 block. If discarded at random: gain 12 block.",
+      effects: [{ type: "BLOCK", value: 12 }],
+      onRandomDiscardEffects: [{ type: "BLOCK", value: 12 }],
+    },
+    b: {
+      description:
+        "Gain 10 block. If discarded at random: gain 10 block and draw 1 card.",
+      effects: [{ type: "BLOCK", value: 10 }],
+      onRandomDiscardEffects: [
+        { type: "BLOCK", value: 10 },
+        { type: "DRAW_CARDS", value: 1 },
+      ],
+    },
+  }),
   {
     id: "scholars_focus",
     name: "Scholar's Focus",
@@ -484,38 +495,59 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     biome: "LIBRARY",
     characterId: "scribe",
   },
-  {
+  defineCard({
     id: "double_strike",
     name: "Dual Script",
     type: "ATTACK",
     energyCost: 1,
-    inkCost: 0,
     targeting: "SINGLE_ENEMY",
     rarity: "COMMON",
-    description: "Deal 4 damage twice.",
+    biome: "LIBRARY",
+    characterId: "scribe",
+    description:
+      "Deal 4 damage twice, and once more per other upgraded card in hand (2 more at most).",
     effects: [
       { type: "DAMAGE", value: 4 },
       { type: "DAMAGE", value: 4 },
+      { type: "STRIKE_PER_UPGRADED_IN_HAND", value: 4, limit: 2 },
     ],
-    inkedVariant: {
-      description: "Deal 6 damage twice.",
+    inked: {
+      description:
+        "Deal 6 damage twice, and once more per other upgraded card in hand (2 more at most). Upgrade a random card in your hand for this combat.",
       effects: [
         { type: "DAMAGE", value: 6 },
         { type: "DAMAGE", value: 6 },
+        { type: "STRIKE_PER_UPGRADED_IN_HAND", value: 6, limit: 2 },
+        { type: "UPGRADE_RANDOM_CARD_IN_HAND", value: 1 },
+      ],
+      upgradedEffects: [
+        { type: "DAMAGE", value: 8 },
+        { type: "DAMAGE", value: 8 },
+        { type: "STRIKE_PER_UPGRADED_IN_HAND", value: 8, limit: 2 },
+        { type: "UPGRADE_RANDOM_CARD_IN_HAND", value: 1 },
       ],
       inkMarkCost: 2,
     },
-    upgrade: {
-      description: "Deal 6 damage twice.",
+    a: {
+      description:
+        "Deal 5 damage twice, and once more per other upgraded card in hand (2 more at most).",
       effects: [
-        { type: "DAMAGE", value: 6 },
-        { type: "DAMAGE", value: 6 },
+        { type: "DAMAGE", value: 5 },
+        { type: "DAMAGE", value: 5 },
+        { type: "STRIKE_PER_UPGRADED_IN_HAND", value: 5, limit: 2 },
       ],
     },
-    isStarterCard: false,
-    biome: "LIBRARY",
-    characterId: "scribe",
-  },
+    b: {
+      description:
+        "Deal 4 damage twice, and once more per other upgraded card in hand (2 more at most). Upgrade a random card in your hand for this combat.",
+      effects: [
+        { type: "DAMAGE", value: 4 },
+        { type: "DAMAGE", value: 4 },
+        { type: "STRIKE_PER_UPGRADED_IN_HAND", value: 4, limit: 2 },
+        { type: "UPGRADE_RANDOM_CARD_IN_HAND", value: 1 },
+      ],
+    },
+  }),
   {
     id: "curse_word",
     name: "Curse Word",
@@ -715,38 +747,50 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     characterId: "bibliothecaire",
     isCollectible: false,
   },
-  {
+  defineCard({
     id: "brace",
     name: "Stacked Volumes",
     type: "SKILL",
     energyCost: 1,
-    inkCost: 0,
     targeting: "SELF",
     rarity: "COMMON",
-    description: "Gain 6 block. Draw 1 card.",
+    biome: "LIBRARY",
+    characterId: "bibliothecaire",
+    description: "Draw 1 card, then gain 2 block per card in hand.",
     effects: [
-      { type: "BLOCK", value: 6 },
       { type: "DRAW_CARDS", value: 1 },
+      { type: "BLOCK_PER_CARD_IN_HAND", value: 2 },
     ],
-    inkedVariant: {
-      description: "Gain 9 block. Draw 2 cards.",
+    inked: {
+      description:
+        "Draw 2 cards. Return a card from your discard pile to your hand. Gain 2 block per card in hand.",
       effects: [
-        { type: "BLOCK", value: 9 },
         { type: "DRAW_CARDS", value: 2 },
+        { type: "MOVE_RANDOM_NON_CLOG_DISCARD_TO_HAND", value: 1 },
+        { type: "BLOCK_PER_CARD_IN_HAND", value: 2 },
+      ],
+      upgradedEffects: [
+        { type: "DRAW_CARDS", value: 2 },
+        { type: "MOVE_RANDOM_NON_CLOG_DISCARD_TO_HAND", value: 1 },
+        { type: "BLOCK_PER_CARD_IN_HAND", value: 3 },
       ],
       inkMarkCost: 2,
     },
-    upgrade: {
-      description: "Gain 8 block. Draw 1 card.",
+    a: {
+      description: "Draw 1 card, then gain 3 block per card in hand.",
       effects: [
-        { type: "BLOCK", value: 8 },
         { type: "DRAW_CARDS", value: 1 },
+        { type: "BLOCK_PER_CARD_IN_HAND", value: 3 },
       ],
     },
-    isStarterCard: false,
-    biome: "LIBRARY",
-    characterId: "bibliothecaire",
-  },
+    b: {
+      description: "Draw 2 cards, then gain 2 block per card in hand.",
+      effects: [
+        { type: "DRAW_CARDS", value: 2 },
+        { type: "BLOCK_PER_CARD_IN_HAND", value: 2 },
+      ],
+    },
+  }),
   {
     id: "ink_surge",
     name: "Ink Surge",
@@ -817,38 +861,54 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     biome: "LIBRARY",
     characterId: "scribe",
   },
-  {
+  defineCard({
     id: "iron_will",
     name: "Scribal Resolve",
     type: "SKILL",
     energyCost: 1,
-    inkCost: 0,
     targeting: "SELF",
     rarity: "UNCOMMON",
-    description: "Gain 10 block. Exhaust.",
+    biome: "LIBRARY",
+    characterId: "scribe",
+    description: "Gain 6 block. Upgrade every card in your hand. Exhaust.",
     effects: [
-      { type: "BLOCK", value: 10 },
+      { type: "BLOCK", value: 6 },
+      { type: "UPGRADE_HAND", value: 1 },
       { type: "EXHAUST", value: 0 },
     ],
-    inkedVariant: {
-      description: "Gain 15 block. Exhaust.",
+    inked: {
+      description: "Gain 12 block. Upgrade every card in your hand. Exhaust.",
       effects: [
-        { type: "BLOCK", value: 15 },
+        { type: "BLOCK", value: 12 },
+        { type: "UPGRADE_HAND", value: 1 },
+        { type: "EXHAUST", value: 0 },
+      ],
+      upgradedEffects: [
+        { type: "BLOCK", value: 18 },
+        { type: "UPGRADE_HAND", value: 1 },
         { type: "EXHAUST", value: 0 },
       ],
       inkMarkCost: 2,
     },
-    upgrade: {
-      description: "Gain 15 block. Exhaust.",
+    a: {
+      description: "Gain 10 block. Upgrade every card in your hand. Exhaust.",
       effects: [
-        { type: "BLOCK", value: 15 },
+        { type: "BLOCK", value: 10 },
+        { type: "UPGRADE_HAND", value: 1 },
         { type: "EXHAUST", value: 0 },
       ],
     },
-    isStarterCard: false,
-    biome: "LIBRARY",
-    characterId: "scribe",
-  },
+    b: {
+      description:
+        "Gain 8 block. Upgrade every card in your hand. Exhaust. Gain 1 ink per card upgraded this way.",
+      effects: [
+        { type: "BLOCK", value: 8 },
+        { type: "UPGRADE_HAND", value: 1 },
+        { type: "EXHAUST", value: 0 },
+        { type: "INK_PER_UPGRADE", value: 1 },
+      ],
+    },
+  }),
 
   // =========================================================
   // VIKING biome — cards
@@ -890,37 +950,56 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     isStarterCard: false,
     biome: "VIKING",
   },
-  {
+  defineCard({
     id: "shield_wall",
     name: "Shield Wall",
     type: "SKILL",
     energyCost: 1,
-    inkCost: 0,
     targeting: "SELF",
     rarity: "COMMON",
-    description: "Gain 8 block. Gain 2 block per Weak on enemies.",
+    biome: "VIKING",
+    description: "You and your allies gain 7 block. No ally: 3 more block.",
     effects: [
-      { type: "BLOCK", value: 8 },
-      { type: "BLOCK_PER_DEBUFF", value: 2, buff: "WEAK" },
+      { type: "BLOCK", value: 7 },
+      { type: "BLOCK_ALLIES", value: 7 },
+      { type: "BLOCK_IF_NO_ALLY", value: 3 },
     ],
-    inkedVariant: {
-      description: "Gain 10 block. Gain 3 block per Weak on enemies.",
+    inked: {
+      description:
+        "You and your allies gain 10 block. No ally: 3 more block. Gain 2 Thorns.",
       effects: [
         { type: "BLOCK", value: 10 },
-        { type: "BLOCK_PER_DEBUFF", value: 3, buff: "WEAK" },
+        { type: "BLOCK_ALLIES", value: 10 },
+        { type: "BLOCK_IF_NO_ALLY", value: 3 },
+        { type: "APPLY_BUFF", value: 2, buff: "THORNS" },
+      ],
+      upgradedEffects: [
+        { type: "BLOCK", value: 14 },
+        { type: "BLOCK_ALLIES", value: 14 },
+        { type: "BLOCK_IF_NO_ALLY", value: 4 },
+        { type: "APPLY_BUFF", value: 3, buff: "THORNS" },
       ],
       inkMarkCost: 2,
     },
-    upgrade: {
-      description: "Gain 11 block. Gain 2 block per Weak on enemies.",
+    a: {
+      description: "You and your allies gain 10 block. No ally: 4 more block.",
       effects: [
-        { type: "BLOCK", value: 11 },
-        { type: "BLOCK_PER_DEBUFF", value: 2, buff: "WEAK" },
+        { type: "BLOCK", value: 10 },
+        { type: "BLOCK_ALLIES", value: 10 },
+        { type: "BLOCK_IF_NO_ALLY", value: 4 },
       ],
     },
-    isStarterCard: false,
-    biome: "VIKING",
-  },
+    b: {
+      description:
+        "You and your allies gain 8 block. No ally: 4 more block. Gain 2 Thorns.",
+      effects: [
+        { type: "BLOCK", value: 8 },
+        { type: "BLOCK_ALLIES", value: 8 },
+        { type: "BLOCK_IF_NO_ALLY", value: 4 },
+        { type: "APPLY_BUFF", value: 2, buff: "THORNS" },
+      ],
+    },
+  }),
   {
     id: "rune_strike",
     name: "Rune Strike",
@@ -1675,64 +1754,88 @@ const baseLootableCardDefinitions: CardDefinition[] = [
   // =========================================================
   // AZTEC biome — cards
   // =========================================================
-  {
+  defineCard({
     id: "obsidian_jab",
     name: "Obsidian Jab",
     type: "ATTACK",
     energyCost: 1,
-    inkCost: 0,
     targeting: "SINGLE_ENEMY",
     rarity: "COMMON",
+    biome: "AZTEC",
     description:
-      "Deal 6 damage. If the target already has Bleed, deal 6 damage.",
+      "Deal 4 damage. Apply 2 Bleed, then trigger the target's Bleed.",
     effects: [
-      { type: "DAMAGE", value: 6 },
-      { type: "DAMAGE_IF_TARGET_HAS_DEBUFF", value: 6, buff: "BLEED" },
+      { type: "DAMAGE", value: 4 },
+      { type: "APPLY_DEBUFF", value: 2, buff: "BLEED", duration: 4 },
+      { type: "TRIGGER_BLEED", value: 1 },
     ],
-    inkedVariant: {
+    inked: {
       description:
-        "Deal 8 damage. If the target already has Bleed, deal 9 damage.",
+        "Deal 6 damage. Apply 4 Bleed, then trigger the target's Bleed.",
       effects: [
-        { type: "DAMAGE", value: 8 },
-        { type: "DAMAGE_IF_TARGET_HAS_DEBUFF", value: 9, buff: "BLEED" },
+        { type: "DAMAGE", value: 6 },
+        { type: "APPLY_DEBUFF", value: 4, buff: "BLEED", duration: 4 },
+        { type: "TRIGGER_BLEED", value: 1 },
+      ],
+      upgradedEffects: [
+        { type: "DAMAGE", value: 9 },
+        { type: "APPLY_DEBUFF", value: 5, buff: "BLEED", duration: 4 },
+        { type: "TRIGGER_BLEED", value: 1 },
       ],
       inkMarkCost: 2,
     },
-    upgrade: {
+    a: {
       description:
-        "Deal 8 damage. If the target already has Bleed, deal 9 damage.",
+        "Deal 6 damage. Apply 3 Bleed, then trigger the target's Bleed.",
       effects: [
-        { type: "DAMAGE", value: 8 },
-        { type: "DAMAGE_IF_TARGET_HAS_DEBUFF", value: 9, buff: "BLEED" },
+        { type: "DAMAGE", value: 6 },
+        { type: "APPLY_DEBUFF", value: 3, buff: "BLEED", duration: 4 },
+        { type: "TRIGGER_BLEED", value: 1 },
       ],
     },
-    isStarterCard: false,
-    biome: "AZTEC",
-  },
-  {
+    b: {
+      description:
+        "Deal 5 damage. Apply 2 Bleed, then trigger the target's Bleed. Draw 1 card.",
+      effects: [
+        { type: "DAMAGE", value: 5 },
+        { type: "APPLY_DEBUFF", value: 2, buff: "BLEED", duration: 4 },
+        { type: "TRIGGER_BLEED", value: 1 },
+        { type: "DRAW_CARDS", value: 1 },
+      ],
+    },
+  }),
+  defineCard({
     id: "sun_ritual",
     name: "Sun Ritual",
     type: "SKILL",
     energyCost: 1,
-    inkCost: 0,
     targeting: "SELF",
     rarity: "UNCOMMON",
-    description: "Gain 7 block. Gain 1 Strength.",
+    biome: "AZTEC",
+    description:
+      "Gain 8 block. Exhaust the cheapest card of your discard pile: gain 2 Strength.",
     effects: [
-      { type: "BLOCK", value: 7 },
-      { type: "GAIN_STRENGTH", value: 1 },
+      { type: "BLOCK", value: 8 },
+      { type: "OFFER_CHEAPEST_DISCARD", value: 2 },
     ],
-    inkedVariant: null,
-    upgrade: {
-      description: "Gain 11 block. Gain 1 Strength.",
+    a: {
+      description:
+        "Gain 12 block. Exhaust the cheapest card of your discard pile: gain 2 Strength.",
       effects: [
-        { type: "BLOCK", value: 11 },
-        { type: "GAIN_STRENGTH", value: 1 },
+        { type: "BLOCK", value: 12 },
+        { type: "OFFER_CHEAPEST_DISCARD", value: 2 },
       ],
     },
-    isStarterCard: false,
-    biome: "AZTEC",
-  },
+    b: {
+      description:
+        "Gain 10 block. Exhaust the cheapest card of your discard pile: gain 2 Strength. Draw 1 card.",
+      effects: [
+        { type: "BLOCK", value: 10 },
+        { type: "OFFER_CHEAPEST_DISCARD", value: 2 },
+        { type: "DRAW_CARDS", value: 1 },
+      ],
+    },
+  }),
   {
     id: "blood_offering",
     name: "Blood Offering",
@@ -2042,30 +2145,41 @@ const baseLootableCardDefinitions: CardDefinition[] = [
   // =========================================================
   // RUSSIAN biome — cards
   // =========================================================
-  {
+  defineCard({
     id: "frost_nail",
     name: "Frost Nail",
     type: "ATTACK",
     energyCost: 1,
-    inkCost: 0,
     targeting: "SINGLE_ENEMY",
     rarity: "COMMON",
-    description: "Deal 7 damage. Deal 3 damage per Weak on target.",
+    biome: "RUSSIAN",
+    description:
+      "Deal 7 damage. Gain 1 Thorns, and 2 more if the target is Weak.",
     effects: [
       { type: "DAMAGE", value: 7 },
-      { type: "DAMAGE_PER_DEBUFF", value: 3, buff: "WEAK" },
+      { type: "APPLY_BUFF", value: 1, buff: "THORNS" },
+      { type: "THORNS_IF_TARGET_WEAK", value: 2 },
     ],
-    inkedVariant: null,
-    upgrade: {
-      description: "Deal 10 damage. Deal 3 damage per Weak on target.",
+    a: {
+      description:
+        "Deal 10 damage. Gain 2 Thorns, and 2 more if the target is Weak.",
       effects: [
         { type: "DAMAGE", value: 10 },
-        { type: "DAMAGE_PER_DEBUFF", value: 3, buff: "WEAK" },
+        { type: "APPLY_BUFF", value: 2, buff: "THORNS" },
+        { type: "THORNS_IF_TARGET_WEAK", value: 2 },
       ],
     },
-    isStarterCard: false,
-    biome: "RUSSIAN",
-  },
+    b: {
+      description:
+        "Deal 8 damage. Gain 1 Thorns, and 2 more if the target is Weak. Apply 1 Weak.",
+      effects: [
+        { type: "DAMAGE", value: 8 },
+        { type: "APPLY_BUFF", value: 1, buff: "THORNS" },
+        { type: "THORNS_IF_TARGET_WEAK", value: 2 },
+        { type: "APPLY_DEBUFF", value: 1, buff: "WEAK", duration: 2 },
+      ],
+    },
+  }),
   {
     id: "iron_samovar",
     name: "Iron Samovar",
@@ -2141,37 +2255,48 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     isStarterCard: false,
     biome: "RUSSIAN",
   },
-  {
+  defineCard({
     id: "permafrost_ward",
     name: "Permafrost Ward",
     type: "SKILL",
     energyCost: 2,
-    inkCost: 0,
-    targeting: "SINGLE_ENEMY",
+    targeting: "SELF",
     rarity: "UNCOMMON",
-    description: "Gain 24 block. Apply 2 Weak.",
+    biome: "RUSSIAN",
+    description: "Gain 20 block. Keep up to 10 block next turn.",
     effects: [
-      { type: "BLOCK", value: 24 },
-      { type: "APPLY_DEBUFF", value: 2, buff: "WEAK", duration: 2 },
+      { type: "BLOCK", value: 20 },
+      { type: "KEEP_BLOCK_NEXT_TURN", value: 10 },
     ],
-    inkedVariant: {
-      description: "Gain 31 block. Apply 3 Weak.",
+    inked: {
+      description: "Gain 26 block. Keep up to 20 block next turn.",
       effects: [
-        { type: "BLOCK", value: 31 },
-        { type: "APPLY_DEBUFF", value: 3, buff: "WEAK", duration: 2 },
+        { type: "BLOCK", value: 26 },
+        { type: "KEEP_BLOCK_NEXT_TURN", value: 20 },
+      ],
+      upgradedEffects: [
+        { type: "BLOCK", value: 34 },
+        { type: "KEEP_BLOCK_NEXT_TURN", value: 26 },
       ],
       inkMarkCost: 2,
     },
-    upgrade: {
-      description: "Gain 31 block. Apply 3 Weak.",
+    a: {
+      description: "Gain 28 block. Keep up to 14 block next turn.",
       effects: [
-        { type: "BLOCK", value: 31 },
-        { type: "APPLY_DEBUFF", value: 3, buff: "WEAK", duration: 2 },
+        { type: "BLOCK", value: 28 },
+        { type: "KEEP_BLOCK_NEXT_TURN", value: 14 },
       ],
     },
-    isStarterCard: false,
-    biome: "RUSSIAN",
-  },
+    b: {
+      description:
+        "Gain 24 block. Keep up to 10 block next turn. Gain 3 Thorns.",
+      effects: [
+        { type: "BLOCK", value: 24 },
+        { type: "KEEP_BLOCK_NEXT_TURN", value: 10 },
+        { type: "APPLY_BUFF", value: 3, buff: "THORNS" },
+      ],
+    },
+  }),
 
   // =========================================================
   // AFRICAN biome — cards
@@ -2259,37 +2384,53 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     isStarterCard: false,
     biome: "AFRICAN",
   },
-  {
+  defineCard({
     id: "spirit_drum",
     name: "Spirit Drum",
     type: "SKILL",
     energyCost: 1,
-    inkCost: 0,
     targeting: "SELF",
     rarity: "COMMON",
-    description: "Draw 2 cards. Gain 2 block.",
+    biome: "AFRICAN",
+    description:
+      "Draw 1 card. An ally acts at once. No ally: draw 1 more card.",
     effects: [
-      { type: "DRAW_CARDS", value: 2 },
-      { type: "BLOCK", value: 2 },
+      { type: "DRAW_CARDS", value: 1 },
+      { type: "ALLY_ACTS_OR_DRAW", value: 1 },
     ],
-    inkedVariant: {
-      description: "Draw 2 cards. Gain 5 block.",
+    inked: {
+      description:
+        "Draw 2 cards. An ally acts at once. No ally: draw 1 more card. Upgrade a random card in your hand for this combat.",
       effects: [
         { type: "DRAW_CARDS", value: 2 },
-        { type: "BLOCK", value: 5 },
+        { type: "ALLY_ACTS_OR_DRAW", value: 1 },
+        { type: "UPGRADE_RANDOM_CARD_IN_HAND", value: 1 },
+      ],
+      upgradedEffects: [
+        { type: "DRAW_CARDS", value: 3 },
+        { type: "ALLY_ACTS_OR_DRAW", value: 1 },
+        { type: "UPGRADE_RANDOM_CARD_IN_HAND", value: 1 },
       ],
       inkMarkCost: 2,
     },
-    upgrade: {
-      description: "Draw 2 cards. Gain 5 block.",
+    a: {
+      description:
+        "Draw 2 cards. An ally acts at once. No ally: draw 1 more card.",
       effects: [
         { type: "DRAW_CARDS", value: 2 },
+        { type: "ALLY_ACTS_OR_DRAW", value: 1 },
+      ],
+    },
+    b: {
+      description:
+        "Draw 1 card. An ally acts at once. No ally: draw 1 more card. Gain 5 block.",
+      effects: [
+        { type: "DRAW_CARDS", value: 1 },
+        { type: "ALLY_ACTS_OR_DRAW", value: 1 },
         { type: "BLOCK", value: 5 },
       ],
     },
-    isStarterCard: false,
-    biome: "AFRICAN",
-  },
+  }),
   {
     id: "anansis_web",
     name: "Anansi's Web",
@@ -4102,33 +4243,42 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     biome: "RUSSIAN",
     characterId: "scribe",
   },
-  {
+  defineCard({
     id: "firebird_script",
     name: "Firebird Script",
     type: "SKILL",
     energyCost: 1,
-    inkCost: 0,
     targeting: "SELF",
     rarity: "UNCOMMON",
-    description: "Gain 3 ink. Gain 6 block. Gain 1 Strength.",
-    effects: [
-      { type: "GAIN_INK", value: 3 },
-      { type: "BLOCK", value: 6 },
-      { type: "GAIN_STRENGTH", value: 1 },
-    ],
-    inkedVariant: null,
-    upgrade: {
-      description: "Gain 4 ink. Gain 8 block. Gain 1 Strength.",
-      effects: [
-        { type: "GAIN_INK", value: 4 },
-        { type: "BLOCK", value: 8 },
-        { type: "GAIN_STRENGTH", value: 1 },
-      ],
-    },
-    isStarterCard: false,
     biome: "RUSSIAN",
     characterId: "scribe",
-  },
+    description:
+      "Gain 9 block. Gain 1 Strength. Borrow 1 Energy now; repay it at the start of upcoming turns.",
+    effects: [
+      { type: "BLOCK", value: 9 },
+      { type: "GAIN_STRENGTH", value: 1 },
+      { type: "TAKE_ENERGY_DEBT", value: 1 },
+    ],
+    a: {
+      description:
+        "Gain 13 block. Gain 1 Strength. Borrow 1 Energy now; repay it at the start of upcoming turns.",
+      effects: [
+        { type: "BLOCK", value: 13 },
+        { type: "GAIN_STRENGTH", value: 1 },
+        { type: "TAKE_ENERGY_DEBT", value: 1 },
+      ],
+    },
+    b: {
+      description:
+        "Gain 11 block. Gain 1 Strength. Borrow 1 Energy now; repay it at the start of upcoming turns. Gain 2 ink.",
+      effects: [
+        { type: "BLOCK", value: 11 },
+        { type: "GAIN_STRENGTH", value: 1 },
+        { type: "TAKE_ENERGY_DEBT", value: 1 },
+        { type: "GAIN_INK", value: 2 },
+      ],
+    },
+  }),
   {
     id: "baba_yaga_deal",
     name: "Baba Yaga's Deal",
@@ -6060,35 +6210,45 @@ const baseLootableCardDefinitions: CardDefinition[] = [
     characterId: "bibliothecaire",
     isCollectible: false,
   },
-  {
+  defineCard({
     id: "sphinx_riddle",
     name: "Sphinx Riddle",
     type: "SKILL",
     energyCost: 1,
-    inkCost: 0,
-    targeting: "ALL_ENEMIES",
+    targeting: "SELF",
     rarity: "UNCOMMON",
-    description:
-      "Apply 2 Vulnerable to ALL enemies. Draw 1 card. Gain 1 Focus.",
-    effects: [
-      { type: "APPLY_DEBUFF", value: 2, buff: "VULNERABLE", duration: 2 },
-      { type: "DRAW_CARDS", value: 1 },
-      { type: "GAIN_FOCUS", value: 1 },
-    ],
-    inkedVariant: null,
-    upgrade: {
-      description:
-        "Apply 3 Vulnerable to ALL enemies. Draw 1 card. Gain 1 Focus.",
-      effects: [
-        { type: "APPLY_DEBUFF", value: 3, buff: "VULNERABLE", duration: 2 },
-        { type: "DRAW_CARDS", value: 1 },
-        { type: "GAIN_FOCUS", value: 1 },
-      ],
-    },
-    isStarterCard: false,
     biome: "GREEK",
     characterId: "bibliothecaire",
-  },
+    description:
+      "Draw 1 card. An Attack: apply 2 Vulnerable to ALL enemies. A Skill: gain 8 block. A Power: gain 1 Energy.",
+    effects: [
+      { type: "DRAW_AND_READ", value: 1 },
+      { type: "VULNERABLE_IF_ATTACK_READ", value: 2 },
+      { type: "BLOCK_IF_SKILL_READ", value: 8 },
+      { type: "ENERGY_IF_POWER_READ", value: 1 },
+    ],
+    a: {
+      description:
+        "Draw 1 card. An Attack: apply 3 Vulnerable to ALL enemies. A Skill: gain 12 block. A Power: gain 2 Energy.",
+      effects: [
+        { type: "DRAW_AND_READ", value: 1 },
+        { type: "VULNERABLE_IF_ATTACK_READ", value: 3 },
+        { type: "BLOCK_IF_SKILL_READ", value: 12 },
+        { type: "ENERGY_IF_POWER_READ", value: 2 },
+      ],
+    },
+    b: {
+      description:
+        "Draw 1 card. An Attack: apply 2 Vulnerable to ALL enemies. A Skill: gain 10 block. A Power: gain 1 Energy. Draw 1 more card.",
+      effects: [
+        { type: "DRAW_AND_READ", value: 1 },
+        { type: "VULNERABLE_IF_ATTACK_READ", value: 2 },
+        { type: "BLOCK_IF_SKILL_READ", value: 10 },
+        { type: "ENERGY_IF_POWER_READ", value: 1 },
+        { type: "DRAW_CARDS", value: 1 },
+      ],
+    },
+  }),
   {
     id: "apollos_archive",
     name: "Apollo's Archive",
@@ -8896,9 +9056,7 @@ const TRANSFORMATIVE_INK_EFFECTS: Record<string, Effect> = {
   healing_script: { type: "GAIN_INK", value: 2 },
   rage_of_ages: { type: "TAKE_ENERGY_DEBT", value: 1 },
   final_chapter: { type: "DAMAGE_PER_DOT_STACKS", value: 1 },
-  brace: { type: "MOVE_RANDOM_NON_CLOG_DISCARD_TO_HAND", value: 1 },
   berserker_charge: { type: "NEXT_CARD_DOUBLE_DAMAGE", value: 1 },
-  shield_wall: { type: "APPLY_BUFF", value: 2, buff: "THORNS" },
   saga_of_blood: { type: "BLOCK_PER_EXHAUSTED_CARD", value: 2 },
   olympian_guard: { type: "GAIN_STRENGTH", value: 1 },
   labyrinth: { type: "RETAIN_CARDS", value: 1 },
@@ -9074,6 +9232,18 @@ function inkSpecializationCandidates(card: CardDefinition): Array<{
   return card.type === "ATTACK" ? [...attackOnly, ...selfSafe] : selfSafe;
 }
 
+/** Their Ink version is written whole, with nothing to add. */
+const WRITTEN_IN_INK = new Set([
+  "heavy_strike",
+  "brace",
+  "iron_will",
+  "double_strike",
+  "shield_wall",
+  "spirit_drum",
+  "obsidian_jab",
+  "permafrost_ward",
+]);
+
 /**
  * Completes the creative Ink pass without making every common card complex:
  * all uncommon/rare numeric variants and half of common numeric variants gain
@@ -9081,8 +9251,7 @@ function inkSpecializationCandidates(card: CardDefinition): Array<{
  */
 function applyCreativeInkSpecialization(card: CardDefinition): CardDefinition {
   if (!card.inkedVariant || TRANSFORMATIVE_INK_EFFECTS[card.id]) return card;
-  // Striking every enemy is already a new role.
-  if (card.id === "heavy_strike") return card;
+  if (WRITTEN_IN_INK.has(card.id)) return card;
   if (effectPattern(card.effects) !== effectPattern(card.inkedVariant.effects))
     return card;
   if (card.rarity === "COMMON" && stableCardParity(card.id) !== 0) return card;

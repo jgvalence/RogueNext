@@ -3263,6 +3263,26 @@ export const en = {
     STRENGTH_IF_ENEMY_DIED:
       "If an enemy died this turn, gain {{value}} Strength",
   },
+  identityEffects: {
+    BLOCK_PER_CARD_IN_HAND: "Gain {{value}} block per card in hand",
+    DRAW_AND_READ: "Draw {{value}} card(s)",
+    VULNERABLE_IF_ATTACK_READ:
+      "An Attack: apply {{value}} Vulnerable to all enemies (2 turns)",
+    BLOCK_IF_SKILL_READ: "A Skill: gain {{value}} block",
+    ENERGY_IF_POWER_READ: "A Power: gain {{value}} energy",
+    UPGRADE_HAND: "Upgrade every card in your hand",
+    INK_PER_UPGRADE: "Gain {{value}} ink per card upgraded this way",
+    STRIKE_PER_UPGRADED_IN_HAND:
+      "Strike once more per other upgraded card in hand ({{limit}} more at most)",
+    BLOCK_ALLIES: "Your allies gain {{value}} block",
+    BLOCK_IF_NO_ALLY: "No ally: {{value}} more block",
+    ALLY_ACTS_OR_DRAW:
+      "An ally acts at once. No ally: draw {{value}} more card(s)",
+    TRIGGER_BLEED: "Trigger the target's Bleed",
+    THORNS_IF_TARGET_WEAK: "If the target is Weak: {{value}} more Thorns",
+    OFFER_CHEAPEST_DISCARD:
+      "Exhaust the cheapest card of your discard pile: gain {{value}} Strength",
+  },
   pillarEffects: {
     DISTILL_POISON:
       "Remove half the Poison of an enemy: gain as much Block (max {{value}}) and 1 Ink per 4",

@@ -73,6 +73,7 @@ import {
   resolvePillarEffect,
   strikeWithHealing,
 } from "./pillar-effects";
+import { isIdentityEffect, resolveIdentityEffect } from "./identity-effects";
 import { registerFenrirHuntHit } from "./fenrir";
 import { registerHydraDamage, synchronizeHydraCombatState } from "./hydra";
 import { synchronizeMedusaCombatState } from "./medusa";
@@ -1891,6 +1892,13 @@ function resolveEffectInternal(
     return addLastingPower(state, effect.type, effect.value);
   if (isPillarEffect(effect.type))
     return resolvePillarEffect(state, { ...effect, type: effect.type }, ctx);
+  if (isIdentityEffect(effect.type))
+    return resolveIdentityEffect(
+      state,
+      { ...effect, type: effect.type },
+      ctx,
+      rng
+    );
 
   switch (effect.type) {
     case "DAMAGE":
@@ -2971,6 +2979,7 @@ export function resolveEffects(
     const isDoubled = (e: Effect) =>
       (e.type === "DAMAGE" && ctx.target !== "player") ||
       e.type === "COIN_FLIP" ||
+      e.type === "STRIKE_PER_UPGRADED_IN_HAND" ||
       (e.type === "DAMAGE_WITHOUT_BLOCK" && current.player.block <= 0) ||
       e.type === "DAMAGE_BONUS_IF_UPGRADED_IN_HAND";
     if (effects.some(isDoubled)) {

@@ -3140,6 +3140,26 @@ export const fr = {
     STRENGTH_IF_ENEMY_DIED:
       "Si un ennemi est mort ce tour, gagne {{value}} Force",
   },
+  identityEffects: {
+    BLOCK_PER_CARD_IN_HAND: "Gagne {{value}} armure par carte en main",
+    DRAW_AND_READ: "Pioche {{value}} carte(s)",
+    VULNERABLE_IF_ATTACK_READ:
+      "Si c’est une Attaque : applique {{value}} Vulnérable à tous les ennemis (2 tours)",
+    BLOCK_IF_SKILL_READ: "Une Compétence : gagne {{value}} armure",
+    ENERGY_IF_POWER_READ: "Un Pouvoir : gagne {{value}} énergie",
+    UPGRADE_HAND: "Améliore toutes les cartes de votre main",
+    INK_PER_UPGRADE: "Gagne {{value}} encre par carte améliorée ainsi",
+    STRIKE_PER_UPGRADED_IN_HAND:
+      "Frappe une fois de plus par autre carte améliorée en main ({{limit}} de plus au maximum)",
+    BLOCK_ALLIES: "Vos alliés gagnent {{value}} armure",
+    BLOCK_IF_NO_ALLY: "Sans allié : {{value}} armure de plus",
+    ALLY_ACTS_OR_DRAW:
+      "Un allié agit aussitôt. Sans allié : pioche {{value}} carte(s) de plus",
+    TRIGGER_BLEED: "Déclenche le Saignement de la cible",
+    THORNS_IF_TARGET_WEAK: "Si la cible est Faible : {{value}} Épines de plus",
+    OFFER_CHEAPEST_DISCARD:
+      "Épuise la carte la moins chère de votre défausse : gagne {{value}} Force",
+  },
   pillarEffects: {
     DISTILL_POISON:
       "Retire la moitié du Poison d’un ennemi : gagne autant d’Armure (max. {{value}}) et 1 Encre par tranche de 4",
