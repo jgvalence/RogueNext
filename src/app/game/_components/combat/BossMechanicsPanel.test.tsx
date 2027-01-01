@@ -9,8 +9,8 @@ const flag = (name: string) => `chapter_guardian_${name}`;
 
 it("keeps the Guardian's bindings in sight, broken ones included", async () => {
   await i18n.changeLanguage("fr");
-  const view = (flags: Record<string, number>) => {
-    const combat = makeTestCombat();
+  const view = (flags: Record<string, number>, turnNumber = 2) => {
+    const combat = makeTestCombat({ turnNumber });
     combat.enemies = [
       {
         ...combat.enemies[0]!,
@@ -31,11 +31,32 @@ it("keeps the Guardian's bindings in sight, broken ones included", async () => {
     })
   );
   expect(
-    screen.getByText("Liens · Attaques ✓ · Armure 5/12 · Encre 0/3")
+    screen.getByText(
+      "Liens · Attaques ✓ · Armure 5/12 · Encre 0/3 · refaits au tour 3"
+    )
+  ).toBeInTheDocument();
+  rerender(view({}));
+  expect(
+    screen.getByText("Liens · Attaques 0/3 · Armure 0/12 · Encre 0/3")
+  ).toBeInTheDocument();
+  rerender(
+    view({ [flag("binding_ink_active")]: 0, [flag("rebind_pending")]: 1 }, 3)
+  );
+  expect(
+    screen.getByText(
+      "Liens · Attaques 0/3 · Armure 0/12 · Encre ✓ · refaits après ce tour"
+    )
   ).toBeInTheDocument();
   rerender(view({ [flag("open_chapter")]: 1 }));
   expect(screen.getByText(/Les 3 liens sont brisés/)).toHaveTextContent("×1,5");
-  rerender(view({ [flag("rebind_pending")]: 1 }));
+  rerender(
+    view({
+      [flag("binding_martial_active")]: 0,
+      [flag("binding_script_active")]: 0,
+      [flag("binding_ink_active")]: 0,
+      [flag("rebind_pending")]: 1,
+    })
+  );
   expect(screen.getByText("Il va refaire ses 3 liens")).toBeInTheDocument();
 });
 

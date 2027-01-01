@@ -8,7 +8,10 @@ import {
   hasEnteredPhaseTwo,
   hasPhaseGate,
 } from "@/game/engine/boss-mechanics/phase-two";
-import { getChapterGuardianUiState } from "@/game/engine/chapter-guardian";
+import {
+  getChapterGuardianRebindTurn,
+  getChapterGuardianUiState,
+} from "@/game/engine/chapter-guardian";
 import type { CombatState } from "@/game/schemas/combat-state";
 import type { EnemyState } from "@/game/schemas/entities";
 import { bossGuides } from "@/game/data/boss-guides";
@@ -28,6 +31,7 @@ import {
  */
 function bindingsSummary(
   enemy: EnemyState,
+  turnNumber: number,
   t: TFunction,
   language: string
 ): string | null {
@@ -39,8 +43,12 @@ function bindingsSummary(
       multiplier: state.openChapterDamageMultiplier.toLocaleString(language),
     });
   }
-  if (state.rebindPending) return t(`${key}.summaryRebind`);
-  const progress = (["martial", "script", "ink"] as const).map((binding) =>
+  const bindings = ["martial", "script", "ink"] as const;
+  const broken = bindings.filter((binding) => !state[`${binding}Active`]);
+  if (state.rebindPending && broken.length === bindings.length) {
+    return t(`${key}.summaryRebind`);
+  }
+  const progress = bindings.map((binding) =>
     state[`${binding}Active`]
       ? t(`${key}.${binding}Compact`, {
           progress: state[`${binding}Progress`],
@@ -48,6 +56,16 @@ function bindingsSummary(
         })
       : t(`${key}.${binding}Broken`)
   );
+  // What he will undo, and when: the player chooses what to break by it.
+  if (state.rebindPending) {
+    progress.push(t(`${key}.summaryRebindDue`));
+  } else if (broken.length > 0) {
+    progress.push(
+      t(`${key}.summaryRebindTurn`, {
+        turn: getChapterGuardianRebindTurn(turnNumber),
+      })
+    );
+  }
   return t(`${key}.summary`, { progress: progress.join(" · ") });
 }
 
@@ -130,7 +148,7 @@ export function BossMechanicsPanel({
             className="cursor-pointer font-semibold focus-visible:outline focus-visible:outline-2"
           >
             <span className="boss-rule-title">
-              {bindingsSummary(enemy, t, i18n.language) ?? (
+              {bindingsSummary(enemy, combat.turnNumber, t, i18n.language) ?? (
                 <>
                   {localizeEnemyName(enemy.definitionId, enemy.definitionId)} —{" "}
                   {french ? "Objectif et progression" : "Goal and progress"}

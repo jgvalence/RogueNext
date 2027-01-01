@@ -241,10 +241,11 @@ describe("enemy intent previews", () => {
     const hit = enemyDefs.get(enemy.definitionId)!.abilities[0]!.effects[0]!;
     const damage = () =>
       computeEnemyEffectDamagePreview(combat, enemy, "player", hit);
-    expect(damage()).toBe(18 + 4 + 2);
+    const bindings = 6;
+    expect(damage()).toBe(18 + 4 + 2 + bindings);
     enemy.mechanicFlags = { chapter_guardian_phase2: 1 };
     enemy.buffs = [{ type: "STRENGTH", stacks: 6 }];
-    expect(damage()).toBe(18 + 6);
+    expect(damage()).toBe(18 + 6 + bindings);
   });
 
   it("announces a delayed strike only when the guard is visible", async () => {

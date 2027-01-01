@@ -3053,6 +3053,8 @@ export const fr = {
       summaryRebind: "Il va refaire ses 3 liens",
       martialBroken: "Attaques ✓",
       scriptBroken: "Armure ✓",
+      summaryRebindDue: "refaits après ce tour",
+      summaryRebindTurn: "refaits au tour {{turn}}",
       inkBroken: "Encre ✓",
       brokenDetail:
         "Brisé : il n'a plus d'effet jusqu'à ce que le Gardien refasse ses liens.",
@@ -3063,18 +3065,19 @@ export const fr = {
       openCompact: "Ouvert ×{{multiplier}}",
       rebindCompact: "Reliure !",
       martialDetail:
-        "Tant qu'il tient, chacun de vos coups fait {{cap}} dégâts au maximum. Pour le briser : jouez {{threshold}} Attaques ce tour ({{progress}}/{{threshold}}).",
+        "Tant qu'il tient, chacun de vos coups fait {{cap}} dégâts au maximum, et chaque coup du Gardien fait {{bonus}} dégâts de plus. Pour le briser : jouez {{threshold}} Attaques ce tour ({{progress}}/{{threshold}}).",
       scriptLabel: "Lien du script",
       scriptDetail:
-        "Tant qu'il tient, votre premier gain d'Armure du tour donne +{{punish}} Armure au Gardien. Pour le briser : gagnez {{threshold}} Armure ce tour ({{progress}}/{{threshold}}) avec vos cartes, vos pouvoirs ou une potion. L'Armure reçue au début du tour ne compte pas.",
+        "Tant qu'il tient, votre premier gain d'Armure du tour donne +{{punish}} Armure au Gardien, et chacun de ses coups fait {{bonus}} dégâts de plus. Pour le briser : gagnez {{threshold}} Armure ce tour ({{progress}}/{{threshold}}) avec vos cartes, vos pouvoirs ou une potion. L'Armure reçue au début du tour ne compte pas.",
       inkLabel: "Lien d'encre",
       inkDetail:
-        "Tant qu'il tient, votre première dépense d'Encre du tour ajoute « {{card}} » à votre défausse. Pour le briser : dépensez {{threshold}} Encre ce tour ({{progress}}/{{threshold}}) : cartes, pouvoirs et réécriture comptent.",
+        "Tant qu'il tient, votre première dépense d'Encre du tour ajoute « {{card}} » à votre défausse, et chaque coup du Gardien fait {{bonus}} dégâts de plus. Pour le briser : dépensez {{threshold}} Encre ce tour ({{progress}}/{{threshold}}) : cartes, pouvoirs et réécriture comptent.",
       openLabel: "Chapitre ouvert",
       openDetail:
         "Tous les liens sont brisés : le Gardien perd son Armure et subit ×{{multiplier}} dégâts jusqu'à la fin de votre tour. Frappez fort maintenant.",
       rebindLabel: "Reliure imminente",
-      rebindDetail: "Sa prochaine action restaure les trois liens.",
+      rebindDetail:
+        "Il passe sa prochaine action à refaire ses liens brisés, au lieu d'attaquer.",
     },
     archivist: {
       inkwellsLabel: "Encriers de l'Archiviste",

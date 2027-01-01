@@ -3177,6 +3177,8 @@ export const en = {
       summaryRebind: "He is about to restore his 3 bindings",
       martialBroken: "Attacks ✓",
       scriptBroken: "Block ✓",
+      summaryRebindDue: "restored after this turn",
+      summaryRebindTurn: "restored on turn {{turn}}",
       inkBroken: "Ink ✓",
       brokenDetail: "Broken: it has no effect until the Guardian rebinds.",
       martialLabel: "Martial Binding",
@@ -3186,18 +3188,19 @@ export const en = {
       openCompact: "Open ×{{multiplier}}",
       rebindCompact: "Rebind!",
       martialDetail:
-        "While it holds, each of your hits deals {{cap}} damage at most. To break it: play {{threshold}} Attacks this turn ({{progress}}/{{threshold}}).",
+        "While it holds, each of your hits deals {{cap}} damage at most, and each of the Guardian's hits deals {{bonus}} more damage. To break it: play {{threshold}} Attacks this turn ({{progress}}/{{threshold}}).",
       scriptLabel: "Script Binding",
       scriptDetail:
-        "While it holds, your first Block gain each turn grants the Guardian +{{punish}} Block. To break it: gain {{threshold}} Block this turn ({{progress}}/{{threshold}}) with your cards, powers or a potion. Block received at the start of the turn does not count.",
+        "While it holds, your first Block gain each turn grants the Guardian +{{punish}} Block, and each of his hits deals {{bonus}} more damage. To break it: gain {{threshold}} Block this turn ({{progress}}/{{threshold}}) with your cards, powers or a potion. Block received at the start of the turn does not count.",
       inkLabel: "Ink Binding",
       inkDetail:
-        "While it holds, your first Ink spend each turn adds “{{card}}” to your discard pile. To break it: spend {{threshold}} Ink this turn ({{progress}}/{{threshold}}): cards, powers and rewriting all count.",
+        "While it holds, your first Ink spend each turn adds “{{card}}” to your discard pile, and each of the Guardian's hits deals {{bonus}} more damage. To break it: spend {{threshold}} Ink this turn ({{progress}}/{{threshold}}): cards, powers and rewriting all count.",
       openLabel: "Open Chapter",
       openDetail:
         "All bindings are broken: the Guardian loses his Block and takes ×{{multiplier}} damage until your turn ends. Hit hard now.",
       rebindLabel: "Rebind Pending",
-      rebindDetail: "His next action restores all three bindings.",
+      rebindDetail:
+        "He spends his next action restoring his broken bindings instead of attacking.",
     },
     archivist: {
       inkwellsLabel: "Archivist's Inkwells",

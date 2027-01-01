@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { buildCardDefsMap, buildEnemyDefsMap } from "../data";
 import { playCard } from "../engine/cards";
+import { resetChapterGuardianTurnState } from "../engine/chapter-guardian";
 import { endPlayerTurn } from "../engine/combat";
 import { executeOneEnemyTurn } from "../engine/enemies";
+import { getEnemyHitModifier } from "../engine/opening-traits";
 import { createRNG } from "../engine/rng";
 import type { CombatState } from "../schemas/combat-state";
 
@@ -377,5 +379,121 @@ describe("chapter guardian", () => {
         (card) => card.definitionId === "hexed_parchment"
       )
     ).toHaveLength(0);
+  });
+
+  const guardianFight = (
+    turnNumber: number,
+    flags: Record<string, number> = {},
+    overrides: Partial<CombatState> = {}
+  ) =>
+    makeMinimalCombat({
+      turnNumber,
+      enemies: [
+        {
+          instanceId: "boss-1",
+          definitionId: "chapter_guardian",
+          name: "Chapter Guardian",
+          currentHp: 145,
+          maxHp: 145,
+          block: 0,
+          mechanicFlags: flags,
+          speed: 5,
+          buffs: [],
+          intentIndex: 0,
+        },
+      ],
+      ...overrides,
+    });
+
+  it("hits harder for each binding left intact", () => {
+    const bonus = (flags?: Record<string, number>) => {
+      const state = guardianFight(1, flags);
+      return getEnemyHitModifier(state, state.enemies[0]!);
+    };
+    expect(bonus()).toBe(6);
+    expect(bonus({ chapter_guardian_binding_ink_active: 0 })).toBe(4);
+    expect(
+      bonus({
+        chapter_guardian_binding_ink_active: 0,
+        chapter_guardian_binding_martial_active: 0,
+        chapter_guardian_binding_script_active: 0,
+      })
+    ).toBe(0);
+
+    const state = makeMinimalCombat();
+    expect(getEnemyHitModifier(state, state.enemies[0]!)).toBe(0);
+  });
+
+  it("announces at the start of every third turn that he restores a broken binding", () => {
+    const def = enemyDefs.get("chapter_guardian")!;
+    const broken = { chapter_guardian_binding_ink_active: 0 };
+    const announced = (turnNumber: number, flags?: Record<string, number>) => {
+      const state = resetChapterGuardianTurnState(
+        guardianFight(turnNumber, flags)
+      );
+      return def.abilities[state.enemies[0]!.intentIndex]!.name;
+    };
+    expect(announced(2, broken)).not.toBe("Rebind Chapter");
+    expect(announced(3, broken)).toBe("Rebind Chapter");
+    expect(announced(4, broken)).not.toBe("Rebind Chapter");
+    expect(announced(6, broken)).toBe("Rebind Chapter");
+    // Nothing to restore: he keeps the attack he had announced.
+    expect(announced(3)).not.toBe("Rebind Chapter");
+  });
+
+  it("gives up his attack when a binding breaks on his rebind turn", () => {
+    const def = enemyDefs.get("chapter_guardian")!;
+    const state = playCard(
+      guardianFight(
+        3,
+        { chapter_guardian_turn_attacks: 2 },
+        { hand: [makeCard("atk", "heavy_strike")] }
+      ),
+      "atk",
+      "boss-1",
+      false,
+      cardDefs,
+      createRNG("guardian-third-turn")
+    );
+    expect(def.abilities[state.enemies[0]!.intentIndex]!.name).toBe(
+      "Rebind Chapter"
+    );
+    const ended = endPlayerTurn(state);
+    const rebound = executeOneEnemyTurn(
+      ended,
+      ended.enemies[0]!,
+      def,
+      createRNG("guardian-third-turn-rebind"),
+      enemyDefs
+    );
+    expect(rebound.player.currentHp).toBe(ended.player.currentHp);
+    expect(rebound.enemies[0]!.mechanicFlags).toMatchObject({
+      chapter_guardian_binding_martial_active: 1,
+      chapter_guardian_rebind_pending: 0,
+    });
+  });
+
+  it("can still be opened on his rebind turn", () => {
+    const state = playCard(
+      guardianFight(
+        3,
+        {
+          chapter_guardian_binding_ink_active: 0,
+          chapter_guardian_binding_script_active: 0,
+          chapter_guardian_rebind_pending: 1,
+          chapter_guardian_turn_attacks: 2,
+        },
+        { hand: [makeCard("atk", "heavy_strike")] }
+      ),
+      "atk",
+      "boss-1",
+      false,
+      cardDefs,
+      createRNG("guardian-open-third-turn")
+    );
+    expect(state.enemies[0]!.mechanicFlags).toMatchObject({
+      chapter_guardian_open_chapter: 1,
+      chapter_guardian_rebind_pending: 0,
+    });
   });
 });

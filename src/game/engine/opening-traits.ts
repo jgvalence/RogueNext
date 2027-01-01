@@ -1,6 +1,7 @@
 import type { CombatState } from "../schemas/combat-state";
 import type { EnemyState } from "../schemas/entities";
 import { applyBuff, getBuffStacks } from "./buffs";
+import { getChapterGuardianHitBonus } from "./chapter-guardian";
 import { collectCombatFeedback } from "./combat-feedback";
 import { getSappedDamage } from "./creature-effects";
 import { getEliteHitBonus } from "./elite-rules";
@@ -87,7 +88,8 @@ export function getEnemyHitModifier(
     getFinalBossCounterDamage(state, enemy) +
     getPackHitBonus(state, enemy) +
     getLateHitBonus(state, enemy) +
-    getEliteHitBonus(enemy) -
+    getEliteHitBonus(enemy) +
+    getChapterGuardianHitBonus(enemy) -
     getSappedDamage(enemy);
   if (state.openingTrait !== "GRIOT_REFRAIN_ACTIVE") return strength;
   const stacks =

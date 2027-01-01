@@ -3837,8 +3837,8 @@ describe("Combat flow", () => {
       enemyDefs
     );
 
-    // Base 12 + (2 allies * 3) bonus damage.
-    expect(result.player.currentHp).toBe(62);
+    // Base 12 + (2 allies * 3), and his 3 bindings add 6 to each of both hits.
+    expect(result.player.currentHp).toBe(50);
     expect(getBuffStacks(result.player.buffs, "VULNERABLE")).toBe(2);
   });
 
@@ -4102,8 +4102,8 @@ describe("Combat flow", () => {
       rng,
       enemyDefs
     );
-    // Base Ink Devour = 16, plus 2*2 curse bonus = 4.
-    expect(result.player.currentHp).toBe(60);
+    // Base Ink Devour = 16, plus 2*2 curse bonus = 4, plus 3 bindings = 6.
+    expect(result.player.currentHp).toBe(54);
   });
 
   it("each boss has a distinct phase-2 mechanic trigger", () => {

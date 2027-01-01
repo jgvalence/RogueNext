@@ -1,8 +1,8 @@
 /** Tactical goals; live counters come from the boss engine's UI state. */
 export const bossGuides: Record<string, { fr: string; en: string }> = {
   chapter_guardian: {
-    fr: "Brisez ses 3 liens en jouant 3 Attaques, en gagnant 12 Armure et en dépensant 3 Encre. Chaque compteur doit être rempli en un seul tour, puis repart à 0. Un lien brisé le reste : vous pouvez en briser un par tour. Quand les 3 sont brisés, il perd son Armure et subit +50 % de dégâts jusqu’à la fin de votre tour. Ensuite, il passe son action à les refaire.",
-    en: "Break his 3 bindings by playing 3 Attacks, gaining 12 Block and spending 3 Ink. Each counter must be filled within a single turn, then resets to 0. A broken binding stays broken: you can break one per turn. Once all 3 are broken, he loses his Block and takes +50% damage until the end of your turn. He then spends his action restoring them.",
+    fr: "Brisez ses 3 liens en jouant 3 Attaques, en gagnant 12 Armure et en dépensant 3 Encre. Chaque compteur doit être rempli en un seul tour, puis repart à 0. Chaque lien intact ajoute 2 dégâts à chacun de ses coups. Quand les 3 sont brisés, il perd son Armure et subit +50 % de dégâts jusqu’à la fin de votre tour, puis il passe son action à les refaire. À la fin des tours 3, 6, 9 et ainsi de suite, il refait aussi ceux que vous avez brisés.",
+    en: "Break his 3 bindings by playing 3 Attacks, gaining 12 Block and spending 3 Ink. Each counter must be filled within a single turn, then resets to 0. Each intact binding adds 2 damage to each of his hits. Once all 3 are broken, he loses his Block and takes +50% damage until the end of your turn, then spends his action restoring them. At the end of turns 3, 6, 9 and so on, he also restores the ones you broke.",
   },
   the_archivist: {
     fr: "Ses deux encriers corrompent vos cartes : le noir ajoute +1 coût, le pâle retire amélioration et version encrée. Détruire un encrier annule aussitôt ses effets, mais Index corrompu peut en rappeler un, et les deux reviennent en phase 2.",

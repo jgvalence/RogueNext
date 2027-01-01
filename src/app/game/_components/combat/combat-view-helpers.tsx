@@ -371,6 +371,7 @@ function buildChapterGuardianStatusMarkers(
         progress: guardianState.martialProgress,
         threshold: guardianState.martialThreshold,
         cap: guardianState.damageCap ?? 0,
+        bonus: guardianState.hitBonusPerBinding,
       }),
     });
   } else if (!guardianState.open) {
@@ -391,6 +392,7 @@ function buildChapterGuardianStatusMarkers(
         progress: guardianState.scriptProgress,
         threshold: guardianState.scriptThreshold,
         punish: guardianState.scriptPunishBlock,
+        bonus: guardianState.hitBonusPerBinding,
       }),
     });
   } else if (!guardianState.open) {
@@ -416,6 +418,7 @@ function buildChapterGuardianStatusMarkers(
         card: punishCardDefinition
           ? localizeCardName(punishCardDefinition, t as never)
           : guardianState.inkPunishCardId,
+        bonus: guardianState.hitBonusPerBinding,
       }),
     });
   } else if (!guardianState.open) {

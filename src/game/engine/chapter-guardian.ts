@@ -22,6 +22,11 @@ const INK_TO_BREAK = 3;
 const DAMAGE_CAP = 20;
 const PHASE_TWO_DAMAGE_CAP = 18;
 const OPEN_CHAPTER_DAMAGE_MULTIPLIER = 1.5;
+/** A binding left intact makes each of his hits stronger. */
+const HIT_BONUS_PER_BINDING = 2;
+/** Every third turn he spends his action restoring what was broken. */
+const REBIND_PERIOD = 3;
+const BINDING_KEYS = [MARTIAL_ACTIVE_KEY, SCRIPT_ACTIVE_KEY, INK_ACTIVE_KEY];
 
 export const CHAPTER_GUARDIAN_REBIND_INTENT_INDEX =
   chapterGuardianLibraryBossEnemyDefinitions[0]!.abilities.findIndex(
@@ -45,6 +50,7 @@ export interface ChapterGuardianUiState {
   open: boolean;
   rebindPending: boolean;
   openChapterDamageMultiplier: number;
+  hitBonusPerBinding: number;
 }
 
 function isChapterGuardianEnemy(
@@ -143,11 +149,48 @@ function breakBinding(enemy: EnemyState, key: string): EnemyState {
 }
 
 function areAllBindingsBroken(enemy: EnemyState): boolean {
-  return (
-    !isBindingActive(enemy, MARTIAL_ACTIVE_KEY) &&
-    !isBindingActive(enemy, SCRIPT_ACTIVE_KEY) &&
-    !isBindingActive(enemy, INK_ACTIVE_KEY)
+  return countActiveBindings(enemy) === 0;
+}
+
+function countActiveBindings(enemy: EnemyState): number {
+  return BINDING_KEYS.filter((key) => isBindingActive(enemy, key)).length;
+}
+
+/** The turn at the end of which he restores his broken bindings. */
+export const getChapterGuardianRebindTurn = (turnNumber: number): number =>
+  Math.max(1, Math.ceil(turnNumber / REBIND_PERIOD)) * REBIND_PERIOD;
+
+/** Announce the rebind as soon as it is certain, so the player can plan. */
+function announceRebindIfDue(state: CombatState): CombatState {
+  if (getChapterGuardianRebindTurn(state.turnNumber) !== state.turnNumber) {
+    return state;
+  }
+  return updateChapterGuardian(state, (enemy) =>
+    isBindingActive(enemy, OPEN_CHAPTER_KEY) ||
+    countActiveBindings(enemy) === BINDING_KEYS.length
+      ? enemy
+      : setFlag(
+          { ...enemy, intentIndex: CHAPTER_GUARDIAN_REBIND_INTENT_INDEX },
+          REBIND_PENDING_KEY,
+          1
+        )
   );
+}
+
+/** What each of his hits gains from the bindings still intact. */
+export function getChapterGuardianHitBonus(enemy: EnemyState): number {
+  if (!isChapterGuardianEnemy(enemy)) return 0;
+  return (
+    HIT_BONUS_PER_BINDING *
+    countActiveBindings({
+      ...enemy,
+      mechanicFlags: withDefaultMechanicFlags(enemy.mechanicFlags),
+    })
+  );
+}
+
+function afterBindingProgress(state: CombatState): CombatState {
+  return announceRebindIfDue(openChapterIfNeeded(state));
 }
 
 function openChapterIfNeeded(state: CombatState): CombatState {
@@ -183,7 +226,7 @@ export function initializeChapterGuardianCombat(
 }
 
 export function resetChapterGuardianTurnState(state: CombatState): CombatState {
-  return updateChapterGuardian(state, (enemy) =>
+  const reset = updateChapterGuardian(state, (enemy) =>
     setFlag(
       setFlag(
         setFlag(
@@ -202,6 +245,7 @@ export function resetChapterGuardianTurnState(state: CombatState): CombatState {
       0
     )
   );
+  return announceRebindIfDue(reset);
 }
 
 export function isChapterGuardianOpen(enemy: EnemyState): boolean {
@@ -268,6 +312,7 @@ export function getChapterGuardianUiState(
     open: isChapterGuardianOpen(chapterGuardian),
     rebindPending: isChapterGuardianRebindPending(chapterGuardian),
     openChapterDamageMultiplier: OPEN_CHAPTER_DAMAGE_MULTIPLIER,
+    hitBonusPerBinding: HIT_BONUS_PER_BINDING,
   };
 }
 
@@ -313,7 +358,7 @@ export function registerChapterGuardianAttackCardPlayed(
     return current;
   });
 
-  return openChapterIfNeeded(nextState);
+  return afterBindingProgress(nextState);
 }
 
 export function registerChapterGuardianBlockGain(
@@ -341,7 +386,7 @@ export function registerChapterGuardianBlockGain(
     return current;
   });
 
-  return openChapterIfNeeded(nextState);
+  return afterBindingProgress(nextState);
 }
 
 export function registerChapterGuardianInkSpent(
@@ -378,7 +423,7 @@ export function registerChapterGuardianInkSpent(
     };
   }
 
-  return openChapterIfNeeded(nextState);
+  return afterBindingProgress(nextState);
 }
 
 export function finalizeChapterGuardianPlayerTurn(

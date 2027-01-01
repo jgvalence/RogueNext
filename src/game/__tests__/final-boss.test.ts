@@ -284,7 +284,8 @@ describe("enemy Strength", () => {
     const enemy = combat.enemies[0]!;
     enemy.currentHp = Math.floor(enemy.maxHp / 2);
     const preview = computeIncomingDamage(combat, defs).player;
-    expect(preview.total).toBe(20);
+    // 18 written, 2 Strength on its way, 6 from his 3 bindings.
+    expect(preview.total).toBe(26);
     const after = executeOneEnemyTurn(
       combat,
       enemy,
