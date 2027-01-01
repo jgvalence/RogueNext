@@ -1366,6 +1366,18 @@ export const en = {
     ink_overflow: { name: "Overflow" },
     blotting_paper: { name: "Blotter" },
     venomous_ashes: { name: "Venomous Ashes" },
+    scriptorium: { name: "The Scriptorium" },
+    blood_drum: { name: "Blood Drum" },
+    alembic: { name: "The Alembic" },
+    tottering_pile: { name: "Tottering Pile" },
+    herbarium: { name: "Herbarium" },
+    bankruptcy: { name: "Bankruptcy" },
+    book_pyre: { name: "Book Pyre" },
+    misfortune_collection: { name: "Collection of Misfortunes" },
+    bramble_hedge: { name: "Bramble Hedge" },
+    travel_journal: { name: "Travel Journal" },
+    lectern: { name: "The Lectern" },
+    storytellers_table: { name: "The Storyteller’s Table" },
     palimpsest: { name: "Palimpsest" },
     great_work: { name: "The Great Work" },
     griot_choir: { name: "Choir" },
@@ -3251,6 +3263,27 @@ export const en = {
     STRENGTH_IF_ENEMY_DIED:
       "If an enemy died this turn, gain {{value}} Strength",
   },
+  pillarEffects: {
+    DISTILL_POISON:
+      "Remove half the Poison of an enemy: gain as much Block (max {{value}}) and 1 Ink per 4",
+    DISTILL_LESS: "Remove only a third, for the same gain",
+    DAMAGE_PER_BORROWED_ENERGY:
+      "Deal {{value}} more damage per Energy borrowed this turn (max {{max}})",
+    POISON_PER_EXHAUSTED_CARD:
+      "Apply {{value}} Poison to all enemies per card already exhausted",
+    BURN_CLOGS:
+      "Exhaust the Statuses and Curses in your hand: {{value}} more damage to all enemies for each",
+    BURN_CLOGS_IN_DISCARD:
+      "Do the same with {{limit}} Statuses or Curses from your discard pile",
+    DAMAGE_PER_THORNS: "Deal {{value}} times your Thorns to all enemies",
+    DAMAGE_PER_REALM:
+      "Deal {{value}} damage per different realm played this fight, this one included",
+    realms_one: "{{count}} realm",
+    realms_other: "{{count}} realms",
+    realmsPlayed: "Realms played this fight: {{count}} ({{realms}})",
+    noRealmPlayed: "Realms played this fight: 0",
+    borrowedEnergy: "Energy borrowed this turn: {{value}}",
+  },
   storyDiscounts: {
     FIRST_INK_DISCOUNT: {
       badge: "1ST INKED CARD -{{value}}",
@@ -3312,6 +3345,52 @@ export const en = {
       badge: "OVERFLOW {{value}}",
       label: "Overflow",
       text: "Each Ink gained above your maximum deals {{value}} damage to all enemies",
+    },
+    DAMAGE_ON_UPGRADE: {
+      badge: "SCRIPTORIUM {{value}}",
+      label: "The Scriptorium",
+      text: "Each card upgraded in combat deals {{value}} damage to all enemies",
+    },
+    BLEED_ON_REFRAIN: {
+      badge: "DRUM {{value}}/TURN",
+      label: "Blood Drum",
+      text_one:
+        "Once per turn, closing the Refrain triggers the Bleed of all enemies",
+      text_other:
+        "{{value}} times per turn, closing the Refrain triggers the Bleed of all enemies",
+    },
+    BLEED_BEFORE_REFRAIN: {
+      badge: "DRUM: BLEED +{{value}}",
+      label: "Blood Drum",
+      text: "The drum first applies {{value}} Bleed to all enemies",
+    },
+    CYCLE_EACH_TURN: {
+      badge: "PILE: +{{value}} CARD",
+      label: "Tottering Pile",
+      text_one:
+        "At the start of your turn, draw 1 card, then discard 1 at random",
+      text_other:
+        "At the start of your turn, draw {{value}} cards, then discard {{value}} at random",
+    },
+    DAMAGE_ON_RANDOM_DISCARD: {
+      badge: "PILE {{value}}",
+      label: "Tottering Pile",
+      text: "Each card discarded at random deals {{value}} damage to a random enemy",
+    },
+    DAMAGE_ON_HEAL: {
+      badge: "HERBARIUM {{value}}",
+      label: "Herbarium",
+      text: "When a card heals you, it deals as much damage to all enemies, even at full HP (max {{value}} per turn)",
+    },
+    COSTLY_CARD_REWARD: {
+      badge: "LECTERN {{value}}",
+      label: "The Lectern",
+      text: "Once per turn, playing a card that costs 3 or more (printed cost) draws {{value}} cards and gives back 1 Energy",
+    },
+    HERO_BLOCK_ON_ALLY_ACTION: {
+      badge: "TABLE {{value}}",
+      label: "The Storyteller’s Table",
+      text: "When an ally acts, gain {{value}} Block. No ally: {{value}} Block each turn. Once per fight, an ally about to die stays at 1 HP",
     },
     SHORT_REFRAIN: {
       badge: "CHOIR {{value}}/TURN",

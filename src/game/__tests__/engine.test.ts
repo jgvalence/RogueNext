@@ -5570,7 +5570,7 @@ describe("Bestiary lore milestones", () => {
 });
 
 describe("Card unlock rules", () => {
-  it("starts every character with 11 deck cards and 38 to 54 reward cards", () => {
+  it("starts every character with 11 deck cards and 38 to 55 reward cards", () => {
     const allCards = [...cardDefs.values()];
     const progress = {
       enteredBiomes: { LIBRARY: 1 },
@@ -5595,7 +5595,7 @@ describe("Card unlock rules", () => {
 
       expect(character.starterDeckIds, character.id).toHaveLength(11);
       expect(rewardPool.length, character.id).toBeGreaterThanOrEqual(38);
-      expect(rewardPool.length, character.id).toBeLessThanOrEqual(54);
+      expect(rewardPool.length, character.id).toBeLessThanOrEqual(55);
     }
   });
 

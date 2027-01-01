@@ -25,6 +25,14 @@ export const LASTING_POWERS = [
   "DAMAGE_ON_INK_OVERFLOW",
   "BLOCK_ON_INK_OVERFLOW",
   "POISON_ON_EXHAUST",
+  "DAMAGE_ON_UPGRADE",
+  "BLEED_ON_REFRAIN",
+  "BLEED_BEFORE_REFRAIN",
+  "CYCLE_EACH_TURN",
+  "DAMAGE_ON_RANDOM_DISCARD",
+  "DAMAGE_ON_HEAL",
+  "COSTLY_CARD_REWARD",
+  "HERO_BLOCK_ON_ALLY_ACTION",
   "SHORT_REFRAIN",
   "INK_ON_REFRAIN",
 ] as const satisfies readonly EffectType[];
@@ -33,6 +41,7 @@ export type LastingPower = (typeof LASTING_POWERS)[number];
 type Counters = Pick<CombatState, "relicCounters">;
 
 const counterKey = (power: LastingPower) => `power_${power}`;
+const copiesKey = (power: LastingPower) => `power_copies_${power}`;
 
 export function isLastingPower(type: EffectType): type is LastingPower {
   return (LASTING_POWERS as readonly EffectType[]).includes(type);
@@ -41,6 +50,14 @@ export function isLastingPower(type: EffectType): type is LastingPower {
 /** Total strength of a power in play; two copies add up. */
 export function getLastingPower(state: Counters, power: LastingPower): number {
   return Math.max(0, state.relicCounters?.[counterKey(power)] ?? 0);
+}
+
+/** How many times a power was played this fight. */
+export function countLastingPowerCopies(
+  state: Counters,
+  power: LastingPower
+): number {
+  return Math.max(0, state.relicCounters?.[copiesKey(power)] ?? 0);
 }
 
 export function addLastingPower(
@@ -54,6 +71,7 @@ export function addLastingPower(
       ...(state.relicCounters ?? {}),
       [counterKey(power)]:
         getLastingPower(state, power) + Math.max(0, Math.floor(value)),
+      [copiesKey(power)]: countLastingPowerCopies(state, power) + 1,
     },
   };
 }

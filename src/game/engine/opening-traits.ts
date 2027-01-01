@@ -8,6 +8,7 @@ import { getEliteHitBonus } from "./elite-rules";
 import { getFinalBossCounterDamage } from "./final-boss";
 import { getLateHitBonus } from "./late-enemies";
 import { getPackHitBonus } from "./pack-synergies";
+import { registerBorrowedEnergy } from "./pillar-effects";
 
 export const MAX_REFRAIN_REDUCTION = 3;
 export const MAX_POISON_REDUCTION = 2;
@@ -66,8 +67,12 @@ export function getOpeningBlockSpent(
 }
 
 /** Record Energy to repay later. The Fool's first debt of a fight is erased. */
-export function addEnergyDebt(state: CombatState, amount: number): CombatState {
-  if (amount <= 0) return state;
+export function addEnergyDebt(
+  before: CombatState,
+  amount: number
+): CombatState {
+  if (amount <= 0) return before;
+  const state = registerBorrowedEnergy(before, amount);
   if (state.openingTrait === "FOU_DEBT") {
     return { ...state, openingTrait: undefined };
   }

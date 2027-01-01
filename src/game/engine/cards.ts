@@ -5,6 +5,7 @@ import {
   triggerExhaustPowers,
 } from "./lasting-power-triggers";
 import { rewardReceivedClog } from "./lasting-powers";
+import { registerRealmPlayed, triggerUpgradePowers } from "./pillar-effects";
 import {
   getInkCost,
   isNextInkFree,
@@ -380,6 +381,7 @@ export function playCard(
       },
     ]);
   }
+  current = registerRealmPlayed(current, def.biome);
   // Resolve effects
   const target = targetingToEffectTarget(effectiveTargeting, targetId);
   const hadBlock = current.player.block > 0;
@@ -514,9 +516,10 @@ export function playCard(
     state,
     current,
     rng,
-    effectiveDefinition.type === "ATTACK"
+    effectiveDefinition.type === "ATTACK",
+    effectiveDefinition.energyCost
   );
-  current = triggerExhaustPowers(state, current);
+  current = triggerUpgradePowers(state, triggerExhaustPowers(state, current));
   current = rewardReceivedClog(state, current);
 
   return synchronizeBossStates(

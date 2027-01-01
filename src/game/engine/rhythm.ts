@@ -2,6 +2,7 @@ import type { CombatState } from "../schemas/combat-state";
 import { drawCards } from "./deck";
 import { gainInk } from "./ink-gain";
 import { getLastingPower, takePowerUses } from "./lasting-powers";
+import { beatBloodDrum } from "./pillar-effects";
 import type { RNG } from "./rng";
 import { addFightCounter } from "./turn-counters";
 
@@ -47,7 +48,9 @@ export function advanceRefrain(
         : state.openingTrait,
   });
   if (beat.rhythmStreak! % REFRAIN_LENGTH !== 0) return beat;
-  const closed = rewardFirstRefrain(addFightCounter(beat, REFRAINS_CLOSED, 1));
+  const closed = beatBloodDrum(
+    rewardFirstRefrain(addFightCounter(beat, REFRAINS_CLOSED, 1))
+  );
   const drawn = drawCards(closed, 1, rng, "PLAYER", drawReason);
   return {
     ...drawn,

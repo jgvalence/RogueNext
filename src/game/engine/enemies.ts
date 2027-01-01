@@ -19,6 +19,7 @@ import type {
 } from "../schemas/entities";
 import { resolveEffects } from "./effects";
 import { rewardReceivedClog } from "./lasting-powers";
+import { keepAllyStanding } from "./pillar-effects";
 import {
   getTurnBonus,
   isAttackAbility,
@@ -523,6 +524,7 @@ export function finalizeEnemyRound(state: CombatState): CombatState {
   };
 
   // Apply poison, bleed and tick buffs for player and allies
+  const beforeAllyTick = current;
   const playerPoisonMultiplier =
     current.relicModifiers?.playerPoisonDamageMultiplier ?? 1;
   const playerBleedMultiplier =
@@ -564,7 +566,9 @@ export function finalizeEnemyRound(state: CombatState): CombatState {
     }),
   };
 
-  current = raiseServants(appendCombatFeedback(current, feedback));
+  current = raiseServants(
+    appendCombatFeedback(keepAllyStanding(beforeAllyTick, current), feedback)
+  );
 
   return synchronizeKoscheiCombatState(
     synchronizeHydraCombatState(

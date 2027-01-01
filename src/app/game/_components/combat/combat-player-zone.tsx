@@ -24,6 +24,7 @@ import {
   ScribeOpeningStatus,
 } from "./InkGauge";
 import { FinalBossChallenge } from "./final-boss-challenge";
+import { PillarCounters } from "./pillar-counters";
 import { EnergyOrb } from "../shared/EnergyOrb";
 import { Tooltip } from "../shared/Tooltip";
 import { RogueButton } from "@/components/ui/rogue";
@@ -148,6 +149,7 @@ export function CombatPlayerZone({
               {t("gameCard.energyDebt", { value: combat.pendingEnergyDebt })}
             </p>
           )}
+          <PillarCounters combat={combat} />
         </div>
         <div className="combat-action-bar mb-1.5 flex items-center gap-1.5 lg:hidden [@media(max-height:540px)]:mb-1">
           <div className="shrink-0 rounded-lg border border-amber-600/50 bg-amber-950/35 px-2 py-1.5">

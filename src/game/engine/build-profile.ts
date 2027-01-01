@@ -44,6 +44,8 @@ export function getBuildProfile(card: CardDefinition): BuildProfile {
       type.startsWith("BLOCK_PER") ||
       type === "BLOCK_EACH_TURN" ||
       type === "BLOCK_ON_INK_OVERFLOW" ||
+      type === "HERO_BLOCK_ON_ALLY_ACTION" ||
+      type === "DISTILL_POISON" ||
       effect.buff === "WARD"
     )
       add("armor", "enabler");
@@ -54,6 +56,7 @@ export function getBuildProfile(card: CardDefinition): BuildProfile {
       type === "THORNS_ON_EXHAUST" ||
       type === "FROST_EACH_TURN" ||
       type === "KEEP_BLOCK" ||
+      type === "DAMAGE_PER_THORNS" ||
       type === "RETRIGGER_THORNS_ON_WEAK_ATTACK"
     )
       add("armor", "payoff");
@@ -75,16 +78,24 @@ export function getBuildProfile(card: CardDefinition): BuildProfile {
       )
         add(path, "payoff");
     }
-    if (type === "DOUBLE_POISON" || effect.buff === "POISON_BURST")
+    if (
+      type === "DOUBLE_POISON" ||
+      type === "DISTILL_POISON" ||
+      effect.buff === "POISON_BURST"
+    )
       add("poison", "payoff");
-    if (type === "POISON_ON_EXHAUST") add("poison", "enabler");
+    if (type === "POISON_ON_EXHAUST" || type === "POISON_PER_EXHAUSTED_CARD")
+      add("poison", "enabler");
+    if (type === "BLEED_ON_REFRAIN") add("bleed", "payoff");
     if (
       type === "DRAW_CARDS" ||
       type === "SEND_ALLY_AWAY" ||
       type === "ARCHIVE_AND_DRAW" ||
       type === "THIRD_CARD_REWARD" ||
       type === "DRAW_ON_CLOG_DRAWN" ||
-      type === "QUIET_TURN_REWARD"
+      type === "QUIET_TURN_REWARD" ||
+      type === "CYCLE_EACH_TURN" ||
+      type === "COSTLY_CARD_REWARD"
     )
       add("draw", "enabler");
     if (
@@ -93,7 +104,7 @@ export function getBuildProfile(card: CardDefinition): BuildProfile {
       type === "EMPTY_DRAW_PILE_BLOCK"
     )
       add("draw", "payoff");
-    if (type === "EXHAUST") add("exhaust", "enabler");
+    if (type === "EXHAUST" || type === "BURN_CLOGS") add("exhaust", "enabler");
     if (
       type.includes("PER_EXHAUSTED") ||
       type === "DAMAGE_ON_EXHAUST" ||
@@ -105,6 +116,7 @@ export function getBuildProfile(card: CardDefinition): BuildProfile {
       add("exhaust", "payoff");
     if (
       type === "FORCE_DISCARD_RANDOM" ||
+      type === "CYCLE_EACH_TURN" ||
       type === "NEXT_DRAW_TO_DISCARD_THIS_TURN" ||
       type === "ADD_CARD_TO_DISCARD"
     )
@@ -112,6 +124,8 @@ export function getBuildProfile(card: CardDefinition): BuildProfile {
     if (
       type === "DAMAGE_PER_CLOG_IN_DISCARD" ||
       type === "STRENGTH_ON_CLOG" ||
+      type === "BURN_CLOGS" ||
+      type === "DAMAGE_ON_RANDOM_DISCARD" ||
       type === "MOVE_RANDOM_NON_CLOG_DISCARD_TO_HAND"
     )
       add("discard", "payoff");
@@ -149,14 +163,20 @@ export function getBuildProfile(card: CardDefinition): BuildProfile {
       add("upgrade", "enabler");
     if (
       type === "DAMAGE_BONUS_IF_UPGRADED_IN_HAND" ||
+      type === "DAMAGE_ON_UPGRADE" ||
       type === "COPY_LAST_CARD_TO_HAND"
     )
       add("upgrade", "payoff");
-    if (type === "SHORT_REFRAIN" || type === "INK_ON_REFRAIN")
+    if (
+      type === "SHORT_REFRAIN" ||
+      type === "INK_ON_REFRAIN" ||
+      type === "BLEED_ON_REFRAIN"
+    )
       add("rhythm", "payoff");
     if (type === "TAKE_ENERGY_DEBT") add("debt", "enabler");
     if (
       type === "BLOCK_IF_NO_INK" ||
+      type === "DAMAGE_PER_BORROWED_ENERGY" ||
       type === "EXACT_ENERGY_REWARD" ||
       type === "EXACT_INK_REWARD" ||
       type === "NEXT_CARD_DOUBLE_DAMAGE"

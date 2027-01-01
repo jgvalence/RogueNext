@@ -1195,6 +1195,18 @@ export const fr = {
     ink_overflow: { name: "Débordement" },
     blotting_paper: { name: "Buvard" },
     venomous_ashes: { name: "Cendres vénéneuses" },
+    scriptorium: { name: "Le Scriptorium" },
+    blood_drum: { name: "Tambour de sang" },
+    alembic: { name: "L’Alambic" },
+    tottering_pile: { name: "La Pile branlante" },
+    herbarium: { name: "Herbier" },
+    bankruptcy: { name: "Banqueroute" },
+    book_pyre: { name: "Bûcher des livres" },
+    misfortune_collection: { name: "Collection de malheurs" },
+    bramble_hedge: { name: "Roncier" },
+    travel_journal: { name: "Carnet de voyage" },
+    lectern: { name: "Le Pupitre" },
+    storytellers_table: { name: "La Table du conteur" },
     palimpsest: { name: "Palimpseste" },
     great_work: { name: "Le Grand Œuvre" },
     griot_choir: { name: "Chœur" },
@@ -3128,6 +3140,27 @@ export const fr = {
     STRENGTH_IF_ENEMY_DIED:
       "Si un ennemi est mort ce tour, gagne {{value}} Force",
   },
+  pillarEffects: {
+    DISTILL_POISON:
+      "Retire la moitié du Poison d’un ennemi : gagne autant d’Armure (max. {{value}}) et 1 Encre par tranche de 4",
+    DISTILL_LESS: "N’en retire que le tiers, pour le même gain",
+    DAMAGE_PER_BORROWED_ENERGY:
+      "Inflige {{value}} dégâts de plus par Énergie empruntée ce tour (max. {{max}})",
+    POISON_PER_EXHAUSTED_CARD:
+      "Applique {{value}} Poison à tous les ennemis par carte déjà épuisée",
+    BURN_CLOGS:
+      "Épuise les Statuts et Malédictions de votre main : {{value}} dégâts de plus à tous les ennemis pour chacun",
+    BURN_CLOGS_IN_DISCARD:
+      "Fait de même avec {{limit}} Statuts ou Malédictions de la défausse",
+    DAMAGE_PER_THORNS: "Inflige {{value}} fois vos Épines à tous les ennemis",
+    DAMAGE_PER_REALM:
+      "Inflige {{value}} dégâts par royaume différent joué ce combat, celui-ci compris",
+    realms_one: "{{count}} royaume",
+    realms_other: "{{count}} royaumes",
+    realmsPlayed: "Royaumes joués ce combat : {{count}} ({{realms}})",
+    noRealmPlayed: "Royaumes joués ce combat : 0",
+    borrowedEnergy: "Énergie empruntée ce tour : {{value}}",
+  },
   storyDiscounts: {
     FIRST_INK_DISCOUNT: {
       badge: "1RE CARTE ENCRÉE -{{value}}",
@@ -3190,6 +3223,52 @@ export const fr = {
       badge: "CENDRES {{value}}",
       label: "Cendres vénéneuses",
       text: "Chaque carte épuisée applique {{value}} Poison à tous les ennemis",
+    },
+    DAMAGE_ON_UPGRADE: {
+      badge: "SCRIPTORIUM {{value}}",
+      label: "Le Scriptorium",
+      text: "Chaque carte améliorée en combat inflige {{value}} dégâts à tous les ennemis",
+    },
+    BLEED_ON_REFRAIN: {
+      badge: "TAMBOUR {{value}}/TOUR",
+      label: "Tambour de sang",
+      text_one:
+        "Une fois par tour, fermer le Refrain déclenche le Saignement de tous les ennemis",
+      text_other:
+        "{{value}} fois par tour, fermer le Refrain déclenche le Saignement de tous les ennemis",
+    },
+    BLEED_BEFORE_REFRAIN: {
+      badge: "TAMBOUR : SAIGNEMENT +{{value}}",
+      label: "Tambour de sang",
+      text: "Le tambour applique d’abord {{value}} Saignement à tous les ennemis",
+    },
+    CYCLE_EACH_TURN: {
+      badge: "PILE : +{{value}} CARTE",
+      label: "La Pile branlante",
+      text_one:
+        "Au début de votre tour, piochez 1 carte puis défaussez 1 carte au hasard",
+      text_other:
+        "Au début de votre tour, piochez {{value}} cartes puis défaussez {{value}} cartes au hasard",
+    },
+    DAMAGE_ON_RANDOM_DISCARD: {
+      badge: "PILE {{value}}",
+      label: "La Pile branlante",
+      text: "Chaque carte défaussée au hasard inflige {{value}} dégâts à un ennemi au hasard",
+    },
+    DAMAGE_ON_HEAL: {
+      badge: "HERBIER {{value}}",
+      label: "Herbier",
+      text: "Quand une carte vous soigne, elle inflige autant de dégâts à tous les ennemis, même à PV pleins (max. {{value}} par tour)",
+    },
+    COSTLY_CARD_REWARD: {
+      badge: "PUPITRE {{value}}",
+      label: "Le Pupitre",
+      text: "Une fois par tour, jouer une carte à 3 Énergie ou plus (coût de base) fait piocher {{value}} cartes et rend 1 Énergie",
+    },
+    HERO_BLOCK_ON_ALLY_ACTION: {
+      badge: "TABLE {{value}}",
+      label: "La Table du conteur",
+      text: "Quand un allié agit, gagnez {{value}} Armure. Sans allié : {{value}} Armure par tour. Une fois par combat, un allié qui devrait mourir reste à 1 PV",
     },
     SHORT_REFRAIN: {
       badge: "CHŒUR {{value}}/TOUR",

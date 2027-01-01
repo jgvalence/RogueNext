@@ -7,6 +7,7 @@ import {
   getCardUpgradeBranches,
 } from "../engine/card-upgrades";
 import { playCard } from "../engine/cards";
+import { registerBorrowedEnergy } from "../engine/pillar-effects";
 import { createRNG } from "../engine/rng";
 import type { CardDefinition } from "../schemas/cards";
 import type { CombatState } from "../schemas/combat-state";
@@ -75,6 +76,13 @@ for (const inkCurrent of [0, 3])
 situations.push({
   ...situations[0]!,
   player: { ...situations[0]!.player, block: 0 },
+});
+
+// Some cards only burn a Status or strike with borrowed Energy.
+situations.push({
+  ...situations[0]!,
+  hand: [card("dazed", 20), ...situations[0]!.hand],
+  relicCounters: registerBorrowedEnergy(situations[0]!, 2).relicCounters,
 });
 
 // Cards that make an ally act need one on the board.

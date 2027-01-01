@@ -14,6 +14,8 @@ const BLOCK_EFFECT_TYPES = new Set([
   "BLOCK_PER_CARD_PLAYED",
   "BLOCK_WITH_BLOCK",
   "BLOCK_ON_INK_OVERFLOW",
+  "HERO_BLOCK_ON_ALLY_ACTION",
+  "DISTILL_POISON",
 ]);
 
 const INK_EFFECT_TYPES = new Set([
@@ -41,6 +43,8 @@ const EXHAUST_EFFECT_TYPES = new Set([
   "STRENGTH_ON_EXHAUST",
   "THORNS_ON_EXHAUST",
   "POISON_ON_EXHAUST",
+  "POISON_PER_EXHAUSTED_CARD",
+  "BURN_CLOGS",
 ]);
 
 const STRENGTH_EFFECT_TYPES = new Set([
@@ -74,6 +78,7 @@ function inferTagFromEffect(effect: Effect, tags: Set<CardArchetypeTag>): void {
   if (
     effect.type === "DOUBLE_POISON" ||
     effect.type === "POISON_ON_EXHAUST" ||
+    effect.type === "DISTILL_POISON" ||
     effect.buff === "POISON_BURST"
   )
     tags.add("POISON");
@@ -85,7 +90,11 @@ function inferTagFromEffect(effect: Effect, tags: Set<CardArchetypeTag>): void {
     tags.add("POISON");
     tags.add("BLEED");
   }
-  if (effect.buff === "BLEED" || effect.scalingBuff === "BLEED") {
+  if (
+    effect.type === "BLEED_ON_REFRAIN" ||
+    effect.buff === "BLEED" ||
+    effect.scalingBuff === "BLEED"
+  ) {
     tags.add("BLEED");
   }
 
@@ -101,7 +110,7 @@ function inferTagFromEffect(effect: Effect, tags: Set<CardArchetypeTag>): void {
     tags.add("BLOCK");
   }
 
-  if (effect.type === "HEAL") {
+  if (effect.type === "HEAL" || effect.type === "DAMAGE_ON_HEAL") {
     tags.add("HEAL");
   }
 

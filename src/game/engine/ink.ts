@@ -18,6 +18,7 @@ import { addInk, gainInk } from "./ink-gain";
 import { registerEliteBlow } from "./elite-rules";
 import { triggerInkRage } from "./ink-rage";
 import { triggerExhaustPowers } from "./lasting-power-triggers";
+import { triggerUpgradePowers } from "./pillar-effects";
 import {
   beginHydraPlayerAction,
   registerHydraDamage,
@@ -197,9 +198,10 @@ export function applyInkPower(
   const target = state.enemies.some((e) => e.instanceId === targetInstanceId)
     ? targetInstanceId!
     : "player";
-  const marked = appendCombatFeedback(triggerExhaustPowers(state, next), [
-    { kind: "ink", target, source: "player" },
-  ]);
+  const marked = appendCombatFeedback(
+    triggerUpgradePowers(state, triggerExhaustPowers(state, next)),
+    [{ kind: "ink", target, source: "player" }]
+  );
   return collectCombatFeedback(state, marked, "player", "hit", true);
 }
 

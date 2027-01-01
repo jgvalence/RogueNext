@@ -33,6 +33,7 @@ import {
   triggerExhaustPowers,
 } from "./lasting-power-triggers";
 import { rewardReceivedClog } from "./lasting-powers";
+import { cycleTotteringPile } from "./pillar-effects";
 import { applyRelicsOnTurnStart, applyRelicsOnTurnEnd } from "./relics";
 import { getCensorHpShare } from "./scribe-memory";
 import { getStoryFlags } from "./elite-rules/the-misbound";
@@ -631,6 +632,7 @@ export function startPlayerTurn(
     "SYSTEM",
     "TURN_START_BASE_DRAW"
   );
+  current = cycleTotteringPile(current, rng);
   current = startEliteTurn(
     startOrdinaryTurn(triggerExhaustPowers(beforeDraw, current)),
     rng

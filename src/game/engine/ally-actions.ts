@@ -84,6 +84,9 @@ function rewardAllyAction(state: CombatState, allyId: string): CombatState {
       0,
       "player"
     );
+  const armor = getLastingPower(state, "HERO_BLOCK_ON_ALLY_ACTION");
+  if (armor > 0)
+    current = applyBlockToTarget(current, "player", armor, 0, "player");
   const ink = getLastingPower(state, "INK_ON_ALLY_ACTION");
   if (ink <= 0) return current;
   const { state: counted, uses } = takePowerUses(

@@ -67,6 +67,12 @@ import {
   isLastingPower,
   takePowerUses,
 } from "./lasting-powers";
+import {
+  isPillarEffect,
+  keepAllyStanding,
+  resolvePillarEffect,
+  strikeWithHealing,
+} from "./pillar-effects";
 import { registerFenrirHuntHit } from "./fenrir";
 import { registerHydraDamage, synchronizeHydraCombatState } from "./hydra";
 import { synchronizeMedusaCombatState } from "./medusa";
@@ -417,7 +423,7 @@ function advancePlayerPoisonBurst(
   return current;
 }
 
-function applyDamageToTarget(
+export function applyDamageToTarget(
   state: CombatState,
   target: EffectTarget,
   baseDamage: number,
@@ -1793,7 +1799,7 @@ function rewardArchive(state: CombatState): CombatState {
   );
 }
 
-function forceDiscardRandom(
+export function forceDiscardRandom(
   state: CombatState,
   count: number,
   rng: RNG,
@@ -1844,6 +1850,14 @@ function forceDiscardRandom(
         rng
       );
     }
+    const damage = getLastingPower(current, "DAMAGE_ON_RANDOM_DISCARD");
+    const targets = current.enemies.filter(({ currentHp }) => currentHp > 0);
+    if (damage > 0 && targets.length > 0)
+      current = {
+        ...damageEnemy(current, rng.pick(targets).instanceId, damage),
+        hand: [...current.hand],
+        discardPile: [...current.discardPile],
+      };
     remaining--;
   }
   return current;
@@ -1855,7 +1869,10 @@ export function resolveEffect(
   ctx: EffectContext,
   rng: RNG
 ): CombatState {
-  const next = resolveEffectInternal(state, effect, ctx, rng);
+  const next = keepAllyStanding(
+    state,
+    resolveEffectInternal(state, effect, ctx, rng)
+  );
   return collectCombatFeedback(
     state,
     next,
@@ -1872,6 +1889,8 @@ function resolveEffectInternal(
   const sourceStats = getSourceStats(state, ctx.source);
   if (isLastingPower(effect.type))
     return addLastingPower(state, effect.type, effect.value);
+  if (isPillarEffect(effect.type))
+    return resolvePillarEffect(state, { ...effect, type: effect.type }, ctx);
 
   switch (effect.type) {
     case "DAMAGE":
@@ -1945,12 +1964,14 @@ function resolveEffectInternal(
       }
       return state;
 
-    case "HEAL":
-      return applyHealToTarget(
-        state,
-        getFriendlySupportTarget(ctx.source, ctx.target),
-        effect.value
-      );
+    case "HEAL": {
+      const target = getFriendlySupportTarget(ctx.source, ctx.target);
+      const healed = applyHealToTarget(state, target, effect.value);
+      // Only a card being played: potions and powers do not count.
+      return target === "player" && ctx.sourceCardInstanceId
+        ? strikeWithHealing(healed, effect.value)
+        : healed;
+    }
 
     case "DRAW_CARDS":
       return drawCards(

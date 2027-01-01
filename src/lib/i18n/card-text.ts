@@ -1,13 +1,23 @@
 import type { TFunction } from "i18next";
 import type { CardDefinition, CardUpgradeBranch } from "@/game/schemas/cards";
 import type { CombatState } from "@/game/schemas/combat-state";
-import { DEFAULT_BLEED_DURATION, getBuffStacks } from "@/game/engine/buffs";
+import {
+  applyBuff,
+  DEFAULT_BLEED_DURATION,
+  getBuffStacks,
+} from "@/game/engine/buffs";
 import { buildUpgradedCardDefinition } from "@/game/engine/card-upgrades";
 import {
   countPlaysWithThisCard,
   isCreatureEffect,
 } from "@/game/engine/creature-effects";
 import { isLastingPower } from "@/game/engine/lasting-powers";
+import {
+  countRealmsPlayed,
+  getBorrowedEnergy,
+  isPillarEffect,
+  registerRealmPlayed,
+} from "@/game/engine/pillar-effects";
 import { getCardDefinitionById } from "@/game/data";
 import {
   calculateDamage,
@@ -89,11 +99,21 @@ function withRealValue(
 
 /** What an effect that counts cards gives right now, with one in hand to play. */
 function getCountedTotal(
-  { type, value }: Effect,
+  { type, value, limit }: Effect,
   combat?: CombatState
 ): number | null {
   if (!combat) return null;
   const { player, hand } = combat;
+  const hit = (damage: number) =>
+    damage > 0 ? calculateDamage(damage, player, { buffs: [] }) : 0;
+  if (type === "DAMAGE_PER_BORROWED_ENERGY")
+    return hit(value * Math.min(limit ?? Infinity, getBorrowedEnergy(combat)));
+  if (type === "DAMAGE_PER_THORNS")
+    return hit(value * getBuffStacks(player.buffs, "THORNS"));
+  if (type === "DAMAGE_PER_REALM")
+    return hit(value * countRealmsPlayed(combat));
+  if (type === "POISON_PER_EXHAUSTED_CARD")
+    return value * combat.exhaustPile.length;
   if (type === "DAMAGE_PER_CARD_IN_HAND")
     return hand.length <= 1
       ? 0
@@ -120,6 +140,19 @@ function formatEffect(
       value: effect.value,
       count: effect.value,
     });
+  if (isPillarEffect(effect.type)) {
+    const total = getCountedTotal(effect, combat);
+    const text = t(`pillarEffects.${effect.type}`, {
+      value: effect.value,
+      limit: effect.limit,
+      max: effect.value * (effect.limit ?? 1),
+    });
+    const counted =
+      combat && effect.type === "DAMAGE_PER_REALM"
+        ? `${t("pillarEffects.realms", { count: countRealmsPlayed(combat) })} : ${total}`
+        : total;
+    return counted === null ? text : `${text} (${counted})`;
+  }
   if (isCreatureEffect(effect.type)) {
     const total = getCountedTotal(effect, combat);
     const text = t(`creatureEffects.${effect.type}`, {
@@ -454,8 +487,13 @@ export function agreeInNumber(text: string): string {
     );
 }
 
-/** Strength or Focus given by a card already counts for its next effects. */
+/** What a card gives its hero already counts for its next effects. */
 function withGainedStats(combat: CombatState, effect: Effect): CombatState {
+  if (effect.type === "APPLY_BUFF" && effect.buff === "THORNS") {
+    const { player } = combat;
+    const buffs = applyBuff(player.buffs, effect.buff, effect.value);
+    return { ...combat, player: { ...player, buffs } };
+  }
   const gained =
     effect.type === "GAIN_STRENGTH"
       ? "strength"
@@ -644,7 +682,8 @@ export function localizeCardDescription(
     definition.description,
     definition.onRandomDiscardEffects ?? [],
     t,
-    combat,
+    // The card shown counts its own realm, as it will once played.
+    combat && registerRealmPlayed(combat, definition.biome),
     definition.inkCost > 0,
     definition.type
   );

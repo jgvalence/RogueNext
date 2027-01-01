@@ -13,6 +13,7 @@ import { getLivingAllies } from "./ally-actions";
 import { collectDueStains, repayInk } from "./ink-gambles";
 import { gainInk } from "./ink-gain";
 import { getLastingPower, takePowerUses } from "./lasting-powers";
+import { rewardCostlyCard } from "./pillar-effects";
 import type { RNG } from "./rng";
 import {
   addTurnCounter,
@@ -24,6 +25,8 @@ const PLAYS = "plays";
 /** Read by DAMAGE_IF_ATTACK_PLAYED. */
 export const ATTACKS_PLAYED = "attacks";
 const REWARDED_PLAY = 3;
+/** From this printed price on, the Lectern answers a card. */
+export const COSTLY_ENERGY = 3;
 /** Most cards the hero may play in a turn for the next one to count as quiet. */
 const QUIET_TURN_PLAYS = 3;
 const THORNS_ON_EXHAUST_USES = 3;
@@ -113,10 +116,13 @@ export function registerCardPlay(
   before: CombatState,
   after: CombatState,
   rng: RNG,
-  isAttack: boolean
+  isAttack: boolean,
+  baseCost = 0
 ): CombatState {
   let counted = addTurnCounter(after, PLAYS, 1);
   if (isAttack) counted = addTurnCounter(counted, ATTACKS_PLAYED, 1);
+  if (baseCost >= COSTLY_ENERGY)
+    counted = rewardCostlyCard(before, counted, rng);
   const reward = getLastingPower(before, "THIRD_CARD_REWARD");
   if (reward <= 0 || getTurnCounter(counted, PLAYS) !== REWARDED_PLAY)
     return counted;
@@ -128,6 +134,9 @@ export function registerCardPlay(
     "POWER:THIRD_CARD_REWARD"
   );
 }
+
+const gainArmor = (state: CombatState, block: number) =>
+  block > 0 ? applyBlockToTarget(state, "player", block, 0, "player") : state;
 
 /** Gifts received at the start of each player turn. */
 export function applyTurnStartPowers(
@@ -163,6 +172,12 @@ export function applyTurnStartPowers(
     getLivingAllies(current).length === 0
   )
     current = gainInk(current, company);
+
+  if (getLivingAllies(current).length === 0)
+    current = gainArmor(
+      current,
+      getLastingPower(state, "HERO_BLOCK_ON_ALLY_ACTION")
+    );
 
   const frost = getLastingPower(state, "FROST_EACH_TURN");
   if (frost > 0) {
