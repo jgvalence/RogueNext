@@ -127,6 +127,7 @@ import {
   getRunConditionById,
 } from "../src/game/engine/run-conditions";
 import { computeUnlockedCardIds } from "../src/game/engine/card-unlocks";
+import { getFirstRunScriptedEndResources } from "../src/game/engine/first-run-script";
 import {
   beginFirstTurn,
   checkCombatEnd,
@@ -1909,6 +1910,20 @@ function listUnlocks(account: SimulationHistory): Record<string, string[]> {
   };
 }
 
+/** The guided first run pays for the first story once its first fight is won. */
+function withGuidedRunPages(state: RunState): RunState {
+  if (state.floor === 1 && state.currentRoom === 0) return state;
+  const { PAGES: guided = 0 } = getFirstRunScriptedEndResources();
+  const { PAGES: earned = 0 } = state.earnedResources;
+  return {
+    ...state,
+    earnedResources: {
+      ...state.earnedResources,
+      PAGES: Math.max(earned, guided),
+    },
+  };
+}
+
 function savePace(path: string) {
   let account = newHistory();
   let owned = listUnlocks(account);
@@ -1935,7 +1950,10 @@ function savePace(path: string) {
       { ...config, character, difficulty, storyIds: account.storyIds },
       account,
       (state) => {
-        account = advanceHistory(account, state);
+        account = advanceHistory(
+          account,
+          run === 1 ? withGuidedRunPages(state) : state
+        );
       }
     );
     if (result.error) throw new Error(result.error);
