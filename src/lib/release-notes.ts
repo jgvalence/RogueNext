@@ -44,6 +44,41 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    id: "2027-01-02.2",
+    date: "2027-01-02",
+    title: {
+      fr: "Un nouveau classement",
+      en: "A new ranking",
+    },
+    sections: [
+      {
+        kind: "interface",
+        items: [
+          {
+            fr: "Le classement repart des victoires remportées depuis le 27 décembre 2026, sur les étages de 8 salles. Les victoires d’avant restent visibles sous « Ancien classement ».",
+            en: "The ranking now starts from wins since 27 December 2026, on floors of 8 rooms. Earlier wins are still shown under “Former ranking”.",
+          },
+          {
+            fr: "Il faut une première victoire pour entrer au classement.",
+            en: "You need a first win to enter the ranking.",
+          },
+          {
+            fr: "À difficulté égale, les victoires à votre meilleure difficulté comptent avant le total.",
+            en: "At equal difficulty, wins at your highest difficulty count before the total.",
+          },
+          {
+            fr: "Les victoires impossibles ne sont plus classées.",
+            en: "Impossible wins are no longer ranked.",
+          },
+          {
+            fr: "Après dix mots de passe erronés, la connexion se bloque pendant 15 minutes.",
+            en: "After ten wrong passwords, sign-in is blocked for 15 minutes.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "2027-01-02.1",
     date: "2027-01-02",
     rulesVersion: "2027-01-02.1",
