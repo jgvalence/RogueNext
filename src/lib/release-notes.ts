@@ -44,6 +44,47 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    id: "2027-01-02.3",
+    date: "2027-01-02",
+    rulesVersion: "2027-01-02.3",
+    title: {
+      fr: "Venin du Griot et textes plus clairs",
+      en: "The Griot’s Venom and clearer texts",
+    },
+    sections: [
+      {
+        kind: "balance",
+        items: [
+          {
+            fr: "Griot : le pouvoir « Venin » coûte 3 Encre au lieu de 2, et applique 2 Poison au lieu de 3 à tous les ennemis.",
+            en: "Griot: the “Venom” power costs 3 Ink instead of 2, and applies 2 Poison instead of 3 to all enemies.",
+          },
+        ],
+      },
+      {
+        kind: "interface",
+        items: [
+          {
+            fr: "Les cartes qui archivent le disent en entier : une autre carte quitte votre main au hasard, puis revient améliorée au prochain tour.",
+            en: "Cards that archive now say it in full: another card leaves your hand at random, then returns upgraded next turn.",
+          },
+          {
+            fr: "« Les autres ennemis ont au moins la moitié du Poison et du Saignement de la cible » devient « Propage la moitié du Poison et du Saignement de la cible aux ennemis qui en ont moins ».",
+            en: "“Other enemies end up with at least half the target’s Poison and Bleed” becomes “Spread half the target’s Poison and Bleed to enemies that have less”.",
+          },
+          {
+            fr: "Sur une carte, « Archive » et « Propage » ont maintenant une bulle d’explication, comme « Poison » ou « Saignement ».",
+            en: "On a card, “Archive” and “Spread” now have a help bubble, like “Poison” or “Bleed”.",
+          },
+          {
+            fr: "L’aperçu des améliorations A et B montre le texte entier des cartes.",
+            en: "The preview of upgrades A and B shows the full text of the cards.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "2027-01-02.2",
     date: "2027-01-02",
     title: {

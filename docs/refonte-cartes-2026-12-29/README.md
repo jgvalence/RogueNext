@@ -166,6 +166,25 @@ Venin coûtait 2 Encre pour 4 Poison sur tous les ennemis, soit 10 dégâts par 
 - À 3 Encre, Venin prend toute la réserve : le Griot utilise ses pouvoirs deux fois moins, et perd 14 à 31 points en D4.
 - La version retenue garde le pouvoir utile à chaque combat. Elle ne suffit pas à ramener le Griot au niveau des autres en D4 : le reste de ses cartes est à revoir.
 
+### Reprise du 2 janvier 2027 (règles `2027-01-02.3`)
+
+Retour d'un joueur : Venin reste trop fort. Dans sa partie de Griot en D0, il s'en est servi 14 fois et n'a jamais pris les deux autres pouvoirs, au même prix. Quatre versions remesurées, pilote qui prévoit le tour entier, 80 parties par case (marge de 7 à 11 points) :
+
+| Venin                               | D0  | D2  | D4  |
+| ----------------------------------- | :-: | :-: | :-: |
+| 2 Encre, 3 Poison (avant)           | 90  | 59  | 41  |
+| 2 Encre, 2 Poison                   | 89  | 58  | 43  |
+| 3 Encre, 3 Poison                   | 81  | 51  | 40  |
+| **3 Encre, 2 Poison** (**retenue**) | 80  | 55  | 40  |
+
+Le prix compte plus que le nombre de Poison. La chute mesurée en D4 le 29 décembre à 3 Encre ne se reproduit pas : les cartes et les héros ont changé depuis. Les quatre héros avec ces règles :
+
+| Victoires (%) | Scribe | Bibliothécaire | Griot | Fou |
+| ------------- | :----: | :------------: | :---: | :-: |
+| D0            |   81   |      100       |  80   | 84  |
+| D2            |   53   |       63       |  55   | 68  |
+| D4            |   39   |       61       |  40   | 41  |
+
 ## Contrôles automatiques
 
 `src/game/__tests__/card-fairness.test.ts` signale :
