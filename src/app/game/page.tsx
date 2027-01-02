@@ -25,7 +25,7 @@ export default function GameHubPage() {
 
   const createRun = useMutation({
     mutationFn: async () => {
-      const result = await createRunAction({});
+      const result = await createRunAction();
       if (!result.success) throw new Error(result.error.message);
       return result.data;
     },

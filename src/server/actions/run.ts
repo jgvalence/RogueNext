@@ -19,15 +19,11 @@ import { saveRunStateForUser } from "@/server/services/run/run-persistence.servi
 import { recordCensorFightForUser } from "@/server/services/run/censor-fight.service";
 import { FIRST_RUN_GUIDED_STORY_TUTORIAL_OUTCOME } from "@/game/engine/first-run-script";
 
-const createRunSchema = z.object({
-  seed: z.string().optional(),
-});
-
-export async function createRunAction(input: z.infer<typeof createRunSchema>) {
+/** Takes no seed: a run chosen in advance could be rehearsed for the ranking. */
+export async function createRunAction() {
   try {
-    const validated = createRunSchema.parse(input);
     const user = await requireAuth();
-    const created = await createRunForUser(user.id!, validated.seed);
+    const created = await createRunForUser(user.id!);
 
     revalidatePath("/game");
     return success(created);
