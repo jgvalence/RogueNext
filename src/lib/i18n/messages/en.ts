@@ -220,6 +220,8 @@ export const en = {
     signin: {
       subtitle: "Sign in to continue",
       invalidCredentials: "Incorrect username or password",
+      tooManyAttempts:
+        "Too many attempts. Wait 15 minutes, then sign in again.",
       loading: "Signing in...",
       submit: "Sign in",
       noAccount: "No account yet?",

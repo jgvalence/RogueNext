@@ -1,4 +1,4 @@
-import NextAuth, { type DefaultSession } from "next-auth";
+import NextAuth, { CredentialsSignin, type DefaultSession } from "next-auth";
 // import { PrismaAdapter } from "@auth/prisma-adapter";
 import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
@@ -7,6 +7,11 @@ import { compare } from "bcryptjs";
 import { prisma } from "@/lib/db/prisma";
 import { env } from "@/lib/env";
 import { UserRole } from "@prisma/client";
+import {
+  clearLoginAttempts,
+  reserveLoginAttempt,
+} from "@/server/services/login-attempts";
+import { TOO_MANY_ATTEMPTS } from "./sign-in-codes";
 
 /**
  * Module augmentation for NextAuth types
@@ -31,6 +36,10 @@ declare module "@auth/core/adapters" {
   }
 }
 
+class TooManyAttemptsError extends CredentialsSignin {
+  code = TOO_MANY_ATTEMPTS;
+}
+
 /**
  * NextAuth Configuration
  * @see https://authjs.dev/getting-started/installation
@@ -53,9 +62,20 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         username: { label: "Pseudo", type: "text" },
         password: { label: "Password", type: "password" },
       },
-      async authorize(credentials) {
+      async authorize(credentials, request) {
         if (!credentials?.username || !credentials?.password) {
           return null;
+        }
+
+        const source = {
+          username: credentials.username as string,
+          // Set by the host, which overwrites what the browser may send.
+          address:
+            request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+            "unknown",
+        };
+        if (!(await reserveLoginAttempt(source))) {
+          throw new TooManyAttemptsError();
         }
 
         const user = await prisma.user.findUnique({
@@ -74,6 +94,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         if (!isPasswordValid) {
           return null;
         }
+        await clearLoginAttempts(source);
 
         return {
           id: user.id,

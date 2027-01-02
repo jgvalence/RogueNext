@@ -224,6 +224,8 @@ export const fr = {
     signin: {
       subtitle: "Connectez-vous pour continuer",
       invalidCredentials: "Pseudo ou mot de passe incorrect",
+      tooManyAttempts:
+        "Trop d'essais. Patientez 15 minutes avant de vous reconnecter.",
       loading: "Connexion...",
       submit: "Se connecter",
       noAccount: "Pas encore de compte ?",

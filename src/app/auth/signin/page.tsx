@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { leaveSignInPage } from "@/lib/auth/after-sign-in";
+import { TOO_MANY_ATTEMPTS } from "@/lib/auth/sign-in-codes";
 import {
   RogueAlert,
   RogueButton,
@@ -41,7 +42,13 @@ function SignInForm() {
 
     if (result?.error) {
       setLoading(false);
-      setError(t("auth.signin.invalidCredentials"));
+      setError(
+        t(
+          result.code === TOO_MANY_ATTEMPTS
+            ? "auth.signin.tooManyAttempts"
+            : "auth.signin.invalidCredentials"
+        )
+      );
       return;
     }
 
