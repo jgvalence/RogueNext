@@ -323,7 +323,7 @@ describe("character identity mechanics", () => {
     const result = applyInkPower(
       makeCombat({
         rhythmStreak: 2,
-        player: { ...makeCombat().player, inkCurrent: 2 },
+        player: { ...makeCombat().player, inkCurrent: 3 },
         drawPile: [
           { instanceId: "draw", definitionId: "strike", upgraded: false },
         ],

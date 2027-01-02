@@ -1331,7 +1331,7 @@ export const fr = {
       ALLY: "Coûte 1 Énergie de moins avec un allié",
       REFRAIN: "Coûte 1 Énergie de moins par Refrain fermé ce combat (min. 1)",
       ARCHIVED_TURN:
-        "Coûte 1 Énergie de moins par tour passé dans les archives (min. 1)",
+        "Coûte 1 Énergie de moins chaque fois qu’elle a été archivée ce combat (min. 1)",
       UPGRADED_IN_HAND:
         "Coûte 1 Énergie de moins par autre carte améliorée en main (min. 1)",
     },
@@ -1412,16 +1412,16 @@ export const fr = {
       topdeckFromDiscard:
         "Place une carte aléatoire de la défausse au sommet de la pioche",
       archiveAndDraw:
-        "Archive et améliore une autre carte jusqu'au prochain tour, puis pioche {{value}}",
+        "Archive une autre carte au hasard (elle revient améliorée au prochain tour), puis pioche {{value}}",
       revealAndReverseTop:
         "Révèle et inverse les {{value}} prochaines cartes de votre pioche",
       emptyDrawPileBlock: "Si votre pioche est vide, gagne {{value}} Armure",
       propagateDotOne:
-        "Les autres ennemis ont au moins autant de Poison et de Saignement que la cible",
+        "Propage le Poison et le Saignement de la cible aux ennemis qui en ont moins",
       propagateDotHalf:
-        "Les autres ennemis ont au moins la moitié du Poison et du Saignement de la cible",
+        "Propage la moitié du Poison et du Saignement de la cible aux ennemis qui en ont moins",
       propagateDot:
-        "Porte le Poison et le Saignement des autres ennemis à au moins {{value}} fois ceux de la cible, sans additionner les charges existantes",
+        "Propage {{value}} fois le Poison et le Saignement de la cible aux ennemis qui en ont moins",
       exactEnergyReward:
         "Si votre Énergie est à 0 après le paiement de cette carte, gagne {{value}} Armure",
       exactInkReward:
@@ -1487,6 +1487,18 @@ export const fr = {
         "Si cette carte est défaussée aléatoirement : {{effects}}",
       upgradeRandomCardInHand: "Améliore une carte aléatoire en main",
       upgradeRandomCardsInHand: "Améliore {{value}} cartes aléatoires en main",
+    },
+  },
+  keyword: {
+    ARCHIVE: {
+      label: "Archiver",
+      description:
+        "La carte quitte votre main pour ce tour. Elle revient au début du prochain, améliorée jusqu’à la fin du combat.",
+    },
+    PROPAGATE: {
+      label: "Propager",
+      description:
+        "Les charges ne s’ajoutent pas. Exemple avec 4 Saignement propagés : un ennemi qui en a 1 passe à 4, un ennemi qui en a 6 garde 6.",
     },
   },
   buff: {
@@ -2109,7 +2121,7 @@ export const fr = {
       // Griot
       VENIN: {
         label: "Venin",
-        desc: "Applique 3 Poison à tous les ennemis et avance le Refrain.",
+        desc: "Applique 2 Poison à tous les ennemis et avance le Refrain.",
       },
       SAIGNEMENT: {
         label: "Saignement",
@@ -3674,7 +3686,7 @@ export const fr = {
           "L'encre est la ressource secondaire du combat. La réserve du Scribe est de 5, celle des autres héros de 3.",
           "Certaines reliques et une histoire de la Bibliothèque agrandissent cette réserve.",
           "Marquer une carte avec de l'encre (coût variable) amplifie son effet.",
-          "Vous pouvez utiliser 1 pouvoir d'encre par tour.",
+          "Chaque pouvoir d'encre s'utilise une fois par tour.",
           "Chaque héros a ses propres pouvoirs d'encre. Ceux du Scribe sont ci-dessous.",
           "Une fois par combat, « Réécrire » change un mot de l'attaque annoncée d'un ennemi : son nombre, son verbe ou sa cible.",
         ],

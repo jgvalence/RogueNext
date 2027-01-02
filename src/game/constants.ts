@@ -54,7 +54,7 @@ export const GAME_CONSTANTS = {
     // The Librarian's reserve once the Papyrus of Ani has enlarged it.
     SILENCE: 4,
     // Griot
-    VENIN: 2,
+    VENIN: 3,
     SAIGNEMENT: 2,
     GRISGRIS: 2,
     // Fou
@@ -66,7 +66,7 @@ export const GAME_CONSTANTS = {
     LOST_CHAPTER: 2,
   },
   CALLIGRAPHIE_CARDS: 2,
-  VENIN_POISON_STACKS: 3,
+  VENIN_POISON_STACKS: 2,
   SAIGNEMENT_BLEED_STACKS: 3,
   PACTE_SANG_HP_COST: 6,
   PACTE_SANG_INK_GAIN: 3,

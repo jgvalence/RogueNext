@@ -418,11 +418,11 @@ describe("character openings", () => {
     const preview = computeIncomingDamage(restored, enemies).player;
     // Triple Fang and both heads are affected. Poison ticks only after the hits.
     expect(preview.total).toBe(3 * (6 - 2) + 2 * (4 - 2));
-    expect(getBuffStacks(restored.enemies[0]!.buffs, "POISON")).toBe(3);
+    expect(getBuffStacks(restored.enemies[0]!.buffs, "POISON")).toBe(2);
     const hit = executeEnemiesTurn(restored, enemies, rng());
     expect(restored.player.currentHp - hit.player.currentHp).toBe(
       preview.hpLoss
     );
-    expect(getBuffStacks(hit.enemies[0]!.buffs, "POISON")).toBe(2);
+    expect(getBuffStacks(hit.enemies[0]!.buffs, "POISON")).toBe(1);
   });
 });

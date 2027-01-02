@@ -1497,7 +1497,7 @@ export const en = {
       REFRAIN:
         "Costs 1 Energy less for each Refrain closed this fight (min. 1)",
       ARCHIVED_TURN:
-        "Costs 1 Energy less for each turn spent in the archives (min. 1)",
+        "Costs 1 Energy less for each time it was archived this fight (min. 1)",
       UPGRADED_IN_HAND:
         "Costs 1 Energy less for each other upgraded card in hand (min. 1)",
     },
@@ -1575,16 +1575,16 @@ export const en = {
       topdeckFromDiscard:
         "Put a random card from your discard pile on top of your draw pile",
       archiveAndDraw:
-        "Archive and upgrade another card until next turn, then draw {{value}}",
+        "Archive another card at random (it returns upgraded next turn), then draw {{value}}",
       revealAndReverseTop:
         "Reveal and reverse the top {{value}} cards of your draw pile",
       emptyDrawPileBlock: "If your draw pile is empty, gain {{value}} Block",
       propagateDotOne:
-        "Other enemies end up with at least as much Poison and Bleed as the target",
+        "Spread the target's Poison and Bleed to enemies that have less",
       propagateDotHalf:
-        "Other enemies end up with at least half the target's Poison and Bleed",
+        "Spread half the target's Poison and Bleed to enemies that have less",
       propagateDot:
-        "Raise other enemies' Poison and Bleed to at least {{value}} times the target's stacks, without adding to existing stacks",
+        "Spread {{value}} times the target's Poison and Bleed to enemies that have less",
       exactEnergyReward:
         "If Energy is 0 after paying for this card, gain {{value}} Block",
       exactInkReward:
@@ -1644,6 +1644,18 @@ export const en = {
       whenRandomlyDiscarded: "If randomly discarded: {{effects}}",
       upgradeRandomCardInHand: "Upgrade a random card in hand",
       upgradeRandomCardsInHand: "Upgrade {{value}} random cards in hand",
+    },
+  },
+  keyword: {
+    ARCHIVE: {
+      label: "Archive",
+      description:
+        "The card leaves your hand for this turn. It returns at the start of the next one, upgraded until the end of the fight.",
+    },
+    PROPAGATE: {
+      label: "Spread",
+      description:
+        "Stacks do not add up. Example when 4 Bleed spreads: an enemy with 1 goes to 4, an enemy with 6 keeps 6.",
     },
   },
   buff: {
@@ -2248,7 +2260,7 @@ export const en = {
       // Griot
       VENIN: {
         label: "Venom",
-        desc: "Apply 3 Poison to all enemies and advance the Refrain.",
+        desc: "Apply 2 Poison to all enemies and advance the Refrain.",
       },
       SAIGNEMENT: {
         label: "Bleed",
@@ -3784,7 +3796,7 @@ export const en = {
           "Ink is the secondary combat resource. The Scribe's reserve is 5, the other heroes' is 3.",
           "Some relics and a Library story enlarge this reserve.",
           "Marking a card with ink (variable cost) amplifies its effect.",
-          "You can use 1 ink power per turn.",
+          "Each ink power can be used once per turn.",
           "Each hero has their own ink powers. The Scribe's are below.",
           "Once per fight, “Rewrite” changes one word of an enemy's announced attack: its number, its verb or its target.",
         ],

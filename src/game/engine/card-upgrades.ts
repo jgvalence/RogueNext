@@ -447,11 +447,11 @@ function buildAlternativeUpgrade(def: CardDefinition): CardUpgrade {
     TOPDECK_FROM_DISCARD:
       " Put a card from your discard pile on top of your draw pile.",
     ARCHIVE_AND_DRAW:
-      " Archive a card from your hand; it returns upgraded next turn. Draw a card.",
+      " Archive another card at random; it returns upgraded next turn. Draw a card.",
     RHYTHM_REWARD:
       " Alternate Attack and Skill to gain Ink; every third beat draws a card and grants 1 Energy.",
     PROPAGATE_DOT:
-      " Raise other enemies' Poison and Bleed to the target's concentration without adding to existing stacks.",
+      " Spread the target's Poison and Bleed to enemies that have less.",
     EXACT_ENERGY_REWARD: ` If this spends your last Energy, gain ${bonusEffect.value} Block.`,
     TAKE_ENERGY_DEBT: ` Borrow ${bonusEffect.value} Energy now; repay it at the start of upcoming turns.`,
     EXACT_INK_REWARD: ` If your Ink is empty, gain ${bonusEffect.value} Energy.`,
