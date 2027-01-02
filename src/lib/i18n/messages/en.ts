@@ -120,9 +120,18 @@ export const en = {
       "Compare infinite progression or best victory times by difficulty.",
     backHome: "Home",
     loadError: "Unable to load leaderboard: {{message}}",
-    empty: "No expedition stats available yet.",
+    rankings: {
+      current: "Current ranking",
+      former: "Former ranking",
+      currentSummary:
+        "Wins since 27 December 2026, on floors of 8 rooms. A single win is enough to be ranked.",
+      formerSummary:
+        "Wins on floors of 16 rooms, the format used before 27 December 2026.",
+    },
+    empty: "No win yet.",
     emptyTimes: "No victory time for this selection.",
-    formerTimesHint: "Former records are under “16 rooms (former format)”.",
+    formerHint: "Wins from before 27 December 2026 are under “Former ranking”.",
+    winsAtBest: "{{total}} ({{wins}} on D{{difficulty}})",
     playerFallback: "Archivist {{id}}",
     you: "You",
     censorBeaten: "Censor beaten D{{difficulty}}",
@@ -136,13 +145,8 @@ export const en = {
       sortLabel: "Sort by",
       difficultyLabel: "Difficulty",
       allDifficulties: "All difficulties",
-      floorLengthLabel: "Floor length",
-      floorLength: {
-        short: "8 rooms",
-        long: "16 rooms (former format)",
-      },
       summaryProgression:
-        "Progression ranking: highest difficulty first, then Infinite mode (difficulty, then floor), wins, and time.",
+        "Progression ranking: highest difficulty first, then Infinite mode (difficulty, then floor), wins at the highest difficulty, total wins, and time.",
       summaryVictoryTimeAll:
         "Ranking by fastest victory time across all difficulties.",
       summaryVictoryTimeDifficulty:

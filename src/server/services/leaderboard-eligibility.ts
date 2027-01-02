@@ -1,60 +1,81 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db/prisma";
+import { SHORT_FLOOR } from "@/game/engine/floor-format";
+import type { RankedFloorLength } from "@/server/services/progression-stats.service";
 
 /**
- * Two account flags, kept with its other counters in `resources` so that no
- * database change is needed. Only the server writes them.
+ * An account flag, kept with its other counters in `resources` so that no
+ * database change is needed. Only the server writes it.
  */
 const EXCLUDED_KEY = "__RANKING_EXCLUDED";
-const UNVERIFIED_WINS_PREFIX = "__RANKING_UNVERIFIED_WINS__";
 
 type Resources = Record<string, number>;
-
-/** A victory its player keeps, but that the ranking does not count. */
-export function countUnverifiedWin(
-  resources: Resources,
-  difficultyLevel: number
-): Resources {
-  const key = `${UNVERIFIED_WINS_PREFIX}${difficultyLevel}`;
-  return { ...resources, [key]: (resources[key] ?? 0) + 1 };
-}
-
-/** Wins set aside, by difficulty. */
-export function readUnverifiedWins(resources: Resources): Resources {
-  return Object.fromEntries(
-    Object.entries(resources)
-      .filter(([key]) => key.startsWith(UNVERIFIED_WINS_PREFIX))
-      .map(([key, wins]) => [key.slice(UNVERIFIED_WINS_PREFIX.length), wins])
-  );
-}
+/** Number of wins by difficulty. */
+type Wins = Record<string, number>;
 
 export const isExcludedFromRanking = (resources: Resources): boolean =>
   (resources[EXCLUDED_KEY] ?? 0) > 0;
 
-export interface RankedWins {
-  winsByDifficulty: Resources;
-  totalRuns: number;
-  wonRuns: number;
+/** Wins on today's floors, by player. */
+export interface ShortFloorWins {
+  all: Map<string, Wins>;
+  /** Among them, those the server found impossible. */
+  doubtful: Map<string, Wins>;
 }
 
-/** The same counters, without the wins that were set aside. */
-export function keepVerifiedWins(
-  counters: RankedWins,
-  resources: Resources
-): RankedWins {
-  const unverified = readUnverifiedWins(resources);
-  const setAside = Object.values(unverified).reduce((sum, n) => sum + n, 0);
-  return {
-    winsByDifficulty: Object.fromEntries(
-      Object.entries(counters.winsByDifficulty).map(([difficulty, wins]) => [
-        difficulty,
-        Math.max(0, wins - (unverified[difficulty] ?? 0)),
-      ])
-    ),
-    totalRuns: Math.max(0, counters.totalRuns - setAside),
-    wonRuns: Math.max(0, counters.wonRuns - setAside),
+/**
+ * Accounts only count their wins together. The history tells the floors of 8
+ * rooms, online since 27 December 2026, from the former ones: a won run has
+ * left every room of its last floor.
+ */
+export async function getShortFloorWins(): Promise<ShortFloorWins> {
+  const countWins = async (filter: Prisma.RunSummaryWhereInput = {}) => {
+    const rows = await prisma.runSummary.groupBy({
+      by: ["userId", "difficultyLevel"],
+      where: {
+        status: "VICTORY",
+        roomReached: { lte: SHORT_FLOOR.rooms },
+        ...filter,
+      },
+      _count: { id: true },
+    });
+    const wins = new Map<string, Wins>();
+    for (const { userId, difficultyLevel, _count } of rows)
+      wins.set(userId, {
+        ...wins.get(userId),
+        [difficultyLevel]: _count.id,
+      });
+    return wins;
   };
+  const [all, doubtful] = await Promise.all([
+    countWins(),
+    countWins({ analytics: { path: ["isDoubtful"], equals: true } }),
+  ]);
+  return { all, doubtful };
 }
+
+const subtractWins = (wins: Wins, removed: Wins = {}): Wins =>
+  Object.fromEntries(
+    Object.entries(wins).map(([difficulty, count]) => [
+      difficulty,
+      Math.max(0, count - (removed[difficulty] ?? 0)),
+    ])
+  );
+
+/** The wins of a player that count in one of the two rankings. */
+export function getRankedWins(
+  userId: string,
+  accountWins: Wins,
+  { all, doubtful }: ShortFloorWins,
+  floorLength: RankedFloorLength
+): Wins {
+  return floorLength === 8
+    ? subtractWins(all.get(userId) ?? {}, doubtful.get(userId))
+    : subtractWins(accountWins, all.get(userId));
+}
+
+export const sumWins = (wins: Wins = {}): number =>
+  Object.values(wins).reduce((sum, count) => sum + count, 0);
 
 /** Takes a player out of the ranking, or puts them back. Nothing is erased. */
 export async function setExcludedFromRanking(

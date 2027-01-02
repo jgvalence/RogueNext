@@ -9,12 +9,16 @@ import {
   getBestTimes,
   normalizeDifficultyMap,
 } from "@/server/services/progression-stats.service";
-import { compareProgression } from "@/server/services/leaderboard-ranking";
 import {
+  compareProgression,
+  hasRank,
+} from "@/server/services/leaderboard-ranking";
+import {
+  getRankedWins,
+  getShortFloorWins,
   isExcludedFromRanking,
-  keepVerifiedWins,
-  readUnverifiedWins,
   setExcludedFromRanking,
+  sumWins,
 } from "@/server/services/leaderboard-eligibility";
 import { prisma } from "@/lib/db/prisma";
 import { computeMetaBonuses, planStoryPayment } from "@/game/engine/meta";
@@ -44,9 +48,9 @@ export interface LeaderboardEntry {
   userId: string;
   playerName: string | null;
   playerTag: string;
-  totalRuns: number;
   wonRuns: number;
-  winRate: number;
+  /** Wins at `highestDifficulty` only. */
+  winsAtHighestDifficulty: number;
   bestInfiniteFloor: number;
   /** Difficulty of that floor, null for the records of before it was kept. */
   infiniteDifficulty: number | null;
@@ -157,17 +161,6 @@ function computeHighestDifficultyFromWins(
     highest = highest == null ? difficulty : Math.max(highest, difficulty);
   }
   return highest;
-}
-
-function computeBestTimeAcrossDifficulties(
-  bestTimeByDifficultyMs: Record<string, number>
-): number | null {
-  let bestTimeMs: number | null = null;
-  for (const value of Object.values(bestTimeByDifficultyMs)) {
-    if (!Number.isFinite(value) || value <= 0) continue;
-    bestTimeMs = bestTimeMs == null ? value : Math.min(bestTimeMs, value);
-  }
-  return bestTimeMs;
 }
 
 function extractBestTimesByDifficulty(
@@ -294,7 +287,7 @@ export async function getRunConditionCollectionAction() {
 const getLeaderboardSchema = z.object({
   limit: z.number().int().min(1).max(100).optional(),
   sort: z.enum(LEADERBOARD_SORT_MODES).optional(),
-  /** Times of 8-room and 16-room floors are never ranked together. */
+  /** 8: today's ranking; 16: the former one, from before 27 December 2026. */
   floorLength: z.union([z.literal(8), z.literal(16)]).optional(),
   timeDifficulty: z
     .number()
@@ -316,36 +309,35 @@ export async function getLeaderboardAction(
       floorLength = 8,
     } = getLeaderboardSchema.parse(input ?? {});
 
-    const rows = await prisma.userProgression.findMany({
-      where: {
-        totalRuns: { gt: 0 },
-        user: {
-          role: {
-            not: UserRole.ADMIN,
-          },
-          // `notIn` alone would also drop the players without a username.
-          OR: [{ username: null }, { username: { notIn: UNRANKED_USERNAMES } }],
-        },
-      },
-      orderBy: [
-        { wonRuns: "desc" },
-        { totalRuns: "desc" },
-        { updatedAt: "asc" },
-      ],
-      select: {
-        userId: true,
-        totalRuns: true,
-        wonRuns: true,
-        resources: true,
-        winsByDifficulty: true,
-        bestTimeByDifficultyMs: true,
-        user: {
-          select: {
-            name: true,
+    const [rows, shortFloorWins] = await Promise.all([
+      prisma.userProgression.findMany({
+        where: {
+          totalRuns: { gt: 0 },
+          user: {
+            role: {
+              not: UserRole.ADMIN,
+            },
+            // `notIn` alone would also drop the players without a username.
+            OR: [
+              { username: null },
+              { username: { notIn: UNRANKED_USERNAMES } },
+            ],
           },
         },
-      },
-    });
+        select: {
+          userId: true,
+          resources: true,
+          winsByDifficulty: true,
+          bestTimeByDifficultyMs: true,
+          user: {
+            select: {
+              name: true,
+            },
+          },
+        },
+      }),
+      getShortFloorWins(),
+    ]);
 
     type LeaderboardCandidate = Omit<LeaderboardEntry, "rank"> & {
       selectedVictoryTimeMs: number | null;
@@ -357,13 +349,11 @@ export async function getLeaderboardAction(
       )
       .map((row) => {
         const resources = (row.resources as Record<string, number>) ?? {};
-        const { winsByDifficulty, totalRuns, wonRuns } = keepVerifiedWins(
-          {
-            winsByDifficulty: normalizeDifficultyMap(row.winsByDifficulty),
-            totalRuns: Math.max(0, Math.floor(row.totalRuns)),
-            wonRuns: Math.max(0, Math.floor(row.wonRuns)),
-          },
-          resources
+        const winsByDifficulty = getRankedWins(
+          row.userId,
+          normalizeDifficultyMap(row.winsByDifficulty),
+          shortFloorWins,
+          floorLength
         );
         const bestTimeByDifficultyMs = getBestTimes(
           row.bestTimeByDifficultyMs,
@@ -371,34 +361,31 @@ export async function getLeaderboardAction(
         );
         const highestDifficultyWon =
           computeHighestDifficultyFromWins(winsByDifficulty);
-        const bestTimeMs = computeBestTimeAcrossDifficulties(
-          bestTimeByDifficultyMs
-        );
         const bestTimesByDifficulty = extractBestTimesByDifficulty(
           bestTimeByDifficultyMs
         );
-        const bestTimeAtHighestDifficultyMs =
-          highestDifficultyWon == null
-            ? null
-            : (bestTimesByDifficulty.find(
-                (entry) => entry.difficulty === highestDifficultyWon
-              )?.timeMs ?? null);
-        const infinite = getInfiniteRecord(resources);
+        // Infinite mode and the Censor are only ranked on today's floors: no
+        // account had a record in either before them.
+        const infinite =
+          floorLength === 8
+            ? getInfiniteRecord(resources)
+            : { floor: 0, difficulty: null };
         // Going past floor 3 in Infinite mode beats that difficulty too.
         const highestDifficulty =
           infinite.difficulty === null
             ? highestDifficultyWon
             : Math.max(infinite.difficulty, highestDifficultyWon ?? 0);
         // The door of the Censor opens on a victory: no title above the best one.
-        const censorDifficulty = readBestCensorDifficulty(resources);
+        const censorDifficulty =
+          floorLength === 8 ? readBestCensorDifficulty(resources) : null;
 
         return {
           userId: row.userId,
           playerName: row.user.name?.trim() || null,
           playerTag: row.userId.slice(-6).toUpperCase(),
-          totalRuns,
-          wonRuns,
-          winRate: totalRuns > 0 ? wonRuns / totalRuns : 0,
+          wonRuns: sumWins(winsByDifficulty),
+          winsAtHighestDifficulty:
+            winsByDifficulty[String(highestDifficulty)] ?? 0,
           bestInfiniteFloor: infinite.floor,
           infiniteDifficulty: infinite.difficulty,
           censorDifficulty:
@@ -408,7 +395,12 @@ export async function getLeaderboardAction(
               : null,
           highestDifficulty,
           bestTimeAtHighestDifficultyMs:
-            bestTimeAtHighestDifficultyMs ?? bestTimeMs,
+            highestDifficulty === null
+              ? null
+              : getBestTimeForDifficulty(
+                  bestTimesByDifficulty,
+                  highestDifficulty
+                ),
           bestTimesByDifficulty,
           selectedVictoryTimeMs: getBestTimeForDifficulty(
             bestTimesByDifficulty,
@@ -417,9 +409,10 @@ export async function getLeaderboardAction(
         };
       })
       // Without a time, a player has no rank to hold in the time ranking.
-      .filter(
-        (entry) =>
-          sort !== "victory_time" || entry.selectedVictoryTimeMs != null
+      .filter((entry) =>
+        sort === "victory_time"
+          ? entry.selectedVictoryTimeMs != null
+          : hasRank(entry)
       )
       .sort((a, b) => {
         const timeGap =
@@ -457,17 +450,23 @@ export interface RankingPlayer {
 export async function getRankingPlayersAction() {
   try {
     await requireAdmin();
-    const rows = await prisma.userProgression.findMany({
-      where: { totalRuns: { gt: 0 }, user: { role: { not: UserRole.ADMIN } } },
-      orderBy: [{ wonRuns: "desc" }, { totalRuns: "desc" }],
-      select: {
-        userId: true,
-        totalRuns: true,
-        wonRuns: true,
-        resources: true,
-        user: { select: { name: true } },
-      },
-    });
+    const [rows, { doubtful }] = await Promise.all([
+      prisma.userProgression.findMany({
+        where: {
+          totalRuns: { gt: 0 },
+          user: { role: { not: UserRole.ADMIN } },
+        },
+        orderBy: [{ wonRuns: "desc" }, { totalRuns: "desc" }],
+        select: {
+          userId: true,
+          totalRuns: true,
+          wonRuns: true,
+          resources: true,
+          user: { select: { name: true } },
+        },
+      }),
+      getShortFloorWins(),
+    ]);
     const players = rows.map((row): RankingPlayer => {
       const resources = (row.resources as Record<string, number>) ?? {};
       return {
@@ -476,10 +475,7 @@ export async function getRankingPlayersAction() {
         playerTag: row.userId.slice(-6).toUpperCase(),
         totalRuns: row.totalRuns,
         wonRuns: row.wonRuns,
-        unverifiedWins: Object.values(readUnverifiedWins(resources)).reduce(
-          (sum, wins) => sum + wins,
-          0
-        ),
+        unverifiedWins: sumWins(doubtful.get(row.userId)),
         isExcluded: isExcludedFromRanking(resources),
       };
     });

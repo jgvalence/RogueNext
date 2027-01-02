@@ -1,14 +1,22 @@
 // @vitest-environment node
 import type { Run } from "@prisma/client";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { makeTestRunState } from "@/test/factories/game-state";
-import {
-  countUnverifiedWin,
-  keepVerifiedWins,
-} from "./leaderboard-eligibility";
+import { getLeaderboardAction } from "@/server/actions/progression";
 import { syncRunEndProgression } from "./run/run-progression-sync.service";
 
-vi.mock("@/lib/db/prisma", () => ({ prisma: {} }));
+const db = vi.hoisted(() => ({ accounts: vi.fn(), history: vi.fn() }));
+vi.mock("@/lib/db/prisma", () => ({
+  prisma: {
+    userProgression: { findMany: db.accounts },
+    runSummary: { groupBy: db.history },
+  },
+}));
+vi.mock("@/lib/auth/helpers", () => ({
+  requireAuth: vi.fn(),
+  requireAdmin: vi.fn(),
+}));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 
 /** One account, kept in memory. */
 function makeDb() {
@@ -68,11 +76,6 @@ describe("ranking eligibility", () => {
     expect(row.winsByDifficulty).toEqual({ "5": 1 });
     expect(row.bestTimeByDifficultyMs).toEqual({});
     expect(row.resources.PAGES ?? 0).toBeLessThan(5);
-    expect(keepVerifiedWins(row, row.resources)).toMatchObject({
-      winsByDifficulty: { "5": 0 },
-      wonRuns: 0,
-      totalRuns: 3,
-    });
   });
 
   it("gives nothing for abandoned runs that were never played", async () => {
@@ -95,20 +98,86 @@ describe("ranking eligibility", () => {
     vi.useRealTimers();
     expect(Object.values(row.resources)).not.toContain(40);
   });
+});
 
-  it("only takes away the wins that were set aside", () => {
-    let resources: Record<string, number> = { PAGES: 4 };
-    resources = countUnverifiedWin(resources, 5);
-    resources = countUnverifiedWin(resources, 5);
-    expect(
-      keepVerifiedWins(
-        { winsByDifficulty: { "0": 2, "5": 3 }, totalRuns: 9, wonRuns: 5 },
-        resources
+describe("the current and the former ranking", () => {
+  const account = (
+    userId: string,
+    winsByDifficulty: Record<string, number>,
+    bestTimeByDifficultyMs: Record<string, number> = {},
+    resources: Record<string, number> = {}
+  ) => ({
+    userId,
+    winsByDifficulty,
+    bestTimeByDifficultyMs,
+    resources,
+    user: { name: userId },
+  });
+  const wins = (userId: string, difficultyLevel: number, count: number) => ({
+    userId,
+    difficultyLevel,
+    _count: { id: count },
+  });
+  const read = async (
+    input: Parameters<typeof getLeaderboardAction>[0]
+  ): Promise<string[]> => {
+    const result = await getLeaderboardAction(input);
+    if (!result.success) throw new Error(result.error.message);
+    return result.data.leaderboard.map(
+      (entry) =>
+        `#${entry.rank} ${entry.userId} D${entry.highestDifficulty} ${entry.winsAtHighestDifficulty}/${entry.wonRuns}`
+    );
+  };
+
+  beforeEach(() => {
+    db.accounts.mockResolvedValue([
+      account("former", { "0": 2, "1": 1 }, { "1": 900_000 }),
+      account("both", { "0": 50, "2": 4 }, { "2": 800_000, "8:2": 700_000 }),
+      account("steady", { "2": 3 }, { "8:2": 600_000 }),
+      account("forger", { "0": 1, "5": 1 }, { "8:0": 950_000 }),
+      account("removed", { "5": 9 }, {}, { __RANKING_EXCLUDED: 1 }),
+      account("beaten", {}),
+    ]);
+    db.history.mockImplementation(({ where }: { where: object }) =>
+      Promise.resolve(
+        "analytics" in where
+          ? [wins("forger", 5, 1)]
+          : [
+              wins("both", 0, 50),
+              wins("both", 2, 1),
+              wins("steady", 2, 3),
+              wins("forger", 0, 1),
+              wins("forger", 5, 1),
+              wins("removed", 5, 9),
+            ]
       )
-    ).toEqual({
-      winsByDifficulty: { "0": 2, "5": 1 },
-      totalRuns: 7,
-      wonRuns: 3,
-    });
+    );
+  });
+
+  it("ranks the wins of today's floors, best difficulty first", async () => {
+    expect(await read({})).toEqual([
+      "#1 steady D2 3/3",
+      "#2 both D2 1/51",
+      "#3 forger D0 1/1",
+    ]);
+  });
+
+  it("keeps the wins of before in their own ranking, and only them", async () => {
+    expect(await read({ floorLength: 16 })).toEqual([
+      "#1 both D2 3/3",
+      "#2 former D1 1/3",
+    ]);
+  });
+
+  it("ranks the times of each on their own", async () => {
+    expect(await read({ sort: "victory_time" })).toEqual([
+      "#1 steady D2 3/3",
+      "#2 both D2 1/51",
+      "#3 forger D0 1/1",
+    ]);
+    expect(await read({ sort: "victory_time", floorLength: 16 })).toEqual([
+      "#1 both D2 3/3",
+      "#2 former D1 1/3",
+    ]);
   });
 });

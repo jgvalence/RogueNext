@@ -122,10 +122,19 @@ export const fr = {
       "Comparez la progression infinie ou les meilleurs temps de victoire par difficulté.",
     backHome: "Accueil",
     loadError: "Impossible de charger le classement : {{message}}",
-    empty: "Aucune statistique d'expédition disponible pour le moment.",
+    rankings: {
+      current: "Classement actuel",
+      former: "Ancien classement",
+      currentSummary:
+        "Victoires depuis le 27 décembre 2026, sur les étages de 8 salles. Une seule victoire suffit pour entrer au classement.",
+      formerSummary:
+        "Victoires sur les étages de 16 salles, le format d’avant le 27 décembre 2026.",
+    },
+    empty: "Aucune victoire pour le moment.",
     emptyTimes: "Aucun temps de victoire pour ce choix.",
-    formerTimesHint:
-      "Les anciens records se trouvent sous « 16 salles (ancien format) ».",
+    formerHint:
+      "Les victoires d’avant le 27 décembre 2026 se trouvent sous « Ancien classement ».",
+    winsAtBest: "{{total}} (dont {{wins}} en D{{difficulty}})",
     playerFallback: "Archiviste {{id}}",
     you: "Vous",
     censorBeaten: "Censeur vaincu D{{difficulty}}",
@@ -139,13 +148,8 @@ export const fr = {
       sortLabel: "Trier par",
       difficultyLabel: "Difficulté",
       allDifficulties: "Toutes les difficultés",
-      floorLengthLabel: "Longueur des étages",
-      floorLength: {
-        short: "8 salles",
-        long: "16 salles (ancien format)",
-      },
       summaryProgression:
-        "Classement progression : difficulté max, puis mode infini (difficulté, puis étage), victoires et temps.",
+        "Classement progression : difficulté max, puis mode infini (difficulté, puis étage), victoires à la difficulté max, total des victoires et temps.",
       summaryVictoryTimeAll:
         "Classement par meilleur temps de victoire, toutes difficultés confondues.",
       summaryVictoryTimeDifficulty:

@@ -11,9 +11,9 @@ import {
   RoguePageHeader,
   RogueSelect,
   RogueTable,
+  RogueTabs,
   RogueTag,
 } from "@/components/ui/rogue";
-import { cn } from "@/lib/utils/cn";
 import type {
   LeaderboardEntry,
   LeaderboardSortMode,
@@ -29,7 +29,7 @@ interface LeaderboardClientProps {
   entryLimit: number;
   sortMode: LeaderboardSortMode;
   timeDifficulty: number | null;
-  /** 8: today's floors; 16: times set on the former, longer floors. */
+  /** 8: today's ranking; 16: the former one, on longer floors. */
   floorLength: RankedFloorLength;
 }
 
@@ -70,6 +70,20 @@ function CensorTag({ difficulty }: { difficulty: number | null }) {
   );
 }
 
+/** Wins at the best difficulty are ranked first: say how many they are. */
+function WinsCount({ entry }: { entry: LeaderboardEntry }) {
+  const { t } = useTranslation();
+  const { wonRuns, winsAtHighestDifficulty, highestDifficulty } = entry;
+  const total = wonRuns.toLocaleString();
+  return winsAtHighestDifficulty === 0 || winsAtHighestDifficulty === wonRuns
+    ? total
+    : t("leaderboard.winsAtBest", {
+        total,
+        wins: winsAtHighestDifficulty.toLocaleString(),
+        difficulty: highestDifficulty,
+      });
+}
+
 function InfiniteRecord({ entry }: { entry: LeaderboardEntry }) {
   const { t } = useTranslation();
   const { bestInfiniteFloor: floor, infiniteDifficulty: difficulty } = entry;
@@ -88,7 +102,7 @@ function buildLeaderboardHref(
 ): string {
   const params = new URLSearchParams(searchParams.toString());
 
-  if (sortMode === "progression" || floorLength === 8) {
+  if (floorLength === 8) {
     params.delete("rooms");
   } else {
     params.set("rooms", String(floorLength));
@@ -193,10 +207,10 @@ export function LeaderboardClient({
     [t]
   );
 
-  const floorLengthOptions = useMemo(
+  const rankingTabs = useMemo(
     () => [
-      { label: t("leaderboard.filters.floorLength.short"), value: "8" },
-      { label: t("leaderboard.filters.floorLength.long"), value: "16" },
+      { label: t("leaderboard.rankings.current"), key: "8" },
+      { label: t("leaderboard.rankings.former"), key: "16" },
     ],
     [t]
   );
@@ -210,15 +224,14 @@ export function LeaderboardClient({
           })
       : t("leaderboard.filters.summaryProgression");
 
-  const emptyLabel =
+  const emptyLabel = [
     sortMode === "victory_time"
-      ? [
-          t("leaderboard.emptyTimes"),
-          floorLength === 8 && t("leaderboard.formerTimesHint"),
-        ]
-          .filter(Boolean)
-          .join(" ")
-      : t("leaderboard.empty");
+      ? t("leaderboard.emptyTimes")
+      : t("leaderboard.empty"),
+    floorLength === 8 && t("leaderboard.formerHint"),
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   const bestTimeLabel =
     sortMode === "victory_time"
@@ -263,7 +276,7 @@ export function LeaderboardClient({
       buildLeaderboardHref(
         pathname,
         searchParams,
-        "victory_time",
+        sortMode,
         timeDifficulty,
         value === "16" ? 16 : 8
       ),
@@ -315,8 +328,9 @@ export function LeaderboardClient({
     const winsColumn = {
       title: t("leaderboard.columns.wins"),
       key: "wins",
-      dataIndex: "wonRuns" as const,
-      render: (value: number) => value.toLocaleString(),
+      render: (_: unknown, entry: LeaderboardEntry) => (
+        <WinsCount entry={entry} />
+      ),
     };
 
     const bestInfiniteFloorColumn = {
@@ -410,6 +424,16 @@ export function LeaderboardClient({
         className="rounded-2xl border border-amber-100/15 bg-[#0A1118]/80"
         styles={{ body: { padding: 16 } }}
       >
+        <RogueTabs
+          activeKey={String(floorLength)}
+          onChange={handleFloorLengthChange}
+          items={rankingTabs}
+        />
+        <p className="mb-4 mt-3 text-sm text-amber-50/90">
+          {floorLength === 8
+            ? t("leaderboard.rankings.currentSummary")
+            : t("leaderboard.rankings.formerSummary")}
+        </p>
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="space-y-1">
             <p className="text-[0.68rem] font-semibold uppercase tracking-[0.22em] text-amber-100/55">
@@ -421,12 +445,7 @@ export function LeaderboardClient({
             </p>
           </div>
 
-          <div
-            className={cn(
-              "grid gap-2 sm:grid-cols-2",
-              sortMode === "victory_time" && "lg:shrink-0 lg:grid-cols-3"
-            )}
-          >
+          <div className="grid gap-2 sm:grid-cols-2">
             <div className="min-w-[220px]">
               <p className="mb-1 text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-amber-100/55">
                 {t("leaderboard.filters.sortLabel")}
@@ -452,21 +471,6 @@ export function LeaderboardClient({
                   aria-label={t("leaderboard.filters.difficultyLabel")}
                   onChange={(value) => handleDifficultyChange(String(value))}
                   options={difficultyOptions}
-                  className="w-full"
-                />
-              </div>
-            )}
-
-            {sortMode === "victory_time" && (
-              <div className="min-w-[220px]">
-                <p className="mb-1 text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-amber-100/55">
-                  {t("leaderboard.filters.floorLengthLabel")}
-                </p>
-                <RogueSelect
-                  value={String(floorLength)}
-                  aria-label={t("leaderboard.filters.floorLengthLabel")}
-                  onChange={(value) => handleFloorLengthChange(String(value))}
-                  options={floorLengthOptions}
                   className="w-full"
                 />
               </div>
@@ -565,7 +569,7 @@ export function LeaderboardClient({
                             {t("leaderboard.columns.wins")}
                           </p>
                           <p className="mt-1 text-sm text-amber-50">
-                            {entry.wonRuns.toLocaleString()}
+                            <WinsCount entry={entry} />
                           </p>
                         </div>
                       </>
@@ -576,7 +580,7 @@ export function LeaderboardClient({
                             {t("leaderboard.columns.wins")}
                           </p>
                           <p className="mt-1 text-sm text-amber-50">
-                            {entry.wonRuns.toLocaleString()}
+                            <WinsCount entry={entry} />
                           </p>
                         </div>
                         <div>

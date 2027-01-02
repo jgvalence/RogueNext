@@ -8,9 +8,12 @@ import {
   incrementRunStatsInternal,
 } from "./progression-stats.service";
 
-const mocks = vi.hoisted(() => ({ findMany: vi.fn() }));
+const mocks = vi.hoisted(() => ({ findMany: vi.fn(), history: vi.fn() }));
 vi.mock("@/lib/db/prisma", () => ({
-  prisma: { userProgression: { findMany: mocks.findMany } },
+  prisma: {
+    userProgression: { findMany: mocks.findMany },
+    runSummary: { groupBy: mocks.history },
+  },
 }));
 vi.mock("@/lib/auth/helpers", () => ({ requireAuth: vi.fn() }));
 
@@ -88,6 +91,7 @@ describe("leaderboard by victory time", () => {
   });
 
   beforeEach(() => {
+    mocks.history.mockResolvedValue([]);
     mocks.findMany.mockResolvedValue([
       player("former", { "2": 20 * MINUTE }),
       player("recent", { "8:2": 24 * MINUTE }),
@@ -163,6 +167,14 @@ describe("leaderboard by progression", () => {
       player("d4", { "4": 1 }, {}),
       player("d5", { "4": 1 }, updateBestInfiniteFloor({}, 4, 5)),
     ]);
+    const win = (userId: string, difficultyLevel: number) => ({
+      userId,
+      difficultyLevel,
+      _count: { id: 1 },
+    });
+    mocks.history.mockImplementation(async ({ where }: { where: object }) =>
+      "analytics" in where ? [] : [win("d0", 0), win("d4", 4), win("d5", 4)]
+    );
     const result = await getLeaderboardAction({ sort: "progression" });
     if (!result.success) throw new Error(result.error.message);
     expect(

@@ -1,12 +1,13 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { I18nextProvider } from "react-i18next";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { i18n } from "@/lib/i18n";
 import { LeaderboardClient } from "./LeaderboardClient";
 
+const replace = vi.hoisted(() => vi.fn());
 vi.mock("next/navigation", () => ({
   usePathname: () => "/leaderboard",
-  useRouter: () => ({ replace: vi.fn(), refresh: vi.fn() }),
+  useRouter: () => ({ replace, refresh: vi.fn() }),
   useSearchParams: () => new URLSearchParams(),
 }));
 
@@ -34,32 +35,42 @@ describe("LeaderboardClient without any entry", () => {
     await i18n.changeLanguage("fr");
   });
 
-  it("says where the former times are when 8-room floors have none", () => {
+  const hint =
+    "Les victoires d’avant le 27 décembre 2026 se trouvent sous « Ancien classement ».";
+
+  it("says where the former results are when the current ranking is empty", () => {
     renderEmpty("victory_time", 8);
     expect(
-      screen.getByText(
-        "Aucun temps de victoire pour ce choix. Les anciens records se trouvent sous « 16 salles (ancien format) »."
-      )
+      screen.getByText(`Aucun temps de victoire pour ce choix. ${hint}`)
+    ).toBeInTheDocument();
+    renderEmpty("progression", 8);
+    expect(
+      screen.getByText(`Aucune victoire pour le moment. ${hint}`)
     ).toBeInTheDocument();
   });
 
-  it("does not repeat it on the former format, nor on the progression list", () => {
+  it("does not repeat it on the former ranking", () => {
     renderEmpty("victory_time", 16);
     expect(
       screen.getByText("Aucun temps de victoire pour ce choix.")
     ).toBeInTheDocument();
-
-    renderEmpty("progression", 8);
+    renderEmpty("progression", 16);
     expect(
-      screen.getByText(
-        "Aucune statistique d'expédition disponible pour le moment."
-      )
+      screen.getByText("Aucune victoire pour le moment.")
     ).toBeInTheDocument();
+  });
+
+  it("opens the former ranking without leaving the chosen order", () => {
+    renderEmpty("progression", 8);
+    fireEvent.click(screen.getByRole("tab", { name: "Ancien classement" }));
+    expect(replace).toHaveBeenLastCalledWith("/leaderboard?rooms=16", {
+      scroll: false,
+    });
   });
 });
 
-describe("LeaderboardClient, Infinite mode", () => {
-  it("tells the difficulty of a floor, when it is known", async () => {
+describe("LeaderboardClient, entries", () => {
+  it("tells the difficulty of a floor and of the best wins", async () => {
     vi.stubGlobal("matchMedia", (query: string) => ({
       matches: false,
       media: query,
@@ -73,9 +84,6 @@ describe("LeaderboardClient, Infinite mode", () => {
       rank: 1,
       playerName: null,
       playerTag: "ABC",
-      totalRuns: 3,
-      wonRuns: 1,
-      winRate: 0.3,
       censorDifficulty: null,
       highestDifficulty: 4,
       bestTimeAtHighestDifficultyMs: null,
@@ -88,12 +96,16 @@ describe("LeaderboardClient, Infinite mode", () => {
             {
               ...entry,
               userId: "a",
+              wonRuns: 51,
+              winsAtHighestDifficulty: 1,
               bestInfiniteFloor: 5,
               infiniteDifficulty: 4,
             },
             {
               ...entry,
               userId: "b",
+              wonRuns: 7,
+              winsAtHighestDifficulty: 7,
               bestInfiniteFloor: 6,
               infiniteDifficulty: null,
             },
@@ -109,6 +121,8 @@ describe("LeaderboardClient, Infinite mode", () => {
     );
     expect(screen.getAllByText("D4 · étage 5").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Étage 6").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("51 (dont 1 en D4)").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("7").length).toBeGreaterThan(0);
     vi.unstubAllGlobals();
   });
 });

@@ -26,7 +26,6 @@ import { incrementRunStatsInternal } from "@/server/services/progression-stats.s
 import { getFloorFormat } from "@/game/engine/floor-format";
 import { markFirstRunGuidedStoryTutorialPending } from "@/game/engine/library-tutorial";
 import { writeScribeChoicesToResources } from "@/game/engine/scribe-memory";
-import { countUnverifiedWin } from "@/server/services/leaderboard-eligibility";
 import {
   capEarnedResources,
   findRunDoubts,
@@ -318,8 +317,6 @@ export async function syncRunEndProgression(
       runState.floor,
       difficultyLevel
     );
-  if (input.status === "VICTORY" && doubts.length > 0)
-    nextResources = countUnverifiedWin(nextResources, difficultyLevel);
 
   nextResources = applyScribeChoices(nextResources, runState);
   if (

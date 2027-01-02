@@ -51,10 +51,7 @@ export default async function LeaderboardPage({
       ? parseTimeDifficulty(readFirstParam(resolvedSearchParams?.difficulty))
       : null;
   const floorLength =
-    sortMode === "victory_time" &&
-    readFirstParam(resolvedSearchParams?.rooms) === "16"
-      ? 16
-      : 8;
+    readFirstParam(resolvedSearchParams?.rooms) === "16" ? 16 : 8;
 
   const [session, leaderboardResult] = await Promise.all([
     auth(),

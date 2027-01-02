@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   compareProgression,
+  hasRank,
   type RankedProgression,
 } from "./leaderboard-ranking";
 
@@ -10,6 +11,7 @@ const player = (
 ): RankedProgression => ({
   userId,
   wonRuns: 0,
+  winsAtHighestDifficulty: 0,
   highestDifficulty: null,
   bestInfiniteFloor: 0,
   infiniteDifficulty: null,
@@ -40,6 +42,16 @@ describe("progression ranking", () => {
         highestDifficulty: 5,
         bestInfiniteFloor: 9,
       }),
+      player("d5, 3 wins there", {
+        highestDifficulty: 5,
+        winsAtHighestDifficulty: 3,
+        wonRuns: 3,
+      }),
+      player("d5, 1 win there and 50 in d0", {
+        highestDifficulty: 5,
+        winsAtHighestDifficulty: 1,
+        wonRuns: 51,
+      }),
       player("d5, 12 wins", { highestDifficulty: 5, wonRuns: 12 }),
       // Lost before floor 4: worth no more than no endless run at all.
       player("d5, 11 wins", {
@@ -62,5 +74,14 @@ describe("progression ranking", () => {
       player("no win"),
     ];
     expect([...inOrder].reverse().sort(compareProgression)).toEqual(inOrder);
+  });
+
+  it("gives no rank before a win, or a floor beyond a normal run", () => {
+    expect(hasRank(player("no win"))).toBe(false);
+    expect(hasRank(player("lost on floor 3", { bestInfiniteFloor: 3 }))).toBe(
+      false
+    );
+    expect(hasRank(player("d0", { highestDifficulty: 0 }))).toBe(true);
+    expect(hasRank(player("floor 4", { bestInfiniteFloor: 4 }))).toBe(true);
   });
 });
