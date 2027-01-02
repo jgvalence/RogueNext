@@ -1,6 +1,8 @@
+import Link from "next/link";
 import { CohortTable } from "./CohortTable";
 import { requireAdmin } from "@/lib/auth/helpers";
 import { prisma } from "@/lib/db/prisma";
+import { getTrustedRunsFilter } from "@/server/services/leaderboard-eligibility";
 import { buildEnemyDefsMap } from "@/game/data";
 import {
   summarizeAnalyticsCohorts,
@@ -10,6 +12,7 @@ import {
 export const dynamic = "force-dynamic";
 
 async function getStats() {
+  const where = await getTrustedRunsFilter();
   const [
     total,
     byStatus,
@@ -22,39 +25,45 @@ async function getStats() {
     defeatFloors,
     telemetryRows,
   ] = await Promise.all([
-    prisma.runSummary.count(),
+    prisma.runSummary.count({ where }),
 
     prisma.runSummary.groupBy({
       by: ["status"],
+      where,
       _count: { id: true },
     }),
 
     prisma.runSummary.groupBy({
       by: ["difficultyLevel", "status"],
+      where,
       _count: { id: true },
       orderBy: { difficultyLevel: "asc" },
     }),
 
     prisma.runSummary.groupBy({
       by: ["buildArchetype", "status"],
+      where,
       _count: { id: true },
       orderBy: { buildArchetype: "asc" },
     }),
 
     prisma.runSummary.groupBy({
       by: ["biome", "status"],
+      where,
       _count: { id: true },
       orderBy: { biome: "asc" },
     }),
 
     prisma.runSummary.groupBy({
       by: ["characterId", "status"],
+      where,
       _count: { id: true },
       orderBy: { characterId: "asc" },
     }),
 
     prisma.runSummary.groupBy({
       by: ["runConditionId", "status"],
+      where,
       _count: { id: true },
       orderBy: { runConditionId: "asc" },
     }),
@@ -62,7 +71,7 @@ async function getStats() {
     // Top 10 ennemis qui ont causé le plus de défaites
     prisma.runSummary.groupBy({
       by: ["defeatEnemyId"],
-      where: { status: "DEFEAT", defeatEnemyId: { not: null } },
+      where: { ...where, status: "DEFEAT", defeatEnemyId: { not: null } },
       _count: { id: true },
       orderBy: { _count: { id: "desc" } },
       take: 10,
@@ -71,12 +80,13 @@ async function getStats() {
     // Défaites par étage
     prisma.runSummary.groupBy({
       by: ["floorReached"],
-      where: { status: "DEFEAT" },
+      where: { ...where, status: "DEFEAT" },
       _count: { id: true },
       orderBy: { floorReached: "asc" },
     }),
 
     prisma.runSummary.findMany({
+      where,
       select: {
         analytics: true,
         characterId: true,
@@ -150,7 +160,13 @@ export default async function AdminStatsPage() {
   return (
     <div className="min-h-screen bg-gray-950 p-8 text-gray-100">
       <h1 className="mb-2 text-2xl font-bold">Stats Alpha</h1>
-      <p className="mb-8 text-sm text-gray-400">{total} runs enregistrés</p>
+      <p className="mb-8 text-sm text-gray-400">
+        {total} runs enregistrés, sans les parties impossibles ni celles des
+        joueurs retirés du{" "}
+        <Link href="/admin/classement" className="text-amber-400 underline">
+          classement
+        </Link>
+      </p>
 
       <section className="mb-10 overflow-x-auto">
         <h2 className="mb-3 text-lg font-semibold text-amber-400">

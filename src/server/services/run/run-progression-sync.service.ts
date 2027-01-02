@@ -26,6 +26,12 @@ import { incrementRunStatsInternal } from "@/server/services/progression-stats.s
 import { getFloorFormat } from "@/game/engine/floor-format";
 import { markFirstRunGuidedStoryTutorialPending } from "@/game/engine/library-tutorial";
 import { writeScribeChoicesToResources } from "@/game/engine/scribe-memory";
+import { countUnverifiedWin } from "@/server/services/leaderboard-eligibility";
+import {
+  capEarnedResources,
+  findRunDoubts,
+  type RunDoubt,
+} from "./run-plausibility";
 
 const EMPTY_CARD_UNLOCK_PROGRESS = {
   enteredBiomes: {},
@@ -246,24 +252,36 @@ function applyScribeChoices(
   return writeScribeChoicesToResources(resources, runState.scribeChoices);
 }
 
+/** Returns why this run stays out of the ranking: nothing for an honest one. */
 export async function syncRunEndProgression(
   input: SyncRunEndProgressionInput,
   db: Prisma.TransactionClient = prisma
-): Promise<void> {
+): Promise<RunDoubt[]> {
   const runState = input.run.state as unknown as RunState;
   const isInfiniteRun = isInfiniteRunConditionId(
     runState.selectedRunConditionId
   );
-  const earnedResources = isInfiniteRun
-    ? {}
-    : (input.earnedResources ?? runState.earnedResources ?? {});
 
   const progression = await db.userProgression.findUnique({
     where: { userId: input.userId },
-    select: { resources: true, unlockedStoryIds: true },
+    select: { resources: true, unlockedStoryIds: true, totalRuns: true },
   });
   const currentResourcesBase =
     (progression?.resources as Record<string, number>) ?? {};
+  const evidence = {
+    state: runState,
+    startedAt: input.run.createdAt,
+    endedAt: new Date(),
+    accountResources: currentResourcesBase,
+  };
+  const doubts = findRunDoubts(evidence, input.status);
+  const earnedResources = isInfiniteRun
+    ? {}
+    : capEarnedResources(
+        input.earnedResources ?? runState.earnedResources ?? {},
+        evidence,
+        (progression?.totalRuns ?? 0) === 0
+      );
   const difficultyLevel = runState.selectedDifficultyLevel ?? 0;
   const earnedResourceMultiplier = getEarnedResourceMultiplierForRun(
     currentResourcesBase,
@@ -286,17 +304,22 @@ export async function syncRunEndProgression(
     scaleEarnedResources(earnedResources, earnedResourceMultiplier)
   );
 
-  let nextResources = isInfiniteRun
-    ? updateBestInfiniteFloor(
-        currentResourcesWithEarned,
-        runState.floor,
-        difficultyLevel
-      )
-    : buildStandardRunResources(
-        currentResourcesWithEarned,
-        runState,
-        input.status
-      );
+  let nextResources = currentResourcesWithEarned;
+  if (!isInfiniteRun)
+    nextResources = buildStandardRunResources(
+      currentResourcesWithEarned,
+      runState,
+      input.status
+    );
+  // Of an endless run, the account only keeps the record: it must be real.
+  else if (doubts.length === 0)
+    nextResources = updateBestInfiniteFloor(
+      currentResourcesWithEarned,
+      runState.floor,
+      difficultyLevel
+    );
+  if (input.status === "VICTORY" && doubts.length > 0)
+    nextResources = countUnverifiedWin(nextResources, difficultyLevel);
 
   nextResources = applyScribeChoices(nextResources, runState);
   if (
@@ -351,9 +374,11 @@ export async function syncRunEndProgression(
     1,
     {
       difficultyLevel: runState.selectedDifficultyLevel ?? 0,
-      runDurationMs,
+      // No time is kept from a doubtful run.
+      runDurationMs: doubts.length > 0 ? 0 : runDurationMs,
       floorLength: getFloorFormat(runState.map).rooms,
     },
     db
   );
+  return doubts;
 }

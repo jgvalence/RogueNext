@@ -60,7 +60,7 @@ beforeEach(() => {
   mocks.owned.mockResolvedValue(run);
   mocks.mark.mockResolvedValue({ run, ended: true });
   mocks.save.mockResolvedValue(true);
-  mocks.sync.mockResolvedValue(undefined);
+  mocks.sync.mockResolvedValue([]);
   mocks.summary.mockResolvedValue({});
   mocks.pvp.mockResolvedValue({});
   mocks.progression.mockResolvedValue({ unlockedStoryIds: [] });
@@ -121,6 +121,19 @@ describe("atomic run lifecycle", () => {
     expect(mocks.sync.mock.calls[0]![0].earnedResources).toBeUndefined();
     expect(mocks.summary).toHaveBeenCalledTimes(1);
     expect(mocks.pvp).toHaveBeenCalledTimes(1);
+  });
+  it("marks a doubtful run in the summary, and no other", async () => {
+    await endRunForUser({ userId: "u", runId: "r", status: "VICTORY" });
+    mocks.sync.mockResolvedValueOnce(["TOO_FAST"]);
+    await endRunForUser({ userId: "u", runId: "r", status: "VICTORY" });
+    const [honest, doubtful] = mocks.summary.mock.calls.map(
+      ([call]) => call.data.analytics
+    );
+    expect(honest).not.toHaveProperty("isDoubtful");
+    expect(doubtful).toMatchObject({
+      isDoubtful: true,
+      doubts: ["TOO_FAST"],
+    });
   });
   it("is idempotent after a committed finish whose response was lost", async () => {
     mocks.owned.mockResolvedValueOnce({ status: "VICTORY" });

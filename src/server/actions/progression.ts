@@ -1,7 +1,8 @@
 "use server";
 
 import { z } from "zod";
-import { requireAuth } from "@/lib/auth/helpers";
+import { revalidatePath } from "next/cache";
+import { requireAdmin, requireAuth } from "@/lib/auth/helpers";
 import { handleServerActionError, success } from "@/lib/errors/handlers";
 import { Prisma, UserRole } from "@prisma/client";
 import {
@@ -9,6 +10,12 @@ import {
   normalizeDifficultyMap,
 } from "@/server/services/progression-stats.service";
 import { compareProgression } from "@/server/services/leaderboard-ranking";
+import {
+  isExcludedFromRanking,
+  keepVerifiedWins,
+  readUnverifiedWins,
+  setExcludedFromRanking,
+} from "@/server/services/leaderboard-eligibility";
 import { prisma } from "@/lib/db/prisma";
 import { computeMetaBonuses, planStoryPayment } from "@/game/engine/meta";
 import { histoireDefinitions } from "@/game/data/histoires";
@@ -345,8 +352,19 @@ export async function getLeaderboardAction(
     };
 
     const sorted: LeaderboardCandidate[] = rows
+      .filter(
+        (row) => !isExcludedFromRanking(row.resources as Record<string, number>)
+      )
       .map((row) => {
-        const winsByDifficulty = normalizeDifficultyMap(row.winsByDifficulty);
+        const resources = (row.resources as Record<string, number>) ?? {};
+        const { winsByDifficulty, totalRuns, wonRuns } = keepVerifiedWins(
+          {
+            winsByDifficulty: normalizeDifficultyMap(row.winsByDifficulty),
+            totalRuns: Math.max(0, Math.floor(row.totalRuns)),
+            wonRuns: Math.max(0, Math.floor(row.wonRuns)),
+          },
+          resources
+        );
         const bestTimeByDifficultyMs = getBestTimes(
           row.bestTimeByDifficultyMs,
           floorLength
@@ -365,15 +383,14 @@ export async function getLeaderboardAction(
             : (bestTimesByDifficulty.find(
                 (entry) => entry.difficulty === highestDifficultyWon
               )?.timeMs ?? null);
-        const totalRuns = Math.max(0, Math.floor(row.totalRuns));
-        const wonRuns = Math.max(0, Math.floor(row.wonRuns));
-        const resources = (row.resources as Record<string, number>) ?? {};
         const infinite = getInfiniteRecord(resources);
         // Going past floor 3 in Infinite mode beats that difficulty too.
         const highestDifficulty =
           infinite.difficulty === null
             ? highestDifficultyWon
             : Math.max(infinite.difficulty, highestDifficultyWon ?? 0);
+        // The door of the Censor opens on a victory: no title above the best one.
+        const censorDifficulty = readBestCensorDifficulty(resources);
 
         return {
           userId: row.userId,
@@ -384,7 +401,11 @@ export async function getLeaderboardAction(
           winRate: totalRuns > 0 ? wonRuns / totalRuns : 0,
           bestInfiniteFloor: infinite.floor,
           infiniteDifficulty: infinite.difficulty,
-          censorDifficulty: readBestCensorDifficulty(resources),
+          censorDifficulty:
+            censorDifficulty !== null &&
+            censorDifficulty <= (highestDifficultyWon ?? -1)
+              ? censorDifficulty
+              : null,
           highestDifficulty,
           bestTimeAtHighestDifficultyMs:
             bestTimeAtHighestDifficultyMs ?? bestTimeMs,
@@ -416,6 +437,73 @@ export async function getLeaderboardAction(
       }));
 
     return success({ leaderboard });
+  } catch (error) {
+    return handleServerActionError(error);
+  }
+}
+
+export interface RankingPlayer {
+  userId: string;
+  name: string | null;
+  playerTag: string;
+  totalRuns: number;
+  wonRuns: number;
+  /** Wins that the server found impossible: kept by the player, not ranked. */
+  unverifiedWins: number;
+  isExcluded: boolean;
+}
+
+/** Everyone the ranking can show, and those taken out of it. Admins only. */
+export async function getRankingPlayersAction() {
+  try {
+    await requireAdmin();
+    const rows = await prisma.userProgression.findMany({
+      where: { totalRuns: { gt: 0 }, user: { role: { not: UserRole.ADMIN } } },
+      orderBy: [{ wonRuns: "desc" }, { totalRuns: "desc" }],
+      select: {
+        userId: true,
+        totalRuns: true,
+        wonRuns: true,
+        resources: true,
+        user: { select: { name: true } },
+      },
+    });
+    const players = rows.map((row): RankingPlayer => {
+      const resources = (row.resources as Record<string, number>) ?? {};
+      return {
+        userId: row.userId,
+        name: row.user.name?.trim() || null,
+        playerTag: row.userId.slice(-6).toUpperCase(),
+        totalRuns: row.totalRuns,
+        wonRuns: row.wonRuns,
+        unverifiedWins: Object.values(readUnverifiedWins(resources)).reduce(
+          (sum, wins) => sum + wins,
+          0
+        ),
+        isExcluded: isExcludedFromRanking(resources),
+      };
+    });
+    return success({ players });
+  } catch (error) {
+    return handleServerActionError(error);
+  }
+}
+
+const setRankingExclusionSchema = z.object({
+  userId: z.string().min(1).max(128),
+  isExcluded: z.boolean(),
+});
+
+export async function setRankingExclusionAction(
+  input: z.infer<typeof setRankingExclusionSchema>
+) {
+  try {
+    const { userId, isExcluded } = setRankingExclusionSchema.parse(input);
+    await requireAdmin();
+    await setExcludedFromRanking(userId, isExcluded);
+    revalidatePath("/leaderboard");
+    revalidatePath("/admin/classement");
+    return success({ userId, isExcluded });
   } catch (error) {
     return handleServerActionError(error);
   }

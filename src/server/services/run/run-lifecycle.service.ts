@@ -133,7 +133,7 @@ async function endRunInTransaction(
   )
     throw new Error("Defeat has not been reached");
   // End rewards always use the confirmed snapshot, never a second client total.
-  await syncRunEndProgression(
+  const doubts = await syncRunEndProgression(
     {
       userId: input.userId,
       run,
@@ -215,6 +215,8 @@ async function endRunInTransaction(
     // Like rulesVersion: an older run must not inherit today's metric label.
     damageMetric: runState.analytics?.damageMetric,
     unusedItemsAtEnd: runState.usableItems?.length ?? 0,
+    // Read by the statistics, which leave these runs out.
+    ...(doubts.length > 0 ? { isDoubtful: true, doubts } : {}),
   };
   // A won combat is folded into the run by COMPLETE_COMBAT. A defeat ends the
   // run directly, so its final combat still lives in runState.combat here.
