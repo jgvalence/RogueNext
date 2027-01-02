@@ -4,6 +4,8 @@ Les **275 cartes du catalogue ont chacune leur illustration**, intégrée dans l
 
 **29 décembre 2026 :** les 17 cartes des règles `2026-12-29.6` ont reçu la leur. Le catalogue compte maintenant **292 cartes, toutes illustrées**. Même outil, même direction artistique ; deux anciennes images de la série étaient jointes à chaque demande comme modèles de style. Les chiffres plus bas décrivent la passe du 10 octobre, sauf ceux du [contrôle des fichiers](card-art-2026-10-10/asset-validation.json), recalculés.
 
+**2 janvier 2027 :** les 12 cartes piliers ont la leur : **311 cartes, toutes illustrées**.
+
 **1er janvier 2027 :** deux pouvoirs du Scribe, Buvard et Cendres vénéneuses : **299 cartes, toutes illustrées**.
 
 **31 décembre 2026 :** l'Âme du Héraut, glissée dans la pioche par le Héraut de Koschei, a son image : **297 cartes, toutes illustrées**.
