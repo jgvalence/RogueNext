@@ -21,7 +21,7 @@ export function CardUpgradePreview({
         <p className="text-[9px] font-semibold uppercase tracking-wide text-gray-400">
           {t("gameCard.labels.current")}
         </p>
-        <GameCard definition={definition} size={size} />
+        <GameCard definition={definition} size={size} reading />
       </div>
 
       <div className="flex flex-col items-center gap-1.5">
@@ -33,6 +33,7 @@ export function CardUpgradePreview({
           upgraded
           upgradeBranch="A"
           size={size}
+          reading
         />
       </div>
 
@@ -45,6 +46,7 @@ export function CardUpgradePreview({
           upgraded
           upgradeBranch="B"
           size={size}
+          reading
         />
       </div>
     </div>

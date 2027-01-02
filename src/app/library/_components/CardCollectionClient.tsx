@@ -613,7 +613,7 @@ export function CardCollectionClient({
                 open
                 centered
                 className="story-modal collection-preview"
-                width={820}
+                width={880}
                 title={localizeCardName(inspectedCard, t)}
                 footer={null}
                 onCancel={closeInspectedCard}

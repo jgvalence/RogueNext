@@ -29,6 +29,7 @@ export function UpgradePreviewPortal({ info }: UpgradePreviewPortalProps) {
   const [position, setPosition] = useState<{
     left: number;
     top: number;
+    scale: number;
   } | null>(null);
 
   useEffect(() => {
@@ -39,10 +40,17 @@ export function UpgradePreviewPortal({ info }: UpgradePreviewPortalProps) {
     if (!info || !panelRef.current) return;
 
     const rect = info.anchorEl.getBoundingClientRect();
-    const width = panelRef.current.offsetWidth;
-    const height = panelRef.current.offsetHeight;
+    const { offsetWidth, offsetHeight } = panelRef.current;
     const viewportWidth = window.innerWidth;
     const viewportHeight = window.innerHeight;
+    // Nobody can scroll this panel: it shrinks rather than lose its last lines.
+    const scale = Math.min(
+      1,
+      (viewportWidth - 2 * VIEWPORT_PADDING) / offsetWidth,
+      (viewportHeight - 2 * VIEWPORT_PADDING) / offsetHeight
+    );
+    const width = offsetWidth * scale;
+    const height = offsetHeight * scale;
 
     let left = rect.right + ANCHOR_OFFSET;
     if (left + width > viewportWidth - VIEWPORT_PADDING) {
@@ -59,7 +67,7 @@ export function UpgradePreviewPortal({ info }: UpgradePreviewPortalProps) {
       Math.min(top, viewportHeight - height - VIEWPORT_PADDING)
     );
 
-    setPosition({ left, top });
+    setPosition({ left, top, scale });
   }, [info]);
 
   useLayoutEffect(() => {
@@ -78,10 +86,14 @@ export function UpgradePreviewPortal({ info }: UpgradePreviewPortalProps) {
   return createPortal(
     <div
       ref={panelRef}
-      className="pointer-events-none fixed z-[9999]"
+      className="pointer-events-none fixed z-[9999] origin-top-left"
       style={
         position
-          ? { left: position.left, top: position.top }
+          ? {
+              left: position.left,
+              top: position.top,
+              transform: `scale(${position.scale})`,
+            }
           : { left: -9999, top: -9999 }
       }
     >
