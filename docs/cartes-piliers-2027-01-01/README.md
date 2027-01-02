@@ -1,6 +1,6 @@
 # Cartes piliers, règle des récompenses et cartes retravaillées · 1er janvier 2027
 
-Codé en local, pas encore en ligne. Un pilier est une carte autour de laquelle on construit tout un deck. Aucune carte n’a été retirée.
+En ligne depuis le 2 janvier, note `2027-01-02.1`. Un pilier est une carte autour de laquelle on construit tout un deck. Aucune carte n’a été retirée.
 
 ## Ce qui change
 
@@ -20,32 +20,32 @@ Quatre héros, D0 à D5, quatre comptes qui progressent, pilote « tour entier �
 
 | Version                                              | Parties | Victoires | Marge |
 | ---------------------------------------------------- | ------- | --------- | ----- |
-| Règles en ligne, `2027-01-01.4`                      | 960     | 58,3 %    | 3     |
+| Version d’avant, `2027-01-01.4`                      | 960     | 58,3 %    | 3     |
 | Règle des récompenses seule                          | 480     | 61 %      | 4     |
 | Premiers piliers seuls                               | 480     | 54 %      | 4     |
 | Premiers piliers et règle                            | 480     | 53 %      | 4     |
 | Cartes retravaillées seules                          | 480     | 58 %      | 4     |
 | **Piliers renforcés, règle et cartes retravaillées** | 960     | 57,9 %    | 3     |
 
-Les lignes à 480 parties viennent toutes du premier tirage. Dans ce tirage, les règles en ligne gagnaient 61 % des parties, et 55 % dans le second.
+Les lignes à 480 parties viennent toutes du premier tirage. Dans ce tirage, les règles d’avant gagnaient 61 % des parties, et 55 % dans le second.
 
-| Difficulté | En ligne | Nouvelle version |
-| ---------- | -------- | ---------------- |
-| D0         | 90 %     | 83 %             |
-| D1         | 72 %     | 75 %             |
-| D2         | 65 %     | 58 %             |
-| D3         | 50 %     | 46 %             |
-| D4         | 41 %     | 45 %             |
-| D5         | 33 %     | 41 %             |
+| Difficulté | Avant | Nouvelle version |
+| ---------- | ----- | ---------------- |
+| D0         | 90 %  | 83 %             |
+| D1         | 72 %  | 75 %             |
+| D2         | 65 %  | 58 %             |
+| D3         | 50 %  | 46 %             |
+| D4         | 41 %  | 45 %             |
+| D5         | 33 %  | 41 %             |
 
 160 parties par case. Aucun écart ne dépasse la marge, de 7 points en D0 et d’environ 11 ailleurs. La D0 s’en approche : à surveiller.
 
-| Héros          | En ligne | Nouvelle version |
-| -------------- | -------- | ---------------- |
-| Scribe         | 55 %     | 53 %             |
-| Bibliothécaire | 65 %     | 68 %             |
-| Griot          | 60 %     | 55 %             |
-| Fou            | 53 %     | 55 %             |
+| Héros          | Avant | Nouvelle version |
+| -------------- | ----- | ---------------- |
+| Scribe         | 55 %  | 53 %             |
+| Bibliothécaire | 65 %  | 68 %             |
+| Griot          | 60 %  | 55 %             |
+| Fou            | 53 %  | 55 %             |
 
 240 parties par case, marge de 9 points sur un écart.
 
@@ -81,4 +81,3 @@ Recherche automatique : 12 cartes choisies une par une dans un deck de 20, 60 ca
 ## Limites
 
 - Aucune vraie partie jouée avec ces cartes.
-- Les 12 piliers n’ont pas encore d’illustration.

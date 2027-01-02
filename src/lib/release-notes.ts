@@ -44,6 +44,84 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    id: "2027-01-02.1",
+    date: "2027-01-02",
+    rulesVersion: "2027-01-02.1",
+    title: {
+      fr: "Douze cartes autour desquelles bâtir un deck",
+      en: "Twelve cards to build a deck around",
+    },
+    summary: {
+      fr: "Chacune devient plus forte avec les cartes qui vont avec elle. Vous pouvez toutes les trouver dès maintenant, sans rien débloquer.",
+      en: "Each one grows stronger with the cards that go with it. You can find them all right away, with nothing to unlock.",
+    },
+    sections: [
+      {
+        kind: "gameplay",
+        items: [
+          {
+            fr: "Scribe : « Le Scriptorium » blesse tous les ennemis à chaque carte améliorée en combat.",
+            en: "Scribe: “The Scriptorium” hurts all enemies each time a card is upgraded in combat.",
+          },
+          {
+            fr: "Bibliothécaire : avec « La Pile branlante », chaque carte défaussée au hasard tombe sur un ennemi. Avec « Herbier », une carte qui vous soigne blesse tous les ennemis, même quand vos PV sont au maximum.",
+            en: "Librarian: with “Tottering Pile”, each card discarded at random falls on an enemy. With “Herbarium”, a card that heals you hurts all enemies, even at full HP.",
+          },
+          {
+            fr: "Griot : « Tambour de sang » déclenche le Saignement de tous les ennemis quand vous fermez le Refrain, une fois par tour. « L’Alambic » change la moitié du Poison d’un ennemi en Armure et en Encre.",
+            en: "Griot: “Blood Drum” triggers the Bleed of all enemies when you close the Refrain, once per turn. “The Alembic” turns half of an enemy’s Poison into Block and Ink.",
+          },
+          {
+            fr: "Fou : « Banqueroute » frappe plus fort pour chaque Énergie empruntée dans le tour. Avec « Bûcher des livres », chaque carte épuisée empoisonne tous les ennemis. « Collection de malheurs » épuise les Statuts et les Malédictions de votre main pour blesser tous les ennemis.",
+            en: "Fool: “Bankruptcy” hits harder for each Energy borrowed this turn. With “Book Pyre”, each exhausted card poisons all enemies. “Collection of Misfortunes” exhausts the Statuses and Curses in your hand to hurt all enemies.",
+          },
+          {
+            fr: "Pour les quatre héros : « Roncier » transforme vos Épines en attaque, et « Carnet de voyage » compte les royaumes de vos cartes jouées. « Le Pupitre » récompense une carte à 2 Énergie ou plus à chaque tour. « La Table du conteur » vous donne de l’Armure quand un allié agit, et sauve un allié de la mort une fois par combat.",
+            en: "For all four heroes: “Bramble Hedge” turns your Thorns into an attack, and “Travel Journal” counts the realms of the cards you play. “The Lectern” rewards one card costing 2 Energy or more each turn. “The Storyteller’s Table” grants you Block when an ally acts, and saves an ally from death once per fight.",
+          },
+        ],
+      },
+      {
+        kind: "balance",
+        items: [
+          {
+            fr: "Douze autres cartes, trop simples, ont chacune une nouvelle idée. Leurs anciens effets changent, même dans une partie déjà commencée : relisez-les avant de les jouer.",
+            en: "Twelve other cards, which were too plain, each get a new idea. Their old effects change, even in a run already started: read them again before you play them.",
+          },
+          {
+            fr: "Bibliothécaire : « Sceau d’Archive » donne aussi son Armure quand elle est défaussée au hasard. « Volumes Empilés » donne de l’Armure pour chaque carte en main. « Énigme du Sphinx » donne un bonus différent selon la carte qu’elle pioche.",
+            en: "Librarian: “Archive Seal” also grants its Block when discarded at random. “Stacked Volumes” grants Block for each card in hand. “Sphinx Riddle” gives a different bonus depending on the card it draws.",
+          },
+          {
+            fr: "Scribe : « Résolution du Scribe » améliore toute votre main pour le combat. « Script Double » frappe une fois de plus pour chaque autre carte améliorée en main, deux fois de plus au maximum.",
+            en: "Scribe: “Scribal Resolve” upgrades your whole hand for the fight. “Dual Script” strikes once more for each other upgraded card in hand, two more at most.",
+          },
+          {
+            fr: "Fou : « Écriture de l’Oiseau de Feu » donne 9 Armure au lieu de 6, mais emprunte 1 Énergie au lieu de donner de l’Encre.",
+            en: "Fool: “Firebird Script” grants 9 Block instead of 6, but borrows 1 Energy instead of giving Ink.",
+          },
+          {
+            fr: "Pour tous : « Mur de boucliers » protège aussi vos alliés. « Tambour spirituel » fait agir un allié aussitôt. « Estoc d’obsidienne » applique du Saignement et le déclenche. « Griffe de givre » vous donne des Épines. « Rituel du soleil » épuise une carte de votre défausse contre 2 Force.",
+            en: "For everyone: “Shield Wall” also protects your allies. “Spirit Drum” makes an ally act at once. “Obsidian Jab” applies Bleed and triggers it. “Frost Nail” grants you Thorns. “Sun Ritual” exhausts a card of your discard pile for 2 Strength.",
+          },
+          {
+            fr: "« Protection de pergélisol » donne 20 Armure au lieu de 24 et n’affaiblit plus l’ennemi, mais garde jusqu’à 10 Armure au tour suivant. Son amélioration B donne des Épines au lieu de coûter 1 Énergie de moins.",
+            en: "“Permafrost Ward” grants 20 Block instead of 24 and no longer weakens the enemy, but keeps up to 10 Block for the next turn. Its upgrade B grants Thorns instead of costing 1 Energy less.",
+          },
+        ],
+      },
+      {
+        kind: "interface",
+        items: [
+          {
+            fr: "En combat, si votre deck contient « Carnet de voyage » ou « Banqueroute », le jeu affiche les royaumes déjà joués ou l’Énergie empruntée dans le tour.",
+            en: "In combat, if your deck holds “Travel Journal” or “Bankruptcy”, the game shows the realms already played or the Energy borrowed this turn.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "2027-01-01.4",
     date: "2027-01-01",
     rulesVersion: "2027-01-01.4",
